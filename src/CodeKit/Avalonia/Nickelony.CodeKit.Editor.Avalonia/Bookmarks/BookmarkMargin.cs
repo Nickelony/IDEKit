@@ -1,8 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
-using Nickelony.CodeKit.Editor.Avalonia.Media;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 
@@ -11,18 +9,7 @@ public partial class BookmarkMargin : LineStatusIconMarginBase
 {
 	private static readonly Geometry s_sampleIconGeometry = CreateIconGeometry();
 
-	private static readonly ImmutableSolidColorBrush s_sampleIconBrush = BrushAndPenFactory.CreateBrush(
-		Color.FromRgb(SampleIconRed, SampleIconGreen, SampleIconBlue)
-	);
-
-	static BookmarkMargin()
-	{
-		IconBrushProperty.OverrideDefaultValue<BookmarkMargin>(s_sampleIconBrush);
-		IconGeometryProperty.OverrideDefaultValue<BookmarkMargin>(s_sampleIconGeometry);
-	}
-
-	/// <include file="../../../../../shared/docs/BookmarkMargin.xml" path="doc/members/member[@name='SampleIconBrush']/*"/>
-	public static IBrush SampleIconBrush => s_sampleIconBrush;
+	static BookmarkMargin() => IconGeometryProperty.OverrideDefaultValue<BookmarkMargin>(s_sampleIconGeometry);
 
 	/// <include file="../../../../../shared/docs/BookmarkMargin.xml" path="doc/members/member[@name='SampleIconGeometry']/*"/>
 	/// <remarks>

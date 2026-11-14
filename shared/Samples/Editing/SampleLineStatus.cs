@@ -5,12 +5,10 @@ using Nickelony.CodeKit.Editor.LineStatus;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
-using Nickelony.CodeKit.Editor.Avalonia.Themes;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
-using Nickelony.CodeKit.Editor.Wpf.Themes;
 #endif
 
 namespace Nickelony.Samples;
@@ -23,8 +21,6 @@ internal sealed class SampleLineStatus : IDisposable
 	private readonly BookmarkTracker _bookmarks;
 	private readonly UnsavedChangesTracker _unsavedChanges;
 	private readonly IBookmarkStore _store;
-	private readonly BookmarkMargin _bookmarkMargin;
-	private readonly ChangeMarkerMargin _changeMarkerMargin;
 
 	private string? _filePath;
 
@@ -36,11 +32,8 @@ internal sealed class SampleLineStatus : IDisposable
 		_bookmarks = new BookmarkTracker(editor.TextArea);
 		_unsavedChanges = new UnsavedChangesTracker(() => editor.Document);
 
-		_bookmarkMargin = new BookmarkMargin(_bookmarks, _bookmarks);
-		_changeMarkerMargin = new ChangeMarkerMargin(_unsavedChanges);
-
-		editor.TextArea.LeftMargins.Add(_bookmarkMargin);
-		editor.TextArea.LeftMargins.Add(_changeMarkerMargin);
+		editor.TextArea.LeftMargins.Add(new BookmarkMargin(_bookmarks, _bookmarks));
+		editor.TextArea.LeftMargins.Add(new ChangeMarkerMargin(_unsavedChanges));
 
 		_bookmarks.Changed += (_, _) => SaveBookmarks();
 	}
@@ -66,15 +59,6 @@ internal sealed class SampleLineStatus : IDisposable
 
 	/// <summary>Makes the change markers compare the editor text with the saved text of a view, which follows the store.</summary>
 	internal void Follow(ISavedTextSource view) => _unsavedChanges.Follow(view);
-
-	/// <summary>Gives the bookmark icons and the change markers the colors of the theme.</summary>
-	internal void ApplyTheme(SampleTheme theme)
-	{
-		EditorVisualPalette palette = SampleVisualPalettes.Create(theme);
-
-		palette.Apply(_bookmarkMargin);
-		palette.Apply(_changeMarkerMargin);
-	}
 
 	/// <summary>Follows the document to the path a rename gave it, so the next save stores the bookmarks under that path.</summary>
 	/// <remarks>

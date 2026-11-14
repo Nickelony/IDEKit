@@ -1,4 +1,14 @@
 using Nickelony.CodeKit.Editor.LineStatus;
+using Nickelony.CodeKit.Editor.Media;
+#if AVALONIAEDIT
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
+using Brush = Avalonia.Media.IBrush;
+#else
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
+using Brush = System.Windows.Media.Brush;
+#endif
 
 #if AVALONIAEDIT
 
@@ -12,14 +22,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 public sealed partial class ChangeMarkerMargin
 {
-	// The sample marker color (dodger blue) and the 4-DIP bar width that suits a diff gutter instead of the 16-DIP reserved width of the base class.
-	private const byte SampleMarkerRed = 0x1E;
-	private const byte SampleMarkerGreen = 0x90;
-	private const byte SampleMarkerBlue = 0xFF;
-
+	// The 4-DIP bar width that suits a diff gutter instead of the 16-DIP reserved width of the base class.
 	private const double BarWidth = 4.0;
 
+	private static readonly Brush s_fallbackMarkerBrush = new ArgbColor(A: 0xFF, R: 0x1E, G: 0x90, B: 0xFF).ToBrush();
+
 	private readonly ILineStatusSource _markerSource;
+
+	// The brush of the key, which an unset MarkerBrush coerces to.
+	private readonly ThemeResourceSource<Brush> _themedMarkerBrush;
 
 	/// <include file="../../docs/ChangeMarkerMargin.xml" path="doc/members/member[@name='ChangeMarkerMargin']/*"/>
 	public ChangeMarkerMargin(ILineStatusSource markerSource)
@@ -28,8 +39,16 @@ public sealed partial class ChangeMarkerMargin
 
 		_markerSource = markerSource;
 
+		_themedMarkerBrush = new ThemeResourceSource<Brush>(this, EditorResourceKeys.ChangeMarkerMarginMarkerBrush, s_fallbackMarkerBrush);
+		_themedMarkerBrush.Changed += (_, _) => CoerceValue(MarkerBrushProperty);
+
+		CoerceValue(MarkerBrushProperty);
+
 		FollowSourceNotifications(markerSource);
 	}
+
+	/// <summary>Resolves the brush of the key, which an unset <c>MarkerBrush</c> coerces to.</summary>
+	private Brush GetThemedMarkerBrush() => _themedMarkerBrush.Value;
 
 	/// <inheritdoc/>
 	protected override IReadOnlyList<int> GetMarkedLineNumbers() => _markerSource.GetMarkedLineNumbers();

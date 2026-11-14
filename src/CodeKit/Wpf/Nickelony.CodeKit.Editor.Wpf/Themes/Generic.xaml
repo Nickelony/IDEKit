@@ -7,6 +7,8 @@
 		<ResourceDictionary Source="/Nickelony.CodeKit.Editor.Wpf;component/Themes/Light.xaml" />
 		<ResourceDictionary Source="/Nickelony.CodeKit.Editor.Wpf;component/Themes/EditorSurface.xaml" />
 		<ResourceDictionary Source="/Nickelony.CodeKit.Editor.Wpf;component/Themes/FindBar.xaml" />
+		<ResourceDictionary Source="/Nickelony.CodeKit.Editor.Wpf;component/Themes/IndentationGuideRenderer.xaml" />
+		<ResourceDictionary Source="/Nickelony.CodeKit.Editor.Wpf;component/Themes/FoldingChevronMargin.xaml" />
 		<ResourceDictionary Source="/Nickelony.CodeKit.Editor.Wpf;component/Themes/DiffPanel.xaml" />
 		<ResourceDictionary Source="/Nickelony.CodeKit.Editor.Wpf;component/Themes/MergePanel.xaml" />
 	</ResourceDictionary.MergedDictionaries>

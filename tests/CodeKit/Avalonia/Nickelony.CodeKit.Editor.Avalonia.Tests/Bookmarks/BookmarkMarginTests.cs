@@ -43,23 +43,17 @@ public sealed class BookmarkMarginTests : BookmarkMarginTestsBase
 	}
 
 	[TestMethod]
-	public void IconBrushProperty_DefaultIsAmber_IsImmutable()
+	public void IconBrushProperty_WithoutATheme_IsTheImmutableAmberFallback()
 	{
-		// Reading the sample brush runs BookmarkMargin's static registration (the metadata override), so the
-		// default-value read below does not depend on another test having created an instance first.
-		IBrush sampleBrush = BookmarkMargin.SampleIconBrush;
+		var tracker = new BookmarkTracker(() => new TextDocument());
+		var margin = new BookmarkMargin(tracker, tracker);
 
-		var defaultValue = (IBrush)BookmarkMargin.IconBrushProperty.GetDefaultValue(typeof(BookmarkMargin))!;
+		IBrush brush = margin.IconBrush;
 
-		Assert.AreSame(sampleBrush, defaultValue);
-		Assert.AreEqual(Color.FromRgb(0xE6, 0xA2, 0x3C), ((ISolidColorBrush)defaultValue).Color);
+		Assert.AreEqual(Color.FromRgb(0xE6, 0xA2, 0x3C), ((ISolidColorBrush)brush).Color);
 
-		// Avalonia has no Freeze; the sample default is an immutable (frozen-equivalent) brush,
-		// so the default and the sample property are the same instance.
-		Assert.IsInstanceOfType<ImmutableSolidColorBrush>(defaultValue);
-		// LineStatusIconMarginBase registers IconBrushProperty with AffectsRender<LineStatusIconMarginBase>; Avalonia exposes no
-		// public "visual is dirty" read to assert that behavior, so the pinned contract here is the
-		// immutable default brush.
+		// Avalonia has no Freeze; the fallback is an immutable (frozen-equivalent) brush.
+		Assert.IsInstanceOfType<ImmutableSolidColorBrush>(brush);
 	}
 
 	[TestMethod]

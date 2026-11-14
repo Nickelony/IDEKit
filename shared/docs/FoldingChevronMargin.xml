@@ -16,9 +16,9 @@
 			  the row of a fold's first line toggles that fold, and a press on any other row stays unhandled, so the editor keeps the gesture.
 			</para>
 			<para>
-			  The margin starts with a sample pen so it is visible without configuration. Assign <see cref="ChevronPen" /> for the host's theme,
-			  because the sample color is fixed. The reserved width follows the editor font size, so the chevron stays proportional to the text.
-			  An <c>EditorVisualPalette</c> assigns the pen of a theme in one call.
+			  The pen is built from the keys <see cref="EditorResourceKeys.FoldingChevronMarginBrush" /> and <see cref="EditorResourceKeys.FoldingChevronMarginThickness" />,
+			  which the margin resolves through itself, so a switch of the theme variant repaints the chevrons. A pen assigned to <see cref="ChevronPen" /> outranks the keys.
+			  The reserved width follows the editor font size, so the chevron stays proportional to the text.
 			</para>
 		</member>
 
@@ -35,14 +35,10 @@
 
 		<member name="ChevronPen">
 			<summary>The pen that draws the chevrons.</summary>
-			<exception cref="ArgumentNullException">The assigned pen is <see langword="null" />.</exception>
 			<remarks>
-			  Defaults to <see cref="SampleChevronPen" />. The chevron is one open figure, so the pen's line join, not its caps, forms the tip.
+			  The getter returns the pen the host assigned, or the pen of the keys of the margin. Assigning <see langword="null" /> returns to the keys.
+			  The chevron is one open figure, so the pen's line join, not its caps, forms the tip.
 			</remarks>
-		</member>
-
-		<member name="SampleChevronPen">
-			<summary>The gray pen the margin installs as its default chevron pen.</summary>
 		</member>
 	</members>
 </doc>

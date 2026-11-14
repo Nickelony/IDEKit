@@ -1,9 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.Editor.Wpf.Media;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Folding;
 
@@ -13,34 +13,26 @@ namespace Nickelony.CodeKit.Editor.Wpf.Folding;
 /// </remarks>
 public sealed partial class FoldingChevronMargin : AbstractMargin
 {
-	private static readonly Brush s_sampleChevronBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0xB4, r: 0x80, g: 0x80, b: 0x80));
-
-	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='SampleChevronPen']/*"/>
-	public static Pen SampleChevronPen { get; } = BrushAndPenFactory.CreatePen(s_sampleChevronBrush, 1.4);
-
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ChevronPenProperty']/*"/>
 	public static readonly DependencyProperty ChevronPenProperty = DependencyProperty.Register(
 		name: nameof(ChevronPen),
 		propertyType: typeof(Pen),
 		ownerType: typeof(FoldingChevronMargin),
-		typeMetadata: new FrameworkPropertyMetadata(SampleChevronPen, FrameworkPropertyMetadataOptions.AffectsRender),
-		validateValueCallback: ValidateChevronPen
+
+		typeMetadata: new FrameworkPropertyMetadata(
+			defaultValue: null,
+			flags: FrameworkPropertyMetadataOptions.AffectsRender,
+			propertyChangedCallback: null,
+			coerceValueCallback: (margin, value) => value ?? ((FoldingChevronMargin)margin).GetThemedChevronPen()
+		)
 	);
 
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ChevronPen']/*"/>
-	/// <exception cref="ArgumentException">
-	/// The value assigned through <c>SetValue</c> or XAML is <see langword="null"/>; the property's validation
-	/// callback rejects it. A direct assignment of <see langword="null"/> throws <see cref="ArgumentNullException"/> from the setter
-	/// before the callback runs.
-	/// </exception>
+	[AllowNull]
 	public Pen ChevronPen
 	{
-		get => (Pen)GetValue(ChevronPenProperty);
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			SetValue(ChevronPenProperty, value);
-		}
+		get => (Pen?)GetValue(ChevronPenProperty) ?? GetThemedChevronPen();
+		set => SetValue(ChevronPenProperty, value);
 	}
 
 	/// <inheritdoc/>
@@ -84,7 +76,4 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 		new PointHitTestResult(this, hitTestParameters.HitPoint);
 
 	private partial double GetRenderedWidth() => RenderSize.Width;
-
-	/// <summary>Rejects <see langword="null"/> so XAML and <c>SetValue</c> assignments cannot crash the render pass.</summary>
-	private static bool ValidateChevronPen(object value) => value is not null;
 }

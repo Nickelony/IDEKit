@@ -8,7 +8,6 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using Nickelony.CodeKit.Editor.Avalonia.Media;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
 
@@ -19,120 +18,9 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
 )]
 public partial class OverviewRuler : Control
 {
-	private IBrush? _background = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 32, r: 128, g: 128, b: 128));
-
-	private IBrush _viewportBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 56, r: 128, g: 128, b: 128));
-	private IBrush _errorBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(r: 220, g: 76, b: 60));
-	private IBrush _warningBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(r: 226, g: 165, b: 44));
-	private IBrush _informationBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(r: 88, g: 170, b: 255));
-	private IBrush _hintBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(r: 166, g: 166, b: 166));
-	private IBrush _findMatchBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(r: 245, g: 130, b: 32));
-	private IBrush _caretBrush = BrushAndPenFactory.CreateBrush(Color.FromRgb(r: 150, g: 150, b: 150));
-
 	private WriteableBitmap? _bitmap;
 
-	/// <summary>The brush behind the ruler and the minimap, or <see langword="null"/> to paint none.</summary>
-	public IBrush? Background
-	{
-		get => _background;
-		set
-		{
-			_background = value;
-			InvalidateVisual();
-		}
-	}
-
-	/// <summary>The brush of the band that shows the viewport of the editor, in the strip and over the minimap.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
-	public IBrush ViewportBrush
-	{
-		get => _viewportBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			Assign(ref _viewportBrush, value);
-		}
-	}
-
-	/// <summary>The brush of the marks of error diagnostics.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
-	public IBrush ErrorBrush
-	{
-		get => _errorBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			Assign(ref _errorBrush, value);
-		}
-	}
-
-	/// <summary>The brush of the marks of warning diagnostics.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
-	public IBrush WarningBrush
-	{
-		get => _warningBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			Assign(ref _warningBrush, value);
-		}
-	}
-
-	/// <summary>The brush of the marks of information diagnostics.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
-	public IBrush InformationBrush
-	{
-		get => _informationBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			Assign(ref _informationBrush, value);
-		}
-	}
-
-	/// <summary>The brush of the marks of hint diagnostics.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
-	public IBrush HintBrush
-	{
-		get => _hintBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			Assign(ref _hintBrush, value);
-		}
-	}
-
-	/// <summary>The brush of the marks of find matches.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
-	public IBrush FindMatchBrush
-	{
-		get => _findMatchBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			Assign(ref _findMatchBrush, value);
-		}
-	}
-
-	/// <summary>The brush of the mark of the caret line.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
-	public IBrush CaretBrush
-	{
-		get => _caretBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			Assign(ref _caretBrush, value);
-		}
-	}
-
 	private double ViewportHeight => TextView.Bounds.Height;
-
-	private void Assign(ref IBrush field, IBrush value)
-	{
-		field = value;
-		InvalidateVisual();
-	}
 
 	private void InitializeVisual()
 	{
@@ -177,7 +65,7 @@ public partial class OverviewRuler : Control
 		var area = new Rect(x: 0.0, y: 0.0, width: Bounds.Width, height);
 
 		// A transparent fill still takes the pointer, so the ruler scrolls the editor whatever its background.
-		context.DrawRectangle(_background ?? Brushes.Transparent, null, area);
+		context.DrawRectangle(Background, null, area);
 
 		RulerFrame frame = BuildFrame(height);
 
@@ -187,7 +75,7 @@ public partial class OverviewRuler : Control
 		double left = frame.StripLeft;
 		double laneWidth = StripWidth / 3.0;
 
-		context.DrawRectangle(_viewportBrush, null, new Rect(x: left, y: frame.Viewport.Top, width: StripWidth, height: frame.Viewport.Height));
+		context.DrawRectangle(ViewportBrush, null, new Rect(x: left, y: frame.Viewport.Top, width: StripWidth, height: frame.Viewport.Height));
 
 		foreach (RulerMark mark in frame.Marks)
 		{
@@ -217,7 +105,7 @@ public partial class OverviewRuler : Control
 		var rectangle = new Rect(x: 0.0, y: 0.0, width: _surface.Width, height: _surface.Height);
 
 		context.DrawImage(_bitmap, rectangle, rectangle);
-		context.DrawRectangle(_viewportBrush, null, new Rect(x: 0.0, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height));
+		context.DrawRectangle(ViewportBrush, null, new Rect(x: 0.0, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height));
 	}
 
 	private void CopyRows(WriteableBitmap bitmap, int firstRow, int rowCount)

@@ -27,7 +27,6 @@ internal sealed class SampleLanguageSession : IDisposable
 	private readonly ILogger? _logger;
 	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
 
-	private DiagnosticsRenderer? _diagnosticsRenderer;
 	private SampleTheme _theme;
 
 	/// <param name="editor">The editor control the session serves.</param>
@@ -64,17 +63,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		_logger = logger;
 		_navigateToDocumentAsync = navigateToDocumentAsync;
 
-		Diagnostics = SampleDiagnostics.Create(
-			editor,
-			features,
-			documentUri: _documentUri,
-
-			configureRenderer: renderer =>
-			{
-				_diagnosticsRenderer = renderer;
-				SampleVisualPalettes.Create(theme).Apply(renderer);
-			}
-		);
+		Diagnostics = SampleDiagnostics.Create(editor, features, documentUri: _documentUri);
 
 		if (features.Completion is { } completion)
 		{
@@ -178,7 +167,7 @@ internal sealed class SampleLanguageSession : IDisposable
 			SampleBreadcrumbs.SetShown(breadcrumbBar, false);
 		}
 
-		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentUri: _documentUri, theme, logger);
+		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentUri: _documentUri, logger);
 		Highlights = features.DocumentHighlights is null ? null : new SampleDocumentHighlights(editor, provider: features.DocumentHighlights, documentUri: _documentUri, logger);
 		Selection = features.SelectionRanges is null ? null : new SampleSelectionRanges(editor, features.SelectionRanges, _documentUri);
 
@@ -295,21 +284,12 @@ internal sealed class SampleLanguageSession : IDisposable
 	{
 		_theme = theme;
 
-		if (_diagnosticsRenderer is not null)
-		{
-			SampleVisualPalettes.Create(theme).Apply(_diagnosticsRenderer);
-
-			// A pen assigned to the renderer does not redraw the view.
-			_editor.TextArea.TextView.Redraw();
-		}
-
 #if !AVALONIAEDIT
 		Completion?.ApplyTheme(theme);
 #endif
 		Hover?.ApplyTheme(theme);
 		SignatureHelp.ApplyTheme(theme);
 		SemanticTokens?.ApplyTheme(theme);
-		Folding?.ApplyTheme(theme);
 	}
 
 	public void Dispose()

@@ -58,14 +58,20 @@ public abstract class ChangeMarkerMarginTestsBase : LineStatusMarginContractTest
 	protected abstract Rect CaptureMarkerBounds(LineStatusMarginBase margin, VisualLine visualLine);
 
 	[TestMethod]
-	public void MarkerBrush_NullAssignments_AreRejected()
+	public void MarkerBrush_AssignedNull_ReturnsToTheBrushOfTheKey()
 	{
 		ChangeMarkerMargin margin = CreateMargin();
+		var themed = margin.MarkerBrush;
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => margin.MarkerBrush = null!);
+		margin.MarkerBrush = new SolidColorBrush(Colors.Red);
 
-		// XAML and SetValue assignments bypass the CLR property setter and hit the styled-property validation callback.
-		Assert.ThrowsExactly<ArgumentException>(() => margin.SetValue(ChangeMarkerMargin.MarkerBrushProperty, null!));
+		Assert.AreNotSame(themed, margin.MarkerBrush);
+
+		margin.MarkerBrush = null;
+		Assert.AreSame(themed, margin.MarkerBrush);
+
+		margin.SetValue(ChangeMarkerMargin.MarkerBrushProperty, null);
+		Assert.AreSame(themed, margin.MarkerBrush);
 	}
 
 	[TestMethod]

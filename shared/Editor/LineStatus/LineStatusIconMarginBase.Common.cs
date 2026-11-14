@@ -1,14 +1,23 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.LineStatus;
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
+using Brush = Avalonia.Media.IBrush;
+using ResourceKey = string;
 #else
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
-#endif
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
+using Brush = System.Windows.Media.Brush;
+using ResourceKey = System.Windows.ComponentResourceKey;
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -22,6 +31,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 public abstract partial class LineStatusIconMarginBase
 {
+	private static readonly Brush s_fallbackIconBrush = new ArgbColor(A: 0xFF, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+
+	// The brush of the key of the margin, which the icon takes while no brush is assigned to IconBrush.
+	private readonly ThemeResourceSource<Brush> _themedIconBrush;
+
 	// The marker layout computed for the current marker properties, together with the stamp it was computed
 	// for. The stamp is bumped whenever a property the layout depends on changes, so a render pass that
 	// draws several markers reuses one computation instead of rereading the icon geometry, the margin width,
@@ -38,6 +52,36 @@ public abstract partial class LineStatusIconMarginBase
 	private Point? _pointerPosition;
 
 	private double _hoverPreviewOpacity;
+
+	/// <summary>
+	/// Creates a margin whose icon takes the brush of the key <see cref="EditorResourceKeys.LineStatusIconMarginBaseIconBrush"/> until a brush
+	/// is assigned.
+	/// </summary>
+	protected LineStatusIconMarginBase()
+		: this(EditorResourceKeys.LineStatusIconMarginBaseIconBrush, s_fallbackIconBrush) { }
+
+	/// <summary>Creates a margin whose icon takes the brush of a key of its own until a brush is assigned.</summary>
+	/// <param name="iconBrushKey">
+	/// The key of the brush, which the margin resolves through itself, so a switch of the theme variant repaints the icon.
+	/// </param>
+	/// <param name="fallbackIconBrush">The brush while no resource answers the key.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="iconBrushKey"/> or <paramref name="fallbackIconBrush"/> is <see langword="null"/>.
+	/// </exception>
+	protected LineStatusIconMarginBase(ResourceKey iconBrushKey, Brush fallbackIconBrush)
+	{
+		ArgumentNullException.ThrowIfNull(iconBrushKey);
+		ArgumentNullException.ThrowIfNull(fallbackIconBrush);
+
+		_themedIconBrush = new ThemeResourceSource<Brush>(this, iconBrushKey, fallbackIconBrush);
+		_themedIconBrush.Changed += (_, _) => CoerceValue(IconBrushProperty);
+
+		// WPF coerces a default value only on request, so this call makes an unset property read as the brush of the key.
+		CoerceValue(IconBrushProperty);
+	}
+
+	/// <summary>Resolves the brush of the key, which an unset <c>IconBrush</c> coerces to.</summary>
+	private Brush GetThemedIconBrush() => _themedIconBrush.Value;
 
 	/// <include file="../../docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='HoverPreviewOpacity']/*"/>
 	public double HoverPreviewOpacity

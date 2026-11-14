@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -18,8 +19,13 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 		name: nameof(IconBrush),
 		propertyType: typeof(Brush),
 		ownerType: typeof(LineStatusIconMarginBase),
-		typeMetadata: new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender),
-		validateValueCallback: ValidateIconBrush
+
+		typeMetadata: new FrameworkPropertyMetadata(
+			defaultValue: null,
+			flags: FrameworkPropertyMetadataOptions.AffectsRender,
+			propertyChangedCallback: null,
+			coerceValueCallback: (margin, value) => value ?? ((LineStatusIconMarginBase)margin).GetThemedIconBrush()
+		)
 	);
 
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconGeometryProperty']/*"/>
@@ -32,19 +38,11 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	);
 
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconBrush']/*"/>
-	/// <exception cref="ArgumentException">
-	/// The value assigned through <c>SetValue</c> or XAML is <see langword="null"/>; the property's validation
-	/// callback rejects it. A direct assignment of <see langword="null"/> throws <see cref="ArgumentNullException"/> from the setter
-	/// before the callback runs.
-	/// </exception>
+	[AllowNull]
 	public Brush IconBrush
 	{
-		get => (Brush)GetValue(IconBrushProperty);
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			SetValue(IconBrushProperty, value);
-		}
+		get => (Brush?)GetValue(IconBrushProperty) ?? GetThemedIconBrush();
+		set => SetValue(IconBrushProperty, value);
 	}
 
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconGeometry']/*"/>
@@ -165,9 +163,6 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 			drawingContext.Pop();
 		}
 	}
-
-	/// <summary>Rejects <see langword="null"/> so XAML and <c>SetValue</c> assignments cannot crash the render pass.</summary>
-	private static bool ValidateIconBrush(object value) => RejectNullValue(value);
 
 	/// <summary>Rejects <see langword="null"/> so XAML and <c>SetValue</c> assignments cannot crash the render pass.</summary>
 	private static bool ValidateIconGeometry(object value) => RejectNullValue(value);

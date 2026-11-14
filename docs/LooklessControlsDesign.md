@@ -418,8 +418,8 @@ A drawn surface paints with fields, and it learns the theme once instead of at e
 `ThemeResourceSource` is the one mechanism for an element that draws (the overview ruler, a margin) and for a
 drawn object that is not an element (a renderer, a colorizer, a generator).
 
-- **A source is bound to an element in the tree.** A control uses itself, a margin uses the text area it sits
-  in, and a renderer or a generator uses the text view it draws on. WPF calls `SetResourceReference` on the
+- **A source is bound to an element in the tree.** A control or a margin uses itself, and a renderer or a
+  generator uses the text view it draws on. WPF calls `SetResourceReference` on the
   owner through an attached property that the source registers for each key, and Avalonia subscribes to
   `GetResourceObservable`. Both report a new value after a variant switch or an override.
 - **The source treats `UnsetValue` as unresolved.** Avalonia reports it before the element is attached and the

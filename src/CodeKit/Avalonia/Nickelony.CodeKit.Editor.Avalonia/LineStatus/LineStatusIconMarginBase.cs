@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -25,10 +26,10 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	private static readonly Geometry s_emptyIconGeometry = new StreamGeometry();
 
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconBrushProperty']/*"/>
-	public static readonly StyledProperty<IBrush> IconBrushProperty = AvaloniaProperty.Register<LineStatusIconMarginBase, IBrush>(
+	public static readonly StyledProperty<IBrush?> IconBrushProperty = AvaloniaProperty.Register<LineStatusIconMarginBase, IBrush?>(
 		nameof(IconBrush),
-		defaultValue: Brushes.Gray,
-		validate: static value => RejectNullValue(value)
+		defaultValue: null,
+		coerce: static (margin, value) => value ?? ((LineStatusIconMarginBase)margin).GetThemedIconBrush()
 	);
 
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconGeometryProperty']/*"/>
@@ -41,14 +42,11 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	static LineStatusIconMarginBase() => AffectsRender<LineStatusIconMarginBase>(IconBrushProperty, IconGeometryProperty);
 
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconBrush']/*"/>
+	[AllowNull]
 	public IBrush IconBrush
 	{
-		get => GetValue(IconBrushProperty);
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			SetValue(IconBrushProperty, value);
-		}
+		get => GetValue(IconBrushProperty) ?? GetThemedIconBrush();
+		set => SetValue(IconBrushProperty, value);
 	}
 
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconGeometry']/*"/>

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Pen = Avalonia.Media.IPen;
@@ -14,6 +15,7 @@ using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Pen = System.Windows.Media.Pen;
@@ -49,7 +51,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView);
 
 		Assert.IsEmpty(ReadGuides(Render(renderer, editor.TextArea.TextView)));
 	}
@@ -64,7 +66,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView);
 
 		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
 
@@ -83,7 +85,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView);
 
 		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
 
@@ -103,7 +105,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView);
 		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
 
 		// Each tab reaches the next stop, so the second tab adds a guide one indentation step right of the first.
@@ -126,7 +128,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		using HostWindow twoColumnWindow = TestHost.ShowInHostWindow(twoColumnEditor);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(fourColumnEditor.TextArea.TextView);
 
 		Assert.HasCount(1, ReadGuides(Render(renderer, fourColumnEditor.TextArea.TextView)));
 		Assert.HasCount(2, ReadGuides(Render(renderer, twoColumnEditor.TextArea.TextView)));
@@ -142,7 +144,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.HasCount(3, editor.TextArea.TextView.VisualLines);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView);
 
 		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
 
@@ -160,7 +162,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.HasCount(2, editor.TextArea.TextView.VisualLines);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView);
 
 		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
 
@@ -180,7 +182,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.HasCount(3, editor.TextArea.TextView.VisualLines);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView);
 
 		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
 		double blankTop = editor.TextArea.TextView.VisualLines[1].VisualTop - editor.TextArea.TextView.ScrollOffset.Y;
@@ -200,7 +202,7 @@ public abstract class IndentationGuideRendererTestsBase
 
 		Assert.HasCount(3, editor.TextArea.TextView.VisualLines);
 
-		var renderer = new IndentationGuideRenderer();
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView);
 
 		Guide[] guides = ReadGuides(Render(renderer, editor.TextArea.TextView));
 		double blankTop = editor.TextArea.TextView.VisualLines[1].VisualTop - editor.TextArea.TextView.ScrollOffset.Y;
@@ -225,7 +227,7 @@ public abstract class IndentationGuideRendererTestsBase
 		// The premise: the view is scrolled, so the document-relative top of the first visible line is not its viewport top.
 		Assert.IsGreaterThan(0.0, textView.ScrollOffset.Y);
 
-		Guide[] guides = ReadGuides(Render(new IndentationGuideRenderer(), textView));
+		Guide[] guides = ReadGuides(Render(new IndentationGuideRenderer(textView), textView));
 
 		Assert.IsNotEmpty(guides);
 		Assert.AreEqual(textView.VisualLines[0].VisualTop - textView.ScrollOffset.Y, guides.Min(guide => guide.Top), 1.0);
@@ -244,7 +246,7 @@ public abstract class IndentationGuideRendererTestsBase
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		Pen pen = CreatePen(Colors.Red);
-		var renderer = new IndentationGuideRenderer { Pen = pen };
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView) { Pen = pen };
 
 		DrawingGroup? drawing = Render(renderer, editor.TextArea.TextView);
 
@@ -389,7 +391,7 @@ public abstract class IndentationGuideRendererTestsBase
 		Pen pen = CreatePen(Colors.Gray);
 		Pen activePen = CreatePen(Colors.Red);
 
-		var renderer = new IndentationGuideRenderer { Pen = pen, ActivePen = activePen };
+		var renderer = new IndentationGuideRenderer(editor.TextArea.TextView) { Pen = pen, ActivePen = activePen };
 
 		editor.CaretOffset = editor.Document.GetLineByNumber(2).Offset + 4;
 
@@ -412,17 +414,21 @@ public abstract class IndentationGuideRendererTestsBase
 			editor.CaretOffset = editor.Document.GetLineByNumber(3).Offset;
 		}
 
-		new IndentationGuideRenderer().Dispose();
+		new IndentationGuideRenderer(new TextView()).Dispose();
 	}
 
 	[TestMethod]
-	public void Constructor_NullTextArea_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new IndentationGuideRenderer(null!));
+	public void Constructor_NullTextArea_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new IndentationGuideRenderer((TextArea)null!));
 
 	[TestMethod]
-	public void ActivePen_NullPen_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new IndentationGuideRenderer().ActivePen = null!);
+	public void Constructor_NullTextView_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new IndentationGuideRenderer((TextView)null!));
 
 	[TestMethod]
-	public void Draw_WithoutAVisualLineState_DrawsNothing() => Assert.IsEmpty(ReadGuides(Render(new IndentationGuideRenderer(), new TextView())));
+	public void Draw_WithoutAVisualLineState_DrawsNothing()
+	{
+		var textView = new TextView();
+		Assert.IsEmpty(ReadGuides(Render(new IndentationGuideRenderer(textView), textView)));
+	}
 
 	/// <summary>Draws the guides after the view laid its lines out again, which a caret that changes line invalidates.</summary>
 	private Guide[] ReadLaidOutGuides(TextEditor editor, IndentationGuideRenderer renderer)

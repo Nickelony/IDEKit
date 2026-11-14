@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Diagnostics;
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 #if AVALONIAEDIT
@@ -8,12 +10,14 @@ using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
@@ -32,14 +36,17 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
 /// <summary>Renders diagnostic underlines in a text view.</summary>
 /// <remarks>
-/// <see cref="ApplySegments"/> anchors each segment to the document the view shows, so an underline follows the edits made after it until the next
-/// <see cref="ApplySegments"/> replaces the set: an insertion before a segment moves it, and a deletion over it shrinks it, or removes its underline
-/// when the deletion covers it whole. A document replaced in the view draws nothing until the next <see cref="ApplySegments"/>.
-/// Each pen starts as a sample so the renderer is visible without configuration. Assign pens that match the host's theme, because the sample
-/// colors are fixed, and invalidate the view after a pen changes. The renderer draws in <see cref="KnownLayer.Selection"/> by default,
+/// <see cref="ApplySegments"/> anchors
+/// each segment to the document the view shows, so an underline follows the edits made after it until the next <see cref="ApplySegments"/>
+/// replaces the set: an insertion before a segment moves it, and a deletion over it shrinks it, or removes its underline when the deletion
+/// covers it whole. A document replaced in the view draws nothing until the next <see cref="ApplySegments"/>. The colors of the underlines
+/// are the keys <see cref="EditorResourceKeys.DiagnosticsRendererErrorBrush"/>, <see cref="EditorResourceKeys.DiagnosticsRendererWarningBrush"/>,
+/// <see cref="EditorResourceKeys.DiagnosticsRendererInformationBrush"/> and <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>,
+/// which the text view resolves, so a switch of the theme variant repaints the view. A pen that the host
+/// assigns outranks its key, and its thickness is the host's. The renderer draws in <see cref="KnownLayer.Selection"/> by default,
 /// and <see cref="Layer"/> describes when to change it. The renderer is single-threaded, so call its members from the thread that owns the view.
-/// An <c>EditorVisualPalette</c> assigns the pens of a theme in one call. <see cref="GeometryOptions"/> sets the shape of the underline
-/// of each severity and the layout of a squiggle, and leaves the colors and the thickness to the pens.
+/// <see cref="GeometryOptions"/> sets the shape of the underline of each severity and the layout of a squiggle, and leaves the colors
+/// and the thickness to the pens.
 /// </remarks>
 public sealed class DiagnosticsRenderer : IBackgroundRenderer
 {
@@ -47,17 +54,28 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	internal const double MinimumRenderableRectangleWidth = 2.0;
 
 	// The thickness that the default squiggle layout is sized for: the inset of a squiggle covers half of it and the miter tip of a trough.
-	private const double SampleSquiggleThickness = 1.0;
+	private const double SquiggleThickness = 1.0;
 
-	private static readonly Brush s_errorBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 224, r: 220, g: 76, b: 60));
-	private static readonly Brush s_warningBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 224, r: 226, g: 165, b: 44));
-	private static readonly Brush s_informationBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 224, r: 88, g: 170, b: 255));
-	private static readonly Brush s_hintBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 192, r: 166, g: 166, b: 166));
+	private const double HintThickness = 1.5;
 
-	private Pen _errorPen = SampleErrorPen;
-	private Pen _warningPen = SampleWarningPen;
-	private Pen _informationPen = SampleInformationPen;
-	private Pen _hintPen = SampleHintPen;
+	// The dash lengths are multiples of the thickness, so a hint reads as dots beside the solid squiggles.
+	private static readonly double[] s_hintDashPattern = [1.0, 3.0];
+
+	private static readonly Brush s_fallbackErrorBrush = new ArgbColor(A: 0xE0, R: 0xDC, G: 0x4C, B: 0x3C).ToBrush();
+	private static readonly Brush s_fallbackWarningBrush = new ArgbColor(A: 0xE0, R: 0xE2, G: 0xA5, B: 0x2C).ToBrush();
+	private static readonly Brush s_fallbackInformationBrush = new ArgbColor(A: 0xE0, R: 0x58, G: 0xAA, B: 0xFF).ToBrush();
+	private static readonly Brush s_fallbackHintBrush = new ArgbColor(A: 0xC0, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+
+	private readonly ThemePenSource _errorPenSource;
+	private readonly ThemePenSource _warningPenSource;
+	private readonly ThemePenSource _informationPenSource;
+	private readonly ThemePenSource _hintPenSource;
+
+	// A pen that the host assigned, which outranks the pen of the key.
+	private Pen? _errorPen;
+	private Pen? _warningPen;
+	private Pen? _informationPen;
+	private Pen? _hintPen;
 
 	// Reused across geometry builds: the lists are consumed synchronously while a build runs, so a build
 	// allocates nothing for the batching. The segment is reused the same way; it is
@@ -89,88 +107,52 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	private UnderlineSegment[] _segmentsByIndex = [];
 	private TextDocument? _segmentsDocument;
 
-	/// <summary>The sample pen the renderer installs by default for error underlines.</summary>
-	/// <remarks>
-	/// Assign <see cref="ErrorPen"/> for the host's own theme.
-	/// </remarks>
-	public static Pen SampleErrorPen { get; } = BrushAndPenFactory.CreatePen(s_errorBrush, SampleSquiggleThickness);
-
-	/// <summary>The sample pen the renderer installs by default for warning underlines.</summary>
-	/// <remarks>
-	/// Assign <see cref="WarningPen"/> for the host's own theme.
-	/// </remarks>
-	public static Pen SampleWarningPen { get; } = BrushAndPenFactory.CreatePen(s_warningBrush, SampleSquiggleThickness);
-
-	/// <summary>The sample pen the renderer installs by default for information underlines.</summary>
-	/// <remarks>
-	/// Assign <see cref="InformationPen"/> for the host's own theme.
-	/// </remarks>
-	public static Pen SampleInformationPen { get; } = BrushAndPenFactory.CreatePen(s_informationBrush, SampleSquiggleThickness);
-
-	/// <summary>The sample pen the renderer installs by default for hint underlines.</summary>
-	/// <remarks>
-	/// Assign <see cref="HintPen"/> for the host's own theme.
-	/// </remarks>
-	public static Pen SampleHintPen { get; } = BrushAndPenFactory.CreateDashedPen(s_hintBrush, 1.5, [1.0, 3.0]);
-
 	/// <summary>The pen that draws error underlines.</summary>
-	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The default is a sample pen; hosts should assign a theme-appropriate pen. Changing the pen does not redraw the view by itself.
+	/// The getter returns the pen the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererErrorBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key. Changing the pen does not redraw the view by itself.
 	/// </remarks>
+	[AllowNull]
 	public Pen ErrorPen
 	{
-		get => _errorPen;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_errorPen = value;
-		}
+		get => _errorPen ?? _errorPenSource.Value;
+		set => _errorPen = value;
 	}
 
 	/// <summary>The pen that draws warning underlines.</summary>
-	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The default is a sample pen; see <see cref="ErrorPen"/> for the theming guidance.
+	/// The getter returns the pen the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererWarningBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
+	[AllowNull]
 	public Pen WarningPen
 	{
-		get => _warningPen;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_warningPen = value;
-		}
+		get => _warningPen ?? _warningPenSource.Value;
+		set => _warningPen = value;
 	}
 
 	/// <summary>The pen that draws information underlines.</summary>
-	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The default is a sample pen; see <see cref="ErrorPen"/> for the theming guidance.
+	/// The getter returns the pen the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererInformationBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
+	[AllowNull]
 	public Pen InformationPen
 	{
-		get => _informationPen;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_informationPen = value;
-		}
+		get => _informationPen ?? _informationPenSource.Value;
+		set => _informationPen = value;
 	}
 
 	/// <summary>The pen that draws hint underlines.</summary>
-	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The default is a sample pen; see <see cref="ErrorPen"/> for the theming guidance.
+	/// The getter returns the pen the host assigned, or a dotted pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
+	[AllowNull]
 	public Pen HintPen
 	{
-		get => _hintPen;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_hintPen = value;
-		}
+		get => _hintPen ?? _hintPenSource.Value;
+		set => _hintPen = value;
 	}
 
 	/// <summary>
@@ -199,7 +181,20 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	public DiagnosticsRenderer(TextView textView)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
+
 		_textView = textView;
+
+		_errorPenSource = new ThemePenSource(owner: textView, brushKey: EditorResourceKeys.DiagnosticsRendererErrorBrush, fallbackBrush: s_fallbackErrorBrush, thickness: SquiggleThickness);
+		_warningPenSource = new ThemePenSource(owner: textView, brushKey: EditorResourceKeys.DiagnosticsRendererWarningBrush, fallbackBrush: s_fallbackWarningBrush, thickness: SquiggleThickness);
+		_informationPenSource = new ThemePenSource(owner: textView, brushKey: EditorResourceKeys.DiagnosticsRendererInformationBrush, fallbackBrush: s_fallbackInformationBrush, thickness: SquiggleThickness);
+		_hintPenSource = new ThemePenSource(owner: textView, brushKey: EditorResourceKeys.DiagnosticsRendererHintBrush, fallbackBrush: s_fallbackHintBrush, thickness: HintThickness, dashPattern: s_hintDashPattern);
+
+		void Redraw(object? sender, EventArgs e) => _textView.InvalidateLayer(Layer);
+
+		_errorPenSource.Changed += Redraw;
+		_warningPenSource.Changed += Redraw;
+		_informationPenSource.Changed += Redraw;
+		_hintPenSource.Changed += Redraw;
 	}
 
 	/// <summary>The layer the renderer draws in.</summary>
@@ -415,10 +410,10 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			_geometryKey = key;
 		}
 
-		DrawUnderline(drawingContext, _errorGeometry, _errorPen);
-		DrawUnderline(drawingContext, _warningGeometry, _warningPen);
-		DrawUnderline(drawingContext, _informationGeometry, _informationPen);
-		DrawUnderline(drawingContext, _hintGeometry, _hintPen);
+		DrawUnderline(drawingContext, _errorGeometry, ErrorPen);
+		DrawUnderline(drawingContext, _warningGeometry, WarningPen);
+		DrawUnderline(drawingContext, _informationGeometry, InformationPen);
+		DrawUnderline(drawingContext, _hintGeometry, HintPen);
 	}
 
 	/// <summary>Collects the visible rectangles of the applied segments per severity and builds one batched geometry for each severity.</summary>

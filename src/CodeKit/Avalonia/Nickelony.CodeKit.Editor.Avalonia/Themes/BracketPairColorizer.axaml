@@ -1,0 +1,28 @@
+<!-- The Light, Dark and HighContrast values of the keys of BracketPairColorizer, which draw the bracket colorizer. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="BracketPairColorizerDepth1Brush" Color="#0431FA" />
+			<SolidColorBrush x:Key="BracketPairColorizerDepth2Brush" Color="#319331" />
+			<SolidColorBrush x:Key="BracketPairColorizerDepth3Brush" Color="#7B3814" />
+			<SolidColorBrush x:Key="BracketPairColorizerUnmatchedBrush" Color="#E54B4B" />
+			<SolidColorBrush x:Key="BracketPairColorizerMatchBackground" Color="#60808080" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="BracketPairColorizerDepth1Brush" Color="#FFD700" />
+			<SolidColorBrush x:Key="BracketPairColorizerDepth2Brush" Color="#DA70D6" />
+			<SolidColorBrush x:Key="BracketPairColorizerDepth3Brush" Color="#179FFF" />
+			<SolidColorBrush x:Key="BracketPairColorizerUnmatchedBrush" Color="#FF6464" />
+			<SolidColorBrush x:Key="BracketPairColorizerMatchBackground" Color="#40FFFFFF" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="BracketPairColorizerDepth1Brush" Color="#FFD700" />
+			<SolidColorBrush x:Key="BracketPairColorizerDepth2Brush" Color="#DA70D6" />
+			<SolidColorBrush x:Key="BracketPairColorizerDepth3Brush" Color="#87CEFA" />
+			<SolidColorBrush x:Key="BracketPairColorizerUnmatchedBrush" Color="#FF6B6B" />
+			<SolidColorBrush x:Key="BracketPairColorizerMatchBackground" Color="#66FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

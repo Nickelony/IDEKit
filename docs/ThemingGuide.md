@@ -12,7 +12,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.Toolkit.QuickPick.Wpf`, `Nickelony.Toolkit.QuickPick.Avalonia` | `QuickPickBox` | `QuickPickResourceKeys` |
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
 | `Nickelony.Toolkit.DragDrop.Wpf`, `Nickelony.Toolkit.DragDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragDropResourceKeys` |
-| `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, `DiffPanel`, `MergePanel`, the find matches, the tints and icons of a diff, a merge and an inline review, and the editor surface | `EditorResourceKeys` |
+| `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, `DiffPanel`, `MergePanel`, the editor surface, and the drawn surfaces: the find matches, the tints and icons of a diff, a merge and an inline review, the overview ruler, the squiggles, the indentation guides, the bracket colors and the margins | `EditorResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `ChangeReviewPanel` | `DocumentViewsResourceKeys` |
 | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion window, the WPF completion tooltip, the code-action menu and the list of the breadcrumb siblings | `LanguageFeaturesResourceKeys` |
 | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `ChatTranscriptView` and the colors of rendered Markdown, which no other control owns | `MarkdownResourceKeys` |

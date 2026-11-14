@@ -1,14 +1,26 @@
 #if AVALONIAEDIT
+using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
+using Nickelony.CodeKit.Editor.Avalonia.Brackets;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
+using Nickelony.CodeKit.Editor.Avalonia.Folding;
+using Nickelony.CodeKit.Editor.Avalonia.Indentation;
+using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Nickelony.CodeKit.Editor.Avalonia.Overview;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using ResourceKey = string;
 #else
 using System.Windows;
+using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
+using Nickelony.CodeKit.Editor.Wpf.Brackets;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
+using Nickelony.CodeKit.Editor.Wpf.Folding;
+using Nickelony.CodeKit.Editor.Wpf.Indentation;
+using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+using Nickelony.CodeKit.Editor.Wpf.Overview;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 using ResourceKey = System.Windows.ComponentResourceKey;
 #endif // AVALONIAEDIT
@@ -165,6 +177,84 @@ public static class EditorResourceKeys
 	/// </summary>
 	public static ResourceKey DiagnosticTagColorizerDeprecatedStrikeBrush { get; } =
 		Create(typeof(DiagnosticTagColorizer), nameof(DiagnosticTagColorizerDeprecatedStrikeBrush));
+
+	/// <summary>The background of the overview ruler and its minimap, which shows behind the marks.</summary>
+	public static ResourceKey OverviewRulerBackground { get; } = Create(typeof(OverviewRuler), nameof(OverviewRulerBackground));
+
+	/// <summary>The band that shows the viewport of the editor, in the strip and over the minimap.</summary>
+	public static ResourceKey OverviewRulerViewportBrush { get; } = Create(typeof(OverviewRuler), nameof(OverviewRulerViewportBrush));
+
+	/// <summary>The mark of a line with an error diagnostic on the overview ruler.</summary>
+	public static ResourceKey OverviewRulerErrorBrush { get; } = Create(typeof(OverviewRuler), nameof(OverviewRulerErrorBrush));
+
+	/// <summary>The mark of a line with a warning diagnostic on the overview ruler.</summary>
+	public static ResourceKey OverviewRulerWarningBrush { get; } = Create(typeof(OverviewRuler), nameof(OverviewRulerWarningBrush));
+
+	/// <summary>The mark of a line with an information diagnostic on the overview ruler.</summary>
+	public static ResourceKey OverviewRulerInformationBrush { get; } = Create(typeof(OverviewRuler), nameof(OverviewRulerInformationBrush));
+
+	/// <summary>The mark of a line with a hint diagnostic on the overview ruler.</summary>
+	public static ResourceKey OverviewRulerHintBrush { get; } = Create(typeof(OverviewRuler), nameof(OverviewRulerHintBrush));
+
+	/// <summary>The mark of a line with a find match on the overview ruler.</summary>
+	public static ResourceKey OverviewRulerFindMatchBrush { get; } = Create(typeof(OverviewRuler), nameof(OverviewRulerFindMatchBrush));
+
+	/// <summary>The mark of the caret line on the overview ruler.</summary>
+	public static ResourceKey OverviewRulerCaretBrush { get; } = Create(typeof(OverviewRuler), nameof(OverviewRulerCaretBrush));
+
+	/// <summary>The color of the squiggle under an error diagnostic.</summary>
+	public static ResourceKey DiagnosticsRendererErrorBrush { get; } = Create(typeof(DiagnosticsRenderer), nameof(DiagnosticsRendererErrorBrush));
+
+	/// <summary>The color of the squiggle under a warning diagnostic.</summary>
+	public static ResourceKey DiagnosticsRendererWarningBrush { get; } = Create(typeof(DiagnosticsRenderer), nameof(DiagnosticsRendererWarningBrush));
+
+	/// <summary>The color of the squiggle under an information diagnostic.</summary>
+	public static ResourceKey DiagnosticsRendererInformationBrush { get; } = Create(typeof(DiagnosticsRenderer), nameof(DiagnosticsRendererInformationBrush));
+
+	/// <summary>The color of the dotted line under a hint diagnostic.</summary>
+	public static ResourceKey DiagnosticsRendererHintBrush { get; } = Create(typeof(DiagnosticsRenderer), nameof(DiagnosticsRendererHintBrush));
+
+	/// <summary>The color of an indentation guide.</summary>
+	public static ResourceKey IndentationGuideRendererBrush { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererBrush));
+
+	/// <summary>The color of the indentation guide of the scope that holds the caret.</summary>
+	public static ResourceKey IndentationGuideRendererBrushActive { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererBrushActive));
+
+	/// <summary>The thickness of an indentation guide, in device-independent pixels.</summary>
+	public static ResourceKey IndentationGuideRendererThickness { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererThickness));
+
+	/// <summary>The thickness of the indentation guide of the scope that holds the caret, in device-independent pixels.</summary>
+	public static ResourceKey IndentationGuideRendererThicknessActive { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererThicknessActive));
+
+	/// <summary>The color of a matched bracket at the outermost nesting depth, which the deeper depths follow in turn.</summary>
+	public static ResourceKey BracketPairColorizerDepth1Brush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth1Brush));
+
+	/// <summary>The color of a matched bracket at the second nesting depth.</summary>
+	public static ResourceKey BracketPairColorizerDepth2Brush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth2Brush));
+
+	/// <summary>The color of a matched bracket at the third nesting depth, after which the colors repeat from the first.</summary>
+	public static ResourceKey BracketPairColorizerDepth3Brush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth3Brush));
+
+	/// <summary>The color of a bracket that has no partner.</summary>
+	public static ResourceKey BracketPairColorizerUnmatchedBrush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerUnmatchedBrush));
+
+	/// <summary>The background of the bracket at the caret and its partner.</summary>
+	public static ResourceKey BracketPairColorizerMatchBackground { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerMatchBackground));
+
+	/// <summary>The fill of the bookmark icon.</summary>
+	public static ResourceKey BookmarkMarginIconBrush { get; } = Create(typeof(BookmarkMargin), nameof(BookmarkMarginIconBrush));
+
+	/// <summary>The fill of the bar that marks a changed line.</summary>
+	public static ResourceKey ChangeMarkerMarginMarkerBrush { get; } = Create(typeof(ChangeMarkerMargin), nameof(ChangeMarkerMarginMarkerBrush));
+
+	/// <summary>The fill of the icon of a line-status margin that has no key of its own.</summary>
+	public static ResourceKey LineStatusIconMarginBaseIconBrush { get; } = Create(typeof(LineStatusIconMarginBase), nameof(LineStatusIconMarginBaseIconBrush));
+
+	/// <summary>The color of the fold chevrons.</summary>
+	public static ResourceKey FoldingChevronMarginBrush { get; } = Create(typeof(FoldingChevronMargin), nameof(FoldingChevronMarginBrush));
+
+	/// <summary>The thickness of the stroke of the fold chevrons, in device-independent pixels.</summary>
+	public static ResourceKey FoldingChevronMarginThickness { get; } = Create(typeof(FoldingChevronMargin), nameof(FoldingChevronMarginThickness));
 
 #if AVALONIAEDIT
 	/// <summary>The style class that <see cref="EditorSurface.ApplyStyle"/> adds to an editor, its text area and its text view.</summary>

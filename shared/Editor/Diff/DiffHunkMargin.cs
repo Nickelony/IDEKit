@@ -1,16 +1,21 @@
 using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
-#endif
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Brush = System.Windows.Media.Brush;
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -30,6 +35,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// </remarks>
 public sealed class DiffHunkMargin : LineStatusIconMarginBase
 {
+	private static readonly Brush s_fallbackIconBrush = new ArgbColor(A: 0xE0, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+
 	private readonly Func<DiffHunk, LineSpan> _lines;
 	private readonly Action<DiffHunk> _activate;
 
@@ -40,6 +47,7 @@ public sealed class DiffHunkMargin : LineStatusIconMarginBase
 	/// <param name="activate">Runs the action of a hunk when its icon is clicked.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	public DiffHunkMargin(Geometry icon, Func<DiffHunk, LineSpan> lines, Action<DiffHunk> activate)
+		: base(EditorResourceKeys.DiffPanelActionIconBrush, s_fallbackIconBrush)
 	{
 		ArgumentNullException.ThrowIfNull(icon);
 		ArgumentNullException.ThrowIfNull(lines);
@@ -50,8 +58,6 @@ public sealed class DiffHunkMargin : LineStatusIconMarginBase
 
 		IconGeometry = icon;
 		HoverPreviewOpacity = 0.0;
-
-		DiffEditorOperations.FollowActionIconBrush(this);
 	}
 
 	/// <summary>Assigns the hunks to mark and repaints the gutter.</summary>

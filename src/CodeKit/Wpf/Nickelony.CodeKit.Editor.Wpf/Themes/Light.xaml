@@ -48,4 +48,43 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelTitleForeground}" Color="#616161" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelConflictLineBrush}" Color="#40D29922" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelResolvedLineBrush}" Color="#281F6FEB" />
+
+	<!-- OverviewRuler -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerBackground}" Color="#20808080" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerViewportBrush}" Color="#38808080" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerErrorBrush}" Color="#DC4C3C" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerWarningBrush}" Color="#E2A52C" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerInformationBrush}" Color="#58AAFF" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerHintBrush}" Color="#A6A6A6" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerFindMatchBrush}" Color="#F58220" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerCaretBrush}" Color="#969696" />
+
+	<!-- DiagnosticsRenderer -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiagnosticsRendererErrorBrush}" Color="#E0DC4C3C" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiagnosticsRendererWarningBrush}" Color="#E0E2A52C" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiagnosticsRendererInformationBrush}" Color="#E058AAFF" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiagnosticsRendererHintBrush}" Color="#C0808080" />
+
+	<!-- IndentationGuideRenderer -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.IndentationGuideRendererBrush}" Color="#70808080" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.IndentationGuideRendererBrushActive}" Color="#C0808080" />
+
+	<!-- BracketPairColorizer -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerDepth1Brush}" Color="#0431FA" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerDepth2Brush}" Color="#319331" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerDepth3Brush}" Color="#7B3814" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerUnmatchedBrush}" Color="#E54B4B" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerMatchBackground}" Color="#60808080" />
+
+	<!-- BookmarkMargin -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BookmarkMarginIconBrush}" Color="#E6A23C" />
+
+	<!-- ChangeMarkerMargin -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.ChangeMarkerMarginMarkerBrush}" Color="#1E90FF" />
+
+	<!-- LineStatusIconMarginBase -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.LineStatusIconMarginBaseIconBrush}" Color="#808080" />
+
+	<!-- FoldingChevronMargin -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FoldingChevronMarginBrush}" Color="#B4808080" />
 </ResourceDictionary>

@@ -25,15 +25,6 @@ internal sealed class SampleIndentationGuides : IDisposable
 		editor.TextArea.TextView.BackgroundRenderers.Add(_renderer);
 	}
 
-	/// <summary>Gives the guides the colors of the theme.</summary>
-	internal void ApplyTheme(SampleTheme theme)
-	{
-		SampleVisualPalettes.Create(theme).Apply(_renderer);
-
-		// A pen assigned to the renderer does not redraw the view.
-		_editor.TextArea.TextView.Redraw();
-	}
-
 	public void Dispose()
 	{
 		_editor.TextArea.TextView.BackgroundRenderers.Remove(_renderer);

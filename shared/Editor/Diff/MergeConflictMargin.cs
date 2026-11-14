@@ -1,14 +1,19 @@
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
-#endif
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Brush = System.Windows.Media.Brush;
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -26,18 +31,19 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// </remarks>
 internal sealed class MergeConflictMargin : LineStatusIconMarginBase
 {
+	private static readonly Brush s_fallbackIconBrush = new ArgbColor(A: 0xE0, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+
 	private readonly Action<int> _activate;
 
 	private IReadOnlyList<(int SegmentIndex, int Offset)> _conflicts = [];
 
 	internal MergeConflictMargin(Geometry icon, Action<int> activate)
+		: base(EditorResourceKeys.DiffPanelActionIconBrush, s_fallbackIconBrush)
 	{
 		_activate = activate;
 
 		IconGeometry = icon;
 		HoverPreviewOpacity = 0.0;
-
-		DiffEditorOperations.FollowActionIconBrush(this);
 	}
 
 	/// <summary>

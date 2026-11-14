@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -7,15 +8,19 @@ using AvaloniaEdit.Folding;
 using AvaloniaEdit.Rendering;
 using AvaloniaEdit.Utils;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
+using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
 #else
 using ICSharpCode.AvalonEdit.Folding;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Utils;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
 #endif // AVALONIAEDIT
 
@@ -36,10 +41,35 @@ public sealed partial class FoldingChevronMargin
 	private const double MinimumChevronExtent = 2.0;
 	private const double MaxChevronExtent = 4.0;
 
+	private const double FallbackThickness = 1.4;
+
+	private static readonly Brush s_fallbackBrush = new ArgbColor(A: 0xB4, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+
+	// The pen of the keys, which an unset ChevronPen coerces to.
+	private readonly ThemePenSource _penSource;
+
 	private FoldingManager? _foldingManager;
 
 	// Whether the pointer rests on the margin, which shows the chevron of every fold that starts on a visible line.
 	private bool _isPointerOver;
+
+	/// <summary>
+	/// Creates a margin whose chevrons take the pen of the keys <see cref="EditorResourceKeys.FoldingChevronMarginBrush"/>
+	/// and <see cref="EditorResourceKeys.FoldingChevronMarginThickness"/>.
+	/// </summary>
+	public FoldingChevronMargin()
+	{
+		_penSource = new ThemePenSource(
+			owner: this,
+			brushKey: EditorResourceKeys.FoldingChevronMarginBrush,
+			fallbackBrush: s_fallbackBrush,
+			thicknessKey: EditorResourceKeys.FoldingChevronMarginThickness,
+			FallbackThickness
+		);
+
+		_penSource.Changed += (_, _) => CoerceValue(ChevronPenProperty);
+		CoerceValue(ChevronPenProperty);
+	}
 
 	/// <include file="../../docs/FoldingChevronMargin.xml" path="doc/members/member[@name='FoldingManager']/*"/>
 	public FoldingManager? FoldingManager
@@ -55,6 +85,9 @@ public sealed partial class FoldingChevronMargin
 			InvalidateVisual();
 		}
 	}
+
+	/// <summary>Resolves the pen of the keys, which an unset <c>ChevronPen</c> coerces to.</summary>
+	private Pen GetThemedChevronPen() => _penSource.Value;
 
 	/// <summary>Reads the width the margin was last rendered at.</summary>
 	/// <returns>The rendered width in device-independent units.</returns>

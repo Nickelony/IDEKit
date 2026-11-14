@@ -15,6 +15,14 @@
 				<ResourceInclude Source="/Themes/EditorSurface.axaml" />
 				<ResourceInclude Source="/Themes/FindBar.axaml" />
 				<ResourceInclude Source="/Themes/FindMatchRenderer.axaml" />
+				<ResourceInclude Source="/Themes/OverviewRuler.axaml" />
+				<ResourceInclude Source="/Themes/DiagnosticsRenderer.axaml" />
+				<ResourceInclude Source="/Themes/IndentationGuideRenderer.axaml" />
+				<ResourceInclude Source="/Themes/BracketPairColorizer.axaml" />
+				<ResourceInclude Source="/Themes/BookmarkMargin.axaml" />
+				<ResourceInclude Source="/Themes/ChangeMarkerMargin.axaml" />
+				<ResourceInclude Source="/Themes/LineStatusIconMarginBase.axaml" />
+				<ResourceInclude Source="/Themes/FoldingChevronMargin.axaml" />
 				<ResourceInclude Source="/Themes/DiffPanel.axaml" />
 				<ResourceInclude Source="/Themes/MergePanel.axaml" />
 			</ResourceDictionary.MergedDictionaries>

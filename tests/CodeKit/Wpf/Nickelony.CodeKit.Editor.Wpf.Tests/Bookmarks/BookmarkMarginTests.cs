@@ -28,18 +28,17 @@ public sealed class BookmarkMarginTests : BookmarkMarginTestsBase
 	}
 
 	[TestMethod]
-	public void IconBrushProperty_DefaultIsFrozenAmber_AffectsRender()
+	public void IconBrushProperty_WithoutATheme_IsTheFrozenAmberFallback_AndAffectsRender()
 	{
-		// Reading the sample brush runs BookmarkMargin's static registration (the metadata override), so the
-		// metadata read below does not depend on another test having created an instance first.
-		Brush sampleBrush = BookmarkMargin.SampleIconBrush;
+		var tracker = new BookmarkTracker(() => new TextDocument());
+		var margin = new BookmarkMargin(tracker, tracker);
+
+		var brush = (SolidColorBrush)margin.IconBrush;
+
+		Assert.AreEqual(Color.FromRgb(0xE6, 0xA2, 0x3C), brush.Color);
+		Assert.IsTrue(brush.IsFrozen);
 
 		var metadata = (FrameworkPropertyMetadata)BookmarkMargin.IconBrushProperty.GetMetadata(typeof(BookmarkMargin));
-		var defaultValue = (SolidColorBrush)metadata.DefaultValue;
-
-		Assert.AreSame(sampleBrush, defaultValue);
-		Assert.AreEqual(Color.FromRgb(0xE6, 0xA2, 0x3C), defaultValue.Color);
-		Assert.IsTrue(defaultValue.IsFrozen);
 
 		Assert.IsTrue(metadata.AffectsRender);
 		Assert.IsFalse(metadata.AffectsMeasure);

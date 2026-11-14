@@ -1,20 +1,22 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Brackets;
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Scanning;
 #if AVALONIAEDIT
-using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 #else
-using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Text;
+using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 #endif // AVALONIAEDIT
 
@@ -32,9 +34,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 /// <remarks>
 /// <para>
 /// Both features start off, so a new colorizer changes nothing until <see cref="IsPairColoringEnabled"/>
-/// or <see cref="IsMatchHighlightEnabled"/> is set. The brushes start with sample colors; an <c>EditorVisualPalette</c> assigns those of a theme
-/// in one call. A bracket colors with <see cref="PairBrushes"/> in turn by depth, an unmatched bracket with <see cref="UnmatchedBrush"/>,
-/// and the pair at the caret gets <see cref="MatchBackground"/>.
+/// or <see cref="IsMatchHighlightEnabled"/> is set. A bracket colors with <see cref="PairBrushes"/> in turn by depth,
+/// an unmatched bracket with <see cref="UnmatchedBrush"/>, and the pair at the caret gets <see cref="MatchBackground"/>.
+/// </para>
+/// <para>
+/// The colors of the depths
+/// are the keys <see cref="EditorResourceKeys.BracketPairColorizerDepth1Brush"/> to <see cref="EditorResourceKeys.BracketPairColorizerDepth3Brush"/>,
+/// which the text view resolves, so a switch of the theme variant repaints the view. <see cref="PairBrushes"/> outranks them, and so does a brush
+/// that the host assigns to another property.
 /// </para>
 /// <para>
 /// The colorizer adds itself to the line transformers of the text view, so it runs after the transformers added earlier
@@ -45,23 +52,26 @@ namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 /// </remarks>
 public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDisposable
 {
-	private static readonly Brush[] s_sampleBrushes =
-	[
-		BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0xFF, r: 0xFF, g: 0xD7, b: 0x00)),
-		BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0xFF, r: 0xDA, g: 0x70, b: 0xD6)),
-		BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0xFF, r: 0x17, g: 0x9F, b: 0xFF)),
-	];
-
-	private static readonly Brush s_sampleUnmatchedBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0xFF, r: 0xE5, g: 0x4B, b: 0x4B));
-	private static readonly Brush s_sampleMatchBackground = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x60, r: 0x80, g: 0x80, b: 0x80));
+	private static readonly Brush s_fallbackDepth1Brush = new ArgbColor(A: 0xFF, R: 0x04, G: 0x31, B: 0xFA).ToBrush();
+	private static readonly Brush s_fallbackDepth2Brush = new ArgbColor(A: 0xFF, R: 0x31, G: 0x93, B: 0x31).ToBrush();
+	private static readonly Brush s_fallbackDepth3Brush = new ArgbColor(A: 0xFF, R: 0x7B, G: 0x38, B: 0x14).ToBrush();
+	private static readonly Brush s_fallbackUnmatchedBrush = new ArgbColor(A: 0xFF, R: 0xE5, G: 0x4B, B: 0x4B).ToBrush();
+	private static readonly Brush s_fallbackMatchBackground = new ArgbColor(A: 0x60, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
 	private readonly TextArea _textArea;
 	private readonly DocumentVersionCache<IReadOnlyList<BracketToken>> _tokenCache = new();
 
-	private Brush[] _pairBrushes = s_sampleBrushes;
+	private readonly ThemeResourceSource<Brush>[] _depthSources;
 
-	private Brush _unmatchedBrush = s_sampleUnmatchedBrush;
-	private Brush _matchBackground = s_sampleMatchBackground;
+	private readonly ThemeResourceSource<Brush> _unmatchedSource;
+	private readonly ThemeResourceSource<Brush> _matchBackgroundSource;
+
+	// The brushes of the keys by depth, replaced when one of them changes, and the lists and brushes that the host assigned, which outrank them.
+	private Brush[] _themedPairBrushes;
+	private Brush[]? _pairBrushes;
+
+	private Brush? _unmatchedBrush;
+	private Brush? _matchBackground;
 
 	private IReadOnlyList<BracketPair> _pairs = BracketOperations.StandardPairs;
 	private CommentSyntax _comments;
@@ -84,7 +94,27 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 
 		_textArea = textArea;
 
-		textArea.TextView.LineTransformers.Add(this);
+		TextView textView = textArea.TextView;
+
+		_depthSources =
+		[
+			new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerDepth1Brush, s_fallbackDepth1Brush),
+			new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerDepth2Brush, s_fallbackDepth2Brush),
+			new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerDepth3Brush, s_fallbackDepth3Brush),
+		];
+
+		_unmatchedSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerUnmatchedBrush, s_fallbackUnmatchedBrush);
+		_matchBackgroundSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerMatchBackground, s_fallbackMatchBackground);
+
+		_themedPairBrushes = [.. _depthSources.Select(static source => source.Value)];
+
+		foreach (ThemeResourceSource<Brush> source in _depthSources)
+			source.Changed += (_, _) => HandleDepthBrushChanged();
+
+		_unmatchedSource.Changed += (_, _) => Redraw();
+		_matchBackgroundSource.Changed += (_, _) => Redraw();
+
+		textView.LineTransformers.Add(this);
 
 		textArea.TextView.DocumentChanged += HandleDocumentChanged;
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
@@ -156,17 +186,24 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	}
 
 	/// <summary>The brushes of the nesting depths, used in turn and repeated from the first when the nesting is deeper.</summary>
-	/// <exception cref="ArgumentNullException">The assigned list is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned list is empty or holds a <see langword="null"/> brush.</exception>
 	/// <remarks>
+	/// The getter returns the list the host assigned, or the brushes of the keys of the depths. Assigning <see langword="null"/> returns to the keys.
 	/// The list is copied. The brushes should be frozen, so a shared brush cannot change under the text view.
 	/// </remarks>
+	[AllowNull]
 	public IReadOnlyList<Brush> PairBrushes
 	{
-		get => _pairBrushes;
+		get => _pairBrushes ?? _themedPairBrushes;
 		set
 		{
-			ArgumentNullException.ThrowIfNull(value);
+			if (value is null)
+			{
+				_pairBrushes = null;
+				Redraw();
+
+				return;
+			}
 
 			Brush[] copy = [.. value];
 
@@ -179,28 +216,32 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	}
 
 	/// <summary>The brush of a bracket that has no partner.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.BracketPairColorizerUnmatchedBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
 	public Brush UnmatchedBrush
 	{
-		get => _unmatchedBrush;
+		get => _unmatchedBrush ?? _unmatchedSource.Value;
 		set
 		{
-			ArgumentNullException.ThrowIfNull(value);
-
 			_unmatchedBrush = value;
 			Redraw();
 		}
 	}
 
 	/// <summary>The background of the bracket at the caret and its partner.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.BracketPairColorizerMatchBackground"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
 	public Brush MatchBackground
 	{
-		get => _matchBackground;
+		get => _matchBackground ?? _matchBackgroundSource.Value;
 		set
 		{
-			ArgumentNullException.ThrowIfNull(value);
-
 			_matchBackground = value;
 			Redraw();
 		}
@@ -255,7 +296,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 			BracketToken token = tokens[index];
 
 			Brush? foreground = _isPairColoringEnabled ? ChooseForeground(token) : null;
-			Brush? background = IsHighlighted(token) ? _matchBackground : null;
+			Brush? background = IsHighlighted(token) ? MatchBackground : null;
 
 			if (foreground is null && background is null)
 				continue;
@@ -280,7 +321,21 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 		}
 	}
 
-	private Brush ChooseForeground(BracketToken token) => token.IsMatched ? _pairBrushes[token.Depth % _pairBrushes.Length] : _unmatchedBrush;
+	private Brush ChooseForeground(BracketToken token)
+	{
+		if (!token.IsMatched)
+			return UnmatchedBrush;
+
+		Brush[] pairBrushes = _pairBrushes ?? _themedPairBrushes;
+
+		return pairBrushes[token.Depth % pairBrushes.Length];
+	}
+
+	private void HandleDepthBrushChanged()
+	{
+		_themedPairBrushes = [.. _depthSources.Select(static source => source.Value)];
+		Redraw();
+	}
 
 	private bool IsHighlighted(BracketToken token) =>
 		_highlighted is { } highlighted && (token.Offset == highlighted.Offset || token.Offset == highlighted.PartnerOffset);

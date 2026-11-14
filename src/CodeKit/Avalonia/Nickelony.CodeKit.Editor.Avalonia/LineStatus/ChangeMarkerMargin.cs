@@ -1,8 +1,7 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
@@ -10,15 +9,11 @@ namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 /// <include file="../../../../../shared/docs/ChangeMarkerMargin.xml" path="doc/members/member[@name='ChangeMarkerMargin.Class']/*"/>
 public sealed partial class ChangeMarkerMargin : LineStatusMarginBase
 {
-	private static readonly ImmutableSolidColorBrush s_sampleMarkerBrush = BrushAndPenFactory.CreateBrush(
-		Color.FromRgb(SampleMarkerRed, SampleMarkerGreen, SampleMarkerBlue)
-	);
-
 	/// <include file="../../../../../shared/docs/ChangeMarkerMargin.xml" path="doc/members/member[@name='MarkerBrushProperty']/*"/>
-	public static readonly StyledProperty<IBrush> MarkerBrushProperty = AvaloniaProperty.Register<ChangeMarkerMargin, IBrush>(
+	public static readonly StyledProperty<IBrush?> MarkerBrushProperty = AvaloniaProperty.Register<ChangeMarkerMargin, IBrush?>(
 		nameof(MarkerBrush),
-		defaultValue: s_sampleMarkerBrush,
-		validate: static value => RejectNullValue(value)
+		defaultValue: null,
+		coerce: static (margin, value) => value ?? ((ChangeMarkerMargin)margin).GetThemedMarkerBrush()
 	);
 
 	static ChangeMarkerMargin()
@@ -28,18 +23,12 @@ public sealed partial class ChangeMarkerMargin : LineStatusMarginBase
 		AffectsRender<ChangeMarkerMargin>(MarkerBrushProperty);
 	}
 
-	/// <include file="../../../../../shared/docs/ChangeMarkerMargin.xml" path="doc/members/member[@name='SampleMarkerBrush']/*"/>
-	public static IBrush SampleMarkerBrush => s_sampleMarkerBrush;
-
 	/// <include file="../../../../../shared/docs/ChangeMarkerMargin.xml" path="doc/members/member[@name='MarkerBrush']/*"/>
+	[AllowNull]
 	public IBrush MarkerBrush
 	{
-		get => GetValue(MarkerBrushProperty);
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			SetValue(MarkerBrushProperty, value);
-		}
+		get => GetValue(MarkerBrushProperty) ?? GetThemedMarkerBrush();
+		set => SetValue(MarkerBrushProperty, value);
 	}
 
 	/// <inheritdoc/>

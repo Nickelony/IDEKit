@@ -34,12 +34,12 @@ public sealed class ChangeMarkerMarginTests : ChangeMarkerMarginTestsBase
 	}
 
 	[TestMethod]
-	public void MarkerBrushProperty_DefaultIsFrozenBlue_AffectsRender()
+	public void MarkerBrushProperty_WithoutATheme_IsTheFrozenBlueFallback_AndAffectsRender()
 	{
-		var defaultValue = (SolidColorBrush)ChangeMarkerMargin.MarkerBrushProperty.DefaultMetadata.DefaultValue;
+		var brush = (SolidColorBrush)new ChangeMarkerMargin(new StubLineStatusSource(() => null, [])).MarkerBrush;
 
-		Assert.AreEqual(Color.FromRgb(0x1E, 0x90, 0xFF), defaultValue.Color);
-		Assert.IsTrue(defaultValue.IsFrozen);
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x90, 0xFF), brush.Color);
+		Assert.IsTrue(brush.IsFrozen);
 
 		var metadata = (FrameworkPropertyMetadata)ChangeMarkerMargin.MarkerBrushProperty.GetMetadata(typeof(ChangeMarkerMargin));
 

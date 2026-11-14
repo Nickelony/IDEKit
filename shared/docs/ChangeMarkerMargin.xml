@@ -6,15 +6,11 @@
 			<remarks>
 			  The source is queried on every render pass; a source that does not notify requires the host to invalidate
 			  the margin when its marked lines change. The margin draws a narrow bar in <see cref="MarkerBrush" />, sized like a diff-view
-			  change bar and narrower than the default reserved width of the base class, and its sample brush keeps it visible without configuration.
-			  A host assigns <see cref="MarkerBrush" /> and <see cref="LineStatusMarginBase.MarginWidth" /> for its own identity, and an
-			  <c>EditorVisualPalette</c> assigns the brush together with the other themed visuals. The type is sealed,
+			  change bar and narrower than the default reserved width of the base class. The bar takes the brush of the key
+			  <see cref="EditorResourceKeys.ChangeMarkerMarginMarkerBrush" />, which the margin resolves through itself, so a switch of the theme variant repaints it.
+			  A host assigns <see cref="MarkerBrush" /> and <see cref="LineStatusMarginBase.MarginWidth" /> for its own identity. The type is sealed,
 			  so a different shape needs a margin derived from <see cref="LineStatusMarginBase" />.
 			</remarks>
-		</member>
-
-		<member name="SampleMarkerBrush">
-			<summary>The blue brush the margin installs as its default marker brush.</summary>
 		</member>
 
 		<member name="MarkerBrushProperty">
@@ -23,9 +19,9 @@
 
 		<member name="MarkerBrush">
 			<summary>The brush that draws the change markers.</summary>
-			<exception cref="ArgumentNullException">The assigned brush is <see langword="null" />.</exception>
 			<remarks>
-			  Defaults to <see cref="SampleMarkerBrush" />.
+			  The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.ChangeMarkerMarginMarkerBrush" />.
+			  Assigning <see langword="null" /> returns to the key.
 			</remarks>
 		</member>
 

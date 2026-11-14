@@ -888,16 +888,14 @@ since, and `ChangesVersionOf` translates the number a source gives a text into a
 `DiagnosticsControllerFactory.Create` underlines the diagnostics of one document. It installs a
 `DiagnosticsRenderer` in the text view, asks an `IDiagnosticsProvider` once the edits settle, and shows what an
 `IDiagnosticsSource` pushes, such as the diagnostics of a language server. Disposing the controller removes the
-renderer. The `palette` below is the host's `EditorVisualPalette`, which gives the renderer the pens of the host's
-theme (see the [editor usage guide](EditorUsageGuide.md#theming-the-visuals)).
+renderer, whose colors are theme keys (see the [editor usage guide](EditorUsageGuide.md#theming-the-visuals)).
 
 ```csharp
 using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
     editor.TextArea,
     documentUri,
     provider: null,
-    source: languageServerProvider,
-    configureRenderer: palette.Apply);
+    source: languageServerProvider);
 
 // The diagnostic under the pointer, found where its text is now.
 Diagnostic? diagnostic = diagnostics.FindAt(offset);

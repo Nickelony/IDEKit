@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
@@ -8,6 +10,7 @@ using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using AvaloniaEdit.Utils;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
 #else
@@ -18,6 +21,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Utils;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
 #endif // AVALONIAEDIT
@@ -50,9 +54,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// that stay deeper than that guide, and the renderer redraws the view when the caret changes line. Dispose the renderer to stop that.
 /// </para>
 /// <para>
-/// The renderer starts with sample pens so it is visible without configuration. Assign <see cref="Pen"/> and <see cref="ActivePen"/>
-/// for the host's theme; an <c>EditorVisualPalette</c> assigns both in one call. The host adds the renderer to the background renderers
-/// of the text view, so a text view shows no guides until it does.
+/// The pens are the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/>
+/// and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/> for a guide, and the keys that end in <c>Active</c> for the guide
+/// of the caret's scope. The text view resolves them, so a switch of the theme variant repaints the view, and a pen that the host assigns
+/// outranks its keys. The host adds the renderer to the background renderers of the text view, so a text view shows no guides until it does.
 /// </para>
 /// </remarks>
 public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
@@ -70,73 +75,93 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	/// </remarks>
 	private const int MaxActiveScanLines = 20000;
 
-	private static readonly Brush s_sampleBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0x80, g: 0x80, b: 0x80));
-	private static readonly Brush s_sampleActiveBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0xC0, r: 0x80, g: 0x80, b: 0x80));
+	private const double FallbackThickness = 1.0;
+
+	private static readonly Brush s_fallbackBrush = new ArgbColor(A: 0x70, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+	private static readonly Brush s_fallbackActiveBrush = new ArgbColor(A: 0xC0, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
 	private readonly TextArea? _textArea;
+	private readonly TextView _textView;
 
-	private Pen _pen = SamplePen;
-	private Pen _activePen = SampleActivePen;
+	private readonly ThemePenSource _penSource;
+	private readonly ThemePenSource _activePenSource;
+
+	// A pen that the host assigned, which outranks the pen of the keys.
+	private Pen? _pen;
+	private Pen? _activePen;
 
 	private int _markedCaretLine;
 	private bool _isDisposed;
 
 	/// <summary>Creates a renderer that draws the guides alone.</summary>
-	public IndentationGuideRenderer() { }
+	/// <param name="textView">
+	/// The text view whose resources give the guides their pens, and whose layer the renderer redraws when they change.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
+	public IndentationGuideRenderer(TextView textView)
+	{
+		ArgumentNullException.ThrowIfNull(textView);
+
+		_textView = textView;
+
+		_penSource = new ThemePenSource(
+			owner: textView,
+			brushKey: EditorResourceKeys.IndentationGuideRendererBrush,
+			fallbackBrush: s_fallbackBrush,
+			thicknessKey: EditorResourceKeys.IndentationGuideRendererThickness,
+			FallbackThickness
+		);
+
+		_activePenSource = new ThemePenSource(
+			owner: textView,
+			brushKey: EditorResourceKeys.IndentationGuideRendererBrushActive,
+			fallbackBrush: s_fallbackActiveBrush,
+			thicknessKey: EditorResourceKeys.IndentationGuideRendererThicknessActive,
+			FallbackThickness
+		);
+
+		_penSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
+		_activePenSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
+	}
 
 	/// <summary>Creates a renderer that also marks the guide of the caret's scope.</summary>
 	/// <param name="textArea">The text area whose caret decides the scope, and whose text view the renderer redraws.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	public IndentationGuideRenderer(TextArea textArea)
+		: this(textArea?.TextView ?? throw new ArgumentNullException(nameof(textArea)))
 	{
-		ArgumentNullException.ThrowIfNull(textArea);
-
 		_textArea = textArea;
 		_markedCaretLine = textArea.Caret.Line;
 
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
 	}
 
-	/// <summary>The sample pen the renderer starts with.</summary>
-	/// <remarks>
-	/// Assign <see cref="Pen"/> for the host's own theme.
-	/// </remarks>
-	public static Pen SamplePen { get; } = BrushAndPenFactory.CreatePen(s_sampleBrush, 1.0);
-
-	/// <summary>The sample pen of the active guide that the renderer starts with.</summary>
-	/// <remarks>
-	/// Assign <see cref="ActivePen"/> for the host's own theme.
-	/// </remarks>
-	public static Pen SampleActivePen { get; } = BrushAndPenFactory.CreatePen(s_sampleActiveBrush, 1.0);
-
 	/// <summary>The pen that draws the guides.</summary>
-	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The default is a sample pen. Changing the pen does not redraw the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
+	/// The getter returns the pen the host assigned, or a pen of the keys
+	/// <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/> and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/>.
+	/// Assigning <see langword="null"/> returns to the keys. Changing the pen does not redraw
+	/// the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
 	/// </remarks>
+	[AllowNull]
 	public Pen Pen
 	{
-		get => _pen;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_pen = value;
-		}
+		get => _pen ?? _penSource.Value;
+		set => _pen = value;
 	}
 
 	/// <summary>The pen that draws the guide of the caret's scope, which a renderer made without a text area never marks.</summary>
-	/// <exception cref="ArgumentNullException">The assigned pen is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Changing the pen does not redraw the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
+	/// The getter returns the pen the host assigned, or a pen of the keys
+	/// <see cref="EditorResourceKeys.IndentationGuideRendererBrushActive"/> and <see cref="EditorResourceKeys.IndentationGuideRendererThicknessActive"/>.
+	/// Assigning <see langword="null"/> returns to the keys. Changing the pen does not redraw
+	/// the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
 	/// </remarks>
+	[AllowNull]
 	public Pen ActivePen
 	{
-		get => _activePen;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_activePen = value;
-		}
+		get => _activePen ?? _activePenSource.Value;
+		set => _activePen = value;
 	}
 
 	/// <summary>The layer the renderer draws in.</summary>
@@ -171,8 +196,8 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		Vector scrollOffset = textView.ScrollOffset;
 		Size pixelSize = PixelSnapHelpers.GetPixelSize(textView);
 
-		Pen pen = _pen;
-		Pen activePen = _activePen;
+		Pen pen = Pen;
+		Pen activePen = ActivePen;
 
 		ActiveGuideSpan? active = FindActiveGuide(document, indentationSize, visualLines);
 

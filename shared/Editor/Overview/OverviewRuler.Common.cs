@@ -1,5 +1,7 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Editor.LineStatus;
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.CodeKit.Text.Diagnostics;
@@ -8,12 +10,16 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 #endif // AVALONIAEDIT
 
@@ -40,6 +46,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 /// find matches in the middle, and diagnostics on the right.
 /// </para>
 /// <para>
+/// The colors of the ruler are the keys of <see cref="EditorResourceKeys"/> that start with <c>OverviewRuler</c>, which the ruler
+/// resolves through itself, so a switch of the theme variant repaints it. A brush that the host assigns to a property outranks its key,
+/// and assigning <see langword="null"/> returns to the key.
+/// </para>
+/// <para>
 /// A minimap shows one line of the document as one block row, colored from <see cref="ColorSource"/>,
 /// and its window follows the scroll of the editor proportionally. It paints only the rows that a scroll, an edit or a recolor touched,
 /// and a document longer than <see cref="MinimapOptions.MaxColoredLineCount"/> paints in one color. The ruler subscribes to the editor and lives
@@ -52,7 +63,36 @@ public partial class OverviewRuler
 	private const double StripWidth = 14.0;
 	private const double MinBandHeight = 6.0;
 
+	private static readonly Brush s_fallbackBackground = new ArgbColor(A: 0x20, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+	private static readonly Brush s_fallbackViewportBrush = new ArgbColor(A: 0x38, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+	private static readonly Brush s_fallbackErrorBrush = new ArgbColor(A: 0xFF, R: 0xDC, G: 0x4C, B: 0x3C).ToBrush();
+	private static readonly Brush s_fallbackWarningBrush = new ArgbColor(A: 0xFF, R: 0xE2, G: 0xA5, B: 0x2C).ToBrush();
+	private static readonly Brush s_fallbackInformationBrush = new ArgbColor(A: 0xFF, R: 0x58, G: 0xAA, B: 0xFF).ToBrush();
+	private static readonly Brush s_fallbackHintBrush = new ArgbColor(A: 0xFF, R: 0xA6, G: 0xA6, B: 0xA6).ToBrush();
+	private static readonly Brush s_fallbackFindMatchBrush = new ArgbColor(A: 0xFF, R: 0xF5, G: 0x82, B: 0x20).ToBrush();
+	private static readonly Brush s_fallbackCaretBrush = new ArgbColor(A: 0xFF, R: 0x96, G: 0x96, B: 0x96).ToBrush();
+
 	private readonly TextEditor _editor;
+
+	// The brushes of the keys, and the brushes that the host assigned, which outrank them.
+	private readonly ThemeResourceSource<Brush> _backgroundSource;
+	private readonly ThemeResourceSource<Brush> _viewportSource;
+	private readonly ThemeResourceSource<Brush> _errorSource;
+	private readonly ThemeResourceSource<Brush> _warningSource;
+	private readonly ThemeResourceSource<Brush> _informationSource;
+	private readonly ThemeResourceSource<Brush> _hintSource;
+	private readonly ThemeResourceSource<Brush> _findMatchSource;
+	private readonly ThemeResourceSource<Brush> _caretSource;
+
+	private Brush? _background;
+	private Brush? _viewportBrush;
+	private Brush? _errorBrush;
+	private Brush? _warningBrush;
+	private Brush? _informationBrush;
+	private Brush? _hintBrush;
+	private Brush? _findMatchBrush;
+	private Brush? _caretBrush;
+
 	private readonly List<LineStatusTrack> _tracks = [];
 	private readonly HashSet<ILineStatusSource> _notifyingSources = [];
 
@@ -90,6 +130,18 @@ public partial class OverviewRuler
 
 		_editor = editor;
 
+		_backgroundSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerBackground, s_fallbackBackground);
+		_viewportSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerViewportBrush, s_fallbackViewportBrush);
+		_errorSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerErrorBrush, s_fallbackErrorBrush);
+		_warningSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerWarningBrush, s_fallbackWarningBrush);
+		_informationSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerInformationBrush, s_fallbackInformationBrush);
+		_hintSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerHintBrush, s_fallbackHintBrush);
+		_findMatchSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerFindMatchBrush, s_fallbackFindMatchBrush);
+		_caretSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerCaretBrush, s_fallbackCaretBrush);
+
+		foreach (ThemeResourceSource<Brush> source in new[] { _backgroundSource, _viewportSource, _errorSource, _warningSource, _informationSource, _hintSource, _findMatchSource, _caretSource })
+			source.Changed += (_, _) => RequestRender();
+
 		TextView textView = editor.TextArea.TextView;
 
 		textView.ScrollOffsetChanged += (_, _) => RequestRender();
@@ -99,6 +151,102 @@ public partial class OverviewRuler
 
 		InitializeVisual();
 		HandleDocumentSwapped();
+	}
+
+	/// <summary>The brush behind the ruler and the minimap; a transparent brush paints none.</summary>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerBackground"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
+	public Brush Background
+	{
+		get => _background ?? _backgroundSource.Value;
+		set => Assign(out _background, value);
+	}
+
+	/// <summary>The brush of the band that shows the viewport of the editor, in the strip and over the minimap.</summary>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerViewportBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
+	public Brush ViewportBrush
+	{
+		get => _viewportBrush ?? _viewportSource.Value;
+		set => Assign(out _viewportBrush, value);
+	}
+
+	/// <summary>The brush of the marks of error diagnostics.</summary>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerErrorBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
+	public Brush ErrorBrush
+	{
+		get => _errorBrush ?? _errorSource.Value;
+		set => Assign(out _errorBrush, value);
+	}
+
+	/// <summary>The brush of the marks of warning diagnostics.</summary>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerWarningBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
+	public Brush WarningBrush
+	{
+		get => _warningBrush ?? _warningSource.Value;
+		set => Assign(out _warningBrush, value);
+	}
+
+	/// <summary>The brush of the marks of information diagnostics.</summary>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerInformationBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
+	public Brush InformationBrush
+	{
+		get => _informationBrush ?? _informationSource.Value;
+		set => Assign(out _informationBrush, value);
+	}
+
+	/// <summary>The brush of the marks of hint diagnostics.</summary>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerHintBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
+	public Brush HintBrush
+	{
+		get => _hintBrush ?? _hintSource.Value;
+		set => Assign(out _hintBrush, value);
+	}
+
+	/// <summary>The brush of the marks of find matches.</summary>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerFindMatchBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
+	public Brush FindMatchBrush
+	{
+		get => _findMatchBrush ?? _findMatchSource.Value;
+		set => Assign(out _findMatchBrush, value);
+	}
+
+	/// <summary>The brush of the mark of the caret line.</summary>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerCaretBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
+	public Brush CaretBrush
+	{
+		get => _caretBrush ?? _caretSource.Value;
+		set => Assign(out _caretBrush, value);
 	}
 
 	/// <summary>Whether the code minimap shows in front of the strip of marks; the default is <see langword="false"/>.</summary>
@@ -289,6 +437,12 @@ public partial class OverviewRuler
 	}
 
 	private TextView TextView => _editor.TextArea.TextView;
+
+	private void Assign(out Brush? field, Brush? value)
+	{
+		field = value;
+		RequestRender();
+	}
 
 	/// <summary>The width the ruler takes: the strip, and the minimap in front of it when it shows.</summary>
 	private double ContentWidth => StripWidth + (_isMinimapShown ? _minimapOptions.MaxColumns : 0);

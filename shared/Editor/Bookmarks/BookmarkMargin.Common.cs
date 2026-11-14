@@ -1,10 +1,15 @@
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Brush = System.Windows.Media.Brush;
 #endif
 
 #if AVALONIAEDIT
@@ -25,16 +30,14 @@ public partial class BookmarkMargin
 	// The opacity of the preview the margin draws on the row under the pointer, so the row reads as clickable before it is bookmarked.
 	private const double PreviewOpacity = 0.38;
 
-	// The sample icon color (amber).
-	private const byte SampleIconRed = 0xE6;
-	private const byte SampleIconGreen = 0xA2;
-	private const byte SampleIconBlue = 0x3C;
+	private static readonly Brush s_fallbackIconBrush = new ArgbColor(A: 0xFF, R: 0xE6, G: 0xA2, B: 0x3C).ToBrush();
 
 	private readonly IBookmarkSource _bookmarkSource;
 	private readonly IBookmarkToggler _bookmarkToggler;
 
 	/// <include file="../../docs/BookmarkMargin.xml" path="doc/members/member[@name='BookmarkMargin']/*"/>
 	public BookmarkMargin(IBookmarkSource bookmarkSource, IBookmarkToggler bookmarkToggler)
+		: base(EditorResourceKeys.BookmarkMarginIconBrush, s_fallbackIconBrush)
 	{
 		ArgumentNullException.ThrowIfNull(bookmarkSource);
 		ArgumentNullException.ThrowIfNull(bookmarkToggler);

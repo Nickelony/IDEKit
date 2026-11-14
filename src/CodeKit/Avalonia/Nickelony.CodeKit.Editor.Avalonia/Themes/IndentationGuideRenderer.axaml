@@ -1,0 +1,22 @@
+<!-- The Light, Dark and HighContrast values of the keys of IndentationGuideRenderer, which draw the indentation guides. The thickness is the same in every variant. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<x:Double x:Key="IndentationGuideRendererThickness">1</x:Double>
+	<x:Double x:Key="IndentationGuideRendererThicknessActive">1</x:Double>
+
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="IndentationGuideRendererBrush" Color="#70808080" />
+			<SolidColorBrush x:Key="IndentationGuideRendererBrushActive" Color="#C0808080" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="IndentationGuideRendererBrush" Color="#28FFFFFF" />
+			<SolidColorBrush x:Key="IndentationGuideRendererBrushActive" Color="#5CFFFFFF" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="IndentationGuideRendererBrush" Color="#99FFFFFF" />
+			<SolidColorBrush x:Key="IndentationGuideRendererBrushActive" Color="#FFFFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

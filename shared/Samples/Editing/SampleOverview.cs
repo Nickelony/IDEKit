@@ -5,12 +5,10 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Overview;
-using Nickelony.CodeKit.Editor.Avalonia.Themes;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Overview;
-using Nickelony.CodeKit.Editor.Wpf.Themes;
 #endif
 
 namespace Nickelony.Samples;
@@ -43,11 +41,9 @@ internal sealed class SampleOverview
 	/// <summary>The ruler, which the window puts beside the editor.</summary>
 	internal OverviewRuler Ruler { get; }
 
-	/// <summary>Gives the ruler and the marks of its tracks the colors of the theme.</summary>
+	/// <summary>Gives the marks of the tracks the colors of the theme, because a track takes the brush of its source from the host.</summary>
 	internal void ApplyTheme(SampleTheme theme)
 	{
-		SampleVisualPalettes.Create(theme).Apply(Ruler);
-
 		Ruler.FindMatches = _search.Bar.Controller;
 		Ruler.ClearTracks();
 

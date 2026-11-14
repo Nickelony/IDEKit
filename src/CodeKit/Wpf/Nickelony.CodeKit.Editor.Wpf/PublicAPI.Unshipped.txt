@@ -136,7 +136,6 @@ Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.ActivePen.get 
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.ActivePen.set -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Draw(ICSharpCode.AvalonEdit.Rendering.TextView! textView, System.Windows.Media.DrawingContext! drawingContext) -> void
-Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.IndentationGuideRenderer() -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.IndentationGuideRenderer(ICSharpCode.AvalonEdit.Editing.TextArea! textArea) -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Layer.get -> ICSharpCode.AvalonEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.Pen.get -> System.Windows.Media.Pen!
@@ -220,40 +219,6 @@ Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.LineCount.get -> int
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextDocumentSnapshot(ICSharpCode.AvalonEdit.Document.TextDocument! document) -> void
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextLength.get -> int
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.<Clone>$() -> Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette!
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ActiveIndentationGuidePen.get -> System.Windows.Media.Pen?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ActiveIndentationGuidePen.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin! margin) -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer! colorizer) -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer! renderer) -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin! margin) -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer! renderer) -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin! margin) -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.BookmarkBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.BookmarkBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.BracketPairBrushes.get -> System.Collections.Generic.IReadOnlyList<System.Windows.Media.Brush!>?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.BracketPairBrushes.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ChangeMarkerBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ChangeMarkerBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.EditorVisualPalette() -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Equals(Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette? other) -> bool
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ErrorPen.get -> System.Windows.Media.Pen?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ErrorPen.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FoldingChevronPen.get -> System.Windows.Media.Pen?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FoldingChevronPen.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.HintPen.get -> System.Windows.Media.Pen?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.HintPen.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.IndentationGuidePen.get -> System.Windows.Media.Pen?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.IndentationGuidePen.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.InformationPen.get -> System.Windows.Media.Pen?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.InformationPen.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.MatchedBracketBackground.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.MatchedBracketBackground.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.UnmatchedBracketBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.UnmatchedBracketBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.WarningPen.get -> System.Windows.Media.Pen?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.WarningPen.init -> void
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
 override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.Equals(object? obj) -> bool
@@ -270,23 +235,11 @@ override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.MeasureOve
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.OnTextViewChanged(ICSharpCode.AvalonEdit.Rendering.TextView! oldTextView, ICSharpCode.AvalonEdit.Rendering.TextView! newTextView) -> void
 override Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.GetHashCode() -> int
-override Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.GetHashCode() -> int
-override Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.ToString() -> string!
-static Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.SampleIconBrush.get -> System.Windows.Media.Brush!
 static Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.SampleIconGeometry.get -> System.Windows.Media.Geometry!
-static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleErrorPen.get -> System.Windows.Media.Pen!
-static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleHintPen.get -> System.Windows.Media.Pen!
-static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleInformationPen.get -> System.Windows.Media.Pen!
-static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleWarningPen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Editing.DocumentChangeConversion.ToTextChanges(ICSharpCode.AvalonEdit.Document.TextChangeEventArgs! change) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.SampleChevronPen.get -> System.Windows.Media.Pen!
 static Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! rulesProvider, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? spansProvider = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition!
-static Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.SampleActivePen.get -> System.Windows.Media.Pen!
-static Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.SamplePen.get -> System.Windows.Media.Pen!
-static Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.SampleMarkerBrush.get -> System.Windows.Media.Brush!
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DesignFontSize.get -> double
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToBrush(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> System.Windows.Media.SolidColorBrush!
@@ -304,8 +257,6 @@ static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.Apply(ICSharpC
 static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.CreateTypeface(System.Windows.Media.Typeface! baseTypeface, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style) -> System.Windows.Media.Typeface!
 static Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions.ClampOffset(this ICSharpCode.AvalonEdit.Document.TextDocument! document, int offset) -> int
 static Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions.GetLiveLine(this ICSharpCode.AvalonEdit.Document.TextDocument! document, ICSharpCode.AvalonEdit.Document.DocumentLine! line) -> ICSharpCode.AvalonEdit.Document.DocumentLine!
-static Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.operator !=(Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette? left, Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette? right) -> bool
-static Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.operator ==(Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette? left, Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette? right) -> bool
 static readonly Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ChevronPenProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.MarkerBrushProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconBrushProperty -> System.Windows.DependencyProperty!
@@ -342,11 +293,6 @@ Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer.FindMatchRenderer(Nic
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer.Layer.get -> ICSharpCode.AvalonEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer.MatchBrush.get -> System.Windows.Media.Brush!
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer.MatchBrush.set -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.FindReplace.FindMatchRenderer! renderer) -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.CurrentFindMatchBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.CurrentFindMatchBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindMatchBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.FindMatchBrush.init -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.LimitsToSelection.get -> bool
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.LimitsToSelection.set -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.PreserveCase.get -> bool
@@ -357,7 +303,6 @@ Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceText.set -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.AddTrack(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source, System.Windows.Media.Brush! brush) -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ApplyDiagnostics(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
-Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.Background.get -> System.Windows.Media.Brush?
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.Background.set -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.CaretBrush.get -> System.Windows.Media.Brush!
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.CaretBrush.set -> void
@@ -382,13 +327,6 @@ Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ViewportBrush.get -> System.
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ViewportBrush.set -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.WarningBrush.get -> System.Windows.Media.Brush!
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.WarningBrush.set -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.Apply(Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler! ruler) -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewCaretBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewCaretBrush.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewRulerBackground.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewRulerBackground.init -> void
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewViewportBrush.get -> System.Windows.Media.Brush?
-Nickelony.CodeKit.Editor.Wpf.Themes.EditorVisualPalette.OverviewViewportBrush.init -> void
 override Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.MeasureOverride(System.Windows.Size availableSize) -> System.Windows.Size
 override Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ClearTracks() -> void
@@ -553,3 +491,32 @@ static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentTitlePropert
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.IncomingTitleProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResultTitleProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ShowBaseProperty -> System.Windows.DependencyProperty!
+Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.IndentationGuideRenderer(ICSharpCode.AvalonEdit.Rendering.TextView! textView) -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.LineStatusIconMarginBase(System.Windows.ComponentResourceKey! iconBrushKey, System.Windows.Media.Brush! fallbackIconBrush) -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.Background.get -> System.Windows.Media.Brush!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BookmarkMarginIconBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerDepth1Brush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerDepth2Brush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerDepth3Brush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerMatchBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerUnmatchedBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.ChangeMarkerMarginMarkerBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticsRendererErrorBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticsRendererHintBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticsRendererInformationBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticsRendererWarningBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FoldingChevronMarginBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FoldingChevronMarginThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.IndentationGuideRendererBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.IndentationGuideRendererBrushActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.IndentationGuideRendererThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.IndentationGuideRendererThicknessActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.LineStatusIconMarginBaseIconBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerCaretBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerErrorBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerFindMatchBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerHintBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerInformationBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerViewportBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerWarningBrush.get -> System.Windows.ComponentResourceKey!

@@ -50,16 +50,17 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 	}
 
 	[TestMethod]
-	public void ChevronPenProperty_NullValue_IsRejected()
+	public void ChevronPenProperty_NullValue_ReturnsToThePenOfTheKeys()
 	{
 		var margin = new FoldingChevronMargin();
-		Assert.ThrowsExactly<ArgumentException>(() => margin.SetValue(FoldingChevronMargin.ChevronPenProperty, null!));
+		IPen themed = margin.ChevronPen;
+
+		margin.SetValue(FoldingChevronMargin.ChevronPenProperty, null);
+
+		Assert.AreSame(themed, margin.ChevronPen);
 	}
 
 	[TestMethod]
-	public void ChevronPenProperty_Default_IsTheSamplePen()
-	{
-		var margin = new FoldingChevronMargin();
-		Assert.AreSame(FoldingChevronMargin.SampleChevronPen, margin.GetValue(FoldingChevronMargin.ChevronPenProperty));
-	}
+	public void ChevronPenProperty_HasNoValueOfItsOwn() =>
+		Assert.IsNull(FoldingChevronMargin.ChevronPenProperty.GetDefaultValue(typeof(FoldingChevronMargin)));
 }

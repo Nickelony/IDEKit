@@ -34,9 +34,6 @@ internal sealed class SampleBracketPairs : IDisposable
 		};
 	}
 
-	/// <summary>Gives the colorizer the colors of the theme.</summary>
-	internal void ApplyTheme(SampleTheme theme) => SampleVisualPalettes.Create(theme).Apply(_colorizer);
-
 	/// <summary>Follows a rename to another language, whose strings and comments hold other brackets.</summary>
 	internal void ApplyKind(SampleDocumentKind kind)
 	{

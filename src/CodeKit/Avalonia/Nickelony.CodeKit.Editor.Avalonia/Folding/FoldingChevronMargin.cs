@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -14,29 +15,21 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Folding;
 /// </remarks>
 public sealed partial class FoldingChevronMargin : AbstractMargin
 {
-	private static readonly IBrush s_sampleChevronBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0xB4, r: 0x80, g: 0x80, b: 0x80));
-
-	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='SampleChevronPen']/*"/>
-	public static IPen SampleChevronPen { get; } = BrushAndPenFactory.CreatePen(s_sampleChevronBrush, 1.4);
-
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ChevronPenProperty']/*"/>
-	public static readonly StyledProperty<IPen> ChevronPenProperty = AvaloniaProperty.Register<FoldingChevronMargin, IPen>(
+	public static readonly StyledProperty<IPen?> ChevronPenProperty = AvaloniaProperty.Register<FoldingChevronMargin, IPen?>(
 		nameof(ChevronPen),
-		defaultValue: SampleChevronPen,
-		validate: static value => value is not null
+		defaultValue: null,
+		coerce: static (margin, value) => value ?? ((FoldingChevronMargin)margin).GetThemedChevronPen()
 	);
 
 	static FoldingChevronMargin() => AffectsRender<FoldingChevronMargin>(ChevronPenProperty);
 
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ChevronPen']/*"/>
+	[AllowNull]
 	public IPen ChevronPen
 	{
-		get => GetValue(ChevronPenProperty);
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			SetValue(ChevronPenProperty, value);
-		}
+		get => GetValue(ChevronPenProperty) ?? GetThemedChevronPen();
+		set => SetValue(ChevronPenProperty, value);
 	}
 
 	/// <inheritdoc/>

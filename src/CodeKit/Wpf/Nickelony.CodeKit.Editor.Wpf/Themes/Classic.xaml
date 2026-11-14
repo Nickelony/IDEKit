@@ -51,4 +51,43 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelTitleForeground}" Color="{x:Static SystemColors.ControlTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelConflictLineBrush}" Color="{x:Static SystemColors.HotTrackColor}" Opacity="0.4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelResolvedLineBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.25" />
+
+	<!-- OverviewRuler -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerBackground}" Color="{x:Static SystemColors.ControlDarkColor}" Opacity="0.25" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerViewportBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.4" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerErrorBrush}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerWarningBrush}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerInformationBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerHintBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerFindMatchBrush}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerCaretBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+
+	<!-- DiagnosticsRenderer -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiagnosticsRendererErrorBrush}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiagnosticsRendererWarningBrush}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiagnosticsRendererInformationBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiagnosticsRendererHintBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
+
+	<!-- IndentationGuideRenderer -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.IndentationGuideRendererBrush}" Color="{x:Static SystemColors.GrayTextColor}" Opacity="0.5" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.IndentationGuideRendererBrushActive}" Color="{x:Static SystemColors.GrayTextColor}" />
+
+	<!-- BracketPairColorizer -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerDepth1Brush}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerDepth2Brush}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerDepth3Brush}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerUnmatchedBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerMatchBackground}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.4" />
+
+	<!-- BookmarkMargin -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BookmarkMarginIconBrush}" Color="{x:Static SystemColors.HotTrackColor}" />
+
+	<!-- ChangeMarkerMargin -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.ChangeMarkerMarginMarkerBrush}" Color="{x:Static SystemColors.HighlightColor}" />
+
+	<!-- LineStatusIconMarginBase -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.LineStatusIconMarginBaseIconBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
+
+	<!-- FoldingChevronMargin -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FoldingChevronMarginBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
 </ResourceDictionary>

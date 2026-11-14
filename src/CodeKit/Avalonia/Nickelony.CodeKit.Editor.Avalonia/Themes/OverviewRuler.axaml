@@ -1,0 +1,37 @@
+<!-- The Light, Dark and HighContrast values of the keys of OverviewRuler, which draw the overview ruler and its minimap. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="OverviewRulerBackground" Color="#20808080" />
+			<SolidColorBrush x:Key="OverviewRulerViewportBrush" Color="#38808080" />
+			<SolidColorBrush x:Key="OverviewRulerErrorBrush" Color="#DC4C3C" />
+			<SolidColorBrush x:Key="OverviewRulerWarningBrush" Color="#E2A52C" />
+			<SolidColorBrush x:Key="OverviewRulerInformationBrush" Color="#58AAFF" />
+			<SolidColorBrush x:Key="OverviewRulerHintBrush" Color="#A6A6A6" />
+			<SolidColorBrush x:Key="OverviewRulerFindMatchBrush" Color="#F58220" />
+			<SolidColorBrush x:Key="OverviewRulerCaretBrush" Color="#969696" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="OverviewRulerBackground" Color="#20808080" />
+			<SolidColorBrush x:Key="OverviewRulerViewportBrush" Color="#40A0A0A0" />
+			<SolidColorBrush x:Key="OverviewRulerErrorBrush" Color="#F14C4C" />
+			<SolidColorBrush x:Key="OverviewRulerWarningBrush" Color="#CCA700" />
+			<SolidColorBrush x:Key="OverviewRulerInformationBrush" Color="#3794FF" />
+			<SolidColorBrush x:Key="OverviewRulerHintBrush" Color="#A6A6A6" />
+			<SolidColorBrush x:Key="OverviewRulerFindMatchBrush" Color="#EA5C00" />
+			<SolidColorBrush x:Key="OverviewRulerCaretBrush" Color="#B4B4B4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="OverviewRulerBackground" Color="#33FFFFFF" />
+			<SolidColorBrush x:Key="OverviewRulerViewportBrush" Color="#66FFFFFF" />
+			<SolidColorBrush x:Key="OverviewRulerErrorBrush" Color="#FF6B6B" />
+			<SolidColorBrush x:Key="OverviewRulerWarningBrush" Color="#FFFF00" />
+			<SolidColorBrush x:Key="OverviewRulerInformationBrush" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="OverviewRulerHintBrush" Color="#3FF23F" />
+			<SolidColorBrush x:Key="OverviewRulerFindMatchBrush" Color="#FFFF00" />
+			<SolidColorBrush x:Key="OverviewRulerCaretBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

@@ -1,15 +1,10 @@
 #if AVALONIAEDIT
-using Avalonia;
-using Avalonia.Controls;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 #else
-using System.Windows;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 #endif // AVALONIAEDIT
 
@@ -33,17 +28,6 @@ internal static class DiffEditorOperations
 		editor.ShowLineNumbers = true;
 
 		EditorSurface.ApplyStyle(editor);
-	}
-
-	// The icon takes the brush of EditorResourceKeys.DiffPanelActionIconBrush as the margin resolves it, so a switch of the theme variant repaints the
-	// icon, and a brush that the host assigns to the margin replaces the reference.
-	internal static void FollowActionIconBrush(LineStatusIconMarginBase margin)
-	{
-#if AVALONIAEDIT
-		margin.Bind(LineStatusIconMarginBase.IconBrushProperty, margin.GetResourceObservable(EditorResourceKeys.DiffPanelActionIconBrush));
-#else
-		margin.SetResourceReference(LineStatusIconMarginBase.IconBrushProperty, EditorResourceKeys.DiffPanelActionIconBrush);
-#endif // AVALONIAEDIT
 	}
 
 	// The text is replaced as a new document would be: the undo history is gone and the caret is at the start.

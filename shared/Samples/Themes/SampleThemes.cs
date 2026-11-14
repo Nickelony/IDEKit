@@ -22,10 +22,7 @@ internal static class SampleThemes
 		Number: "#F5871F",
 		Function: "#B07D00",
 		Type: "#3E999F",
-		Variable: "#8959A8",
-		Error: "#C82829",
-		Warning: "#EAB700",
-		BracketPairs: ["#0431FA", "#319331", "#7B3814"]
+		Variable: "#8959A8"
 	);
 
 	// The dark palette is the Lua theme of Tomb Editor.
@@ -43,10 +40,7 @@ internal static class SampleThemes
 		Number: "#99CC99",
 		Function: "#FFCC66",
 		Type: "#66CCCC",
-		Variable: "#E6C8FF",
-		Error: "#CC6666",
-		Warning: "#F0C674",
-		BracketPairs: ["#FFD700", "#DA70D6", "#179FFF"]
+		Variable: "#E6C8FF"
 	);
 
 	internal static ThemeCatalog<SampleTheme> Catalog { get; } =
@@ -68,14 +62,10 @@ internal static class SampleThemes
 			surface,
 			Border: Color(palette.Border),
 			Selection: Color(palette.Selection),
-			LineNumber: Color(palette.Muted),
 			Keyword: Color(palette.Keyword),
 			Text: Color(palette.Text),
 			Number: Color(palette.Number),
 			Function: Color(palette.Function),
-			Error: Color(palette.Error),
-			Warning: Color(palette.Warning),
-			BracketPairs: [.. palette.BracketPairs.Select(Color)],
 
 			TokenTheme: new TextMateTokenTheme
 			{
@@ -138,9 +128,6 @@ internal static class SampleThemes
 		string Number,
 		string Function,
 		string Type,
-		string Variable,
-		string Error,
-		string Warning,
-		string[] BracketPairs
+		string Variable
 	);
 }

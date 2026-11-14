@@ -320,51 +320,43 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 - A document replaced in the view draws nothing until the next `ApplySegments`.
 - The renderer draws in the selection layer by default; assign `DiagnosticsRenderer.Layer` before attaching it
   when another layer is needed.
-- Assigning a pen does not redraw, so invalidate the view after it, for example with `TextView.Redraw()`.
+- The colors are the keys `DiagnosticsRendererErrorBrush`, `DiagnosticsRendererWarningBrush`, `DiagnosticsRendererInformationBrush` and
+  `DiagnosticsRendererHintBrush`, so a switch of the theme variant repaints the underlines. A pen that the host assigns outranks its key,
+  and assigning `null` returns to it. Assigning a pen does not redraw, so invalidate the view after it, for example with `TextView.Redraw()`.
 - `DiagnosticsRenderer.GeometryOptions` sets the shape of the underline of each severity and the layout of a squiggle:
   `ShapeSelector` maps a severity to `UnderlineShapeKind.Squiggle` or `Straight`, and `SquiggleAmplitude`,
   `SquigglePeriod` (at least `MinSquigglePeriod`), `SquiggleInset` and `StraightInset` size them. The defaults
   draw a squiggle for an error, a warning and an information and a straight line for a hint, and the pens keep
   the colors and the thickness. Assigning options redraws the layer.
 - The default squiggle has the period, height and starting phase of the one that Visual Studio Code draws, and the
-  sample pens are 1 unit thick like that one. A thicker pen needs a larger `SquiggleInset`, because the inset keeps
+  pens of the keys are 1 unit thick like that one. A thicker pen needs a larger `SquiggleInset`, because the inset keeps
   the stroke, with the miter tip of each trough, inside the line box. The wave is cut where it meets the right edge
   of the range, so a miter join never draws a spike at its end.
 
 ## Theming the visuals
 
-The editor itself, the find bar and the find matches take their colors from keys of `EditorResourceKeys`, which the
-[theming guide](ThemingGuide.md) explains: `EditorSurface.ApplyStyle(editor)` styles an editor, its text area and its
-text view, and a host that creates an editor of its own calls it once. The find bar needs no call, because it is a
-lookless control with a default theme. The margins, the renderers and the colorizers below start with sample colors,
-which an `EditorVisualPalette` replaces.
+The editor itself, the find bar, the find matches and every drawn surface take their colors from keys of
+`EditorResourceKeys`, which the [theming guide](ThemingGuide.md) explains: `EditorSurface.ApplyStyle(editor)` styles an
+editor, its text area and its text view, and a host that creates an editor of its own calls it once. The find bar needs no
+call, because it is a lookless control with a default theme.
 
-`BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `DiagnosticsRenderer`,
-`IndentationGuideRenderer` and `BracketPairColorizer` start with sample colors, so they show without configuration.
-`EditorVisualPalette` in `Nickelony.CodeKit.Editor.Wpf.Themes` (`...Avalonia.Themes` for Avalonia) holds
-the brushes and pens of a host's theme, and each `Apply` overload assigns them to one visual through the
-setters that the visual already has (`LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush`,
-`FoldingChevronMargin.ChevronPen` and the pens of the renderers):
+`OverviewRuler`, `BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `DiagnosticsRenderer`,
+`IndentationGuideRenderer` and `BracketPairColorizer` resolve their keys through the text view or through themselves, so a host
+calls nothing: a switch of the theme variant, and a key overridden in the resources of the application or of an ancestor,
+repaint them. A host that wants one color changes one key:
 
 ```csharp
-var palette = new EditorVisualPalette
-{
-    ErrorPen = new Pen(errorBrush, 1.4),
-    BookmarkBrush = accentBrush,
-    FoldingChevronPen = new Pen(lineNumberBrush, 1.4),
-};
-
-palette.Apply(bookmarkMargin);
-palette.Apply(renderer);
-textView.Redraw();
+Application.Current.Resources[EditorResourceKeys.DiagnosticsRendererErrorBrush] = errorBrush;
 ```
 
-- Every member is optional because a theme rarely has a color for each visual. A member left unset leaves the
-  sample color of its visual in place.
-- Applying a palette again after a theme switch replaces the brushes and pens, and a margin repaints itself. A renderer
-  does not redraw, so the host invalidates the view as above.
-- `CodeActionMargin` is not a palette member, because it lives in the language-features binding. It starts with a
-  neutral gray icon rather than a sample color, and a host sets `IconBrush` on the `CodeActionPresenter.Margin` it gets.
+- **A brush or pen property is a local override.** `LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush`,
+  `FoldingChevronMargin.ChevronPen`, the brushes of `OverviewRuler`, the pens of the renderers and `PairBrushes` return what the
+  host assigned, or the value of the key. Assigning `null` returns to the key.
+- **A renderer does not redraw when a brush or pen that the host assigned changes.** The host invalidates the view as above.
+- **A margin of a host passes its own key to the constructor of `LineStatusIconMarginBase`,** and takes
+  `LineStatusIconMarginBaseIconBrush` when it passes none.
+- **`CodeActionMargin` is in the language-features binding.** Its key is `CodeActionMarginIconBrush` of
+  `LanguageFeaturesResourceKeys`.
 
 ## Gutter
 
@@ -483,9 +475,9 @@ editor.TextArea.TextView.BackgroundRenderers.Add(guides);
   same level, it takes that level's guides. When they differ, it takes one guide for each whole level that the
   shallower line reaches, plus one for the level beneath them. A long run of blank lines can leave its middle
   lines without guides, because the search for content lines is bounded.
-- The renderer starts with sample pens. Assign `Pen` and `ActivePen` for the host's theme and invalidate the view
-  afterwards, for example with `TextView.InvalidateLayer(KnownLayer.Background)`, because a new pen does not redraw by itself. An
-  `EditorVisualPalette` assigns the pens of a theme in one call.
+- The pens are the keys `IndentationGuideRendererBrush` and `IndentationGuideRendererThickness`, and the keys that end in
+  `Active` for the active guide. A pen assigned to `Pen` or `ActivePen` outranks them, and the host invalidates the view
+  afterwards, for example with `TextView.InvalidateLayer(KnownLayer.Background)`, because a new pen does not redraw by itself.
 - The guides draw in the background layer, so the text and the selection cover them.
 
 ## Bracket pair colors
@@ -510,8 +502,9 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 - `Pairs` names the kinds of bracket, the round, square and curly ones by default, so a host adds `<` and `>` with
   `new BracketPair('<', '>')`.
 - `PairBrushes` are used in turn by depth and repeat from the first when the nesting is deeper, `UnmatchedBrush`
-  paints a bracket without a partner, and `MatchBackground` paints the bracket pair at the caret. The brushes
-  start with sample colors, and an `EditorVisualPalette` assigns those of a theme in one call.
+  paints a bracket without a partner, and `MatchBackground` paints the bracket pair at the caret. The brushes are
+  the keys `BracketPairColorizerDepth1Brush` to `BracketPairColorizerDepth3Brush`, `BracketPairColorizerUnmatchedBrush`
+  and `BracketPairColorizerMatchBackground`, and an assigned list or brush outranks them.
 - The scan runs once per document version, and an edit that changes no bracket's depth or partnership redraws
   the edited line only. A document longer than `MaxTextLength` shows no bracket colors.
 - Use the colorizer on the thread of its text view.
@@ -697,8 +690,9 @@ Its build-time rejections and its scan order follow the engine's highlight engin
 ## Host-owned defaults and engine-neutral contracts
 
 "Host-owned" describes a type or authority the consuming host supplies and the package never creates
-itself. Where the package needs a starting point, it ships a documented sample default the host overrides:
-the margin brushes, geometry, and metrics, the diagnostic pens, and the default auto-closing pairs.
+itself. Where the package needs a starting point, it ships a documented default the host overrides: the
+margin geometry and metrics, and the default auto-closing pairs. The colors are theme keys, which the
+[theming guide](ThemingGuide.md) explains.
 
 - `BookmarkSidecarStore` requires the sidecar extension to be supplied by the host (for example
   `.bookmarks`) and uses it for every sidecar it reads or writes.

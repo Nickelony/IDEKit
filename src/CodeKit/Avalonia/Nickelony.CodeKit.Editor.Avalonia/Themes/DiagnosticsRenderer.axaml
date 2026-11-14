@@ -1,0 +1,25 @@
+<!-- The Light, Dark and HighContrast values of the keys of DiagnosticsRenderer, which draw the squiggles of the diagnostics renderer. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DiagnosticsRendererErrorBrush" Color="#E0DC4C3C" />
+			<SolidColorBrush x:Key="DiagnosticsRendererWarningBrush" Color="#E0E2A52C" />
+			<SolidColorBrush x:Key="DiagnosticsRendererInformationBrush" Color="#E058AAFF" />
+			<SolidColorBrush x:Key="DiagnosticsRendererHintBrush" Color="#C0808080" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DiagnosticsRendererErrorBrush" Color="#E0F14C4C" />
+			<SolidColorBrush x:Key="DiagnosticsRendererWarningBrush" Color="#E0CCA700" />
+			<SolidColorBrush x:Key="DiagnosticsRendererInformationBrush" Color="#E03794FF" />
+			<SolidColorBrush x:Key="DiagnosticsRendererHintBrush" Color="#C0A6A6A6" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DiagnosticsRendererErrorBrush" Color="#FF6B6B" />
+			<SolidColorBrush x:Key="DiagnosticsRendererWarningBrush" Color="#FFFF00" />
+			<SolidColorBrush x:Key="DiagnosticsRendererInformationBrush" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="DiagnosticsRendererHintBrush" Color="#3FF23F" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

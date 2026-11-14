@@ -40,19 +40,14 @@ public sealed class ChangeMarkerMarginTests : ChangeMarkerMarginTestsBase
 	}
 
 	[TestMethod]
-	public void MarkerBrushProperty_DefaultIsBlue_IsImmutable()
+	public void MarkerBrushProperty_WithoutATheme_IsTheImmutableBlueFallback()
 	{
-		var defaultValue = (IBrush)ChangeMarkerMargin.MarkerBrushProperty.GetDefaultValue(typeof(ChangeMarkerMargin))!;
+		IBrush brush = new ChangeMarkerMargin(new StubLineStatusSource(() => null, [])).MarkerBrush;
 
-		Assert.AreEqual(Color.FromRgb(0x1E, 0x90, 0xFF), ((ISolidColorBrush)defaultValue).Color);
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x90, 0xFF), ((ISolidColorBrush)brush).Color);
 
-		// Avalonia has no Freeze; the sample default is an immutable (frozen-equivalent) brush,
-		// so the default and the sample property are the same instance.
-		Assert.IsInstanceOfType<ImmutableSolidColorBrush>(defaultValue);
-		Assert.AreSame(ChangeMarkerMargin.SampleMarkerBrush, defaultValue);
-		// ChangeMarkerMargin registers MarkerBrushProperty with AffectsRender<ChangeMarkerMargin>; Avalonia
-		// exposes no public "visual is dirty" read to assert that behavior, so the pinned contract here is
-		// the immutable default brush.
+		// Avalonia has no Freeze; the fallback is an immutable (frozen-equivalent) brush.
+		Assert.IsInstanceOfType<ImmutableSolidColorBrush>(brush);
 	}
 
 	protected override double GetArrangedWidth(LineStatusMarginBase margin) => margin.Bounds.Width;

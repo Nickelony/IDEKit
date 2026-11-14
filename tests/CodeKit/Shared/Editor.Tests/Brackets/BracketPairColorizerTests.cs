@@ -356,12 +356,40 @@ public sealed class BracketPairColorizerTests
 		using (window)
 		using (colorizer)
 		{
-			Assert.ThrowsExactly<ArgumentNullException>(() => colorizer.PairBrushes = null!);
 			Assert.ThrowsExactly<ArgumentException>(() => colorizer.PairBrushes = []);
 			Assert.ThrowsExactly<ArgumentException>(() => colorizer.PairBrushes = [Brushes.Gold, null!]);
-			Assert.ThrowsExactly<ArgumentNullException>(() => colorizer.UnmatchedBrush = null!);
-			Assert.ThrowsExactly<ArgumentNullException>(() => colorizer.MatchBackground = null!);
 			Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => colorizer.MaxTextLength = -1);
+		}
+	}
+
+	[TestMethod]
+	public void TheBrushProperties_AssignedNull_ReturnToTheBrushesOfTheKeys()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor("");
+
+		using (window)
+		using (var colorizer = new BracketPairColorizer(editor.TextArea))
+		{
+			IReadOnlyList<Brush> themedPairs = colorizer.PairBrushes;
+
+			Brush themedUnmatched = colorizer.UnmatchedBrush;
+			Brush themedMatch = colorizer.MatchBackground;
+
+			colorizer.PairBrushes = s_depthBrushes;
+			colorizer.UnmatchedBrush = Brushes.Red;
+			colorizer.MatchBackground = Brushes.Gray;
+
+			Assert.AreEqual(2, colorizer.PairBrushes.Count);
+			Assert.AreSame(Brushes.Red, colorizer.UnmatchedBrush);
+
+			colorizer.PairBrushes = null;
+			colorizer.UnmatchedBrush = null;
+			colorizer.MatchBackground = null;
+
+			Assert.HasCount(3, colorizer.PairBrushes);
+			Assert.AreSame(themedPairs[0], colorizer.PairBrushes[0]);
+			Assert.AreSame(themedUnmatched, colorizer.UnmatchedBrush);
+			Assert.AreSame(themedMatch, colorizer.MatchBackground);
 		}
 	}
 

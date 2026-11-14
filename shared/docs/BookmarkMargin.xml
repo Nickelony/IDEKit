@@ -8,15 +8,11 @@
 			<remarks>
 			  The press requests the toggle through <see cref="OnBookmarkToggleRequested" />, and the horizontal press position is not inspected.
 			  The margin invalidates itself after a toggle. A line without a bookmark previews the icon at <see cref="LineStatusIconMarginBase.HoverPreviewOpacity" />
-			  while the pointer rests on its row, so the row reads as clickable. The margin installs an amber-flag sample icon so it is visible
-			  without configuration; a host replaces it through <see cref="LineStatusIconMarginBase.IconBrush" />,
-			  <see cref="LineStatusIconMarginBase.IconGeometry" />, or a <see cref="LineStatusIconMarginBase.DrawMarker" /> override. An
-			  <c>EditorVisualPalette</c> assigns the brush together with the other themed visuals.
+			  while the pointer rests on its row, so the row reads as clickable. The icon is an amber flag whose brush is the key
+			  <see cref="EditorResourceKeys.BookmarkMarginIconBrush" />, which the margin resolves through itself, so a switch of the theme variant repaints it.
+			  A host replaces the brush through <see cref="LineStatusIconMarginBase.IconBrush" /> and the icon through
+			  <see cref="LineStatusIconMarginBase.IconGeometry" />, or draws its own with a <see cref="LineStatusIconMarginBase.DrawMarker" /> override.
 			</remarks>
-		</member>
-
-		<member name="SampleIconBrush">
-			<summary>The amber brush the margin installs as its default icon brush.</summary>
 		</member>
 
 		<member name="SampleIconGeometry">

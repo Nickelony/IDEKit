@@ -318,10 +318,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 	private void ApplyEditorColors(SampleTheme theme)
 	{
-		LineStatus.ApplyTheme(theme);
 		Overview.ApplyTheme(theme);
-		IndentationGuides.ApplyTheme(theme);
-		BracketPairs.ApplyTheme(theme);
 		Look.ApplyTheme(theme);
 	}
 }

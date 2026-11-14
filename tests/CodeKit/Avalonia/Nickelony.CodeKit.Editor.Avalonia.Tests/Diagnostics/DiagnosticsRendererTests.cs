@@ -20,14 +20,11 @@ public sealed class DiagnosticsRendererTests : DiagnosticsRendererTestsBase
 	{
 		DiagnosticsRenderer renderer = CreateRenderer();
 
-		// Avalonia's IPen has no IsFrozen; the renderer's defaults are its shared sample pens, immutable
-		// instances (the frozen-equivalent type).
-		Assert.AreSame(DiagnosticsRenderer.SampleErrorPen, renderer.ErrorPen);
-		Assert.AreSame(DiagnosticsRenderer.SampleWarningPen, renderer.WarningPen);
-		Assert.AreSame(DiagnosticsRenderer.SampleInformationPen, renderer.InformationPen);
-		Assert.AreSame(DiagnosticsRenderer.SampleHintPen, renderer.HintPen);
-
+		// Avalonia's IPen has no IsFrozen; the pens of the fallbacks are immutable instances (the frozen-equivalent type).
 		Assert.IsInstanceOfType<ImmutablePen>(renderer.ErrorPen);
+		Assert.IsInstanceOfType<ImmutablePen>(renderer.WarningPen);
+		Assert.IsInstanceOfType<ImmutablePen>(renderer.InformationPen);
+		Assert.IsInstanceOfType<ImmutablePen>(renderer.HintPen);
 	}
 
 	protected override DrawingGroup? Render(DiagnosticsRenderer renderer, TextView textView)

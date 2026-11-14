@@ -67,15 +67,30 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	}
 
 	[TestMethod]
-	public void IconBrushAndGeometry_NullAssignments_AreRejected()
+	public void IconBrush_AssignedNull_ReturnsToTheBrushOfTheKey()
+	{
+		BookmarkMargin margin = CreateMargin(new TextDocument("one\r\ntwo"));
+		var themed = margin.IconBrush;
+
+		margin.IconBrush = new SolidColorBrush(Colors.Red);
+
+		Assert.AreNotSame(themed, margin.IconBrush);
+
+		margin.IconBrush = null;
+		Assert.AreSame(themed, margin.IconBrush);
+
+		margin.SetValue(BookmarkMargin.IconBrushProperty, null);
+		Assert.AreSame(themed, margin.IconBrush);
+	}
+
+	[TestMethod]
+	public void IconGeometry_NullAssignments_AreRejected()
 	{
 		BookmarkMargin margin = CreateMargin(new TextDocument("one\r\ntwo"));
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => margin.IconBrush = null!);
 		Assert.ThrowsExactly<ArgumentNullException>(() => margin.IconGeometry = null!);
 
 		// XAML and SetValue assignments bypass the CLR property setter and hit the styled-property validation callback.
-		Assert.ThrowsExactly<ArgumentException>(() => margin.SetValue(BookmarkMargin.IconBrushProperty, null!));
 		Assert.ThrowsExactly<ArgumentException>(() => margin.SetValue(BookmarkMargin.IconGeometryProperty, null!));
 	}
 

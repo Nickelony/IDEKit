@@ -54,11 +54,34 @@ public abstract class FoldingChevronMarginTestsBase
 	}
 
 	[TestMethod]
-	public void ChevronPen_Default_IsTheSamplePen() => Assert.AreSame(FoldingChevronMargin.SampleChevronPen, new FoldingChevronMargin().ChevronPen);
+	public void ChevronPen_WithoutATheme_IsThePenOfTheFallbacks()
+	{
+		var pen = new FoldingChevronMargin().ChevronPen;
+
+		Assert.AreEqual(1.4, pen.Thickness);
+#if AVALONIAEDIT
+		Assert.AreEqual(Color.FromArgb(a: 0xB4, r: 0x80, g: 0x80, b: 0x80), ((ISolidColorBrush)pen.Brush!).Color);
+#else
+		Assert.AreEqual(Color.FromArgb(a: 0xB4, r: 0x80, g: 0x80, b: 0x80), ((SolidColorBrush)pen.Brush).Color);
+#endif
+	}
 
 	[TestMethod]
-	public void ChevronPen_NullAssignment_IsRejected() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FoldingChevronMargin().ChevronPen = null!);
+	public void ChevronPen_AssignedNull_ReturnsToThePenOfTheKeys()
+	{
+		var margin = new FoldingChevronMargin();
+		var themed = margin.ChevronPen;
+
+		margin.ChevronPen = CreateUnthemedPen();
+
+		Assert.AreNotSame(themed, margin.ChevronPen);
+
+		margin.ChevronPen = null;
+
+		Assert.AreSame(themed, margin.ChevronPen);
+	}
+
+	private static Pen CreateUnthemedPen() => new(new SolidColorBrush(Colors.Red), 3.0);
 
 	[TestMethod]
 	public void Draw_WithoutAFoldingManager_DrawsNothing()
