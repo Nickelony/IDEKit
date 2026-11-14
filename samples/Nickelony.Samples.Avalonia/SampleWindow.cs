@@ -108,6 +108,8 @@ internal sealed class SampleWindow : Window
 	private IDisposable? _nativeMenuSubscription;
 
 	private IDisposable? _chordCancellation;
+
+	private IDisposable? _themeSubscription;
 	private bool _isClosing;
 
 	/// <param name="workbench">The workbench that owns the editors; the window disposes it when it closes.</param>
@@ -225,6 +227,7 @@ internal sealed class SampleWindow : Window
 		_nativeMenuSubscription?.Dispose();
 		Workbench.Commands.KeyBindings.RepeatGate?.Dispose();
 		_chordCancellation?.Dispose();
+		_themeSubscription?.Dispose();
 
 		base.OnClosed(e);
 	}
@@ -473,11 +476,14 @@ internal sealed class SampleWindow : Window
 		{
 			ThemeVariant requested = Workbench.Tabs.Theme.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
 
+			_themeSubscription?.Dispose();
+			_themeSubscription = null;
+
 			// The platform asks for high contrast through its contrast preference, and the variable shows the HighContrast variant without it.
-			application.RequestedThemeVariant =
-				Environment.GetEnvironmentVariable("NICKELONY_SAMPLE_HIGH_CONTRAST") is not null
-					? ThemeVariantResolver.HighContrast
-					: ThemeVariantResolver.Resolve(requested, application.PlatformSettings);
+			if (Environment.GetEnvironmentVariable("NICKELONY_SAMPLE_HIGH_CONTRAST") is not null)
+				application.RequestedThemeVariant = ThemeVariantResolver.HighContrast;
+			else
+				_themeSubscription = ThemeVariantResolver.Follow(application, requested);
 		}
 	}
 
