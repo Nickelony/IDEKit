@@ -828,6 +828,36 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
+	public void Select_ATabOfAnotherGroup_ShowsItWithoutActivatingItsGroupOrReorderingTheGroups()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a1 = layout.Open(Uri("a1"));
+		EditorTab a2 = layout.Open(Uri("a2"));
+		EditorTab b = layout.Split(tab: a1, kind: EditorSplitKind.Right, tag: "b", documentUri: Uri("b"));
+		EditorTab c = layout.Split(tab: b, kind: EditorSplitKind.Right, tag: "c", documentUri: Uri("c"));
+
+		int changed = 0;
+
+		layout.Changed += (_, _) => changed++;
+		layout.Select(a1);
+
+		Assert.AreSame(a1, a1.Group!.ActiveTab);
+		Assert.AreSame(a1, a1.Group.RecentTabs[0], "The tab is the most recent one of its group.");
+		Assert.AreSame(c.Group, layout.ActiveGroup);
+		Assert.AreEqual(1, changed);
+
+		layout.Select(a1);
+
+		Assert.AreEqual(1, changed, "A tab that is shown already changes nothing.");
+
+		layout.Remove(c);
+
+		Assert.AreSame(b.Group, layout.ActiveGroup, "The group that was used before the closed one is not the group that was selected in.");
+		Assert.IsTrue(a2.IsOpen);
+	}
+
+	[TestMethod]
 	public void FindTab_LooksInTheActiveGroupFirst()
 	{
 		var layout = new EditorLayout();
@@ -896,6 +926,7 @@ public sealed partial class EditorLayoutTests
 		layout.Remove(layout.Open(Uri("b")));
 
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Activate(foreign));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Select(foreign));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Pin(foreign));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Remove(foreign));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Split(foreign, EditorSplitKind.Right));
@@ -907,6 +938,7 @@ public sealed partial class EditorLayoutTests
 		layout.Remove(closed);
 
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Activate(closed));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Select(closed));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Unpin(closed));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Move(closed, layout.ActiveGroup));
 	}
@@ -949,6 +981,7 @@ public sealed partial class EditorLayoutTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.FindTab(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.FindTabs(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Activate(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Select(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Pin(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Unpin(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Remove(null!));

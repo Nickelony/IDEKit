@@ -1149,7 +1149,8 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
 - **Each group keeps its tabs in the order they were shown.** `EditorGroup.RecentTabs` lists the most recent first. A
   close gives the group to the tab shown most recently before the closed one, and `ActivateRecent` steps along the
   list: 1 shows the tab shown before the active one, which is what Ctrl+Tab does, and -1 shows the one shown least
-  recently.
+  recently. `Activate` shows a tab and makes its group the active group, whereas `Select` shows it and leaves the
+  active group and the order of use of the groups alone, as a view does for a pane that has no focus.
 - **A split holds any number of groups.** `Split` puts a new group on one of the four sides of a group
   (`EditorSplitKind.Right`, `Down`, `Left` or `Up`). A group in a split of the same orientation gets the new group as a
   sibling and shares its room with it, so three columns are one `EditorSplit` of three `Children`, and a group in a split
@@ -1170,8 +1171,9 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
   another group, into another area, or, with a `null` kind, into the strip of its target by the rule of `Move`.
 - **`Arrange` reshapes the groups and keeps every tab.** An `EditorArrangement` holds an `EditorAreaArrangement` for each
   area, made of `EditorArrangementNode`s that name a group by `EditorGroup.Id` or split nodes. A group it omits merges its
-  tabs into the first group of the main area, a group id the layout lacks is created empty, and a floating area is matched
-  by its id, so it keeps its `Tag`. An arrangement that cannot be read throws `ArgumentException` and changes nothing.
+  tabs into the first group of the main area, which shows the tab the omitted group showed when that group was the
+  active one, a group id the layout lacks is created empty, and a floating area is matched by its id, so it keeps its
+  `Tag`. An arrangement that cannot be read throws `ArgumentException` and changes nothing.
 - **One notification per operation.** `TabClosed` names each tab that left, and `IsLastTabOfDocument` tells the host
   that no group shows the document any more, so it can release the document. `Changed` follows once. A tab that
   moves to another group closes nothing, and a tab that moves into a group that already shows its document closes.

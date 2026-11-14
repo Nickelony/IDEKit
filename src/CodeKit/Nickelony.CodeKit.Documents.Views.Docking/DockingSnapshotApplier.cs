@@ -256,6 +256,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 	}
 
 	// The selected document of each pane shows, then the focused pane takes the focus, so the layout ends with the active group the library has.
+	// A pane that has no focus shows its document without becoming the active group, so the order of use of the groups stays as it was.
 	private void Activate(DockingSnapshot shown, Dictionary<DockingPaneSnapshot, EditorGroup> placed, EditorTab? original)
 	{
 		DockingPaneSnapshot? focused = placed.Keys.FirstOrDefault(pane => pane.Key is not null && ReferenceEquals(pane.Key, shown.ActivePaneKey));
@@ -263,7 +264,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 		foreach ((DockingPaneSnapshot pane, EditorGroup group) in placed)
 		{
 			if (!ReferenceEquals(pane, focused) && SelectedTab(pane, group) is { } tab && !ReferenceEquals(group.ActiveTab, tab))
-				layout.Activate(tab);
+				layout.Select(tab);
 		}
 
 		if (focused is not null && SelectedTab(focused, placed[focused]) is { } active)

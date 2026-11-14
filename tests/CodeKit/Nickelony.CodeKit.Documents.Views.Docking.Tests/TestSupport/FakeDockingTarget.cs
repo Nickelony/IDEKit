@@ -181,6 +181,13 @@ internal sealed class FakeDockingTarget : IDockingTarget
 		Raise();
 	}
 
+	/// <summary>Selects a document in its pane while another pane keeps the focus.</summary>
+	public void SelectInBackground(Document document)
+	{
+		AllPanes().Single(candidate => candidate.Documents.Contains(document)).Selected = document;
+		Raise();
+	}
+
 	public void Focus(Pane pane)
 	{
 		Focused = pane;

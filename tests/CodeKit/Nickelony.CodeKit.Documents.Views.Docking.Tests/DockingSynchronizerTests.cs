@@ -394,6 +394,30 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
+	public void ADocumentThatTheLibrarySelectsInAPaneWithoutTheFocus_KeepsTheOrderOfUseOfTheGroups()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a1 = scene.Open("a1");
+		EditorTab a2 = scene.Open("a2");
+		EditorTab b = scene.Layout.Split(tab: a1, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab c = scene.Layout.Split(tab: b, kind: EditorSplitKind.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+
+		EditorGroup second = b.Group!;
+
+		scene.Target.SelectInBackground(scene.DocumentOf(a1));
+		scene.Settle();
+
+		Assert.AreSame(a1, a1.Group!.ActiveTab);
+		Assert.AreSame(c.Group, scene.Layout.ActiveGroup, "The pane that keeps the focus stays the active group.");
+
+		scene.Layout.Remove(c);
+
+		Assert.AreSame(second, scene.Layout.ActiveGroup, "The group used before the closed one is still the second group, not the one the library selected in.");
+		Assert.IsTrue(a2.IsOpen);
+	}
+
+	[TestMethod]
 	public void TheFocusMovingToAPanel_RealizesNothingAndKeepsTheActiveGroup()
 	{
 		using var scene = new DockingTestHost();

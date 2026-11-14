@@ -231,6 +231,22 @@ public sealed class EditorLayout
 		Publish();
 	}
 
+	/// <summary>Makes a tab the one its group shows, which leaves the active group and the order of use of the groups alone.</summary>
+	/// <param name="tab">The tab to show.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
+	/// <remarks>
+	/// A view that selects a tab in a group without the focus calls this instead of <see cref="Activate"/>. The tab moves to the front
+	/// of <see cref="EditorGroup.RecentTabs"/> as it does when <see cref="Activate"/> shows it.
+	/// </remarks>
+	public void Select(EditorTab tab)
+	{
+		ArgumentNullException.ThrowIfNull(tab);
+
+		ShowTab(RequireTab(tab), tab);
+		Publish();
+	}
+
 	/// <summary>Shows a tab of the active group by its place in the order of use, as a switch between recent tabs does.</summary>
 	/// <param name="step">
 	/// What <see cref="EditorGroup.GetRecentTab"/> takes: 1 is the tab shown before the active one, and -1 is the one shown least recently.
@@ -575,7 +591,8 @@ public sealed class EditorLayout
 	/// A group that the arrangement names keeps its tabs and takes the place the arrangement gives it, in any area. Areas match by id,
 	/// so an area keeps its <see cref="EditorArea.Tag"/>, and a floating area that the layout lacks is created. A group that the arrangement omits
 	/// merges its tabs into the first group of the main area, by the rule of <see cref="Move"/>, and leaves, and a group id that the layout lacks
-	/// is created empty. An arrangement may hold empty groups, which stay until a tab arrives and leaves or the next arrangement omits them.
+	/// is created empty. When the active group is omitted, that first group becomes the active group and shows the tab the omitted group showed.
+	/// An arrangement may hold empty groups, which stay until a tab arrives and leaves or the next arrangement omits them.
 	/// </para>
 	/// <para>
 	/// The result is normal: a split of the orientation of its parent joins it, and the main area keeps a group.
@@ -600,16 +617,24 @@ public sealed class EditorLayout
 		}
 
 		EditorGroup mergeTarget = groups[groupIds[0]];
+		EditorTab? activeShown = null;
 
 		foreach (EditorGroup group in omitted)
 		{
-			MergeTabs(group, mergeTarget);
+			EditorTab? shown = MergeTabs(group, mergeTarget);
+
+			// The active group goes with its tabs, so the group that takes them shows the tab it showed.
+			if (ReferenceEquals(group, _activeGroup))
+				activeShown = shown;
 
 			group.IsLive = false;
 			_recentGroups.Remove(group);
 		}
 
 		EnsureActive(mergeTarget);
+
+		if (activeShown is not null)
+			Show(mergeTarget, activeShown);
 
 		Dictionary<string, EditorArea> floating = _floating.ToDictionary(static area => area.Id, StringComparer.Ordinal);
 
@@ -1252,7 +1277,8 @@ public sealed class EditorLayout
 		text.Append(')');
 	}
 
-	private void Show(EditorGroup group, EditorTab tab)
+	// Makes a tab the one its group shows and the most recent one of that group.
+	private void ShowTab(EditorGroup group, EditorTab tab)
 	{
 		if (group.ActiveTab != tab)
 		{
@@ -1267,6 +1293,12 @@ public sealed class EditorLayout
 
 			_isChanged = true;
 		}
+	}
+
+	// Shows a tab and makes its group the active group, which is the most recent one.
+	private void Show(EditorGroup group, EditorTab tab)
+	{
+		ShowTab(group, tab);
 
 		if (_activeGroup != group)
 		{

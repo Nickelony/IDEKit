@@ -95,6 +95,28 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
+	public void Arrange_TheActiveGroupTheArrangementOmits_ShowsItsActiveTabInTheGroupThatTookItsTabs()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab a = layout.Open(Uri("a"), tag: "a");
+		EditorTab b = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: Uri("b"));
+		EditorTab c = layout.Open(documentUri: Uri("c"), tag: "c", group: b.Group, activate: false);
+
+		EditorGroup first = a.Group!;
+
+		layout.Activate(b);
+
+		layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Root = Columns([Leaf(first), Leaf("empty")]) } });
+
+		Assert.AreSame(first, layout.ActiveGroup);
+		Assert.AreSame(b, layout.ActiveTab, "The group that received the tabs shows the tab that the omitted active group showed.");
+		Assert.AreSame(b, first.ActiveTab);
+		Assert.AreEqual("a b c", Names(first));
+		Assert.IsTrue(c.IsOpen);
+	}
+
+	[TestMethod]
 	public void Arrange_AGroupIdTheLayoutLacks_CreatesAnEmptyGroupThatStays()
 	{
 		var layout = new EditorLayout();
