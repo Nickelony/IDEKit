@@ -751,7 +751,7 @@ binding surface and a sample.
   with no re-render, and the chat-stream `Performance` test passes. Status: `262820d11` to `e457b3d58`
   (`DocumentViewsResourceKeys` is new; WPF high contrast is the Classic dictionary); the Avalonia chat-stream
   cost was measured after the change only.
-- [ ] **6.19 new** The remaining drawn surfaces, the fourth lane, which starts once 6.18 is merged: the
+- [x] **6.19 new** The remaining drawn surfaces, the fourth lane, which starts once 6.18 is merged: the
   overview ruler and the minimap, squiggles, indent guides, the document-highlight renderer, the margins
   (bookmark, change marker, folding chevron, code action, and the line-status icon default), the bracket
   colors (the fixed keys `BracketPairColorizerDepth1Brush` to `Depth{N}Brush`, with N stated once on the
@@ -762,7 +762,9 @@ binding surface and a sample.
   The lane follows section 6 of `docs/InlineWidgetDesign.md`, so the review rows and the code lens stay
   movable onto the inline widget host after 1.0. Done when the lane gate of 6.16 holds for these surfaces, the
   parity guard compares each color fallback in code with its Light entry, and no drawn surface calls a
-  resource lookup in a render, colorizer or generator call.
+  resource lookup in a render, colorizer or generator call. Status: `f1aa292ed` to `548f2344d` (the drawn
+  surfaces read keys through `ThemeResourceSource`; `EditorVisualPalette` deleted; guards compare each
+  fallback with its Light entry and forbid a resource lookup in a drawn surface).
 - [x] **6.20 new** Drag and drop for any control (owner decision of 2026-11-13; the first consumer is the
   reorderable trigger list of Tomb Editor). The engine-free core moves out of the tree list into
   `Nickelony.Toolkit.DragDrop`: a drag source and a drop target any element can be, a small typed drop request
@@ -901,7 +903,7 @@ binding surface and a sample.
   a change of the contrast preference (triage of 2026-11-13). The owner parameter changes type, so it lands
   before 1.0. Status: `e6187d4ff` (`TopLevel?` owner through a `MessageBoxOwner` alias;
   `ThemeVariantResolver.Follow`).
-- [ ] **6.35 new** Modern editor look in the library (owner decision of 2026-11-14, D19): the pieces that
+- [x] **6.35 new** Modern editor look in the library (owner decision of 2026-11-14, D19): the pieces that
   section 9 of the look study (`temp/release-1-0/study-look.md`) assigns to the library, over the merged
   `EditorResourceKeys` and `EditorSurface`. First, on the merged build, the WPF text-area style that sets only
   `SelectionBrush` and so may leave white selected text on the Light selection (the study's first piece). Code
@@ -916,7 +918,10 @@ binding surface and a sample.
   key tables list the new keys, and tomb-gate4 needs no source change. Status: the code-only pieces are
   merged: `2bb459b1d` (`MotionPreference`), `30bc0ebda` (`EditorSurface.LineHeightRatio`), `fe8a06ef7`
   (`EditorGutter.Apply`); the study's first piece is confirmed on WPF (white selected text and a 1 px border
-  on the Light selection). The theme pieces run with 6.19.
+  on the Light selection). The theme pieces run with 6.19. Then the theme pieces with 6.19: the selection,
+  current-line, caret-line number and scroll bar keys, the 1.35 line height setter and the chevron fade in
+  `FoldingChevronMargin` (`FoldingChevronMode`), and the sample on the library `058e2316d`; the caret glide,
+  the eased wheel and the occurrence marks stay sample code.
 
 ### Phase 7 - Agent support
 
