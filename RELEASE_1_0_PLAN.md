@@ -753,7 +753,7 @@ binding surface and a sample.
   deleted. Done when the lane gate of 6.16 holds for these controls, a Dark switch in the sample restyles an
   open hover, its Markdown and the editor behind it with no render, and the Avalonia popups and the sticky
   strip get their template through `SetParent`. Status: `37439d643` to `ae1f346d9` (11 commits), merge fixes
-  `38274dde6` and the commit after it; `BreadcrumbBar.FileName` shows the file before the path, as VS Code
+  `38274dde6` and `beeb5705b`; `BreadcrumbBar.FileName` shows the file before the path, as VS Code
   does; the Windows high-contrast switch by hand stays the owner's check.
 - [ ] **6.18 new** Lookless panels, the third lane, which starts once 6.17 is merged: the diff, merge and
   change-review panels and the chat transcript view, together with every consumer of `DiffTheme`, so that the
