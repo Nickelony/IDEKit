@@ -618,7 +618,7 @@ public sealed class SampleLanguageSessionTests
 		);
 
 		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).DocumentHighlights);
-		Assert.IsNull(SampleLanguageFeatures.CreateLua(openDocuments: () => []).DocumentHighlights);
+		Assert.IsNotNull(SampleLanguageFeatures.CreateLua(openDocuments: () => []).DocumentHighlights);
 	}
 
 	[TestMethod]
@@ -631,7 +631,7 @@ public sealed class SampleLanguageSessionTests
 		);
 
 		Assert.AreSame(server, SampleLanguageFeatures.FromServer(server).Folding);
-		Assert.IsNull(SampleLanguageFeatures.CreateLua(openDocuments: () => []).Folding);
+		Assert.IsNotNull(SampleLanguageFeatures.CreateLua(openDocuments: () => []).Folding);
 	}
 
 	[TestMethod]

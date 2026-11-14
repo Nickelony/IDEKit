@@ -1287,3 +1287,70 @@ static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.CodeEditorDefin
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.CodeEditorDefinitionExtensions.GoToImplementationAsync(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Navigation.IImplementationProvider! provider, int offset, System.Func<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>? tryNavigateCrossFileDefinitionAsync = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation!>!>!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.CodeEditorDefinitionExtensions.GoToTypeDefinitionAsync(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.Navigation.ITypeDefinitionProvider! provider, int offset, System.Func<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>? tryNavigateCrossFileDefinitionAsync = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 static Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeControllerFactory.Create(Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.SelectionRanges.ISelectionRangeProvider! provider) -> Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges.SelectionRangeController!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.MaxItems.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.MaxItems.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.MinimumWordLength.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.MinimumWordLength.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.OtherDocuments.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.OtherDocuments.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.WordCompletionOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.WordPattern.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.WordPattern.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionProvider
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionProvider.GetCompletionItemsAsync(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionProvider.WordCompletionProvider(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions? options = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.WordDocumentHighlightProvider
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.WordDocumentHighlightProvider.GetDocumentHighlightsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlightRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentHighlights.DocumentHighlight>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.WordDocumentHighlightProvider.WordDocumentHighlightProvider(System.Text.RegularExpressions.Regex? wordPattern = null, bool ignoreCase = false) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexDocumentSymbolProvider
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexDocumentSymbolProvider.GetDocumentSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexDocumentSymbolProvider.RegexDocumentSymbolProvider(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule!>! rules, bool nestByIndentation = false) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.Kind.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.Pattern.get -> System.Text.RegularExpressions.Regex!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.RegexSymbolRule(System.Text.RegularExpressions.Regex! pattern, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind! kind) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.LanguageConfigurationFoldingExtensions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.BracketPairs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketPair>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.BracketPairs.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.ByIndentation.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.ByIndentation.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.Comments.get -> Nickelony.CodeKit.Editor.Scanning.CommentSyntax
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.Comments.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.IncludeTrailingBlankLines.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.IncludeTrailingBlankLines.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.MarkerEnd.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.MarkerEnd.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.MarkerStart.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.MarkerStart.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.TabSize.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.TabSize.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.StructuralFoldingOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingRangeProvider
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingRangeProvider.GetFoldingRangesAsync(Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRangeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Folding.FoldingRange!>?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingRangeProvider.StructuralFoldingRangeProvider(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions? options = null) -> void
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.WordCompletionOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.RegexSymbolRule? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.LanguageConfigurationFoldingExtensions.CreateFoldingOptions(this Nickelony.CodeKit.Editor.Languages.LanguageConfiguration! configuration, int tabSize = 4) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Folding.StructuralFoldingOptions? right) -> bool

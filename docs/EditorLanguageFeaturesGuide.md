@@ -63,6 +63,42 @@ document store lets a `DocumentSynchronizer` make those calls
 [consumer integration guide](ConsumerIntegration.md#construction-and-disposal) owns the lifecycle and disposal of the
 provider.
 
+## Providers that need no server
+
+`Nickelony.CodeKit.LanguageFeatures.Controllers` answers four features from the text of a document, so a host with no
+language server, or a language that has none, still completes words, folds blocks, lists an outline and marks the word
+at the caret. Each provider implements the contract of its feature, so it is the `provider` argument of the controller
+factory, in place of a server:
+
+```csharp
+var words = new WordCompletionProvider(new WordCompletionOptions { WordPattern = configuration.WordPattern });
+var folds = new StructuralFoldingRangeProvider(configuration.CreateFoldingOptions(tabSize: 4));
+var outline = new RegexDocumentSymbolProvider([functionRule], nestByIndentation: true);
+var marks = new WordDocumentHighlightProvider(configuration.WordPattern);
+```
+
+- **`WordCompletionProvider` offers each word once, nearest to the caret first.** The word that is being typed is left
+  out unless the text holds it elsewhere. `OtherDocuments` adds the words of the other open documents after the words
+  of this one, and `MinimumWordLength` and `MaxItems` keep the list short.
+- **`StructuralFoldingRangeProvider` folds by three sources in order.** The region markers come first, then the bracket pairs,
+  then the indentation, and a line that starts a fold of an earlier source starts none of a later one. A closing bracket
+  that starts its line stays visible. A brace on a line of its own starts the fold at that line, so a language that
+  puts its opening brace there folds from the brace.
+  `LanguageConfigurationFoldingExtensions.CreateFoldingOptions` takes the markers, the brackets, the comment syntax and
+  the `offSide` rule from a [language configuration](EditorGuide.md#language-configuration).
+- **`RegexDocumentSymbolProvider` lists a symbol for each match of a rule.** A `RegexSymbolRule` holds a pattern with
+  the group `name`, and optionally `detail` and `level`. The length of `level` is the depth of the symbol, and
+  `nestByIndentation` makes the indentation of the line the depth of a symbol that has no `level`. The range of a symbol
+  runs to the start of the next symbol that is not deeper.
+- **`WordDocumentHighlightProvider` marks whole words.** A word that the text holds once marks nothing, and every mark
+  is of kind `Text`, because the text of a word does not tell a read from a write.
+- **A pattern runs with its own timeout.** A pattern that runs past it ends the scan of its provider, and the answer
+  holds what was found by then.
+- **A language has one answerer.** A host gives a language its server or these providers and not both, because
+  merging two answers would list a word, a fold or a mark twice. The
+  [sample](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleServerSet.cs) picks per
+  language, and replaces the providers of a document when the server of its language starts.
+
 ## Host wiring
 
 The controllers and presenters are hook-driven: they take hooks for the host's decisions, so a host wires them to

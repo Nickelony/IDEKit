@@ -16,7 +16,7 @@ namespace Nickelony.Samples;
 /// <summary>The language servers that the sample runs, the documents it mirrors to them, and the hooks they call back through.</summary>
 /// <remarks>
 /// A server starts with its first document or request. A language that no server serves is answered by the in-process providers of the sample,
-/// or has highlighting only.
+/// or has the providers of the library that need no server.
 /// </remarks>
 internal sealed class SampleServerSet : IAsyncDisposable
 {
@@ -110,8 +110,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	internal string RoslynDescription =>
 		(_cSharpServer, _visualBasicServer) switch
 		{
-			(null, _) => "C# and VB: highlighting only",
-			(_, null) => "C#: Roslyn, VB: highlighting only",
+			(null, _) => "C# and VB: local providers",
+			(_, null) => "C#: Roslyn, VB: local providers",
 			_ => "C# and VB: Roslyn",
 		};
 
@@ -172,7 +172,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		);
 	}
 
-	/// <summary>Answers the C# and Visual Basic files from the Roslyn language server, or leaves them with highlighting only again.</summary>
+	/// <summary>Answers the C# and Visual Basic files from the Roslyn language server, or leaves them with the providers that need no server again.</summary>
 	/// <param name="serverPath">The path of the Roslyn language server executable, or <see langword="null"/> to stop it.</param>
 	internal async Task UseRoslynServerAsync(string? serverPath)
 	{
@@ -193,9 +193,9 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			await previous.DisposeAsync();
 
 		_statusBar.Report(
-			serverPath is null ? "The C# and Visual Basic files have highlighting only"
+			serverPath is null ? "The C# and Visual Basic files have the providers that need no server"
 			: _visualBasicServer is null
-				? "Roslyn answers the C# files; this build of the server carries no Visual Basic, so the VB files keep highlighting only"
+				? "Roslyn answers the C# files; this build of the server carries no Visual Basic, so the VB files keep the providers that need no server"
 			: "Roslyn answers the C# and Visual Basic files; a server starts with its first document or request"
 		);
 	}
@@ -204,7 +204,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	internal SampleLanguageFeatures FeaturesFor(string path)
 	{
 		if (SampleDocuments.PathComparer.Equals(path, _files.SettingsPath))
-			return SampleLanguageFeatures.CreateSettings();
+			return SampleLanguageFeatures.CreateSettings(() => OpenTextsOf(SampleDocumentKind.Json));
 
 		if (SampleProjectDiagnostics.Covers(path))
 		{
@@ -217,7 +217,10 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			};
 		}
 
-		return SampleFiles.KindOf(path) switch
+		SampleDocumentKind kind = SampleFiles.KindOf(path);
+
+		// A language is answered by its server when one runs and by the providers that need none otherwise, never by both, so no answer comes twice.
+		return kind switch
 		{
 			SampleDocumentKind.Lua => _luaServer is { } lua
 				? SampleLanguageFeatures.FromServer(lua, _serverVersions)
@@ -230,6 +233,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 				_serverVersions,
 				RoslynOnTypeFormattingOf(visualBasic)
 			),
+
+			SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic or SampleDocumentKind.Json => SampleLanguageFeatures.CreateLocal(kind, () => OpenTextsOf(kind)),
 
 			_ => SampleLanguageFeatures.None,
 		};
@@ -379,6 +384,18 @@ internal sealed class SampleServerSet : IAsyncDisposable
 				.Where(pane => pane.Session.Kind == SampleDocumentKind.Lua)
 				.DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer)
 				.Select(pane => (DocumentId: pane.FilePath, pane.Editor.Text)),
+		];
+	}
+
+	// The words of the open documents of a language come from the texts of their tabs, and a request runs on the UI thread, where an editor allows its text.
+	private IReadOnlyList<string> OpenTextsOf(SampleDocumentKind kind)
+	{
+		return
+		[
+			.. _panes
+				.Where(pane => pane.Session.Kind == kind)
+				.DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer)
+				.Select(pane => pane.Editor.Text),
 		];
 	}
 

@@ -81,6 +81,10 @@ Each folder below is under [`shared/Samples`](https://github.com/Nickelony/Toolk
 | Sticky scroll: the headings of the sections the view is inside, pinned to its top | Open `README.md` and scroll into the middle of a section; click a pinned heading to scroll back to it | `DocumentSymbols` | `StickyScrollControllerFactory`, `StickyScrollStrip` |
 | Folding the blocks of a script from the ranges of a language server | With the Lua server running, rest the pointer on the margin right of the line numbers to see the chevrons, click the one beside the `function` line, and edit above the fold | `Folding` | `FoldingControllerFactory`, `FoldingController`, `FoldingControllerOptions`, `FoldingChevronMargin` |
 | Folding the sections of a Markdown file from a provider of the sample's own | Open `README.md`, rest the pointer on the margin and click the chevron beside a heading | [`Folding/MarkdownHeadingFoldingProvider`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Folding/MarkdownHeadingFoldingProvider.cs) | `IFoldingRangeProvider`, `FoldingRange` |
+| The words of the open documents as completion items, with no server | Open `Sample.cs` while Roslyn is stopped, type `Gre` in the class and press Ctrl+Space: `Greeter` and `Greet` are offered from the text, and so are the words of the other open C# files | `Completion` | `WordCompletionProvider`, `WordCompletionOptions` |
+| Folds by region markers, brackets and indentation, with no server | Open `Sample.cs` or `settings.json` while Roslyn is stopped, or `sample.lua` while no Lua server runs, and read the chevrons beside the blocks: the curly brackets fold in C# and JSON, the indentation folds Lua and Visual Basic, and `-- region` lines fold in Lua | `Folding` | `StructuralFoldingRangeProvider`, `StructuralFoldingOptions`, `LanguageConfigurationFoldingExtensions` |
+| An outline from regular expressions of the host, with no server | Open `Sample.cs` or `settings.json` and read the **Outline** tab: the types and methods of C#, and the keys of the JSON file by their indentation | `DocumentSymbols` | `RegexDocumentSymbolProvider`, `RegexSymbolRule` |
+| Every occurrence of the word at the caret, with no server | Put the caret in `Greet` of `Sample.cs` or in a name of `sample.lua` without a Lua server and read the shaded rectangles; a word that occurs once marks nothing | `DocumentHighlights` | `WordDocumentHighlightProvider` |
 | A language served by a grammar and a language configuration, with no code | Open `sample.lua`: the highlighting, the comment toggle (Ctrl+/), the pairs that close and wrap a selection, the bracket colors and the indent after `then` all come from the files in `Languages/lua` beside the executable. Add a folder with a `package.json`, a grammar and a configuration there, and its extension opens in that language | [`Language/SampleLanguages`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Language/SampleLanguages.cs) | `LanguageManifestParser`, `LanguageCatalog`, `LanguageConfigurationParser`, `TextMateGrammarReader` |
 | Rename across documents, open or not | Open `lib/util.lua`, put the caret on `shout` of `function util.shout`, and choose **Edit > Rename symbol**; the call in `sample.lua` follows and the qualifier stays | `Rename`, `Documents` | `IRenameProvider`, `WorkspaceEditApplier` |
 | Formatting through a provider | Choose **Edit > Format document** with the Lua server running | `Formatting` | `FormattingService` |
@@ -244,7 +248,8 @@ policies.
 ## Language servers
 
 The in-process providers answer the Lua files until a language server takes over, and the C# and Visual Basic
-files have highlighting only until Roslyn starts. The status line names what answers each language:
+files get the providers of the library that need no server until Roslyn starts. A language is answered by its server or
+by those providers, never by both. The status line names what answers each language:
 
 - **Language > Start the Lua language server** picks a LuaLS `.zip` archive or a `lua-language-server`
   executable, and the Lua tabs switch to the server. **Language > Use the in-process Lua providers** switches back.

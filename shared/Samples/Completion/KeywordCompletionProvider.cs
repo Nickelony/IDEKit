@@ -1,11 +1,20 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
 
 namespace Nickelony.Samples;
 
-/// <summary>Offers the snippets, the keywords, the library functions and the words already in the document as completion items.</summary>
+/// <summary>
+/// Offers the snippets, the keywords and the library functions of the sample language, and the words of the open documents that the word completion of
+/// the library finds.
+/// </summary>
 internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompletionTriggerCharacters
 {
+	private readonly WordCompletionProvider _words;
+
+	/// <param name="words">The options of the word completion that supplies the words of the documents, or <see langword="null"/> for its defaults.</param>
+	internal KeywordCompletionProvider(WordCompletionOptions? words = null) => _words = new WordCompletionProvider(words);
+
 	// A dot completes a member, such as a function of the string library.
 	public IReadOnlyList<string> TriggerCharacters { get; } = ["."];
 
@@ -24,7 +33,7 @@ internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompleti
 		),
 	];
 
-	public Task<IReadOnlyList<CompletionItem>> GetCompletionItemsAsync(CompletionRequest request, CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<CompletionItem>> GetCompletionItemsAsync(CompletionRequest request, CancellationToken cancellationToken = default)
 	{
 		List<CompletionItem> items = [.. s_snippets];
 
@@ -51,13 +60,14 @@ internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompleti
 
 		HashSet<string> known = [.. items.Select(item => item.Label)];
 
-		foreach (string word in IdentifierScanner.FindIdentifiers(request.DocumentText))
+		// A word that the language already names, such as a keyword, is offered once.
+		foreach (CompletionItem word in await _words.GetCompletionItemsAsync(request, cancellationToken))
 		{
-			if (known.Add(word))
-				items.Add(new CompletionItem(word) { Kind = CompletionItemKind.Text, Detail = "in this document" });
+			if (known.Add(word.Label))
+				items.Add(word);
 		}
 
-		return Task.FromResult<IReadOnlyList<CompletionItem>>(items);
+		return items;
 	}
 
 	private static CompletionItem Snippet(string label, string body, string detail)

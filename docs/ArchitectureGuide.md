@@ -87,7 +87,8 @@ The neutral tier holds the packages above `Text` that name no editor engine and 
 `LanguageFeatures` holds the feature contracts, their request and payload records, and the vocabularies they
 share. `LanguageFeatures.Controllers` holds the editor-side behavior that drives those contracts: the
 controllers, and the engine-free machinery they drive, such as the completion sessions, the snippet expander and
-the definition resolvers.
+the definition resolvers, and the providers that answer a feature from the text of a document when no language
+server does (words, folds, an outline from regular expressions and the marks of a word).
 
 The package is named for its controllers because each feature centers on one, as each editor contribution of VS
 Code's `src/vs/editor/contrib/` centers on a controller (`SuggestController`, `CodeActionController`) with its

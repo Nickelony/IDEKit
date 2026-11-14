@@ -1,0 +1,161 @@
+using System.Text.RegularExpressions;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
+
+/// <summary>Verifies the words that the word completion offers.</summary>
+[TestClass]
+public sealed class WordCompletionProviderTests
+{
+	private static async Task<string[]> LabelsAsync(string text, int caretOffset = -1, WordCompletionOptions? options = null)
+	{
+		var provider = new WordCompletionProvider(options);
+		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, text, caretOffset < 0 ? text.Length : caretOffset));
+
+		return [.. items.Select(item => item.Label)];
+	}
+
+	[TestMethod]
+	public async Task TheWordsOfTheDocument_AreOfferedOnce()
+	{
+		string[] labels = await LabelsAsync("alpha beta alpha gamma\n", caretOffset: 0);
+
+		CollectionAssert.AreEquivalent(new[] { "alpha", "beta", "gamma" }, labels);
+	}
+
+	[TestMethod]
+	public async Task TheWordsNearestToTheCaret_ComeFirst()
+	{
+		const string text = "far_word\n\n\nnear_word  caret_here";
+
+		string[] labels = await LabelsAsync(text, caretOffset: text.IndexOf("caret_here", StringComparison.Ordinal));
+
+		Assert.AreEqual("near_word", labels[0]);
+		Assert.AreEqual("far_word", labels[^1]);
+	}
+
+	[TestMethod]
+	public async Task TheWordBeingTyped_IsNotOfferedUnlessTheTextHoldsItElsewhere()
+	{
+		const string text = "fooba\nother foobar";
+
+		string[] atTheTypedWord = await LabelsAsync(text, caretOffset: 5);
+
+		CollectionAssert.AreEquivalent(new[] { "other", "foobar" }, atTheTypedWord);
+
+		string[] withTheWordElsewhere = await LabelsAsync("foo\nfoo", caretOffset: 3);
+
+		CollectionAssert.AreEquivalent(new[] { "foo" }, withTheWordElsewhere);
+	}
+
+	[TestMethod]
+	public async Task TheShortWords_StayOut()
+	{
+		string[] labels = await LabelsAsync("if x then call\n");
+
+		CollectionAssert.AreEquivalent(new[] { "then", "call" }, labels);
+		CollectionAssert.AreEquivalent(new[] { "if", "x", "then", "call" }, await LabelsAsync("if x then call\n", options: new WordCompletionOptions { MinimumWordLength = 1 }));
+	}
+
+	[TestMethod]
+	public async Task TheListStopsAtTheMaximumNumberOfItems()
+	{
+		string text = string.Join(' ', Enumerable.Range(0, 50).Select(index => $"word{index:D2}"));
+
+		// The caret is in the first word, which is being typed, so the nearest words are the ones after it.
+		string[] labels = await LabelsAsync(text, caretOffset: 0, options: new WordCompletionOptions { MaxItems = 5 });
+
+		CollectionAssert.AreEqual(new[] { "word01", "word02", "word03", "word04", "word05" }, labels);
+	}
+
+	[TestMethod]
+	public async Task TheWordsOfTheOtherDocuments_FollowTheWordsOfTheDocument()
+	{
+		var options = new WordCompletionOptions { OtherDocuments = () => ["shared_name other_name\n", "last_name\n"] };
+
+		string[] labels = await LabelsAsync("own_name shared_name\n", options: options);
+
+		// The words of the document come nearest first, then the words of the other documents in alphabetical order.
+		CollectionAssert.AreEqual(new[] { "shared_name", "own_name", "last_name", "other_name" }, labels);
+	}
+
+	[TestMethod]
+	public async Task AWordOfAnotherDocument_SaysSoInItsDetail()
+	{
+		var provider = new WordCompletionProvider(new WordCompletionOptions { OtherDocuments = () => ["elsewhere\n"] });
+		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, "inside\n", 7));
+
+		Assert.AreEqual("in this document", items.Single(item => item.Label == "inside").Detail);
+		Assert.AreEqual("in an open document", items.Single(item => item.Label == "elsewhere").Detail);
+		Assert.IsTrue(items.All(item => item.Kind == CompletionItemKind.Text));
+	}
+
+	[TestMethod]
+	public async Task TheSortTextOfTheItems_FollowsTheirOrder()
+	{
+		var provider = new WordCompletionProvider();
+		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, "zeta alpha beta\n", 0));
+
+		CollectionAssert.AreEqual(items.Select(item => item.Label).ToArray(), items.OrderBy(item => item.SortText, StringComparer.Ordinal).Select(item => item.Label).ToArray());
+	}
+
+	[TestMethod]
+	public async Task AWordPattern_DecidesWhatAWordIs()
+	{
+		var options = new WordCompletionOptions { WordPattern = new Regex(@"[a-z]+(?:-[a-z]+)*") };
+
+		string[] labels = await LabelsAsync("my-long-name and x1\n", options: options);
+
+		CollectionAssert.AreEquivalent(new[] { "my-long-name", "and" }, labels);
+	}
+
+	[TestMethod]
+	public async Task APatternThatRunsPastItsTimeout_OffersTheWordsFoundBefore()
+	{
+		var options = new WordCompletionOptions { WordPattern = new Regex(@"(a+)+$", RegexOptions.None, TimeSpan.FromMilliseconds(20)) };
+
+		string[] labels = await LabelsAsync(new string('a', 60) + "!", options: options);
+
+		Assert.IsEmpty(labels);
+	}
+
+	[TestMethod]
+	public async Task ARequestOverASnapshot_Works()
+	{
+		var provider = new WordCompletionProvider();
+		var request = new CompletionRequest(TestDocumentUris.NonFile, new StringTextSnapshot("snapshot_word\n"), 14);
+
+		Assert.AreEqual("snapshot_word", (await provider.GetCompletionItemsAsync(request)).Single().Label);
+	}
+
+	[TestMethod]
+	public async Task ACanceledToken_Cancels()
+	{
+		using var source = new CancellationTokenSource();
+		await source.CancelAsync();
+
+		string text = string.Join(' ', Enumerable.Range(0, 5000).Select(index => $"word{index}"));
+		var provider = new WordCompletionProvider();
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, text, 0), source.Token));
+	}
+
+	[TestMethod]
+	public void TheOptions_CheckTheirBounds()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new WordCompletionOptions { MinimumWordLength = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new WordCompletionOptions { MaxItems = 0 });
+		Assert.AreEqual(3, WordCompletionOptions.Default.MinimumWordLength);
+		Assert.AreEqual(2000, WordCompletionOptions.Default.MaxItems);
+	}
+
+	[TestMethod]
+	public async Task ANullRequest_Throws()
+	{
+		var provider = new WordCompletionProvider();
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.GetCompletionItemsAsync(null!));
+	}
+}

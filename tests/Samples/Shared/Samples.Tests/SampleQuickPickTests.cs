@@ -792,16 +792,18 @@ public sealed class SampleQuickPickTests
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
 
-			workbench =>
+			async workbench =>
 			{
-				workbench.Tabs.ActivePane = workbench.SettingsPane();
+				// A text file has no provider of an outline, while the sample languages and the settings file have one.
+				string notes = Path.Combine(directory.Path, "notes.txt");
+				await File.WriteAllTextAsync(notes, "plain text\n");
+
+				workbench.Tabs.ActivePane = await workbench.Tabs.OpenAsync(notes);
 				workbench.Commands.QuickPick.OpenSymbols();
 
 				QuickPickItem hint = workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Single();
 
 				Assert.IsFalse(hint.IsEnabled);
-
-				return Task.CompletedTask;
 			}
 		);
 	}

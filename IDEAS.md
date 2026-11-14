@@ -313,6 +313,15 @@ it in its settings. Typed characters raise no run, so a recording holds typing o
 command that inserts text or the recorder reads the text-entered events of the engine. Seen in Notepad++,
 Sublime Text, Visual Studio and Rider.
 
+### The rest of the language configuration format
+Value 35
+
+`LanguageConfigurationParser` reads the members that the editor has a feature for. A host could also want the file
+name globs of `filenamePatterns` in `LanguageManifestParser`, the pairs that only `surroundingPairs` lists (a pair
+that wraps a selection and closes nothing, which `AutoClosingPair` cannot say), `removeText` of an on-enter rule, and
+the grammar `include` of another file in `TextMateGrammarReader`. Each earns its place when a language that a host
+adds needs it.
+
 ### Interpolated strings and more dialects in the comment scanner
 Value 30
 

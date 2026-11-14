@@ -50,7 +50,7 @@ public sealed class SampleWindowLanguageTests
 	}
 
 	[TestMethod]
-	[DataRow(false, "C#: Roslyn, VB: highlighting only")]
+	[DataRow(false, "C#: Roslyn, VB: local providers")]
 	[DataRow(true, "C# and VB: Roslyn")]
 	public async Task UseRoslynServer_AnswersVisualBasicOnlyWhenTheBuildCarriesIt(bool carriesVisualBasic, string description)
 	{
@@ -71,7 +71,7 @@ public sealed class SampleWindowLanguageTests
 				Assert.AreEqual(description, window.Workbench.Servers.RoslynDescription);
 
 				await window.Workbench.Servers.UseRoslynServerAsync(null);
-				Assert.AreEqual("C# and VB: highlighting only", window.Workbench.Servers.RoslynDescription);
+				Assert.AreEqual("C# and VB: local providers", window.Workbench.Servers.RoslynDescription);
 			}
 		);
 	}

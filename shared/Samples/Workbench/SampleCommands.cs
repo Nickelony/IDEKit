@@ -1483,7 +1483,7 @@ internal sealed partial class SampleCommands : IDisposable
 				menu: "_Language",
 				run: () => _servers.UseRoslynServerAsync(null),
 				runsAnywhere: true,
-				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have highlighting only."
+				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have the providers that need no server."
 			),
 
 			Described(

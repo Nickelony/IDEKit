@@ -101,8 +101,14 @@ internal sealed record SampleLanguageFeatures(
 	/// </param>
 	internal static SampleLanguageFeatures CreateLua(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments)
 	{
+		// The words of the open documents, the folds and the marks of the word at the caret come from the providers of the library that need no server.
 		return new SampleLanguageFeatures(
-			Completion: new KeywordCompletionProvider(),
+			Completion: new KeywordCompletionProvider(
+				SampleLocalProviders.CreateWordOptions(SampleDocumentKind.Lua, () => [.. openDocuments().Select(document => document.Text)])
+			),
+
+			DocumentHighlights: SampleLocalProviders.CreateHighlights(SampleDocumentKind.Lua),
+			Folding: SampleLocalProviders.CreateFolding(SampleDocumentKind.Lua),
 			Hover: new KeywordHoverProvider(),
 			SignatureHelp: new FunctionSignatureHelpProvider(),
 			CodeActions: new TrailingWhitespaceCodeActionProvider(),
@@ -127,9 +133,38 @@ internal sealed record SampleLanguageFeatures(
 	internal static SampleLanguageFeatures CreateMarkdown() =>
 		new(DocumentSymbols: new MarkdownHeadingSymbolProvider(), Folding: new MarkdownHeadingFoldingProvider());
 
-	/// <summary>The providers for the settings file, which is plain JSON: the regular-expression checks and the trailing-whitespace fix.</summary>
-	internal static SampleLanguageFeatures CreateSettings() =>
-		new(CodeActions: new TrailingWhitespaceCodeActionProvider(), Diagnostics: new RegexDiagnosticsProvider());
+	/// <summary>
+	/// The providers for a document of a language that no language server answers: the words of the open documents, the folds, the outline from regular
+	/// expressions and the marks of the word at the caret, which the library provides for a host with no server.
+	/// </summary>
+	/// <remarks>
+	/// The sample picks one answerer for each language: a language whose server runs gets <see cref="FromServer"/>, and any other gets these providers,
+	/// so a server never answers beside them.
+	/// </remarks>
+	/// <param name="kind">The language of the document.</param>
+	/// <param name="otherDocuments">Returns the texts of the open documents of the language, whose words the completion offers.</param>
+	internal static SampleLanguageFeatures CreateLocal(SampleDocumentKind kind, Func<IReadOnlyList<string>> otherDocuments)
+	{
+		return new SampleLanguageFeatures(
+			Completion: SampleLocalProviders.CreateWordCompletion(kind, otherDocuments),
+			DocumentHighlights: SampleLocalProviders.CreateHighlights(kind),
+			Folding: SampleLocalProviders.CreateFolding(kind),
+			DocumentSymbols: SampleLocalProviders.CreateSymbols(kind)
+		);
+	}
+
+	/// <summary>
+	/// The providers for the settings file, which is plain JSON: the regular-expression checks and the trailing-whitespace fix, and the providers
+	/// that need no server.
+	/// </summary>
+	internal static SampleLanguageFeatures CreateSettings(Func<IReadOnlyList<string>>? otherDocuments = null)
+	{
+		return CreateLocal(SampleDocumentKind.Json, otherDocuments ?? (static () => [])) with
+		{
+			CodeActions = new TrailingWhitespaceCodeActionProvider(),
+			Diagnostics = new RegexDiagnosticsProvider(),
+		};
+	}
 
 	/// <summary>The features of a language server provider: one object answers every contract and pushes diagnostics and semantic tokens.</summary>
 	/// <param name="server">The provider that answers.</param>

@@ -3,7 +3,9 @@
 **The editor-side behavior of the language features**, independent of any editor engine: the controllers that drive
 hover, signature help, completion, code actions, diagnostics, folding, breadcrumbs and sticky scroll for one editor, and the engine-free
 machinery the controllers drive, such as the completion session kernel, the snippet expander and the
-definition resolvers.
+definition resolvers, and the providers that answer a feature from the text of a document when no language server does:
+the words of the open documents, the folds by markers, brackets and indentation, an outline from regular expressions and the
+marks of the word at the caret.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.LanguageFeatures.Controllers.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.LanguageFeatures.Controllers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
