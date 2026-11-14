@@ -12,7 +12,9 @@ public sealed record WordCompletionOptions
 	public static WordCompletionOptions Default { get; } = new();
 
 	/// <summary>The pattern of a word, or <see langword="null"/> for a run of letters, digits and underscores.</summary>
-	/// <remarks>A pattern that runs past its match timeout ends the scan, and the words found by then are offered.</remarks>
+	/// <remarks>
+	/// A pattern that runs past its match timeout ends the scan, and the words found by then are offered.
+	/// </remarks>
 	public Regex? WordPattern { get; init; }
 
 	/// <summary>The length from which a word is offered, so the short words of a text stay out of the list; defaults to <c>3</c>.</summary>
@@ -40,12 +42,12 @@ public sealed record WordCompletionOptions
 	}
 
 	/// <summary>
-	/// Returns the texts of the other open documents, whose words are offered after the words of the requested document, or <see langword="null"/> to offer
-	/// the words of the requested document alone.
+	/// Returns the texts of the other open documents, whose words are offered after the words of the requested document,
+	/// or <see langword="null"/> to offer the words of the requested document alone.
 	/// </summary>
 	/// <remarks>
-	/// The provider calls it on the thread that runs the request, so it returns texts that this thread may read. It leaves the requested document out of
-	/// the list or keeps it, because a word that is offered once is offered once.
+	/// The provider calls it on the thread that runs the request, so it returns texts that this thread may read. It leaves the requested document
+	/// out of the list or keeps it, because a word that is offered once is offered once.
 	/// </remarks>
 	public Func<IReadOnlyList<string>>? OtherDocuments { get; init; }
 }

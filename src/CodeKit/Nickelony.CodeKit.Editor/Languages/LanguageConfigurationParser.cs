@@ -10,17 +10,18 @@ namespace Nickelony.CodeKit.Editor.Languages;
 /// <summary>Reads the <c>language-configuration.json</c> format of Visual Studio Code into a <see cref="LanguageConfiguration"/>.</summary>
 /// <remarks>
 /// <para>
-/// The reader accepts the comments and trailing commas that the format allows. A pattern is a string or an object with a <c>pattern</c> and
-/// <c>flags</c> member, and the flags <c>i</c>, <c>m</c> and <c>s</c> set the matching options, so a pattern of Visual Studio Code runs as a .NET pattern.
-/// Every pattern gets a match timeout, because a pattern of a file that a user adds runs on the thread of the editor.
+/// The reader accepts the comments and trailing commas that the format allows. A pattern is a string or an object with a <c>pattern</c>
+/// and <c>flags</c> member, and the flags <c>i</c>, <c>m</c> and <c>s</c> set the matching options, so a pattern of Visual Studio Code runs
+/// as a .NET pattern. Every pattern gets a match timeout, because a pattern of a file that a user adds runs on the thread of the editor.
 /// </para>
 /// <para>
-/// The members that the editor has a feature for are read: <c>comments</c>, <c>brackets</c>, <c>autoClosingPairs</c> with <c>notIn</c>,
-/// <c>autoCloseBefore</c>, <c>surroundingPairs</c>, <c>wordPattern</c>, <c>indentationRules</c>, <c>folding</c> and <c>onEnterRules</c>. A pair list that
-/// is missing falls back as the format says: <c>autoClosingPairs</c> to <c>brackets</c>. The string literals of a language, which comment scanning
-/// needs, come from the pairs whose opening and closing token are one quote. A <c>stringLiterals</c> member names them outright with
-/// <c>double</c>, <c>single</c>, <c>backtick</c>, <c>tripleDouble</c>, <c>tripleSingle</c>, <c>longBracket</c> and <c>verbatimDouble</c>;
-/// Visual Studio Code ignores that member. The other members, such as <c>colorizedBracketPairs</c>, are ignored.
+/// The members that the editor has a feature for are read: <c>comments</c>, <c>brackets</c>,
+/// <c>autoClosingPairs</c> with <c>notIn</c>, <c>autoCloseBefore</c>, <c>surroundingPairs</c>, <c>wordPattern</c>, <c>indentationRules</c>,
+/// <c>folding</c> and <c>onEnterRules</c>. A pair list that is missing falls back as the format says: <c>autoClosingPairs</c> to <c>brackets</c>.
+/// The string literals of a language, which comment scanning needs, come from the pairs whose opening and closing token are one quote.
+/// A <c>stringLiterals</c> member names them outright with <c>double</c>, <c>single</c>, <c>backtick</c>, <c>tripleDouble</c>, <c>tripleSingle</c>,
+/// <c>longBracket</c> and <c>verbatimDouble</c>; Visual Studio Code ignores that member. The other members, such as <c>colorizedBracketPairs</c>,
+/// are ignored.
 /// </para>
 /// </remarks>
 public static class LanguageConfigurationParser
@@ -34,8 +35,8 @@ public static class LanguageConfigurationParser
 	/// <returns>The configuration the file declares; a file with no known member gives a configuration that declares nothing.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
 	/// <exception cref="FormatException">
-	/// The text is not JSON, the document is not an object, a member has another shape than the format gives it, or a pattern is not a regular expression
-	/// that .NET accepts. The message names the member.
+	/// The text is not JSON, the document is not an object, a member has another shape than the format gives it, or a pattern is not a regular
+	/// expression that .NET accepts. The message names the member.
 	/// </exception>
 	public static LanguageConfiguration Parse(string json)
 	{
@@ -81,7 +82,7 @@ public static class LanguageConfigurationParser
 
 	private static CommentSyntax ReadComments(JsonElement element, StringLiteralStyles styles)
 	{
-		RequireKind(element, JsonValueKind.Object, "comments", "an object");
+		RequireKind(element, kind: JsonValueKind.Object, path: "comments", expected: "an object");
 
 		string? line = null;
 		BlockCommentSyntax? block = null;
@@ -95,7 +96,7 @@ public static class LanguageConfigurationParser
 
 		if (Optional(element, "blockComment") is { } blockElement)
 		{
-			RequireKind(blockElement, JsonValueKind.Array, "comments.blockComment", "an array of the opening and the closing delimiter");
+			RequireKind(element: blockElement, kind: JsonValueKind.Array, path: "comments.blockComment", expected: "an array of the opening and the closing delimiter");
 
 			if (blockElement.GetArrayLength() != 2)
 				throw Malformed("comments.blockComment", "an array of the opening and the closing delimiter");
@@ -114,7 +115,7 @@ public static class LanguageConfigurationParser
 
 	private static List<PairEntry> ReadPairs(JsonElement element, string path)
 	{
-		RequireKind(element, JsonValueKind.Array, path, "an array of pairs");
+		RequireKind(element, kind: JsonValueKind.Array, path, expected: "an array of pairs");
 
 		List<PairEntry> pairs = [];
 		int index = 0;
@@ -124,6 +125,7 @@ public static class LanguageConfigurationParser
 			string itemPath = $"{path}[{index++}]";
 			string open;
 			string close;
+
 			AutoClosingScopeKinds notIn = AutoClosingScopeKinds.None;
 
 			if (item.ValueKind == JsonValueKind.Array && item.GetArrayLength() == 2)
@@ -155,7 +157,7 @@ public static class LanguageConfigurationParser
 
 	private static AutoClosingScopeKinds ReadNotIn(JsonElement element, string path)
 	{
-		RequireKind(element, JsonValueKind.Array, path, "an array of the names string and comment");
+		RequireKind(element, kind: JsonValueKind.Array, path, expected: "an array of the names string and comment");
 
 		AutoClosingScopeKinds kinds = AutoClosingScopeKinds.None;
 		int index = 0;
@@ -244,7 +246,7 @@ public static class LanguageConfigurationParser
 
 	private static StringLiteralStyles ReadStringLiterals(JsonElement element)
 	{
-		RequireKind(element, JsonValueKind.Array, "stringLiterals", "an array of style names");
+		RequireKind(element, kind: JsonValueKind.Array, path: "stringLiterals", expected: "an array of style names");
 
 		StringLiteralStyles styles = StringLiteralStyles.None;
 		int index = 0;
@@ -271,7 +273,7 @@ public static class LanguageConfigurationParser
 
 	private static LanguageIndentationRules ReadIndentationRules(JsonElement element)
 	{
-		RequireKind(element, JsonValueKind.Object, "indentationRules", "an object");
+		RequireKind(element, kind: JsonValueKind.Object, path: "indentationRules", expected: "an object");
 
 		return new LanguageIndentationRules
 		{
@@ -284,14 +286,14 @@ public static class LanguageConfigurationParser
 
 	private static LanguageFoldingRules ReadFolding(JsonElement element)
 	{
-		RequireKind(element, JsonValueKind.Object, "folding", "an object");
+		RequireKind(element, kind: JsonValueKind.Object, path: "folding", expected: "an object");
 
 		Regex? start = null;
 		Regex? end = null;
 
 		if (Optional(element, "markers") is { } markers)
 		{
-			RequireKind(markers, JsonValueKind.Object, "folding.markers", "an object with a start and an end pattern");
+			RequireKind(element: markers, kind: JsonValueKind.Object, path: "folding.markers", expected: "an object with a start and an end pattern");
 
 			start = ReadOptionalPattern(markers, "start", "folding.markers");
 			end = ReadOptionalPattern(markers, "end", "folding.markers");
@@ -317,7 +319,7 @@ public static class LanguageConfigurationParser
 
 	private static List<LanguageOnEnterRule> ReadOnEnterRules(JsonElement element)
 	{
-		RequireKind(element, JsonValueKind.Array, "onEnterRules", "an array of rules");
+		RequireKind(element, kind: JsonValueKind.Array, path: "onEnterRules", expected: "an array of rules");
 
 		List<LanguageOnEnterRule> rules = [];
 		int index = 0;
@@ -325,10 +327,10 @@ public static class LanguageConfigurationParser
 		foreach (JsonElement item in element.EnumerateArray())
 		{
 			string path = $"onEnterRules[{index++}]";
-			RequireKind(item, JsonValueKind.Object, path, "an object");
+			RequireKind(element: item, kind: JsonValueKind.Object, path, expected: "an object");
 
 			JsonElement action = Required(item, "action", path);
-			RequireKind(action, JsonValueKind.Object, $"{path}.action", "an object");
+			RequireKind(element: action, kind: JsonValueKind.Object, path: $"{path}.action", expected: "an object");
 
 			string? appendText = Optional(action, "appendText") is { } append ? ReadString(append, $"{path}.action.appendText") : null;
 

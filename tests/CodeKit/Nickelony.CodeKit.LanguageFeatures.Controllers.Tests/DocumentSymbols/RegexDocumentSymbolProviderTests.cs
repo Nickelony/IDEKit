@@ -15,7 +15,6 @@ public sealed class RegexDocumentSymbolProviderTests
 	private static async Task<IReadOnlyList<DocumentSymbol>> SymbolsAsync(string text, IReadOnlyList<RegexSymbolRule> rules, bool nestByIndentation = false, string filter = "")
 	{
 		var provider = new RegexDocumentSymbolProvider(rules, nestByIndentation);
-
 		return await provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.NonFile, text, filter));
 	}
 
@@ -80,6 +79,7 @@ public sealed class RegexDocumentSymbolProviderTests
 
 		CollectionAssert.AreEqual(new[] { "a", "c" }, symbols.Select(symbol => symbol.Name).ToArray());
 		CollectionAssert.AreEqual(new[] { "b" }, symbols[0].Children.Select(symbol => symbol.Name).ToArray());
+
 		Assert.AreEqual("function a()\n  function b()\n  end\nend", symbols[0].Range!.Value.GetText(text));
 	}
 
@@ -121,7 +121,6 @@ public sealed class RegexDocumentSymbolProviderTests
 	public async Task AMatchWithAnEmptyName_ListsNothing()
 	{
 		var rule = new RegexSymbolRule(new Regex(@"^(?<name>\w*):", RegexOptions.Multiline), DocumentSymbolKind.Key);
-
 		CollectionAssert.AreEqual(new[] { "a" }, (await SymbolsAsync("a:\n:\n", [rule])).Select(symbol => symbol.Name).ToArray());
 	}
 
@@ -139,7 +138,6 @@ public sealed class RegexDocumentSymbolProviderTests
 	public async Task ARuleThatRunsPastItsTimeout_ListsTheSymbolsFoundBefore()
 	{
 		var slow = new RegexSymbolRule(new Regex(@"(?<name>(a+)+)$", RegexOptions.None, TimeSpan.FromMilliseconds(20)), DocumentSymbolKind.Variable);
-
 		Assert.IsEmpty(await SymbolsAsync(new string('a', 60) + "!", [slow]));
 	}
 
@@ -167,7 +165,8 @@ public sealed class RegexDocumentSymbolProviderTests
 	}
 
 	[TestMethod]
-	public async Task ANullRequest_Throws() => await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new RegexDocumentSymbolProvider([s_functions]).GetDocumentSymbolsAsync(null!));
+	public async Task ANullRequest_Throws() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new RegexDocumentSymbolProvider([s_functions]).GetDocumentSymbolsAsync(null!));
 
 	[TestMethod]
 	public async Task ACanceledToken_Cancels()

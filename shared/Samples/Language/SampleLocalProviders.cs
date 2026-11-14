@@ -115,7 +115,9 @@ internal static class SampleLocalProviders
 		};
 	}
 
-	private static RegexSymbolRule Rule(string pattern, DocumentSymbolKind kind, RegexOptions options = RegexOptions.None) => new(Pattern(pattern, options | RegexOptions.Multiline), kind);
+	private static RegexSymbolRule Rule(string pattern, DocumentSymbolKind kind, RegexOptions options = RegexOptions.None) =>
+		new(Pattern(pattern, options | RegexOptions.Multiline), kind);
 
-	private static Regex Pattern(string pattern, RegexOptions options = RegexOptions.None) => new(pattern, options | RegexOptions.CultureInvariant, s_matchTimeout);
+	private static Regex Pattern(string pattern, RegexOptions options = RegexOptions.None) =>
+		new(pattern, options | RegexOptions.CultureInvariant, s_matchTimeout);
 }

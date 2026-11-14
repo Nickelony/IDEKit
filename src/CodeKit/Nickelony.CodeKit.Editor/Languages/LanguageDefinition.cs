@@ -6,9 +6,9 @@ namespace Nickelony.CodeKit.Editor.Languages;
 /// <summary>Names one language, the files that belong to it, and the files that describe it: its grammar and its language configuration.</summary>
 /// <remarks>
 /// <para>
-/// A definition is the join of an entry of <c>contributes.languages</c> and the entry of <c>contributes.grammars</c> of the same language in the
-/// manifest of a Visual Studio Code extension, which <see cref="LanguageManifestParser"/> reads. It holds paths and names only, and the host reads the files:
-/// the configuration through <see cref="LanguageConfigurationParser"/> and the grammar through its TextMate binding.
+/// A definition is the join of an entry of <c>contributes.languages</c> and the entry of <c>contributes.grammars</c> of the same language
+/// in the manifest of a Visual Studio Code extension, which <see cref="LanguageManifestParser"/> reads. It holds paths and names only, and the host
+/// reads the files: the configuration through <see cref="LanguageConfigurationParser"/> and the grammar through its TextMate binding.
 /// </para>
 /// <para>
 /// The record equality compares the lists by reference and the first-line pattern by reference.
@@ -24,17 +24,20 @@ public sealed record LanguageDefinition
 	public LanguageDefinition(string id)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(id);
-
 		Id = id;
 	}
 
 	/// <summary>The identifier of the language.</summary>
 	public string Id { get; }
 
-	/// <summary>The file extensions of the language, each with its leading dot, such as <c>.lua</c>; the catalog compares them without regard to case.</summary>
+	/// <summary>
+	/// The file extensions of the language, each with its leading dot, such as <c>.lua</c>; the catalog compares them without regard to case.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned list is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned list holds a blank entry.</exception>
-	/// <remarks>The assigned list is copied, and an extension that lacks its dot gets one.</remarks>
+	/// <remarks>
+	/// The assigned list is copied, and an extension that lacks its dot gets one.
+	/// </remarks>
 	public IReadOnlyList<string> Extensions
 	{
 		get => _extensions;
@@ -48,7 +51,9 @@ public sealed record LanguageDefinition
 	/// <summary>The exact file names of the language, such as <c>Makefile</c>; the catalog compares them without regard to case.</summary>
 	/// <exception cref="ArgumentNullException">The assigned list is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned list holds a blank entry.</exception>
-	/// <remarks>The assigned list is copied.</remarks>
+	/// <remarks>
+	/// The assigned list is copied.
+	/// </remarks>
 	public IReadOnlyList<string> FileNames
 	{
 		get => _fileNames;
@@ -59,13 +64,18 @@ public sealed record LanguageDefinition
 		}
 	}
 
-	/// <summary>The pattern that the first line of a file matches when the file belongs to the language, such as a shebang, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The pattern that the first line of a file matches when the file belongs to the language, such as a shebang,
+	/// or <see langword="null"/> for none.
+	/// </summary>
 	public Regex? FirstLinePattern { get; init; }
 
 	/// <summary>The path of the file that holds the language configuration, or <see langword="null"/> when the language has none.</summary>
 	public string? ConfigurationPath { get; init; }
 
-	/// <summary>The scope name of the TextMate grammar of the language, such as <c>source.lua</c>, or <see langword="null"/> when the language has no grammar.</summary>
+	/// <summary>
+	/// The scope name of the TextMate grammar of the language, such as <c>source.lua</c>, or <see langword="null"/> when the language has no grammar.
+	/// </summary>
 	public string? GrammarScopeName { get; init; }
 
 	/// <summary>The path of the file that holds the TextMate grammar, or <see langword="null"/> when the language has no grammar.</summary>

@@ -3,14 +3,17 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.CodeKit.Editor.Languages;
 
-/// <summary>Reads the languages and the grammars that the manifest of a Visual Studio Code extension contributes, so a host adds a language by dropping files in a folder.</summary>
+/// <summary>
+/// Reads the languages and the grammars that the manifest of a Visual Studio Code extension contributes, so a host adds a language by dropping files
+/// in a folder.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The input is the <c>package.json</c> of an extension, or any JSON object that holds <c>languages</c> and <c>grammars</c> arrays directly, which is the shape
-/// of its <c>contributes</c> member. Each entry of <c>languages</c> becomes a <see cref="LanguageDefinition"/> with its <c>id</c>, <c>extensions</c>,
-/// <c>filenames</c>, <c>firstLine</c> pattern and <c>configuration</c> path, and the entry of <c>grammars</c> whose <c>language</c> names the same id adds
-/// the scope name and the path of the grammar. A grammar with no <c>language</c>, such as an injection, is ignored, and so are <c>aliases</c> and
-/// <c>filenamePatterns</c>.
+/// The input is the <c>package.json</c> of an extension, or any JSON object that holds <c>languages</c> and <c>grammars</c> arrays directly,
+/// which is the shape of its <c>contributes</c> member. Each entry of <c>languages</c> becomes a <see cref="LanguageDefinition"/>
+/// with its <c>id</c>, <c>extensions</c>, <c>filenames</c>, <c>firstLine</c> pattern and <c>configuration</c> path, and the entry
+/// of <c>grammars</c> whose <c>language</c> names the same id adds the scope name and the path of the grammar. A grammar with no <c>language</c>,
+/// such as an injection, is ignored, and so are <c>aliases</c> and <c>filenamePatterns</c>.
 /// </para>
 /// <para>
 /// The reader opens no file. It resolves each relative path against the folder of the manifest, so the definitions hold absolute paths.

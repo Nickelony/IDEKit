@@ -8,9 +8,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights;
 /// <summary>Marks every occurrence of the word at the caret, which a host with no language server uses.</summary>
 /// <remarks>
 /// <para>
-/// The provider compares whole words, so <c>count</c> does not mark the <c>count</c> in <c>counter</c>. A word that the text holds once marks nothing,
-/// because a mark on the only occurrence says nothing the caret does not. Every occurrence is of kind <see cref="DocumentHighlightKind.Text"/>,
-/// since the text of a word tells a read from a write to nobody.
+/// The provider compares whole words, so <c>count</c> does not mark
+/// the <c>count</c> in <c>counter</c>. A word that the text holds once marks nothing, because a mark on the only occurrence
+/// says nothing the caret does not. Every occurrence is of kind <see cref="DocumentHighlightKind.Text"/>, since the text of a word tells a read
+/// from a write to nobody.
 /// </para>
 /// <para>
 /// The provider keeps no state, so one instance serves every editor. A pattern that runs past its match timeout ends the scan, and the answer holds

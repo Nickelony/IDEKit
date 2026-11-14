@@ -21,7 +21,6 @@ public sealed class WordCompletionProviderTests
 	public async Task TheWordsOfTheDocument_AreOfferedOnce()
 	{
 		string[] labels = await LabelsAsync("alpha beta alpha gamma\n", caretOffset: 0);
-
 		CollectionAssert.AreEquivalent(new[] { "alpha", "beta", "gamma" }, labels);
 	}
 
@@ -155,7 +154,6 @@ public sealed class WordCompletionProviderTests
 	public async Task ANullRequest_Throws()
 	{
 		var provider = new WordCompletionProvider();
-
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.GetCompletionItemsAsync(null!));
 	}
 }

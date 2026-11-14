@@ -40,6 +40,7 @@ public sealed class LanguageManifestParserTests
 
 		Assert.AreEqual("lua", lua.Id);
 		CollectionAssert.AreEqual(new[] { ".lua" }, lua.Extensions.ToArray());
+
 		Assert.AreEqual("source.lua", lua.GrammarScopeName);
 		Assert.AreEqual(Path.Combine(s_folder, "language-configuration.json"), lua.ConfigurationPath);
 		Assert.AreEqual(Path.Combine(s_folder, "syntaxes", "lua.tmLanguage.json"), lua.GrammarPath);
@@ -53,6 +54,7 @@ public sealed class LanguageManifestParserTests
 		LanguageDefinition ini = LanguageManifestParser.Parse(json, s_folder).Single();
 
 		CollectionAssert.AreEqual(new[] { "Settings" }, ini.FileNames.ToArray());
+
 		Assert.IsNull(ini.GrammarPath);
 		Assert.IsNull(ini.GrammarScopeName);
 		Assert.IsNull(ini.ConfigurationPath);
@@ -88,7 +90,6 @@ public sealed class LanguageManifestParserTests
 	public void SeveralLanguages_KeepTheOrderOfTheManifest()
 	{
 		const string json = """{ "languages": [ { "id": "b" }, { "id": "a" }, { "id": "c" } ] }""";
-
 		CollectionAssert.AreEqual(new[] { "b", "a", "c" }, LanguageManifestParser.Parse(json, s_folder).Select(language => language.Id).ToArray());
 	}
 
@@ -123,7 +124,8 @@ public sealed class LanguageManifestParserTests
 	[DataRow("""{ "languages": [ { "id": "x", "configuration": 3 } ] }""", DisplayName = "AConfigurationThatIsNoString")]
 	[DataRow("""{ "languages": [ { "id": "x", "firstLine": "(" } ] }""", DisplayName = "AFirstLineThatIsNoRegularExpression")]
 	[DataRow("""{ "grammars": [ 1 ] }""", DisplayName = "AGrammarThatIsNoObject")]
-	public void AManifestThatBreaksTheFormat_Throws(string json) => Assert.ThrowsExactly<FormatException>(() => LanguageManifestParser.Parse(json, s_folder));
+	public void AManifestThatBreaksTheFormat_Throws(string json) =>
+		Assert.ThrowsExactly<FormatException>(() => LanguageManifestParser.Parse(json, s_folder));
 
 	[TestMethod]
 	public void ANullArgument_Throws()
@@ -136,7 +138,6 @@ public sealed class LanguageManifestParserTests
 	public void TheDefinitions_FeedACatalogThatFindsTheFile()
 	{
 		var catalog = new LanguageCatalog(LanguageManifestParser.Parse(VsCodeLua, s_folder));
-
 		Assert.AreEqual("lua", catalog.FindByPath("sample.lua")?.Id);
 	}
 }

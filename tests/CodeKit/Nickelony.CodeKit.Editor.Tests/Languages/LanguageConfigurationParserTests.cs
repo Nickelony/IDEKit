@@ -96,7 +96,8 @@ public sealed class LanguageConfigurationParserTests
 	}
 
 	[TestMethod]
-	public void AFileWithAByteOrderMark_IsRead() => Assert.AreEqual("#", LanguageConfigurationParser.Parse("﻿{ \"comments\": { \"lineComment\": \"#\" } }").Comments.LineCommentDelimiter);
+	public void AFileWithAByteOrderMark_IsRead() =>
+		Assert.AreEqual("#", LanguageConfigurationParser.Parse("﻿{ \"comments\": { \"lineComment\": \"#\" } }").Comments.LineCommentDelimiter);
 
 	[TestMethod]
 	public void AnEmptyObject_DeclaresNothing()
@@ -152,7 +153,6 @@ public sealed class LanguageConfigurationParserTests
 	public void ANotInThatNamesRegex_StopsNothing()
 	{
 		LanguageConfiguration configuration = LanguageConfigurationParser.Parse("""{ "autoClosingPairs": [ { "open": "/", "close": "/", "notIn": ["comment", "regex"] } ] }""");
-
 		Assert.AreEqual(AutoClosingScopeKinds.Comment, configuration.AutoClosingPairs[0].NotIn);
 	}
 
@@ -253,7 +253,6 @@ public sealed class LanguageConfigurationParserTests
 	public void TheMessageOfAFormatFailure_NamesTheMember()
 	{
 		var exception = Assert.ThrowsExactly<FormatException>(() => LanguageConfigurationParser.Parse("""{ "indentationRules": { "increaseIndentPattern": "(" } }"""));
-
 		StringAssert.Contains(exception.Message, "indentationRules.increaseIndentPattern");
 	}
 

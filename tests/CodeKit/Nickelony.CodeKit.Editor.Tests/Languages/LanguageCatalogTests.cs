@@ -58,7 +58,6 @@ public sealed class LanguageCatalogTests
 	public void ALaterDefinition_WinsTheFirstLineToo()
 	{
 		var other = new LanguageDefinition("other") { FirstLinePattern = new Regex("^#!") };
-
 		Assert.AreEqual("other", new LanguageCatalog([s_lua, other]).FindByPath("run", "#!/usr/bin/env lua")?.Id);
 	}
 
@@ -66,7 +65,6 @@ public sealed class LanguageCatalogTests
 	public void AFirstLinePattern_ThatRunsPastItsTimeout_DoesNotMatch()
 	{
 		var slow = new LanguageDefinition("slow") { FirstLinePattern = new Regex("^(a+)+$", RegexOptions.None, TimeSpan.FromMilliseconds(20)) };
-
 		Assert.IsNull(new LanguageCatalog([slow]).FindByPath("run", new string('a', 60) + "!"));
 	}
 
@@ -78,7 +76,8 @@ public sealed class LanguageCatalogTests
 	}
 
 	[TestMethod]
-	public void TheLanguages_KeepTheOrderGiven() => CollectionAssert.AreEqual(new[] { s_lua, s_typeScript, s_declarations, s_makefile }, s_catalog.Languages.ToArray());
+	public void TheLanguages_KeepTheOrderGiven() =>
+		CollectionAssert.AreEqual(new[] { s_lua, s_typeScript, s_declarations, s_makefile }, s_catalog.Languages.ToArray());
 
 	[TestMethod]
 	public void AnEmptyCatalog_FindsNothing()
@@ -108,6 +107,7 @@ public sealed class LanguageCatalogTests
 		extensions.Clear();
 
 		CollectionAssert.AreEqual(new[] { ".lua" }, definition.Extensions.ToArray());
+
 		Assert.ThrowsExactly<ArgumentException>(() => new LanguageDefinition(" "));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageDefinition("lua") { Extensions = null! });
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new LanguageDefinition("lua") { FileNames = [" "] });

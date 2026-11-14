@@ -45,12 +45,12 @@ public sealed class SampleLanguagesTests
 	{
 		IIndentationPolicy policy = SampleLanguages.Shared.ConfigurationOf(SampleDocumentKind.Lua)!.CreateIndentationPolicy();
 
-		Assert.AreEqual(EnterActionKind.Indent, policy.GetEnterAction(new IndentationRequest("if x then", "", "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.Indent, policy.GetEnterAction(new IndentationRequest("local function f(a)", "", "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.Outdent, policy.GetEnterAction(new IndentationRequest("x = 1", "end", "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.IndentOutdent, policy.GetEnterAction(new IndentationRequest("if x then", "end", "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.IndentOutdent, policy.GetEnterAction(new IndentationRequest("--[[", "]]", "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.None, policy.GetEnterAction(new IndentationRequest("x = 1", "y = 2", "    ", UseSmartIndent: true)).Kind);
+		Assert.AreEqual(EnterActionKind.Indent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
+		Assert.AreEqual(EnterActionKind.Indent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "local function f(a)", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
+		Assert.AreEqual(EnterActionKind.Outdent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "end", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
+		Assert.AreEqual(EnterActionKind.IndentOutdent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "end", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
+		Assert.AreEqual(EnterActionKind.IndentOutdent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "--[[", CurrentLineText: "]]", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
+		Assert.AreEqual(EnterActionKind.None, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "y = 2", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
 	}
 
 	[TestMethod]
@@ -102,7 +102,8 @@ public sealed class SampleLanguagesTests
 	}
 
 	[TestMethod]
-	public void AMissingFolder_HoldsNoLanguage() => Assert.IsNull(SampleLanguages.Load(Path.Combine(Path.GetTempPath(), "no-such-languages-folder")).FindByPath("sample.lua"));
+	public void AMissingFolder_HoldsNoLanguage() =>
+		Assert.IsNull(SampleLanguages.Load(Path.Combine(Path.GetTempPath(), "no-such-languages-folder")).FindByPath("sample.lua"));
 
 	[TestMethod]
 	public void AMalformedConfiguration_ThrowsWhenTheLanguageIsUsed()

@@ -23,7 +23,7 @@ public sealed class LanguageConfigurationFeatureTests
 		""";
 
 	private static EnterAction Enter(IIndentationPolicy policy, string previous, string current = "", bool smart = true) =>
-		policy.GetEnterAction(new IndentationRequest(previous, current, "    ", smart));
+		policy.GetEnterAction(new IndentationRequest(PreviousLineText: previous, CurrentLineText: current, IndentationUnit: "    ", UseSmartIndent: smart));
 
 	[TestMethod]
 	[DataRow("local function f()", "", EnterActionKind.Indent, DisplayName = "ABlockOpenerIndentsTheNewLine")]
@@ -79,8 +79,9 @@ public sealed class LanguageConfigurationFeatureTests
 		const string json = """{ "onEnterRules": [ { "beforeText": "^\\s*b$", "previousLineText": "^a$", "action": { "indent": "indent" } } ] }""";
 
 		IIndentationPolicy policy = LanguageConfigurationParser.Parse(json).CreateIndentationPolicy();
-		var withSnapshot = new IndentationRequest("b", "", "    ", UseSmartIndent: true) { Snapshot = new StringTextSnapshot("a\nb"), PreviousLineOffset = 2 };
-		var otherAbove = new IndentationRequest("b", "", "    ", UseSmartIndent: true) { Snapshot = new StringTextSnapshot("c\nb"), PreviousLineOffset = 2 };
+
+		var withSnapshot = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true) { Snapshot = new StringTextSnapshot("a\nb"), PreviousLineOffset = 2 };
+		var otherAbove = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true) { Snapshot = new StringTextSnapshot("c\nb"), PreviousLineOffset = 2 };
 
 		Assert.AreEqual(EnterActionKind.Indent, policy.GetEnterAction(withSnapshot).Kind);
 		Assert.AreEqual(EnterActionKind.None, policy.GetEnterAction(otherAbove).Kind);
@@ -93,7 +94,7 @@ public sealed class LanguageConfigurationFeatureTests
 		const string json = """{ "onEnterRules": [ { "beforeText": "^b$", "previousLineText": ".*", "action": { "indent": "indent" } } ] }""";
 
 		IIndentationPolicy policy = LanguageConfigurationParser.Parse(json).CreateIndentationPolicy();
-		var request = new IndentationRequest("b", "", "    ", UseSmartIndent: true) { Snapshot = new StringTextSnapshot("b"), PreviousLineOffset = 0 };
+		var request = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true) { Snapshot = new StringTextSnapshot("b"), PreviousLineOffset = 0 };
 
 		Assert.AreEqual(EnterActionKind.None, policy.GetEnterAction(request).Kind);
 	}
@@ -112,8 +113,7 @@ public sealed class LanguageConfigurationFeatureTests
 	public void ALineThatIsNull_MatchesNoPattern()
 	{
 		IIndentationPolicy policy = LanguageConfigurationParser.Parse(Lua).CreateIndentationPolicy();
-
-		Assert.AreEqual(EnterActionKind.None, policy.GetEnterAction(new IndentationRequest(null!, null!, "    ", UseSmartIndent: true)).Kind);
+		Assert.AreEqual(EnterActionKind.None, policy.GetEnterAction(new IndentationRequest(PreviousLineText: null!, CurrentLineText: null!, IndentationUnit: "    ", UseSmartIndent: true)).Kind);
 	}
 
 	[TestMethod]
@@ -165,7 +165,7 @@ public sealed class LanguageConfigurationFeatureTests
 	private static bool Plan(AutoClosingOptions options, string text)
 	{
 		var snapshot = new StringTextSnapshot(text);
-		var request = new AutoClosingRequest(snapshot, snapshot.TextLength, "\"", options, ScopeAtOffset: offset => options.GetScopeAt!(snapshot, offset));
+		var request = new AutoClosingRequest(snapshot, CaretOffset: snapshot.TextLength, InputText: "\"", options, ScopeAtOffset: offset => options.GetScopeAt!(snapshot, offset));
 
 		return AutoClosingPlanner.TryPlanAction(request, out _);
 	}

@@ -21,15 +21,16 @@ public sealed class WordDocumentHighlightProviderTests
 	public async Task EveryOccurrenceOfTheWordAtTheCaret_IsMarked()
 	{
 		const string text = "count = count + 1\nreturn count";
-
 		CollectionAssert.AreEqual(new[] { "0:count", "8:count", "25:count" }, await MarkedAsync(text, caretOffset: 2));
 	}
 
 	[TestMethod]
-	public async Task TheCaretAtTheEndOfAWord_TouchesIt() => CollectionAssert.AreEqual(new[] { "0:count", "6:count" }, await MarkedAsync("count count", caretOffset: 5));
+	public async Task TheCaretAtTheEndOfAWord_TouchesIt() =>
+		CollectionAssert.AreEqual(new[] { "0:count", "6:count" }, await MarkedAsync("count count", caretOffset: 5));
 
 	[TestMethod]
-	public async Task OnlyWholeWords_AreMarked() => CollectionAssert.AreEqual(new[] { "0:count", "8:count" }, await MarkedAsync("count   count counter recount", caretOffset: 0));
+	public async Task OnlyWholeWords_AreMarked() =>
+		CollectionAssert.AreEqual(new[] { "0:count", "8:count" }, await MarkedAsync("count   count counter recount", caretOffset: 0));
 
 	[TestMethod]
 	public async Task AWordThatTheTextHoldsOnce_MarksNothing() => Assert.IsEmpty(await MarkedAsync("alpha beta", caretOffset: 1));
@@ -72,12 +73,12 @@ public sealed class WordDocumentHighlightProviderTests
 	public async Task APatternThatRunsPastItsTimeout_MarksNothing()
 	{
 		var provider = new WordDocumentHighlightProvider(new Regex(@"(a+)+$", RegexOptions.None, TimeSpan.FromMilliseconds(20)));
-
 		Assert.IsEmpty(await MarkedAsync(new string('a', 60) + "!", caretOffset: 3, provider));
 	}
 
 	[TestMethod]
-	public async Task ANullRequest_Throws() => await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new WordDocumentHighlightProvider().GetDocumentHighlightsAsync(null!));
+	public async Task ANullRequest_Throws() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new WordDocumentHighlightProvider().GetDocumentHighlightsAsync(null!));
 
 	[TestMethod]
 	public async Task ACanceledToken_Cancels()

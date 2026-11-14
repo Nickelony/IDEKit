@@ -110,6 +110,7 @@ public sealed class SampleLocalProvidersTests
 
 				// A word that only the other Lua file holds.
 				string[] words = [.. (await CompleteAsync(pane, caretOffset: pane.Editor.Text.Length)).Select(item => item.Label)];
+
 				CollectionAssert.Contains(words, "shout");
 				CollectionAssert.Contains(words, "greet");
 			}

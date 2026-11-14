@@ -4,12 +4,14 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
-/// <summary>Offers the words of the document and of the other open documents as completion items, which a host with no language server uses.</summary>
+/// <summary>
+/// Offers the words of the document and of the other open documents as completion items, which a host with no language server uses.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A word is offered once, nearest to the caret first, and the word that is being typed is not offered unless the text holds it elsewhere.
-/// The words of other documents follow the words of the requested one. Each item is of kind <see cref="CompletionItemKind.Text"/>, and the item of a
-/// word that the document holds says so in its detail.
+/// The words of other documents follow the words of the requested one. Each item is of kind <see cref="CompletionItemKind.Text"/>, and the item
+/// of a word that the document holds says so in its detail.
 /// </para>
 /// <para>
 /// The provider keeps no state, so one instance serves every editor. A host that also knows the keywords of its language lists them in a provider

@@ -4,12 +4,14 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 
-/// <summary>Lists the symbols that regular expressions of a host find in a document, which a host with no language server uses for the outline.</summary>
+/// <summary>
+/// Lists the symbols that regular expressions of a host find in a document, which a host with no language server uses for the outline.
+/// </summary>
 /// <remarks>
 /// <para>
 /// Each <see cref="RegexSymbolRule"/> finds the declarations of one kind. The symbols of all the rules come in text order. A symbol of a deeper level
-/// or indentation than the symbol before it is its child, and the range of a symbol runs from the start of the line that holds its name to the start of the next symbol
-/// that is not deeper, so the breadcrumbs and the sticky scroll can tell which symbol holds the caret.
+/// or indentation than the symbol before it is its child, and the range of a symbol runs from the start of the line that holds its name to the start
+/// of the next symbol that is not deeper, so the breadcrumbs and the sticky scroll can tell which symbol holds the caret.
 /// </para>
 /// <para>
 /// A match with an empty name lists nothing, and two rules that find the same name list it once, for the rule that comes first. A rule whose pattern
@@ -25,8 +27,8 @@ public sealed class RegexDocumentSymbolProvider : IDocumentSymbolProvider
 
 	/// <param name="rules">The rules, in the order in which a rule wins a name that another rule finds too.</param>
 	/// <param name="nestByIndentation">
-	/// Whether a symbol with no <c>level</c> group is a child of the closest symbol above it that is indented less, which suits code; defaults to
-	/// <see langword="false"/>, so such symbols form a flat list.
+	/// Whether a symbol with no <c>level</c> group is a child of the closest symbol above it that is indented less, which suits code;
+	/// defaults to <see langword="false"/>, so such symbols form a flat list.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="rules"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="rules"/> contains a <see langword="null"/> entry.</exception>
@@ -119,8 +121,8 @@ public sealed class RegexDocumentSymbolProvider : IDocumentSymbolProvider
 
 					entries.Add(
 						new Entry(
-							rule.Kind,
-							LineStart: lineStart,
+							Kind: rule.Kind,
+							lineStart,
 							Name: new TextRange(name.Index, name.Length),
 							NameText: name.Value.Trim(),
 							Detail: detail.Success && detail.Length > 0 ? detail.Value : null,
@@ -157,7 +159,7 @@ public sealed class RegexDocumentSymbolProvider : IDocumentSymbolProvider
 
 	private static DocumentSymbol ToSymbol(Node node)
 	{
-		return new DocumentSymbol(node.Entry.NameText, node.Entry.Kind, node.Range, node.Entry.Name)
+		return new DocumentSymbol(name: node.Entry.NameText, kind: node.Entry.Kind, range: node.Range, selectionRange: node.Entry.Name)
 		{
 			Detail = node.Entry.Detail,
 			Children = [.. node.Children.Select(ToSymbol)],

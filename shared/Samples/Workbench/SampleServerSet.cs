@@ -235,7 +235,6 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			),
 
 			SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic or SampleDocumentKind.Json => SampleLanguageFeatures.CreateLocal(kind, () => OpenTextsOf(kind)),
-
 			_ => SampleLanguageFeatures.None,
 		};
 	}

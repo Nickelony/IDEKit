@@ -3,12 +3,15 @@ using Nickelony.CodeKit.Editor.Indentation;
 
 namespace Nickelony.CodeKit.Editor.Languages;
 
-/// <summary>Chooses the <see cref="EnterAction"/> of a line break by the text around the caret, as an entry of <c>onEnterRules</c> in a language configuration does.</summary>
+/// <summary>
+/// Chooses the <see cref="EnterAction"/> of a line break by the text around the caret, as an entry of <c>onEnterRules</c> in a language
+/// configuration does.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A rule applies when every pattern it sets matches. <see cref="BeforeText"/> reads the text before the caret, <see cref="AfterText"/> reads the text
-/// after it, and <see cref="PreviousLineText"/> reads the line above the one that holds the caret, which needs the snapshot of the request, so a request
-/// without one never matches a rule that sets it.
+/// A rule applies when every pattern it sets matches. <see cref="BeforeText"/> reads the text before the caret,
+/// <see cref="AfterText"/> reads the text after it, and <see cref="PreviousLineText"/> reads the line above the one that holds the caret,
+/// which needs the snapshot of the request, so a request without one never matches a rule that sets it.
 /// </para>
 /// <para>
 /// The <c>removeText</c> member of the format has no counterpart in <see cref="EnterAction"/>, so the reader ignores it.
@@ -23,7 +26,6 @@ public sealed record LanguageOnEnterRule
 	public LanguageOnEnterRule(Regex beforeText)
 	{
 		ArgumentNullException.ThrowIfNull(beforeText);
-
 		_beforeText = beforeText;
 	}
 

@@ -5,12 +5,12 @@ namespace Nickelony.CodeKit.Editor.Languages;
 /// <summary>Finds the language of a file by its name or its first line, among the languages that a host has added.</summary>
 /// <remarks>
 /// <para>
-/// A catalog is immutable: a host that adds a language builds a new catalog over the definitions it read. When two definitions claim the same name, the one
-/// listed later wins, as an extension that is installed later wins in Visual Studio Code.
+/// A catalog is immutable: a host that adds a language builds a new catalog over the definitions it read. When two definitions claim the same name,
+/// the one listed later wins, as an extension that is installed later wins in Visual Studio Code.
 /// </para>
 /// <para>
-/// <see cref="FindByPath"/> decides in three steps. An exact file name wins first, then the longest extension that the file name ends with, so <c>.d.ts</c>
-/// beats <c>.ts</c>, and the first-line pattern decides last, for a file that has no name to go by.
+/// <see cref="FindByPath"/> decides in three steps. An exact file name wins first, then the longest extension that the file
+/// name ends with, so <c>.d.ts</c> beats <c>.ts</c>, and the first-line pattern decides last, for a file that has no name to go by.
 /// </para>
 /// </remarks>
 public sealed class LanguageCatalog
@@ -53,7 +53,6 @@ public sealed class LanguageCatalog
 	public LanguageDefinition? FindById(string id)
 	{
 		ArgumentNullException.ThrowIfNull(id);
-
 		return _byId.GetValueOrDefault(id);
 	}
 

@@ -9,8 +9,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 /// <remarks>
 /// <para>
 /// A region folds from its start marker to its end marker, which the fold hides too, and its range is of kind <see cref="FoldingRangeKind.Region"/>.
-/// A bracket pair folds the lines between its opener and its closer, and a block folds the deeper lines below the line that opens it. A fold that
-/// hides no line is not reported. A pattern that runs past its match timeout stops its source, and the folds found by then stand.
+/// A bracket pair folds the lines between its opener and its closer, and a block folds the deeper lines below the line
+/// that opens it. A fold that hides no line is not reported. A pattern that runs past its match timeout stops its source, and the folds found
+/// by then stand.
 /// </para>
 /// <para>
 /// The provider keeps no state, so one instance serves every editor. It answers every request, an empty list for a text with nothing to fold.
@@ -30,6 +31,7 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 		ArgumentNullException.ThrowIfNull(request);
 
 		var lines = TextLineMap.Build(request.DocumentText);
+
 		List<FoldingRange> ranges = [];
 		HashSet<int> started = [];
 
@@ -101,7 +103,7 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 			TextPosition closer = lines.GetPosition(token.PartnerOffset);
 
 			// A closer that starts its line stays visible, so the fold ends on the line before it.
-			int endLine = IsFirstOnLine(text, lines, token.PartnerOffset, closer.Line) ? closer.Line - 1 : closer.Line;
+			int endLine = IsFirstOnLine(text, lines, offset: token.PartnerOffset, line: closer.Line) ? closer.Line - 1 : closer.Line;
 
 			if (endLine > startLine)
 				ranges.Add(new FoldingRange(startLine, endLine));
@@ -153,6 +155,7 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 	{
 		int start = lines.GetLineStartOffset(line);
 		int end = start + lines.GetLineLength(line);
+
 		indentation = 0;
 
 		for (int index = start; index < end; index++)

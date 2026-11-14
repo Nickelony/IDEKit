@@ -4,9 +4,9 @@ namespace Nickelony.CodeKit.Editor.Languages;
 
 /// <summary>Describes how a language marks the regions that an editor folds, as the <c>folding</c> member of a language configuration does.</summary>
 /// <remarks>
-/// A region opens at a line that matches <see cref="MarkerStart"/> and closes at the next line that matches <see cref="MarkerEnd"/>, such as a
-/// <c>#region</c> line and an <c>#endregion</c> line. <see cref="OffSide"/> names a language whose blocks end where the indentation falls back, so a fold
-/// by indentation suits it.
+/// A region opens at a line that matches <see cref="MarkerStart"/> and closes at the next line that matches <see cref="MarkerEnd"/>,
+/// such as a <c>#region</c> line and an <c>#endregion</c> line. <see cref="OffSide"/> names a language whose blocks end
+/// where the indentation falls back, so a fold by indentation suits it.
 /// </remarks>
 public sealed record LanguageFoldingRules
 {

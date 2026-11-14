@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 
 /// <summary>Configures <see cref="StructuralFoldingRangeProvider"/>: which structures of the text it folds by.</summary>
 /// <remarks>
-/// The sources run in this order: the region markers, the bracket pairs and the indentation. A line that starts a fold of one source starts no fold of a
-/// later one, so a block that the markers and the indentation both find folds once.
+/// The sources run in this order: the region markers, the bracket pairs and the indentation. A line that starts a fold of one source starts no fold
+/// of a later one, so a block that the markers and the indentation both find folds once.
 /// </remarks>
 public sealed record StructuralFoldingOptions
 {
@@ -25,7 +25,10 @@ public sealed record StructuralFoldingOptions
 	/// </remarks>
 	public bool ByIndentation { get; init; } = true;
 
-	/// <summary>Whether the blank lines at the end of an indentation fold fold with it, as in a language whose blocks are its indentation; defaults to <see langword="false"/>.</summary>
+	/// <summary>
+	/// Whether the blank lines at the end of an indentation fold fold with it, as in a language whose blocks are its indentation;
+	/// defaults to <see langword="false"/>.
+	/// </summary>
 	public bool IncludeTrailingBlankLines { get; init; }
 
 	/// <summary>The width of a tab in columns, which the indentation of a line counts; defaults to <c>4</c>.</summary>
@@ -43,8 +46,8 @@ public sealed record StructuralFoldingOptions
 	/// <summary>The bracket pairs whose lines fold, such as the curly brackets; none by default, so the text folds by no bracket.</summary>
 	/// <exception cref="ArgumentNullException">The assigned list is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A pair folds from the line of its opener to the line before its closer when the closer starts its line, and to the line of the closer otherwise.
-	/// The assigned list is copied. A bracket in a string or a comment of <see cref="Comments"/> is no bracket.
+	/// A pair folds from the line of its opener to the line before its closer when the closer starts its line, and to the line
+	/// of the closer otherwise. The assigned list is copied. A bracket in a string or a comment of <see cref="Comments"/> is no bracket.
 	/// </remarks>
 	public IReadOnlyList<BracketPair> BracketPairs
 	{
@@ -60,7 +63,9 @@ public sealed record StructuralFoldingOptions
 	public CommentSyntax Comments { get; init; }
 
 	/// <summary>The pattern of a line that opens a region, or <see langword="null"/> to fold no region.</summary>
-	/// <remarks>A line that matches <see cref="MarkerEnd"/> closes the region that the last <see cref="MarkerStart"/> line opened, and the fold includes it.</remarks>
+	/// <remarks>
+	/// A line that matches <see cref="MarkerEnd"/> closes the region that the last <see cref="MarkerStart"/> line opened, and the fold includes it.
+	/// </remarks>
 	public Regex? MarkerStart { get; init; }
 
 	/// <summary>The pattern of a line that closes a region, or <see langword="null"/> to fold no region.</summary>

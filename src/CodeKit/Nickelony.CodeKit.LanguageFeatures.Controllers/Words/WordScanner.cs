@@ -53,7 +53,9 @@ internal static class WordScanner
 	/// <param name="offset">The offset, within the text.</param>
 	/// <param name="pattern">The pattern of a word, or <see langword="null"/> for the letters, digits and underscores of an identifier.</param>
 	/// <returns>The range of the word, or <see langword="null"/> when no word touches the offset.</returns>
-	/// <remarks>A word with a pattern lies in one line, so only the line of the offset is scanned.</remarks>
+	/// <remarks>
+	/// A word with a pattern lies in one line, so only the line of the offset is scanned.
+	/// </remarks>
 	internal static TextRange? FindWordAt(string text, int offset, Regex? pattern)
 	{
 		if (pattern is null)

@@ -23,7 +23,6 @@ public sealed class StructuralFoldingRangeProviderTests
 	public async Task AnIndentedBlock_FoldsUpToItsLastLineAndLeavesTheCloserVisible()
 	{
 		const string text = "function f()\n  if x then\n    y()\n  end\nend\n";
-
 		CollectionAssert.AreEqual(new[] { (0, 3), (1, 2) }, await FoldsAsync(text));
 	}
 
@@ -37,10 +36,12 @@ public sealed class StructuralFoldingRangeProviderTests
 	}
 
 	[TestMethod]
-	public async Task ABlankLineInsideABlock_DoesNotEndIt() => CollectionAssert.AreEqual(new[] { (0, 4) }, await FoldsAsync("if x:\n  a\n\n  b\n  c\nd\n"));
+	public async Task ABlankLineInsideABlock_DoesNotEndIt() =>
+		CollectionAssert.AreEqual(new[] { (0, 4) }, await FoldsAsync("if x:\n  a\n\n  b\n  c\nd\n"));
 
 	[TestMethod]
-	public async Task ABlockThatEndsWithTheText_FoldsToTheLastLine() => CollectionAssert.AreEqual(new[] { (0, 2) }, await FoldsAsync("head\n  one\n  two"));
+	public async Task ABlockThatEndsWithTheText_FoldsToTheLastLine() =>
+		CollectionAssert.AreEqual(new[] { (0, 2) }, await FoldsAsync("head\n  one\n  two"));
 
 	[TestMethod]
 	public async Task ATabCounts_UpToTheNextTabStop()
@@ -56,7 +57,8 @@ public sealed class StructuralFoldingRangeProviderTests
 	public async Task ABlockOfOneLine_FoldsThatLine() => CollectionAssert.AreEqual(new[] { (0, 1) }, await FoldsAsync("a\n  b\nc\n"));
 
 	[TestMethod]
-	public async Task WithIndentationOff_NoIndentedBlockFolds() => Assert.IsEmpty(await FoldsAsync("a\n  b\n  c\nd\n", new StructuralFoldingOptions { ByIndentation = false }));
+	public async Task WithIndentationOff_NoIndentedBlockFolds() =>
+		Assert.IsEmpty(await FoldsAsync("a\n  b\n  c\nd\n", new StructuralFoldingOptions { ByIndentation = false }));
 
 	[TestMethod]
 	public async Task AnEmptyText_FoldsNothing()
@@ -69,7 +71,6 @@ public sealed class StructuralFoldingRangeProviderTests
 	public async Task ABracketPair_FoldsTheLinesBetweenItsBrackets()
 	{
 		const string text = "local t = {\n  1,\n  2,\n}\n";
-
 		CollectionAssert.AreEqual(new[] { (0, 2) }, await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs }));
 	}
 
@@ -77,7 +78,6 @@ public sealed class StructuralFoldingRangeProviderTests
 	public async Task ACloserThatSharesItsLineWithText_IsFoldedToo()
 	{
 		const string text = "call(\n  a,\n  b)\n";
-
 		CollectionAssert.AreEqual(new[] { (0, 2) }, await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs }));
 	}
 
@@ -85,7 +85,6 @@ public sealed class StructuralFoldingRangeProviderTests
 	public async Task NestedBracketPairs_FoldOnTheirOwn()
 	{
 		const string text = "{\n  \"a\": [\n    1,\n    2\n  ],\n  \"b\": {\n    \"c\": 1\n  }\n}\n";
-
 		CollectionAssert.AreEqual(new[] { (0, 7), (1, 3), (5, 6) }, await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs }));
 	}
 
@@ -109,6 +108,7 @@ public sealed class StructuralFoldingRangeProviderTests
 
 		var options = new StructuralFoldingOptions { ByIndentation = false, MarkerStart = new Regex(@"^--\s*region\b"), MarkerEnd = new Regex(@"^--\s*endregion\b") };
 		var provider = new StructuralFoldingRangeProvider(options);
+
 		FoldingRange range = Assert.ContainsSingle((await provider.GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.NonFile, text)))!);
 
 		Assert.AreEqual((0, 3), (range.StartLine, range.EndLine));
@@ -183,7 +183,9 @@ public sealed class StructuralFoldingRangeProviderTests
 		Assert.AreEqual(2, options.TabSize);
 		Assert.IsTrue(options.IncludeTrailingBlankLines);
 		Assert.AreEqual("--", options.Comments.LineCommentDelimiter);
+
 		CollectionAssert.AreEqual(new[] { BracketPair.Braces }, options.BracketPairs.ToArray());
+
 		Assert.IsTrue(options.MarkerStart!.IsMatch("-- region x"));
 		Assert.IsTrue(options.MarkerEnd!.IsMatch("-- endregion"));
 		Assert.IsNull(LanguageConfiguration.Default.CreateFoldingOptions().MarkerStart);
@@ -199,7 +201,8 @@ public sealed class StructuralFoldingRangeProviderTests
 	}
 
 	[TestMethod]
-	public async Task ANullRequest_Throws() => await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new StructuralFoldingRangeProvider().GetFoldingRangesAsync(null!));
+	public async Task ANullRequest_Throws() =>
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new StructuralFoldingRangeProvider().GetFoldingRangesAsync(null!));
 
 	[TestMethod]
 	public async Task ACanceledToken_Cancels()
