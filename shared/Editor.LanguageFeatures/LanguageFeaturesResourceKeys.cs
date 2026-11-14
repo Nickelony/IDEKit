@@ -56,16 +56,18 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The border brush of the frame of a hover or signature-help popup.</summary>
 	public static ResourceKey FeaturePopupChromeBorderBrush { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeBorderBrush));
 
-	/// <summary>The thickness of the border of the frame of a hover or signature-help popup.</summary>
+	/// <summary>The thickness of the border of the frame of a hover or signature-help popup, as a <c>Thickness</c>.</summary>
 	public static ResourceKey FeaturePopupChromeBorderThickness { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeBorderThickness));
 
-	/// <summary>The corner radius of the frame of a hover or signature-help popup.</summary>
+	/// <summary>The corner radius of the frame of a hover or signature-help popup, as a <c>CornerRadius</c>.</summary>
 	public static ResourceKey FeaturePopupChromeCornerRadius { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeCornerRadius));
 
-	/// <summary>The space between the border of the frame of a hover or signature-help popup and its content.</summary>
+	/// <summary>The space between the border of the frame of a hover or signature-help popup and its content, as a <c>Thickness</c>.</summary>
 	public static ResourceKey FeaturePopupChromePadding { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromePadding));
 
-	/// <summary>The widest the frame of a hover or signature-help popup grows before its content wraps, in device-independent pixels.</summary>
+	/// <summary>
+	/// The widest the frame of a hover or signature-help popup grows before its content wraps, as a <c>double</c> in device-independent pixels.
+	/// </summary>
 	public static ResourceKey FeaturePopupChromeMaxWidth { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeMaxWidth));
 
 	/// <summary>The background of the frame of the completion window.</summary>
@@ -77,7 +79,7 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The border brush of the frame of the completion window.</summary>
 	public static ResourceKey CompletionPresenterWindowBorderBrush { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBorderBrush));
 
-	/// <summary>The thickness of the border of the frame of the completion window.</summary>
+	/// <summary>The thickness of the border of the frame of the completion window, as a <c>Thickness</c>.</summary>
 	public static ResourceKey CompletionPresenterWindowBorderThickness { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBorderThickness));
 
 	/// <summary>The background of the code-action menu.</summary>
@@ -110,13 +112,13 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The border brush of the list of the sibling symbols of a segment.</summary>
 	public static ResourceKey BreadcrumbBarMenuBorderBrush { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarMenuBorderBrush));
 
-	/// <summary>The space between the edge of the breadcrumb bar and its segments.</summary>
+	/// <summary>The space between the edge of the breadcrumb bar and its segments, as a <c>Thickness</c>.</summary>
 	public static ResourceKey BreadcrumbBarPadding { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarPadding));
 
-	/// <summary>The space between the edge of a segment of the breadcrumb bar and its text.</summary>
+	/// <summary>The space between the edge of a segment of the breadcrumb bar and its text, as a <c>Thickness</c>.</summary>
 	public static ResourceKey BreadcrumbBarSegmentPadding { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSegmentPadding));
 
-	/// <summary>The opacity of the separator between two segments of the breadcrumb bar, between 0 and 1.</summary>
+	/// <summary>The opacity of the separator between two segments of the breadcrumb bar, as a <c>double</c> between 0 and 1.</summary>
 	public static ResourceKey BreadcrumbBarSeparatorOpacity { get; } = Create(typeof(BreadcrumbBar), nameof(BreadcrumbBarSeparatorOpacity));
 
 	/// <summary>The background behind the rows of the sticky-scroll strip, which is opaque so the text under it does not show through.</summary>
@@ -186,10 +188,10 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The border brush of the completion tooltip.</summary>
 	public static ResourceKey CompletionPresenterTooltipBorderBrush { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderBrush));
 
-	/// <summary>The thickness of the border of the completion tooltip.</summary>
+	/// <summary>The thickness of the border of the completion tooltip, as a <c>Thickness</c>.</summary>
 	public static ResourceKey CompletionPresenterTooltipBorderThickness { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderThickness));
 
-	/// <summary>The space between the border of the completion tooltip and its content.</summary>
+	/// <summary>The space between the border of the completion tooltip and its content, as a <c>Thickness</c>.</summary>
 	public static ResourceKey CompletionPresenterTooltipPadding { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipPadding));
 
 	/// <summary>

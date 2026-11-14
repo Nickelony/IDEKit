@@ -28,7 +28,7 @@ public static class TreeListResourceKeys
 	/// <summary>The border brush of the frame of the list.</summary>
 	public static ResourceKey TreeListViewBorderBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewBorderBrush));
 
-	/// <summary>The border thickness of the frame of the list.</summary>
+	/// <summary>The border thickness of the frame of the list, as a <c>Thickness</c>.</summary>
 	public static ResourceKey TreeListViewBorderThickness { get; } = Create(typeof(TreeListView), nameof(TreeListViewBorderThickness));
 
 	/// <summary>The background of the rename box, its message and the filter box.</summary>
@@ -67,7 +67,7 @@ public static class TreeListResourceKeys
 	/// <summary>The outline of a row that is not the focused one.</summary>
 	public static ResourceKey TreeListRowElementBorderBrush { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderBrush));
 
-	/// <summary>The thickness of the outline of a row.</summary>
+	/// <summary>The thickness of the outline of a row, as a <c>Thickness</c>.</summary>
 	public static ResourceKey TreeListRowElementBorderThickness { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderThickness));
 
 	/// <summary>The background of a selected row while the list has the keyboard focus.</summary>

@@ -25,7 +25,7 @@ public static class DragDropResourceKeys
 	/// <summary>The brush of the line that shows between which two items a drop lands.</summary>
 	public static ResourceKey DropLineBackground { get; } = Create(typeof(DropLine), nameof(DropLineBackground));
 
-	/// <summary>The thickness of the line that shows between which two items a drop lands, in device-independent pixels.</summary>
+	/// <summary>The thickness of the line that shows between which two items a drop lands, as a <c>double</c> in device-independent pixels.</summary>
 	public static ResourceKey DropLineThickness { get; } = Create(typeof(DropLine), nameof(DropLineThickness));
 
 	/// <summary>The fill of the item, subtree or control that a drop lands inside.</summary>
@@ -34,10 +34,10 @@ public static class DragDropResourceKeys
 	/// <summary>The outline of the item, subtree or control that a drop lands inside.</summary>
 	public static ResourceKey DropHighlightBorderBrush { get; } = Create(typeof(DropHighlight), nameof(DropHighlightBorderBrush));
 
-	/// <summary>The thickness of the outline of the item, subtree or control that a drop lands inside.</summary>
+	/// <summary>The thickness of the outline of the item, subtree or control that a drop lands inside, as a <c>Thickness</c>.</summary>
 	public static ResourceKey DropHighlightBorderThickness { get; } = Create(typeof(DropHighlight), nameof(DropHighlightBorderThickness));
 
-	/// <summary>The corner radius of the item, subtree or control that a drop lands inside.</summary>
+	/// <summary>The corner radius of the item, subtree or control that a drop lands inside, as a <c>CornerRadius</c>.</summary>
 	public static ResourceKey DropHighlightCornerRadius { get; } = Create(typeof(DropHighlight), nameof(DropHighlightCornerRadius));
 
 	/// <summary>The background of the text beside the pointer.</summary>
@@ -46,10 +46,10 @@ public static class DragDropResourceKeys
 	/// <summary>The color of the text beside the pointer.</summary>
 	public static ResourceKey DropHintForeground { get; } = Create(typeof(DropHint), nameof(DropHintForeground));
 
-	/// <summary>The space between the edge of the text beside the pointer and its text.</summary>
+	/// <summary>The space between the edge of the text beside the pointer and its text, as a <c>Thickness</c>.</summary>
 	public static ResourceKey DropHintPadding { get; } = Create(typeof(DropHint), nameof(DropHintPadding));
 
-	/// <summary>The corner radius of the text beside the pointer.</summary>
+	/// <summary>The corner radius of the text beside the pointer, as a <c>CornerRadius</c>.</summary>
 	public static ResourceKey DropHintCornerRadius { get; } = Create(typeof(DropHint), nameof(DropHintCornerRadius));
 
 	/// <summary>The background of the preview that follows the pointer.</summary>
@@ -61,16 +61,16 @@ public static class DragDropResourceKeys
 	/// <summary>The outline of the preview that follows the pointer.</summary>
 	public static ResourceKey DragPreviewBorderBrush { get; } = Create(typeof(DragPreview), nameof(DragPreviewBorderBrush));
 
-	/// <summary>The thickness of the outline of the preview that follows the pointer.</summary>
+	/// <summary>The thickness of the outline of the preview that follows the pointer, as a <c>Thickness</c>.</summary>
 	public static ResourceKey DragPreviewBorderThickness { get; } = Create(typeof(DragPreview), nameof(DragPreviewBorderThickness));
 
-	/// <summary>The space between the edge of the preview that follows the pointer and its content.</summary>
+	/// <summary>The space between the edge of the preview that follows the pointer and its content, as a <c>Thickness</c>.</summary>
 	public static ResourceKey DragPreviewPadding { get; } = Create(typeof(DragPreview), nameof(DragPreviewPadding));
 
-	/// <summary>The corner radius of the preview that follows the pointer.</summary>
+	/// <summary>The corner radius of the preview that follows the pointer, as a <c>CornerRadius</c>.</summary>
 	public static ResourceKey DragPreviewCornerRadius { get; } = Create(typeof(DragPreview), nameof(DragPreviewCornerRadius));
 
-	/// <summary>The opacity of the preview that follows the pointer.</summary>
+	/// <summary>The opacity of the preview that follows the pointer, as a <c>double</c> between 0 and 1.</summary>
 	public static ResourceKey DragPreviewOpacity { get; } = Create(typeof(DragPreview), nameof(DragPreviewOpacity));
 
 #if AVALONIADRAGDROP
