@@ -409,7 +409,7 @@ follow toggle pauses on a scroll up and resumes at the end, and a channel never 
 ## Plan for 1.2
 
 Rich editor surfaces: the inline widget host, the preview of a workspace edit, folding, snippets and the
-drawing around inlay hints.
+drawing around inlay hints, with the input controls that WPF lacks and a text prompt in the message box.
 
 ### EDITOR-208 - Build the inline widget host
 **Value 80 · XL · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -432,6 +432,31 @@ the view lay its line out again. Peek and the inline prompt of a model, which [I
 Done when the sample opens a zone that holds a text box below a line in both bindings, the zone keeps its line through edits above it, scrolls
 with it and grows when its content grows, a key moves the keyboard into the zone and Escape returns it to the line, the zone adds no line to
 the document, and the guide states whether the two generators moved onto the host.
+
+### CONTROLS-1 - The input controls that WPF lacks
+**Value 70 · L · feature · Nickelony.Toolkit.Controls.Wpf (a new package)**
+
+WPF ships no numeric field, no suggestion box, no filtering combo box, no drop-down button and no placeholder
+text, all of which Avalonia has built in, so each WPF host builds them by hand. Tomb Editor's DarkUI.WPF holds
+working versions: `NumericUpDown` (minimum and maximum, small and large increments, decimal places, a format
+string, wrap-around, the mouse wheel with an optional focus requirement, repeat timing, culture-aware parsing and
+an automation peer), `AutoCompleteBox`, `SearchableComboBox` (filters as the user types and restores the
+selection when a search is cleared), `DropDownButton`, and `WatermarkService` with its adorner. A WPF-only
+package, as `Nickelony.Toolkit.SpacedPanels.Wpf` is WPF-only because Avalonia's panels space their children,
+would hold them as lookless controls that read theme keys. Two additions come with the port:
+
+- **Drag to scrub** changes a `NumericUpDown` value by dragging over the field, as Blender and Unity do, and wraps
+  the cursor at the edge of the field during the captured drag, which Tomb Editor's `CursorWarpHelper` does for
+  its flyby timeline and its sector grid.
+- **Ranking** of the suggestions and of the filtered items goes through `Nickelony.Toolkit.FuzzyMatching`, in
+  place of the Levenshtein distance of DarkUI.
+
+`SearchableComboBox` has no Avalonia counterpart, so it may gain an Avalonia half later. Whether
+`Nickelony.Toolkit.SpacedPanels.Wpf` folds into this package, which exists for the same reason, is decided when
+the package is created.
+
+Done when each control has tests over its value rules and runs in the WPF sample head under the light, dark and
+high-contrast themes with keyboard alone, and a Tomb Editor branch replaces the DarkUI versions with them.
 
 ### EDITOR-209 - Preview a workspace edit before it applies
 **Value 68 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -522,6 +547,18 @@ Depends on COLOR-1.
 Done when a click on a document-color swatch in both sample heads edits the color text through the popup, and
 Escape returns the text it opened on.
 
+### MSGBOX-3 - A text-input prompt in the message box
+**Value 55 · M · feature · Nickelony.Toolkit.MessageBox**
+
+The message box asks a question with buttons only, so a host that needs one line of text, such as a name for a
+new item, builds a window of its own: Tomb Editor keeps an `InputBox` in TombLib.WPF. A prompt variant would
+add a text field with an initial value, a placeholder, a validation callback whose message shows below the
+field and keeps the accept button disabled, and a result that carries the text or a cancellation, on both
+engines and under the same options and theme keys as the other message boxes.
+
+Done when the prompt returns the entered text, rejects text the callback refuses with its message, and cancels
+on Escape in both sample heads.
+
 ### ROSLYN-34 - Put the caret inside the documentation skeleton
 **Value 50 · M · feature · Nickelony.Lsp.Roslyn**
 
@@ -574,8 +611,8 @@ mirrors in one undo step, and Escape keeps the first choice.
 
 ## Plan for 1.3
 
-The diagnostics version and the remaining workspace sets, the key binding editor, and the remaining editor,
-merge and Markdown comforts.
+The diagnostics version and the remaining workspace sets, the key binding editor, an anchored toast, a
+floating toolbox, and the remaining editor, merge and Markdown comforts.
 
 ### WS-67 - Walk the cloud placeholders of a synced folder
 **Value 55 · M · platform · Nickelony.Toolkit.FileWatching**
@@ -613,6 +650,19 @@ through validation and resets a binding, so a host has a key binding editor with
 
 Done when both samples use the control and it follows `docs/LooklessControlsDesign.md`, with a default theme
 in each variant.
+
+### TOAST-1 - A toast anchored to a control
+**Value 55 · L · feature · Nickelony.Toolkit (a new package with WPF and Avalonia halves)**
+
+A host that reports a short outcome, such as "texture reloaded" or "copied", has no surface that neither takes
+focus nor blocks the pointer: Tomb Editor's `PopUpInfo` shows a non-activating, click-through toast anchored to a
+WPF control or to a native rendering surface. A package would hold an engine-free queue (a message, a severity,
+a duration, and whether a newer toast replaces or stacks below an older one) and a lookless toast per engine
+that anchors to a control or to a corner of a window, fades out, and pauses its timer while the pointer is over
+it. The status bar of STATUS-1 is the place for state that stays; a toast is for an event that passes.
+
+Done when toasts stack and replace by the queue policy, never take focus, let clicks pass through, and anchor to
+a control and to a window corner in both sample heads.
 
 ### REPO-41 - Confirm that the WPF test-host races are gone
 **Value 50 · S · test · Repository**
@@ -686,6 +736,20 @@ merges and removes the Dark dictionaries of each package by hand; a helper that 
 
 Done when each value above reads a key with entries in every variant, the new hover, pressed and focus keys
 exist in both engines, and a WPF sample switches into and out of high contrast through the helper.
+
+### CONTROLS-2 - A floating toolbox over a native viewport
+**Value 40 · M · feature · Nickelony.Toolkit.Controls.Wpf**
+
+WPF content cannot draw over a native surface that an `HwndHost` embeds, such as a Direct3D viewport, so a tool
+panel over a 3D view needs a window of its own that follows the viewport. Tomb Editor's `FloatingToolbox` is a
+popup with a drag grip that holds its position in viewport coordinates, shows while the viewport is visible,
+and follows the owner window as it moves. The control would join CONTROLS-1 with that behavior and theme keys
+for the grip and the frame.
+
+Depends on CONTROLS-1.
+
+Done when the toolbox stays over an embedded native surface in the WPF sample head while the window moves,
+resizes and minimizes, and its position survives a restart through the host's state.
 
 ### TREELIST-8 - Follow a move that replaces a file, and copy unsaved text, in the document-store bridge
 **Value 35 · M · feature · Nickelony.CodeKit.Documents.Views.TreeList**
