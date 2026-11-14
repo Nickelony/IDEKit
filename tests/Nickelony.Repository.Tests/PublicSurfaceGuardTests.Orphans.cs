@@ -1189,8 +1189,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Provider: ProtocolEditConversion", "scenario: A host that holds a protocol text edit converts it to and from the editor edits (TextGuide)."),
 		("CodeKit.Text.Roslyn: RoslynTextConversion", "scenario: A host that runs Roslyn next to the text model converts its spans, changes and line positions (TextGuide)."),
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("CodeKit.Editor.Wpf: EditorResourceKeys", "scenario: A host overrides the opacity of faded text or the color of the strike through deprecated text in the resources of its editor (EditorLanguageFeaturesGuide)."),
-		("CodeKit.Editor.Avalonia: EditorResourceKeys", "scenario: A host overrides the opacity of faded text or the color of the strike through deprecated text in the resources of its editor (EditorLanguageFeaturesGuide)."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result.")
 	);

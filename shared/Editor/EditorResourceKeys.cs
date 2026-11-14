@@ -25,8 +25,8 @@ namespace Nickelony.CodeKit.Editor.Wpf;
 /// <remarks>
 /// <para>
 /// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it. A value that no resource
-/// defines falls back to the default that the property documents.
+/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it. A value that no resource defines
+/// falls back to the default that the property documents.
 /// </para>
 /// <para>
 /// The keys of <see cref="EditorSurface"/> style the text editor, its text area and its text view, which the engine owns and the theme

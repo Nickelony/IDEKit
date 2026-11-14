@@ -38,6 +38,16 @@ public sealed partial class LooklessParityGuardTests
 		(
 			"Nickelony.Toolkit.MessageBox: MessageBoxContentButtonStyle",
 			"The style of the message box buttons, which a host defines to style them apart from its other buttons; the theme leaves the buttons to the style of the button type."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor: DiagnosticTagColorizerDeprecatedStrikeBrush",
+			"The brush of the line through deprecated text, which a host defines to color the line apart from the text; without it the line takes the color of the text it crosses."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor: DiagnosticTagColorizerUnnecessaryOpacity",
+			"The opacity of unnecessary text, which a host defines to fade it more or less; the colorizer fades by the default its key documents in every variant."
 		)
 	);
 

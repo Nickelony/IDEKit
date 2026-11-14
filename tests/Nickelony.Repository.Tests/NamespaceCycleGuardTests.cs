@@ -22,19 +22,7 @@ public sealed class NamespaceCycleGuardTests
 
 	// A group of namespaces of one package that depend on each other, keyed "{project below Nickelony}: {namespaces below the project root, or
 	// (root), in alphabetical order}".
-	private static readonly AllowList s_knownCycles = new(
-		"namespace cycles",
-
-		(
-			"CodeKit.Editor.Wpf: (root) <-> Diagnostics",
-			"The key holder of the package names the owner type of each key, and the owner reads its keys through the holder."
-		),
-
-		(
-			"CodeKit.Editor.Avalonia: (root) <-> Diagnostics",
-			"The key holder of the package names the owner type of each key, and the owner reads its keys through the holder."
-		)
-	);
+	private static readonly AllowList s_knownCycles = new("namespace cycles");
 
 	// A package has at least this many namespaces, so a graph that found none fails instead of passing empty.
 	private const int MinimumNamespaces = 1;
