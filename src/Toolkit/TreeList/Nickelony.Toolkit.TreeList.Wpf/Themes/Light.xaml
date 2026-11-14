@@ -13,6 +13,7 @@
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}" Color="#005A9E" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}" Color="#C42B1C" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushWarning}" Color="#9D5D00" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditSelectionBrush}" Color="#660078D4" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}" Color="#C42B1C" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}" Color="#9D5D00" />
 

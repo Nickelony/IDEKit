@@ -46,6 +46,9 @@ public static class TreeListResourceKeys
 	/// <summary>The outline of the rename box while its name has a warning.</summary>
 	public static ResourceKey TreeListViewEditBorderBrushWarning { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBorderBrushWarning));
 
+	/// <summary>The fill of the selected text of the rename box and the filter box, a translucent tint so that the text color reads on it.</summary>
+	public static ResourceKey TreeListViewEditSelectionBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditSelectionBrush));
+
 	/// <summary>The text and the outline of the message below the rename box while its name has an error.</summary>
 	public static ResourceKey TreeListViewEditMessageForegroundError { get; } =
 		Create(typeof(TreeListView), nameof(TreeListViewEditMessageForegroundError));

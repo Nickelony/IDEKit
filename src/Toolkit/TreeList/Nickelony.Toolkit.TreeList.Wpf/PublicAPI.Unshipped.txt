@@ -46,6 +46,7 @@ static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditBackg
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditBorderBrushError.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditBorderBrushWarning.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditSelectionBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditMessageForegroundError.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditMessageForegroundWarning.get -> System.Windows.ComponentResourceKey!

@@ -16,6 +16,7 @@
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}" Color="{x:Static SystemColors.HotTrackColor}" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushWarning}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditSelectionBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.55" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}" Color="{x:Static SystemColors.HighlightColor}" />
 

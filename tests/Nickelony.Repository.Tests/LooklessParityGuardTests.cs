@@ -79,6 +79,11 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
+			"Nickelony.Toolkit.TreeList: TreeListViewEditSelectionBrush",
+			"The WPF text boxes of the rename and filter inputs take their selection fill from the key; the Avalonia text box draws its own selection from the Fluent accent."
+		),
+
+		(
 			"Nickelony.CodeKit.Editor: EditorSurfaceSelectionForeground",
 			"The WPF Classic dictionary recolors the selected text with the system highlight text color, and Light and Dark keep the colors of the syntax; the Avalonia binding keeps them in every variant."
 		),

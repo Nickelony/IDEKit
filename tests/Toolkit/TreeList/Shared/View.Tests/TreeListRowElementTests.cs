@@ -142,6 +142,12 @@ public sealed class TreeListRowElementTests
 		Assert.AreEqual(SystemColors.WindowTextColor, inactive.Color);
 		Assert.AreEqual(0.45, inactive.Opacity);
 
+		// The text selection of the rename box is the highlight at a strength where the window text still reads on it.
+		var selection = (SolidColorBrush)classic[TreeListResourceKeys.TreeListViewEditSelectionBrush];
+
+		Assert.AreEqual(SystemColors.HighlightColor, selection.Color);
+		Assert.AreEqual(0.55, selection.Opacity);
+
 		// The warning border reads Highlight, which differs from the error border (WindowText) and from the focus border (HotTrack) in a black and a white theme.
 		AssertValue(TreeListResourceKeys.TreeListViewEditBorderBrushError, "Classic", SystemColors.WindowTextColor);
 		AssertValue(TreeListResourceKeys.TreeListViewEditBorderBrushWarning, "Classic", SystemColors.HighlightColor);
