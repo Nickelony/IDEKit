@@ -27,7 +27,7 @@
 			>true</IncludeSourceRevisionInInformationalVersion>
 		<PackageLicenseExpression Condition="'$(PackageLicenseExpression)' == ''">MIT</PackageLicenseExpression>
 		<PackageReadmeFile Condition="'$(PackageReadmeFile)' == ''">README.md</PackageReadmeFile>
-		<Copyright Condition="'$(Copyright)' == ''">Copyright © Kewin Kupilas 2026</Copyright>
+		<Copyright Condition="'$(Copyright)' == ''">Copyright © Kewin Kupilas 2018-2026</Copyright>
 	</PropertyGroup>
 
 	<!--

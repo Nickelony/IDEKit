@@ -76,4 +76,4 @@ The [client guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGui
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

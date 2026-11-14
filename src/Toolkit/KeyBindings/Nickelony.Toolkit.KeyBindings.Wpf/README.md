@@ -70,4 +70,4 @@ the dispatch and hosting contracts, the pending-chord cancel triggers, and the d
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

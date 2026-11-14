@@ -48,4 +48,4 @@ TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

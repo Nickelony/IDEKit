@@ -48,4 +48,4 @@ The [fuzzy matching guide](https://github.com/Nickelony/Toolkit/blob/main/docs/F
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

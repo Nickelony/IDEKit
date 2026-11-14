@@ -47,4 +47,4 @@ foreach (string file in FileTreeWalker.List(root, root, filter, fileSystem, gitI
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

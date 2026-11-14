@@ -36,4 +36,4 @@ await client.ConnectAsync(5000, cancellationToken);
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

@@ -103,4 +103,4 @@ The [provider framework guide](https://github.com/Nickelony/Toolkit/blob/main/do
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

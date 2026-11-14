@@ -74,4 +74,4 @@ The [Roslyn guide](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGui
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

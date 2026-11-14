@@ -47,4 +47,4 @@ The [Text guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.m
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

@@ -47,4 +47,4 @@ runner and the guard use the job.
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

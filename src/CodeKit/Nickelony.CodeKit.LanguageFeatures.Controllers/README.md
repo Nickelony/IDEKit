@@ -81,4 +81,4 @@ lifecycle and merge rules and the per-feature notes.
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

@@ -467,4 +467,4 @@ icons/      the package and site icons
 
 ## License
 
-[MIT](LICENSE) © 2026 Kewin Kupilas.
+[MIT](LICENSE) © 2018-2026 Kewin Kupilas.

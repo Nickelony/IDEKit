@@ -51,4 +51,4 @@ The [file watching guide](https://github.com/Nickelony/Toolkit/blob/main/docs/Fi
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

@@ -56,4 +56,4 @@ and the line-shaped inputs.
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

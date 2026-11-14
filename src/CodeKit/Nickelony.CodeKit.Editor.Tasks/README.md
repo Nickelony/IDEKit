@@ -37,4 +37,4 @@ The [editor guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGui
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

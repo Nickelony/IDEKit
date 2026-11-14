@@ -98,4 +98,4 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

@@ -37,4 +37,4 @@ The [operations guide](https://github.com/Nickelony/Toolkit/blob/main/docs/Opera
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

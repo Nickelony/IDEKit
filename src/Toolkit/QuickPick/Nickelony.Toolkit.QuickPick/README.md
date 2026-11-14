@@ -63,4 +63,4 @@ The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/Quick
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

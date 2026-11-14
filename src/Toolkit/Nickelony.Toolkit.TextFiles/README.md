@@ -77,4 +77,4 @@ file, and leaves a setting unset when its value is not one the specification def
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

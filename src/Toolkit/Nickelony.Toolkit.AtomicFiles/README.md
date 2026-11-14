@@ -51,4 +51,4 @@ the write modes, the precondition, the retry of a sharing violation and the subs
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.

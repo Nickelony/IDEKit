@@ -68,4 +68,4 @@ The view-coordination quick start lives in the [views guide](https://github.com/
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.
