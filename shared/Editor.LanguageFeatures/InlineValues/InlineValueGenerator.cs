@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Media;
 using System.Text;
 using Nickelony.CodeKit.LanguageFeatures.InlineValues;
 using Nickelony.CodeKit.Text;
@@ -5,11 +6,14 @@ using Nickelony.CodeKit.Text;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 #endif // AVALONIAEDIT
@@ -37,17 +41,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 /// The host removes the generator from the text view before the view is torn down, and the generator is single-threaded: call its members
 /// from the thread that owns the view. The controller of <see cref="InlineValueControllerFactory"/> sets the values.
 /// </para>
+/// <para>
+/// The text of a value is italic and takes the color of the key <see cref="LanguageFeaturesResourceKeys.InlineValueGeneratorForeground"/>,
+/// which the text view resolves, so a switch of the theme variant redraws the values. A <see cref="Style"/> that the host assigns outranks the key.
+/// </para>
 /// </remarks>
 public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLineTransformer
 {
 	private const string LeadingGap = "    ";
 	private const string Separator = ", ";
 
-	private static readonly TextRunStyle s_defaultStyle = new(Foreground: Brushes.Gray, IsBold: false, IsItalic: true, TextDecorations: null);
+	private static readonly Brush s_fallbackForeground = new ArgbColor(A: 0xFF, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
 	private readonly TextView _textView;
+	private readonly ThemedTextRunStyle _themedStyle;
 
-	private TextRunStyle _style = s_defaultStyle;
+	// The style that the host assigned, which outranks the style of the key.
+	private TextRunStyle? _style;
 
 	// The document the segments are anchored to; a null document anchors nothing.
 	private TextDocument? _document;
@@ -58,14 +68,18 @@ public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLi
 	public InlineValueGenerator(TextView textView)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
+
 		_textView = textView;
+
+		_themedStyle = new ThemedTextRunStyle(owner: textView, foregroundKey: LanguageFeaturesResourceKeys.InlineValueGeneratorForeground, fallbackForeground: s_fallbackForeground, isItalic: true);
+		_themedStyle.Changed += (_, _) => _textView.Redraw();
 	}
 
-	/// <summary>How the values are drawn; defaults to gray italic text.</summary>
+	/// <summary>How the values are drawn, or <see langword="null"/> for the italic text of the key of the generator.</summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
-	public TextRunStyle Style
+	public TextRunStyle? Style
 	{
 		get => _style;
 		set
@@ -74,6 +88,9 @@ public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLi
 			_textView.Redraw();
 		}
 	}
+
+	/// <summary>The style the values are drawn with now.</summary>
+	internal TextRunStyle EffectiveStyle => _style ?? _themedStyle.Value;
 
 	/// <summary>The values on show, each with the range its anchor holds now.</summary>
 	/// <remarks>
@@ -189,7 +206,7 @@ public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLi
 		foreach (VisualLineElement element in elements)
 		{
 			if (element is ValueElement)
-				TextRunStyleApplier.Apply(element, _style);
+				TextRunStyleApplier.Apply(element, EffectiveStyle);
 		}
 	}
 

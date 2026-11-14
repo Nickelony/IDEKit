@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 #if AVALONIAEDIT
 using Avalonia;
@@ -9,7 +10,9 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -18,6 +21,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 #endif // AVALONIAEDIT
@@ -46,6 +50,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// The factory removes the generator from the text view when its controller is disposed, and the generator is single-threaded: call its members
 /// from the thread that owns the view. The controller of <see cref="CodeLensControllerFactory"/> sets the lenses.
 /// </para>
+/// <para>
+/// The text of a lens takes the color of the key <see cref="LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground"/>, which the text
+/// view resolves and the row reads when it is built, so a switch of the theme variant redraws the rows. A <see cref="Style"/> that the host assigns
+/// outranks the key.
+/// </para>
 /// </remarks>
 internal sealed class CodeLensGenerator : VisualLineElementGenerator
 {
@@ -53,27 +62,35 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 	// horizontal scroll, and the width of the view is not known when it is built.
 	private const double RowBackgroundReach = 50_000.0;
 
-	private static readonly TextRunStyle s_defaultStyle = new(Foreground: Brushes.Gray, IsBold: false, IsItalic: false, TextDecorations: null);
+	private static readonly Brush s_fallbackForeground = new ArgbColor(A: 0xFF, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
 	private readonly TextView _textView;
+	private readonly ThemedTextRunStyle _themedStyle;
 
-	private TextRunStyle _style = s_defaultStyle;
+	// The style that the host assigned, which outranks the style of the key.
+	private TextRunStyle? _style;
 
 	// The document the segments are anchored to; a null document anchors nothing.
 	private TextDocument? _document;
 	private TextSegmentCollection<LensSegment>? _segments;
 
 	/// <param name="textView">The text view that is redrawn when the lenses change.</param>
-	internal CodeLensGenerator(TextView textView) => _textView = textView;
+	internal CodeLensGenerator(TextView textView)
+	{
+		_textView = textView;
+
+		_themedStyle = new ThemedTextRunStyle(owner: textView, foregroundKey: LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground, fallbackForeground: s_fallbackForeground, isItalic: false);
+		_themedStyle.Changed += (_, _) => _textView.Redraw();
+	}
 
 	/// <summary>Raised on the thread of the view when the user presses a lens that carries a command.</summary>
 	internal event EventHandler<LensActivatedEventArgs>? LensActivated;
 
-	/// <summary>How a lens is drawn; defaults to gray text.</summary>
+	/// <summary>How a lens is drawn, or <see langword="null"/> for the text of the key of the lens.</summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
-	internal TextRunStyle Style
+	internal TextRunStyle? Style
 	{
 		get => _style;
 		set
@@ -82,6 +99,9 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 			_textView.Redraw();
 		}
 	}
+
+	/// <summary>The style the lenses are drawn with now.</summary>
+	internal TextRunStyle EffectiveStyle => _style ?? _themedStyle.Value;
 
 	/// <summary>The lenses on show, as the provider answered them.</summary>
 	internal IReadOnlyList<CodeLens> Lenses { get; private set; } = [];
@@ -155,14 +175,15 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 	private Canvas CreateRow(IReadOnlyList<CodeLens> lenses)
 	{
 		double lineHeight = _textView.DefaultLineHeight;
+		TextRunStyle style = EffectiveStyle;
 
 		var panel = new StackPanel { Orientation = Orientation.Horizontal };
 
 		foreach (CodeLens lens in lenses)
 		{
-			var block = new TextBlock { Text = lens.Title, Foreground = _style.Foreground, Margin = new Thickness(left: 0.0, top: 0.0, right: 16.0, bottom: 0.0) };
+			var block = new TextBlock { Text = lens.Title, Foreground = style.Foreground, Margin = new Thickness(left: 0.0, top: 0.0, right: 16.0, bottom: 0.0) };
 
-			if (_style.IsItalic)
+			if (style.IsItalic)
 #if AVALONIAEDIT
 				block.FontStyle = FontStyle.Italic;
 #else

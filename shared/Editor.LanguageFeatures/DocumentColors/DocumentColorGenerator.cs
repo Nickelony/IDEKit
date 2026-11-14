@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 #if AVALONIAEDIT
 using Avalonia;
@@ -6,6 +7,9 @@ using Avalonia.Input;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +17,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 #endif // AVALONIAEDIT
 
@@ -38,10 +44,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 /// answer replaces the colors. The host removes the generator from the text view before the view is torn down, and the generator is single-threaded:
 /// call its members from the thread that owns the view. The controller of <see cref="DocumentColorControllerFactory"/> sets the colors.
 /// </para>
+/// <para>
+/// The border of a swatch is the brush of the key <see cref="LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush"/>,
+/// which the text view resolves, so a switch of the theme variant redraws the swatches.
+/// </para>
 /// </remarks>
 public sealed class DocumentColorGenerator : VisualLineElementGenerator
 {
+	private static readonly Brush s_fallbackSwatchBorderBrush = new ArgbColor(A: 0xFF, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+
 	private readonly TextView _textView;
+	private readonly ThemeResourceSource<Brush> _swatchBorderSource;
 
 	// The document the segments are anchored to; a null document anchors nothing.
 	private TextDocument? _document;
@@ -52,7 +65,11 @@ public sealed class DocumentColorGenerator : VisualLineElementGenerator
 	public DocumentColorGenerator(TextView textView)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
+
 		_textView = textView;
+
+		_swatchBorderSource = new ThemeResourceSource<Brush>(textView, LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush, s_fallbackSwatchBorderBrush);
+		_swatchBorderSource.Changed += (_, _) => _textView.Redraw();
 	}
 
 	/// <summary>Raised on the thread of the view when the user clicks a swatch.</summary>
@@ -130,7 +147,7 @@ public sealed class DocumentColorGenerator : VisualLineElementGenerator
 			Width = size,
 			Height = size,
 			Background = new SolidColorBrush(Color.FromArgb(a: value.AlphaByte, r: value.RedByte, g: value.GreenByte, b: value.BlueByte)),
-			BorderBrush = Brushes.Gray,
+			BorderBrush = _swatchBorderSource.Value,
 			BorderThickness = new Thickness(1.0),
 			CornerRadius = new CornerRadius(2.0),
 			Margin = new Thickness(left: 0.0, top: 0.0, right: 4.0, bottom: 0.0),

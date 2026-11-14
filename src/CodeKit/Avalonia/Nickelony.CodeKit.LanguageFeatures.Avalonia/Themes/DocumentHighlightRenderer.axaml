@@ -1,0 +1,22 @@
+<!-- The Light, Dark and HighContrast values of the keys of DocumentHighlightRenderer, which colors the occurrences that the document-highlight renderer fills. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DocumentHighlightRendererTextBrush" Color="#38808080" />
+			<SolidColorBrush x:Key="DocumentHighlightRendererReadBrush" Color="#4858AAFF" />
+			<SolidColorBrush x:Key="DocumentHighlightRendererWriteBrush" Color="#58E2A52C" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DocumentHighlightRendererTextBrush" Color="#40A0A0A0" />
+			<SolidColorBrush x:Key="DocumentHighlightRendererReadBrush" Color="#583794FF" />
+			<SolidColorBrush x:Key="DocumentHighlightRendererWriteBrush" Color="#70CCA700" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DocumentHighlightRendererTextBrush" Color="#66FFFFFF" />
+			<SolidColorBrush x:Key="DocumentHighlightRendererReadBrush" Color="#661AEBFF" />
+			<SolidColorBrush x:Key="DocumentHighlightRendererWriteBrush" Color="#66FFFF00" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

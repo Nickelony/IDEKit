@@ -186,7 +186,7 @@ public sealed class DocumentHighlightControllerFactoryTests
 	}
 
 	[TestMethod]
-	public void TheRenderer_KeepsTheOccurrencesItWasGiven_AndRejectsMissingBrushesAndLists()
+	public void TheRenderer_KeepsTheOccurrencesItWasGiven_AndRejectsMissingArguments()
 	{
 		TextEditor editor = TestHost.CreateEditor(Source);
 		var renderer = new DocumentHighlightRenderer(editor.TextArea.TextView);
@@ -197,9 +197,6 @@ public sealed class DocumentHighlightControllerFactoryTests
 		Assert.AreEqual(KnownLayer.Background, renderer.Layer);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => renderer.SetHighlights(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => renderer.ReadBrush = null!);
-		Assert.ThrowsExactly<ArgumentNullException>(() => renderer.WriteBrush = null!);
-		Assert.ThrowsExactly<ArgumentNullException>(() => renderer.TextBrush = null!);
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightRenderer(null!));
 	}
 

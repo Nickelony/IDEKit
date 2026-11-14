@@ -90,20 +90,13 @@ internal static class CodeActionTestHelpers
 	/// </remarks>
 	internal static void AssertDefaultIndicator(CodeActionMargin margin)
 	{
-		var defaultBrush = (IBrush)CodeActionMargin.IconBrushProperty.GetDefaultValue(typeof(CodeActionMargin))!;
 		var defaultGeometry = (Geometry)CodeActionMargin.IconGeometryProperty.GetDefaultValue(typeof(CodeActionMargin))!;
 
-		// The default indicator color is the explicit neutral gray both bindings ship (Avalonia has no
-		// SystemColors to derive one from) - a theme-neutral default visible in common themes rather than a
-		// host-specific accent color.
-		Assert.AreEqual(Color.FromRgb(0x77, 0x77, 0x77), ((ISolidColorBrush)defaultBrush).Color);
-
-		// Avalonia has no Freeze; the default is an immutable (frozen-equivalent) brush.
-		Assert.IsInstanceOfType<ImmutableSolidColorBrush>(defaultBrush);
+		// The indicator color is the neutral gray of the key, which the Light theme and the fallback of the margin both give.
+		Assert.AreEqual(Color.FromRgb(0x77, 0x77, 0x77), ((ISolidColorBrush)margin.IconBrush).Color);
 
 		Assert.IsGreaterThan(0.0, defaultGeometry.Bounds.Width);
 		Assert.IsGreaterThan(0.0, defaultGeometry.Bounds.Height);
-		Assert.AreSame(margin.IconBrush, defaultBrush);
 		Assert.AreSame(margin.IconGeometry, defaultGeometry);
 	}
 

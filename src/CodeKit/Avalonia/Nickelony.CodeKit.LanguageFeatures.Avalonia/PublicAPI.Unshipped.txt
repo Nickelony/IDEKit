@@ -127,7 +127,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkColorizer.
 Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkColorizer.FindAt(int offset) -> Nickelony.CodeKit.LanguageFeatures.DocumentLinks.DocumentLink?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkColorizer.Links.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentLinks.DocumentLink!>!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkColorizer.SetLinks(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentLinks.DocumentLink!>! links) -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkColorizer.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
 Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkColorizer.Style.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkControllerFactory
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding.FoldingControllerFactory
@@ -228,7 +227,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.Hints.get -> System.Collections.Generic.IReadOnlyList<(int Offset, Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHint! Hint)>!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.InlayHintGenerator(AvaloniaEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.SetHints(Nickelony.CodeKit.Text.TextRange range, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHint!>! hints) -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.Style.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.Transform(AvaloniaEdit.Rendering.ITextRunConstructionContext! context, System.Collections.Generic.IList<AvaloniaEdit.Rendering.VisualLineElement!>! elements) -> void
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.ConstructElement(int offset) -> AvaloniaEdit.Rendering.VisualLineElement?
@@ -241,7 +239,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGe
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Ghost.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.InlineCompletionGenerator(AvaloniaEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.SetGhost(Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionGhost? ghost) -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Style.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Transform(AvaloniaEdit.Rendering.ITextRunConstructionContext! context, System.Collections.Generic.IList<AvaloniaEdit.Rendering.VisualLineElement!>! elements) -> void
 override Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.ConstructElement(int offset) -> AvaloniaEdit.Rendering.VisualLineElement?
@@ -265,7 +262,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueControllerFa
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueGenerator
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueGenerator.InlineValueGenerator(AvaloniaEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueGenerator.SetValues(Nickelony.CodeKit.Text.TextRange range, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.InlineValues.ResolvedInlineValue>! values) -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueGenerator.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueGenerator.Style.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueGenerator.Transform(AvaloniaEdit.Rendering.ITextRunConstructionContext! context, System.Collections.Generic.IList<AvaloniaEdit.Rendering.VisualLineElement!>! elements) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueGenerator.Values.get -> System.Collections.Generic.IReadOnlyList<(Nickelony.CodeKit.Text.TextRange Range, string! Text)>!
@@ -331,3 +327,17 @@ static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.BreadcrumbBarSeparatorOpacity.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.StickyScrollStripBackground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.StickyScrollStripForeground.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks.DocumentLinkColorizer.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints.InlayHintGenerator.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions.InlineCompletionGenerator.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues.InlineValueGenerator.Style.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle?
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeActionMarginIconBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.InlayHintGeneratorForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.InlineValueGeneratorForeground.get -> string!

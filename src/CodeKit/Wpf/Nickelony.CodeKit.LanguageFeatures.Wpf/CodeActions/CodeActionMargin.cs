@@ -14,15 +14,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 public sealed class CodeActionMargin : LineStatusIconMarginBase
 {
 	private static readonly Geometry s_defaultIconGeometry = CreateIconGeometry();
-	private static readonly SolidColorBrush s_defaultIconBrush = ArgbColor.FromRgb(0x77, 0x77, 0x77).ToBrush();
+	private static readonly SolidColorBrush s_fallbackIconBrush = ArgbColor.FromRgb(0x77, 0x77, 0x77).ToBrush();
 
 	static CodeActionMargin()
 	{
-		IconBrushProperty.OverrideMetadata(
-			typeof(CodeActionMargin),
-			new FrameworkPropertyMetadata(s_defaultIconBrush, FrameworkPropertyMetadataOptions.AffectsRender)
-		);
-
 		IconGeometryProperty.OverrideMetadata(
 			typeof(CodeActionMargin),
 			new FrameworkPropertyMetadata(s_defaultIconGeometry, FrameworkPropertyMetadataOptions.AffectsRender)
@@ -51,6 +46,7 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 	public event EventHandler<IndicatorPressedEventArgs>? IndicatorPressed;
 
 	internal CodeActionMargin(ILineStatusSource source, CodeActionPresenter presenter)
+		: base(LanguageFeaturesResourceKeys.CodeActionMarginIconBrush, s_fallbackIconBrush)
 	{
 		_source = source;
 		_presenter = presenter;

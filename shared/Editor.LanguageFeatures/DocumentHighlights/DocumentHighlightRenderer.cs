@@ -1,17 +1,22 @@
+using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
-using SolidBrush = Avalonia.Media.Immutable.ImmutableSolidColorBrush;
 #else
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
-using SolidBrush = System.Windows.Media.SolidColorBrush;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
+using Brush = System.Windows.Media.Brush;
 #endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
@@ -28,9 +33,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 /// <remarks>
 /// <para>
 /// An occurrence is filled with the brush of its <see cref="DocumentHighlightKind"/>: <see cref="ReadBrush"/>,
-/// <see cref="WriteBrush"/> or <see cref="TextBrush"/>. Each brush starts as a translucent sample that reads on a light and on a dark background,
-/// so the renderer is visible without configuration. Assign brushes that match the host's theme, and invalidate the view after a brush changes,
-/// because a brush assigned between passes applies to the next pass.
+/// <see cref="WriteBrush"/> or <see cref="TextBrush"/>. Each brush is a translucent fill from a key of <see cref="LanguageFeaturesResourceKeys"/>
+/// that starts with <c>DocumentHighlightRenderer</c>, which the text view resolves, so a switch of the theme variant redraws the occurrences.
+/// A brush that the host assigns outranks its key, and the host invalidates the view after it, because a brush assigned between passes applies
+/// to the next pass.
 /// </para>
 /// <para>
 /// The ranges
@@ -41,16 +47,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 /// </remarks>
 public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 {
-	private static readonly Brush s_textBrush = CreateBrush(a: 56, r: 128, g: 128, b: 128);
-	private static readonly Brush s_readBrush = CreateBrush(a: 72, r: 88, g: 170, b: 255);
-	private static readonly Brush s_writeBrush = CreateBrush(a: 88, r: 226, g: 165, b: 44);
+	private static readonly Brush s_fallbackTextBrush = new ArgbColor(A: 0x38, R: 0x80, G: 0x80, B: 0x80).ToBrush();
+	private static readonly Brush s_fallbackReadBrush = new ArgbColor(A: 0x48, R: 0x58, G: 0xAA, B: 0xFF).ToBrush();
+	private static readonly Brush s_fallbackWriteBrush = new ArgbColor(A: 0x58, R: 0xE2, G: 0xA5, B: 0x2C).ToBrush();
 
 	private readonly TextView _textView;
 	private readonly TextSegment _segment = new();
 
-	private Brush _textBrush = s_textBrush;
-	private Brush _readBrush = s_readBrush;
-	private Brush _writeBrush = s_writeBrush;
+	private readonly ThemeResourceSource<Brush> _textSource;
+	private readonly ThemeResourceSource<Brush> _readSource;
+	private readonly ThemeResourceSource<Brush> _writeSource;
+
+	// The brushes that the host assigned, which outrank the brushes of the keys.
+	private Brush? _textBrush;
+	private Brush? _readBrush;
+	private Brush? _writeBrush;
 
 	private IReadOnlyList<DocumentHighlight> _highlights = [];
 
@@ -59,43 +70,53 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 	public DocumentHighlightRenderer(TextView textView)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
+
 		_textView = textView;
+
+		_textSource = new ThemeResourceSource<Brush>(textView, LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush, s_fallbackTextBrush);
+		_readSource = new ThemeResourceSource<Brush>(textView, LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush, s_fallbackReadBrush);
+		_writeSource = new ThemeResourceSource<Brush>(textView, LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush, s_fallbackWriteBrush);
+
+		_textSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
+		_readSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
+		_writeSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
 	}
 
 	/// <summary>The brush that fills an occurrence that is plain text, or whose use is not known.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
 	public Brush TextBrush
 	{
-		get => _textBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_textBrush = value;
-		}
+		get => _textBrush ?? _textSource.Value;
+		set => _textBrush = value;
 	}
 
 	/// <summary>The brush that fills an occurrence that reads the symbol.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The getter returns the brush the host assigned, or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
+	/// </remarks>
+	[AllowNull]
 	public Brush ReadBrush
 	{
-		get => _readBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_readBrush = value;
-		}
+		get => _readBrush ?? _readSource.Value;
+		set => _readBrush = value;
 	}
 
 	/// <summary>The brush that fills an occurrence that writes the symbol.</summary>
-	/// <exception cref="ArgumentNullException">The assigned brush is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The getter returns the brush the host assigned,
+	/// or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush"/>. Assigning <see langword="null"/> returns
+	/// to the key.
+	/// </remarks>
+	[AllowNull]
 	public Brush WriteBrush
 	{
-		get => _writeBrush;
-		set
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_writeBrush = value;
-		}
+		get => _writeBrush ?? _writeSource.Value;
+		set => _writeBrush = value;
 	}
 
 	/// <summary>The occurrences the renderer draws now.</summary>
@@ -140,25 +161,13 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 
 			Brush brush = highlight.Kind switch
 			{
-				DocumentHighlightKind.Read => _readBrush,
-				DocumentHighlightKind.Write => _writeBrush,
-				_ => _textBrush,
+				DocumentHighlightKind.Read => ReadBrush,
+				DocumentHighlightKind.Write => WriteBrush,
+				_ => TextBrush,
 			};
 
 			foreach (Rect rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, _segment, false))
 				drawingContext.DrawRectangle(brush, null, rect);
 		}
-	}
-
-	private static SolidBrush CreateBrush(byte a, byte r, byte g, byte b)
-	{
-#if AVALONIAEDIT
-		return new SolidBrush(Color.FromArgb(a, r, g, b));
-#else
-		var brush = new SolidBrush(Color.FromArgb(a, r, g, b));
-		brush.Freeze();
-
-		return brush;
-#endif
 	}
 }

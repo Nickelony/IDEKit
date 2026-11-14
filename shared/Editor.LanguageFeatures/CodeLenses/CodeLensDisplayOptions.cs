@@ -23,7 +23,10 @@ public sealed record CodeLensDisplayOptions
 	/// <summary>The options the factory uses when the host passes none.</summary>
 	public static CodeLensDisplayOptions Default { get; } = new();
 
-	/// <summary>How a lens is drawn, or <see langword="null"/> to keep the gray text.</summary>
+	/// <summary>
+	/// How a lens is drawn, or <see langword="null"/> for the text that takes the color
+	/// of the key <see cref="LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground"/>.
+	/// </summary>
 	public TextRunStyle? Style { get; init; }
 
 	/// <summary>

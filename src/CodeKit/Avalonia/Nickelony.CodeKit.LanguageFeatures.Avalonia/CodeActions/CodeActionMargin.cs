@@ -15,13 +15,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 public sealed class CodeActionMargin : LineStatusIconMarginBase
 {
 	private static readonly Geometry s_defaultIconGeometry = CreateIconGeometry();
-	private static readonly ImmutableSolidColorBrush s_defaultIconBrush = ArgbColor.FromRgb(0x77, 0x77, 0x77).ToBrush();
+	private static readonly ImmutableSolidColorBrush s_fallbackIconBrush = ArgbColor.FromRgb(0x77, 0x77, 0x77).ToBrush();
 
-	static CodeActionMargin()
-	{
-		IconBrushProperty.OverrideDefaultValue<CodeActionMargin>(s_defaultIconBrush);
-		IconGeometryProperty.OverrideDefaultValue<CodeActionMargin>(s_defaultIconGeometry);
-	}
+	static CodeActionMargin() => IconGeometryProperty.OverrideDefaultValue<CodeActionMargin>(s_defaultIconGeometry);
 
 	private readonly ILineStatusSource _source;
 	private readonly CodeActionPresenter _presenter;
@@ -43,6 +39,7 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 	public event EventHandler<IndicatorPressedEventArgs>? IndicatorPressed;
 
 	internal CodeActionMargin(ILineStatusSource source, CodeActionPresenter presenter)
+		: base(LanguageFeaturesResourceKeys.CodeActionMarginIconBrush, s_fallbackIconBrush)
 	{
 		_source = source;
 		_presenter = presenter;

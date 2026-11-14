@@ -1006,8 +1006,8 @@ using DocumentHighlightController highlights = DocumentHighlightControllerFactor
 - A `DocumentHighlight` carries a `TextRange` of the text of the request. An empty range, and one outside the text, is
   left out of the shown marks.
 - `DocumentHighlightRenderer` fills a `Read` occurrence with `ReadBrush`, a `Write` occurrence with `WriteBrush` and any
-  other with `TextBrush`. Each brush starts as a translucent sample, a host assigns the brushes of its theme, and the
-  renderer draws in the background layer, so the selection and the text stay above it.
+  other with `TextBrush`. Each brush is the translucent fill of a key that starts with `DocumentHighlightRenderer`, a host
+  assigns its own brush to override the key, and the renderer draws in the background layer, so the selection and the text stay above it.
 - When the text area replaces its document, the controller removes the marks and asks and shows nothing more, so a
   host recreates it, as the [document rule](#one-controller-per-document) says.
 - A host with its own editor drives `DocumentHighlightController` directly: it supplies the text, the caret and the
@@ -1076,7 +1076,7 @@ hints.IsEnabled = !hints.IsEnabled;
 - A provider that implements `IFeatureRefreshSource` makes the controller ask again at once when the server asks for new hints.
 - `ResolveAsync` completes the tooltip of a hint the user pointed at, when the provider implements `IInlayHintResolver`.
   The generator does not draw a tooltip itself: a host shows it from `InlayHintGenerator.Hints`.
-- `InlayHintGenerator.Style` draws the hints; the default is gray italic text.
+- `InlayHintGenerator.Style` draws the hints; the default is italic text in the color of the key `InlayHintGeneratorForeground`.
 - When the editor replaces its document, the controller removes the hints and asks nothing more, so a host recreates it, as
   the [document rule](#one-controller-per-document) says.
 - A host with its own editor drives `InlayHintController` directly: it supplies the text, the visible range and the display
@@ -1098,7 +1098,8 @@ using InlineCompletionController suggestions = InlineCompletionControllerFactory
 );
 ```
 
-- The faded text takes horizontal space at the caret and owns no offset of its own, so the document, the undo stack, the
+- The faded text takes the color of the key `InlineCompletionGeneratorForeground`, and a `Style` assigned to the generator outranks it. It takes
+  horizontal space at the caret and owns no offset of its own, so the document, the undo stack, the
   selection and a copy of the text never see it. The caret stays in front of it. Only the first line of a suggestion is
   drawn, and a suggestion of several lines ends in a marker.
 - Tab inserts the suggestion, Ctrl+Right inserts its next word, Alt+] and Alt+[ show the next and the previous suggestion
@@ -1152,7 +1153,7 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   text replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the lenses on show, and an
   empty answer removes them.
 - A provider that implements `IFeatureRefreshSource` makes the controller ask again at once when the server asks for new lenses.
-- `CodeLensDisplayOptions.Style` draws the lenses; the default is gray text, and `LensesShown` reports the lenses on show
+- `CodeLensDisplayOptions.Style` draws the lenses; the default is text in the color of the key `CodeLensControllerFactoryLensForeground`, and `LensesShown` reports the lenses on show
   each time they change.
 - When the editor replaces its document, the controller removes the lenses and asks nothing more, so a host recreates it, as
   the [document rule](#one-controller-per-document) says.
@@ -1186,7 +1187,7 @@ generator!.ColorActivated += async (_, e) =>
 };
 ```
 
-- A swatch takes horizontal space in front of the first character of its color and owns no offset of its own, so the
+- The border of a swatch is the brush of the key `DocumentColorGeneratorSwatchBorderBrush`. A swatch takes horizontal space in front of the first character of its color and owns no offset of its own, so the
   document, the undo stack and the selection never see it. The caret crosses a swatch in the same key press that moves it
   over the next character. The generator anchors each color to the document, so an edit moves the swatch with the text until
   the answer to the new text replaces it.
@@ -1259,6 +1260,7 @@ values.Context = new InlineValueContext(frameId, new TextRange(stoppedOffset, 0)
 values.Context = null;
 ```
 
+- The values take the italic text of the key `InlineValueGeneratorForeground`, and a `Style` assigned to the generator outranks it.
 - The controller asks nothing until `Context` is set. Setting a context asks at once and clearing it removes the values.
   The stopped location is clipped to the text, so a stale location never fails a request.
 - A value of kind `Text` is drawn as the provider listed it. For a `VariableLookup` or an `EvaluatableExpression`, the
@@ -1342,7 +1344,7 @@ if (colorizer!.FindAt(editor.CaretOffset) is { } link)
 - The colorizer anchors each link to the document, so an edit moves the underline with the text until the answer to the new
   text replaces the links. An answer that arrives after an edit is dropped. An answer of `null` keeps the links on show, and
   an empty answer removes them.
-- `DocumentLinkColorizer.Style` draws the links; the default is an underline that keeps the color of the text.
+- `DocumentLinkColorizer.Style` draws the links; the default is an underline in the color of the key `DocumentLinkColorizerForeground`, which also colors the text.
 - When the editor replaces its document, the controller removes the links and asks nothing more, so a host recreates it,
   as the [document rule](#one-controller-per-document) says.
 - A host with its own editor drives `DocumentLinkController` directly: it supplies the text, the display and the opening
@@ -1512,8 +1514,8 @@ using var presenter = new CodeActionPresenter(
     codeActions,
     CodeActionPresentationOptions.Default);
 
-// The margin renders the light bulb and opens the menu on a left press on its line; set
-// OpensOnLeftClick = false to make the host own the gesture and call TryOpenMenu directly.
+// The margin renders the light bulb in the color of the key CodeActionMarginIconBrush and opens the menu on a left press on its line;
+// set OpensOnLeftClick = false to make the host own the gesture and call TryOpenMenu directly.
 editor.TextArea.LeftMargins.Add(presenter.Margin);
 
 // Request again whenever provider state changed outside the editor (for example diagnostics).

@@ -48,7 +48,7 @@ public sealed class CodeActionMarginTests
 	}
 
 	[TestMethod]
-	public void IconProperties_NullAssignments_Throw()
+	public void IconGeometry_NullAssignment_Throws()
 	{
 		using var host = new CodeActionPresenterTestHost();
 
@@ -57,7 +57,6 @@ public sealed class CodeActionMarginTests
 
 		CodeActionMargin margin = presenter.Margin;
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => margin.IconBrush = null!);
 		Assert.ThrowsExactly<ArgumentNullException>(() => margin.IconGeometry = null!);
 	}
 

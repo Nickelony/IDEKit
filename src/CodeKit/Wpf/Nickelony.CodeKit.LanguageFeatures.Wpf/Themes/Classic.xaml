@@ -37,4 +37,30 @@
 	<!-- StickyScrollStrip -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
+
+	<!-- DocumentHighlightRenderer -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush}" Color="{x:Static SystemColors.GrayTextColor}" Opacity="0.3" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.4" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush}" Color="{x:Static SystemColors.HotTrackColor}" Opacity="0.4" />
+
+	<!-- CodeActionMargin -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionMarginIconBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
+
+	<!-- InlayHintGenerator -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlayHintGeneratorForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+
+	<!-- InlineValueGenerator -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlineValueGeneratorForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+
+	<!-- InlineCompletionGenerator -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+
+	<!-- CodeLensControllerFactory -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+
+	<!-- DocumentColorGenerator -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+
+	<!-- DocumentLinkColorizer -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground}" Color="{x:Static SystemColors.HotTrackColor}" />
 </ResourceDictionary>

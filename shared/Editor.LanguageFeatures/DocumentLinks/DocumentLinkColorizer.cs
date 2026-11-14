@@ -1,13 +1,18 @@
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 #endif // AVALONIAEDIT
 
@@ -31,15 +36,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 /// The host removes the colorizer from the text view's line transformers before the view is torn down, and the colorizer is single-threaded:
 /// call its members from the thread that owns the view. The controller of <see cref="DocumentLinkControllerFactory"/> sets the links.
 /// </para>
+/// <para>
+/// A link is underlined and takes the color of the key <see cref="LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground"/>,
+/// which the text view resolves, so a switch of the theme variant redraws the links. A <see cref="Style"/> that the host assigns outranks the key.
+/// </para>
 /// </remarks>
 public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 {
-	private static readonly TextRunStyle s_underline = new(Foreground: null, IsBold: false, IsItalic: false, TextDecorations: TextDecorations.Underline);
+	private static readonly Brush s_fallbackForeground = new ArgbColor(A: 0xFF, R: 0x00, G: 0x66, B: 0xCC).ToBrush();
 
 	private readonly TextView _textView;
-
-	private TextRunStyle _style = s_underline;
+	private readonly ThemedTextRunStyle _themedStyle;
 	private readonly Action<VisualLineElement> _apply;
+
+	// The style that the host assigned, which outranks the style of the key.
+	private TextRunStyle? _style;
 
 	// The links as the provider answered them, whose ranges address the text of the answer.
 	private IReadOnlyList<DocumentLink> _links = [];
@@ -55,14 +66,24 @@ public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 		ArgumentNullException.ThrowIfNull(textView);
 
 		_textView = textView;
-		_apply = element => TextRunStyleApplier.Apply(element, _style);
+
+		_themedStyle = new ThemedTextRunStyle(
+			owner: textView,
+			foregroundKey: LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground,
+			fallbackForeground: s_fallbackForeground,
+			isItalic: false,
+			decorations: TextDecorations.Underline
+		);
+
+		_themedStyle.Changed += (_, _) => _textView.Redraw();
+		_apply = element => TextRunStyleApplier.Apply(element, EffectiveStyle);
 	}
 
-	/// <summary>How a link is drawn; defaults to an underline that keeps the color of the text.</summary>
+	/// <summary>How a link is drawn, or <see langword="null"/> for the underlined text of the key of the colorizer.</summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
-	public TextRunStyle Style
+	public TextRunStyle? Style
 	{
 		get => _style;
 		set
@@ -71,6 +92,9 @@ public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 			_textView.Redraw();
 		}
 	}
+
+	/// <summary>The style the links are drawn with now.</summary>
+	internal TextRunStyle EffectiveStyle => _style ?? _themedStyle.Value;
 
 	/// <summary>The links on show, as the provider answered them.</summary>
 	/// <remarks>

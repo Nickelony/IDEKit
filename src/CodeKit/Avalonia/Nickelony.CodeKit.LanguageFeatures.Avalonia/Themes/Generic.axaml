@@ -11,6 +11,14 @@
 				<ResourceInclude Source="/Themes/CodeActionPresenter.axaml" />
 				<ResourceInclude Source="/Themes/BreadcrumbBar.axaml" />
 				<ResourceInclude Source="/Themes/StickyScrollStrip.axaml" />
+				<ResourceInclude Source="/Themes/DocumentHighlightRenderer.axaml" />
+				<ResourceInclude Source="/Themes/CodeActionMargin.axaml" />
+				<ResourceInclude Source="/Themes/InlayHintGenerator.axaml" />
+				<ResourceInclude Source="/Themes/InlineValueGenerator.axaml" />
+				<ResourceInclude Source="/Themes/InlineCompletionGenerator.axaml" />
+				<ResourceInclude Source="/Themes/CodeLensControllerFactory.axaml" />
+				<ResourceInclude Source="/Themes/DocumentColorGenerator.axaml" />
+				<ResourceInclude Source="/Themes/DocumentLinkColorizer.axaml" />
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>

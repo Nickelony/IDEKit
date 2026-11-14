@@ -1,14 +1,18 @@
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 #endif // AVALONIAEDIT
@@ -35,14 +39,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
 /// The host removes the generator from the text view before the view is torn down, and the generator is single-threaded: call its members
 /// from the thread that owns the view. The controller of <see cref="InlayHintControllerFactory"/> sets the hints.
 /// </para>
+/// <para>
+/// The text of a hint is italic and takes the color of the key <see cref="LanguageFeaturesResourceKeys.InlayHintGeneratorForeground"/>,
+/// which the text view resolves, so a switch of the theme variant redraws the hints. A <see cref="Style"/> that the host assigns outranks the key.
+/// </para>
 /// </remarks>
 public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLineTransformer
 {
-	private static readonly TextRunStyle s_defaultStyle = new(Foreground: Brushes.Gray, IsBold: false, IsItalic: true, TextDecorations: null);
+	private static readonly Brush s_fallbackForeground = new ArgbColor(A: 0xFF, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
 	private readonly TextView _textView;
+	private readonly ThemedTextRunStyle _themedStyle;
 
-	private TextRunStyle _style = s_defaultStyle;
+	// The style that the host assigned, which outranks the style of the key.
+	private TextRunStyle? _style;
 
 	// The document the segments are anchored to; a null document anchors nothing.
 	private TextDocument? _document;
@@ -53,14 +63,18 @@ public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLine
 	public InlayHintGenerator(TextView textView)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
+
 		_textView = textView;
+
+		_themedStyle = new ThemedTextRunStyle(owner: textView, foregroundKey: LanguageFeaturesResourceKeys.InlayHintGeneratorForeground, fallbackForeground: s_fallbackForeground, isItalic: true);
+		_themedStyle.Changed += (_, _) => _textView.Redraw();
 	}
 
-	/// <summary>How a hint is drawn; defaults to gray italic text.</summary>
+	/// <summary>How a hint is drawn, or <see langword="null"/> for the italic text of the key of the generator.</summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
-	public TextRunStyle Style
+	public TextRunStyle? Style
 	{
 		get => _style;
 		set
@@ -69,6 +83,9 @@ public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLine
 			_textView.Redraw();
 		}
 	}
+
+	/// <summary>The style the hints are drawn with now.</summary>
+	internal TextRunStyle EffectiveStyle => _style ?? _themedStyle.Value;
 
 	/// <summary>The hints on show, each at the offset its anchor holds now.</summary>
 	/// <remarks>
@@ -169,7 +186,7 @@ public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLine
 		foreach (VisualLineElement element in elements)
 		{
 			if (element is HintElement)
-				TextRunStyleApplier.Apply(element, _style);
+				TextRunStyleApplier.Apply(element, EffectiveStyle);
 		}
 	}
 

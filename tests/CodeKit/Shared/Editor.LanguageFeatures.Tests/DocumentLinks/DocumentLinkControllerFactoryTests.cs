@@ -256,8 +256,10 @@ public sealed class DocumentLinkControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor(Source);
 		var colorizer = new DocumentLinkColorizer(editor.TextArea.TextView);
 
-		Assert.IsTrue(colorizer.Style.HasFormatting);
-		Assert.IsNotNull(colorizer.Style.TextDecorations);
+		Assert.IsNull(colorizer.Style);
+		Assert.IsTrue(colorizer.EffectiveStyle.HasFormatting);
+		Assert.IsNotNull(colorizer.EffectiveStyle.TextDecorations);
+		Assert.IsNotNull(colorizer.EffectiveStyle.Foreground);
 		Assert.IsEmpty(colorizer.Links);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => colorizer.SetLinks(null!));

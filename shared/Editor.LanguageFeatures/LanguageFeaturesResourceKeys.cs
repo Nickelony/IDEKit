@@ -1,14 +1,28 @@
 #if AVALONIAEDIT
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 using ResourceKey = string;
 #else
 using System.Windows;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 using ResourceKey = System.Windows.ComponentResourceKey;
 #endif // AVALONIAEDIT
@@ -107,6 +121,38 @@ public static class LanguageFeaturesResourceKeys
 
 	/// <summary>The color of the text of the rows of the sticky-scroll strip.</summary>
 	public static ResourceKey StickyScrollStripForeground { get; } = Create(typeof(StickyScrollStrip), nameof(StickyScrollStripForeground));
+
+	/// <summary>The fill of an occurrence of the symbol at the caret that is plain text, or whose use is not known.</summary>
+	public static ResourceKey DocumentHighlightRendererTextBrush { get; } = Create(typeof(DocumentHighlightRenderer), nameof(DocumentHighlightRendererTextBrush));
+
+	/// <summary>The fill of an occurrence of the symbol at the caret that reads it.</summary>
+	public static ResourceKey DocumentHighlightRendererReadBrush { get; } = Create(typeof(DocumentHighlightRenderer), nameof(DocumentHighlightRendererReadBrush));
+
+	/// <summary>The fill of an occurrence of the symbol at the caret that writes it.</summary>
+	public static ResourceKey DocumentHighlightRendererWriteBrush { get; } = Create(typeof(DocumentHighlightRenderer), nameof(DocumentHighlightRendererWriteBrush));
+
+	/// <summary>The fill of the code-action light bulb in the gutter.</summary>
+	public static ResourceKey CodeActionMarginIconBrush { get; } = Create(typeof(CodeActionMargin), nameof(CodeActionMarginIconBrush));
+
+	/// <summary>The color of the text of an inlay hint.</summary>
+	public static ResourceKey InlayHintGeneratorForeground { get; } = Create(typeof(InlayHintGenerator), nameof(InlayHintGeneratorForeground));
+
+	/// <summary>The color of the text of an inline value.</summary>
+	public static ResourceKey InlineValueGeneratorForeground { get; } = Create(typeof(InlineValueGenerator), nameof(InlineValueGeneratorForeground));
+
+	/// <summary>The color of the faded text of an inline completion.</summary>
+	public static ResourceKey InlineCompletionGeneratorForeground { get; } = Create(typeof(InlineCompletionGenerator), nameof(InlineCompletionGeneratorForeground));
+
+	/// <summary>
+	/// The color of the text of a code lens, which the factory that creates the lens row owns because the row is built by an internal generator.
+	/// </summary>
+	public static ResourceKey CodeLensControllerFactoryLensForeground { get; } = Create(typeof(CodeLensControllerFactory), nameof(CodeLensControllerFactoryLensForeground));
+
+	/// <summary>The border brush of the swatch that stands in front of a piece of text that names a color.</summary>
+	public static ResourceKey DocumentColorGeneratorSwatchBorderBrush { get; } = Create(typeof(DocumentColorGenerator), nameof(DocumentColorGeneratorSwatchBorderBrush));
+
+	/// <summary>The color of the text and of the underline of a document link.</summary>
+	public static ResourceKey DocumentLinkColorizerForeground { get; } = Create(typeof(DocumentLinkColorizer), nameof(DocumentLinkColorizerForeground));
 
 #if AVALONIAEDIT
 	/// <summary>

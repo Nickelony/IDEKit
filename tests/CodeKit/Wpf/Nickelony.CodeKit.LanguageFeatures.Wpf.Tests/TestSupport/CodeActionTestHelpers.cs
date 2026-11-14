@@ -68,18 +68,13 @@ internal static class CodeActionTestHelpers
 		var brushMetadata = (FrameworkPropertyMetadata)CodeActionMargin.IconBrushProperty.GetMetadata(typeof(CodeActionMargin));
 		var geometryMetadata = (FrameworkPropertyMetadata)CodeActionMargin.IconGeometryProperty.GetMetadata(typeof(CodeActionMargin));
 
-		// The default indicator color is the same explicit neutral gray both bindings ship - a theme-neutral
-		// default visible in common themes - instead of a host-specific accent color.
-		var defaultBrush = (SolidColorBrush)brushMetadata.DefaultValue;
-
-		Assert.AreEqual(Color.FromRgb(0x77, 0x77, 0x77), defaultBrush.Color);
-		Assert.IsTrue(defaultBrush.IsFrozen);
+		// The indicator color is the neutral gray of the key, which the Light theme and the fallback of the margin both give.
+		Assert.AreEqual(Color.FromRgb(0x77, 0x77, 0x77), ((SolidColorBrush)margin.IconBrush).Color);
 
 		var geometry = (Geometry)geometryMetadata.DefaultValue;
 
 		Assert.IsGreaterThan(0.0, geometry.Bounds.Width);
 		Assert.IsGreaterThan(0.0, geometry.Bounds.Height);
-		Assert.AreSame(margin.IconBrush, defaultBrush);
 		Assert.AreSame(margin.IconGeometry, geometry);
 
 		Assert.IsTrue(brushMetadata.AffectsRender);

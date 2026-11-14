@@ -34,4 +34,30 @@
 	<!-- StickyScrollStrip -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripBackground}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripForeground}" Color="#1E1E1E" />
+
+	<!-- DocumentHighlightRenderer -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush}" Color="#38808080" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush}" Color="#4858AAFF" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush}" Color="#58E2A52C" />
+
+	<!-- CodeActionMargin -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionMarginIconBrush}" Color="#777777" />
+
+	<!-- InlayHintGenerator -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlayHintGeneratorForeground}" Color="#808080" />
+
+	<!-- InlineValueGenerator -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlineValueGeneratorForeground}" Color="#808080" />
+
+	<!-- InlineCompletionGenerator -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground}" Color="#808080" />
+
+	<!-- CodeLensControllerFactory -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground}" Color="#808080" />
+
+	<!-- DocumentColorGenerator -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush}" Color="#808080" />
+
+	<!-- DocumentLinkColorizer -->
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground}" Color="#0066CC" />
 </ResourceDictionary>

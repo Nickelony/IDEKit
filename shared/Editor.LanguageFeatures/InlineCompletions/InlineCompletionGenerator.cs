@@ -1,13 +1,17 @@
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
 #endif // AVALONIAEDIT
@@ -33,16 +37,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 /// The host removes the generator from the text view before the view is torn down, and the generator is single-threaded: call its members
 /// from the thread that owns the view. The controller of <see cref="InlineCompletionControllerFactory"/> sets the ghost.
 /// </para>
+/// <para>
+/// The ghost text takes the color of the key <see cref="LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground"/>,
+/// which the text view resolves, so a switch of the theme variant redraws it. A <see cref="Style"/> that the host assigns outranks the key.
+/// </para>
 /// </remarks>
 public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVisualLineTransformer
 {
 	private const string ContinuationMarker = "…";
 
-	private static readonly TextRunStyle s_defaultStyle = new(Foreground: Brushes.Gray, IsBold: false, IsItalic: false, TextDecorations: null);
+	private static readonly Brush s_fallbackForeground = new ArgbColor(A: 0xFF, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
 	private readonly TextView _textView;
+	private readonly ThemedTextRunStyle _themedStyle;
 
-	private TextRunStyle _style = s_defaultStyle;
+	// The style that the host assigned, which outranks the style of the key.
+	private TextRunStyle? _style;
 	private TextDocument? _document;
 	private InlineCompletionGhost? _ghost;
 
@@ -51,14 +61,18 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 	public InlineCompletionGenerator(TextView textView)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
+
 		_textView = textView;
+
+		_themedStyle = new ThemedTextRunStyle(owner: textView, foregroundKey: LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground, fallbackForeground: s_fallbackForeground, isItalic: false);
+		_themedStyle.Changed += (_, _) => _textView.Redraw();
 	}
 
-	/// <summary>How the ghost text is drawn; defaults to gray text.</summary>
+	/// <summary>How the ghost text is drawn, or <see langword="null"/> for the text of the key of the generator.</summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
-	public TextRunStyle Style
+	public TextRunStyle? Style
 	{
 		get => _style;
 		set
@@ -67,6 +81,9 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 			_textView.Redraw();
 		}
 	}
+
+	/// <summary>The style the ghost text is drawn with now.</summary>
+	internal TextRunStyle EffectiveStyle => _style ?? _themedStyle.Value;
 
 	/// <summary>The suggestion on show, or <see langword="null"/> when none is.</summary>
 	public InlineCompletionGhost? Ghost => _ghost;
@@ -122,7 +139,7 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 		foreach (VisualLineElement element in elements)
 		{
 			if (element is GhostElement)
-				TextRunStyleApplier.Apply(element, _style);
+				TextRunStyleApplier.Apply(element, EffectiveStyle);
 		}
 	}
 
