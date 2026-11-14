@@ -230,6 +230,44 @@ public sealed class EditorDockGestureTests
 	}
 
 	[TestMethod]
+	public async Task AFloatingWindowThatIsMaximized_KeepsTheBoundsItReturnsToInTheLayout()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+			_ = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.FloatDockable(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			Window host = Assert.ContainsSingle(scene.Attached);
+
+			host.Position = new PixelPoint(120, 140);
+			host.Width = 701;
+			host.Height = 502;
+
+			DockTestHost.Settle();
+
+			EditorArea area = Assert.ContainsSingle(scene.Layout.FloatingAreas);
+			WindowBounds normal = area.Bounds!.Value;
+
+			host.WindowState = WindowState.Maximized;
+			host.Position = new PixelPoint(0, 0);
+			host.Width = 1280;
+			host.Height = 720;
+
+			DockTestHost.Settle();
+
+			Assert.IsTrue(area.IsMaximized);
+			Assert.AreEqual(normal, area.Bounds, "A layout saved while the window is maximized reopens it at the bounds it returns to.");
+		});
+	}
+
+	[TestMethod]
 	public async Task ADocumentThatTheLibraryCloses_ClosesItsTabThroughTheCloser()
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>

@@ -526,6 +526,7 @@ the library shows and reports that it changed. The packages and their order are 
   desktop, and the libraries keep device-independent units that depend on the monitor. The adapter reads the
   bounds of a window that is open with `GetBounds` and fits wanted bounds with `FitToScreens` of
   `Nickelony.Toolkit.Windowing.Wpf` or `.Avalonia`, so a restored window opens on a monitor that exists. A
+  maximized window reads as the bounds it returns to, so a layout saved meanwhile reopens it at those bounds. A
   window that has no host window yet has only the numbers of the model, which the Dock adapter reads and writes
   as the same pixels and corrects through the host window once it opens.
 - **A person who resizes or moves a window raises no event of the library.** An edge resize, a snap and a move

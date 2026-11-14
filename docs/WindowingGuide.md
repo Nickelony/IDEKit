@@ -55,7 +55,7 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 
 | | WPF | Avalonia |
 | --- | --- | --- |
-| `GetBounds` | The rectangle of the window in pixels; the bounds a maximized or minimized window returns to | The position and the frame in pixels, multiplied by the desktop scaling |
+| `GetBounds` | The rectangle of the window in pixels; the bounds a maximized or minimized window returns to | The position and the frame in pixels, multiplied by the desktop scaling; a window that is not in the normal state returns the bounds the adapter remembers |
 | `FitToScreens` | Lists the monitors, fits, and sets the pixels of the window | Lists the screens, fits, and sets the position and the size in device-independent units |
 | `GetNativeWindow` | The `HWND`, created without showing the window | The handle the platform gives, in the window system of its descriptor |
 | Minimum size | The `MinWidth` and `MinHeight` of the window | The same |
@@ -67,6 +67,9 @@ working area of a screen, which leaves out the taskbar and the menu bar.
   the window, and a start location other than `Manual` would center the window afterwards.
 - **An Avalonia window that is not shown has no frame yet.** The size it gets is the size of the client area, and the
   next `GetBounds` reads the frame.
+- **An Avalonia window remembers the bounds it had in the normal state.** Avalonia reports no restore bounds, so
+  `GetBounds` keeps what it read while the window was normal and what `FitToScreens` set, and returns that while the
+  window is maximized, minimized or full screen. A window that is first read maximized returns its current frame.
 
 ## Asking for attention
 

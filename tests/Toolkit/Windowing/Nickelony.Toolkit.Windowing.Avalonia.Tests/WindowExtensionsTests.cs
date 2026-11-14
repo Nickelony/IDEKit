@@ -77,6 +77,60 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
+	public void GetBounds_OfAMaximizedWindow_ReturnsTheBoundsItHadInTheNormalState()
+	{
+		Window window = NewWindow();
+		window.Show();
+
+		try
+		{
+			_ = window.FitToScreens(new WindowBounds(X: 10, Y: 20, Width: 400, Height: 300));
+
+			WindowBounds normal = window.GetBounds();
+
+			window.WindowState = WindowState.Maximized;
+			window.Position = new PixelPoint(0, 0);
+			window.Width = 1280;
+			window.Height = 720;
+
+			Assert.AreEqual(normal, window.GetBounds(), "A maximized window returns the bounds it returns to, as a WPF window does.");
+
+			window.WindowState = WindowState.Normal;
+
+			Assert.AreEqual(1280, (int)Math.Round(window.Width * window.DesktopScaling));
+			Assert.AreNotEqual(normal, window.GetBounds(), "A window in the normal state reports its frame again.");
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void GetBounds_OfAWindowThatWasFittedWhileMaximized_ReturnsTheFittedBounds()
+	{
+		Window window = NewWindow();
+		window.Show();
+
+		try
+		{
+			window.WindowState = WindowState.Maximized;
+
+			WindowFitPlan plan = window.FitToScreens(new WindowBounds(X: 30, Y: 40, Width: 500, Height: 350));
+
+			window.Position = new PixelPoint(0, 0);
+			window.Width = 1280;
+			window.Height = 720;
+
+			Assert.AreEqual(plan.Bounds, window.GetBounds());
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
 	public void GetNativeWindow_OnThePlatformWithoutNativeHandles_ReturnsNoKnownKindAndRequestAttentionIsNotInForce()
 	{
 		Window window = NewWindow();

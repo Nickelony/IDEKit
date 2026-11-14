@@ -31,6 +31,7 @@ using var attention = window.RequestAttention();    // bounces, flashes or marks
 
 - **`GetBounds` and `FitToScreens` speak pixels of the virtual desktop.** The adapter multiplies the sizes of Avalonia, which are device-independent, by the desktop scaling of the window.
 - **A window without a native handle asks for nothing.** The headless platform and a window that is not shown yet have none, and `RequestAttention` then returns a request that is not in force.
+- **A window that is maximized or minimized returns the bounds it had in the normal state.** Avalonia reports no restore bounds, so the adapter remembers them; the windowing guide says what it remembers.
 - **The state of the window stays with the host.** The host sets `WindowState` after the fit.
 
 See the [windowing guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WindowingGuide.md) for the fit rules.

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
@@ -17,6 +18,9 @@ namespace Nickelony.Toolkit.Windowing.Avalonia;
 /// </remarks>
 public static class WindowExtensions
 {
+	// The bounds that each window had when it was last read in the normal state, which is what a window that is maximized or minimized returns to.
+	private static readonly ConditionalWeakTable<Window, NormalBounds> s_normalBounds = new();
+
 	/// <summary>Gets the native handle of a window.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
@@ -60,16 +64,34 @@ public static class WindowExtensions
 
 	/// <summary>Reads the bounds of the frame of a window in the pixels of the virtual desktop.</summary>
 	/// <param name="window">The window.</param>
-	/// <returns>The position of the window and the size of its frame, or of its client area when the window has no frame yet.</returns>
+	/// <returns>
+	/// The position of the window and the size of its frame, or of its client area when the window has no frame yet. A window that is maximized,
+	/// minimized or full screen returns the bounds it returns to, as the WPF adapter does.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Avalonia reports no restore bounds, so the adapter remembers what it read while the window was in the normal state,
+	/// and what <see cref="FitToScreens"/> set afterward. A window that is first read maximized has nothing to remember and returns
+	/// its current frame.
+	/// </remarks>
 	public static WindowBounds GetBounds(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
+		NormalBounds remembered = s_normalBounds.GetOrCreateValue(window);
+
+		if (window.WindowState is not WindowState.Normal && remembered.Value is { } normal)
+			return normal;
+
 		Size size = window.FrameSize ?? window.ClientSize;
 		double scaling = window.DesktopScaling;
 
-		return new WindowBounds(X: window.Position.X, Y: window.Position.Y, Width: (int)Math.Round(size.Width * scaling), Height: (int)Math.Round(size.Height * scaling));
+		var bounds = new WindowBounds(X: window.Position.X, Y: window.Position.Y, Width: (int)Math.Round(size.Width * scaling), Height: (int)Math.Round(size.Height * scaling));
+
+		if (window.WindowState is WindowState.Normal)
+			remembered.Value = bounds;
+
+		return bounds;
 	}
 
 	/// <summary>Moves and sizes the window to the bounds it wants, kept on the screens that exist now.</summary>
@@ -121,6 +143,13 @@ public static class WindowExtensions
 		window.Width = Math.Max(0, (plan.Bounds.Width / scaling) - frame.Width);
 		window.Height = Math.Max(0, (plan.Bounds.Height / scaling) - frame.Height);
 
+		s_normalBounds.GetOrCreateValue(window).Value = plan.Bounds;
+
 		return plan;
+	}
+
+	private sealed class NormalBounds
+	{
+		internal WindowBounds? Value { get; set; }
 	}
 }
