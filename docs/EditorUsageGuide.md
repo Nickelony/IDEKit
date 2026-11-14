@@ -326,10 +326,10 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
   `SquigglePeriod` (at least `MinSquigglePeriod`), `SquiggleInset` and `StraightInset` size them. The defaults
   draw a squiggle for an error, a warning and an information and a straight line for a hint, and the pens keep
   the colors and the thickness. Assigning options redraws the layer.
-- The default squiggle has the period, the height and the starting phase of the one that Visual Studio Code draws, and the
-  sample pens are 1 unit thick as that one is. A pen that is thicker needs a larger `SquiggleInset`, because the
-  inset keeps the stroke, with the miter tip of each trough, inside the line box. The wave stops where it meets the
-  right edge of the range instead of closing, so a miter join never draws a spike at its end.
+- The default squiggle has the period, height and starting phase of the one that Visual Studio Code draws, and the
+  sample pens are 1 unit thick like that one. A thicker pen needs a larger `SquiggleInset`, because the inset keeps
+  the stroke, with the miter tip of each trough, inside the line box. The wave is cut where it meets the right edge
+  of the range, so a miter join never draws a spike at its end.
 
 ## Theming the visuals
 
