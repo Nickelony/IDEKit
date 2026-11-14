@@ -70,7 +70,6 @@ internal sealed class MarkdownThemeResources
 		ArgbColor target = surface.GetLuma() >= 0.5 ? ArgbColor.Black : ArgbColor.White;
 
 		Theme = theme;
-		SurfaceBackground = surface.ToBrush();
 		Foreground = foreground.ToBrush();
 		LinkForeground = (theme.LinkForeground ?? new ArgbColor(A: 0xFF, R: 0x00, G: 0x66, B: 0xCC)).ToBrush();
 		Border = ArgbColor.Blend(surface, target, theme.BorderBlendRatio).ToBrush();
@@ -88,8 +87,6 @@ internal sealed class MarkdownThemeResources
 	}
 
 	internal MarkdownRenderTheme Theme { get; }
-
-	internal MarkdownBrush SurfaceBackground { get; }
 
 	internal MarkdownBrush Foreground { get; }
 

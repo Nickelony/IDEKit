@@ -31,7 +31,7 @@ public sealed class MarkdownThemeResourcesTests
 	[TestMethod]
 	public void DerivedBrushes_LightTheme_DifferFromSurfaceAndForegroundAndStayOpaque()
 	{
-		Color surface = GetColor(MarkdownThemeResources.Resolve(s_light).SurfaceBackground);
+		Color surface = SurfaceOf(s_light);
 		Color foreground = GetColor(MarkdownThemeResources.Resolve(s_light).Foreground);
 
 		AssertDerived(MarkdownThemeResources.Resolve(s_light).CodeBackground, surface, "code background");
@@ -42,7 +42,7 @@ public sealed class MarkdownThemeResourcesTests
 	[TestMethod]
 	public void DerivedBrushes_DarkTheme_DifferFromSurfaceAndForegroundAndStayOpaque()
 	{
-		Color surface = GetColor(MarkdownThemeResources.Resolve(s_dark).SurfaceBackground);
+		Color surface = SurfaceOf(s_dark);
 		Color foreground = GetColor(MarkdownThemeResources.Resolve(s_dark).Foreground);
 
 		AssertDerived(MarkdownThemeResources.Resolve(s_dark).CodeBackground, surface, "code background");
@@ -55,9 +55,9 @@ public sealed class MarkdownThemeResourcesTests
 	{
 		// The surface blend target is the pole contrasting with the surface's luma, so a light surface
 		// darkens its code background while a dark surface lightens it.
-		Color lightSurface = GetColor(MarkdownThemeResources.Resolve(s_light).SurfaceBackground);
+		Color lightSurface = SurfaceOf(s_light);
 		Color lightCode = GetColor(MarkdownThemeResources.Resolve(s_light).CodeBackground);
-		Color darkSurface = GetColor(MarkdownThemeResources.Resolve(s_dark).SurfaceBackground);
+		Color darkSurface = SurfaceOf(s_dark);
 		Color darkCode = GetColor(MarkdownThemeResources.Resolve(s_dark).CodeBackground);
 
 		Assert.IsLessThan(lightSurface.R, lightCode.R);
@@ -133,4 +133,10 @@ public sealed class MarkdownThemeResourcesTests
 	}
 
 	private static Color GetColor(MarkdownBrush brush) => brush.Color;
+
+	private static Color SurfaceOf(MarkdownRenderTheme theme)
+	{
+		ArgbColor surface = theme.SurfaceBackground ?? ArgbColor.White;
+		return Color.FromArgb(a: surface.A, r: surface.R, g: surface.G, b: surface.B);
+	}
 }
