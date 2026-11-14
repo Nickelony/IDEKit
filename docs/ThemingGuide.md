@@ -118,8 +118,11 @@ A renderer, a colorizer, a generator or a margin is no element and so cannot ref
 pens through a `ThemeResourceSource<T>` of `Nickelony.Toolkit.Theming.Wpf` or `Nickelony.Toolkit.Theming.Avalonia`, which
 resolves the key through the control it draws on and raises one event when a switch of the variant or an override changes it.
 The surface keeps the value in a field and invalidates its layer on the event, so no draw call looks a resource up. A brush
-that a host assigns to the surface outranks the key, and assigning `null` returns to it. The source holds a fallback, so a
-host that never included an Avalonia theme still sees the surface.
+that a host assigns to the surface outranks the key, and assigning `null` returns to it. A pen is two keys, a brush and a
+thickness, and a pen whose thickness the geometry fixes, such as a squiggle, has the brush key alone.
+
+The source holds a fallback, so a host that never included an Avalonia theme still sees the surface. The fallback repeats the
+Light value of its key, and `LooklessParityGuardTests` compares each fallback in code with the Light entry of both engines.
 
 ## Follow the motion preference
 
