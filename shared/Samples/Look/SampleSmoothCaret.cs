@@ -38,8 +38,11 @@ internal sealed class SampleSmoothCaret : IDisposable
 {
 	private const double CaretWidth = 2.0;
 
-	/// <summary>The time in which the drawn caret covers about two thirds of the way to the caret.</summary>
-	private const double GlideSeconds = 0.05;
+	/// <summary>
+	/// The time in which the drawn caret covers about two thirds of the way to the caret, so that it settles in about the 80 milliseconds of the
+	/// smooth caret animation of Visual Studio Code.
+	/// </summary>
+	private const double GlideSeconds = 0.025;
 
 	/// <summary>The length of one blink: visible, fading out, hidden, fading in.</summary>
 	private const double BlinkSeconds = 1.0;
