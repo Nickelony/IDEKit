@@ -274,17 +274,6 @@ the chosen context needs a seam in the provider, because `TextDocumentIdentifier
 pipeline builds the identifier of each request; a hook of the profile that adds members to the identifier would
 be additive. Passenger lists and switches contexts.
 
-### A color picker popup for document colors
-Value 40
-
-`DocumentColorGenerator` draws a swatch beside each color that a provider lists, and a click raises
-`ColorActivated` with the `DocumentColor`. `IColorPresentationProvider` turns a color back into text, and the
-sample answers the click with a quick pick of the presentations, so no ready surface lets a person choose a
-color. A lookless popup per engine would anchor to the swatch and hold a saturation and value square, hue and
-alpha sliders, a hex field, and the list of presentations that the provider returns for the chosen color. Each
-change replaces the text of the color range in one undo group, and Escape restores the text the popup opened on.
-The color-space conversions are engine-free, beside `RgbaColor`.
-
 ### Razor files through the Roslyn server, with their HTML on an HTML server
 Value 35
 

@@ -256,6 +256,24 @@ trim-whitespace and tab-conversion commands in an editor base class of its own.
 Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, a command per transform runs in
 both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
 
+### COLOR-1 - A lookless color picker, and a document-color popup built on it
+**Value 76 · L · feature · Nickelony.Toolkit.ColorPicker (a new group with .Wpf and .Avalonia)**
+
+No package lets a person choose a color, so Tomb Editor builds its own color dialogs, and in the editor
+`DocumentColorGenerator` draws a swatch beside each color a provider lists but a click on it only raises
+`ColorActivated`, which the sample answers with a quick pick of the presentations. A Toolkit group holds an
+engine-free color model (RGB, HSV and HSL with alpha, hex parsing and formatting) and a lookless picker per
+engine: a saturation and value square, hue and alpha sliders, a hex field, numeric fields and a row of recent
+colors, usable as a control, a popup or a dialog. Because a `Toolkit` package references no `CodeKit` package,
+the document-color popup lives in the editor bindings: it anchors the picker to the swatch, lists the
+presentations that `IColorPresentationProvider` returns for the chosen color, replaces the text of the color
+range in one undo group per change, and restores the opening text on Escape. `RgbaColor` converts to and from
+the Toolkit color.
+
+Done when the color model round-trips every space with tests, the picker runs as a control and a popup in both
+sample heads under the light, dark and high-contrast themes, and a click on a document-color swatch in both heads
+edits the color text through the popup.
+
 ### TREELIST-13 - A solution view: named groups of project folders in one tree
 **Value 72 · L · feature · Nickelony.Toolkit.TreeList.Files**
 
