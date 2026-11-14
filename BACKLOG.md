@@ -258,6 +258,11 @@ group would replace them with one picker that a host sizes and configures:
 - **Live and committed changes** are separate: a drag reports each color as a preview, and Enter, a click
   outside a popup or OK commits it, while Escape restores the opening color.
 - **A screen eyedropper** picks a color under the pointer where the platform allows it and is absent elsewhere.
+- **An optional intensity** with a maximum that the host sets lets a color go past 1.0, as the light colors of
+  Tomb Editor do (1.0 is normal brightness and 2.0 the brightest that tomb4 supports), where `AmbientLightEditor`
+  halves the color before it opens a picker and doubles the result. The picker splits the value into a color in
+  the 0 to 1 range, which the square and sliders edit, and an intensity of at least 1 taken from its largest
+  channel, as the high-dynamic-range color fields of Unity and Blender do.
 
 Done when the model round-trips every space with tests, each mode and size runs in both sample heads under the
 light, dark and high-contrast themes, keyboard alone can set every value, and a Tomb Editor branch replaces one
