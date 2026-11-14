@@ -395,7 +395,7 @@ internal sealed class SampleTabs : IDisposable
 		_statusBar.Report(InlineCompletionsEnabled ? "Inline suggestions on" : "Inline suggestions off");
 	}
 
-	/// <summary>Whether the editors have the modern look: smooth lines, soft selection, thin scroll bars and a fading fold gutter.</summary>
+	/// <summary>Whether the editors have the modern look that the sample toggles: the line height, the gutter, a smooth caret and smooth scrolling.</summary>
 	internal bool ModernLookEnabled { get; private set; } = true;
 
 	/// <summary>Turns the modern look of every editor off or on, and of the editors that open later.</summary>

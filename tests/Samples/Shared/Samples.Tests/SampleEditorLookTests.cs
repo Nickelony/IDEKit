@@ -144,10 +144,10 @@ public sealed class SampleEditorLookTests
 	}
 
 #if !AVALONIAEDIT
-	// The vertical scroll bar floats over the text only in the modern look; the engine's template gives it a column of its own.
+	// The style of the editor gives the scroll bars no column of their own, so the text takes the whole width of the scroll viewer.
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
-	public async Task TheModernLook_LetsTheScrollBarsFloatOverTheText_AndSwitchingItOffGivesThemAColumn()
+	public async Task AnEditor_LetsTheScrollBarsFloatOverTheText()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -163,13 +163,6 @@ public sealed class SampleEditorLookTests
 				(double viewerWidth, double presenterWidth) = ScrollAreaWidths(editor);
 
 				Assert.AreEqual(viewerWidth, presenterWidth, 0.5);
-
-				window.Workbench.Commands.RunCommand(SampleCommandIds.ToggleModernLook);
-				window.UpdateLayout();
-
-				(viewerWidth, presenterWidth) = ScrollAreaWidths(editor);
-
-				Assert.IsLessThan(viewerWidth - 8.0, presenterWidth);
 
 				return Task.CompletedTask;
 			}

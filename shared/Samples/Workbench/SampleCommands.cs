@@ -1395,7 +1395,7 @@ internal sealed partial class SampleCommands : IDisposable
 					menu: "_View",
 					run: _tabs.ToggleModernLook,
 					runsAnywhere: true,
-					description: "Switches every editor between the look the editor engine draws by itself and a modern one: a comfortable line height, a soft selection and current line, thin scroll bars, a fading fold gutter, a smooth caret and smooth scrolling."
+					description: "Turns the parts of the modern look that the sample adds on and off for every editor: the line height, the gutter, the highlight of the current line, a smooth caret, smooth scrolling and the marks on the other occurrences of the selection. The soft selection, the thin scroll bars and the fading fold chevrons come from the style of the library and stay."
 				),
 
 				() => _tabs.ModernLookEnabled
