@@ -12,20 +12,33 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 /// and the focused pane. It never reads the id of a library element: the <see cref="DockingMap"/> pairs objects.
 /// </para>
 /// <para>
-/// A group or a floating area that the layout gained after the library last drew has no library object yet, so the applier keeps it at its place
-/// in the layout instead of reading its absence as a removal.
+/// A group or a floating area that the layout gained after the library last drew has no library object yet, and a group that the layout
+/// moved since then stands elsewhere in the layout than in the library. The applier keeps both at their place in the layout instead of reading
+/// the library's place as the newer one.
 /// </para>
 /// </remarks>
 internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map)
 {
-	internal void Apply(DockingSnapshot shown)
+	/// <param name="shown">What the library shows.</param>
+	/// <param name="synced">The layout as the library was last made to show it, or <see langword="null"/> before the first time.</param>
+	internal void Apply(DockingSnapshot shown, DockingSnapshot? synced)
 	{
+		// A pane of a group that the layout removed since the library last drew stands for nothing, and its tabs are where the layout put them.
+		HashSet<EditorGroup> inLayout = [.. layout.Groups];
+		HashSet<DockingPaneSnapshot> orphaned = [.. Areas(shown).SelectMany(area => Panes(area.Root)).Where(pane => map.GroupOf(pane.Key) is { } group && !inLayout.Contains(group))];
+
 		map.Prune(layout);
 
 		// A pair is released below for every object the library stopped showing, which leaves a group that the library removed looking like one it
 		// never drew, so the groups and areas without a library object are listed first.
-		HashSet<EditorGroup> undrawnGroups = [.. layout.Groups.Where(group => map.KeyOf(group) is null)];
+		HashSet<EditorGroup> heldGroups = [.. layout.Groups.Where(group => map.KeyOf(group) is null)];
 		HashSet<EditorArea> undrawnAreas = [.. layout.FloatingAreas.Where(area => map.KeyOf(area) is null)];
+
+		if (synced is not null)
+		{
+			HashSet<string> moved = DockingMoveDetector.FindMoved(synced, DockingSnapshotBuilder.Build(layout, map));
+			heldGroups.UnionWith(layout.Groups.Where(group => moved.Contains(group.Id)));
+		}
 
 		ReleaseUnshown(shown);
 
@@ -36,7 +49,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 		{
 			foreach (DockingPaneSnapshot pane in Panes(area.Root))
 			{
-				if (PlaceTabs(pane) is { } group)
+				if (!orphaned.Contains(pane) && PlaceTabs(pane) is { } group)
 					placed[pane] = group;
 			}
 		}
@@ -55,7 +68,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 				Reorder(pane, group);
 		}
 
-		Arrange(shown, placed, undrawnGroups, undrawnAreas);
+		Arrange(shown, placed, heldGroups, undrawnAreas);
 		Activate(shown, placed, original);
 	}
 
@@ -154,11 +167,13 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 	private void Arrange(
 		DockingSnapshot shown,
 		Dictionary<DockingPaneSnapshot, EditorGroup> placed,
-		HashSet<EditorGroup> undrawnGroups,
+		HashSet<EditorGroup> heldGroups,
 		HashSet<EditorArea> undrawnAreas
 	)
 	{
 		HashSet<EditorGroup> live = [.. layout.Groups];
+		HashSet<EditorGroup> shownLive = [.. live.Except(heldGroups)];
+
 		EditorArrangement own = layout.Capture().Arrangement;
 		List<EditorAreaArrangement> floating = [];
 		List<(DockingAreaSnapshot Window, string Id)> created = [];
@@ -166,10 +181,10 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 		foreach (DockingAreaSnapshot window in shown.Floating)
 		{
 			EditorArea? known = map.AreaOf(window.Key) is { } existing && layout.FloatingAreas.Contains(existing) ? existing : null;
-			EditorArrangementNode? root = ToNode(window.Root, placed, live);
+			EditorArrangementNode? root = ToNode(window.Root, placed, shownLive);
 
 			if (known is not null)
-				root = DockingArrangementTree.Add(root, area: known, undrawn: undrawnGroups, live);
+				root = DockingArrangementTree.Add(root, area: known, held: heldGroups, live);
 
 			if (root is null)
 				continue;
@@ -189,7 +204,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 				floating.Add(entry);
 		}
 
-		EditorArrangementNode mainRoot = MainRoot(shown, placed, undrawnGroups, live, own: own.Main.Root, floating);
+		EditorArrangementNode mainRoot = MainRoot(shown, placed, heldGroups, live, shownLive, own: own.Main.Root, floating);
 
 		layout.Arrange(new EditorArrangement { Main = own.Main with { Root = mainRoot }, Floating = floating });
 
@@ -205,14 +220,15 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 	private EditorArrangementNode MainRoot(
 		DockingSnapshot shown,
 		Dictionary<DockingPaneSnapshot, EditorGroup> placed,
-		HashSet<EditorGroup> undrawnGroups,
+		HashSet<EditorGroup> heldGroups,
 		HashSet<EditorGroup> live,
+		HashSet<EditorGroup> shownLive,
 		EditorArrangementNode own,
 		List<EditorAreaArrangement> floating
 	)
 	{
-		if (ToNode(shown.Main.Root, placed, live) is { } root)
-			return DockingArrangementTree.Add(root, area: layout.MainArea, undrawn: undrawnGroups, live) ?? root;
+		if (ToNode(shown.Main.Root, placed, shownLive) is { } root)
+			return DockingArrangementTree.Add(root, area: layout.MainArea, held: heldGroups, live) ?? root;
 
 		HashSet<string> floated = [.. floating.SelectMany(static area => DockingArrangementTree.GroupIds(area.Root))];
 

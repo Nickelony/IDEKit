@@ -10,7 +10,8 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 /// <see cref="Reconcile"/> reads what the library shows, turns it into operations of the layout, which applies its rules, and makes the library
 /// show the layout again when the layout differs, such as a tab that merged or a pin border that held. A change of the layout reaches the library
 /// through <see cref="Realize"/> on its own. The edits that the synchronizer makes are not read as new proposals, and a library edit that arrives
-/// while a reconcile is pending or held waits for it, because that reconcile reads the library first and repairs it afterward.
+/// while a reconcile is pending or held waits for it, because that reconcile reads the library first and repairs it afterward. A change of the layout
+/// that such a reconcile meets, such as a group the layout moved meanwhile, stays as the layout has it.
 /// </para>
 /// <para>
 /// A synchronizer belongs to the thread of its library and of its layout. Call <see cref="Realize"/> once after the wiring so the library
@@ -24,6 +25,9 @@ public sealed class DockingSynchronizer : IDisposable
 	private readonly IUiDispatcher _dispatcher;
 	private readonly ILogger _logger;
 	private readonly DockingSnapshotApplier _applier;
+
+	// The layout as the library was last made to show it, which tells a move of the layout from an edit of the library while a reconcile waits.
+	private DockingSnapshot? _synced;
 
 	private int _holds;
 
@@ -115,6 +119,8 @@ public sealed class DockingSynchronizer : IDisposable
 
 			if (!wanted.Matches(_target.Describe()))
 				_target.Realize(wanted, Map);
+
+			_synced = wanted;
 		}
 		finally
 		{
@@ -178,18 +184,26 @@ public sealed class DockingSynchronizer : IDisposable
 		// beside a window that has one is the library moving the only dock of the main area, which is a change to read.
 		if (!ShowsPane(shown))
 		{
-			Map.Prune(_layout);
-			_target.Realize(DockingSnapshotBuilder.Build(_layout, Map), Map);
-
+			ShowLayout();
 			return;
 		}
 
-		_applier.Apply(shown);
+		_applier.Apply(shown, _synced);
 
 		DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
 
 		if (!wanted.Matches(shown))
 			_target.Realize(wanted, Map);
+
+		_synced = wanted;
+	}
+
+	private void ShowLayout()
+	{
+		Map.Prune(_layout);
+		DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
+		_target.Realize(wanted, Map);
+		_synced = wanted;
 	}
 
 	private void ShowLayoutAfterFault(Exception fault)
@@ -198,8 +212,7 @@ public sealed class DockingSynchronizer : IDisposable
 
 		try
 		{
-			Map.Prune(_layout);
-			_target.Realize(DockingSnapshotBuilder.Build(_layout, Map), Map);
+			ShowLayout();
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{

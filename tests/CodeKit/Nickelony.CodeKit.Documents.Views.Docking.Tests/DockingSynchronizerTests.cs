@@ -625,6 +625,154 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
+	public void AShownGroupThatTheHostMovesOutOfAWindowWhileAReconcileIsPending_StaysWhereTheHostPutIt()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		_ = scene.Layout.Float(b);
+
+		scene.Settle();
+		scene.Target.Focus(scene.PaneOf(a.Group!));
+
+		scene.Layout.MoveGroup(b.Group!, a.Group!, EditorSplitKind.Right);
+
+		string moved = scene.ShowLayout();
+
+		scene.Settle();
+
+		Assert.AreEqual("cols([*a] [*b])", moved);
+		Assert.AreEqual(moved, scene.ShowLayout());
+		Assert.AreEqual(moved, scene.Target.Show());
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.IsFalse(logger.HasEntryAtLeast(LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
+	public void AShownGroupThatTheHostMovesWithinTheMainAreaWhileAReconcileIsPending_StaysWhereTheHostPutIt()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab c = scene.Layout.Split(tab: b, kind: EditorSplitKind.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+
+		scene.Settle();
+		scene.Target.Focus(scene.PaneOf(a.Group!));
+
+		scene.Layout.MoveGroup(c.Group!, a.Group!, EditorSplitKind.Left);
+
+		string moved = scene.ShowLayout();
+
+		scene.Settle();
+
+		Assert.AreEqual("cols([*c] [*a] [*b])", moved);
+		Assert.AreEqual(moved, scene.ShowLayout());
+		Assert.AreEqual(moved, scene.Target.Show());
+		Assert.IsFalse(logger.HasEntryAtLeast(LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
+	public void AShownGroupThatTheHostFloatsWhileAReconcileIsPending_FloatsWithoutAFault()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		scene.Settle();
+		scene.Target.Focus(scene.PaneOf(a.Group!));
+
+		var bounds = new WindowBounds(X: 10, Y: 20, Width: 300, Height: 200);
+		EditorArea area = scene.Layout.Float(b.Group!, bounds);
+
+		scene.Settle();
+
+		Assert.AreSame(area, Assert.ContainsSingle(scene.Layout.FloatingAreas));
+		Assert.AreSame(b.Group, area.Root);
+		Assert.AreEqual(bounds, area.Bounds);
+		Assert.AreEqual("[*a] | window [*b]", scene.ShowLayout());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsFalse(logger.HasEntryAtLeast(LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
+	public void TheOnlyTabOfAShownGroupThatTheHostFloatsWhileAReconcileIsPending_FloatsWithoutAFault()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		EditorGroup second = b.Group!;
+
+		scene.Settle();
+		scene.Target.Focus(scene.PaneOf(a.Group!));
+
+		_ = scene.Layout.Float(b);
+
+		scene.Settle();
+
+		Assert.AreSame(second, b.Group, "The group keeps its identity when its only tab floats.");
+		Assert.AreEqual("[*a] | window [*b]", scene.ShowLayout());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsFalse(logger.HasEntryAtLeast(LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
+	public void TheOnlyGroupOfTheMainAreaThatTheHostFloatsWhileAReconcileIsPending_LeavesAnEmptyGroupBehindWithoutAFault()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		EditorTab a = scene.Open("a");
+		EditorGroup first = a.Group!;
+
+		scene.Settle();
+		scene.Target.Focus(scene.PaneOf(first));
+
+		_ = scene.Layout.Float(first);
+
+		scene.Settle();
+
+		Assert.AreSame(first, a.Group);
+		Assert.AreEqual("[] | window [*a]", scene.ShowLayout());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsFalse(logger.HasEntryAtLeast(LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
+	public void AShownGroupThatTheHostMergesWhileAReconcileIsPending_StaysMerged()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		scene.Settle();
+		scene.Target.Focus(scene.PaneOf(a.Group!));
+
+		scene.Layout.MoveGroup(b.Group!, a.Group!, kind: null);
+		scene.Settle();
+
+		EditorGroup merged = Assert.ContainsSingle(scene.Layout.Groups);
+
+		Assert.AreSame(merged, a.Group);
+		Assert.AreSame(merged, b.Group);
+		Assert.IsTrue(a.IsOpen);
+		Assert.IsTrue(b.IsOpen);
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsFalse(logger.HasEntryAtLeast(LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
 	public void AChangeOfTheLayoutDuringAHold_ReachesTheLibraryWhenTheHoldEnds()
 	{
 		using var scene = new DockingTestHost();

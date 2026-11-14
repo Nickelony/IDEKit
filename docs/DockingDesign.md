@@ -144,10 +144,13 @@ matches on the `Id` of a library element, which a drop of Dock creates on its ow
    each pane and a fresh id for each new window, and calls `Arrange`. That one call sets the final shape: the
    order of the groups, the splits with any number of parts, their sizes, the floating area of each window and
    its bounds. A pane that took over the group of another pane, as a drop does for a tab that was alone in its
-   group, stands for the group, and the empty pane it replaced drops out. A group or an area that the layout
-   gained after the library last drew has no pane or window, so it keeps its place in the layout. A drop of a
-   window that inserts a subtree of several panes is the same case, because every pane of the subtree is a
-   group of the arrangement.
+   group, stands for the group, and the empty pane it replaced drops out. A pane whose group the layout
+   removed since then stands for nothing, because the layout already moved its tabs. A group or an area that
+   the layout gained after the library last drew has no pane or window, so it keeps its place in the layout,
+   and so does a group that the layout moved since: the adapter compares the layout with the layout as it
+   last showed the library, and the place that differs is the layout's. A drop of a window that inserts a
+   subtree of several panes is the same case, because every pane of the subtree is a group of the
+   arrangement.
 4. **Compare and repair.** The layout may differ from the description, because it merged a tab, kept a pin
    border or removed an emptied group. The adapter makes the library equal the layout and clears its flag.
 

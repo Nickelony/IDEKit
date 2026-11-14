@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>Edits the arrangement nodes that the applier derives from a docking library.</summary>
 /// <remarks>
-/// A node derived from the library names the groups that the library shows. A group that the layout gained since the library last drew has no pane,
-/// so <see cref="Add"/> puts it back beside its nearest neighbor in the layout, which keeps it from being read as a removal.
+/// A node derived from the library names the groups that the library shows. A group that the layout holds, because the layout gained or moved
+/// it since the library last drew, is left out of that node, so <see cref="Add"/> puts it at its place in the layout beside its nearest neighbor.
 /// </remarks>
 internal static class DockingArrangementTree
 {
@@ -52,15 +52,15 @@ internal static class DockingArrangementTree
 		};
 	}
 
-	// Puts each group of the area that is live, has no library pane and is missing from the node at its place in the layout, in layout order, so
+	// Puts each group of the area that is live, is held by the layout and is missing from the node at its place in the layout, in layout order, so
 	// a group put back can be the neighbor of the next one.
-	internal static EditorArrangementNode? Add(EditorArrangementNode? root, EditorArea area, HashSet<EditorGroup> undrawn, HashSet<EditorGroup> live)
+	internal static EditorArrangementNode? Add(EditorArrangementNode? root, EditorArea area, HashSet<EditorGroup> held, HashSet<EditorGroup> live)
 	{
 		HashSet<string> present = root is null ? [] : [.. GroupIds(root)];
 
 		foreach (EditorGroup group in area.Groups)
 		{
-			if (!undrawn.Contains(group) || !live.Contains(group) || present.Contains(group.Id))
+			if (!held.Contains(group) || !live.Contains(group) || present.Contains(group.Id))
 				continue;
 
 			var leaf = new EditorArrangementNode { GroupId = group.Id };
