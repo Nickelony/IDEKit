@@ -147,9 +147,16 @@
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceTextAreaStyle}" TargetType="{x:Type aeEditing:TextArea}">
 		<Setter Property="SelectionBrush" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}}" />
-		<Setter Property="SelectionForeground" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionForeground}}" />
+		<!-- A dynamic resource that resolves to null counts as unset, so the selected text keeps the syntax colors through a null setter,
+		and only high contrast reads the key. -->
+		<Setter Property="SelectionForeground" Value="{x:Null}" />
 		<Setter Property="SelectionBorder" Value="{x:Null}" />
 		<Setter Property="SelectionCornerRadius" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionRadius}}" />
+		<Style.Triggers>
+			<DataTrigger Binding="{Binding Path=(SystemParameters.HighContrast)}" Value="True">
+				<Setter Property="SelectionForeground" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionForeground}}" />
+			</DataTrigger>
+		</Style.Triggers>
 	</Style>
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceTextViewStyle}" TargetType="{x:Type aeRendering:TextView}">
