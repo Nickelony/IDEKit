@@ -493,6 +493,12 @@ the library shows and reports that it changed. The packages and their order are 
 - **Docks match by object.** The adapter keeps a dictionary from each `IDocumentDock` object to a group id and
   from each `IDockWindow` object to an area id, because the `Id` of a dock that a drop creates is the
   library's and not ours.
+- **The docks the adapter holds never collapse.** The library replaces a dock that is collapsable and left with one
+  child by that child, as it removes the empty dock that a drop made, so the editor area, the center and the frame
+  set `IsCollapsable` to false. Otherwise the adapter would read a dock that is no longer in the tree and show a
+  tab as lost.
+- **A tab keeps its document for its life.** The adapter makes the document of a tab once and asks the host for the
+  content once, even when a reconcile read the library at a moment that showed the document in no dock.
 - **The library builds a split from a drop on an edge** by creating an empty `IDocumentDock`, moving the document
   into it with `MoveDockable`, and calling `SplitToDock` with that dock and the `DockOperation`. When the parent
   holds the same orientation, it inserts the new dock as a sibling instead of nesting it, so the adapter reads a

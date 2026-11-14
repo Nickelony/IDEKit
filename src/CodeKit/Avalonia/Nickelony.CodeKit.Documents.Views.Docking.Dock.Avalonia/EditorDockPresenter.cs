@@ -68,9 +68,26 @@ public sealed class EditorDockPresenter : IDisposable
 		_wasSelectorEnabled = DockSettings.SelectorEnabled;
 		DockSettings.SelectorEnabled = false;
 
-		var area = new ProportionalDock { Id = "editor-area", Title = "Editors", Proportion = 0.75, VisibleDockables = _factory.CreateList<IDockable>() };
-		var center = new ProportionalDock { Id = "center", Title = "Center", Proportion = 0.6, VisibleDockables = _factory.CreateList<IDockable>() };
-		var frame = new ProportionalDock { Id = "frame", Title = "Frame", VisibleDockables = _factory.CreateList<IDockable>() };
+		// The docks that the presenter holds by reference stay in the tree, because the library replaces a collapsable dock by its only child.
+		var area = new ProportionalDock
+		{
+			Id = "editor-area",
+			Title = "Editors",
+			Proportion = 0.75,
+			IsCollapsable = false,
+			VisibleDockables = _factory.CreateList<IDockable>(),
+		};
+
+		var center = new ProportionalDock
+		{
+			Id = "center",
+			Title = "Center",
+			Proportion = 0.6,
+			IsCollapsable = false,
+			VisibleDockables = _factory.CreateList<IDockable>(),
+		};
+
+		var frame = new ProportionalDock { Id = "frame", Title = "Frame", IsCollapsable = false, VisibleDockables = _factory.CreateList<IDockable>() };
 		var root = new RootDock { Id = "dock-root", Title = "Root", VisibleDockables = _factory.CreateList<IDockable>(frame) };
 
 		root.DefaultDockable = frame;

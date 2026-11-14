@@ -125,6 +125,33 @@ public sealed class EditorDockPresenterTests
 	}
 
 	[TestMethod]
+	public async Task ADocumentThatTheLibraryShowedInNoDockForAMoment_ComesBackWithItsContent()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+
+			EditorTab b = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			object? content = scene.DocumentOf("b").Content;
+
+			_ = Assert.IsInstanceOfType<IDock>(scene.DockOf("b")).VisibleDockables!.Remove(scene.DocumentOf("b"));
+
+			scene.Factory.SetFocusedDockable(scene.RootDock, scene.DocumentOf("a"));
+			DockTestHost.Settle();
+
+			Assert.IsTrue(b.IsOpen);
+			Assert.AreEqual("[a b]", scene.ShowGroups());
+			Assert.AreSame(content, scene.DocumentOf("b").Content, "The tab keeps the control that the host made for it.");
+			Assert.HasCount(2, scene.Created);
+		});
+	}
+
+	[TestMethod]
 	public async Task TheFocusMovingToAPanel_KeepsTheDocksOfTheEditorAreaAndTheFocusOfThePanel()
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>

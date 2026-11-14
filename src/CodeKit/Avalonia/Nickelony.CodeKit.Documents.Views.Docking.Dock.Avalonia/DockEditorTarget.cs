@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
@@ -25,6 +26,10 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 {
 	// The document that the editor area showed in the pane that last had the focus, which a panel that took the focus since keeps it for.
 	private IDockable? _focusedDocument;
+
+	// The document that the target made for a tab, which the tab keeps for its life, so the host is asked for the content of a tab once even when the
+	// map lost the pair because the library showed the document in no pane for a moment.
+	private readonly ConditionalWeakTable<EditorTab, Document> _documents = new();
 
 	/// <summary>
 	/// Whether a call of <see cref="Realize"/> is running, which tells the handlers of the closing events to let the library's own removals through.
@@ -223,7 +228,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 			if (tab.Tab is not { } editorTab)
 				continue;
 
-			var document = tab.Key as Document ?? new Document { Id = NewId(), CanFloat = true, CanClose = true, Content = hooks.ContentOf(editorTab) };
+			Document document = tab.Key as Document ?? DocumentOf(editorTab);
 
 			if (tab.Key is null)
 				map.Bind(editorTab, document);
@@ -242,6 +247,9 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 		return dock;
 	}
+
+	private Document DocumentOf(EditorTab tab) =>
+		_documents.GetValue(tab, key => new Document { Id = NewId(), CanFloat = true, CanClose = true, Content = hooks.ContentOf(key) });
 
 	private void ShowState(Document document, EditorTab tab)
 	{

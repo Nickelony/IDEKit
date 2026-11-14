@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Dock.Avalonia.Controls;
 using Dock.Model.Core;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 using Nickelony.Toolkit.Windowing;
@@ -98,6 +99,44 @@ public sealed class EditorDockGestureTests
 			Assert.AreSame(group, b.Group);
 			Assert.AreSame(group, Assert.ContainsSingle(scene.Layout.FloatingAreas).Root);
 			Assert.AreEqual("[a] [b]", scene.ShowGroups());
+			Assert.HasCount(2, scene.DocumentDocks);
+		});
+	}
+
+	[TestMethod]
+	public async Task TheOnlyDocumentOfADockThatDropsOnAnEdgeAfterAnEdgeDrop_KeepsItsGroupAndItsContent()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+
+			EditorTab b = scene.Open("b");
+
+			_ = scene.Open("c");
+
+			DockTestHost.Settle();
+
+			var manager = Assert.IsInstanceOfType<DockControl>(scene.Presenter.Root).DockManager;
+
+			// The first drop makes a dock that the library owns, which it removes when its last document leaves.
+			Assert.IsTrue(manager.ValidateDockable(sourceDockable: scene.DocumentOf("b"), targetDockable: scene.DockOf("a"), action: DragAction.Move, operation: DockOperation.Right, bExecute: true));
+
+			DockTestHost.Settle();
+
+			Assert.AreEqual("[a c] [b]", scene.ShowGroups());
+
+			EditorGroup group = b.Group!;
+
+			Assert.IsTrue(manager.ValidateDockable(sourceDockable: scene.DocumentOf("b"), targetDockable: scene.DockOf("a"), action: DragAction.Move, operation: DockOperation.Left, bExecute: true));
+
+			DockTestHost.Settle();
+
+			Assert.AreSame(group, b.Group);
+			Assert.AreEqual("[b] [a c]", scene.ShowGroups());
+			Assert.AreSame(scene.DockOf("b"), scene.DocumentOf("b").Owner);
+			Assert.HasCount(3, scene.Created, "The content of a tab is asked for once.");
 			Assert.HasCount(2, scene.DocumentDocks);
 		});
 	}
