@@ -438,20 +438,23 @@ binding surface and a sample.
 - [x] **4.20 new** `LineEditKind` states that its set can grow, so a line command added after 1.0 (start a new
   line above or below, sort) is additive under the growth routes of the architecture guide. Done when its
   remarks say so and a host `switch` example in the guide keeps a default branch. Status: `60ed31bca`.
-- [ ] **4.21 new** One save pass (Passenger comparison of 2026-11-12, decision D14): before a save, one
+- [x] **4.21 new** One save pass (Passenger comparison of 2026-11-12, decision D14): before a save, one
   planned edit applies `insert_final_newline`, trims trailing whitespace except on a line that holds a caret,
   and converts line endings, each from the `.editorconfig` settings or the host's options (Passenger
   `TextEditing.Saving`). Done when a save of a file with trailing spaces, no final newline and mixed endings
-  gives the configured result and leaves the caret's line alone.
-- [ ] **4.22 new** Editing comforts (Passenger comparison of 2026-11-12, decision D14): paste re-indents a
+  gives the configured result and leaves the caret's line alone. Status: `154e496af` (`SavePassPlanner` in
+  `Nickelony.CodeKit.Editor.Formatting`; the host maps `.editorconfig` values onto the options).
+- [x] **4.22 new** Editing comforts (Passenger comparison of 2026-11-12, decision D14): paste re-indents a
   pasted block to the caret's indentation (Passenger `Indentation.Reindent`); toggle case, cut to line end,
   jump to the matching brace, and start a new line above or below the caret (members of `LineEditKind` after
   4.20); and Ctrl+Wheel zoom of the editor font with an accumulator for trackpad steps. Each is a command in
-  the samples with a binding test in each engine.
-- [ ] **4.25 new (CORE-36)** Find that never freezes the editor (Passenger comparison of 2026-11-12, decision
+  the samples with a binding test in each engine. Status: `5e812ce8f`; the matching-bracket jump is an editor
+  extension, because a plan with no edit cannot move the caret.
+- [x] **4.25 new (CORE-36)** Find that never freezes the editor (Passenger comparison of 2026-11-12, decision
   D14): a regular expression that runs past a short budget continues off the UI thread under a cap, Replace
   All refuses a result past a size bound with a reason, and a CRLF line break matches as one unit (Passenger
-  `src/Passenger.Text/TextSearch.cs`).
+  `src/Passenger.Text/TextSearch.cs`). Status: `83753e945` (`MatchBudget` 250 ms, `MatchTimeout` 5 s,
+  `FindFailureKind.ResultTooLarge`).
 - [x] **4.29 new** Language configuration (feature scout of 2026-11-13, decision D17): a reader of the
   `language-configuration.json` format of Visual Studio Code (comments, brackets, auto-closing and surrounding
   pairs, folding markers, indentation and on-enter rules, word pattern) that feeds the comment syntax,
