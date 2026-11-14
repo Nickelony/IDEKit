@@ -65,6 +65,15 @@ public static class EditorResourceKeys
 	/// <summary>The background of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
 	public static ResourceKey EditorSurfaceCurrentLineBackground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBackground));
 
+	/// <summary>The corner radius of the selection, in device-independent pixels.</summary>
+	public static ResourceKey EditorSurfaceSelectionCornerRadius { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionCornerRadius));
+
+	/// <summary>The border brush of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
+	public static ResourceKey EditorSurfaceCurrentLineBorderBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBorderBrush));
+
+	/// <summary>The thickness of the border of the line with the caret, in device-independent pixels; `0` draws no border.</summary>
+	public static ResourceKey EditorSurfaceCurrentLineBorderThickness { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBorderThickness));
+
 	/// <summary>The color of the text of a link that the pointer can follow.</summary>
 	public static ResourceKey EditorSurfaceLinkForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLinkForeground));
 

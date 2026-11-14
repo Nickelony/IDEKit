@@ -513,3 +513,6 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.OverviewRulerWarning
 static readonly Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPenProperty -> Avalonia.StyledProperty<Avalonia.Media.IPen?>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin.MarkerBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBorderThickness.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceSelectionCornerRadius.get -> string!

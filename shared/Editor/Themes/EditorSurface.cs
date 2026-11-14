@@ -24,8 +24,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 /// so the keys of <see cref="EditorResourceKeys"/> that start with the name of this class reach the editor and follow a switch of the theme variant.
 /// </para>
 /// <para>
-/// A property that the host sets on the editor, its text area or its text view outranks the style. The height of a line is a property of the editor
-/// and no key, because the engine reads it for layout: <see cref="GetLineHeightRatio"/> and <see cref="SetLineHeightRatio"/> read and set it.
+/// A property that the host sets on the editor, its text area or its text view outranks the style. The border of the current line is the one part
+/// that a style cannot build, because a pen needs two keys that follow a variant, so <see cref="ApplyStyle"/> keeps it in step with the keys
+/// of the text view and leaves a border that the host assigned alone. The height of a line is a property of the editor and no key, because the engine
+/// reads it for layout: <see cref="GetLineHeightRatio"/> and <see cref="SetLineHeightRatio"/> read and set it.
 /// </para>
 /// </remarks>
 public static class EditorSurface
@@ -77,6 +79,8 @@ public static class EditorSurface
 		editor.TextArea.SetResourceReference(FrameworkElement.StyleProperty, EditorResourceKeys.EditorSurfaceTextAreaStyle);
 		editor.TextArea.TextView.SetResourceReference(FrameworkElement.StyleProperty, EditorResourceKeys.EditorSurfaceTextViewStyle);
 #endif // AVALONIAEDIT
+
+		CurrentLineBorderFollower.Follow(editor.TextArea.TextView);
 	}
 
 #if AVALONIAEDIT

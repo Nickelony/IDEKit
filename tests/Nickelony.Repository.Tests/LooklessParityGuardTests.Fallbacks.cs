@@ -23,6 +23,8 @@ public sealed partial class LooklessParityGuardTests
 {
 	private static readonly Regex s_fallbackSite = new(@"(?:new ThemeResourceSource<\w+>|new ThemePenSource|new ThemedTextRunStyle|: base)\(", RegexOptions.Compiled);
 
+	private static readonly Regex s_numberKey = new(@"(Thickness|Opacity|Radius)(Active)?$", RegexOptions.Compiled);
+
 	private static readonly Regex s_keyArgument = new(@"^\w*ResourceKeys\.(?<key>\w+)$", RegexOptions.Compiled);
 
 	private static readonly Regex[] s_colorForms =
@@ -67,8 +69,8 @@ public sealed partial class LooklessParityGuardTests
 
 				string key = keyMatch.Groups["key"].Value;
 
-				// A key that no theme defines has no Light value to repeat, because the host defines it.
-				if (s_undefinedKeys.Entries.Any(entry => entry.EndsWith(": " + key, StringComparison.Ordinal)))
+				// A key that no theme defines has no Light value to repeat, because the host defines it, and a key of a number is no color.
+				if (s_undefinedKeys.Entries.Any(entry => entry.EndsWith(": " + key, StringComparison.Ordinal)) || s_numberKey.IsMatch(key))
 					continue;
 
 				sites++;

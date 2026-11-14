@@ -3,6 +3,8 @@
 	style class of EditorSurface.ApplyStyle.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<x:Double x:Key="EditorSurfaceSelectionCornerRadius">3</x:Double>
+
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="EditorSurfaceBackground" Color="#FFFFFF" />
@@ -10,6 +12,8 @@
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#6E7681" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#ADD6FF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#F2F2F2" />
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#EEEEEE" />
+			<x:Double x:Key="EditorSurfaceCurrentLineBorderThickness">1</x:Double>
 			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#0066CC" />
 			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#808080" />
 		</ResourceDictionary>
@@ -20,6 +24,8 @@
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#858585" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#264F78" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#2A2D2E" />
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#282828" />
+			<x:Double x:Key="EditorSurfaceCurrentLineBorderThickness">1</x:Double>
 			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#4DA3FF" />
 			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#A0A0A0" />
 		</ResourceDictionary>
@@ -30,6 +36,8 @@
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#CCCCCC" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#661AEBFF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#33FFFFFF" />
+			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#F38518" />
+			<x:Double x:Key="EditorSurfaceCurrentLineBorderThickness">1</x:Double>
 			<SolidColorBrush x:Key="EditorSurfaceLinkForeground" Color="#FFFF00" />
 			<SolidColorBrush x:Key="EditorSurfaceFoldingPlaceholderBrush" Color="#CCCCCC" />
 		</ResourceDictionary>

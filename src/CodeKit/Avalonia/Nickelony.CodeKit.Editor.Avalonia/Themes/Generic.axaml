@@ -8,6 +8,7 @@
 	xmlns:ae="using:AvaloniaEdit"
 	xmlns:aeEditing="using:AvaloniaEdit.Editing"
 	xmlns:aeRendering="using:AvaloniaEdit.Rendering"
+	xmlns:themes="using:Nickelony.CodeKit.Editor.Avalonia.Themes"
 >
 	<Styles.Resources>
 		<ResourceDictionary>
@@ -33,10 +34,14 @@
 		<Setter Property="Background" Value="{DynamicResource EditorSurfaceBackground}" />
 		<Setter Property="Foreground" Value="{DynamicResource EditorSurfaceForeground}" />
 		<Setter Property="LineNumbersForeground" Value="{DynamicResource EditorSurfaceLineNumbersForeground}" />
+		<Setter Property="themes:EditorSurface.LineHeightRatio" Value="1.35" />
 	</Style>
 
 	<Style Selector="aeEditing|TextArea.nickelony-editor-surface">
 		<Setter Property="SelectionBrush" Value="{DynamicResource EditorSurfaceSelectionBrush}" />
+		<Setter Property="SelectionForeground" Value="{x:Null}" />
+		<Setter Property="SelectionBorder" Value="{x:Null}" />
+		<Setter Property="SelectionCornerRadius" Value="{DynamicResource EditorSurfaceSelectionCornerRadius}" />
 	</Style>
 
 	<Style Selector="aeRendering|TextView.nickelony-editor-surface">

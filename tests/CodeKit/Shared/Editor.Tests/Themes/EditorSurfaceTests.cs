@@ -19,7 +19,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-/// <summary>Covers the style of the editor surface: the colors of an editor come from keys, and a switch of the variant restyles the editor.</summary>
+/// <summary>
+/// Covers the style of the editor surface: the colors of an editor come from keys, and a switch of the variant restyles the editor.
+/// </summary>
 [STATestClass]
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -95,6 +97,91 @@ public sealed class EditorSurfaceTests
 		EditorSurface.ApplyStyle(editor);
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(editor.Background));
+	}
+
+	[TestMethod]
+	public void ApplyStyle_ClearsTheSelectionForegroundAndTheSelectionBorderOfTheEngine()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a");
+		using HostWindow _ = hostWindow;
+
+		EditorSurface.ApplyStyle(editor);
+
+		// The engine paints selected text in the highlight-text color and outlines the selection, which is white text on the pale Light fill.
+		Assert.IsNull(editor.TextArea.SelectionForeground);
+		Assert.IsNull(editor.TextArea.SelectionBorder);
+	}
+
+	[TestMethod]
+	public void ApplyStyle_GivesTheSelectionItsCornerRadius_AndAKeyOverridesIt()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a");
+		using HostWindow _ = hostWindow;
+
+		EditorSurface.ApplyStyle(editor);
+
+		Assert.AreEqual(3.0, editor.TextArea.SelectionCornerRadius);
+
+		hostWindow.Resources[EditorResourceKeys.EditorSurfaceSelectionCornerRadius] = 6.0;
+
+		Assert.AreEqual(6.0, editor.TextArea.SelectionCornerRadius);
+	}
+
+	[TestMethod]
+	public void ApplyStyle_GivesTheCurrentLineABorder_ThatFollowsTheVariant()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a");
+		using HostWindow _ = hostWindow;
+
+		EditorSurface.ApplyStyle(editor);
+
+		var light = editor.TextArea.TextView.CurrentLineBorder;
+
+		Assert.IsNotNull(light);
+		Assert.AreEqual(Color.FromRgb(0xEE, 0xEE, 0xEE), ColorOf(light.Brush));
+		Assert.AreEqual(1.0, light.Thickness);
+
+#if AVALONIAEDIT
+		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+#else
+		hostWindow.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = EditorResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+#endif
+
+		var dark = editor.TextArea.TextView.CurrentLineBorder;
+
+		Assert.AreEqual(Color.FromRgb(0x28, 0x28, 0x28), ColorOf(dark.Brush));
+	}
+
+	[TestMethod]
+	public void ApplyStyle_WithAPenAssignedToTheCurrentLine_KeepsThePenOfTheHost()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a");
+		using HostWindow _ = hostWindow;
+
+		editor.TextArea.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Colors.Red), 2.0);
+
+		EditorSurface.ApplyStyle(editor);
+
+		Assert.AreEqual(Colors.Red, ColorOf(editor.TextArea.TextView.CurrentLineBorder.Brush));
+	}
+
+	[TestMethod]
+	public void ApplyStyle_GivesTheLinesTheHeightRatioOfTheStyle_AndALocalValueOutranksIt()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a");
+		using HostWindow _ = hostWindow;
+
+		Assert.AreEqual(0.0, EditorSurface.GetLineHeightRatio(editor));
+
+		EditorSurface.ApplyStyle(editor);
+
+		Assert.AreEqual(1.35, EditorSurface.GetLineHeightRatio(editor));
+
+		EditorSurface.SetLineHeightRatio(editor, 0.0);
+
+		Assert.AreEqual(0.0, EditorSurface.GetLineHeightRatio(editor));
 	}
 
 	[TestMethod]

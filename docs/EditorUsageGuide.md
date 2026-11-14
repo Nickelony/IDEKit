@@ -340,6 +340,12 @@ The editor itself, the find bar, the find matches and every drawn surface take t
 editor, its text area and its text view, and a host that creates an editor of its own calls it once. The find bar needs no
 call, because it is a lookless control with a default theme.
 
+`ApplyStyle` also gives the selection the corner radius `EditorSurfaceSelectionCornerRadius`, and it clears the foreground and
+the border that the engine draws on a selection, so the selected text keeps its syntax colors. The line that holds the caret
+receives the border of the keys `EditorSurfaceCurrentLineBorderBrush` and `EditorSurfaceCurrentLineBorderThickness`, which
+the editor draws while `TextEditorOptions.HighlightCurrentLine` is on, an option that stays the host's. A border that the host
+assigns to the text view outranks the keys.
+
 `OverviewRuler`, `BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `DiagnosticsRenderer`,
 `IndentationGuideRenderer` and `BracketPairColorizer` resolve their keys through the text view or through themselves, so a host
 calls nothing: a switch of the theme variant, and a key overridden in the resources of the application or of an ancestor,
@@ -384,8 +390,9 @@ IDisposable gutter = EditorGutter.Apply(editor, new EditorGutterOptions { TextPa
 
 `EditorSurface.SetLineHeightRatio(editor, 1.35)` makes a line at least 1.35 times the font size tall, which is the height that
 Visual Studio Code gives a line on Windows. The engines take the height of a line from the font, so a font with a small line
-spacing draws lines that sit close together. A font whose own line is already taller keeps it, and `0`, the default, leaves
-the height to the engine.
+spacing draws lines that sit close together. A font whose own line is already taller keeps it, and `0` leaves the height to
+the engine. The style that `EditorSurface.ApplyStyle` applies sets 1.35, and a value that the host sets on the editor
+outranks the style, so a host that wants the height of the engine sets `0`.
 
 - **WPF** adds the height with a composite font family on the text area of the editor, so the editor's own `FontFamily` stays
   what the host set. The line number margin inherits the family of the text area, so its numbers share the height. A family

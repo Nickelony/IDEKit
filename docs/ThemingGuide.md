@@ -89,7 +89,12 @@ by itself. `EditorSurface.ApplyStyle(editor)` therefore styles an editor, its te
 start with `EditorSurface`. WPF applies three keyed styles with `SetResourceReference`, which a host does the same way for an
 editor it creates (`EditorResourceKeys.EditorSurfaceStyle`, `EditorSurfaceTextAreaStyle` and `EditorSurfaceTextViewStyle`).
 Avalonia adds the style class `EditorResourceKeys.EditorSurfaceStyleClass`, so an editor that never asks keeps the look of the
-engine.
+engine. The style also sets what the keys cannot hold: the selection gets no foreground and no border of its own, so the
+selected text keeps its syntax colors, and the lines get the height ratio 1.35.
+
+A style cannot build the pen of the current-line border, because a pen needs two keys that follow a variant. `ApplyStyle`
+therefore keeps the `CurrentLineBorder` of the text view in step with `EditorSurfaceCurrentLineBorderBrush` and
+`EditorSurfaceCurrentLineBorderThickness`, and leaves a border that the host assigned to the text view alone.
 
 The completion window is an engine control that a presenter creates, so it takes the same route. The WPF popup applies two
 keyed styles with `SetResourceReference`, one for the border that frames the list and one for the tooltip

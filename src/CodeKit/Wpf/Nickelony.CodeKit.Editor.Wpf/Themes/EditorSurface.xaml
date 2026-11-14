@@ -9,15 +9,23 @@
 	xmlns:aeEditing="clr-namespace:ICSharpCode.AvalonEdit.Editing;assembly=ICSharpCode.AvalonEdit"
 	xmlns:aeRendering="clr-namespace:ICSharpCode.AvalonEdit.Rendering;assembly=ICSharpCode.AvalonEdit"
 	xmlns:local="clr-namespace:Nickelony.CodeKit.Editor.Wpf"
+	xmlns:themes="clr-namespace:Nickelony.CodeKit.Editor.Wpf.Themes"
+	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
+	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionCornerRadius}">3</sys:Double>
+
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceStyle}" TargetType="{x:Type ae:TextEditor}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceBackground}}" />
 		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceForeground}}" />
 		<Setter Property="LineNumbersForeground" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceLineNumbersForeground}}" />
+		<Setter Property="themes:EditorSurface.LineHeightRatio" Value="1.35" />
 	</Style>
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceTextAreaStyle}" TargetType="{x:Type aeEditing:TextArea}">
 		<Setter Property="SelectionBrush" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}}" />
+		<Setter Property="SelectionForeground" Value="{x:Null}" />
+		<Setter Property="SelectionBorder" Value="{x:Null}" />
+		<Setter Property="SelectionCornerRadius" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionCornerRadius}}" />
 	</Style>
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceTextViewStyle}" TargetType="{x:Type aeRendering:TextView}">
