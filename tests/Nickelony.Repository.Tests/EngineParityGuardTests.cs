@@ -27,11 +27,8 @@ public sealed class EngineParityGuardTests
 	private static readonly (string Family, string WpfRoot, string AvaloniaRoot)[] s_families =
 	[
 		.. CodeKitFamilies(),
-
 		("QuickPick", "src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/", "src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/"),
-
 		("TreeList", "src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf/", "src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Avalonia/"),
-
 		("DragDrop", "src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Wpf/", "src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Avalonia/"),
 	];
 
