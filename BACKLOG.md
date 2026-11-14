@@ -303,6 +303,26 @@ pull that runs before the server has loaded the project and a refresh that arriv
 Done when a test opens a document against the real server without editing it and waits for `DiagnosticsController.Current` to hold the
 error, once for each state above, and the run that shows the missing diagnostics names the state in which they stayed away.
 
+### INTEL-56 - Keep a shown code lens title until the lens that replaces it resolves
+**Value 72 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+The code lenses of a C# file disappear for a moment and come back soon after the file opens. The likely cause,
+not yet confirmed with real Roslyn: the server answers with lenses whose titles come from a separate resolve,
+the controller resolves and shows them, and when the server sends a code lens refresh after it has loaded the
+project, `CodeLensController.RequestAsync` shows the new answer at once. Its lenses have no title yet, and a
+lens without a title draws nothing, so each row stays blank until its resolve returns. A refresh never clears
+the lenses by itself (`HandleFeatureRefreshRequested` only asks again), so the blank rows come from the
+unresolved replacement list. Visual Studio Code keeps the old title of a lens at the same place until the new
+lens resolves.
+
+The fix confirms the order of the requests, the refresh and the resolves against the real server first. Then
+the controller carries the title of a shown lens over to the new lens at the same range, or shows a new list
+only once its lenses have resolved, without holding back a lens that was never shown.
+
+Done when a test with a provider that answers unresolved lenses after a refresh fails before the change and
+keeps every shown title until its replacement resolves after it, and opening a C# file in the samples with
+real Roslyn shows no blank lens row in either head.
+
 ### EDITOR-220 - A grouped-locations results control with next and previous result
 **Value 70 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
