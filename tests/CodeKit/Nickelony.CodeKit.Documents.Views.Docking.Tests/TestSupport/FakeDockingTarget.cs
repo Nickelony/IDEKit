@@ -37,6 +37,9 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	/// <summary>Makes <see cref="Describe"/> throw, as a library does that cannot be read.</summary>
 	public bool FailsToDescribe { get; set; }
 
+	/// <summary>Makes <see cref="Realize"/> throw before it changes the library, as a hook of the host does that fails.</summary>
+	public bool FailsToRealize { get; set; }
+
 	public DockingSnapshot Describe()
 	{
 		if (FailsToDescribe)
@@ -52,6 +55,9 @@ internal sealed class FakeDockingTarget : IDockingTarget
 
 	public void Realize(DockingSnapshot wanted, DockingMap map)
 	{
+		if (FailsToRealize)
+			throw new InvalidOperationException("The library cannot be changed.");
+
 		RealizeCount++;
 
 		Dictionary<object, Document> documents = new(ReferenceEqualityComparer.Instance);

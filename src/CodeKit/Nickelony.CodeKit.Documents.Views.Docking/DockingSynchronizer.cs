@@ -39,7 +39,7 @@ public sealed class DockingSynchronizer : IDisposable
 	/// <param name="layout">The layout that owns the arrangement.</param>
 	/// <param name="target">The surface over the docking library.</param>
 	/// <param name="dispatcher">The dispatcher of the thread that owns the layout and the library, on which a requested reconcile runs.</param>
-	/// <param name="logger">Receives a reconcile that failed, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">Receives a reconcile or a realize that failed, or <see langword="null"/> to log nothing.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="layout"/>, <paramref name="target"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
@@ -96,7 +96,8 @@ public sealed class DockingSynchronizer : IDisposable
 	/// <remarks>
 	/// The call does nothing while a reconcile is pending or running, because that reconcile repairs the library
 	/// after it read it. During a <see cref="Hold"/> it asks for the reconcile that runs when the last hold ends, so a change of the layout reaches
-	/// the library even when the library raised no event meanwhile.
+	/// the library even when the library raised no event meanwhile. A call that fails is logged and asks for a reconcile, which repairs the library
+	/// on the next turn, so no exception reaches the host call that changed the layout.
 	/// </remarks>
 	public void Realize()
 	{
@@ -111,6 +112,8 @@ public sealed class DockingSynchronizer : IDisposable
 
 		_isApplying = true;
 
+		bool isFaulted = false;
+
 		try
 		{
 			Map.Prune(_layout);
@@ -122,10 +125,18 @@ public sealed class DockingSynchronizer : IDisposable
 
 			_synced = wanted;
 		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_logger.LogError(exception, "Showing the layout in the docking library failed, so a reconcile is requested.");
+			isFaulted = true;
+		}
 		finally
 		{
 			_isApplying = false;
 		}
+
+		if (isFaulted)
+			RequestReconcile();
 	}
 
 	/// <summary>Asks for a reconcile that runs once on the dispatcher after the call that raised the library event has returned.</summary>

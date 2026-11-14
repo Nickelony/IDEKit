@@ -286,6 +286,30 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
+	public void ARealizeThatFailsOnAChangeOfTheLayout_IsLoggedAndTheNextTurnRepairsTheLibrary()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		_ = scene.Open("a");
+
+		scene.Target.FailsToRealize = true;
+
+		EditorTab b = scene.Open("b");
+
+		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Error));
+		Assert.IsTrue(b.IsOpen);
+		Assert.AreEqual(1, scene.Dispatcher.QueuedCount, "The failed realize asks for a reconcile.");
+		Assert.AreEqual("[*a]", scene.Target.Show());
+
+		scene.Target.FailsToRealize = false;
+		scene.Settle();
+
+		Assert.AreEqual("[a *b]", scene.Target.Show());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+	}
+
+	[TestMethod]
 	public void AFloatedPaneThatIsDockedBack_KeepsTheStateOfItsTab_AndTheAreaLeaves()
 	{
 		using var scene = new DockingTestHost();

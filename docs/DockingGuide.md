@@ -68,7 +68,8 @@ synchronizer.Realize();   // show the layout once the wiring is done
   group makes a new pane for the group, and the pane that the library keeps empty is dropped from the
   arrangement.
 - **A reconcile that fails is logged and the layout is shown over the library.** No exception leaves the posted
-  call. The synchronizer and the presenter take an optional `ILogger` that receives the fault.
+  call. A `Realize` that fails is logged and asks for a reconcile, so no exception reaches the host call that
+  changed the layout. The synchronizer and the presenter take an optional `ILogger` that receives the fault.
 
 ## Closing a window
 
