@@ -26,9 +26,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 /// </remarks>
 internal static class HoverSeam
 {
-	// The optional key of the color of a link row, which no theme file defines yet, so the row takes the text color of the frame unless a host defines it.
-	private const string LinkForegroundKey = "FeaturePopupChromeLinkForeground";
-
 	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='SubscribePointer']/*"/>
 	internal static IDisposable SubscribePointer(TextArea textArea, Action<Point> moved, Action left)
 	{
@@ -67,9 +64,9 @@ internal static class HoverSeam
 			HorizontalAlignment = HorizontalAlignment.Left,
 		};
 
-		// The link inherits the text color of the frame unless a theme or a host defines the key of the link color.
-		if (textArea.TryFindResource(LinkForegroundKey, textArea.ActualThemeVariant, out _))
-			link.Bind(TextBlock.ForegroundProperty, link.GetResourceObservable(LinkForegroundKey));
+		// The link inherits the text color of the frame while no theme and no host defines the key of the link color.
+		if (textArea.TryFindResource(LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground, textArea.ActualThemeVariant, out _))
+			link.Bind(TextBlock.ForegroundProperty, link.GetResourceObservable(LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground));
 
 		((StackPanel)panel).Children.Add(link);
 	}

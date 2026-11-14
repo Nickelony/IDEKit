@@ -50,6 +50,9 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The color of the text in the frame of a hover or signature-help popup that the content does not color itself.</summary>
 	public static ResourceKey FeaturePopupChromeForeground { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeForeground));
 
+	/// <summary>The color of a link row in the frame of a hover or signature-help popup, such as the row that opens the quick fixes.</summary>
+	public static ResourceKey FeaturePopupChromeLinkForeground { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeLinkForeground));
+
 	/// <summary>The border brush of the frame of a hover or signature-help popup.</summary>
 	public static ResourceKey FeaturePopupChromeBorderBrush { get; } = Create(typeof(FeaturePopupChrome), nameof(FeaturePopupChromeBorderBrush));
 

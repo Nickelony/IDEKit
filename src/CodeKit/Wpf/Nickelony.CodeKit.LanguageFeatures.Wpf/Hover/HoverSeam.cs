@@ -22,9 +22,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// </remarks>
 internal static class HoverSeam
 {
-	// The optional key of the color of a link row, which no theme file defines yet, so the row takes the text color of the frame unless a host defines it.
-	private static readonly ComponentResourceKey s_linkForegroundKey = new(typeof(FeaturePopupChrome), "FeaturePopupChromeLinkForeground");
-
 	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='SubscribePointer']/*"/>
 	internal static IDisposable SubscribePointer(TextArea textArea, Action<Point> moved, Action left)
 	{
@@ -51,12 +48,12 @@ internal static class HoverSeam
 	{
 		var hyperlink = new Hyperlink(new Run(label)) { TextDecorations = TextDecorations.Underline };
 
-		// A hyperlink takes its color from the default style of the platform. A color the host defines near the text area is not visible from the popup,
-		// which is a window of its own, so it is read here; otherwise the text color of the frame is set by key, which follows the theme variant.
-		if (textArea.TryFindResource(s_linkForegroundKey) is Brush linkBrush)
+		// A hyperlink takes its color from the default style of the platform. A color that a host defines near the text area is not visible from the popup,
+		// which is a window of its own, so it is read here; a host with no theme and no color leaves the key to the popup, which resolves it itself.
+		if (textArea.TryFindResource(LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground) is Brush linkBrush)
 			hyperlink.Foreground = linkBrush;
 		else
-			hyperlink.SetResourceReference(TextElement.ForegroundProperty, LanguageFeaturesResourceKeys.FeaturePopupChromeForeground);
+			hyperlink.SetResourceReference(TextElement.ForegroundProperty, LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground);
 
 		hyperlink.Click += (_, _) => invoked();
 

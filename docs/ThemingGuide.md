@@ -96,6 +96,11 @@ A style cannot build the pen of the current-line border, because a pen needs two
 therefore keeps the `CurrentLineBorder` of the text view in step with `EditorSurfaceCurrentLineBorderBrush` and
 `EditorSurfaceCurrentLineBorderThickness`, and leaves a border that the host assigned to the text view alone.
 
+The scroll bars inside the editor are thin and float over the text instead of taking a column beside it. WPF puts implicit
+styles of the scroll bar and the scroll viewer in the resources of the editor style. Avalonia keeps the size and the thumb
+colors that its scroll bar reads by name in the resources of the editor, so a scroll bar outside the editor keeps the look
+of the system. `EditorSurfaceScrollBarThickness` and the three `EditorSurfaceScrollBarThumbBackground` keys change them.
+
 The completion window is an engine control that a presenter creates, so it takes the same route. The WPF popup applies two
 keyed styles with `SetResourceReference`, one for the border that frames the list and one for the tooltip
 (`LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle` and `CompletionPresenterTooltipStyle`), and the presenter adds
@@ -128,6 +133,77 @@ thickness, and a pen whose thickness the geometry fixes, such as a squiggle, has
 
 The source holds a fallback, so a host that never included an Avalonia theme still sees the surface. The fallback repeats the
 Light value of its key, and `LooklessParityGuardTests` compares each fallback in code with the Light entry of both engines.
+
+### The keys of the editor look and the drawn surfaces
+
+Each key is declared in `EditorResourceKeys` or `LanguageFeaturesResourceKeys`, and every variant of each engine defines
+every color key below, so a host overrides one by name as [Change a few keys](#change-a-few-keys) shows.
+`LooklessParityGuardTests` fails when a key of a listed surface has no row, or a row names a key that no holder declares.
+
+| Surface | Key | Sets |
+| --- | --- | --- |
+| `EditorSurface` | `EditorSurfaceBackground` | The background of the text editor |
+| `EditorSurface` | `EditorSurfaceForeground` | The color of the text of the text editor that no colorizer styles |
+| `EditorSurface` | `EditorSurfaceLineNumbersForeground` | The color of the line numbers |
+| `EditorSurface` | `EditorSurfaceLineNumbersForegroundActive` | The color of the number of the line with the caret, which stands out from the other line numbers |
+| `EditorSurface` | `EditorSurfaceScrollBarThumbBackground` | The fill of the thumb of a scroll bar of the editor |
+| `EditorSurface` | `EditorSurfaceScrollBarThumbBackgroundHover` | The fill of the thumb of a scroll bar of the editor while the pointer is over it |
+| `EditorSurface` | `EditorSurfaceScrollBarThumbBackgroundPressed` | The fill of the thumb of a scroll bar of the editor while it is dragged |
+| `EditorSurface` | `EditorSurfaceScrollBarThickness` | The width of the vertical scroll bar of the editor and the height of the horizontal one, in device-independent pixels |
+| `EditorSurface` | `EditorSurfaceSelectionBrush` | The fill of the selected text |
+| `EditorSurface` | `EditorSurfaceCurrentLineBackground` | The background of the line with the caret, which the editor shows while its option to highlight the current line is on |
+| `EditorSurface` | `EditorSurfaceSelectionCornerRadius` | The corner radius of the selection, in device-independent pixels |
+| `EditorSurface` | `EditorSurfaceCurrentLineBorderBrush` | The border brush of the line with the caret, which the editor shows while its option to highlight the current line is on |
+| `EditorSurface` | `EditorSurfaceCurrentLineBorderThickness` | The thickness of the border of the line with the caret, in device-independent pixels; `0` draws no border |
+| `EditorSurface` | `EditorSurfaceLinkForeground` | The color of the text of a link that the pointer can follow |
+| `EditorSurface` | `EditorSurfaceFoldingPlaceholderBrush` | The color of the text that stands for a folded block, which the engine holds in one static brush that a style cannot reach |
+| `EditorSurface` | `EditorSurfaceStyle` | The style of the text editor, which a host applies to an editor of its own with `SetResourceReference` on its `Style` |
+| `EditorSurface` | `EditorSurfaceTextAreaStyle` | The style of the text area of the editor |
+| `EditorSurface` | `EditorSurfaceTextViewStyle` | The style of the text view of the editor |
+| `OverviewRuler` | `OverviewRulerBackground` | The background of the overview ruler and its minimap, which shows behind the marks |
+| `OverviewRuler` | `OverviewRulerViewportBrush` | The band that shows the viewport of the editor, in the strip and over the minimap |
+| `OverviewRuler` | `OverviewRulerErrorBrush` | The mark of a line with an error diagnostic on the overview ruler |
+| `OverviewRuler` | `OverviewRulerWarningBrush` | The mark of a line with a warning diagnostic on the overview ruler |
+| `OverviewRuler` | `OverviewRulerInformationBrush` | The mark of a line with an information diagnostic on the overview ruler |
+| `OverviewRuler` | `OverviewRulerHintBrush` | The mark of a line with a hint diagnostic on the overview ruler |
+| `OverviewRuler` | `OverviewRulerFindMatchBrush` | The mark of a line with a find match on the overview ruler |
+| `OverviewRuler` | `OverviewRulerCaretBrush` | The mark of the caret line on the overview ruler |
+| `DiagnosticsRenderer` | `DiagnosticsRendererErrorBrush` | The color of the squiggle under an error diagnostic |
+| `DiagnosticsRenderer` | `DiagnosticsRendererWarningBrush` | The color of the squiggle under a warning diagnostic |
+| `DiagnosticsRenderer` | `DiagnosticsRendererInformationBrush` | The color of the squiggle under an information diagnostic |
+| `DiagnosticsRenderer` | `DiagnosticsRendererHintBrush` | The color of the dotted line under a hint diagnostic |
+| `IndentationGuideRenderer` | `IndentationGuideRendererBrush` | The color of an indentation guide |
+| `IndentationGuideRenderer` | `IndentationGuideRendererBrushActive` | The color of the indentation guide of the scope that holds the caret |
+| `IndentationGuideRenderer` | `IndentationGuideRendererThickness` | The thickness of an indentation guide, in device-independent pixels |
+| `IndentationGuideRenderer` | `IndentationGuideRendererThicknessActive` | The thickness of the indentation guide of the scope that holds the caret, in device-independent pixels |
+| `BracketPairColorizer` | `BracketPairColorizerDepth1Brush` | The color of a matched bracket at the outermost nesting depth, which the deeper depths follow in turn |
+| `BracketPairColorizer` | `BracketPairColorizerDepth2Brush` | The color of a matched bracket at the second nesting depth |
+| `BracketPairColorizer` | `BracketPairColorizerDepth3Brush` | The color of a matched bracket at the third nesting depth, after which the colors repeat from the first |
+| `BracketPairColorizer` | `BracketPairColorizerUnmatchedBrush` | The color of a bracket that has no partner |
+| `BracketPairColorizer` | `BracketPairColorizerMatchBackground` | The background of the bracket at the caret and its partner |
+| `BookmarkMargin` | `BookmarkMarginIconBrush` | The fill of the bookmark icon |
+| `ChangeMarkerMargin` | `ChangeMarkerMarginMarkerBrush` | The fill of the bar that marks a changed line |
+| `LineStatusIconMarginBase` | `LineStatusIconMarginBaseIconBrush` | The fill of the icon of a line-status margin that has no key of its own |
+| `FoldingChevronMargin` | `FoldingChevronMarginBrush` | The color of the fold chevrons |
+| `FoldingChevronMargin` | `FoldingChevronMarginThickness` | The thickness of the stroke of the fold chevrons, in device-independent pixels |
+| `DocumentHighlightRenderer` | `DocumentHighlightRendererTextBrush` | The fill of an occurrence of the symbol at the caret that is plain text, or whose use is not known |
+| `DocumentHighlightRenderer` | `DocumentHighlightRendererReadBrush` | The fill of an occurrence of the symbol at the caret that reads it |
+| `DocumentHighlightRenderer` | `DocumentHighlightRendererWriteBrush` | The fill of an occurrence of the symbol at the caret that writes it |
+| `CodeActionMargin` | `CodeActionMarginIconBrush` | The fill of the code-action light bulb in the gutter |
+| `InlayHintGenerator` | `InlayHintGeneratorForeground` | The color of the text of an inlay hint |
+| `InlineValueGenerator` | `InlineValueGeneratorForeground` | The color of the text of an inline value |
+| `InlineCompletionGenerator` | `InlineCompletionGeneratorForeground` | The color of the faded text of an inline completion |
+| `CodeLensControllerFactory` | `CodeLensControllerFactoryLensForeground` | The color of the text of a code lens, which the factory that creates the lens row owns because the row is built by an internal generator |
+| `DocumentColorGenerator` | `DocumentColorGeneratorSwatchBorderBrush` | The border brush of the swatch that stands in front of a piece of text that names a color |
+| `DocumentLinkColorizer` | `DocumentLinkColorizerForeground` | The color of the text and of the underline of a document link |
+| `FeaturePopupChrome` | `FeaturePopupChromeBackground` | The background of the frame around the content of a hover or signature-help popup |
+| `FeaturePopupChrome` | `FeaturePopupChromeForeground` | The color of the text in the frame of a hover or signature-help popup that the content does not color itself |
+| `FeaturePopupChrome` | `FeaturePopupChromeLinkForeground` | The color of a link row in the frame of a hover or signature-help popup, such as the row that opens the quick fixes |
+| `FeaturePopupChrome` | `FeaturePopupChromeBorderBrush` | The border brush of the frame of a hover or signature-help popup |
+| `FeaturePopupChrome` | `FeaturePopupChromeBorderThickness` | The thickness of the border of the frame of a hover or signature-help popup |
+| `FeaturePopupChrome` | `FeaturePopupChromeCornerRadius` | The corner radius of the frame of a hover or signature-help popup |
+| `FeaturePopupChrome` | `FeaturePopupChromePadding` | The space between the border of the frame of a hover or signature-help popup and its content |
+| `FeaturePopupChrome` | `FeaturePopupChromeMaxWidth` | The widest the frame of a hover or signature-help popup grows before its content wraps, in device-independent pixels |
 
 ## Follow the motion preference
 

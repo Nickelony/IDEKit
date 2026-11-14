@@ -1,17 +1,17 @@
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-/// <summary>Covers the Avalonia link of the quick-fix row: its role for assistive technology and the color it takes.</summary>
+/// <summary>Covers the Avalonia link of the quick-fix row: its role for assistive technology and the color it takes from the key of the link color.</summary>
 [STATestClass]
 public sealed class HoverQuickFixLinkTests
 {
-	private const string LinkForegroundKey = "FeaturePopupChromeLinkForeground";
-
 	[TestMethod]
 	public void AddQuickFixLink_Link_IsAHyperlinkForAssistiveTechnologyThatInvokesTheCallback()
 	{
@@ -31,15 +31,24 @@ public sealed class HoverQuickFixLinkTests
 	}
 
 	[TestMethod]
-	public void AddQuickFixLink_WithoutALinkColor_LeavesTheTextColorOfTheFrameToInherit()
+	public void AddQuickFixLink_WithTheTheme_ColorsTheLinkWithTheKeyOfTheVariant()
 	{
 		using var host = new PopupTestHost("first line");
 
 		Control panel = HoverSeam.CreateQuickFixPanel(new TextBlock { Text = "content" });
 
+		host.Panel.Children.Add(panel);
 		HoverSeam.AddQuickFixLink(panel, textArea: host.Editor.TextArea, label: "Quick Fix...", invoked: static () => { });
+		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.IsFalse(HoverQuickFixTestHelpers.LinkOf(panel).IsSet(TextBlock.ForegroundProperty));
+		TextBlock link = HoverQuickFixTestHelpers.LinkOf(panel);
+
+		Assert.AreEqual(Color.FromRgb(r: 0x00, g: 0x66, b: 0xCC), ((ISolidColorBrush)link.Foreground!).Color, "The Light theme colors the link.");
+
+		host.Window.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+
+		Assert.AreEqual(Color.FromRgb(r: 0x4D, g: 0xA3, b: 0xFF), ((ISolidColorBrush)link.Foreground!).Color, "The link follows a switch of the variant.");
 	}
 
 	[TestMethod]
@@ -49,7 +58,7 @@ public sealed class HoverQuickFixLinkTests
 
 		var linkBrush = new SolidColorBrush(Colors.OrangeRed);
 
-		host.Panel.Resources[LinkForegroundKey] = linkBrush;
+		host.Panel.Resources[LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground] = linkBrush;
 
 		Control panel = HoverSeam.CreateQuickFixPanel(new TextBlock { Text = "content" });
 

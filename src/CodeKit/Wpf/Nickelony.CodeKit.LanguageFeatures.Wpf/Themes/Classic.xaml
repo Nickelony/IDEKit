@@ -10,6 +10,7 @@
 	<!-- FeaturePopupChrome -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground}" Color="{x:Static SystemColors.HotTrackColor}" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
 
 	<!-- CompletionPresenter -->

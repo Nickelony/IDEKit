@@ -341,3 +341,4 @@ static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.InlayHintGeneratorForeground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground.get -> string!
 static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.InlineValueGeneratorForeground.get -> string!
+static Nickelony.CodeKit.LanguageFeatures.Avalonia.LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground.get -> string!

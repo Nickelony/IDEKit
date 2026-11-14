@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Nickelony.Testing;
+
+namespace Nickelony.Repository.Tests;
+
+/// <summary>
+/// The ThemingGuide lists each key of the editor look and the drawn surfaces in a table of rows with a surface, a key and what it sets, so a host
+/// finds the key to override without reading the holder. The guard keeps the table and the holders in step.
+/// </summary>
+/// <remarks>
+/// A holder is <c>EditorResourceKeys</c> or <c>LanguageFeaturesResourceKeys</c>. A surface is the first column of a row, and every key of a holder
+/// whose name starts with a listed surface needs a row, so a key added to a listed surface fails the guard until the table names it.
+/// </remarks>
+public sealed partial class LooklessParityGuardTests
+{
+	private static readonly Regex s_keyTableRow = new(@"^\| `(?<surface>\w+)` \| `(?<key>\w+)` \| .+ \|\s*$", RegexOptions.Compiled | RegexOptions.Multiline);
+
+	private static readonly Regex s_declaredKey = new(@"public static ResourceKey (?<key>\w+) \{ get; \}", RegexOptions.Compiled);
+
+	[TestMethod]
+	public void TheThemingGuideHasARowForEveryKeyOfAListedSurface_AndNoRowForAKeyThatNoHolderDeclares()
+	{
+		HashSet<string> declared =
+		[
+			.. new[] { ("Editor", "EditorResourceKeys.cs"), ("Editor.LanguageFeatures", "LanguageFeaturesResourceKeys.cs") }
+				.SelectMany(holder => s_declaredKey.Matches(File.ReadAllText(RepositoryPaths.Below("shared", holder.Item1, holder.Item2))))
+				.Select(match => match.Groups["key"].Value),
+		];
+
+		List<(string Surface, string Key)> rows =
+		[
+			.. s_keyTableRow
+				.Matches(File.ReadAllText(RepositoryPaths.Below("docs", "ThemingGuide.md")))
+				.Select(match => (match.Groups["surface"].Value, match.Groups["key"].Value)),
+		];
+
+		Assert.IsNotEmpty(rows, "The ThemingGuide has no key table, so the guard checks nothing.");
+
+		HashSet<string> surfaces = [.. rows.Select(row => row.Surface)];
+		HashSet<string> listed = [.. rows.Select(row => row.Key)];
+
+		List<string> violations = [];
+
+		foreach ((string surface, string key) in rows)
+		{
+			if (!declared.Contains(key))
+				violations.Add($"The row of {key} names a key that no holder declares.");
+			else if (!key.StartsWith(surface, StringComparison.Ordinal))
+				violations.Add($"The row of {key} names the surface {surface}, which the key does not start with.");
+		}
+
+		foreach (string key in declared.Where(key => !listed.Contains(key) && surfaces.Any(surface => key.StartsWith(surface, StringComparison.Ordinal))).Order(StringComparer.Ordinal))
+			violations.Add($"The key {key} belongs to a surface of the table and has no row.");
+
+		Assert.IsEmpty(violations, "The key table of the ThemingGuide leaves the holders:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+}

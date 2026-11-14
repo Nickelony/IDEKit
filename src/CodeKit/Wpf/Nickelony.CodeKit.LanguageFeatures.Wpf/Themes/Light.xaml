@@ -7,6 +7,7 @@
 	<!-- FeaturePopupChrome -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBackground}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground}" Color="#0066CC" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBorderBrush}" Color="#A0A0A0" />
 
 	<!-- CompletionPresenter -->

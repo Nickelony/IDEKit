@@ -373,3 +373,4 @@ static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.Docum
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.InlayHintGeneratorForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.InlineValueGeneratorForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.LanguageFeatures.Wpf.LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground.get -> System.Windows.ComponentResourceKey!

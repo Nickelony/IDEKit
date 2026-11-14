@@ -12,18 +12,21 @@
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="FeaturePopupChromeBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="FeaturePopupChromeForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="FeaturePopupChromeLinkForeground" Color="#0066CC" />
 			<SolidColorBrush x:Key="FeaturePopupChromeBorderBrush" Color="#A0A0A0" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="FeaturePopupChromeBackground" Color="#252526" />
 			<SolidColorBrush x:Key="FeaturePopupChromeForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="FeaturePopupChromeLinkForeground" Color="#4DA3FF" />
 			<SolidColorBrush x:Key="FeaturePopupChromeBorderBrush" Color="#555555" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="FeaturePopupChromeBackground" Color="#000000" />
 			<SolidColorBrush x:Key="FeaturePopupChromeForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="FeaturePopupChromeLinkForeground" Color="#FFFF00" />
 			<SolidColorBrush x:Key="FeaturePopupChromeBorderBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>

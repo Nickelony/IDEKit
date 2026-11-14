@@ -5,15 +5,13 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Covers the WPF link of the quick-fix row: the color it takes, which follows the frame of the popup unless a host defines one.</summary>
+/// <summary>Covers the WPF link of the quick-fix row: the color it takes, which is the key of the link color that a theme or a host defines.</summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class HoverQuickFixLinkTests
 {
-	private static readonly ComponentResourceKey s_linkForegroundKey = new(typeof(FeaturePopupChrome), "FeaturePopupChromeLinkForeground");
-
 	[TestMethod]
-	public void AddQuickFixLink_WithoutALinkColor_TakesTheTextColorOfTheFrame()
+	public void AddQuickFixLink_WithTheTheme_TakesTheLinkColorOfTheKey()
 	{
 		using var host = new PopupTestHost("first line");
 
@@ -21,10 +19,11 @@ public sealed class HoverQuickFixLinkTests
 
 		HoverSeam.AddQuickFixLink(panel, textArea: host.Editor.TextArea, label: "Quick Fix...", invoked: static () => { });
 
-		object? frameForeground = host.Editor.TextArea.FindResource(LanguageFeaturesResourceKeys.FeaturePopupChromeForeground);
+		object? themed = host.Editor.TextArea.FindResource(LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground);
 
-		Assert.IsInstanceOfType<Brush>(frameForeground);
-		Assert.AreSame(frameForeground, HoverQuickFixTestHelpers.LinkForegroundOf(panel));
+		Assert.IsInstanceOfType<SolidColorBrush>(themed);
+		Assert.AreSame(themed, HoverQuickFixTestHelpers.LinkForegroundOf(panel));
+		Assert.AreEqual(Color.FromRgb(r: 0x00, g: 0x66, b: 0xCC), ((SolidColorBrush)themed).Color, "The Light theme colors the link.");
 	}
 
 	[TestMethod]
@@ -34,7 +33,7 @@ public sealed class HoverQuickFixLinkTests
 
 		var linkBrush = new SolidColorBrush(Colors.OrangeRed);
 
-		host.Panel.Resources[s_linkForegroundKey] = linkBrush;
+		host.Panel.Resources[LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground] = linkBrush;
 
 		UIElement panel = HoverSeam.CreateQuickFixPanel(new TextBlock { Text = "content" });
 
