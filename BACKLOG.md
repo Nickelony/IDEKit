@@ -237,19 +237,6 @@ administrator.
 
 Done when a run that may create links passes those tests.
 
-### ATOMIC-2 - Stage the content under the access control of the destination on Windows
-**Value 35 · S · platform · Nickelony.Toolkit.AtomicFiles**
-
-On Windows the writer stages the content in a file that takes the access control of its directory, and `File.Replace`
-merges the access control of the old file into it only at the publish. A destination whose access control removes
-an entry that the directory grants therefore has its new content readable through that entry from the first byte
-staged until the publish, and with `ignoreMetadataErrors` a merge that fails publishes the file that way. The
-guide states the second half and not the staging window. A Unix-like system creates the staged file with the mode of
-the destination, so the window exists on Windows only.
-
-Done when a test on Windows shows that the staged file carries the security descriptor of the destination before
-the first byte is written, or the guide states the window and the host action that closes it.
-
 ### INTEL-54 - Refresh an open code-action menu in place
 **Value 30 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
 

@@ -1,4 +1,6 @@
 using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 
 namespace Nickelony.Toolkit.AtomicFiles.Tests;
@@ -1421,6 +1423,55 @@ public sealed class AtomicFileWriterTests
 		Assert.AreEqual(mode, File.GetUnixFileMode(destination));
 		Assert.AreEqual("replacement", await File.ReadAllTextAsync(destination, Token));
 	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
+	public async Task WriteAsync_OnWindows_StagesWithTheAccessControlOfTheDestinationInsteadOfThatOfItsDirectory()
+	{
+		using var temp = new TemporaryDirectory();
+		string destination = await CreateFileAsync(temp, "original");
+
+		// The destination gets one entry for the current user and no inherited entry, which the directory of a test grants to other accounts.
+		SecurityIdentifier user = WindowsIdentity.GetCurrent().User!;
+		var security = new FileInfo(destination).GetAccessControl(AccessControlSections.Access);
+
+		security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+		security.AddAccessRule(new FileSystemAccessRule(user, FileSystemRights.FullControl, AccessControlType.Allow));
+		new FileInfo(destination).SetAccessControl(security);
+
+		string[] destinationRules = AccessRulesOf(destination);
+		string[] stagedRules = [];
+
+		string directory = temp.Path;
+
+		var options = new AtomicWriteOptions
+		{
+			Precondition = _ =>
+			{
+				stagedRules = AccessRulesOf(Assert.ContainsSingle(Directory.GetFiles(directory, "*.tmp")));
+				return Task.FromResult(true);
+			},
+		};
+
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destinationPath: destination, content: "replacement"u8.ToArray(), options, cancellationToken: Token);
+
+		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
+		Assert.AreSequenceEqual(destinationRules, stagedRules, "The staged file must be created with the access control of the destination.");
+		Assert.AreSequenceEqual(destinationRules, AccessRulesOf(destination));
+		Assert.AreEqual("replacement", await File.ReadAllTextAsync(destination, Token));
+	}
+
+	[SupportedOSPlatform("windows")]
+	private static string[] AccessRulesOf(string path) =>
+	[
+		.. new FileInfo(path)
+			.GetAccessControl(AccessControlSections.Access)
+			.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+			.Cast<FileSystemAccessRule>()
+			.Select(rule => $"{rule.IdentityReference.Value}|{rule.FileSystemRights}|{rule.AccessControlType}")
+			.Order(StringComparer.Ordinal),
+	];
 
 	// The precondition runs after the staging and before the publish, so it sees the staged file with the mode it was created with.
 	[UnsupportedOSPlatform("windows")]

@@ -231,6 +231,10 @@ Toolkit:
 - [ ] **2.14 (ATOMIC-2, PROC-9)** Stage under the destination's access control on Windows; confirm the child
   guard on Linux and macOS (triage of 2026-11-13). The Linux and macOS half needs a CI run after the owner's
   push, recorded in a `Status:` line as in 2.5.
+  Status: the Windows half is done (ATOMIC-2: the staged file is created with the access control list of the
+  destination, and a Windows test reads it before the publish). PROC-9 stays open in `BACKLOG.md`: the Linux and
+  macOS legs of a CI run after the push must pass the `PosixChildProcessGuardTests`, and a drive on each system
+  must show what the entry lists.
 - [x] **2.12** Phase gate and Opus review. Status: two Opus reviews at `7c6100698` (the language-server
   lifecycle: a retried recovery dispatch that overwrote a newer reconciliation; processes, files and the
   store: a staged file and a Windows backup file left beside a destination under contention, the cause of the

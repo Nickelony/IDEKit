@@ -158,10 +158,15 @@ first.
 
 ## The replacement is a new file
 
-On Windows, `File.Replace` carries the attributes and the access control entries of the old file over. The writer
-passes `ignoreMetadataErrors`, so a replace that cannot merge them still publishes the content, and the
-replacement can lack some of the old attributes or entries. The alternative is a save that fails on every network
-share that cannot merge them.
+On Windows, the writer reads the access control list of the old file before it stages and creates the staged file with
+it, the inherited entries made explicit, so the new content is never readable through an entry that the old list lacks,
+even between the staging and the publish. The preservation is best effort: a list that cannot be read or applied
+leaves the staged file with the entries of its directory, and the write goes on.
+
+`File.Replace` then carries the attributes and the access control entries of the old file over. The writer passes
+`ignoreMetadataErrors`, so a replace that cannot merge them still publishes the content, and the replacement can lack
+some of the old attributes or entries. The alternative is a save that fails on every network share that cannot merge
+them.
 
 On a Unix-like system the writer reads the old file's permission bits before it stages and creates the staged file with
 them, so the new content is never readable by more users than the old content was, even between the staging and the

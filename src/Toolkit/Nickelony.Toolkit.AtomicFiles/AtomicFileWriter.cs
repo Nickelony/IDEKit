@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
 
 namespace Nickelony.Toolkit.AtomicFiles;
 
@@ -9,13 +11,15 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, so after a crash
 /// or a power loss the destination holds either the old content or the complete new content. The staged file is removed on every path,
 /// except when it holds the only copy of the new content or another process keeps it open past the cleanup's retries. A Windows replace
-/// sets the old file aside beside the staged file while it runs, and the writer removes it when the write ends, or puts it back when the new content
-/// could not be moved into place. On a Unix-like system the staged file is created with the permission bits of the file it replaces, so the new
-/// content is never readable by more users than the old content was, and the bits are preserved on a best-effort basis: the process's umask
-/// can narrow the created file, and the writer re-applies the bits after the publish and ignores a failure. The destination's directory must exist,
-/// and the writer does not create it. A destination that is a symbolic link is written through to the file it points at, and the link stays.
-/// Nothing coordinates two writers of one destination: the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change
-/// that happened before the publish.
+/// sets the old file aside beside the staged file while it runs, and the writer removes it when the write ends, or puts it back when the new
+/// content could not be moved into place. On a Unix-like system the staged file is created with the permission bits of the file it replaces,
+/// so the new content is never readable by more users than the old content was, and the bits are preserved on a best-effort basis:
+/// the process's umask can narrow the created file, and the writer re-applies the bits after the publish and ignores a failure. On Windows the staged
+/// file is created with the access control list of the file it replaces, so no entry that the old list lacks reaches the staged content, and a list
+/// that cannot be read or applied leaves the staged file with the entries of its directory. The destination's directory must exist, and the writer
+/// does not create it. A destination that is a symbolic link is written through to the file it points at, and the link stays. Nothing coordinates two
+/// writers of one destination: the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened
+/// before the publish.
 /// </remarks>
 public sealed class AtomicFileWriter
 {
@@ -121,7 +125,10 @@ public sealed class AtomicFileWriter
 			// content was, even for the time between the staging and the publish.
 			UnixFileMode? destinationMode = CaptureUnixFileMode(publishPath, destinationExists: options.Mode != AtomicWriteMode.CreateNew);
 
-			await StageAsync(stagedPath, content, destinationMode, cancellationToken).ConfigureAwait(false);
+			// On Windows the staged file takes the access control list of the destination in the same way, from its first byte on.
+			FileSecurity? destinationSecurity = CaptureWindowsAccessControl(publishPath, destinationExists: options.Mode != AtomicWriteMode.CreateNew);
+
+			await StageAsync(stagedPath, content, destinationMode, destinationSecurity, cancellationToken).ConfigureAwait(false);
 
 			cancellationToken.ThrowIfCancellationRequested();
 
@@ -424,11 +431,13 @@ public sealed class AtomicFileWriter
 
 	// Stages the bytes in the chosen path and flushes them to the physical device. Without the flush a power loss can leave a zero-length
 	// destination behind a write that already reported success. On a Unix-like system the file is created with the permission bits of the
-	// destination; the special bits stay out of the creation mode because the publish restores them with the rest.
+	// destination; the special bits stay out of the creation mode because the publish restores them with the rest. On Windows the file is created
+	// with the access control list of the destination.
 	private static async Task StageAsync(
 		string stagedPath,
 		ReadOnlyMemory<byte> content,
 		UnixFileMode? destinationMode,
+		FileSecurity? destinationSecurity,
 		CancellationToken cancellationToken
 	)
 	{
@@ -444,7 +453,10 @@ public sealed class AtomicFileWriter
 		if (destinationMode is { } mode && !OperatingSystem.IsWindows())
 			streamOptions.UnixCreateMode = mode & PermissionBits;
 
-		FileStream stream = new(stagedPath, streamOptions);
+		FileStream stream =
+			OperatingSystem.IsWindows() && destinationSecurity is not null
+				? CreateWithAccessControl(stagedPath, streamOptions, destinationSecurity)
+				: new FileStream(stagedPath, streamOptions);
 
 		await using ConfiguredAsyncDisposable streamDisposal = stream.ConfigureAwait(false);
 
@@ -467,6 +479,50 @@ public sealed class AtomicFileWriter
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
 		{
 			return null;
+		}
+	}
+
+	// Returns the access control list of the destination, with the entries it inherits made explicit and its inheritance cut, so a file created with
+	// it holds exactly these entries. Only an existing file on Windows has one that is carried, and a failed read, including the read of a file that
+	// is absent, falls back to the entries that the directory grants instead of failing the write.
+	private static FileSecurity? CaptureWindowsAccessControl(string destinationPath, bool destinationExists)
+	{
+		if (!destinationExists || !OperatingSystem.IsWindows())
+			return null;
+
+		try
+		{
+			FileSecurity security = new FileInfo(destinationPath).GetAccessControl(AccessControlSections.Access);
+
+			security.SetAccessRuleProtection(isProtected: true, preserveInheritance: true);
+
+			return security;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException or InvalidOperationException)
+		{
+			return null;
+		}
+	}
+
+	// Creates the staged file with the access control list, so the entries stand before any content is written; a list that the system refuses
+	// leaves the file to the entries of its directory.
+	[SupportedOSPlatform("windows")]
+	private static FileStream CreateWithAccessControl(string stagedPath, FileStreamOptions streamOptions, FileSecurity security)
+	{
+		try
+		{
+			return new FileInfo(stagedPath).Create(
+				mode: FileMode.CreateNew,
+				rights: FileSystemRights.Write | FileSystemRights.Synchronize,
+				share: FileShare.None,
+				bufferSize: streamOptions.BufferSize,
+				options: streamOptions.Options,
+				fileSecurity: security
+			);
+		}
+		catch (Exception exception) when (exception is UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+		{
+			return new FileStream(stagedPath, streamOptions);
 		}
 	}
 
