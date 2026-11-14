@@ -79,6 +79,11 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
+			"Nickelony.CodeKit.Editor: EditorSurfaceSelectionForeground",
+			"The WPF Classic dictionary recolors the selected text with the system highlight text color, and Light and Dark keep the colors of the syntax; the Avalonia binding keeps them in every variant."
+		),
+
+		(
 			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipBackground",
 			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
 		),

@@ -14,6 +14,7 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover}" Color="#B3646464" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed}" Color="#99000000" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}" Color="#ADD6FF" />
+	<x:Null x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionForeground}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBackground}" Color="#F2F2F2" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineOutlineBrush}" Color="#EEEEEE" />
 	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineOutlineThickness}">1</sys:Double>

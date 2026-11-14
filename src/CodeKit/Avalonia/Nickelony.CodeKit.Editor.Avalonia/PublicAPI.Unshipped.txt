@@ -423,6 +423,7 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceForegro
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceLineNumbersForeground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceLinkForeground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceSelectionBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceSelectionForeground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceStyleClass.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarBorderBrush.get -> string!

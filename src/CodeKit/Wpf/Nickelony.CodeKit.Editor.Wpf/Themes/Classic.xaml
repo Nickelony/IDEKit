@@ -8,7 +8,7 @@
 	xmlns:local="clr-namespace:Nickelony.CodeKit.Editor.Wpf"
 	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
-	<!-- EditorSurface: the selection is translucent, so the text stays readable over it. -->
+	<!-- EditorSurface: the selection is the system highlight with its text color, as in every system control, because syntax colors do not read on it. -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceLineNumbersForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
@@ -16,7 +16,8 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackground}" Color="{x:Static SystemColors.ControlDarkColor}" Opacity="0.4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover}" Color="{x:Static SystemColors.ControlDarkColor}" Opacity="0.7" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed}" Color="{x:Static SystemColors.ControlDarkColor}" Opacity="0.9" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.4" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionForeground}" Color="{x:Static SystemColors.HighlightTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBackground}" Color="{x:Static SystemColors.GrayTextColor}" Opacity="0.25" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineOutlineBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
 	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineOutlineThickness}">0</sys:Double>
@@ -42,13 +43,13 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindMatchRendererMatchBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindMatchRendererCurrentMatchBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.8" />
 
-	<!-- DiffPanel: an added line takes the highlight and a removed line the gray text color, translucent so the text under them stays readable. -->
+	<!-- DiffPanel: an added line takes the highlight and a removed line the window text color, translucent at most as far as the text color still reads on the fill and the fill still differs from the window. -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelSplitterBackground}" Color="{x:Static SystemColors.ControlDarkColor}" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedLineBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.35" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedWordBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.7" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedLineBrush}" Color="{x:Static SystemColors.GrayTextColor}" Opacity="0.35" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedWordBrush}" Color="{x:Static SystemColors.GrayTextColor}" Opacity="0.7" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedLineBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.45" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedWordBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.55" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedLineBrush}" Color="{x:Static SystemColors.WindowTextColor}" Opacity="0.42" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedWordBrush}" Color="{x:Static SystemColors.WindowTextColor}" Opacity="0.47" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelActionIconBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
 
 	<!-- MergePanel -->
@@ -56,8 +57,8 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelSplitterBackground}" Color="{x:Static SystemColors.ControlDarkColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelTitleBackground}" Color="{x:Static SystemColors.ControlColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelTitleForeground}" Color="{x:Static SystemColors.ControlTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelConflictLineBrush}" Color="{x:Static SystemColors.HotTrackColor}" Opacity="0.4" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelResolvedLineBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.25" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelConflictLineBrush}" Color="{x:Static SystemColors.HotTrackColor}" Opacity="0.45" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelResolvedLineBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.45" />
 
 	<!-- OverviewRuler -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.OverviewRulerBackground}" Color="{x:Static SystemColors.ControlDarkColor}" Opacity="0.25" />

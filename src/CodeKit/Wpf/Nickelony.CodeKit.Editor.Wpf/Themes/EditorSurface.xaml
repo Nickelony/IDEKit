@@ -147,7 +147,7 @@
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceTextAreaStyle}" TargetType="{x:Type aeEditing:TextArea}">
 		<Setter Property="SelectionBrush" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}}" />
-		<Setter Property="SelectionForeground" Value="{x:Null}" />
+		<Setter Property="SelectionForeground" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionForeground}}" />
 		<Setter Property="SelectionBorder" Value="{x:Null}" />
 		<Setter Property="SelectionCornerRadius" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionRadius}}" />
 	</Style>

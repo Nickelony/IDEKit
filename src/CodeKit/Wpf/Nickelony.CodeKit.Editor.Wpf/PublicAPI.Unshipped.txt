@@ -423,6 +423,7 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceForeground.g
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLineNumbersForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLinkForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceSelectionBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceSelectionForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceTextAreaStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceTextViewStyle.get -> System.Windows.ComponentResourceKey!

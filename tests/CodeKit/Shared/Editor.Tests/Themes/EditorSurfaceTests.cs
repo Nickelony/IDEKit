@@ -108,7 +108,12 @@ public sealed class EditorSurfaceTests
 		EditorSurface.ApplyStyle(editor);
 
 		// The engine paints selected text in the highlight-text color and outlines the selection, which is white text on the pale Light fill.
+#if AVALONIAEDIT
 		Assert.IsNull(editor.TextArea.SelectionForeground);
+#else
+		// Under high contrast WPF loads Classic.xaml, which paints the selected text in the system highlight-text color on an opaque fill.
+		Assert.AreEqual(SystemParameters.HighContrast, editor.TextArea.SelectionForeground is not null);
+#endif // AVALONIAEDIT
 		Assert.IsNull(editor.TextArea.SelectionBorder);
 	}
 
