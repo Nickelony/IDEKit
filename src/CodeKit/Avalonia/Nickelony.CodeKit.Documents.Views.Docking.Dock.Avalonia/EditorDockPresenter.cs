@@ -22,8 +22,9 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 /// as one operation.
 /// </para>
 /// <para>
-/// The application adds <c>DockFluentTheme</c> to its styles, and the presenter turns the document selector of Dock off, so Ctrl+Tab stays
-/// with the key bindings of the host. A presenter belongs to the UI thread.
+/// The application adds <c>DockFluentTheme</c> to its styles. The presenter turns the document selector of Dock off, so Ctrl+Tab stays with the key
+/// bindings of the host, and restores the value it found when it is disposed. The switch is the static <c>DockSettings.SelectorEnabled</c>,
+/// so it holds for the whole process meanwhile. A presenter belongs to the UI thread.
 /// </para>
 /// </remarks>
 public sealed class EditorDockPresenter : IDisposable
@@ -37,6 +38,8 @@ public sealed class EditorDockPresenter : IDisposable
 	private readonly DockingSynchronizer _synchronizer;
 	private readonly DockingCloseCoalescer _coalescer;
 	private readonly IUiDispatcher _dispatcher;
+	private readonly ILogger _logger;
+	private readonly bool _wasSelectorEnabled;
 	private readonly List<Action> _unsubscribe = [];
 	private readonly Dictionary<Window, Action> _windowCleanups = [];
 
@@ -59,8 +62,10 @@ public sealed class EditorDockPresenter : IDisposable
 		_layout = layout;
 		_hooks = hooks;
 		_dispatcher = dispatcher;
+		_logger = logger ?? NullLogger.Instance;
 		_factory = new EditorDockFactory();
 
+		_wasSelectorEnabled = DockSettings.SelectorEnabled;
 		DockSettings.SelectorEnabled = false;
 
 		var area = new ProportionalDock { Id = "editor-area", Title = "Editors", Proportion = 0.75, VisibleDockables = _factory.CreateList<IDockable>() };
@@ -160,6 +165,8 @@ public sealed class EditorDockPresenter : IDisposable
 
 		_dragHold?.Dispose();
 		_synchronizer.Dispose();
+
+		DockSettings.SelectorEnabled = _wasSelectorEnabled;
 	}
 
 	// Every edit of the library is a proposal. The events of one operation raise one reconcile after the operation returned, and a close is canceled and
@@ -212,7 +219,7 @@ public sealed class EditorDockPresenter : IDisposable
 
 		e.Cancel = true;
 
-		_ = _coalescer.CloseAsync(tab);
+		_ = ReportFaultAsync(_coalescer.CloseAsync(tab));
 	}
 
 	// A window that opens gets the attachments of the host. A window that closes because its owner does belongs to the closing of the application,
@@ -272,7 +279,20 @@ public sealed class EditorDockPresenter : IDisposable
 
 		e.Cancel = true;
 
-		_ = _coalescer.CloseAsync(area);
+		_ = ReportFaultAsync(_coalescer.CloseAsync(area));
+	}
+
+	// A close that the library asked for runs in the background, so a fault of it, such as a hook that throws, has no caller to reach and is logged.
+	private async Task ReportFaultAsync(Task<EditorTabCloseResult> close)
+	{
+		try
+		{
+			_ = await close.ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_logger.LogError(exception, "A close that the dock asked for failed, so the tabs it names stay open.");
+		}
 	}
 
 	// A window that a person drags runs the move loop of the window system, which pumps the dispatcher, so the reconcile waits for the drop.

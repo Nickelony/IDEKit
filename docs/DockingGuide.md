@@ -101,7 +101,8 @@ window.Content = dock.Root;
   of the whole layout, because the layout owns the editor area.
 - **A close goes through the closer.** The presenter cancels each close of a document or a window and runs it
   through the `EditorTabCloser`, so the question about unsaved text comes first. A window that a drop emptied
-  closes without closing a tab, and a window that closes together with its owner closes none either.
+  closes without closing a tab, and a window that closes together with its owner closes none either. A close that
+  faults, such as a hook that throws, is logged and leaves its tabs open.
 - **A floating window keeps the bounds a person gives it.** The library raises no event for an edge resize or
   a snap of the window system, so the presenter asks for a reconcile on the `Resized` and `PositionChanged`
   events of the host window, and the layout takes the new bounds before the next change would put the window
@@ -111,6 +112,8 @@ window.Content = dock.Root;
   leave the tabs open and the layout saves as it was.
 - **Panels belong to the host.** A panel is no tab of the layout. The host gives its side, its share and whether it
   is shown, and the drop overlays let a panel only reorder inside its own tool dock. `CapturePanels` returns
-  `DockedPanelState` records and `RestorePanels` puts them back, because the serializers of Dock fail to read back
+  `DockedPanelState` records in the order of the tabs of each dock and `RestorePanels` puts them back, because the serializers of Dock fail to read back
   a layout of its Avalonia models. A host saves them beside the `EditorLayoutState` of `EditorLayout.Capture`.
-- **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host.
+- **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host. The switch is
+  `DockSettings.SelectorEnabled`, which holds for the whole process, and `Dispose` restores the value that the presenter
+  found.

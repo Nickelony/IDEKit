@@ -2,6 +2,8 @@ using Avalonia.Controls;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
 using Dock.Model.Core;
+using Dock.Settings;
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests;
@@ -145,6 +147,67 @@ public sealed class EditorDockPresenterTests
 			Assert.AreSame(split, Assert.ContainsSingle(scene.Area.VisibleDockables!), "The docks of the editor area are not replaced by a click in a panel.");
 			Assert.AreSame(tool, scene.RootDock.FocusedDockable);
 			Assert.AreEqual("[a] [b]", scene.ShowGroups());
+		});
+	}
+
+	[TestMethod]
+	public async Task TheDocumentSelectorOfTheLibrary_IsOffWhileThePresenterLives_AndTheValueItFoundReturnsWhenItIsDisposed()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			bool before = DockSettings.SelectorEnabled;
+
+			try
+			{
+				DockSettings.SelectorEnabled = true;
+
+				await using var scene = new DockTestHost();
+
+				Assert.IsFalse(DockSettings.SelectorEnabled);
+
+				scene.Presenter.Dispose();
+
+				Assert.IsTrue(DockSettings.SelectorEnabled);
+
+				scene.Presenter.Dispose();
+
+				Assert.IsTrue(DockSettings.SelectorEnabled, "A second disposal changes nothing.");
+			}
+			finally
+			{
+				DockSettings.SelectorEnabled = before;
+			}
+		});
+	}
+
+	[TestMethod]
+	public async Task ACloseThatTheLibraryAskedForAndThatFaults_IsLoggedAndTheTabStaysOpen()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			using var logger = new RecordingLogger();
+			await using var scene = new DockTestHost(logger);
+
+			_ = scene.Open("a");
+
+			EditorTab b = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Closer.Dispose();
+			scene.Factory.CloseDockable(scene.DocumentOf("b"));
+
+			await HeadlessTestHelpers.WaitUntilAsync(
+				() =>
+				{
+					DockTestHost.Settle();
+					return logger.HasEntryAtLeast(LogLevel.Error);
+				},
+
+				"The fault of the close was not reported."
+			);
+
+			Assert.IsTrue(b.IsOpen);
 		});
 	}
 

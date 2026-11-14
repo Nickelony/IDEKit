@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Microsoft.Extensions.Logging;
 using Avalonia.Threading;
 using Dock.Avalonia.Controls;
 using Dock.Model.Avalonia.Controls;
@@ -22,7 +23,8 @@ internal sealed class DockTestHost : IAsyncDisposable
 	private readonly DocumentViewCoordinator _coordinator;
 	private readonly Window _window;
 
-	public DockTestHost()
+	/// <param name="logger">The logger of the presenter, or <see langword="null"/> to log nothing.</param>
+	public DockTestHost(ILogger? logger = null)
 	{
 		UiDispatcher dispatcher = UiDispatcher.FromCurrent();
 
@@ -53,7 +55,9 @@ internal sealed class DockTestHost : IAsyncDisposable
 					Attached.Add(window);
 					return new Attachment(this);
 				},
-			}
+			},
+
+			logger
 		);
 
 		_window = new Window { Content = Presenter.Root, Width = 900, Height = 600 };

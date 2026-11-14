@@ -6,6 +6,8 @@
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 		<PackageTags>docking;dock;floating-windows;editor-layout;avalonia;nickelony</PackageTags>
 		<EditorEngine>Avalonia</EditorEngine>
+		<!-- CA1848 is not enforced: this package logs direct diagnostics through the ILogger extension methods (CONVENTIONS.md, rule L1). -->
+		<NoWarn>$(NoWarn);CA1848</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
