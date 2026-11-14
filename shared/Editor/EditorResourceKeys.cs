@@ -113,6 +113,12 @@ public static class EditorResourceKeys
 	/// <summary>The fill of the current find match.</summary>
 	public static ResourceKey FindMatchRendererCurrentMatchBrush { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererCurrentMatchBrush));
 
+	/// <summary>The background of the diff panel, which shows around its editors.</summary>
+	public static ResourceKey DiffPanelBackground { get; } = Create(typeof(DiffPanel), nameof(DiffPanelBackground));
+
+	/// <summary>The background of the bar between the two editors of a side-by-side diff.</summary>
+	public static ResourceKey DiffPanelSplitterBackground { get; } = Create(typeof(DiffPanel), nameof(DiffPanelSplitterBackground));
+
 	/// <summary>
 	/// The background of a line that the modified side of a diff added; a translucent fill, so the text and the selection show through.
 	/// </summary>
@@ -129,6 +135,18 @@ public static class EditorResourceKeys
 
 	/// <summary>The fill of the revert, stage, accept and reject icons in the gutters of a diff, a merge and an inline review.</summary>
 	public static ResourceKey DiffPanelActionIconBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelActionIconBrush));
+
+	/// <summary>The background of the merge panel, which shows around its editors.</summary>
+	public static ResourceKey MergePanelBackground { get; } = Create(typeof(MergePanel), nameof(MergePanelBackground));
+
+	/// <summary>The background of the bars between the editors of a merge.</summary>
+	public static ResourceKey MergePanelSplitterBackground { get; } = Create(typeof(MergePanel), nameof(MergePanelSplitterBackground));
+
+	/// <summary>The background of the caption above an editor of a merge.</summary>
+	public static ResourceKey MergePanelTitleBackground { get; } = Create(typeof(MergePanel), nameof(MergePanelTitleBackground));
+
+	/// <summary>The color of the text of the caption above an editor of a merge.</summary>
+	public static ResourceKey MergePanelTitleForeground { get; } = Create(typeof(MergePanel), nameof(MergePanelTitleForeground));
 
 	/// <summary>The background of the lines of a conflict that a merge has no decision for.</summary>
 	public static ResourceKey MergePanelConflictLineBrush { get; } = Create(typeof(MergePanel), nameof(MergePanelConflictLineBrush));

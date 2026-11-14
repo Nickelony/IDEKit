@@ -534,3 +534,15 @@ Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.Indentat
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IndentationPolicy.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IsEnabled.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IsEnabled.set -> void
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelSplitterBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelSplitterBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelTitleBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelTitleForeground.get -> string!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.LayoutProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.Diff.DiffLayoutMode>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.BaseTitleProperty -> Avalonia.StyledProperty<string!>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentTitleProperty -> Avalonia.StyledProperty<string!>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IncomingTitleProperty -> Avalonia.StyledProperty<string!>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResultTitleProperty -> Avalonia.StyledProperty<string!>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ShowBaseProperty -> Avalonia.StyledProperty<bool>!

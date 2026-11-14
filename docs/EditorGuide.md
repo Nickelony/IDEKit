@@ -751,6 +751,12 @@ panel.Layout = DiffLayoutMode.Inline;
 - **The panel configures its editors for the diff only.** `SyntaxHighlighting` sets the highlighting definition of
   `OriginalEditor`, `ModifiedEditor` and `InlineEditor` in one assignment, and `ConfigureEditors` runs one action on
   each of them for the font, the options or a highlighting that is not a definition, such as a TextMate session.
+- **The panel is a lookless control.** It creates its three editors itself, so a host configures them with no template, and
+  its default template shows each in a content presenter named `PART_OriginalEditorHost`, `PART_ModifiedEditorHost` or
+  `PART_InlineEditorHost`. `Layout` is the state, which a WPF template triggers on and an Avalonia theme selects as
+  `:inline`. The background and the bar between the editors are the `DiffPanelBackground` and
+  `DiffPanelSplitterBackground` keys, and the [theming guide](ThemingGuide.md) says how a host includes the theme and
+  overrides a key.
 
 The change markers of an ordinary editor are not part of the panel: `UnsavedChangesTracker` marks the lines that differ
 from the saved text with the same line diff, and `ChangeMarkerMargin` draws them.
@@ -794,6 +800,11 @@ string merged = panel.ResultText;
   `EditorResourceKeys` that start with `MergePanel`, and the tints of the sides are the keys of the diff view.
 - **The same hooks as the diff view.** `SyntaxHighlighting` and `ConfigureEditors` reach every editor of the
   panel, and the titles above the editors are properties.
+- **The panel is a lookless control.** Its default template shows each editor in a content presenter named
+  `PART_IncomingEditorHost`, `PART_CurrentEditorHost`, `PART_BaseEditorHost` or `PART_ResultEditorHost`, and the grid
+  that holds the sides is `PART_Sides`, whose fifth column holds the base. `ShowBase` is the state, which a WPF
+  template triggers on and an Avalonia theme selects as `:show-base`, and the captions are properties that the template
+  binds. The background, the bars and the captions are keys of `EditorResourceKeys` that start with `MergePanel`.
 
 The engine-free `MergeSession` in `Nickelony.CodeKit.Editor.Diff` holds the logic of the panel and has no editor,
 so a host with another control drives it the same way: show `InitialText`, apply the `DiffEdit` that `Resolve`

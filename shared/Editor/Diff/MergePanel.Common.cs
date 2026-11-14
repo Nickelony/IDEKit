@@ -1,9 +1,8 @@
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIAEDIT
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
+using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -44,9 +43,30 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// The panel configures its editors only for the merge, so a host sets the syntax highlighting of all of them with <see cref="SyntaxHighlighting"/>
 /// and the font and the other editor options with <see cref="ConfigureEditors"/>.
 /// </para>
+/// <para>
+/// The panel is a lookless control. It creates its four editors itself, so a test or a host configures them without a template,
+/// and the default template shows each in a content presenter that it names <c>PART_IncomingEditorHost</c>, <c>PART_CurrentEditorHost</c>,
+/// <c>PART_BaseEditorHost</c> and <c>PART_ResultEditorHost</c>, and it names
+/// the grid that holds the sides <c>PART_Sides</c>, whose fifth column holds the base and which the panel widens while <see cref="ShowBase"/> is set.
+/// A template that lacks a part shows no editor there. The captions are properties that the template binds, and the state is <see cref="ShowBase"/>:
+/// a WPF template triggers on it, and an Avalonia theme selects <c>:show-base</c>. The look is a key of <see cref="EditorResourceKeys"/>
+/// that starts with <c>MergePanel</c>, or a standard property of the control.
+/// </para>
 /// </remarks>
-public sealed class MergePanel : Grid
+public sealed partial class MergePanel
 {
+	/// <summary>The name that assistive technology reads for a panel that the host did not name.</summary>
+	internal const string AutomationName = "Merge";
+
+	internal const string IncomingEditorHostPartName = "PART_IncomingEditorHost";
+	internal const string CurrentEditorHostPartName = "PART_CurrentEditorHost";
+	internal const string BaseEditorHostPartName = "PART_BaseEditorHost";
+	internal const string ResultEditorHostPartName = "PART_ResultEditorHost";
+	internal const string SidesPartName = "PART_Sides";
+
+	/// <summary>The index of the column of the base editor in the grid of <c>PART_Sides</c>.</summary>
+	internal const int BaseColumnIndex = 4;
+
 	private const string AcceptIconData = "M 3,0 L 7,0 L 7,5 L 10,5 L 5,10 L 0,5 L 3,5 Z";
 
 	private static readonly DiffOptions s_sideOptions = new() { MaxComputationTime = TimeSpan.FromSeconds(1) };
@@ -55,15 +75,6 @@ public sealed class MergePanel : Grid
 	private readonly TextEditor _currentEditor = new();
 	private readonly TextEditor _incomingEditor = new();
 	private readonly TextEditor _resultEditor = new();
-
-	private readonly TextBlock _baseTitle = new() { Text = "Base" };
-	private readonly TextBlock _currentTitle = new() { Text = "Current" };
-	private readonly TextBlock _incomingTitle = new() { Text = "Incoming" };
-	private readonly TextBlock _resultTitle = new() { Text = "Result" };
-
-	private readonly ColumnDefinition _baseColumn = new() { Width = new GridLength(0.0) };
-	private readonly Grid _basePane;
-	private readonly GridSplitter _baseSplitter = new();
 
 	private readonly MergeRegionRenderer _currentRegions;
 	private readonly MergeRegionRenderer _incomingRegions;
@@ -74,6 +85,13 @@ public sealed class MergePanel : Grid
 
 	private readonly MergeConflictMargin _currentMargin;
 	private readonly MergeConflictMargin _incomingMargin;
+
+	private ContentPresenter? _incomingHost;
+	private ContentPresenter? _currentHost;
+	private ContentPresenter? _baseHost;
+	private ContentPresenter? _resultHost;
+
+	private Grid? _sides;
 
 	private MergeSession _session = new(ThreeWayMerger.Merge(string.Empty, string.Empty, string.Empty));
 
@@ -102,59 +120,6 @@ public sealed class MergePanel : Grid
 
 		_currentEditor.TextArea.LeftMargins.Add(_currentMargin);
 		_incomingEditor.TextArea.LeftMargins.Add(_incomingMargin);
-
-		var sides = new Grid();
-
-		sides.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
-		sides.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		sides.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
-		sides.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		sides.ColumnDefinitions.Add(_baseColumn);
-
-		_basePane = CreatePane(_baseTitle, _baseEditor);
-
-		Grid incomingPane = CreatePane(_incomingTitle, _incomingEditor);
-		Grid currentPane = CreatePane(_currentTitle, _currentEditor);
-
-		GridSplitter sideSplitter = CreateVerticalSplitter(_baseSplitter);
-
-		GridSplitter incomingSplitter = CreateVerticalSplitter(new GridSplitter());
-
-		SetColumn(incomingPane, 0);
-		SetColumn(incomingSplitter, 1);
-		SetColumn(currentPane, 2);
-		SetColumn(sideSplitter, 3);
-		SetColumn(_basePane, 4);
-
-		sides.Children.Add(incomingPane);
-		sides.Children.Add(incomingSplitter);
-		sides.Children.Add(currentPane);
-		sides.Children.Add(sideSplitter);
-		sides.Children.Add(_basePane);
-
-		RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.0, GridUnitType.Star) });
-		RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-		RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.0, GridUnitType.Star) });
-
-		var horizontalSplitter = new GridSplitter
-		{
-			Height = 5.0,
-			HorizontalAlignment = HorizontalAlignment.Stretch,
-			VerticalAlignment = VerticalAlignment.Stretch,
-		};
-
-		Grid resultPane = CreatePane(_resultTitle, _resultEditor);
-
-		SetRow(sides, 0);
-		SetRow(horizontalSplitter, 1);
-		SetRow(resultPane, 2);
-
-		Children.Add(sides);
-		Children.Add(horizontalSplitter);
-		Children.Add(resultPane);
-
-		DiffEditorOperations.SetVisible(_baseSplitter, false);
-		DiffEditorOperations.SetVisible(_basePane, false);
 
 		_resultEditor.Document.Changed += HandleResultChanged;
 		_resultEditor.Document.TextChanged += (_, _) => ResultTextChanged?.Invoke(this, EventArgs.Empty);
@@ -195,50 +160,23 @@ public sealed class MergePanel : Grid
 	/// <summary>The conflict that holds the caret of the result editor, or <see langword="null"/> when the caret is outside every conflict.</summary>
 	public MergeSegment? ConflictAtCaret => FindConflict(_resultEditor.CaretOffset);
 
-	/// <summary>Whether the base shows as a third editor beside the two sides. The default is <see langword="false"/>.</summary>
-	public bool ShowBase
-	{
-		get => _baseColumn.Width.Value > 0.0;
-		set
-		{
-			_baseColumn.Width = value ? new GridLength(1.0, GridUnitType.Star) : new GridLength(0.0);
+	/// <summary>The number of times the template was applied, which stays at one while the panel loads merges and resolves conflicts.</summary>
+	internal int TemplateApplyCount { get; private set; }
 
-			DiffEditorOperations.SetVisible(_baseSplitter, value);
-			DiffEditorOperations.SetVisible(_basePane, value);
-		}
-	}
+	/// <summary>The part that shows <see cref="IncomingEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? IncomingHostPart => _incomingHost;
 
-	/// <summary>The caption above the incoming editor. The default is "Incoming".</summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public string IncomingTitle
-	{
-		get => _incomingTitle.Text ?? string.Empty;
-		set => _incomingTitle.Text = value ?? throw new ArgumentNullException(nameof(value));
-	}
+	/// <summary>The part that shows <see cref="CurrentEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? CurrentHostPart => _currentHost;
 
-	/// <summary>The caption above the current editor. The default is "Current".</summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public string CurrentTitle
-	{
-		get => _currentTitle.Text ?? string.Empty;
-		set => _currentTitle.Text = value ?? throw new ArgumentNullException(nameof(value));
-	}
+	/// <summary>The part that shows <see cref="BaseEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? BaseHostPart => _baseHost;
 
-	/// <summary>The caption above the base editor. The default is "Base".</summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public string BaseTitle
-	{
-		get => _baseTitle.Text ?? string.Empty;
-		set => _baseTitle.Text = value ?? throw new ArgumentNullException(nameof(value));
-	}
+	/// <summary>The part that shows <see cref="ResultEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? ResultHostPart => _resultHost;
 
-	/// <summary>The caption above the result editor. The default is "Result".</summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public string ResultTitle
-	{
-		get => _resultTitle.Text ?? string.Empty;
-		set => _resultTitle.Text = value ?? throw new ArgumentNullException(nameof(value));
-	}
+	/// <summary>The grid that holds the sides above the result, or <see langword="null"/> while the template lacks it.</summary>
+	internal Grid? SidesPart => _sides;
 
 	/// <summary>The syntax highlighting of the base, current, incoming and result editors.</summary>
 	/// <remarks>
@@ -375,6 +313,39 @@ public sealed class MergePanel : Grid
 	/// </remarks>
 	public bool GoToPreviousConflict() => GoTo(_session.FindPreviousUnresolved(_resultEditor.CaretOffset));
 
+	// An editor has one parent, so the host of an earlier template lets it go before the host of the new template takes it.
+	private static void Host(ref ContentPresenter? current, ContentPresenter? next, TextEditor editor)
+	{
+		if (current is not null)
+			current.Content = null;
+
+		current = next;
+
+		if (next is not null)
+			next.Content = editor;
+	}
+
+	private void CountTemplate() => TemplateApplyCount++;
+
+	private void AttachParts(ContentPresenter? incomingHost, ContentPresenter? currentHost, ContentPresenter? baseHost, ContentPresenter? resultHost, Grid? sides)
+	{
+		Host(ref _incomingHost, incomingHost, _incomingEditor);
+		Host(ref _currentHost, currentHost, _currentEditor);
+		Host(ref _baseHost, baseHost, _baseEditor);
+		Host(ref _resultHost, resultHost, _resultEditor);
+
+		_sides = sides;
+
+		UpdateBaseColumn();
+	}
+
+	// The base takes an equal share of the width beside the two sides while it shows, and none while it does not.
+	private void UpdateBaseColumn()
+	{
+		if (_sides is { } sides && sides.ColumnDefinitions.Count > BaseColumnIndex)
+			sides.ColumnDefinitions[BaseColumnIndex].Width = ShowBase ? new GridLength(1.0, GridUnitType.Star) : new GridLength(0.0);
+	}
+
 	private static MergeRegionRenderer AttachRegions(TextEditor editor)
 	{
 		var renderer = new MergeRegionRenderer(editor.TextArea.TextView);
@@ -389,33 +360,6 @@ public sealed class MergePanel : Grid
 		editor.TextArea.TextView.BackgroundRenderers.Add(renderer);
 
 		return renderer;
-	}
-
-	private static Grid CreatePane(TextBlock title, TextEditor editor)
-	{
-		var pane = new Grid();
-
-		pane.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-		pane.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1.0, GridUnitType.Star) });
-
-		title.Margin = new Thickness(left: 6.0, top: 2.0, right: 6.0, bottom: 2.0);
-
-		SetRow(title, 0);
-		SetRow(editor, 1);
-
-		pane.Children.Add(title);
-		pane.Children.Add(editor);
-
-		return pane;
-	}
-
-	private static GridSplitter CreateVerticalSplitter(GridSplitter splitter)
-	{
-		splitter.Width = 5.0;
-		splitter.HorizontalAlignment = HorizontalAlignment.Stretch;
-		splitter.VerticalAlignment = VerticalAlignment.Stretch;
-
-		return splitter;
 	}
 
 	private int GetConflictIndex(MergeSegment conflict)

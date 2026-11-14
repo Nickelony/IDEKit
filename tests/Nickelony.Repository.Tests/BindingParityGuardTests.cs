@@ -163,6 +163,8 @@ public sealed class BindingParityGuardTests
 		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("Editor: Wpf only: FindReplace.FindBar.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("Editor: Avalonia only: FindReplace.FindBar.OnAttachedToVisualTree", "Avalonia reports a missing template when the control is attached, and a WPF control finds its theme in the assembly."),
+		("Editor: Wpf only: Diff.DiffPanel.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
+		("Editor: Wpf only: Diff.MergePanel.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
 		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
 		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
 		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),

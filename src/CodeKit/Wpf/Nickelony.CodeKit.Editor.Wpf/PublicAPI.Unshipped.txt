@@ -539,3 +539,17 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelRemovedLineBrush
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelRemovedWordBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelConflictLineBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelResolvedLineBrush.get -> System.Windows.ComponentResourceKey!
+override Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.OnApplyTemplate() -> void
+override Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.OnApplyTemplate() -> void
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelSplitterBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelSplitterBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelTitleBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelTitleForeground.get -> System.Windows.ComponentResourceKey!
+static readonly Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.LayoutProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.BaseTitleProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentTitleProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.IncomingTitleProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResultTitleProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ShowBaseProperty -> System.Windows.DependencyProperty!

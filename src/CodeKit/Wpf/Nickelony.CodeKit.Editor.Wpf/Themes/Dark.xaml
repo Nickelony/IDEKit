@@ -33,6 +33,8 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindMatchRendererCurrentMatchBrush}" Color="#B3EA5C00" />
 
 	<!-- DiffPanel -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelBackground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelSplitterBackground}" Color="#3C3C3C" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedLineBrush}" Color="#402EA043" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedWordBrush}" Color="#802EA043" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedLineBrush}" Color="#40F85149" />
@@ -40,6 +42,10 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelActionIconBrush}" Color="#E0A0A0A0" />
 
 	<!-- MergePanel -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelBackground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelSplitterBackground}" Color="#3C3C3C" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelTitleBackground}" Color="#252526" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelTitleForeground}" Color="#CCCCCC" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelConflictLineBrush}" Color="#50D29922" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelResolvedLineBrush}" Color="#382F81F7" />
 </ResourceDictionary>

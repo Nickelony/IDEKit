@@ -70,8 +70,8 @@ IDisposable gutter = EditorGutter.Apply(editor); // padded line numbers, a marke
 
 - The binding depends only on `Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text` (plus AvalonEdit), so it takes no logging dependency
   and never pulls in the document store.
-- The look is a theme. `FindBar` is a lookless control, `EditorResourceKeys` declares the keys of the find bar, the find matches and the editor
-  surface, and a style or a template of the bar restyles it. High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every
+- The look is a theme. `FindBar`, `DiffPanel` and `MergePanel` are lookless controls, `EditorResourceKeys` declares the keys of the find bar, the find matches, the diff and merge surfaces and the editor
+  surface, and a style or a template of a control restyles it. High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every
   key from `SystemColors`, and a merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - The language-feature controllers ship separately as `Nickelony.CodeKit.LanguageFeatures.Wpf`.
 - The [editor usage guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorUsageGuide.md)

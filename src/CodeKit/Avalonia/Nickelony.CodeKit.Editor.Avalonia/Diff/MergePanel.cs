@@ -1,0 +1,113 @@
+using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Nickelony.Toolkit.Theming.Avalonia;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
+
+public sealed partial class MergePanel : TemplatedControl
+{
+	/// <summary>Identifies the <see cref="ShowBase"/> styled property.</summary>
+	public static readonly StyledProperty<bool> ShowBaseProperty = AvaloniaProperty.Register<MergePanel, bool>(nameof(ShowBase));
+
+	/// <summary>Identifies the <see cref="IncomingTitle"/> styled property.</summary>
+	public static readonly StyledProperty<string> IncomingTitleProperty = AvaloniaProperty.Register<MergePanel, string>(nameof(IncomingTitle), "Incoming", validate: static value => value is not null);
+
+	/// <summary>Identifies the <see cref="CurrentTitle"/> styled property.</summary>
+	public static readonly StyledProperty<string> CurrentTitleProperty = AvaloniaProperty.Register<MergePanel, string>(nameof(CurrentTitle), "Current", validate: static value => value is not null);
+
+	/// <summary>Identifies the <see cref="BaseTitle"/> styled property.</summary>
+	public static readonly StyledProperty<string> BaseTitleProperty = AvaloniaProperty.Register<MergePanel, string>(nameof(BaseTitle), "Base", validate: static value => value is not null);
+
+	/// <summary>Identifies the <see cref="ResultTitle"/> styled property.</summary>
+	public static readonly StyledProperty<string> ResultTitleProperty = AvaloniaProperty.Register<MergePanel, string>(nameof(ResultTitle), "Result", validate: static value => value is not null);
+
+	static MergePanel()
+	{
+		FocusableProperty.OverrideDefaultValue<MergePanel>(false);
+
+		ShowBaseProperty.Changed.AddClassHandler<MergePanel>(static (panel, e) =>
+		{
+			panel.PseudoClasses.Set(":show-base", e.NewValue is true);
+			panel.UpdateBaseColumn();
+		});
+	}
+
+	/// <summary>
+	/// Whether the base shows as a third editor beside the two sides; a theme selects <c>:show-base</c>. The default is <see langword="false"/>.
+	/// </summary>
+	public bool ShowBase
+	{
+		get => GetValue(ShowBaseProperty);
+		set => SetValue(ShowBaseProperty, value);
+	}
+
+	/// <summary>The caption above the incoming editor. The default is "Incoming".</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	public string IncomingTitle
+	{
+		get => GetValue(IncomingTitleProperty);
+		set => SetValue(IncomingTitleProperty, value ?? throw new ArgumentNullException(nameof(value)));
+	}
+
+	/// <summary>The caption above the current editor. The default is "Current".</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	public string CurrentTitle
+	{
+		get => GetValue(CurrentTitleProperty);
+		set => SetValue(CurrentTitleProperty, value ?? throw new ArgumentNullException(nameof(value)));
+	}
+
+	/// <summary>The caption above the base editor. The default is "Base".</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	public string BaseTitle
+	{
+		get => GetValue(BaseTitleProperty);
+		set => SetValue(BaseTitleProperty, value ?? throw new ArgumentNullException(nameof(value)));
+	}
+
+	/// <summary>The caption above the result editor. The default is "Result".</summary>
+	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	public string ResultTitle
+	{
+		get => GetValue(ResultTitleProperty);
+		set => SetValue(ResultTitleProperty, value ?? throw new ArgumentNullException(nameof(value)));
+	}
+
+	/// <inheritdoc/>
+	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+	{
+		base.OnApplyTemplate(e);
+
+		CountTemplate();
+
+		AttachParts(
+			incomingHost: e.NameScope.Find<ContentPresenter>(IncomingEditorHostPartName),
+			currentHost: e.NameScope.Find<ContentPresenter>(CurrentEditorHostPartName),
+			baseHost: e.NameScope.Find<ContentPresenter>(BaseEditorHostPartName),
+			resultHost: e.NameScope.Find<ContentPresenter>(ResultEditorHostPartName),
+			sides: e.NameScope.Find<Grid>(SidesPartName)
+		);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		MissingTemplateReporter.ReportIfMissing(this, EditorResourceKeys.ThemeUri);
+	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new MergePanelAutomationPeer(this);
+
+	private sealed class MergePanelAutomationPeer(MergePanel owner) : ControlAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+
+		protected override string GetClassNameCore() => nameof(MergePanel);
+
+		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+	}
+}

@@ -1,7 +1,18 @@
-<!-- The Light, Dark and HighContrast values of the keys of DiffPanel, which the highlight renderer, the gutters of a diff and the rows of a review read. -->
-<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+<!--
+	The Light, Dark and HighContrast values of the keys of DiffPanel, which the highlight renderer, the gutters of a diff and the rows of a review
+	read too, and the control theme of the panel: three content presenters for the editors, with the bar between the two sides. The inline layout
+	shows one editor over the full width and hides the two sides.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.Editor.Avalonia.Diff"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DiffPanelBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="DiffPanelSplitterBackground" Color="#E5E5E5" />
 			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#302EA043" />
 			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#702EA043" />
 			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#30F85149" />
@@ -10,6 +21,8 @@
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DiffPanelBackground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="DiffPanelSplitterBackground" Color="#3C3C3C" />
 			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#402EA043" />
 			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#802EA043" />
 			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#40F85149" />
@@ -18,6 +31,8 @@
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DiffPanelBackground" Color="#000000" />
+			<SolidColorBrush x:Key="DiffPanelSplitterBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#591AEBFF" />
 			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#B31AEBFF" />
 			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#59FFFF00" />
@@ -25,4 +40,31 @@
 			<SolidColorBrush x:Key="DiffPanelActionIconBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:DiffPanel}" TargetType="local:DiffPanel">
+		<Setter Property="Background" Value="{DynamicResource DiffPanelBackground}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Grid Background="{TemplateBinding Background}" ColumnDefinitions="*,Auto,*">
+					<ContentPresenter Name="PART_OriginalEditorHost" Grid.Column="0" />
+					<GridSplitter Name="Splitter" Grid.Column="1" Width="5" Background="{DynamicResource DiffPanelSplitterBackground}" />
+					<ContentPresenter Name="PART_ModifiedEditorHost" Grid.Column="2" />
+					<ContentPresenter Name="PART_InlineEditorHost" Grid.Column="0" Grid.ColumnSpan="3" IsVisible="False" />
+				</Grid>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:inline /template/ ContentPresenter#PART_OriginalEditorHost">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+		<Style Selector="^:inline /template/ GridSplitter#Splitter">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+		<Style Selector="^:inline /template/ ContentPresenter#PART_ModifiedEditorHost">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+		<Style Selector="^:inline /template/ ContentPresenter#PART_InlineEditorHost">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+	</ControlTheme>
 </ResourceDictionary>

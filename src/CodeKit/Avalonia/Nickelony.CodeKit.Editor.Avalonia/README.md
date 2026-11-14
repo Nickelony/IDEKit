@@ -76,8 +76,8 @@ IDisposable gutter = EditorGutter.Apply(editor); // padded line numbers, a marke
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.
 - The binding depends only on `Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text` (plus AvaloniaEdit), so it takes no logging dependency
   and never pulls in the document store.
-- The look is a theme. `FindBar` is a lookless control, `EditorResourceKeys` declares the keys of the find bar, the find matches and the editor
-  surface, and a control theme or a style restyles it. A `FindBar` without the include draws no look and logs one warning
+- The look is a theme. `FindBar`, `DiffPanel` and `MergePanel` are lookless controls, `EditorResourceKeys` declares the keys of the find bar, the find matches, the diff and merge surfaces and the editor
+  surface, and a control theme or a style restyles it. A control without the include draws no look and logs one warning
   that names the address to include. High contrast is the `HighContrast` variant of `Nickelony.Toolkit.Theming.Avalonia`, which a host selects
   while the platform asks for it.
 - The language-feature controllers ship separately as `Nickelony.CodeKit.LanguageFeatures.Avalonia`.

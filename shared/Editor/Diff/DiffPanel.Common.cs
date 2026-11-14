@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIAEDIT
 using Avalonia.Controls;
-using Avalonia.Layout;
+using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit;
@@ -11,7 +11,6 @@ using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 #else
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -45,9 +44,24 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// so a host sets the syntax highlighting of all of them with <see cref="SyntaxHighlighting"/> and the font and the other editor options
 /// with <see cref="ConfigureEditors"/>.
 /// </para>
+/// <para>
+/// The panel is a lookless control. The panel creates
+/// its three editors itself, so a test or a host configures them without a template, and the default template shows each in a content
+/// presenter that it names <c>PART_OriginalEditorHost</c>, <c>PART_ModifiedEditorHost</c> and <c>PART_InlineEditorHost</c>; a template that lacks
+/// a part shows no editor there. The state is <see cref="Layout"/>: a WPF template triggers on the value <c>Inline</c>, and an Avalonia theme selects
+/// the pseudo-class <c>:inline</c>. The look is a key of <see cref="EditorResourceKeys"/> that starts with <c>DiffPanel</c>, or a standard property
+/// of the control.
+/// </para>
 /// </remarks>
-public sealed class DiffPanel : Grid
+public sealed partial class DiffPanel
 {
+	/// <summary>The name that assistive technology reads for a panel that the host did not name.</summary>
+	internal const string AutomationName = "Diff";
+
+	internal const string OriginalEditorHostPartName = "PART_OriginalEditorHost";
+	internal const string ModifiedEditorHostPartName = "PART_ModifiedEditorHost";
+	internal const string InlineEditorHostPartName = "PART_InlineEditorHost";
+
 	private const string RevertIconData = "M 0,5 L 5,0 L 5,3 L 10,3 L 10,7 L 5,7 L 5,10 Z";
 	private const string StageIconData = "M 10,5 L 5,0 L 5,3 L 0,3 L 0,7 L 5,7 L 5,10 Z";
 
@@ -56,8 +70,6 @@ public sealed class DiffPanel : Grid
 	private readonly TextEditor _originalEditor = new();
 	private readonly TextEditor _modifiedEditor = new();
 	private readonly TextEditor _inlineEditor = new();
-
-	private readonly GridSplitter _splitter = new();
 
 	private readonly DiffHighlightRenderer _originalRenderer;
 	private readonly DiffHighlightRenderer _modifiedRenderer;
@@ -68,8 +80,11 @@ public sealed class DiffPanel : Grid
 
 	private readonly DispatcherTimer _refreshTimer = new() { Interval = s_refreshDelay };
 
+	private ContentPresenter? _originalHost;
+	private ContentPresenter? _modifiedHost;
+	private ContentPresenter? _inlineHost;
+
 	private DiffOptions _options = new() { MaxComputationTime = TimeSpan.FromSeconds(1) };
-	private DiffLayoutMode _layout;
 	private DiffResult _result = LineDiffer.Compare(string.Empty, string.Empty);
 	private List<int> _inlineChangeStarts = [];
 	private bool _isSyncingScroll;
@@ -91,26 +106,6 @@ public sealed class DiffPanel : Grid
 		_originalEditor.TextArea.LeftMargins.Add(_stageMargin);
 		_modifiedEditor.TextArea.LeftMargins.Add(_revertMargin);
 
-		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
-		ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
-
-		_splitter.Width = 5.0;
-		_splitter.HorizontalAlignment = HorizontalAlignment.Stretch;
-		_splitter.VerticalAlignment = VerticalAlignment.Stretch;
-
-		SetColumn(_originalEditor, 0);
-		SetColumn(_splitter, 1);
-		SetColumn(_modifiedEditor, 2);
-		SetColumn(_inlineEditor, 0);
-
-		SetColumnSpan(_inlineEditor, 3);
-
-		Children.Add(_originalEditor);
-		Children.Add(_splitter);
-		Children.Add(_modifiedEditor);
-		Children.Add(_inlineEditor);
-
 		_originalEditor.Document.TextChanged += HandleOriginalTextChanged;
 		_modifiedEditor.Document.TextChanged += HandleModifiedTextChanged;
 
@@ -118,8 +113,6 @@ public sealed class DiffPanel : Grid
 		_modifiedEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => SyncScroll(_modifiedEditor, _originalEditor, sourceIsOriginal: false);
 
 		_refreshTimer.Tick += (_, _) => Refresh();
-
-		ApplyLayout();
 	}
 
 	/// <summary>Raised after the original text changed, whether by the host, by a stage or by the pause that follows an edit.</summary>
@@ -180,20 +173,6 @@ public sealed class DiffPanel : Grid
 		set => _modifiedEditor.IsReadOnly = value;
 	}
 
-	/// <summary>How the two texts are arranged. The default is <see cref="DiffLayoutMode.SideBySide"/>.</summary>
-	public DiffLayoutMode Layout
-	{
-		get => _layout;
-		set
-		{
-			if (_layout == value)
-				return;
-
-			_layout = value;
-			ApplyLayout();
-		}
-	}
-
 	/// <summary>The options of the diff. The default compares exactly, allows one second and finds the changed words.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public DiffOptions Options
@@ -221,6 +200,18 @@ public sealed class DiffPanel : Grid
 			_inlineEditor.SyntaxHighlighting = value;
 		}
 	}
+
+	/// <summary>The number of times the template was applied, which stays at one while the panel shows other texts and other layouts.</summary>
+	internal int TemplateApplyCount { get; private set; }
+
+	/// <summary>The part that shows <see cref="OriginalEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? OriginalHostPart => _originalHost;
+
+	/// <summary>The part that shows <see cref="ModifiedEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? ModifiedHostPart => _modifiedHost;
+
+	/// <summary>The part that shows <see cref="InlineEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	internal ContentPresenter? InlineHostPart => _inlineHost;
 
 	/// <summary>Runs an action once for each of <see cref="OriginalEditor"/>, <see cref="ModifiedEditor"/> and <see cref="InlineEditor"/>.</summary>
 	/// <param name="configure">Sets the font, the options or the highlighting of the editor it receives.</param>
@@ -251,7 +242,7 @@ public sealed class DiffPanel : Grid
 		_stageMargin.SetHunks(_result.Hunks);
 		_revertMargin.SetHunks(_result.Hunks);
 
-		if (_layout == DiffLayoutMode.Inline)
+		if (Layout == DiffLayoutMode.Inline)
 			ShowInlineDocument();
 
 		DiffUpdated?.Invoke(this, new DiffUpdatedEventArgs(_result));
@@ -312,6 +303,27 @@ public sealed class DiffPanel : Grid
 		return renderer;
 	}
 
+	// An editor has one parent, so the host of an earlier template lets it go before the host of the new template takes it.
+	private static void Host(ref ContentPresenter? current, ContentPresenter? next, TextEditor editor)
+	{
+		if (current is not null)
+			current.Content = null;
+
+		current = next;
+
+		if (next is not null)
+			next.Content = editor;
+	}
+
+	private void CountTemplate() => TemplateApplyCount++;
+
+	private void AttachParts(ContentPresenter? originalHost, ContentPresenter? modifiedHost, ContentPresenter? inlineHost)
+	{
+		Host(ref _originalHost, originalHost, _originalEditor);
+		Host(ref _modifiedHost, modifiedHost, _modifiedEditor);
+		Host(ref _inlineHost, inlineHost, _inlineEditor);
+	}
+
 	private void RequestHunkAction(DiffHunkActionKind action, DiffHunk hunk)
 	{
 		var request = new HunkActionRequestedEventArgs(hunk, action);
@@ -359,16 +371,10 @@ public sealed class DiffPanel : Grid
 		ModifiedTextChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	private void ApplyLayout()
+	// The template shows the editors that the layout names, so the panel only fills the inline editor when the layout needs it.
+	private void HandleLayoutChanged()
 	{
-		bool isInline = _layout == DiffLayoutMode.Inline;
-
-		DiffEditorOperations.SetVisible(_originalEditor, !isInline);
-		DiffEditorOperations.SetVisible(_splitter, !isInline);
-		DiffEditorOperations.SetVisible(_modifiedEditor, !isInline);
-		DiffEditorOperations.SetVisible(_inlineEditor, isInline);
-
-		if (isInline)
+		if (Layout == DiffLayoutMode.Inline)
 			ShowInlineDocument();
 	}
 
@@ -403,10 +409,10 @@ public sealed class DiffPanel : Grid
 
 	private bool MoveToChange(bool forward)
 	{
-		TextEditor editor = _layout == DiffLayoutMode.Inline ? _inlineEditor : _modifiedEditor;
+		TextEditor editor = Layout == DiffLayoutMode.Inline ? _inlineEditor : _modifiedEditor;
 		int caretLine = editor.TextArea.Caret.Line - 1;
 
-		int target = _layout == DiffLayoutMode.Inline ? FindInlineChange(caretLine, forward) : FindModifiedChange(caretLine, forward);
+		int target = Layout == DiffLayoutMode.Inline ? FindInlineChange(caretLine, forward) : FindModifiedChange(caretLine, forward);
 
 		if (target < 0)
 			return false;
@@ -443,7 +449,7 @@ public sealed class DiffPanel : Grid
 	{
 		TextView sourceView = source.TextArea.TextView;
 
-		if (_isSyncingScroll || _layout != DiffLayoutMode.SideBySide || sourceView.Document is null)
+		if (_isSyncingScroll || Layout != DiffLayoutMode.SideBySide || sourceView.Document is null)
 			return;
 
 		DocumentLine firstLine = sourceView.GetDocumentLineByVisualTop(sourceView.VerticalOffset);

@@ -1,0 +1,114 @@
+<!--
+	The default style and template of MergePanel: the incoming and the current side above, with the base beside them while the state shows it, and the
+	result below, each under a caption. The metrics are the same in every variant and so live here and not in the variant files.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:keys="clr-namespace:Nickelony.CodeKit.Editor.Wpf"
+	xmlns:local="clr-namespace:Nickelony.CodeKit.Editor.Wpf.Diff"
+>
+	<Style TargetType="{x:Type local:MergePanel}">
+		<Setter Property="Background" Value="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelBackground}}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type local:MergePanel}">
+					<Grid Background="{TemplateBinding Background}">
+						<Grid.Resources>
+							<Style x:Key="Title" TargetType="{x:Type TextBlock}">
+								<Setter Property="Margin" Value="0" />
+								<Setter Property="Padding" Value="6,2,6,2" />
+								<Setter Property="Background" Value="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelTitleBackground}}" />
+								<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelTitleForeground}}" />
+							</Style>
+						</Grid.Resources>
+
+						<Grid.RowDefinitions>
+							<RowDefinition Height="*" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="*" />
+						</Grid.RowDefinitions>
+
+						<Grid x:Name="PART_Sides" Grid.Row="0">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+								<ColumnDefinition Width="0" />
+							</Grid.ColumnDefinitions>
+
+							<Grid Grid.Column="0">
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto" />
+									<RowDefinition Height="*" />
+								</Grid.RowDefinitions>
+								<TextBlock Grid.Row="0" Style="{StaticResource Title}" Text="{TemplateBinding IncomingTitle}" />
+								<ContentPresenter x:Name="PART_IncomingEditorHost" Grid.Row="1" />
+							</Grid>
+
+							<GridSplitter
+								Grid.Column="1"
+								Width="5"
+								HorizontalAlignment="Stretch"
+								VerticalAlignment="Stretch"
+								Background="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelSplitterBackground}}"
+							/>
+
+							<Grid Grid.Column="2">
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto" />
+									<RowDefinition Height="*" />
+								</Grid.RowDefinitions>
+								<TextBlock Grid.Row="0" Style="{StaticResource Title}" Text="{TemplateBinding CurrentTitle}" />
+								<ContentPresenter x:Name="PART_CurrentEditorHost" Grid.Row="1" />
+							</Grid>
+
+							<GridSplitter
+								x:Name="BaseSplitter"
+								Grid.Column="3"
+								Width="5"
+								HorizontalAlignment="Stretch"
+								VerticalAlignment="Stretch"
+								Background="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelSplitterBackground}}"
+								Visibility="Collapsed"
+							/>
+
+							<Grid x:Name="BasePane" Grid.Column="4" Visibility="Collapsed">
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto" />
+									<RowDefinition Height="*" />
+								</Grid.RowDefinitions>
+								<TextBlock Grid.Row="0" Style="{StaticResource Title}" Text="{TemplateBinding BaseTitle}" />
+								<ContentPresenter x:Name="PART_BaseEditorHost" Grid.Row="1" />
+							</Grid>
+						</Grid>
+
+						<GridSplitter
+							Grid.Row="1"
+							Height="5"
+							HorizontalAlignment="Stretch"
+							VerticalAlignment="Stretch"
+							Background="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelSplitterBackground}}"
+						/>
+
+						<Grid Grid.Row="2">
+							<Grid.RowDefinitions>
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="*" />
+							</Grid.RowDefinitions>
+							<TextBlock Grid.Row="0" Style="{StaticResource Title}" Text="{TemplateBinding ResultTitle}" />
+							<ContentPresenter x:Name="PART_ResultEditorHost" Grid.Row="1" />
+						</Grid>
+					</Grid>
+					<ControlTemplate.Triggers>
+						<Trigger Property="ShowBase" Value="True">
+							<Setter TargetName="BaseSplitter" Property="Visibility" Value="Visible" />
+							<Setter TargetName="BasePane" Property="Visibility" Value="Visible" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>
