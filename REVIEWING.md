@@ -95,4 +95,5 @@ A release review ends with a bar to clear, not with a review that finds nothing.
 
 - Each category gets its verdict and at most five findings, most severe first.
 - A finding names its severity, its rule id or its defect, the file and line, how it was checked, and the fix.
-- Suggestions go in a separate list, ready for `BACKLOG.md`, and the answers to the questions follow it.
+- Suggestions go in a separate list, ready for `BACKLOG.md` with a proposed value score and size, and the answers
+  to the questions follow it.

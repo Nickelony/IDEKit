@@ -4,31 +4,63 @@ Open work that is planned, of high value, or that a current host benefits from, 
 heading is the title, the bold line is the label set, the body is the issue. [IDEAS.md](IDEAS.md) holds the
 far-future possibilities; an idea moves here, with an id, when a host needs it or a plan takes it.
 
-No open entry outside the last section needs a breaking change under the
+Each entry's label line reads `Value 72 · S · feature · Nickelony.Lsp.Provider`: the value score, the size, the kind
+tags and the package. The sections are release groups: the entries of a group are ordered by value, highest first,
+and a batch is sized for about one wave of parallel lanes, so work is picked by batch.
+
+**Value** is a score from 0 to 100 for what the work is worth, not for what it costs. These criteria decide it:
+
+- **Benefit to a current host**, Tomb Editor and TombIDE or NG_Scripter.NET, which build by hand what the entry
+  would offer.
+- **Breadth** for hosts in general.
+- **Expectation** of a user of a modern editor or IDE.
+- **Risk or cost of leaving it**, such as wrong text, a silent failure or a claim the project cannot back.
+- **What it unblocks.**
+
+| Score | Meaning |
+| --- | --- |
+| 90 and above | The release or a current host cannot go on without it. |
+| 70 to 89 | A current host asks for it, or a user of a modern editor expects it; plan it for the next release. |
+| 50 to 69 | Broad benefit and nothing breaks without it; it fills a batch. |
+| 30 to 49 | A narrow or small gain, an edge, a confirmation or hygiene. |
+| Under 30 | Matters only if a measurement or a host report proves a need. |
+
+**Size** is the effort of one lane: **S** is a commit or two, **M** is one lane, **L** is one lane with a design
+note or both editor bindings and a sample, and **XL** is more than one lane. A batch holds roughly 6 to 12 entries,
+weighed by size.
+
+**Kind tags** are the ones the entries already use, such as `feature`, `perf`, `design`, `platform`, `test` and
+`docs`, and `measurement-gated`, `trigger-gated`, `watch` and `blocked` for work that waits.
+
+A batch never depends on a later one. An entry that needs another, or a condition, says so on a `Depends on`
+line, and an entry in Waiting on a trigger names its trigger on a `Trigger` line.
+
+No open entry outside Release work of 1.0 and Plan for 2.0 needs a breaking change under the
 [evolution policy](docs/ArchitectureGuide.md#evolution-after-publication). Each of them adds public surface in
 an additive form, such as an overload, an init-only option, a default interface member, a sibling interface or
 a new tool of the agent bridge; or it fixes behavior that a document already states; or it touches tests,
 documents, samples, tooling or internals only. So each can land in a minor or patch release after publication.
 An entry whose work needs a breaking change lands before publication and is deleted then, or it is rewritten
-to name the additive form. The last section, Splits, moves and larger changes, is the exception: it holds the
-changes that need a breaking change or a larger effort than a minor release carries, and the ones that need a
-breaking change wait for a major version.
+to name the additive form. Plan for 2.0 is the exception: it holds the changes that need a breaking change, and
+they wait for a major version.
 
-## Repository, packaging and process
+## Release work of 1.0
 
-### REPO-37 - Look through the `///` blocks past the length aim
-**P1 · docs**
+Work that the release phase of 1.0 owns, or that must land before publication because it gates the release or
+is a breaking change.
 
-`DocumentationReportTests` lists the `///` blocks past the 8-line aim of AGENTS.md "Documentation shape", and about
-765 of them have not been read for what they repeat. Many hold one fact per tag, such as a member with several
-`<param>` and `<exception>` tags, and stay long, because no fact is cut to meet an aim. Read each of them, and cut or
-move what it repeats from the signature or from the guide that owns the topic.
+### REPO-14 - Repack the local feed and spot-check before publication
+**Value 100 · S · process · Repository**
 
-Done when every block the report lists has been read, and each one left past the aim holds only facts its signature
-and its guide do not carry.
+Publication waits for two things: the solution is clean, and the owner has visually spot-checked the packages.
+Repack the feed from the settled tree, and delete the previous `.nupkg` and `.snupkg` files first. A
+same-version package already in the feed or the global packages folder is reused, so a repack over an old
+package can publish stale content. The spot-check comes after the repack.
+
+Done when the feed holds one fresh package set built from the settled tree, and the owner has checked it.
 
 ### REPO-1 - Confirm the Linux leg
-**P2 · platform**
+**Value 85 · S · platform · Repository**
 
 The `linux` job of `.github/workflows/build.yml` builds and runs the test projects of every package that has no
 editor-engine or Windows dependency on `ubuntu-latest`, except Roslyn, whose suites run on the Windows job. The suites
@@ -42,120 +74,22 @@ socket queues the connection, so a ninth relay there may wait for a session inst
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 
-### REPO-10 - Adopt the 120-column documentation width
-**P4 · docs**
+### REPO-37 - Look through the `///` blocks past the length aim
+**Value 45 · XL · docs · Repository**
 
-Stanza's own `.editorconfig` sets `stanza_doc_max_line_length = 120`. This tree leaves that key unset, so
-documentation comments wrap at `stanza_max_line_length`. Adopting 120 rewraps most doc comments, so make the
-change on its own, apart from any wording change.
+`DocumentationReportTests` lists the `///` blocks past the 8-line aim of AGENTS.md "Documentation shape", and about
+765 of them have not been read for what they repeat. Many hold one fact per tag, such as a member with several
+`<param>` and `<exception>` tags, and stay long, because no fact is cut to meet an aim. Read each of them, and cut or
+move what it repeats from the signature or from the guide that owns the topic.
 
-Done when `.editorconfig` sets `stanza_doc_max_line_length`, and a `./format.ps1` run after the change alters
-no documentation comment.
-
-### REPO-11 - Check the nuget.org links after publication
-**P3 · docs**
-
-The nuget.org links in the package README badges and in docs/ClientGuide.md resolve only after the packages are
-published, so they cannot be checked before then. The install lines of the package READMEs, of
-README.md and of docs/ConsumerIntegration.md carry `--prerelease` while the version has a suffix, because
-`dotnet add package` finds no stable version of a prerelease-only package.
-
-Done when the nuget.org badge links resolve after publication, and the install lines drop `--prerelease` at the
-first stable version, because a stable README that keeps the flag installs the next preview once a later preview
-is published. The flag on `roslyn-language-server` belongs to that tool and stays.
-
-### REPO-14 - Repack the local feed and spot-check before publication
-**P1 · process**
-
-Publication waits for two things: the solution is clean, and the owner has visually spot-checked the packages.
-Repack the feed from the settled tree, and delete the previous `.nupkg` and `.snupkg` files first. A
-same-version package already in the feed or the global packages folder is reused, so a repack over an old
-package can publish stale content. The spot-check comes after the repack.
-
-Done when the feed holds one fresh package set built from the settled tree, and the owner has checked it.
-
-### REPO-41 - Confirm that the WPF test-host races are gone
-**P3 · test**
-
-Three failures appeared now and then in a parallel run of the solution tests and passed when the assembly ran alone: a
-`KeyNotFoundException` in `TestWindowActivation.DropForeignDismissal`, which crashes the host of
-`Nickelony.Toolkit.QuickPick.Wpf.Tests`; the backspace test of `KeyBindingDispatcherExtensionsRepeatTests`, which read
-`"hello"` where it expects `"hell"`; and
-`QuickPickPresenterTests.Open_WithAThousandRows_RealizesFarFewerContainersThanRows` of the Avalonia suite. None of them
-reproduced in a stress run of the WPF and Avalonia suites.
-
-Done when 20 parallel runs of the solution tests show none of the three, and then this entry is deleted.
-
-### REPO-43 - Confirm the macOS and X11 halves of the window, shell and menu helpers
-**P3 · tests**
-
-The command menus with the macOS native menu, the login-shell environment of `Subprocess`, and the attention
-request and window fit of `Nickelony.Toolkit.Windowing` are built and tested on Windows, with fakes for the
-Unix paths. A macOS run of the Avalonia sample must show the platform menu bar with no in-window menu, plain
-titles, a key gesture beside each single-stroke binding and a dimmed unavailable item with its reason. Started
-from the Finder, `LoginShellEnvironmentReader.IsNeeded` is true and the read `PATH` holds the folders of the
-terminal, so a language server is found by its bare name; started from a terminal it reads `NotNeeded`. The
-attention request bounces the Dock, and on X11 it sets the urgency hint.
-
-Done when a macOS run and an X11 run show each of these, or each failure is fixed.
-
-## Nickelony.Lsp.Client
-
-### CLIENT-16 - Diagnostics delivery measurement
-**P3 · perf · measurement-gated**
-
-Whole-set diagnostic materialization per drain cycle is unmeasured at large workspace sizes. Profile a 10k-diagnostic burst before choosing
-between incremental delivery and batching.
-
-The pull has a second cost that the same profile can show. `DiagnosticsPullCoordinator` pulls every identifier that the server lists for a
-document on each refresh, all at once, and applies each report as it arrives, so the quick sources show first. The Roslyn server also lists
-the project-wide source `NonLocal`, which in a large project answers a change long after the rest, and every refresh asks it again.
-Passenger pulls the sources of the document alone as the user types and the project-wide source in a pass of its own
-(`DiagnosticPull.Own` and `DiagnosticPull.ProjectWide`, in `src/Passenger.Lsp/DiagnosticPull.cs`). A schedule per source would be a
-new init-only option or a hook of the profile, so it adds to the surface and breaks nothing.
-
-Done when a profile of a 10k-diagnostic burst decides between incremental delivery and batching, and a profile of a large solution decides
-whether the project-wide source needs a pull schedule of its own.
-
-### CLIENT-32 - `System.Text.Json` source generation
-**P3 · perf**
-
-Adopt source generation for the built-in payload types and converters (trimming/AOT + startup).
-`LspSerialization` in `Nickelony.Lsp.Protocol` builds every serializer option set of the protocol messages, so a generated
-context joins the options there, chained before the reflection resolver, because `ForPayloads()` serves hosts that copy it
-for payloads of their own and the client sends anonymous objects through the untyped send.
-
-Done when the built-in payload types serialize through a source-generated `JsonSerializerContext` and write the JSON they
-write today, a payload of a host's own type still serializes through the same options, covered by the protocol suite.
-
-### CLIENT-49 - Read a protocol range without a `JsonDocument`
-**P4 · perf · measurement-gated**
-
-`RangePayloadJsonConverter.Read` parses each range into a `JsonDocument` before it reads the two positions.
-`CompletionTextEditPayloadJsonConverter` parses its text edit into a document of its own and deserializes the
-range from that element, so each text-edit range of a completion list is parsed again in two nested converters.
-A forward read of `start` and `end` on the `Utf8JsonReader` keeps the same errors without the document. Trigger: a profile of a 5,000-item completion list
-that shows the range reads.
-
-Done when the converter reads forward-only, the malformed-range rows of the protocol suite still fail with
-`JsonException`, and a measurement shows the gain.
-
-### CLIENT-50 - One coalescing stage for published diagnostics
-**P4 · refactor · trigger-gated**
-
-A published diagnostics payload is coalesced three times on the same document key: `DiagnosticsCoalescer` keeps
-the newest per connection generation and document, `ServerMessageDispatcher` keeps the newest per document, and
-`SequentialDiagnosticsSubscriberSet` keeps the newest per document for each subscriber. The dispatcher already
-drops a stale generation when it delivers, through `QueuedDiagnostics.DeliverPending`, so the coalescer looks
-redundant, while it costs a stage of `ClientTeardown` and a drain of `ServerMessageRouter.IsDrained`. Its drain
-and the teardown order make the removal a concurrency change, so it waits for a change that touches diagnostics
-delivery.
-
-Done when `DiagnosticsCoalescer` is deleted, a stale generation is still dropped, and the diagnostics and
-teardown suites pass unchanged.
+Done when every block the report lists has been read, and each one left past the aim holds only facts its signature
+and its guide do not carry.
 
 ### CLIENT-53 - One event for every server refresh request
-**P3 · refactor · trigger-gated**
+**Value 45 · M · refactor · trigger-gated · Nickelony.Lsp.Client**
+
+Depends on: a point where no other change edits the diagnostics and semantic-token handlers. It is a breaking
+change, so it moves to Plan for 2.0 if it misses publication.
 
 `ILanguageServerClient` raises the refresh requests of a server through separate mechanisms: `SemanticTokensRefreshRequested`,
 `DiagnosticRefreshRequested`, and `ServerRefreshRequested` with a `ServerRefreshKind` (inlay hints, code lenses, inline values).
@@ -168,339 +102,50 @@ handlers and their tests, so its trigger is a point where no other change edits 
 Done when `ILanguageServerClient` declares `ServerRefreshRequested` alone for the refresh requests, the provider handles every
 feature from it, the public API baseline lists no dedicated refresh event, and the client and provider suites pass.
 
-### CLIENT-54 - Run the disposal budget of the client on its clock
-**P3 · tests**
+### REPO-11 - Check the nuget.org links after publication
+**Value 40 · S · docs · Repository**
 
-`LanguageServerClientOptions.TimeProvider` carries the clock of the probe, the shutdown and exit waits, the initialize
-timeout and the hang report, but the disposal budget of the whole client still runs on a `Stopwatch` and the
-`Task.WaitAsync` of `BackgroundTaskObserver`, and the wait for the startup gate is a `SemaphoreSlim` wait with a timeout.
-A test of `ClientTeardown` that exhausts the budget therefore waits in real time.
+Depends on: the publication of the packages.
 
-Done when `ClientLifetime`, `ClientTeardown` and `BackgroundTaskObserver` measure the budget on the clock of the options,
-the wait for the startup gate is bounded on that clock too, and the budget tests of the client advance a fake clock.
+The nuget.org links in the package README badges and in docs/ClientGuide.md resolve only after the packages are
+published, so they cannot be checked before then. The install lines of the package READMEs, of
+README.md and of docs/ConsumerIntegration.md carry `--prerelease` while the version has a suffix, because
+`dotnet add package` finds no stable version of a prerelease-only package.
 
-## Nickelony.Lsp.Provider
+Done when the nuget.org badge links resolve after publication, and the install lines drop `--prerelease` at the
+first stable version, because a stable README that keeps the flag installs the next preview once a later preview
+is published. The flag on `roslyn-language-server` belongs to that tool and stays.
 
-### PROVIDER-14 - Nested-root ownership index
-**P3 · perf · trigger-gated**
+### REPO-10 - Adopt the 120-column documentation width
+**Value 20 · S · docs · Repository**
 
-Forwarding and snapshot application resolve the owning scope by scanning every root per path. A prefix index would keep that flat per path
-if host configurations grow many roots.
+Stanza's own `.editorconfig` sets `stanza_doc_max_line_length = 120`. This tree leaves that key unset, so
+documentation comments wrap at `stanza_max_line_length`. Adopting 120 rewraps most doc comments, so make the
+change on its own, apart from any wording change.
 
-### PROVIDER-36 - Offer a snapshot tracker that skips the content fingerprint
-**P4 · perf**
+Done when `.editorconfig` sets `stanza_doc_max_line_length`, and a `./format.ps1` run after the change alters
+no documentation comment.
 
-A recovery capture reuses the fingerprint of an unchanged file, but the first capture and every applied change still
-open each file and hash it (`FileSnapshotWalker.ReadFileEntry`), and the snapshot delta compares whole
-entries, fingerprint included. A host that accepts a weaker comparison could take a tracker that compares timestamp and
-length alone and never opens a file.
+## Plan for 1.1
 
-A weaker comparison changes which rewrites a host sees: a same-length rewrite within one file-system timestamp tick goes
-unseen. The option is therefore opt-in, taken through a new constructor overload, and the default keeps today's
-comparison.
+The comforts that the hosts build by hand today, the jump history of go to definition, the line-ending fix of
+find, and the check that a document shows its diagnostics when it opens.
 
-A timestamp-and-length comparison is sound only when the captured and applied entries stay comparable. The apply path
-fingerprints its entries today, but under the option an entry it stored without a fingerprint would compare unequal to a
-later full capture of unchanged content, which reports a spurious `didChangeWatchedFiles`. The delta must therefore keep
-the two kinds comparable, either by reusing verified hashes on the apply path and the first capture, which the
-recovery capture already does, or by giving each path a capture generation alongside its fingerprint.
+### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
+**Value 80 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
 
-Done when the delta under the option compares timestamp and length for an entry without a fingerprint, and the default
-comparison is unchanged, covered by a test.
+`CodeEditorDefinitionExtensions` and `TextAreaNavigationExtensions.AttachPointerNavigation` move the caret to a definition, a type
+definition, a declaration or an implementation, or hands the location in another document to the host's callback, and no path tells
+a `NavigationHistory`. A host records the jump itself, as `SampleNavigation` does: it calls `NavigationHistory.BeginJump` with the
+place the caret leaves before it navigates and completes the step once the caret moved or the callback reported that it showed the
+document. The shape is an optional history and origin on each entry point, so a host that passes the history once gets every jump,
+and a request that finds no location leaves the history as it was.
 
-### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
-**P4 · verification**
-
-A `FileWatchSupervisor` whose request sets a `RootRetryInterval`, as the provider does from `MissingRootRetryInterval`,
-reports a missing root and starts its watcher again when the root reappears. On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that
-looks active and reports nothing. The integration test of a deleted real root ends inconclusive where the platform
-raises none, and no Linux or macOS run has shown which case holds.
-
-Two further failures of the native watchers have no handling of their own. On Linux the watches of a user can run out, and the watcher
-raises an error that does not say how to raise the limit. Passenger names `fs.inotify.max_user_watches` and the command that raises it
-(`src/Passenger.Workspace/FolderWatching.cs`). On macOS the queue of FSEvents drops changes without an error when a few hundred arrive
-within a second, and the watcher of .NET passes over it. Passenger takes 256 changes within one second as a burst that may have lost others
-and lists the folder again (`src/Passenger.App/Workspace/WatchedTree.cs`). `FileSystemWatcherSet` hands every `Error` of a native watcher to
-the supervisor as a watcher failure, which replaces the watcher and reconciles, and nothing detects the silent drop.
-
-Done when a Linux and a macOS run of the `Integration` category shows the test passing, or shows the platform raising
-no error and the supervisor then checks the existence of its root itself, and an exhausted inotify limit reaches the owner as a failure
-that names the setting and how to raise it, and a burst of changes on macOS that may have lost others triggers a reconciliation.
-
-### PROVIDER-64 - Read workspace file paths under the case rule of their volume
-**P3 · design**
-
-The workspace watchers, the snapshot trackers and the change buffers of the provider compare file paths under the
-`FileDefault` of `LanguageServerFeatureProviderOptions.DocumentIdentity`, whatever volumes the policy declares, while the
-documents, the lanes, the roots and the store's directory operations read the volume that holds each path. Below a
-case-insensitive default, a case-sensitive volume therefore coalesces two files that differ only by case into one change, and
-a watch specification matches their names without regard to case. The `Nickelony.Toolkit.FileWatching` types take one
-`LocalPathComparisonPolicy`, so the change either gives each root the policy of its volume or has the types take a path
-comparer that the identity supplies. The file list of the quick pick, the file enumeration filters and the keys of the workspace
-state take one `LocalPathComparisonPolicy` as well and need the same decision.
-
-Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
-only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
-
-### PROVIDER-71 - Keep the tracked version of a document from wrapping
-**P3 · design**
-
-`LanguageServerFeatureProviderOptions.InitialDocumentVersion` accepts every value up to `int.MaxValue`, and each change of a
-document adds 1 to its tracked version in `TrackedDocumentState`, so a document that starts near `int.MaxValue` wraps to a
-negative version after a few changes. The version fences of the diagnostics and the semantic tokens then reject every payload of
-that document. The change either gives the option an upper bound that leaves room for the changes of a session, or makes the
-tracked version saturate or fail closed at `int.MaxValue`.
-
-Done when a document that starts at the largest accepted initial version keeps a version that never decreases across more
-changes than a session can send, or the option rejects a value that leaves too little room.
-
-### PROVIDER-72 - List a document that is tracked only for a request
-**P3 · design**
-
-A request about a file the host has not opened, such as a hover, mirrors that file to the server until its request lease and the
-idle trim release it. While it is mirrored, `DiagnosticsSource` treats it as tracked: a published payload takes the tracked path,
-and a workspace report for it is skipped, so the file leaves the workspace set although the documents say that only the host
-opening a document removes it. The host never opened the file, so it lists the file's diagnostics nowhere. The change decides
-tracked by the host's open lease and not by the tracker holding a record, which the tracker has no query for today.
-
-Done when a test sends a request about an unopened file that a workspace report lists, and the file stays in
-`GetWorkspaceDiagnostics` until the host opens it.
-
-### PROVIDER-73 - Return a closed document to the workspace set without waiting for the next answer
-**P3 · design**
-
-A document that the host opens leaves the workspace set with its result id, and the workspace pull sends no id for it from then on.
-When the host closes the document, it returns with the next answer of the pull, which a server that holds the request open sends
-when something changes in the workspace. A server that does not treat the close as a change keeps the document out of the list until
-the next change elsewhere. The change restarts the pull when a document that the workspace pull listed is closed, so the request
-that goes out carries no id for it and the server answers with a full report at once.
-
-Done when a test closes a document that an earlier pull listed, with a server that holds the request open, and the document is listed
-again without any other change.
-
-### PROVIDER-74 - Keep the label of a server request and its typed method in step
-**P3 · design**
-
-Each of the `ServerRequest.Create` calls of the provider names an `LspMethodNames` constant for the log lines of the runner, beside the
-typed method of `LanguageServerClientExtensions` that already sends that constant. A pair that drifts, such as a copy of a provider with the
-wrong constant, labels the log lines of the runner wrongly and breaks nothing else. The typed methods are named `Request{Name}Async` for the
-constant they send, so a guard can read each call and the body of its method and fail on a pair that differs, or the label can come from the
-method name.
-
-Done when a copy of a provider with the wrong constant fails a test, and a call site names its method once.
-
-### PROVIDER-15 - Event-raising handler isolation
-**P3 · refactor · trigger-gated**
-
-`ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log
-it, and the client also isolates a throwing logger callback. `ProjectDiagnosticsSource` and
-`CommandRunner.Ran` loop over the invocation list and contain each subscriber with
-`CallbackContainment.TryRun`, the shared home for the catch in `Nickelony.Toolkit.AsyncCoordination`. Add an
-additive `RaiseEach` there over a handler, its sender, its arguments, a fault report and an optional stop
-test, so the loop has one home as well. The attached-document forwarder of `Nickelony.CodeKit.Documents.Views`
-rethrows each fault on the dispatcher, which a fault report can do, so it can use the helper. The two delivery
-models differ, because the provider raises synchronously and stops at a handler boundary once it is disposed,
-while the client queues one drain per subscriber, so the move waits for a change that touches one of the raise
-paths.
-
-## Nickelony.Lsp.Roslyn
-
-### ROSLYN-34 - Put the caret inside the documentation skeleton
-**P3 · feature**
-
-The Roslyn server writes the documentation comment skeleton after `///` as a snippet and marks the inside of `<summary>` with `$0`.
-`RoslynOnTypeFormattingProvider` writes the text without its tab stops, because the `Lsp` packages reach no snippet expander and the
-on-type formatting contract answers plain edits, so the caret stays where the apply step leaves it, not inside the summary as in Visual
-Studio Code. An on-type answer that carries the snippet flag, applied through the commit path of the completion bindings that expands
-snippets and places the caret, would give the editor the tab stops. The contract change is additive: a sibling interface or an optional
-member of the answer.
-
-Done when typing `///` above a method in the Roslyn sample leaves the caret inside the summary, and the language features guide states
-how a provider answers a snippet edit after a typed character.
-
-### ABS-6 - Measure the full-text-per-request hand-off
-**P3 · perf · measurement-gated**
-
-Every request carries the authoritative document text. Measure the copy cost for large documents before
-considering any snapshot/version alternative. The request records keep `string DocumentText`, so a snapshot
-alternative would be a new init-only property beside it.
-
-Done when a measurement of the copy cost on a large document decides whether a snapshot alternative is needed.
-
-## Nickelony.CodeKit.Text and Nickelony.CodeKit.Editor
-
-### CORE-1 - `IncrementalLineStateCache` span-based transition delegate
-**P3 · perf · blocked**
-
-Every transitioned line materializes a `string` for the `Func<string, TState, TState>` delegate. A measurement,
-which `LineStateCacheBenchmarks.FullScan` reproduces, found that a full scan allocates
-~2.8 B per char (~1.4x the document's UTF-16 size) in per-line substrings: 11.4 MB and 5.5-6.7 ms over 100,000
-lines. An offset-only walk allocates nothing. A transition delegate over `ReadOnlySpan<char>` would remove the
-allocations.
-
-It takes a differently named static factory and not a constructor overload, because a lambda with
-inferred parameter types binds to both delegate types, so an overload beside the string one makes the call site
-of every such lambda ambiguous (CS0121). It is blocked on CORE-7: it needs an `ITextSnapshot` span/text accessor,
-and the AvalonEdit `TextDocumentSnapshot` cannot answer one without materializing the whole document.
-
-Done when a span-delegate factory exists beside the unchanged string constructor, and a test shows that a full
-scan through it allocates no per-line string.
-
-### CORE-2 - Stateful backward search for `FindReplaceOperations`
-**P3 · perf · trigger-gated**
-
-`FindPreviousMatch` rescans the document prefix and materializes matches on every call. Hosts that navigate matches in reverse repeatedly
-(Tomb's find/replace view) should cache one `FindAllMatches` enumeration or consume a stateful search helper. Revisit with the next
-find/replace feature.
-
-### CORE-36 - Match a CRLF line break as one unit in a find regular expression
-**P3 · design**
-
-A find regular expression runs over the text as it is stored, so on CRLF text `\n` matches the LF of a line break
-alone, and `.` and a class such as `\s` match its CR. A match can then start or end between the CR and the LF, and a
-replacement leaves a lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a\r b`. The anchoring `$` of
-`FindReplaceOperations.BuildPattern` and of the search of `Nickelony.Toolkit.FileSearch` already skips that position.
-
-Done when both regular-expression builders keep a match from starting or ending between a CR and an LF and let `\n`
-match a whole CRLF, with the cases added to the shared table of `TestLineAnchors` and a test in the find controller
-and in the search of a folder.
-
-### CORE-3 - `RegexCache` eviction policy or removal
-**P3 · perf · measurement-gated**
-
-Insertion-ordered (FIFO) eviction is deterministic and lock-free on hits, but a burst of distinct patterns can
-evict a working set that is then re-parsed. An LRU or segmented policy needs a measured pattern-churn report
-first (`RegexCacheBenchmarks` measures it); the cache currently stays at or below 64 entries. If the cache becomes a maintenance burden, add a
-caller-supplied regex factory seam and delete the cache.
-
-### CORE-5 - Retire the complexity probes of `TestMeasurements`
-**P3 · perf/test**
-
-`tests/TestSupport/TestMeasurements.cs` times two input sizes in a test and fails on a ratio, which a loaded machine
-can disturb. `QuoteRunBenchmarks` and `TextSnapshotBenchmarks` in `benchmarks/` show the same scaling for the
-comment scanner and the snapshot line table without gating a build. The completion window sizing probe has no
-benchmark, because it needs a WPF host.
-
-Done when no complexity probe remains in `TestMeasurements.cs`, and each scaling claim it pinned is either a
-benchmark or a deterministic test.
-
-### CORE-7 - Snapshot span access + resolver typing path
-**P3 · perf · measurement-gated**
-
-A span accessor on `ITextSnapshot` and a clamped caret threaded through the auto-closing resolver are the
-hot-path items. `TextDocumentSnapshot` cannot answer a span without materializing the whole document text, so
-the change needs a profile (`AutoClosingBenchmarks` measures the resolver) and a per-implementation strategy before promotion; it would otherwise regress
-first-keystroke cost on large files. The accessor takes a default implementation over `GetText`, or goes on a
-sibling interface a snapshot opts into, so an existing implementer compiles unchanged.
-
-Passenger's snapshot shows the shape: a read into a span and a chunk visitor, a line walk through one pooled
-block with no string per line (`LineWalk`), and one forward pass for many offsets. Its rope does not transfer,
-so `TextDocumentSnapshot` would read through the engine's own text source instead of building the whole text.
-
-### CORE-16 - Bookmark cross-process coordination
-**P3 · feature · trigger-gated**
-
-Two processes that save the bookmarks of one workspace are not fully coordinated. `BookmarkWorkspaceStore` publishes
-through `WorkspaceStateStore.UpdateAsync`, which compares the state file with the bytes it read immediately before the
-publish and reads again when they differ, so a save by another process is kept unless it lands between that comparison
-and the replace of the file, where it is lost.
-
-`BookmarkSidecarStore` has no comparison: a save that finds the
-destination held open without sharing fails, and otherwise the last save wins. A lock file or a named mutex would close
-both windows; defer it until a host asks for it. A lock changes what a save writes and when it fails, so it is an
-opt-in init-only option of the store and not an optional parameter, whose default keeps today's saves.
-
-Done when two processes that save bookmarks of one workspace with the option lose no entry, shown by a test that runs
-both against one state file.
-
-### CORE-18 - Text `ReadOnlySpan<char>` identifier overload
-**P3 · perf · trigger-gated**
-
-Add the span overload when the host expansion loop grows or profiling justifies it.
-
-### WS-2 - Windows/macOS alias canonicalization
-**P3 · feature**
-
-8.3 short names and NFC/NFD spellings still produce a second tracked document for one file, because the identity is the
-`DocumentUri` of the normalized path, which `LocalPath` documents as keeping its casing and as not Unicode-normalized.
-An optional alias normalization profile would ride a new member of `DocumentIdentityPolicy`, off by default.
-
-### WS-4 - Async local file-system I/O
-**P3 · perf · watch**
-
-`LocalDocumentFileSystem` uses synchronous `System.IO` probes (`File.Exists`, `Directory.Exists`,
-`File.Move`) inside task-returning members; on slow network shares this can block pool threads. Revisit when a
-host targets remote shares. `File.Move` has no async counterpart, so the pass moves the blocking calls off the
-caller's thread inside the same members, and the seam keeps its signatures and results. The remarks of
-`MoveDirectoryAsync` and `DeleteDirectoryAsync` say that the returned task may complete synchronously, so the pass is
-a plain change of those members with no option.
-
-### WS-26 - Remaining peer-copy allocations
-**P4 · perf · trigger-gated**
-
-`ViewTracker.GetPeers` still copies for each phase of a delete (blocking check, guard capture, sweep, report) and once
-per document of a directory delete and a directory rename. Capture once per operation if a hot host profile shows it.
-
-### WS-30 - Cheaper file stamps
-**P3 · perf**
-
-An mtime+size fast path for `FileStamp` would skip the SHA-256 hash while the last-write time and the length are
-unchanged. It is an opt-in `LocalDocumentFileSystem` option and never the default, because `FileStamp` is a public
-record struct whose remarks promise that a rewrite that keeps the previous last-write time still differs through
-`ContentHash`, and a default fast path would break that promise. A hash-free mode with documented weaker conflict
-detection would also spare hosts a decorator, but it needs an answer for `ReplacementStateUnknown` classification
-when the content hash is absent.
-
-A save-as shows the cost: it captures the source and, for a second path, the destination before it reports content
-that the target encoding cannot hold, because the documented failure order puts a stale source and an existing
-destination first. Encoding the content ahead of the captures saves no hash and spends an encode in the cases the
-captures reject, so only cheaper captures shorten that path.
-
-### WS-60 - Run the file-link tests of the document store and the atomic writer
-**P3 · test**
-
-`LocalDocumentFileSystemTests.Links.cs` writes through and moves a file symlink, and those tests skip where the process
-may not create a link, so no run has executed them. The `linux` job runs the Documents suite, and a Linux runner may
-create links, so its first run is the first that can pass or fail them. These tests have the same gap:
-
-- `AtomicFileWriterTests` covers the write-through of a link, a relative link, a dangling link and a link loop.
-- `FileStampReaderTests` covers the stamp of a link.
-- `SymbolicLinkResolverTests` covers the resolution of a link, a chain, a relative link, a dangling link and a loop.
-- `WorkspaceStateStoreFileTests` and `WorkspaceStateStoreRecoveryTests` cover the refusal of a linked state folder,
-  state file and recovery file.
-
-No local Windows run has been able to create a link; the hosted Windows runner may, because it runs as an
-administrator.
-
-Done when a run that may create links passes those tests.
-
-### WS-65 - Measure the pending-edits check that runs on each keystroke
-**P4 · perf · measurement-gated**
-
-`DocumentTextViewBase.HasPendingEdits` reads the whole text of the editor and compares it with the synchronized text, and
-the typing path asks it for each change. Measure the cost on a large document, and keep a dirty flag, or compare the
-lengths first, if it shows.
-
-Done when a measurement on a large document decides whether the check needs a dirty flag.
-
-### WS-67 - Walk the cloud placeholders of a synced folder
-**P3 · platform**
-
-`FileSnapshotWalker`, its `TryCreateEntry`, the `FileWalker` of the quick-open list and the way
-`FileListTracker` applies a watcher report skip every reparse point, and on Windows the placeholder files of
-OneDrive and similar providers carry one, so a project in a synced folder can be missing from the file list
-and from the recovery snapshot while the watcher reports its events. Measure on a machine with OneDrive which
-files carry the attribute. Then skip only folders that are reparse points, which is what protects against
-loops and an escape from the root, and include files that are reparse points, as an opt-in option of the
-walkers so today's default holds. Change the walkers, `TryCreateEntry`, the list tracker,
-`docs/FileWatchingGuide.md`, `docs/QuickPickGuide.md` and the remarks of `FileSnapshotWalker` and `FileWalker`
-that state the exclusion together.
-
-Done when a placeholder file of a synced folder appears in the file list and in the recovery snapshot under
-the option, and a run without it is unchanged, covered by tests on Windows.
+Done when each go-to entry point and the pointer navigation of both bindings completes a jump step through an optional history,
+and a test on both engines pins the recorded jump and the unchanged history for a request with no location.
 
 ### EDITOR-214 - Text transforms and camel-hump word movement
-**P3 · feature**
+**Value 78 · L · feature · Nickelony.CodeKit.Editor**
 
 `LineEditPlanner` plans the line commands (`DuplicateUp`, `DuplicateDown`, `MoveUp`, `MoveDown`, `Join`, `Delete`), and the remarks of
 `LineEditKind` already expect more, such as sorting lines. No editor feature transforms the selected text: sort the lines ascending or
@@ -516,8 +161,61 @@ trim-whitespace and tab-conversion commands in an editor base class of its own.
 Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, a command per transform runs in
 both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
 
+### INTEL-55 - Pin that a document shows its diagnostics when it opens
+**Value 72 · M · testing · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+A sample window showed the diagnostics of a document only after its next edit. Against the Roslyn language server, the WPF head showed the
+squiggles and the problem rows without an edit after a cold start that restores the project, after a start on a restored project, after
+closing and opening the tab again and after opening a second file while the server runs, and the Avalonia head did after a cold start. The
+in-process Lua providers show theirs on the first turn of the window. The state in which a document stays without them is not known, and a
+pull that runs before the server has loaded the project and a refresh that arrives while no document is open are the places to look.
+
+Done when a test opens a document against the real server without editing it and waits for `DiagnosticsController.Current` to hold the
+error, once for each state above, and the run that shows the missing diagnostics names the state in which they stayed away.
+
+### EDITOR-220 - A grouped-locations results control with next and previous result
+**Value 70 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+References, search results, workspace symbols and problems each have a model (`ReferenceLocation`, `FileSearchResult`, `ProblemTracker` with its
+groups), and the sample draws each in a panel of its own (`SamplePanels`, `SampleReferenceSearch`). No library control shows grouped locations,
+and the only next and previous navigation is `DiffPanel.GoToNextChange` and the sample's `GoToNextProblem`. A neutral model holds the groups and
+entries (document URI, range, preview text with the match span, a group key and a count) that any of those sources produces, and a result
+cursor with `MoveNext` and `MovePrevious` that wraps, names the current entry and raises `Changed`, so the control and the commands that step
+through results share one position. A lookless control per engine over `TreeList` shows the file groups with counts, the preview with the match
+highlighted, and opens a location on Enter or a click. The search results pane of the scripting studio of Tomb
+Editor is a hand-written tree of sources and items with no next or previous result.
+
+Done when the sample shows its references and its search results in the control in both bindings, next and previous result move through the
+entries across files and wrap, and the current entry stays when the list refreshes with the same location.
+
+### STATUS-1 - A status item model and a lookless status bar
+**Value 66 · L · feature · Nickelony.Toolkit (new package)**
+
+The status bar exists only in the samples: `SampleStatusBar` reports a one-line message and signals that the items may have changed, and each
+sample head builds its own bar. A leaf package holds the model, which names no editor: a `StatusItem` has an id, text, tooltip, alignment (left
+or right), a priority that orders it, a visibility, a severity that tints it, and an optional command id that a click runs through
+`CommandRunner`. A `StatusBarModel` adds, updates and removes items and raises `Changed` marshaled to the UI thread. Sources over the editor,
+in a CodeKit package, feed items from the caret and selection of the active editor, its indentation and language, the encoding and line
+terminator of its document, and the counts of `ProblemTracker.TotalCounts`. A lookless status bar control per engine renders the model. The scripting studio of Tomb Editor builds its strip
+by hand from a list of segments (caret position, selection length, zoom, syntax preview).
+
+Done when both samples draw their bar from the model, a click on the line and column item runs its command, the problem counts change with the
+diagnostics, and an item that a host adds or removes appears or goes without a restart.
+
+### CORE-36 - Match a CRLF line break as one unit in a find regular expression
+**Value 65 · M · design · Nickelony.CodeKit.Editor**
+
+A find regular expression runs over the text as it is stored, so on CRLF text `\n` matches the LF of a line break
+alone, and `.` and a class such as `\s` match its CR. A match can then start or end between the CR and the LF, and a
+replacement leaves a lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a\r b`. The anchoring `$` of
+`FindReplaceOperations.BuildPattern` and of the search of `Nickelony.Toolkit.FileSearch` already skips that position.
+
+Done when both regular-expression builders keep a match from starting or ending between a CR and an LF and let `\n`
+match a whole CRLF, with the cases added to the shared table of `TestLineAnchors` and a test in the find controller
+and in the search of a folder.
+
 ### EDITOR-218 - A named output channel model
-**P4 · feature**
+**Value 62 · L · feature · Nickelony.CodeKit.Editor**
 
 `OutputLinkScanner` turns the lines of output into links, and the Output tab of the sample keeps the end of its text and is fed by
 `SampleOutputLogger`, which is an `ILogger`. No library type models several named channels, as the Output panel of Visual Studio Code does for
@@ -531,154 +229,13 @@ builds a new `FlowDocument` from the whole log text on each update and colors a 
 Done when the sample shows a channel for the host and one for each language server session, a level filter hides the lines below it, the
 follow toggle pauses on a scroll up and resumes at the end, and a channel never holds more than its bound.
 
-## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
+## Plan for 1.2
 
-### EDITOR-1 - Code-action document text copy
-**P2 · perf · measurement-gated**
-
-`CodeActionSelection` carries a document snapshot, so a settled request whose builder reads no text copies
-nothing. A builder that builds a `CodeActionRequest` reads the text with `GetText`, which copies the whole
-document once per settled request because `CodeActionRequest.DocumentText` is a string. A one-off measurement
-on a real `TextDocument`, not reproducible in the repository, puts the copy at ~2x the UTF-16 size (24.4 MB
-and 7.0 ms over 100,000 lines).
-
-The copy is negligible below ~1 MB. `CodeActionRequest` keeps `string DocumentText`; a
-snapshot member is a new init-only property beside it, added once a measurement on a large document shows the
-copy matters or a host reports large-file typing latency.
-
-Done when a measurement decides the snapshot member, and a builder that sets it copies no document text,
-covered by a test.
-
-### EDITOR-7 - `UnsavedChangesTracker` document-sized diff reads
-**P4 · perf · watch**
-
-The line view updates incrementally, but each finished document update still runs `LineDiffer` over the whole line list once
-(~2.8 ms average for 20k-line random-edit probes, and about 150 ms for a 4,000-line batch of indentation edits). Re-open if
-large-document typing shows marker latency; a dirty-region diff is the eventual shape.
-
-### EDITOR-16 - Indexed tracked-closing-text lookup
-**P4 · perf · watch**
-
-`AutoClosingInsertionTracker` (used by `AutoClosingService`) records one anchor per inserted closing
-text. A probe tests the newest entry first, and otherwise retires every entry whose text is gone from its
-anchor and scans the rest newest-first. Revisit with an offset index or aged pruning only if a document with
-tens of thousands of tracked pairs ever shows keystroke latency.
-
-### EDITOR-29 - Optional document cache
-**P4 · perf · measurement-gated**
-
-Every entry point re-parses and re-builds the document. Hosts that re-render identical content could benefit from a small bounded cache
-keyed by content identity plus theme and options identity. Measure first.
-
-### EDITOR-34 - Highlighting-name scan
-**P4 · perf · measurement-gated**
-
-`FindDefinitionByName` linear-scans the registered definitions for definitions AvalonEdit's case-sensitive name lookup misses. Negligible
-per code block; add a cache only if a host renders many unresolved-language blocks and measures the cost.
-
-### EDITOR-39 - Code-block pre-measure cost
-**P4 · perf · trigger-gated**
-
-`MarkdownCodeBlockFactory.CreateCodeBlockElement` lays out the editor's text view at creation to pin the
-clamped height, and a single extremely long wrapped line is fully formatted by that measure. Measure lazily,
-keeping the clamped height a host sees, if a host feeds pathological single-line code; a cap on the measured
-height changes that height, so it would be an opt-in option whose default keeps today's measure.
-
-### EDITOR-44 - Snapshot through a document snapshot plus line ranges
-**P3 · perf · trigger-gated**
-
-The line list keeps a full copy of every line text so the tokenizer thread never reads the UI-thread document; the established
-AvaloniaEdit.TextMate integration stores per-line ranges and reads text through `TextDocument.CreateSnapshot()`, avoiding the extra full
-copy at the cost of per-read allocations. Worth revisiting only if a host reports snapshot memory pressure on very large documents.
-
-### EDITOR-47 - Viewport-priority tokenization
-**P3 · perf · trigger-gated**
-
-Coloring follows the model's background pass in document order, so a region scrolled into view can stay base-styled until the pass reaches
-it. Prioritizing the viewport needs a scheduler change in TextMateSharp (`ForceTokenization` must not race the tokenizer thread); revisit if
-a host reports visible latency on large freshly opened documents.
-
-### EDITOR-49 - Paint-path closure allocations
-**P3 · perf · measurement-gated**
-
-`TextMateColorizer.ColorizeLine` allocates one `Action<VisualLineElement>` closure per token per
-repaint (`ChangeLinePart(..., element => ApplyStyle(element, style))`). AvalonEdit's own transformers use the
-same pattern, so replace it with a reusable applier per resolved style only if profiling shows paint cost on
-pathological lines.
-
-### EDITOR-60 - Lighter Markdown code-block presenter
-**P4 · perf · watch**
-
-`MarkdownCodeBlockFactory` instantiates a full editor control (an AvalonEdit or AvaloniaEdit `TextEditor`) per code block,
-inside a non-virtualized `BlockUIContainer` on WPF and as a child of the panel on Avalonia.
-Consider lazy materialization, which keeps the editor a host receives, or a lighter
-presenter, which changes it and is therefore an opt-in option whose default keeps the editor.
-
-### EDITOR-79 - `DocumentLineStateCache` incremental line map
-**P3 · perf · watch**
-
-Avoid re-splitting snapshot text by maintaining an incremental line map (as `UnsavedChangesTracker` does). The materialization cost (a
-snapshot line read forces a full text copy once per recomputing burst) is documented on the type and pinned with a deletion-burst test, but
-the incremental line map stays open here.
-
-### EDITOR-162 - Let a long row of an inline review block scroll into view
-**P4 · feature · trigger-gated**
-
-`ReviewBlockGenerator` draws the rows of a block in a zero-width canvas, so the block adds no width to the line it stands on and
-the text of that line does not move. A removed or proposed line that is wider than the viewport therefore adds nothing to the
-horizontal scroll extent, and the part beyond the viewport stays out of reach unless another line of the document scrolls the
-editor that far. The extent follows the width of the visual line, so a wider tint cannot reach it. The shapes are to wrap a long
-row over several row heights, or to give the line a width that the block alone accounts for.
-
-Done when a row that is wider than the viewport has its whole text reachable, covered by a test on both engines.
-
-### EDITOR-163 - Rescan the brackets of an edit without reading the whole document
-**P3 · perf · measurement-gated**
-
-`BracketPairColorizer` copies `TextDocument.Text` and runs `BracketOperations.Scan` over all of it on each edit while pair
-coloring or match highlighting is on. `BracketScanBenchmarks` puts one scan at 2.4 ms and 513 KB for 197,000 characters and at
-11.9 ms and 2,049 KB for a megabyte, on the UI thread. The colorizer's `MaxTextLength` default of 200,000 bounds that cost; a
-host that raises it pays it per keystroke. The shape is to keep the token list with a checkpoint at the start of some lines
-whose scanner state is plain code (the state needs the open-bracket stack), rescan from the checkpoint before the first
-changed offset, and stop where the new state equals the old one at the same line, shifting the later tokens by the edit's
-length difference. `CommentScanner` is a `ref struct` over one span, so the checkpoint needs its state exposed.
-
-Done when an edit in the middle of a megabyte document costs time in proportion to the edited lines plus the later tokens'
-shift, covered by a test that compares the incremental tokens with `BracketOperations.Scan` after random edits, and
-`MaxTextLength` can rise without a per-keystroke cost that grows with the document.
-
-### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
-**P2 · feature**
-
-`CodeEditorDefinitionExtensions` and `TextAreaNavigationExtensions.AttachPointerNavigation` move the caret to a definition, a type
-definition, a declaration or an implementation, or hands the location in another document to the host's callback, and no path tells
-a `NavigationHistory`. A host records the jump itself, as `SampleNavigation` does: it calls `NavigationHistory.BeginJump` with the
-place the caret leaves before it navigates and completes the step once the caret moved or the callback reported that it showed the
-document. The shape is an optional history and origin on each entry point, so a host that passes the history once gets every jump,
-and a request that finds no location leaves the history as it was.
-
-Done when each go-to entry point and the pointer navigation of both bindings completes a jump step through an optional history,
-and a test on both engines pins the recorded jump and the unchanged history for a request with no location.
-
-### EDITOR-196 - Take the pointer and typed-text factories over the editor contract
-**P3 · design**
-
-`CodeEditor` carries the text, the caret, the selection, the scroll, the events of those and the edit target, so the factories
-that read only those take it. The factories that read the pointer or the typed text still take the engine control, because
-the contract has no event for either: `HoverControllerFactory`, `CompletionControllerFactory`, `SignatureHelpControllerFactory`,
-`DocumentLinkControllerFactory`, `FormattingServiceExtensions.AttachOnTypeFormatting`,
-`TextAreaNavigationExtensions.AttachPointerNavigation` and `AutoClosingService`. The shape is a neutral pointer event (the
-offset under the pointer, the modifiers and the button) and a typed-text event as virtual members of `CodeEditor` with default
-implementations, so a derived class written before them still compiles, and the engine mapping of a point to an offset stays in
-the adapter. Each controller factory then moves to `Nickelony.CodeKit.LanguageFeatures.Controllers`, and the factory of each
-binding goes.
-
-Done when each factory listed takes a `CodeEditor` and lives in an engine-free package, the observation of a typed character and
-the pointer-to-offset mapping exist once in the adapter of each binding, and the shared binding tests reach the factories through
-`GetCodeEditor()`.
+Rich editor surfaces: the inline widget host, the preview of a workspace edit, quick fixes in hovers, folding,
+snippets and the drawing around inlay hints.
 
 ### EDITOR-208 - Build the inline widget host
-**P3 · feature**
+**Value 80 · XL · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
 No control can sit between the lines of an editor and take input. `ReviewBlockGenerator` (the rows of a pending change) and `CodeLensGenerator`
 each reserve space with a `VisualLineElementGenerator` whose `InlineObjectElement` holds a canvas taller than its line and sets a baseline
@@ -700,7 +257,7 @@ with it and grows when its content grows, a key moves the keyboard into the zone
 the document, and the guide states whether the two generators moved onto the host.
 
 ### EDITOR-209 - Preview a workspace edit before it applies
-**P3 · feature**
+**Value 68 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
 A rename, a code action or a file move returns a `WorkspaceEdit`, and `WorkspaceEditApplier` applies it whole or not at all, with no view that
 shows a person what it would change first. `ChangeReviewPanel` is the nearest view, but it reviews whole-document proposals (a `ChangeProposal`
@@ -719,23 +276,47 @@ that exist.
 Done when a rename of the sample that changes several files opens the preview in both bindings, unchecking an edit or a file leaves its text
 unchanged after Apply while the rest applies, a created or renamed file shows as a row, and Cancel changes nothing.
 
-### EDITOR-220 - A grouped-locations results control with next and previous result
-**P3 · feature**
+### EDITOR-213 - Offer the quick fixes of a diagnostic in its hover
+**Value 65 · M · feature · Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
 
-References, search results, workspace symbols and problems each have a model (`ReferenceLocation`, `FileSearchResult`, `ProblemTracker` with its
-groups), and the sample draws each in a panel of its own (`SamplePanels`, `SampleReferenceSearch`). No library control shows grouped locations,
-and the only next and previous navigation is `DiffPanel.GoToNextChange` and the sample's `GoToNextProblem`. A neutral model holds the groups and
-entries (document URI, range, preview text with the match span, a group key and a count) that any of those sources produces, and a result
-cursor with `MoveNext` and `MovePrevious` that wraps, names the current entry and raises `Changed`, so the control and the commands that step
-through results share one position. A lookless control per engine over `TreeList` shows the file groups with counts, the preview with the match
-highlighted, and opens a location on Enter or a click. The search results pane of the scripting studio of Tomb
-Editor is a hand-written tree of sources and items with no next or previous result.
+The hover over a diagnostic shows its message: `HoverPresenter` takes the hover and the diagnostic under the pointer and a host callback that
+builds the content. The code actions of that diagnostic are offered by the code action margin and menu, so a person who reads the message
+reaches its fix only by moving the caret there. Visual Studio Code, Visual Studio and Rider put a "Quick Fix..." link in the hover. A
+`CodeActionRequest` already carries the diagnostics as context and a kind filter, so the hover can ask the code action provider for the
+`quickfix` actions of the diagnostic's range, show the title of the preferred action and a link that opens the code action menu at the
+diagnostic, and apply an action through the path the menu uses. The request runs after the hover is shown and fills in the link when it
+answers, so the hover never waits for the server.
 
-Done when the sample shows its references and its search results in the control in both bindings, next and previous result move through the
-entries across files and wrap, and the current entry stays when the list refreshes with the same location.
+Done when hovering an unused `using` in the sample shows the message and a quick fix link, the link opens the code action menu for that
+diagnostic and applying an action changes the text, and a diagnostic with no fix shows no link.
+
+### EDITOR-225 - Fold by kind, fold documentation, keep the fold state and preview a collapsed fold
+**Value 55 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+The folding margin collapses and expands one fold at a time. Editors also collapse to the definitions of a
+file, collapse and expand every documentation comment, collapse the folds of a `FoldingRangeKind` (such as
+imports) when a file opens, keep the collapsed folds of a file across sessions through the workspace state,
+and show the lines a collapsed fold hides in a hover over its placeholder. Passenger does each of these in
+`CodeEditor.Folding.cs`.
+
+Done when each is a command or an option in both bindings, a file reopened in a new session shows the folds it
+closed with, and the hover over a collapsed fold shows its hidden lines.
+
+### ROSLYN-34 - Put the caret inside the documentation skeleton
+**Value 50 · M · feature · Nickelony.Lsp.Roslyn**
+
+The Roslyn server writes the documentation comment skeleton after `///` as a snippet and marks the inside of `<summary>` with `$0`.
+`RoslynOnTypeFormattingProvider` writes the text without its tab stops, because the `Lsp` packages reach no snippet expander and the
+on-type formatting contract answers plain edits, so the caret stays where the apply step leaves it, not inside the summary as in Visual
+Studio Code. An on-type answer that carries the snippet flag, applied through the commit path of the completion bindings that expands
+snippets and places the caret, would give the editor the tab stops. The contract change is additive: a sibling interface or an optional
+member of the answer.
+
+Done when typing `///` above a method in the Roslyn sample leaves the caret inside the summary, and the language features guide states
+how a provider answers a snippet edit after a typed character.
 
 ### EDITOR-224 - Start a range past an inlay hint that stands at its first offset
-**P3 · design**
+**Value 50 · M · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
 An inlay hint stands in front of the character at its offset and owns no offset, and `VisualLine.GetVisualColumn` resolves an offset that a
 zero-length element touches to the near side of that element. A range that ends at the hint stops in front of it, and a range that starts
@@ -749,8 +330,540 @@ column past the hint, and the selection of a double click can carry the same col
 Done when a test selects the word that follows a hint and draws a find match and a document highlight for it, and in the rendered bitmap each
 fill starts at the word and not at the hint, on both engines.
 
+### EDITOR-229 - User snippets and surround with
+**Value 50 · M · feature · Nickelony.CodeKit.LanguageFeatures**
+
+Snippets come only from a completion provider. A snippet store that a host fills, with user and language
+snippets that have prefixes in the shape of the snippet files of Visual Studio Code, offers its snippets in
+completion, and a surround-with command wraps the selection through `$TM_SELECTED_TEXT`. Postfix templates
+stay out, because they are specific to a language.
+
+Done when a snippet file of the sample offers its prefixes in completion in both bindings, and surround with
+wraps the selection and leaves the caret at the first stop.
+
+### EDITOR-207 - Offer the choices of a snippet placeholder
+**Value 45 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+A choice placeholder (`${1|one,two,three|}`) inserts its first choice, and the snippet session offers no list of the
+others, because `SnippetPlaceholder.Choices` reaches no popup. Visual Studio Code opens a completion list of the
+choices when Tab lands on the stop, and the pick replaces the stop's text and its mirrors. The completion popup of
+the bindings could list them, so the work follows the lookless restyle of that popup.
+
+Done when Tab onto a choice stop in the sample lists its choices in both bindings, a pick replaces the stop and its
+mirrors in one undo step, and Escape keeps the first choice.
+
+## Plan for 1.3
+
+Correct diagnostics and workspace sets, and the runs on Linux and macOS that the platform confirmations wait
+for.
+
+### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
+**Value 55 · M · verification · Nickelony.Lsp.Provider**
+
+Depends on: a Linux and a macOS run of the `Integration` category, which the `linux` job deselects.
+
+A `FileWatchSupervisor` whose request sets a `RootRetryInterval`, as the provider does from `MissingRootRetryInterval`,
+reports a missing root and starts its watcher again when the root reappears. On Linux and macOS a deleted root may raise no `Error` event at all, which would leave a watcher that
+looks active and reports nothing. The integration test of a deleted real root ends inconclusive where the platform
+raises none, and no Linux or macOS run has shown which case holds.
+
+Two further failures of the native watchers have no handling of their own. On Linux the watches of a user can run out, and the watcher
+raises an error that does not say how to raise the limit. Passenger names `fs.inotify.max_user_watches` and the command that raises it
+(`src/Passenger.Workspace/FolderWatching.cs`). On macOS the queue of FSEvents drops changes without an error when a few hundred arrive
+within a second, and the watcher of .NET passes over it. Passenger takes 256 changes within one second as a burst that may have lost others
+and lists the folder again (`src/Passenger.App/Workspace/WatchedTree.cs`). `FileSystemWatcherSet` hands every `Error` of a native watcher to
+the supervisor as a watcher failure, which replaces the watcher and reconciles, and nothing detects the silent drop.
+
+Done when a Linux and a macOS run of the `Integration` category shows the test passing, or shows the platform raising
+no error and the supervisor then checks the existence of its root itself, and an exhausted inotify limit reaches the owner as a failure
+that names the setting and how to raise it, and a burst of changes on macOS that may have lost others triggers a reconciliation.
+
+### PROVIDER-72 - List a document that is tracked only for a request
+**Value 55 · M · design · Nickelony.Lsp.Provider**
+
+A request about a file the host has not opened, such as a hover, mirrors that file to the server until its request lease and the
+idle trim release it. While it is mirrored, `DiagnosticsSource` treats it as tracked: a published payload takes the tracked path,
+and a workspace report for it is skipped, so the file leaves the workspace set although the documents say that only the host
+opening a document removes it. The host never opened the file, so it lists the file's diagnostics nowhere. The change decides
+tracked by the host's open lease and not by the tracker holding a record, which the tracker has no query for today.
+
+Done when a test sends a request about an unopened file that a workspace report lists, and the file stays in
+`GetWorkspaceDiagnostics` until the host opens it.
+
+### WS-67 - Walk the cloud placeholders of a synced folder
+**Value 55 · M · platform · Nickelony.Toolkit.FileWatching**
+
+`FileSnapshotWalker`, its `TryCreateEntry`, the `FileWalker` of the quick-open list and the way
+`FileListTracker` applies a watcher report skip every reparse point, and on Windows the placeholder files of
+OneDrive and similar providers carry one, so a project in a synced folder can be missing from the file list
+and from the recovery snapshot while the watcher reports its events. Measure on a machine with OneDrive which
+files carry the attribute. Then skip only folders that are reparse points, which is what protects against
+loops and an escape from the root, and include files that are reparse points, as an opt-in option of the
+walkers so today's default holds. Change the walkers, `TryCreateEntry`, the list tracker,
+`docs/FileWatchingGuide.md`, `docs/QuickPickGuide.md` and the remarks of `FileSnapshotWalker` and `FileWalker`
+that state the exclusion together.
+
+Done when a placeholder file of a synced folder appears in the file list and in the recovery snapshot under
+the option, and a run without it is unchanged, covered by tests on Windows.
+
+### INTEL-53 - Name the document version that a pushed diagnostics set was computed for
+**Value 55 · M · correctness · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+`DiagnosticsController` shows a pushed set and raises `Changed`, but neither it nor `IDiagnosticsSource` says which text the producer
+analyzed. The sample stamps `editor.getDiagnostics` with the version of its document store at the moment of the delivery, so a set that a
+server computed for the text before an edit, delivered after the host applied the edit and before the provider mirrored it to the server,
+is stamped with the version of the edit and reads as its answer. `DiagnosticsSource` already drops a payload whose `version` is older than
+the mirrored one, which leaves only that window. Thread the producer's version through `DiagnosticsUpdatedEventArgs`,
+`DiagnosticsController.Current` and the version a pull read, as additive members, and stamp the answer with it; until then the stamp can run
+ahead of the text a set describes by the edits that the provider has not mirrored yet.
+
+### PROC-9 - Confirm the child guard of Linux and macOS
+**Value 55 · M · platform · Nickelony.Toolkit.Subprocess**
+
+Depends on: REPO-1, because the Linux job runs the tests; the macOS half waits for a Mac.
+
+No Linux or macOS run has executed the watchdog of `PlatformChildProcessGuard.WithWatchdog`. Its script ran
+only under the POSIX shell of Git for Windows, where the start time of the child is read from `/proc/<pid>/stat`,
+compared before every check, and the signals of a terminal and a process group are ignored. The start time field of
+`/proc/<pid>/stat` on Linux, the `ps -o lstart=` output on macOS, whose resolution is a second, the signals that the
+host and the watchdog receive together under `kill -- -<pgid>`, and the kill of the tree on a system whose `pgrep`
+lists the children, are written against the documented behavior of those systems.
+
+Done when the `PosixChildProcessGuardTests` pass on the Linux leg and on macOS, and a drive on each shows the
+start time of one process stable across lookups, the watchdog alive after a hang-up, interrupt, terminate and quit
+signal to its group, and the child ended after the host is killed. The tests that need a Linux or macOS system are the
+ones with an `OSCondition` for them.
+
+### TREELIST-7 - Confirm the file explorer on Linux and macOS
+**Value 55 · L · platform · Nickelony.Toolkit.TreeList**
+
+Depends on: REPO-1, because the Linux job runs the Files tests; the macOS half waits for a Mac.
+
+No Linux or macOS run has executed the file explorer. The name rules of `FileNamePolicy` for Linux and macOS, the watcher echo on
+inotify and FSEvents, the drag out of the tree to the file manager and the drop of files into it from the file manager, and the cut
+flag that `TreeListFileClipboard` writes and reads for the GNOME and KDE file managers, are written against the documented behavior of
+those systems and exercised on a Windows disk only. The same holds for the reads of the pointer that the drag preview uses, `CGEventGetLocation`
+on macOS and `XQueryPointer` under X11, and for the preview that native Wayland draws inside the window of the list.
+
+Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sample on Linux and on macOS shows the drags within
+the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager, and
+shows the drag preview following the pointer outside the window on macOS and under X11 and inside the window on native Wayland.
+
+The explorer watches its folders through `FileTreeSource`, which reloads everything and starts a new watcher after a native error and raises
+`WatcherFailed`. Two failures of the native watchers need a check there too, as PROVIDER-59 describes. A Linux user whose inotify watches
+are used up gets a watcher error that does not say how to raise the limit. On macOS the FSEvents queue drops changes without an error when
+a few hundred arrive within a second, so the tree stays stale and nothing detects it. Passenger names `fs.inotify.max_user_watches` and the
+command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists the folders again after 256 changes within one second
+(`src/Passenger.App/Workspace/WatchedTree.cs`).
+
+Done when a drive on Linux with the inotify limit set low shows the failure naming the setting, and a drive on macOS that writes a few hundred
+files at once shows the tree listing them.
+
+### REPO-41 - Confirm that the WPF test-host races are gone
+**Value 50 · S · test · Repository**
+
+Three failures appeared now and then in a parallel run of the solution tests and passed when the assembly ran alone: a
+`KeyNotFoundException` in `TestWindowActivation.DropForeignDismissal`, which crashes the host of
+`Nickelony.Toolkit.QuickPick.Wpf.Tests`; the backspace test of `KeyBindingDispatcherExtensionsRepeatTests`, which read
+`"hello"` where it expects `"hell"`; and
+`QuickPickPresenterTests.Open_WithAThousandRows_RealizesFarFewerContainersThanRows` of the Avalonia suite. None of them
+reproduced in a stress run of the WPF and Avalonia suites.
+
+Done when 20 parallel runs of the solution tests show none of the three, and then this entry is deleted.
+
+### PROVIDER-73 - Return a closed document to the workspace set without waiting for the next answer
+**Value 50 · M · design · Nickelony.Lsp.Provider**
+
+A document that the host opens leaves the workspace set with its result id, and the workspace pull sends no id for it from then on.
+When the host closes the document, it returns with the next answer of the pull, which a server that holds the request open sends
+when something changes in the workspace. A server that does not treat the close as a change keeps the document out of the list until
+the next change elsewhere. The change restarts the pull when a document that the workspace pull listed is closed, so the request
+that goes out carries no id for it and the server answers with a full report at once.
+
+Done when a test closes a document that an earlier pull listed, with a server that holds the request open, and the document is listed
+again without any other change.
+
+### PROVIDER-64 - Read workspace file paths under the case rule of their volume
+**Value 40 · M · design · Nickelony.Lsp.Provider**
+
+The workspace watchers, the snapshot trackers and the change buffers of the provider compare file paths under the
+`FileDefault` of `LanguageServerFeatureProviderOptions.DocumentIdentity`, whatever volumes the policy declares, while the
+documents, the lanes, the roots and the store's directory operations read the volume that holds each path. Below a
+case-insensitive default, a case-sensitive volume therefore coalesces two files that differ only by case into one change, and
+a watch specification matches their names without regard to case. The `Nickelony.Toolkit.FileWatching` types take one
+`LocalPathComparisonPolicy`, so the change either gives each root the policy of its volume or has the types take a path
+comparer that the identity supplies. The file list of the quick pick, the file enumeration filters and the keys of the workspace
+state take one `LocalPathComparisonPolicy` as well and need the same decision.
+
+Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
+only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
+
+### WS-60 - Run the file-link tests of the document store and the atomic writer
+**Value 35 · S · test · Nickelony.CodeKit.Documents**
+
+Depends on: REPO-1, because the first run of the Linux job is the first that may create links.
+
+`LocalDocumentFileSystemTests.Links.cs` writes through and moves a file symlink, and those tests skip where the process
+may not create a link, so no run has executed them. The `linux` job runs the Documents suite, and a Linux runner may
+create links, so its first run is the first that can pass or fail them. These tests have the same gap:
+
+- `AtomicFileWriterTests` covers the write-through of a link, a relative link, a dangling link and a link loop.
+- `FileStampReaderTests` covers the stamp of a link.
+- `SymbolicLinkResolverTests` covers the resolution of a link, a chain, a relative link, a dangling link and a loop.
+- `WorkspaceStateStoreFileTests` and `WorkspaceStateStoreRecoveryTests` cover the refusal of a linked state folder,
+  state file and recovery file.
+
+No local Windows run has been able to create a link; the hosted Windows runner may, because it runs as an
+administrator.
+
+Done when a run that may create links passes those tests.
+
+### ATOMIC-2 - Stage the content under the access control of the destination on Windows
+**Value 35 · S · platform · Nickelony.Toolkit.AtomicFiles**
+
+On Windows the writer stages the content in a file that takes the access control of its directory, and `File.Replace`
+merges the access control of the old file into it only at the publish. A destination whose access control removes
+an entry that the directory grants therefore has its new content readable through that entry from the first byte
+staged until the publish, and with `ignoreMetadataErrors` a merge that fails publishes the file that way. The
+guide states the second half and not the staging window. A Unix-like system creates the staged file with the mode of
+the destination, so the window exists on Windows only.
+
+Done when a test on Windows shows that the staged file carries the security descriptor of the destination before
+the first byte is written, or the guide states the window and the host action that closes it.
+
+## Plan for 1.4
+
+The key binding editor, the remaining editor, merge and Markdown comforts, and the small gaps of the toolkit.
+
+### KEYS-36 - A key binding editor control
+**Value 55 · L · feature · Nickelony.Toolkit.KeyBindings**
+
+The samples edit key bindings in windows of their own over `Nickelony.Toolkit.Settings.KeyBindings`. A
+lookless control per engine shows the command list with its search, records a shortcut, reports a conflict
+through validation and resets a binding, so a host has a key binding editor without building one.
+
+Done when both samples use the control and it follows `docs/LooklessControlsDesign.md`, with a default theme
+in each variant.
+
+### EDITOR-226 - Problem counts above the scroll bar and annotations after a line
+**Value 45 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+The overview ruler marks the problems of a document, but nothing shows their counts or jumps to the next one,
+and a host has no way to draw its own text after the end of a line. A strip above the scroll bar shows the
+counts per severity and moves to the next problem on a click, and a host-fed annotation after a line draws its
+text and opens a hover of its own. A TextMate time budget per line colors a line past it plainly, if a
+measurement shows TextMateSharp does not bound a long line already.
+
+Done when both bindings show the counts and jump through the problems, an annotation a host adds after a line
+shows its hover, and a line past the TextMate budget keeps the editor responsive.
+
+### EDITOR-227 - Follow heading anchors and relative links, and load images, in rendered Markdown
+**Value 40 · M · feature · Nickelony.CodeKit.Markdown**
+
+Rendered Markdown follows a link whose scheme the options allow and shows a placeholder for an image. A
+`#heading` link scrolls to the heading inside the rendered document by GitHub's slug rule, a relative link
+resolves against the folder of the document, and an image loads through a host resolver, the open folder by
+default, instead of the placeholder.
+
+Done when the sample's README preview follows a heading link and a relative link and shows an image in both
+bindings, and a resolver that refuses an image leaves the placeholder.
+
+### EDITOR-228 - Resolve simple conflicts by word and join changes across the panes of a diff
+**Value 40 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+The merge view resolves a conflict only by taking one side, and the diff panes show their changes side by side
+with no visual link. Word-level resolution takes a conflict whose sides change different words of a line
+(Passenger `ThreeWayMerge.ResolveSimply`); bands join each change across the panes; the side editors of the
+merge view scroll level; find works inside a diff; and a command jumps from a change to the source file.
+
+Done when a conflict whose sides change different words resolves with one command in both bindings, the bands
+follow the panes as they scroll, and jump to source opens the file at the change.
+
+### TREELIST-12 - Confirm the high-contrast look of the tree list on a high-contrast desktop
+**Value 40 · M · platform · Nickelony.Toolkit.TreeList**
+
+The WPF list gets its high-contrast look from `Themes/Classic.xaml`, which reads `SystemColors`, and the Avalonia list from a fixed
+`HighContrast` palette. Neither was seen under a real high-contrast theme. A selected row of a list without the keyboard focus reads
+`ControlColor`, which can equal the window color in a black high-contrast theme and leave the row without a fill, and the outlines of an
+error and a warning of the rename box read `WindowText` and `GrayText`. The drop indicator and the drag preview read the keys of
+`DragDropResourceKeys`: the WPF `Classic.xaml` gives the line and the outline the `HotTrack` color, the fill a translucent `HotTrack`, the
+hint `Highlight` and `HighlightText`, and the preview `Window` and `WindowText` with a frame, and the Avalonia `HighContrast` entries are
+fixed colors that follow the same mapping.
+
+Done when a drive of the WPF sample under a high-contrast Windows theme, and of the Avalonia sample under the same theme, shows the
+rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, the filter box with no
+match, and a drag with its line, highlight, hint and preview, each readable, and the mapping is changed where one is not.
+
+### TREELIST-8 - Follow a move that replaces a file, and copy unsaved text, in the document-store bridge
+**Value 35 · M · feature · Nickelony.CodeKit.Documents.Views.TreeList**
+
+`DocumentWritableFileTreeFileSystem` re-keys and closes the documents of a move and a delete, but a move that replaces an item is plain
+disk work. The document of the moved file stays under its old path with no file, and the document of the replaced file waits for the
+reload of a changed file. A copy of a file with an open document reads the disk, so the copy lacks the unsaved text. Close the document
+of the replaced item and re-key the moved one, as the resource operations of a language-server edit do, and let a copy take the unsaved
+text of its source.
+
+Done when a move that replaces a file leaves one document at the new path and none at the old one, and a copy of a file with unsaved text
+holds that text.
+
+### INTEL-54 - Refresh an open code-action menu in place
+**Value 30 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+With `RefreshesOpenMenu`, a newer set of actions closes the open menu and opens a new one at the same anchor. The close of the
+menu returns the keyboard focus to the element that had it before the menu opened, the new menu then takes it, and the new menu
+starts on its first item whichever action the user had highlighted.
+
+Replace the items of the open `ContextMenu` instead, so the focus never leaves the menu and the highlighted action stays when the
+refreshed set still holds an action of the same title. A WPF context menu focuses the first item only as it opens, and an Avalonia
+one does after its popup shows, so the replacement has to give a focused item back explicitly in each engine.
+
+Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
+
+### MSGBOX-2 - Let an Avalonia single-view host name the owner of a message box
+**Value 30 · S · api · Nickelony.Toolkit.MessageBox**
+
+`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`, so it passes
+`null` and the box finds the main view through the lifetime. A host that shows several views, or a browser page with more than
+one top level, cannot name the one the overlay belongs to. Take a `TopLevel?` instead of the `Window?` in the Avalonia overloads,
+which a `Window` call still satisfies, and let the overlay of an owner that is no window use the same overlay layer.
+
+Done when a single-view test passes a view as the owner and the overlay appears in that view, and this entry is deleted.
+
+### THEMING-1 - Follow a change of the contrast preference while the application runs
+**Value 25 · S · api · Nickelony.Toolkit.Theming**
+
+`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand when
+`PlatformSettings.ColorValuesChanged` is raised. Offer a small helper that subscribes to the event and assigns the resolved variant
+to `RequestedThemeVariant`, with the requested variant of the host as its input, so no host repeats the subscription. Additive: a
+new method on the resolver or a sibling type.
+
+Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
+is deleted.
+
+## Plan for 1.5
+
+Startup, allocation and file-system edges that no host has asked for yet, and test hygiene.
+
+### CLIENT-32 - `System.Text.Json` source generation
+**Value 40 · L · perf · Nickelony.Lsp.Protocol**
+
+Adopt source generation for the built-in payload types and converters (trimming/AOT + startup).
+`LspSerialization` in `Nickelony.Lsp.Protocol` builds every serializer option set of the protocol messages, so a generated
+context joins the options there, chained before the reflection resolver, because `ForPayloads()` serves hosts that copy it
+for payloads of their own and the client sends anonymous objects through the untyped send.
+
+Done when the built-in payload types serialize through a source-generated `JsonSerializerContext` and write the JSON they
+write today, a payload of a host's own type still serializes through the same options, covered by the protocol suite.
+
+### CLIENT-54 - Run the disposal budget of the client on its clock
+**Value 30 · S · tests · Nickelony.Lsp.Client**
+
+`LanguageServerClientOptions.TimeProvider` carries the clock of the probe, the shutdown and exit waits, the initialize
+timeout and the hang report, but the disposal budget of the whole client still runs on a `Stopwatch` and the
+`Task.WaitAsync` of `BackgroundTaskObserver`, and the wait for the startup gate is a `SemaphoreSlim` wait with a timeout.
+A test of `ClientTeardown` that exhausts the budget therefore waits in real time.
+
+Done when `ClientLifetime`, `ClientTeardown` and `BackgroundTaskObserver` measure the budget on the clock of the options,
+the wait for the startup gate is bounded on that clock too, and the budget tests of the client advance a fake clock.
+
+### PROVIDER-36 - Offer a snapshot tracker that skips the content fingerprint
+**Value 30 · M · perf · Nickelony.Lsp.Provider**
+
+A recovery capture reuses the fingerprint of an unchanged file, but the first capture and every applied change still
+open each file and hash it (`FileSnapshotWalker.ReadFileEntry`), and the snapshot delta compares whole
+entries, fingerprint included. A host that accepts a weaker comparison could take a tracker that compares timestamp and
+length alone and never opens a file.
+
+A weaker comparison changes which rewrites a host sees: a same-length rewrite within one file-system timestamp tick goes
+unseen. The option is therefore opt-in, taken through a new constructor overload, and the default keeps today's
+comparison.
+
+A timestamp-and-length comparison is sound only when the captured and applied entries stay comparable. The apply path
+fingerprints its entries today, but under the option an entry it stored without a fingerprint would compare unequal to a
+later full capture of unchanged content, which reports a spurious `didChangeWatchedFiles`. The delta must therefore keep
+the two kinds comparable, either by reusing verified hashes on the apply path and the first capture, which the
+recovery capture already does, or by giving each path a capture generation alongside its fingerprint.
+
+Done when the delta under the option compares timestamp and length for an entry without a fingerprint, and the default
+comparison is unchanged, covered by a test.
+
+### WS-30 - Cheaper file stamps
+**Value 30 · M · perf · Nickelony.CodeKit.Documents**
+
+An mtime+size fast path for `FileStamp` would skip the SHA-256 hash while the last-write time and the length are
+unchanged. It is an opt-in `LocalDocumentFileSystem` option and never the default, because `FileStamp` is a public
+record struct whose remarks promise that a rewrite that keeps the previous last-write time still differs through
+`ContentHash`, and a default fast path would break that promise. A hash-free mode with documented weaker conflict
+detection would also spare hosts a decorator, but it needs an answer for `ReplacementStateUnknown` classification
+when the content hash is absent.
+
+A save-as shows the cost: it captures the source and, for a second path, the destination before it reports content
+that the target encoding cannot hold, because the documented failure order puts a stale source and an existing
+destination first. Encoding the content ahead of the captures saves no hash and spends an encode in the cases the
+captures reject, so only cheaper captures shorten that path.
+
+### PROVIDER-71 - Keep the tracked version of a document from wrapping
+**Value 25 · S · design · Nickelony.Lsp.Provider**
+
+`LanguageServerFeatureProviderOptions.InitialDocumentVersion` accepts every value up to `int.MaxValue`, and each change of a
+document adds 1 to its tracked version in `TrackedDocumentState`, so a document that starts near `int.MaxValue` wraps to a
+negative version after a few changes. The version fences of the diagnostics and the semantic tokens then reject every payload of
+that document. The change either gives the option an upper bound that leaves room for the changes of a session, or makes the
+tracked version saturate or fail closed at `int.MaxValue`.
+
+Done when a document that starts at the largest accepted initial version keeps a version that never decreases across more
+changes than a session can send, or the option rejects a value that leaves too little room.
+
+### CORE-5 - Retire the complexity probes of `TestMeasurements`
+**Value 25 · S · perf/test · Repository**
+
+`tests/TestSupport/TestMeasurements.cs` times two input sizes in a test and fails on a ratio, which a loaded machine
+can disturb. `QuoteRunBenchmarks` and `TextSnapshotBenchmarks` in `benchmarks/` show the same scaling for the
+comment scanner and the snapshot line table without gating a build. The completion window sizing probe has no
+benchmark, because it needs a WPF host.
+
+Done when no complexity probe remains in `TestMeasurements.cs`, and each scaling claim it pinned is either a
+benchmark or a deterministic test.
+
+### WS-2 - Windows/macOS alias canonicalization
+**Value 25 · M · feature · Nickelony.CodeKit.Documents**
+
+8.3 short names and NFC/NFD spellings still produce a second tracked document for one file, because the identity is the
+`DocumentUri` of the normalized path, which `LocalPath` documents as keeping its casing and as not Unicode-normalized.
+An optional alias normalization profile would ride a new member of `DocumentIdentityPolicy`, off by default.
+
+### V2-10 - Fold the call order of the provider into the document lanes
+**Value 25 · L · refactor · Nickelony.Lsp.Provider**
+
+The synchronizer's calls (open, update, close, save, rename) take a place in `CallOrderTracker` when they are
+called. An open and an update wait for the connection before they join their document's lane in
+`DocumentOperationScheduler`, while a close, a save and a rename do not, so without the place an open and a close
+called in that order could join the lane close first, and the server would get the close of a document it never
+opened. The lanes keep the order from the moment a call joins them, so each path has two order structures.
+Joining the lane when the call is made would leave one, but the connection wait cannot move into the lane: a
+restart replay queues lane operations under the start lock, and an operation that waits on that lock deadlocks
+its own lane (`MirroredDocumentSynchronizer.OpenDocumentAsync` documents it). Decide first how a lane entry waits
+for the connection without that deadlock, and whether such an entry holds back a request on the same document.
+
+Done when the lanes alone order the calls of a path, `CallOrderTracker` is deleted, and the ordering tests of
+the synchronizer pass unchanged.
+
+### PROVIDER-74 - Keep the label of a server request and its typed method in step
+**Value 20 · S · design · Nickelony.Lsp.Provider**
+
+Each of the `ServerRequest.Create` calls of the provider names an `LspMethodNames` constant for the log lines of the runner, beside the
+typed method of `LanguageServerClientExtensions` that already sends that constant. A pair that drifts, such as a copy of a provider with the
+wrong constant, labels the log lines of the runner wrongly and breaks nothing else. The typed methods are named `Request{Name}Async` for the
+constant they send, so a guard can read each call and the body of its method and fail on a pair that differs, or the label can come from the
+method name.
+
+Done when a copy of a provider with the wrong constant fails a test, and a call site names its method once.
+
+### CORE-30 - Bound the score matrix of a very long label
+**Value 20 · S · perf · Nickelony.Toolkit.FuzzyMatching**
+
+A label of several thousand characters costs a score matrix that grows to `FuzzyMatcher.MaxCellCount` cells,
+rented from the shared array pool for each candidate that holds the query as a subsequence. The ranker already
+scores each candidate once and sorts only the best candidates, so only such labels remain expensive. A lower matrix
+bound or a label length cap in the ranker would limit the cost, and no benchmark in the repository measures a list
+of long labels.
+
+Done when a benchmark over long labels decides whether a bound or a cap lands, with the parity suites unchanged.
+
+### PATH-1 - Read a Unix file name that starts with a backslash
+**Value 20 · S · design · Nickelony.Toolkit.LocalPaths**
+
+On Unix a file name may contain a backslash. `FileUriConversion.FromPath` writes it as `%5C`, but `TryGetPath`
+refuses a root-level name that starts with a backslash, because `NormalizeLocalPath` counts a leading
+backslash as the start of a UNC path. Decide the separator rule per platform in `NormalizeLocalPath`, so that
+a Unix backslash stays a name character, and cover the round trip of a name with a leading, inner and trailing
+backslash on the Linux leg of the CI job. Additive.
+
+Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
+
+### INTEL-10 - Outline builder child snapshot ownership
+**Value 15 · S · perf · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+Grouped outlines materialize group children twice (the builder fills a `List` and `DocumentSymbol` copies it
+into a read-only snapshot). An ownership-taking overload or constructor would remove one array copy per group. It has to be
+public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbol` is in `LanguageFeatures`, and
+`InternalsVisibleTo` names test assemblies only.
+
+## Waiting on a trigger
+
+Entries that stay open until a measurement, a host report or an upstream change calls for them; each names its
+trigger.
+
+### V2-11 - A plugin host package
+**Value 50 · XL · design · Nickelony.Toolkit (new package)**
+
+Trigger: a host that offers plugins.
+
+A host that offers plugins needs a manifest (id, version, the range of this library it supports, activation events
+and the contributions), discovery from folders, an `AssemblyLoadContext` per plugin that shares the Toolkit, CodeKit
+and Lsp assemblies from the default context, activation on first use, and a context whose registry calls each
+return a handle, so deactivating a plugin removes all it added. WPF and Avalonia types keep a collectible load
+context alive, so a plugin is removed by a restart, or runs out of process over JSON-RPC. The registries take
+contributions additively once the catalog event is typed; a contributor tag on `CommandDescriptor` lets a host
+deny plugin commands to agents.
+
+Done when a sample plugin folder adds a command, a key binding and a localized title to both samples, and
+removing it removes them after a restart.
+
+### REPO-43 - Confirm the macOS and X11 halves of the window, shell and menu helpers
+**Value 45 · M · tests · Repository**
+
+Trigger: a Mac and an X11 session to run the samples on.
+
+The command menus with the macOS native menu, the login-shell environment of `Subprocess`, and the attention
+request and window fit of `Nickelony.Toolkit.Windowing` are built and tested on Windows, with fakes for the
+Unix paths. A macOS run of the Avalonia sample must show the platform menu bar with no in-window menu, plain
+titles, a key gesture beside each single-stroke binding and a dimmed unavailable item with its reason. Started
+from the Finder, `LoginShellEnvironmentReader.IsNeeded` is true and the read `PATH` holds the folders of the
+terminal, so a language server is found by its bare name; started from a terminal it reads `NotNeeded`. The
+attention request bounces the Dock, and on X11 it sets the urgency hint.
+
+Done when a macOS run and an X11 run show each of these, or each failure is fixed.
+
+### CLIENT-16 - Diagnostics delivery measurement
+**Value 40 · M · perf · measurement-gated · Nickelony.Lsp.Client**
+
+Trigger: a profile of a 10k-diagnostic burst and of a large solution.
+
+Whole-set diagnostic materialization per drain cycle is unmeasured at large workspace sizes. Profile a 10k-diagnostic burst before choosing
+between incremental delivery and batching.
+
+The pull has a second cost that the same profile can show. `DiagnosticsPullCoordinator` pulls every identifier that the server lists for a
+document on each refresh, all at once, and applies each report as it arrives, so the quick sources show first. The Roslyn server also lists
+the project-wide source `NonLocal`, which in a large project answers a change long after the rest, and every refresh asks it again.
+Passenger pulls the sources of the document alone as the user types and the project-wide source in a pass of its own
+(`DiagnosticPull.Own` and `DiagnosticPull.ProjectWide`, in `src/Passenger.Lsp/DiagnosticPull.cs`). A schedule per source would be a
+new init-only option or a hook of the profile, so it adds to the surface and breaks nothing.
+
+Done when a profile of a 10k-diagnostic burst decides between incremental delivery and batching, and a profile of a large solution decides
+whether the project-wide source needs a pull schedule of its own.
+
+### EDITOR-163 - Rescan the brackets of an edit without reading the whole document
+**Value 35 · L · perf · measurement-gated · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+Trigger: a host raises `MaxTextLength`, or reports typing latency in a large file.
+
+`BracketPairColorizer` copies `TextDocument.Text` and runs `BracketOperations.Scan` over all of it on each edit while pair
+coloring or match highlighting is on. `BracketScanBenchmarks` puts one scan at 2.4 ms and 513 KB for 197,000 characters and at
+11.9 ms and 2,049 KB for a megabyte, on the UI thread. The colorizer's `MaxTextLength` default of 200,000 bounds that cost; a
+host that raises it pays it per keystroke. The shape is to keep the token list with a checkpoint at the start of some lines
+whose scanner state is plain code (the state needs the open-bracket stack), rescan from the checkpoint before the first
+changed offset, and stop where the new state equals the old one at the same line, shifting the later tokens by the edit's
+length difference. `CommentScanner` is a `ref struct` over one span, so the checkpoint needs its state exposed.
+
+Done when an edit in the middle of a megabyte document costs time in proportion to the edited lines plus the later tokens'
+shift, covered by a test that compares the incremental tokens with `BracketOperations.Scan` after random edits, and
+`MaxTextLength` can rise without a per-keystroke cost that grows with the document.
+
 ### EDITOR-110 - Re-enable the completion tooltip when AvaloniaEdit exposes it
-**P3 · feature · trigger-gated**
+**Value 35 · M · feature · trigger-gated · Nickelony.CodeKit.LanguageFeatures.Avalonia**
+
+Trigger: AvaloniaEdit exposes a member for the tooltip of its completion window (blocked upstream).
 
 The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completion window publishes no tooltip member; the window shows an item's
 `Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text.
@@ -775,171 +888,10 @@ Done when the Avalonia binding shows a completion tooltip through the members ab
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
 host that does not select it.
 
-### EDITOR-225 - Fold by kind, fold documentation, keep the fold state and preview a collapsed fold
-**P3 · feature**
-
-The folding margin collapses and expands one fold at a time. Editors also collapse to the definitions of a
-file, collapse and expand every documentation comment, collapse the folds of a `FoldingRangeKind` (such as
-imports) when a file opens, keep the collapsed folds of a file across sessions through the workspace state,
-and show the lines a collapsed fold hides in a hover over its placeholder. Passenger does each of these in
-`CodeEditor.Folding.cs`.
-
-Done when each is a command or an option in both bindings, a file reopened in a new session shows the folds it
-closed with, and the hover over a collapsed fold shows its hidden lines.
-
-### EDITOR-226 - Problem counts above the scroll bar and annotations after a line
-**P3 · feature**
-
-The overview ruler marks the problems of a document, but nothing shows their counts or jumps to the next one,
-and a host has no way to draw its own text after the end of a line. A strip above the scroll bar shows the
-counts per severity and moves to the next problem on a click, and a host-fed annotation after a line draws its
-text and opens a hover of its own. A TextMate time budget per line colors a line past it plainly, if a
-measurement shows TextMateSharp does not bound a long line already.
-
-Done when both bindings show the counts and jump through the problems, an annotation a host adds after a line
-shows its hover, and a line past the TextMate budget keeps the editor responsive.
-
-### EDITOR-227 - Follow heading anchors and relative links, and load images, in rendered Markdown
-**P3 · feature**
-
-Rendered Markdown follows a link whose scheme the options allow and shows a placeholder for an image. A
-`#heading` link scrolls to the heading inside the rendered document by GitHub's slug rule, a relative link
-resolves against the folder of the document, and an image loads through a host resolver, the open folder by
-default, instead of the placeholder.
-
-Done when the sample's README preview follows a heading link and a relative link and shows an image in both
-bindings, and a resolver that refuses an image leaves the placeholder.
-
-### EDITOR-228 - Resolve simple conflicts by word and join changes across the panes of a diff
-**P3 · feature**
-
-The merge view resolves a conflict only by taking one side, and the diff panes show their changes side by side
-with no visual link. Word-level resolution takes a conflict whose sides change different words of a line
-(Passenger `ThreeWayMerge.ResolveSimply`); bands join each change across the panes; the side editors of the
-merge view scroll level; find works inside a diff; and a command jumps from a change to the source file.
-
-Done when a conflict whose sides change different words resolves with one command in both bindings, the bands
-follow the panes as they scroll, and jump to source opens the file at the change.
-
-## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
-
-### EDITOR-207 - Offer the choices of a snippet placeholder
-**P3 · feature**
-
-A choice placeholder (`${1|one,two,three|}`) inserts its first choice, and the snippet session offers no list of the
-others, because `SnippetPlaceholder.Choices` reaches no popup. Visual Studio Code opens a completion list of the
-choices when Tab lands on the stop, and the pick replaces the stop's text and its mirrors. The completion popup of
-the bindings could list them, so the work follows the lookless restyle of that popup.
-
-Done when Tab onto a choice stop in the sample lists its choices in both bindings, a pick replaces the stop and its
-mirrors in one undo step, and Escape keeps the first choice.
-
-### INTEL-7 - Collection snapshot allocation policy
-**P3 · perf · measurement-gated**
-
-`CollectionSnapshots.Capture` keeps the defensive `Array.AsReadOnly([..])` wrapper (two allocations per
-populated collection) while helpers return caller-owned lists. Revisit with a measurement on the
-semantic-token hot path.
-
-### INTEL-9 - `SemanticToken` modifier allocation
-**P3 · perf · measurement-gated**
-
-`CaptureModifiers` builds a `List<string>`, dedups it with `List.Contains`, and wraps it in a
-`ReadOnlyCollection<string>` per modifiered token. Revisit with a semantic-token hot-path measurement; the
-read-only contract must stay intact.
-
-### INTEL-10 - Outline builder child snapshot ownership
-**P3 · perf**
-
-Grouped outlines materialize group children twice (the builder fills a `List` and `DocumentSymbol` copies it
-into a read-only snapshot). An ownership-taking overload or constructor would remove one array copy per group. It has to be
-public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbol` is in `LanguageFeatures`, and
-`InternalsVisibleTo` names test assemblies only.
-
-### INTEL-12 - `CompletionItemKind.FromIdentifier` allocation
-**P3 · perf · measurement-gated**
-
-An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
-intern non-well-known results if profiling justifies it.
-
-### INTEL-53 - Name the document version that a pushed diagnostics set was computed for
-**P3 · correctness**
-
-`DiagnosticsController` shows a pushed set and raises `Changed`, but neither it nor `IDiagnosticsSource` says which text the producer
-analyzed. The sample stamps `editor.getDiagnostics` with the version of its document store at the moment of the delivery, so a set that a
-server computed for the text before an edit, delivered after the host applied the edit and before the provider mirrored it to the server,
-is stamped with the version of the edit and reads as its answer. `DiagnosticsSource` already drops a payload whose `version` is older than
-the mirrored one, which leaves only that window. Thread the producer's version through `DiagnosticsUpdatedEventArgs`,
-`DiagnosticsController.Current` and the version a pull read, as additive members, and stamp the answer with it; until then the stamp can run
-ahead of the text a set describes by the edits that the provider has not mirrored yet.
-
-### INTEL-54 - Refresh an open code-action menu in place
-**P4 · feature**
-
-With `RefreshesOpenMenu`, a newer set of actions closes the open menu and opens a new one at the same anchor. The close of the
-menu returns the keyboard focus to the element that had it before the menu opened, the new menu then takes it, and the new menu
-starts on its first item whichever action the user had highlighted.
-
-Replace the items of the open `ContextMenu` instead, so the focus never leaves the menu and the highlighted action stays when the
-refreshed set still holds an action of the same title. A WPF context menu focuses the first item only as it opens, and an Avalonia
-one does after its popup shows, so the replacement has to give a focused item back explicitly in each engine.
-
-Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
-
-### INTEL-55 - Pin that a document shows its diagnostics when it opens
-**P3 · testing**
-
-A sample window showed the diagnostics of a document only after its next edit. Against the Roslyn language server, the WPF head showed the
-squiggles and the problem rows without an edit after a cold start that restores the project, after a start on a restored project, after
-closing and opening the tab again and after opening a second file while the server runs, and the Avalonia head did after a cold start. The
-in-process Lua providers show theirs on the first turn of the window. The state in which a document stays without them is not known, and a
-pull that runs before the server has loaded the project and a refresh that arrives while no document is open are the places to look.
-
-Done when a test opens a document against the real server without editing it and waits for `DiagnosticsController.Current` to hold the
-error, once for each state above, and the run that shows the missing diagnostics names the state in which they stayed away.
-
-### EDITOR-213 - Offer the quick fixes of a diagnostic in its hover
-**P3 · feature**
-
-The hover over a diagnostic shows its message: `HoverPresenter` takes the hover and the diagnostic under the pointer and a host callback that
-builds the content. The code actions of that diagnostic are offered by the code action margin and menu, so a person who reads the message
-reaches its fix only by moving the caret there. Visual Studio Code, Visual Studio and Rider put a "Quick Fix..." link in the hover. A
-`CodeActionRequest` already carries the diagnostics as context and a kind filter, so the hover can ask the code action provider for the
-`quickfix` actions of the diagnostic's range, show the title of the preferred action and a link that opens the code action menu at the
-diagnostic, and apply an action through the path the menu uses. The request runs after the hover is shown and fills in the link when it
-answers, so the hover never waits for the server.
-
-Done when hovering an unused `using` in the sample shows the message and a quick fix link, the link opens the code action menu for that
-diagnostic and applying an action changes the text, and a diagnostic with no fix shows no link.
-
-### EDITOR-229 - User snippets and surround with
-**P3 · feature**
-
-Snippets come only from a completion provider. A snippet store that a host fills, with user and language
-snippets that have prefixes in the shape of the snippet files of Visual Studio Code, offers its snippets in
-completion, and a surround-with command wraps the selection through `$TM_SELECTED_TEXT`. Postfix templates
-stay out, because they are specific to a language.
-
-Done when a snippet file of the sample offers its prefixes in completion in both bindings, and surround with
-wraps the selection and leaves the caret at the first stop.
-
-## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
-
-### CORE-30 - Bound the score matrix of a very long label
-**P3 · perf**
-
-A label of several thousand characters costs a score matrix that grows to `FuzzyMatcher.MaxCellCount` cells,
-rented from the shared array pool for each candidate that holds the query as a subsequence. The ranker already
-scores each candidate once and sorts only the best candidates, so only such labels remain expensive. A lower matrix
-bound or a label length cap in the ranker would limit the cost, and no benchmark in the repository measures a list
-of long labels.
-
-Done when a benchmark over long labels decides whether a bound or a cap lands, with the parity suites unchanged.
-
-## Nickelony.Toolkit.KeyBindings
-
 ### KEYS-35 - Add a tier to the dispatcher chain at run time
-**P3 · feature**
+**Value 35 · S · feature · Nickelony.Toolkit.KeyBindings**
+
+Trigger: a host that offers plugins (V2-11).
 
 `KeyBindingDispatcherChain` takes its dispatchers once, in its constructor, so a plugin that wants a chord while
 its own state holds, and the host's command on the same chord otherwise, cannot join the chain after it is built.
@@ -950,69 +902,182 @@ additive. The order of a plugin tier against the host's tiers needs one stated r
 Done when a tier added at run time takes a chord whose host tier cannot run, its removal restores the host's
 command, and the guide states the order rule.
 
-### KEYS-13 - Prefix-lookup trie for very large catalogs
-**P4 · perf · measurement-gated**
+### CORE-2 - Stateful backward search for `FindReplaceOperations`
+**Value 30 · S · perf · trigger-gated · Nickelony.CodeKit.Editor**
 
-A prefix probe is a frozen-set hit, but `BindingClaimRules.HasPrefixRelationship` scans every bound chord per
-proposed binding; a trie would make it O(key length). Measure it with `KeyBindingServiceBenchmarks` before
-changing.
+Trigger: the next find and replace feature, or a host that steps through matches backward.
 
-### KEYS-17 - Allocation-free dispatch
-**P4 · perf · measurement-gated**
+`FindPreviousMatch` rescans the document prefix and materializes matches on every call. Hosts that navigate matches in reverse repeatedly
+(Tomb's find/replace view) should cache one `FindAllMatches` enumeration or consume a stateful search helper. Revisit with the next
+find/replace feature.
 
-`KeyBindingDispatcher.Dispatch` builds a `KeyChord` for every stroke, and the `KeyChord` constructor copies the strokes.
-Measure it with `KeyBindingDispatchBenchmarks` before changing a path this small.
+### EDITOR-1 - Code-action document text copy
+**Value 30 · M · perf · measurement-gated · Nickelony.CodeKit.LanguageFeatures.Controllers**
 
-### KEYS-18 - A lighter `Validate` dry run
-**P4 · perf · measurement-gated**
+Trigger: a measurement on a large document, or a host report of large-file typing latency.
 
-A proposal builds a full candidate snapshot and rebuilds the whole map set to answer a question; a structural pre-check could short-circuit
-the common "the chord is free" case. Measure the dry run on a large catalog with `KeyBindingServiceBenchmarks` before changing it.
+`CodeActionSelection` carries a document snapshot, so a settled request whose builder reads no text copies
+nothing. A builder that builds a `CodeActionRequest` reads the text with `GetText`, which copies the whole
+document once per settled request because `CodeActionRequest.DocumentText` is a string. A one-off measurement
+on a real `TextDocument`, not reproducible in the repository, puts the copy at ~2x the UTF-16 size (24.4 MB
+and 7.0 ms over 100,000 lines).
 
-### KEYS-36 - A key binding editor control
-**P3 · feature**
+The copy is negligible below ~1 MB. `CodeActionRequest` keeps `string DocumentText`; a
+snapshot member is a new init-only property beside it, added once a measurement on a large document shows the
+copy matters or a host reports large-file typing latency.
 
-The samples edit key bindings in windows of their own over `Nickelony.Toolkit.Settings.KeyBindings`. A
-lookless control per engine shows the command list with its search, records a shortcut, reports a conflict
-through validation and resets a binding, so a host has a key binding editor without building one.
+Done when a measurement decides the snapshot member, and a builder that sets it copies no document text,
+covered by a test.
 
-Done when both samples use the control and it follows `docs/LooklessControlsDesign.md`, with a default theme
-in each variant.
+### TREELIST-10 - Let a screen reader announce the focused row of the Avalonia list
+**Value 30 · L · platform · Nickelony.Toolkit.TreeList**
 
-## Nickelony.Toolkit.AtomicFiles
+Trigger: Avalonia gives a peer a way to raise a focus change, or the owner decides the focus model.
 
-### ATOMIC-2 - Stage the content under the access control of the destination on Windows
-**P3 · platform**
+The Avalonia list keeps the input focus on itself, so UI Automation names the list as the focused element and a screen reader hears of a
+row through its selection only. Avalonia 12 names as the focused element the peer of the control that holds the input focus
+(`WindowBaseAutomationPeer.GetFocus`), forwards no change of `HasKeyboardFocus` to UI Automation, and gives a peer no member that raises
+a focus change, so no peer can offer the focused row. Moving the input focus onto the element of the focused row would, at the cost of a
+focus model in which those elements are reused as the list scrolls. Decide that model, or wait for a focus hook in Avalonia.
 
-On Windows the writer stages the content in a file that takes the access control of its directory, and `File.Replace`
-merges the access control of the old file into it only at the publish. A destination whose access control removes
-an entry that the directory grants therefore has its new content readable through that entry from the first byte
-staged until the publish, and with `ignoreMetadataErrors` a merge that fails publishes the file that way. The
-guide states the second half and not the staging window. A Unix-like system creates the staged file with the mode of
-the destination, so the window exists on Windows only.
+Done when moving the focus with the arrow keys in the Avalonia sample raises a UI Automation focus change that names the row.
 
-Done when a test on Windows shows that the staged file carries the security descriptor of the destination before
-the first byte is written, or the guide states the window and the host action that closes it.
+### CORE-7 - Snapshot span access + resolver typing path
+**Value 25 · L · perf · measurement-gated · Nickelony.CodeKit.Text**
 
-## Nickelony.Toolkit.Subprocess
+Trigger: a profile of the auto-closing resolver and a strategy for each snapshot implementation.
 
-### PROC-9 - Confirm the child guard of Linux and macOS
-**P2 · platform**
+A span accessor on `ITextSnapshot` and a clamped caret threaded through the auto-closing resolver are the
+hot-path items. `TextDocumentSnapshot` cannot answer a span without materializing the whole document text, so
+the change needs a profile (`AutoClosingBenchmarks` measures the resolver) and a per-implementation strategy before promotion; it would otherwise regress
+first-keystroke cost on large files. The accessor takes a default implementation over `GetText`, or goes on a
+sibling interface a snapshot opts into, so an existing implementer compiles unchanged.
 
-No Linux or macOS run has executed the watchdog of `PlatformChildProcessGuard.WithWatchdog`. Its script ran
-only under the POSIX shell of Git for Windows, where the start time of the child is read from `/proc/<pid>/stat`,
-compared before every check, and the signals of a terminal and a process group are ignored. The start time field of
-`/proc/<pid>/stat` on Linux, the `ps -o lstart=` output on macOS, whose resolution is a second, the signals that the
-host and the watchdog receive together under `kill -- -<pgid>`, and the kill of the tree on a system whose `pgrep`
-lists the children, are written against the documented behavior of those systems.
+Passenger's snapshot shows the shape: a read into a span and a chunk visitor, a line walk through one pooled
+block with no string per line (`LineWalk`), and one forward pass for many offsets. Its rope does not transfer,
+so `TextDocumentSnapshot` would read through the engine's own text source instead of building the whole text.
 
-Done when the `PosixChildProcessGuardTests` pass on the Linux leg and on macOS, and a drive on each shows the
-start time of one process stable across lookups, the watchdog alive after a hang-up, interrupt, terminate and quit
-signal to its group, and the child ended after the host is killed. The tests that need a Linux or macOS system are the
-ones with an `OSCondition` for them.
+### EDITOR-47 - Viewport-priority tokenization
+**Value 25 · L · perf · trigger-gated · Nickelony.CodeKit.TextMate**
+
+Trigger: a host reports visible latency on large freshly opened documents.
+
+Coloring follows the model's background pass in document order, so a region scrolled into view can stay base-styled until the pass reaches
+it. Prioritizing the viewport needs a scheduler change in TextMateSharp (`ForceTokenization` must not race the tokenizer thread); revisit if
+a host reports visible latency on large freshly opened documents.
+
+### CLIENT-49 - Read a protocol range without a `JsonDocument`
+**Value 20 · S · perf · measurement-gated · Nickelony.Lsp.Protocol**
+
+Trigger: a profile of a 5,000-item completion list that shows the range reads.
+
+`RangePayloadJsonConverter.Read` parses each range into a `JsonDocument` before it reads the two positions.
+`CompletionTextEditPayloadJsonConverter` parses its text edit into a document of its own and deserializes the
+range from that element, so each text-edit range of a completion list is parsed again in two nested converters.
+A forward read of `start` and `end` on the `Utf8JsonReader` keeps the same errors without the document. Trigger: a profile of a 5,000-item completion list
+that shows the range reads.
+
+Done when the converter reads forward-only, the malformed-range rows of the protocol suite still fail with
+`JsonException`, and a measurement shows the gain.
+
+### ABS-6 - Measure the full-text-per-request hand-off
+**Value 20 · S · perf · measurement-gated · Nickelony.CodeKit.LanguageFeatures**
+
+Trigger: a measurement of the copy cost on a large document.
+
+Every request carries the authoritative document text. Measure the copy cost for large documents before
+considering any snapshot/version alternative. The request records keep `string DocumentText`, so a snapshot
+alternative would be a new init-only property beside it.
+
+Done when a measurement of the copy cost on a large document decides whether a snapshot alternative is needed.
+
+### CORE-1 - `IncrementalLineStateCache` span-based transition delegate
+**Value 20 · M · perf · blocked · Nickelony.CodeKit.Editor**
+
+Trigger: CORE-7 lands (blocked).
+
+Every transitioned line materializes a `string` for the `Func<string, TState, TState>` delegate. A measurement,
+which `LineStateCacheBenchmarks.FullScan` reproduces, found that a full scan allocates
+~2.8 B per char (~1.4x the document's UTF-16 size) in per-line substrings: 11.4 MB and 5.5-6.7 ms over 100,000
+lines. An offset-only walk allocates nothing. A transition delegate over `ReadOnlySpan<char>` would remove the
+allocations.
+
+It takes a differently named static factory and not a constructor overload, because a lambda with
+inferred parameter types binds to both delegate types, so an overload beside the string one makes the call site
+of every such lambda ambiguous (CS0121). It is blocked on CORE-7: it needs an `ITextSnapshot` span/text accessor,
+and the AvalonEdit `TextDocumentSnapshot` cannot answer one without materializing the whole document.
+
+Done when a span-delegate factory exists beside the unchanged string constructor, and a test shows that a full
+scan through it allocates no per-line string.
+
+### WS-4 - Async local file-system I/O
+**Value 20 · S · perf · watch · Nickelony.CodeKit.Documents**
+
+Trigger: a host that targets remote shares.
+
+`LocalDocumentFileSystem` uses synchronous `System.IO` probes (`File.Exists`, `Directory.Exists`,
+`File.Move`) inside task-returning members; on slow network shares this can block pool threads. Revisit when a
+host targets remote shares. `File.Move` has no async counterpart, so the pass moves the blocking calls off the
+caller's thread inside the same members, and the seam keeps its signatures and results. The remarks of
+`MoveDirectoryAsync` and `DeleteDirectoryAsync` say that the returned task may complete synchronously, so the pass is
+a plain change of those members with no option.
+
+### WS-65 - Measure the pending-edits check that runs on each keystroke
+**Value 20 · S · perf · measurement-gated · Nickelony.CodeKit.Documents.Views**
+
+Trigger: a measurement on a large document.
+
+`DocumentTextViewBase.HasPendingEdits` reads the whole text of the editor and compares it with the synchronized text, and
+the typing path asks it for each change. Measure the cost on a large document, and keep a dirty flag, or compare the
+lengths first, if it shows.
+
+Done when a measurement on a large document decides whether the check needs a dirty flag.
+
+### EDITOR-44 - Snapshot through a document snapshot plus line ranges
+**Value 20 · L · perf · trigger-gated · Nickelony.CodeKit.TextMate**
+
+Trigger: a host reports snapshot memory pressure on very large documents.
+
+The line list keeps a full copy of every line text so the tokenizer thread never reads the UI-thread document; the established
+AvaloniaEdit.TextMate integration stores per-line ranges and reads text through `TextDocument.CreateSnapshot()`, avoiding the extra full
+copy at the cost of per-read allocations. Worth revisiting only if a host reports snapshot memory pressure on very large documents.
+
+### EDITOR-60 - Lighter Markdown code-block presenter
+**Value 20 · M · perf · watch · Nickelony.CodeKit.Markdown**
+
+Trigger: a host that renders many code blocks and measures the cost.
+
+`MarkdownCodeBlockFactory` instantiates a full editor control (an AvalonEdit or AvaloniaEdit `TextEditor`) per code block,
+inside a non-virtualized `BlockUIContainer` on WPF and as a child of the panel on Avalonia.
+Consider lazy materialization, which keeps the editor a host receives, or a lighter
+presenter, which changes it and is therefore an opt-in option whose default keeps the editor.
+
+### EDITOR-79 - `DocumentLineStateCache` incremental line map
+**Value 20 · M · perf · watch · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+Trigger: large-document typing shows the line-state recompute.
+
+Avoid re-splitting snapshot text by maintaining an incremental line map (as `UnsavedChangesTracker` does). The materialization cost (a
+snapshot line read forces a full text copy once per recomputing burst) is documented on the type and pinned with a deletion-burst test, but
+the incremental line map stays open here.
+
+### EDITOR-162 - Let a long row of an inline review block scroll into view
+**Value 20 · M · feature · trigger-gated · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+Trigger: a host whose review rows outgrow the viewport, or EDITOR-208.
+
+`ReviewBlockGenerator` draws the rows of a block in a zero-width canvas, so the block adds no width to the line it stands on and
+the text of that line does not move. A removed or proposed line that is wider than the viewport therefore adds nothing to the
+horizontal scroll extent, and the part beyond the viewport stays out of reach unless another line of the document scrolls the
+editor that far. The extent follows the width of the visual line, so a wider tint cannot reach it. The shapes are to wrap a long
+row over several row heights, or to give the line a width that the block alone accounts for.
+
+Done when a row that is wider than the viewport has its whole text reachable, covered by a test on both engines.
 
 ### PROC-1 - Descendant lifetime binding on POSIX
-**P4 · platform · trigger-gated**
+**Value 20 · L · platform · trigger-gated · Nickelony.Toolkit.Subprocess**
+
+Trigger: a host that runs a tool with detached descendants on Linux or macOS and needs its output at once.
 
 `ProcessRunnerOptions.EndDescendantsWithRun` ends the descendants of a run on Windows through a job object of the
 run's own and has no effect on Linux and macOS, where a detached descendant outlives the run and holds the redirected
@@ -1023,132 +1088,238 @@ Linux or macOS and needs the output of the run at once.
 Done when a grandchild started by a run with the option set ends with that run on Linux and macOS, covered by a test
 on each.
 
+### CLIENT-50 - One coalescing stage for published diagnostics
+**Value 15 · M · refactor · trigger-gated · Nickelony.Lsp.Client**
+
+Trigger: a change that touches diagnostics delivery.
+
+A published diagnostics payload is coalesced three times on the same document key: `DiagnosticsCoalescer` keeps
+the newest per connection generation and document, `ServerMessageDispatcher` keeps the newest per document, and
+`SequentialDiagnosticsSubscriberSet` keeps the newest per document for each subscriber. The dispatcher already
+drops a stale generation when it delivers, through `QueuedDiagnostics.DeliverPending`, so the coalescer looks
+redundant, while it costs a stage of `ClientTeardown` and a drain of `ServerMessageRouter.IsDrained`. Its drain
+and the teardown order make the removal a concurrency change, so it waits for a change that touches diagnostics
+delivery.
+
+Done when `DiagnosticsCoalescer` is deleted, a stale generation is still dropped, and the diagnostics and
+teardown suites pass unchanged.
+
+### PROVIDER-14 - Nested-root ownership index
+**Value 15 · S · perf · trigger-gated · Nickelony.Lsp.Provider**
+
+Trigger: host configurations with many roots.
+
+Forwarding and snapshot application resolve the owning scope by scanning every root per path. A prefix index would keep that flat per path
+if host configurations grow many roots.
+
+### PROVIDER-15 - Event-raising handler isolation
+**Value 15 · M · refactor · trigger-gated · Nickelony.Lsp.Provider**
+
+Trigger: a change that touches one of the raise paths.
+
+`ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log
+it, and the client also isolates a throwing logger callback. `ProjectDiagnosticsSource` and
+`CommandRunner.Ran` loop over the invocation list and contain each subscriber with
+`CallbackContainment.TryRun`, the shared home for the catch in `Nickelony.Toolkit.AsyncCoordination`. Add an
+additive `RaiseEach` there over a handler, its sender, its arguments, a fault report and an optional stop
+test, so the loop has one home as well. The attached-document forwarder of `Nickelony.CodeKit.Documents.Views`
+rethrows each fault on the dispatcher, which a fault report can do, so it can use the helper. The two delivery
+models differ, because the provider raises synchronously and stops at a handler boundary once it is disposed,
+while the client queues one drain per subscriber, so the move waits for a change that touches one of the raise
+paths.
+
+### CORE-3 - `RegexCache` eviction policy or removal
+**Value 15 · S · perf · measurement-gated · Nickelony.CodeKit.Editor**
+
+Trigger: a measured pattern-churn report (`RegexCacheBenchmarks`).
+
+Insertion-ordered (FIFO) eviction is deterministic and lock-free on hits, but a burst of distinct patterns can
+evict a working set that is then re-parsed. An LRU or segmented policy needs a measured pattern-churn report
+first (`RegexCacheBenchmarks` measures it); the cache currently stays at or below 64 entries. If the cache becomes a maintenance burden, add a
+caller-supplied regex factory seam and delete the cache.
+
+### CORE-16 - Bookmark cross-process coordination
+**Value 15 · M · feature · trigger-gated · Nickelony.CodeKit.Editor**
+
+Trigger: a host asks for it.
+
+Two processes that save the bookmarks of one workspace are not fully coordinated. `BookmarkWorkspaceStore` publishes
+through `WorkspaceStateStore.UpdateAsync`, which compares the state file with the bytes it read immediately before the
+publish and reads again when they differ, so a save by another process is kept unless it lands between that comparison
+and the replace of the file, where it is lost.
+
+`BookmarkSidecarStore` has no comparison: a save that finds the
+destination held open without sharing fails, and otherwise the last save wins. A lock file or a named mutex would close
+both windows; defer it until a host asks for it. A lock changes what a save writes and when it fails, so it is an
+opt-in init-only option of the store and not an optional parameter, whose default keeps today's saves.
+
+Done when two processes that save bookmarks of one workspace with the option lose no entry, shown by a test that runs
+both against one state file.
+
+### EDITOR-7 - `UnsavedChangesTracker` document-sized diff reads
+**Value 15 · M · perf · watch · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+Trigger: large-document typing shows marker latency.
+
+The line view updates incrementally, but each finished document update still runs `LineDiffer` over the whole line list once
+(~2.8 ms average for 20k-line random-edit probes, and about 150 ms for a 4,000-line batch of indentation edits). Re-open if
+large-document typing shows marker latency; a dirty-region diff is the eventual shape.
+
+### EDITOR-29 - Optional document cache
+**Value 15 · M · perf · measurement-gated · Nickelony.CodeKit.Markdown**
+
+Trigger: a host re-renders identical content and a measurement shows the cost.
+
+Every entry point re-parses and re-builds the document. Hosts that re-render identical content could benefit from a small bounded cache
+keyed by content identity plus theme and options identity. Measure first.
+
+### EDITOR-49 - Paint-path closure allocations
+**Value 15 · S · perf · measurement-gated · Nickelony.CodeKit.TextMate**
+
+Trigger: profiling shows paint cost on pathological lines.
+
+`TextMateColorizer.ColorizeLine` allocates one `Action<VisualLineElement>` closure per token per
+repaint (`ChangeLinePart(..., element => ApplyStyle(element, style))`). AvalonEdit's own transformers use the
+same pattern, so replace it with a reusable applier per resolved style only if profiling shows paint cost on
+pathological lines.
+
+### V2-8 - Share the sequential delivery and the keyed operation lanes
+**Value 15 · L · refactor · Nickelony.Lsp.Provider**
+
+Trigger: a second consumer of the sequential delivery or the keyed lanes.
+
+`Lsp.Client` delivers server messages per subscriber on a drain worker, and `Lsp.Provider` serializes
+operations per document in `DocumentOperationScheduler`. Both are internal and generic in shape. Extract them
+when a second consumer appears; the move is not breaking because the types are internal.
+
+Done when a Toolkit leaf holds one of them and two packages use it.
+
+### CORE-18 - Text `ReadOnlySpan<char>` identifier overload
+**Value 10 · S · perf · trigger-gated · Nickelony.CodeKit.Text**
+
+Trigger: the host expansion loop grows, or profiling justifies it.
+
+Add the span overload when the host expansion loop grows or profiling justifies it.
+
+### WS-26 - Remaining peer-copy allocations
+**Value 10 · S · perf · trigger-gated · Nickelony.CodeKit.Documents.Views**
+
+Trigger: a hot host profile that shows the copies.
+
+`ViewTracker.GetPeers` still copies for each phase of a delete (blocking check, guard capture, sweep, report) and once
+per document of a directory delete and a directory rename. Capture once per operation if a hot host profile shows it.
+
+### EDITOR-16 - Indexed tracked-closing-text lookup
+**Value 10 · S · perf · watch · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+Trigger: a document with tens of thousands of tracked pairs shows keystroke latency.
+
+`AutoClosingInsertionTracker` (used by `AutoClosingService`) records one anchor per inserted closing
+text. A probe tests the newest entry first, and otherwise retires every entry whose text is gone from its
+anchor and scans the rest newest-first. Revisit with an offset index or aged pruning only if a document with
+tens of thousands of tracked pairs ever shows keystroke latency.
+
+### EDITOR-34 - Highlighting-name scan
+**Value 10 · S · perf · measurement-gated · Nickelony.CodeKit.Markdown**
+
+Trigger: a host renders many unresolved-language blocks and measures the cost.
+
+`FindDefinitionByName` linear-scans the registered definitions for definitions AvalonEdit's case-sensitive name lookup misses. Negligible
+per code block; add a cache only if a host renders many unresolved-language blocks and measures the cost.
+
+### EDITOR-39 - Code-block pre-measure cost
+**Value 10 · S · perf · trigger-gated · Nickelony.CodeKit.Markdown**
+
+Trigger: a host feeds pathological single-line code.
+
+`MarkdownCodeBlockFactory.CreateCodeBlockElement` lays out the editor's text view at creation to pin the
+clamped height, and a single extremely long wrapped line is fully formatted by that measure. Measure lazily,
+keeping the clamped height a host sees, if a host feeds pathological single-line code; a cap on the measured
+height changes that height, so it would be an opt-in option whose default keeps today's measure.
+
+### INTEL-7 - Collection snapshot allocation policy
+**Value 10 · S · perf · measurement-gated · Nickelony.CodeKit.LanguageFeatures**
+
+Trigger: a semantic-token hot-path measurement.
+
+`CollectionSnapshots.Capture` keeps the defensive `Array.AsReadOnly([..])` wrapper (two allocations per
+populated collection) while helpers return caller-owned lists. Revisit with a measurement on the
+semantic-token hot path.
+
+### INTEL-9 - `SemanticToken` modifier allocation
+**Value 10 · S · perf · measurement-gated · Nickelony.CodeKit.LanguageFeatures**
+
+Trigger: a semantic-token hot-path measurement.
+
+`CaptureModifiers` builds a `List<string>`, dedups it with `List.Contains`, and wraps it in a
+`ReadOnlyCollection<string>` per modifiered token. Revisit with a semantic-token hot-path measurement; the
+read-only contract must stay intact.
+
+### INTEL-12 - `CompletionItemKind.FromIdentifier` allocation
+**Value 10 · S · perf · measurement-gated · Nickelony.CodeKit.LanguageFeatures**
+
+Trigger: a profile of a parse-heavy provider.
+
+An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
+intern non-well-known results if profiling justifies it.
+
+### KEYS-13 - Prefix-lookup trie for very large catalogs
+**Value 10 · M · perf · measurement-gated · Nickelony.Toolkit.KeyBindings**
+
+Trigger: a `KeyBindingServiceBenchmarks` run that shows it.
+
+A prefix probe is a frozen-set hit, but `BindingClaimRules.HasPrefixRelationship` scans every bound chord per
+proposed binding; a trie would make it O(key length). Measure it with `KeyBindingServiceBenchmarks` before
+changing.
+
+### KEYS-17 - Allocation-free dispatch
+**Value 10 · S · perf · measurement-gated · Nickelony.Toolkit.KeyBindings**
+
+Trigger: a `KeyBindingDispatchBenchmarks` run that shows it.
+
+`KeyBindingDispatcher.Dispatch` builds a `KeyChord` for every stroke, and the `KeyChord` constructor copies the strokes.
+Measure it with `KeyBindingDispatchBenchmarks` before changing a path this small.
+
+### KEYS-18 - A lighter `Validate` dry run
+**Value 10 · M · perf · measurement-gated · Nickelony.Toolkit.KeyBindings**
+
+Trigger: a `KeyBindingServiceBenchmarks` run on a large catalog that shows it.
+
+A proposal builds a full candidate snapshot and rebuilds the whole map set to answer a question; a structural pre-check could short-circuit
+the common "the chord is free" case. Measure the dry run on a large catalog with `KeyBindingServiceBenchmarks` before changing it.
+
 ### PROC-3 - Redirected-stream thread cost
-**P4 · perf · measurement-gated**
+**Value 10 · S · perf · measurement-gated · Nickelony.Toolkit.Subprocess**
+
+Trigger: a host profile that shows thread-pool starvation.
 
 Each redirected stream parks one thread-pool thread while a quiet child runs (the runtime's synchronous pipe
 redirection). `docs/SubprocessGuide.md` documents it; revisit only if a host profile shows thread-pool
 starvation.
 
-## Nickelony.Toolkit.LocalPaths
+## Plan for 2.0
 
-### PATH-1 - Read a Unix file name that starts with a backslash
-**P4 · design**
+Changes that need a breaking change, which wait for a major version.
 
-On Unix a file name may contain a backslash. `FileUriConversion.FromPath` writes it as `%5C`, but `TryGetPath`
-refuses a root-level name that starts with a backslash, because `NormalizeLocalPath` counts a leading
-backslash as the start of a UNC path. Decide the separator rule per platform in `NormalizeLocalPath`, so that
-a Unix backslash stays a name character, and cover the round trip of a name with a leading, inner and trailing
-backslash on the Linux leg of the CI job. Additive.
+### EDITOR-196 - Take the pointer and typed-text factories over the editor contract
+**Value 45 · L · design · Nickelony.CodeKit.LanguageFeatures.Controllers**
 
-Done when `TryGetPath(FromPath(p))` returns `p` for such names on Unix, and the Windows behavior is unchanged.
+`CodeEditor` carries the text, the caret, the selection, the scroll, the events of those and the edit target, so the factories
+that read only those take it. The factories that read the pointer or the typed text still take the engine control, because
+the contract has no event for either: `HoverControllerFactory`, `CompletionControllerFactory`, `SignatureHelpControllerFactory`,
+`DocumentLinkControllerFactory`, `FormattingServiceExtensions.AttachOnTypeFormatting`,
+`TextAreaNavigationExtensions.AttachPointerNavigation` and `AutoClosingService`. The shape is a neutral pointer event (the
+offset under the pointer, the modifiers and the button) and a typed-text event as virtual members of `CodeEditor` with default
+implementations, so a derived class written before them still compiles, and the engine mapping of a point to an offset stays in
+the adapter. Each controller factory then moves to `Nickelony.CodeKit.LanguageFeatures.Controllers`, and the factory of each
+binding goes.
 
-## Nickelony.Toolkit.TreeList, Nickelony.Toolkit.TreeList.Files and the window packages
-
-### TREELIST-7 - Confirm the file explorer on Linux and macOS
-**P2 · platform**
-
-No Linux or macOS run has executed the file explorer. The name rules of `FileNamePolicy` for Linux and macOS, the watcher echo on
-inotify and FSEvents, the drag out of the tree to the file manager and the drop of files into it from the file manager, and the cut
-flag that `TreeListFileClipboard` writes and reads for the GNOME and KDE file managers, are written against the documented behavior of
-those systems and exercised on a Windows disk only. The same holds for the reads of the pointer that the drag preview uses, `CGEventGetLocation`
-on macOS and `XQueryPointer` under X11, and for the preview that native Wayland draws inside the window of the list.
-
-Done when the Files tests pass on the Linux leg, and a drive of the Avalonia sample on Linux and on macOS shows the drags within
-the tree, between two trees, from the file manager and to it, and a cut, copy and paste between the tree and the file manager, and
-shows the drag preview following the pointer outside the window on macOS and under X11 and inside the window on native Wayland.
-
-The explorer watches its folders through `FileTreeSource`, which reloads everything and starts a new watcher after a native error and raises
-`WatcherFailed`. Two failures of the native watchers need a check there too, as PROVIDER-59 describes. A Linux user whose inotify watches
-are used up gets a watcher error that does not say how to raise the limit. On macOS the FSEvents queue drops changes without an error when
-a few hundred arrive within a second, so the tree stays stale and nothing detects it. Passenger names `fs.inotify.max_user_watches` and the
-command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists the folders again after 256 changes within one second
-(`src/Passenger.App/Workspace/WatchedTree.cs`).
-
-Done when a drive on Linux with the inotify limit set low shows the failure naming the setting, and a drive on macOS that writes a few hundred
-files at once shows the tree listing them.
-
-### TREELIST-8 - Follow a move that replaces a file, and copy unsaved text, in the document-store bridge
-**P4 · feature**
-
-`DocumentWritableFileTreeFileSystem` re-keys and closes the documents of a move and a delete, but a move that replaces an item is plain
-disk work. The document of the moved file stays under its old path with no file, and the document of the replaced file waits for the
-reload of a changed file. A copy of a file with an open document reads the disk, so the copy lacks the unsaved text. Close the document
-of the replaced item and re-key the moved one, as the resource operations of a language-server edit do, and let a copy take the unsaved
-text of its source.
-
-Done when a move that replaces a file leaves one document at the new path and none at the old one, and a copy of a file with unsaved text
-holds that text.
-
-### TREELIST-10 - Let a screen reader announce the focused row of the Avalonia list
-**P4 · platform**
-
-The Avalonia list keeps the input focus on itself, so UI Automation names the list as the focused element and a screen reader hears of a
-row through its selection only. Avalonia 12 names as the focused element the peer of the control that holds the input focus
-(`WindowBaseAutomationPeer.GetFocus`), forwards no change of `HasKeyboardFocus` to UI Automation, and gives a peer no member that raises
-a focus change, so no peer can offer the focused row. Moving the input focus onto the element of the focused row would, at the cost of a
-focus model in which those elements are reused as the list scrolls. Decide that model, or wait for a focus hook in Avalonia.
-
-Done when moving the focus with the arrow keys in the Avalonia sample raises a UI Automation focus change that names the row.
-
-### TREELIST-12 - Confirm the high-contrast look of the tree list on a high-contrast desktop
-**P3 · platform**
-
-The WPF list gets its high-contrast look from `Themes/Classic.xaml`, which reads `SystemColors`, and the Avalonia list from a fixed
-`HighContrast` palette. Neither was seen under a real high-contrast theme. A selected row of a list without the keyboard focus reads
-`ControlColor`, which can equal the window color in a black high-contrast theme and leave the row without a fill, and the outlines of an
-error and a warning of the rename box read `WindowText` and `GrayText`. The drop indicator and the drag preview read the keys of
-`DragDropResourceKeys`: the WPF `Classic.xaml` gives the line and the outline the `HotTrack` color, the fill a translucent `HotTrack`, the
-hint `Highlight` and `HighlightText`, and the preview `Window` and `WindowText` with a frame, and the Avalonia `HighContrast` entries are
-fixed colors that follow the same mapping.
-
-Done when a drive of the WPF sample under a high-contrast Windows theme, and of the Avalonia sample under the same theme, shows the
-rows, the selection with and without the focus, the focused row, the rename box with an error and a warning, the filter box with no
-match, and a drag with its line, highlight, hint and preview, each readable, and the mapping is changed where one is not.
-
-## Nickelony.Toolkit.MessageBox and Nickelony.Toolkit.Theming.Avalonia
-
-### MSGBOX-2 - Let an Avalonia single-view host name the owner of a message box
-**P3 · api**
-
-`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`, so it passes
-`null` and the box finds the main view through the lifetime. A host that shows several views, or a browser page with more than
-one top level, cannot name the one the overlay belongs to. Take a `TopLevel?` instead of the `Window?` in the Avalonia overloads,
-which a `Window` call still satisfies, and let the overlay of an owner that is no window use the same overlay layer.
-
-Done when a single-view test passes a view as the owner and the overlay appears in that view, and this entry is deleted.
-
-### THEMING-1 - Follow a change of the contrast preference while the application runs
-**P4 · api**
-
-`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand when
-`PlatformSettings.ColorValuesChanged` is raised. Offer a small helper that subscribes to the event and assigns the resolved variant
-to `RequestedThemeVariant`, with the requested variant of the host as its input, so no host repeats the subscription. Additive: a
-new method on the resolver or a sibling type.
-
-Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
-is deleted.
-
-## New Toolkit packages without an editor
-
-### STATUS-1 - A status item model and a lookless status bar
-**P4 · feature**
-
-The status bar exists only in the samples: `SampleStatusBar` reports a one-line message and signals that the items may have changed, and each
-sample head builds its own bar. A leaf package holds the model, which names no editor: a `StatusItem` has an id, text, tooltip, alignment (left
-or right), a priority that orders it, a visibility, a severity that tints it, and an optional command id that a click runs through
-`CommandRunner`. A `StatusBarModel` adds, updates and removes items and raises `Changed` marshaled to the UI thread. Sources over the editor,
-in a CodeKit package, feed items from the caret and selection of the active editor, its indentation and language, the encoding and line
-terminator of its document, and the counts of `ProblemTracker.TotalCounts`. A lookless status bar control per engine renders the model. The scripting studio of Tomb Editor builds its strip
-by hand from a list of segments (caret position, selection length, zoom, syntax preview).
-
-Done when both samples draw their bar from the model, a click on the line and column item runs its command, the problem counts change with the
-diagnostics, and an item that a host adds or removes appears or goes without a restart.
-
-## Splits, moves and larger changes
+Done when each factory listed takes a `CodeEditor` and lives in an engine-free package, the observation of a typed character and
+the pointer-to-offset mapping exist once in the adapter of each binding, and the shared binding tests reach the factories through
+`GetCodeEditor()`.
 
 ### V2-1 - Move the stamped file operations into a Toolkit leaf
-**P4 · design**
+**Value 35 · L · design · Nickelony.CodeKit.Documents**
 
 The stamp, the write, move and delete that act only while the stamp matches, and the case-only move live in
 `Nickelony.CodeKit.Documents.FileSystem`. A host without a code editor that wants optimistic-concurrency file
@@ -1159,7 +1330,7 @@ Done when a leaf `Nickelony.Toolkit.StampedFiles` holds them over `AtomicFiles` 
 `Documents` adapts over it.
 
 ### V2-2 - Move the line-terminator rules and `TextFileFormat` to `TextFiles`
-**P4 · design**
+**Value 30 · M · design · Nickelony.CodeKit.Text**
 
 `LineTerminatorStyle`, its detector and normalizer, and `TextFileFormat` describe a text file, yet they live
 in `CodeKit.Text` and `CodeKit.Documents`. Moving them lets a host without an editor round-trip a file with
@@ -1169,7 +1340,7 @@ references nothing, and moves public types.
 Done when the tier rule is amended and the types live in `Nickelony.Toolkit.TextFiles`.
 
 ### V2-3 - Move `ArgbColor` to a neutral color package
-**P4 · design**
+**Value 30 · M · design · Nickelony.CodeKit.Editor**
 
 `ArgbColor` is an `Editor.Media` type, so `TextMate` and `Markdown` reference all of `Editor` for it. A
 neutral `Nickelony.Toolkit.Colors` would let both drop the reference. The move is a namespace and package
@@ -1177,8 +1348,16 @@ change for the editor packages that name the type.
 
 Done when `TextMate` and `Markdown` do not reference `Editor`.
 
+### V2-7 - A theme catalog without an editor
+**Value 25 · S · design · Nickelony.CodeKit.Editor**
+
+`ThemeCatalog<T>` and `ThemeCatalogHooks` name no editor type, yet they live in `CodeKit.Editor.Themes`. A
+host without an editor that wants named themes would need a Toolkit leaf, which moves a public type.
+
+Done when a host without an editor consumes the catalog from a Toolkit package.
+
 ### V2-4 - Split `CommandKit` and `QuickPick` into families of their own
-**P4 · design**
+**Value 20 · L · design · Nickelony.Toolkit**
 
 If a brand or a repository split calls for it, the command runner, the key bindings and the quick pick leave
 the `Toolkit` family, which renames their packages and namespaces and rewrites the guard tables. Do it only
@@ -1186,50 +1365,3 @@ with a reason beyond placement, because the family rule already places these pac
 
 Done when the packages carry the new ids and the old ids are retired through the retirement route of the
 evolution policy.
-
-### V2-7 - A theme catalog without an editor
-**P4 · design**
-
-`ThemeCatalog<T>` and `ThemeCatalogHooks` name no editor type, yet they live in `CodeKit.Editor.Themes`. A
-host without an editor that wants named themes would need a Toolkit leaf, which moves a public type.
-
-Done when a host without an editor consumes the catalog from a Toolkit package.
-
-### V2-11 - A plugin host package
-**P4 · design**
-
-A host that offers plugins needs a manifest (id, version, the range of this library it supports, activation events
-and the contributions), discovery from folders, an `AssemblyLoadContext` per plugin that shares the Toolkit, CodeKit
-and Lsp assemblies from the default context, activation on first use, and a context whose registry calls each
-return a handle, so deactivating a plugin removes all it added. WPF and Avalonia types keep a collectible load
-context alive, so a plugin is removed by a restart, or runs out of process over JSON-RPC. The registries take
-contributions additively once the catalog event is typed; a contributor tag on `CommandDescriptor` lets a host
-deny plugin commands to agents.
-
-Done when a sample plugin folder adds a command, a key binding and a localized title to both samples, and
-removing it removes them after a restart.
-
-### V2-8 - Share the sequential delivery and the keyed operation lanes
-**P4 · refactor**
-
-`Lsp.Client` delivers server messages per subscriber on a drain worker, and `Lsp.Provider` serializes
-operations per document in `DocumentOperationScheduler`. Both are internal and generic in shape. Extract them
-when a second consumer appears; the move is not breaking because the types are internal.
-
-Done when a Toolkit leaf holds one of them and two packages use it.
-
-### V2-10 - Fold the call order of the provider into the document lanes
-**P4 · refactor**
-
-The synchronizer's calls (open, update, close, save, rename) take a place in `CallOrderTracker` when they are
-called. An open and an update wait for the connection before they join their document's lane in
-`DocumentOperationScheduler`, while a close, a save and a rename do not, so without the place an open and a close
-called in that order could join the lane close first, and the server would get the close of a document it never
-opened. The lanes keep the order from the moment a call joins them, so each path has two order structures.
-Joining the lane when the call is made would leave one, but the connection wait cannot move into the lane: a
-restart replay queues lane operations under the start lock, and an operation that waits on that lock deadlocks
-its own lane (`MirroredDocumentSynchronizer.OpenDocumentAsync` documents it). Decide first how a lane entry waits
-for the connection without that deadlock, and whether such an entry holds back a request on the same document.
-
-Done when the lanes alone order the calls of a path, `CallOrderTracker` is deleted, and the ordering tests of
-the synchronizer pass unchanged.
