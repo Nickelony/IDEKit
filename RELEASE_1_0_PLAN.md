@@ -700,7 +700,7 @@ binding surface and a sample.
   parity guard, the message box), `fef265e66` to `d015e49cb` and `3636dde14` (the quick pick, with one row
   template per kind in WPF), and `eb8318ba2`, `66f317295` and `61998e8f4` (the tree list); gate m45 green at
   `3636dde14`. Open: the owner's live WPF switch into a Windows high-contrast theme for the message box, the
-  quick pick and the tree list; TREELIST-12 holds the tree list's high-contrast colors until then. The owner
+  quick pick and the tree list. The owner
   switched Windows into Night Sky and back on 2026-11-14 while the samples ran: WPF follows both ways live;
   the fixes `07a28d69b` to `189706259` and `a93dfb461` close what the check
   found (an unfocused selected tree row with no fill, the editor selection, the rename box, the diff tints,

@@ -79,7 +79,7 @@ public static class EditorResourceKeys
 	/// <summary>The fill of the selected text.</summary>
 	public static ResourceKey EditorSurfaceSelectionBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionBrush));
 
-	/// <summary>The color of the selected text, or no value to keep the colors of the syntax under the selection.</summary>
+	/// <summary>The color of the selected text while Windows runs a high-contrast theme; outside it the text keeps the syntax colors.</summary>
 	public static ResourceKey EditorSurfaceSelectionForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionForeground));
 
 	/// <summary>The background of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>

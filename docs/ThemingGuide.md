@@ -158,7 +158,7 @@ every color key below, so a host overrides one by name as [Change a few keys](#c
 | `EditorSurface` | `EditorSurfaceScrollBarThumbBackgroundPressed` | The fill of the thumb of a scroll bar of the editor while it is dragged |
 | `EditorSurface` | `EditorSurfaceScrollBarThickness` | The width of the vertical scroll bar of the editor and the height of the horizontal one, a `double` in device-independent pixels |
 | `EditorSurface` | `EditorSurfaceSelectionBrush` | The fill of the selected text |
-| `EditorSurface` | `EditorSurfaceSelectionForeground` | The color of the selected text, or no value to keep the colors of the syntax under the selection (WPF only) |
+| `EditorSurface` | `EditorSurfaceSelectionForeground` | The color of the selected text while Windows runs a high-contrast theme; outside it the text keeps the syntax colors (WPF only) |
 | `EditorSurface` | `EditorSurfaceCurrentLineBackground` | The background of the line with the caret, which the editor shows while its option to highlight the current line is on |
 | `EditorSurface` | `EditorSurfaceSelectionRadius` | The corner radius of the selection, a `double` in device-independent pixels |
 | `EditorSurface` | `EditorSurfaceCurrentLineOutlineBrush` | The outline brush of the line with the caret, which the editor shows while its option to highlight the current line is on |

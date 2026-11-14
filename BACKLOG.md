@@ -649,6 +649,23 @@ line-height ratio that `EditorSurface` owns.
 Done when the state guard reads both directions, the Classic check reads every value kind, the allow-list
 reason is true, and the guide and readmes list every key and the high-contrast rule once.
 
+### THEMING-6 - Tidy the high-contrast mechanisms of the editor key, the Avalonia holders and the message box buttons
+**Value 35 · S · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+A spot-check of the high-contrast fixes found three loose ends. `EditorSurfaceSelectionForeground` and
+`TreeListViewEditSelectionBrush` are WPF keys, but the shared holders also list them in the Avalonia binding,
+where nothing defines or reads them; allow-list rows of `LooklessParityGuardTests` keep them, against the
+rule that public surface nothing produces is deleted. The Avalonia message box gives its buttons a border
+through a `:high-contrast` pseudo-class whose literal appears twice and is documented nowhere, and the border
+may not reach the hover, pressed and disabled states, because the Fluent button sets its presenter border from
+its own `ButtonBorderBrush*` keys there; a style on the box's button class with high-contrast entries for
+those keys would cover every state without the pseudo-class. The WPF test of the selection foreground compares
+against `SystemParameters.HighContrast`, so a normal desktop never evaluates the high-contrast trigger.
+
+Done when those keys exist only in WPF, the Avalonia message box buttons keep a visible border in every
+state under a high-contrast theme (checked live by the owner switching the theme), and a test evaluates the
+trigger.
+
 ## Plan for 1.4
 
 Startup, allocation and file-system edges that no host has asked for yet, and test hygiene.
