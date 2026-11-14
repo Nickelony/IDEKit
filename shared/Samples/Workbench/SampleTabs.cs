@@ -394,6 +394,20 @@ internal sealed class SampleTabs : IDisposable
 		_statusBar.Report(InlineCompletionsEnabled ? "Inline suggestions on" : "Inline suggestions off");
 	}
 
+	/// <summary>Whether the editors have the modern look: smooth lines, soft selection, thin scroll bars and a fading fold gutter.</summary>
+	internal bool ModernLookEnabled { get; private set; } = true;
+
+	/// <summary>Turns the modern look of every editor off or on, and of the editors that open later.</summary>
+	internal void ToggleModernLook()
+	{
+		ModernLookEnabled = !ModernLookEnabled;
+
+		foreach (SamplePane pane in Panes)
+			pane.Session.Look.IsModern = ModernLookEnabled;
+
+		_statusBar.Report(ModernLookEnabled ? "Modern editor look on" : "Modern editor look off");
+	}
+
 	/// <summary>Whether the editors draw the inlay hints of their language.</summary>
 	internal bool InlayHintsEnabled { get; private set; } = true;
 
@@ -826,6 +840,8 @@ internal sealed class SampleTabs : IDisposable
 		);
 
 		session.LineStatus.Bind(path);
+
+		session.Look.IsModern = ModernLookEnabled;
 
 		session.InlayHintsEnabled = InlayHintsEnabled;
 		session.InlineCompletionsEnabled = InlineCompletionsEnabled;

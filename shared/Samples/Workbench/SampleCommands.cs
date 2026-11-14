@@ -1337,6 +1337,19 @@ internal sealed partial class SampleCommands : IDisposable
 
 			WithChecked(
 				Command(
+					id: SampleCommandIds.ToggleModernLook,
+					caption: "Toggle _modern editor look",
+					menu: "_View",
+					run: _tabs.ToggleModernLook,
+					runsAnywhere: true,
+					description: "Switches every editor between the look the editor engine draws by itself and a modern one: a comfortable line height, a soft selection and current line, thin scroll bars, a fading fold gutter, a smooth caret and smooth scrolling."
+				),
+
+				() => _tabs.ModernLookEnabled
+			),
+
+			WithChecked(
+				Command(
 					id: SampleCommandIds.ToggleInlayHints,
 					caption: "Toggle inlay _hints",
 					menu: "_View",

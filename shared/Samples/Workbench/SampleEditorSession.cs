@@ -90,6 +90,7 @@ internal sealed class SampleEditorSession : IDisposable
 		Overview = new SampleOverview(editor, theme, LineStatus, Search);
 		IndentationGuides = new SampleIndentationGuides(editor);
 		BracketPairs = new SampleBracketPairs(editor, Kind);
+		Look = new SampleEditorLook(editor, theme);
 		Language = CreateLanguage(features);
 
 		Overview.FollowDiagnostics(Language.Diagnostics);
@@ -186,6 +187,9 @@ internal sealed class SampleEditorSession : IDisposable
 
 	internal SampleBracketPairs BracketPairs { get; }
 
+	/// <summary>The modern look of the editor, which a command of the window turns on and off.</summary>
+	internal SampleEditorLook Look { get; }
+
 	/// <summary>The bar of the symbol path, which the window puts above the editor and the language session fills.</summary>
 	internal BreadcrumbBar Breadcrumbs { get; }
 
@@ -253,6 +257,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 	public void Dispose()
 	{
+		Look.Dispose();
 		Language.Dispose();
 		LineStatus.Dispose();
 		IndentationGuides.Dispose();
@@ -315,5 +320,6 @@ internal sealed class SampleEditorSession : IDisposable
 		Overview.ApplyTheme(theme);
 		IndentationGuides.ApplyTheme(theme);
 		BracketPairs.ApplyTheme(theme);
+		Look.ApplyTheme(theme);
 	}
 }
