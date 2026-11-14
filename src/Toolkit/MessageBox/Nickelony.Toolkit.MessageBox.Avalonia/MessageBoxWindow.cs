@@ -20,7 +20,7 @@ public sealed partial class MessageBoxWindow
 		ShowInTaskbar = options.ShowInTaskbar;
 		Topmost = options.Topmost;
 
-		Classes.Add(WindowStyleKey);
+		Classes.Add(MessageBoxResourceKeys.MessageBoxWindowStyleClass);
 		AddClasses(Classes, options.WindowStyleOverrideKey);
 
 		RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.HighQuality);

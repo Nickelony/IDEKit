@@ -13,8 +13,18 @@ public sealed partial class MessageBoxOverlay : Control
 		name: nameof(Caption),
 		propertyType: typeof(string),
 		ownerType: typeof(MessageBoxOverlay),
-		typeMetadata: new FrameworkPropertyMetadata(null)
+		typeMetadata: new FrameworkPropertyMetadata(null, (sender, _) => ((MessageBoxOverlay)sender).UpdateHasCaption())
 	);
+
+	private static readonly DependencyPropertyKey s_hasCaptionKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(HasCaption),
+		propertyType: typeof(bool),
+		ownerType: typeof(MessageBoxOverlay),
+		typeMetadata: new FrameworkPropertyMetadata(false)
+	);
+
+	/// <summary>Identifies the <see cref="HasCaption"/> dependency property.</summary>
+	public static readonly DependencyProperty HasCaptionProperty = s_hasCaptionKey.DependencyProperty;
 
 	/// <summary>Identifies the <see cref="Content"/> dependency property.</summary>
 	public static readonly DependencyProperty ContentProperty = DependencyProperty.Register(
@@ -32,6 +42,8 @@ public sealed partial class MessageBoxOverlay : Control
 		KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(MessageBoxOverlay), new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle));
 	}
 
+	private void UpdateHasCaption() => SetValue(s_hasCaptionKey, !string.IsNullOrEmpty(Caption));
+
 	/// <summary>Creates an overlay with no caption and no content.</summary>
 	public MessageBoxOverlay()
 	{
@@ -45,6 +57,9 @@ public sealed partial class MessageBoxOverlay : Control
 		get => (string?)GetValue(CaptionProperty);
 		set => SetValue(CaptionProperty, value);
 	}
+
+	/// <summary>Whether <see cref="Caption"/> holds text, so the frame shows its caption.</summary>
+	public bool HasCaption => (bool)GetValue(HasCaptionProperty);
 
 	/// <summary>The content of the box that the overlay shows; defaults to <see langword="null"/>.</summary>
 	public MessageBoxContent? Content

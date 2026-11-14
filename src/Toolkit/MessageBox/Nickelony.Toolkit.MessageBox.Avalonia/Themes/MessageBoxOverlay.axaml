@@ -57,8 +57,12 @@
 			</ControlTemplate>
 		</Setter>
 
-		<Style Selector="^:not(:captioned) /template/ TextBlock#CaptionText">
+		<Style Selector="^ /template/ TextBlock#CaptionText">
 			<Setter Property="IsVisible" Value="False" />
+		</Style>
+
+		<Style Selector="^:has-caption /template/ TextBlock#CaptionText">
+			<Setter Property="IsVisible" Value="True" />
 		</Style>
 	</ControlTheme>
 </ResourceDictionary>

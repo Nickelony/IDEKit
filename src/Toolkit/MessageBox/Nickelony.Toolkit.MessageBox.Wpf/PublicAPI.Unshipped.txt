@@ -60,6 +60,7 @@ Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessagePanelAlignment
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.Caption.get -> string?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.Caption.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.HasCaption.get -> bool
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.Content.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.Content.set -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.MessageBoxOverlay() -> void
@@ -112,6 +113,7 @@ static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.LightThemeUri.get
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentButtonStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxWindowStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentErrorIconBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry.get -> System.Windows.ComponentResourceKey!
@@ -134,7 +136,6 @@ static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.Show<TOutcome>(System.W
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons) -> System.Threading.Tasks.Task<TOutcome>!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options) -> System.Threading.Tasks.Task<TOutcome>!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.WindowStyleKey.get -> string!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Default.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.operator !=(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? right) -> bool
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.operator ==(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? right) -> bool
@@ -167,4 +168,5 @@ static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalIconA
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessageAlignmentProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.VerticalMessagePanelAlignmentProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.CaptionProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.HasCaptionProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxOverlay.ContentProperty -> System.Windows.DependencyProperty!

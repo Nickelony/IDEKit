@@ -148,13 +148,14 @@ colors and the glyphs, in Light, Dark and high contrast. A host changes the look
   `MessageBoxContentButtonsPanelBackground`, `MessageBoxContentQuestionIconGeometry` and `MessageBoxContentQuestionIconBrush`,
   and `MessageBoxOverlayBackground` for the dimming layer of the overlay. A host sets a key in the resources of the
   application, of the window or of a dictionary of its own.
-- **A style of the buttons.** `MessageBoxResourceKeys.MessageBoxContentButtonStyle` is the one key that the theme
-  leaves undefined. A WPF host defines a `Style` for `Button` under it, and an Avalonia host writes a style for the class
-  of that name, so the buttons of a message box look apart from the other buttons of the host. The key of one
+- **A style of the buttons.** The theme leaves `MessageBoxResourceKeys.MessageBoxContentButtonStyle` undefined. A WPF
+  host defines a `Style` for `Button` under it, and an Avalonia host writes a style for the class
+  `MessageBoxContentButtonStyleClass`, so the buttons of a message box look apart from the other buttons of the host. The key of one
   `MessageBoxButton<TOutcome>.StyleKey` wins for that button. The button that answers Enter has `IsDefault` set, which a
   WPF button style triggers on and an Avalonia style selects as `Button[IsDefault=true]`.
-- **A style of the window.** `MessageBoxWindow.WindowStyleKey`, or the key `WindowStyleOverrideKey` names, restyles the
-  window. A WPF implicit style for `Window` never reaches the derived type, so the key names a style the host owns.
+- **A style of the window.** A WPF host defines a `Style` under `MessageBoxResourceKeys.MessageBoxWindowStyle`, and an
+  Avalonia host styles the class `MessageBoxWindowStyleClass`. The key `WindowStyleOverrideKey` names a style of the host
+  in its place. A WPF implicit style for `Window` never reaches the derived type, so the key names a style the host owns.
 - **A property for one box.** `ConfigureContent` runs on the UI thread before the box shows, in both presentations, and
   receives the `MessageBoxContent`:
 
@@ -185,6 +186,7 @@ one its toolkit has always had: a WPF box is compact with system icons, and an A
 A host that needs another structure retemplates: WPF sets `Template` of the content, and Avalonia sets `Theme` to a
 `ControlTheme` that declares its own template. A template that lacks a part (`PART_IconHost`, `PART_PathIcon`,
 `PART_ImageIcon`, `PART_Message` and `PART_Buttons` for the content) leaves the behavior of that part off and never throws.
+A template without `PART_Buttons` also logs one warning, because the box cannot answer without its buttons.
 
 ## A native window as the owner
 
@@ -244,8 +246,8 @@ the content for its look, or the `ConfigureContent` hook for one box. A static d
 | `DefaultHorizontal...Alignment` and `DefaultVertical...Alignment` of the message panel, buttons panel, icon and message | The properties of the same names without `Default` |
 | `WindowStyleOverride`, a `Style` | The option `WindowStyleOverrideKey`, the key of a style the host owns |
 | `ButtonStyleOverride`, a `Style` | A style under the key `MessageBoxContentButtonStyle` |
-| `WINDOW_STYLE_KEY` (`WINDOW_STYLE_CLASS`) | `MessageBoxWindow.WindowStyleKey` |
-| `BUTTON_STYLE_KEY` (`BUTTON_STYLE_CLASS`) | The key `MessageBoxContentButtonStyle` |
+| `WINDOW_STYLE_KEY` (`WINDOW_STYLE_CLASS`) | The key `MessageBoxWindowStyle` (WPF) or the class `MessageBoxWindowStyleClass` (Avalonia) |
+| `BUTTON_STYLE_KEY` (`BUTTON_STYLE_CLASS`) | The key `MessageBoxContentButtonStyle` (WPF) or the class `MessageBoxContentButtonStyleClass` (Avalonia) |
 | `defaultButtonClassNames` | The `IsDefault` state of the button that answers Enter, which a button style selects |
 | `CMessageBoxButton.SpecialRole`, `StyleKey` (`MessageBoxButton.ClassNames`) | `MessageBoxButton<TOutcome>.Roles`, `StyleKey` |
 | A property set on an instance before `Show` | `ConfigureContent`, which receives the `MessageBoxContent` of that box |

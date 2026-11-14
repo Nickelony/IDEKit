@@ -14,11 +14,20 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 public sealed class MessageBoxWindowThemingTests
 {
 	[TestMethod]
-	public void TheWindowStyleKey_IsStable() => Assert.AreEqual("MessageBoxWindow", MessageBoxWindow.WindowStyleKey);
+	public void TheWindowStyleHook_IsStable() =>
+#if AVALONIAMESSAGEBOX
+		Assert.AreEqual("nickelony-message-box-window", MessageBoxResourceKeys.MessageBoxWindowStyleClass);
+#else
+		Assert.AreEqual("MessageBoxWindowStyle", ResourceKeyName(MessageBoxResourceKeys.MessageBoxWindowStyle));
+#endif // AVALONIAMESSAGEBOX
 
 	[TestMethod]
-	public void TheButtonStyleKey_IsTheKeyOfTheContentAndNamesItsOwner() =>
+	public void TheButtonStyleHook_IsStable() =>
+#if AVALONIAMESSAGEBOX
+		Assert.AreEqual("nickelony-message-box-button", MessageBoxResourceKeys.MessageBoxContentButtonStyleClass);
+#else
 		Assert.AreEqual("MessageBoxContentButtonStyle", ResourceKeyName(MessageBoxResourceKeys.MessageBoxContentButtonStyle));
+#endif // AVALONIAMESSAGEBOX
 
 	[TestMethod]
 	public void TheWindowStyleKey_StylesTheWindow()
@@ -28,7 +37,7 @@ public sealed class MessageBoxWindowThemingTests
 
 		try
 		{
-			Assert.IsTrue(window.Classes.Contains(MessageBoxWindow.WindowStyleKey));
+			Assert.IsTrue(window.Classes.Contains(MessageBoxResourceKeys.MessageBoxWindowStyleClass));
 		}
 		finally
 		{
@@ -39,7 +48,7 @@ public sealed class MessageBoxWindowThemingTests
 
 		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
 			MessageBoxWindowOptions.Default,
-			prepare: box => box.Resources[MessageBoxWindow.WindowStyleKey] = style
+			prepare: box => box.Resources[MessageBoxResourceKeys.MessageBoxWindowStyle] = style
 		);
 
 		try
@@ -68,7 +77,7 @@ public sealed class MessageBoxWindowThemingTests
 			prepare: box =>
 			{
 #if !AVALONIAMESSAGEBOX
-				box.Resources[MessageBoxWindow.WindowStyleKey] = themed;
+				box.Resources[MessageBoxResourceKeys.MessageBoxWindowStyle] = themed;
 				box.Resources["custom"] = overridden;
 #endif // AVALONIAMESSAGEBOX
 			}
@@ -77,7 +86,7 @@ public sealed class MessageBoxWindowThemingTests
 		try
 		{
 #if AVALONIAMESSAGEBOX
-			Assert.IsTrue(window.Classes.Contains(MessageBoxWindow.WindowStyleKey));
+			Assert.IsTrue(window.Classes.Contains(MessageBoxResourceKeys.MessageBoxWindowStyleClass));
 			Assert.IsTrue(window.Classes.Contains("custom"));
 #else
 			Assert.AreSame(overridden, window.Style);
@@ -93,19 +102,23 @@ public sealed class MessageBoxWindowThemingTests
 	[TestMethod]
 	public void TheButtonStyleKeyOfTheContent_StylesEveryButton()
 	{
+#if !AVALONIAMESSAGEBOX
 		var style = MessageBoxWindowTestHelpers.CreateButtonStyle();
+#endif // AVALONIAMESSAGEBOX
 
 		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
 			MessageBoxWindowOptions.Default with
 			{
+#if !AVALONIAMESSAGEBOX
 				ConfigureContent = content => content.Resources[MessageBoxResourceKeys.MessageBoxContentButtonStyle] = style,
+#endif // AVALONIAMESSAGEBOX
 			}
 		);
 
 		try
 		{
 #if AVALONIAMESSAGEBOX
-			Assert.IsTrue(window.Buttons.All(button => button.Classes.Contains(MessageBoxResourceKeys.MessageBoxContentButtonStyle)));
+			Assert.IsTrue(window.Buttons.All(button => button.Classes.Contains(MessageBoxResourceKeys.MessageBoxContentButtonStyleClass)));
 #else
 			Assert.IsTrue(window.Buttons.All(button => ReferenceEquals(style, button.Style)));
 #endif // AVALONIAMESSAGEBOX
@@ -119,7 +132,9 @@ public sealed class MessageBoxWindowThemingTests
 	[TestMethod]
 	public void TheStyleKeyOfAButton_AppliesToThatButtonOnly_AndTheOthersTakeTheButtonStyleKeyOfTheContent()
 	{
+#if !AVALONIAMESSAGEBOX
 		var contentStyle = MessageBoxWindowTestHelpers.CreateButtonStyle();
+#endif // AVALONIAMESSAGEBOX
 		var own = MessageBoxWindowTestHelpers.CreateButtonStyle();
 
 		MessageBoxWindow window = MessageBoxWindowTestHelpers.Create(
@@ -132,7 +147,9 @@ public sealed class MessageBoxWindowThemingTests
 				{
 					ConfigureContent = content =>
 					{
+#if !AVALONIAMESSAGEBOX
 						content.Resources[MessageBoxResourceKeys.MessageBoxContentButtonStyle] = contentStyle;
+#endif // AVALONIAMESSAGEBOX
 						content.Resources["accent big"] = own;
 					},
 				}
@@ -150,10 +167,10 @@ public sealed class MessageBoxWindowThemingTests
 		try
 		{
 #if AVALONIAMESSAGEBOX
-			Assert.IsTrue(window.Buttons[0].Classes.Contains(MessageBoxResourceKeys.MessageBoxContentButtonStyle));
+			Assert.IsTrue(window.Buttons[0].Classes.Contains(MessageBoxResourceKeys.MessageBoxContentButtonStyleClass));
 			Assert.IsTrue(window.Buttons[0].Classes.Contains("accent"));
 			Assert.IsTrue(window.Buttons[0].Classes.Contains("big"));
-			Assert.IsTrue(window.Buttons[1].Classes.Contains(MessageBoxResourceKeys.MessageBoxContentButtonStyle));
+			Assert.IsTrue(window.Buttons[1].Classes.Contains(MessageBoxResourceKeys.MessageBoxContentButtonStyleClass));
 			Assert.IsFalse(window.Buttons[1].Classes.Contains("accent"));
 #else
 			Assert.AreSame(own, window.Buttons[0].Style);
@@ -183,12 +200,7 @@ public sealed class MessageBoxWindowThemingTests
 	}
 #endif // AVALONIAMESSAGEBOX
 
-	private static string ResourceKeyName(object key)
-	{
-#if AVALONIAMESSAGEBOX
-		return (string)key;
-#else
-		return (string)((System.Windows.ComponentResourceKey)key).ResourceId;
+#if !AVALONIAMESSAGEBOX
+	private static string ResourceKeyName(object key) => (string)((System.Windows.ComponentResourceKey)key).ResourceId;
 #endif // AVALONIAMESSAGEBOX
-	}
 }

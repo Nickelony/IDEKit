@@ -18,10 +18,18 @@ public sealed partial class MessageBoxOverlay : TemplatedControl
 		nameof(Content)
 	);
 
+	/// <summary>Identifies the <see cref="HasCaption"/> direct property.</summary>
+	public static readonly DirectProperty<MessageBoxOverlay, bool> HasCaptionProperty = AvaloniaProperty.RegisterDirect<MessageBoxOverlay, bool>(
+		nameof(HasCaption),
+		overlay => overlay.HasCaption
+	);
+
+	private bool _hasCaption;
+
 	static MessageBoxOverlay()
 	{
 		KeyboardNavigation.TabNavigationProperty.OverrideDefaultValue<MessageBoxOverlay>(KeyboardNavigationMode.Cycle);
-		CaptionProperty.Changed.AddClassHandler<MessageBoxOverlay>((overlay, _) => overlay.PseudoClasses.Set(":captioned", !string.IsNullOrEmpty(overlay.Caption)));
+		CaptionProperty.Changed.AddClassHandler<MessageBoxOverlay>((overlay, _) => overlay.UpdateHasCaption());
 	}
 
 	/// <summary>Creates an overlay with no caption and no content.</summary>
@@ -38,11 +46,20 @@ public sealed partial class MessageBoxOverlay : TemplatedControl
 		set => SetValue(CaptionProperty, value);
 	}
 
+	/// <summary>Whether <see cref="Caption"/> holds text, so the frame shows its caption.</summary>
+	public bool HasCaption => _hasCaption;
+
 	/// <summary>The content of the box that the overlay shows; defaults to <see langword="null"/>.</summary>
 	public MessageBoxContent? Content
 	{
 		get => GetValue(ContentProperty);
 		set => SetValue(ContentProperty, value);
+	}
+
+	private void UpdateHasCaption()
+	{
+		SetAndRaise(HasCaptionProperty, ref _hasCaption, !string.IsNullOrEmpty(Caption));
+		PseudoClasses.Set(":has-caption", _hasCaption);
 	}
 
 	/// <inheritdoc/>

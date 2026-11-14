@@ -175,7 +175,9 @@ diverge.
   control once the popup shows it, because an Avalonia control gets its template on attach, and it skips the behavior of a
   part that the template lacks.
 - **A missing part disables its behavior and never throws.** A host that retemplates in part keeps a working
-  control.
+  control. A part the control cannot work without logs one warning for the type and the part, so a misspelled name
+  shows: `PART_Buttons` of the message box, `PART_Canvas` of the tree list, and `PART_Input` and `PART_List` of the
+  quick pick. `MissingTemplateReporter.ReportMissingPart` writes it to the Avalonia logger and to `Trace` in WPF.
 - **A heavy child with a life of its own is created by the control and handed to a host part.** An editor
   exists before the template does, so a test or a host configures it without a template. The part is a
   `ContentPresenter` named `PART_{Role}Host`, and `DiffPanel` hands its three editors to such parts.
@@ -271,7 +273,7 @@ Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundSelected`, `TreeLi
   and wants both engines to choose the same form.
 - **A key that a host defines is declared and left undefined.** The style of the message box buttons
   (`MessageBoxContentButtonStyle`) is the case: the theme leaves the buttons to the style of the button type,
-  and the guard lists the key with its reason.
+  and the guard lists the key with its reason. Avalonia names the same hook as a style class, `{Key}Class`.
 - **A pen is two keys.** `...Brush` and `...Thickness` build the pen on the drawn surface, which keeps a dash
   pattern that the look does not change in code. The current-line pen of the editor is
   `EditorSurfaceCurrentLineOutlineBrush` and `EditorSurfaceCurrentLineOutlineThickness`.
@@ -576,15 +578,15 @@ The options record keeps what a box says and does. The look moves to the content
 - **The padding of the window is the standard `Padding` of the content.** A window with a padding of its own would
   show its background around the bar of the buttons. Both themes give the content no padding and the message
   panel 20, so the engines differ only in the sizes of the buttons, the icon gap and the button gap.
-- **`WindowStyleOverrideKey` stays**, with `MessageBoxWindow.WindowStyleKey`, the key it replaces. The window
-  stays a `Window`, and a WPF implicit style matches the exact type, so a host's app-wide `Window` style never
-  reaches `MessageBoxWindow` without it. It names a style the host owns, as
+- **`WindowStyleOverrideKey` stays**, beside `MessageBoxWindowStyle` (WPF) and `MessageBoxWindowStyleClass`
+  (Avalonia). The window stays a `Window`, and a WPF implicit style matches the exact type, so a host's app-wide
+  `Window` style never reaches `MessageBoxWindow` without it. It names a style the host owns, as
   `MessageBoxButton<TOutcome>.StyleKey` does for one button.
 - **`DefaultButtonStyleKey` and `ButtonStyleOverrideKey` go, and the buttons take their style from a key of the
-  content.** `MessageBoxContentButtonStyle` is declared by `MessageBoxResourceKeys` and defined by the host, so a
+  content.** `MessageBoxContentButtonStyle` (WPF) is declared by `MessageBoxResourceKeys` and defined by the host, so a
   host styles the buttons of a message box apart from its other buttons, as the original libraries allowed. WPF sets
-  it as a resource reference that keeps the style of the button type while no resource has it, and Avalonia adds it
-  as a style class. The `StyleKey` of one `MessageBoxButton<TOutcome>` still wins for that button. The button that
+  it as a resource reference that keeps the style of the button type while no resource has it, and Avalonia adds
+  the style class `MessageBoxContentButtonStyleClass`, like every other style class of the families. The `StyleKey` of one `MessageBoxButton<TOutcome>` still wins for that button. The button that
   answers Enter takes the `IsDefault` state that the platform button already styles.
 - **The message box guide maps every original setting.** Its table of the original libraries names, for each
   setting, the key, the property of the content or the `ConfigureContent` call that replaces it, in the same

@@ -140,6 +140,20 @@ public sealed class MessageBoxPresentationTests
 	}
 
 	[TestMethod]
+	public void TheOverlay_HasCaptionFollowsWhetherTheCaptionHoldsText()
+	{
+		MessageBoxOverlay overlay = new();
+
+		Assert.IsFalse(overlay.HasCaption);
+
+		overlay.Caption = "Unsaved changes";
+		Assert.IsTrue(overlay.HasCaption);
+
+		overlay.Caption = string.Empty;
+		Assert.IsFalse(overlay.HasCaption);
+	}
+
+	[TestMethod]
 	public void TheOverlay_ReportsADialogNamedByItsCaptionToAutomation()
 	{
 		Window owner = MessageBoxWindowTestHelpers.ShowOwner();

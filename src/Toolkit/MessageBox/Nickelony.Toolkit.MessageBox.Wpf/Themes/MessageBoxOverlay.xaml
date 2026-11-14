@@ -31,17 +31,15 @@
 									Foreground="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground}}"
 									Text="{TemplateBinding Caption}"
 									TextTrimming="CharacterEllipsis"
+									Visibility="Collapsed"
 								/>
 								<ContentPresenter Content="{TemplateBinding Content}" />
 							</DockPanel>
 						</Border>
 					</Grid>
 					<ControlTemplate.Triggers>
-						<Trigger Property="Caption" Value="{x:Null}">
-							<Setter TargetName="CaptionText" Property="Visibility" Value="Collapsed" />
-						</Trigger>
-						<Trigger Property="Caption" Value="">
-							<Setter TargetName="CaptionText" Property="Visibility" Value="Collapsed" />
+						<Trigger Property="HasCaption" Value="True">
+							<Setter TargetName="CaptionText" Property="Visibility" Value="Visible" />
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>

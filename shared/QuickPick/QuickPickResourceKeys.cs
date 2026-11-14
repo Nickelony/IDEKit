@@ -43,14 +43,14 @@ public static class QuickPickResourceKeys
 
 	/// <summary>
 	/// The opacity of the description, the detail, the trailing text, a separator and the empty row, so they stay readable
-	/// on the selected background.
+	/// on the selected background, as a <c>double</c>.
 	/// </summary>
 	public static ResourceKey QuickPickBoxRowOpacityDimmed { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowOpacityDimmed));
 
-	/// <summary>The opacity of the row of a disabled item, as a whole.</summary>
+	/// <summary>The opacity of the whole row of a disabled item, as a <c>double</c>.</summary>
 	public static ResourceKey QuickPickBoxRowOpacityDisabled { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowOpacityDisabled));
 
-	/// <summary>The opacity of the placeholder text.</summary>
+	/// <summary>The opacity of the placeholder text, as a <c>double</c>.</summary>
 	public static ResourceKey QuickPickBoxPlaceholderOpacity { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxPlaceholderOpacity));
 
 #if AVALONIAQUICKPICK
@@ -58,10 +58,10 @@ public static class QuickPickResourceKeys
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.QuickPick.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
-	public static Uri LightThemeUri { get; } = new("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Light.xaml");
+	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Light.xaml");
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
-	public static Uri DarkThemeUri { get; } = new("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Dark.xaml");
+	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIAQUICKPICK
 
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.

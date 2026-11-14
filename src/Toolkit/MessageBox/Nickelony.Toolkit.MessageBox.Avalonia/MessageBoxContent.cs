@@ -408,7 +408,7 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	// The key of the content is a style class of every button, and the key of one button adds its own space-separated classes.
 	private static void ApplyButtonStyle(Button button, string? styleKey)
 	{
-		button.Classes.Add(MessageBoxResourceKeys.MessageBoxContentButtonStyle);
+		button.Classes.Add(MessageBoxResourceKeys.MessageBoxContentButtonStyleClass);
 
 		if (styleKey is not null)
 			button.Classes.AddRange(styleKey.Split(' ', StringSplitOptions.RemoveEmptyEntries));

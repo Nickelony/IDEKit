@@ -78,10 +78,10 @@ public static class DragDropResourceKeys
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.DragDrop.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
-	public static Uri LightThemeUri { get; } = new("pack://application:,,,/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/Light.xaml");
+	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/Light.xaml");
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
-	public static Uri DarkThemeUri { get; } = new("pack://application:,,,/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/Dark.xaml");
+	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIADRAGDROP
 
 	/// <summary>The keys the preview window cannot find through its own resources, which the presenter reads on the source element.</summary>

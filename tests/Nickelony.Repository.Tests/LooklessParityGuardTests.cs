@@ -40,7 +40,12 @@ public sealed partial class LooklessParityGuardTests
 
 		(
 			"Nickelony.Toolkit.MessageBox: MessageBoxContentButtonStyle",
-			"The style of the message box buttons, which a host defines to style them apart from its other buttons; the theme leaves the buttons to the style of the button type."
+			"The WPF style of the message box buttons, which a host defines to style them apart from its other buttons; the theme leaves the buttons to the style of the button type. Avalonia styles the class that the box adds to each button."
+		),
+
+		(
+			"Nickelony.Toolkit.MessageBox: MessageBoxWindowStyle",
+			"The WPF style of the message box window, which a host defines to restyle the window because an implicit style for Window never reaches a derived type; the theme defines none. Avalonia styles the class that the window carries."
 		),
 
 		(

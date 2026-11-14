@@ -21,7 +21,7 @@ public sealed partial class MessageBoxWindow
 		ShowInTaskbar = options.ShowInTaskbar;
 		Topmost = options.Topmost;
 
-		SetResourceReference(StyleProperty, options.WindowStyleOverrideKey ?? WindowStyleKey);
+		SetResourceReference(StyleProperty, options.WindowStyleOverrideKey ?? (object)MessageBoxResourceKeys.MessageBoxWindowStyle);
 
 		RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
 

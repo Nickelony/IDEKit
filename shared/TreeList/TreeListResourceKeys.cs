@@ -91,10 +91,10 @@ public static class TreeListResourceKeys
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.TreeList.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
-	public static Uri LightThemeUri { get; } = new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Light.xaml");
+	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Light.xaml");
 
 	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
-	public static Uri DarkThemeUri { get; } = new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Dark.xaml");
+	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIATREELIST
 
 	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.

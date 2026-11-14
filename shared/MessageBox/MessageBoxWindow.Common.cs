@@ -44,9 +44,6 @@ public sealed partial class MessageBoxWindow : Window
 {
 	private static MessageBoxWindowOptions s_defaultOptions = MessageBoxWindowOptions.Default;
 
-	/// <summary>The key of the theme style for the window: a WPF resource key, or an Avalonia style class.</summary>
-	public static string WindowStyleKey { get; } = "MessageBoxWindow";
-
 	/// <summary>The options that every box without options of its own reads; defaults to <see cref="MessageBoxWindowOptions.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>

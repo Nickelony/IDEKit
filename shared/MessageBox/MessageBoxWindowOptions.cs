@@ -130,13 +130,13 @@ public sealed record MessageBoxWindowOptions
 #endif // AVALONIAMESSAGEBOX
 
 	/// <summary>
-	/// The key of a style for the window in place of the style of <see cref="MessageBoxWindow.WindowStyleKey"/>; defaults to <see langword="null"/>.
-	/// It applies to the window presentation only.
+	/// The key of a style for the window in place of the window style that <see cref="MessageBoxResourceKeys"/> names;
+	/// defaults to <see langword="null"/>. It applies to the window presentation only.
 	/// </summary>
 	/// <remarks>
-	/// A WPF window looks the key up as a resource instead of the one of <see cref="MessageBoxWindow.WindowStyleKey"/>, because an implicit style
-	/// of a host for <c>Window</c> never reaches a derived type. An Avalonia window adds each space-separated name as a style class beside the class
-	/// of <see cref="MessageBoxWindow.WindowStyleKey"/>.
+	/// A WPF window looks the key up as a resource instead of <c>MessageBoxWindowStyle</c>, because an implicit
+	/// style of a host for <c>Window</c> never reaches a derived type. An Avalonia window adds each space-separated name as a style class
+	/// beside the class <c>MessageBoxWindowStyleClass</c>.
 	/// </remarks>
 	public string? WindowStyleOverrideKey { get; init; }
 

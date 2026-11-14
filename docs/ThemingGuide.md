@@ -43,6 +43,12 @@ logger, under the control area, and the message names the address to include. A 
 does the same by calling `MissingTemplateReporter.ReportIfMissing(this, includeUri)` in `OnAttachedToVisualTree`, after
 the base call.
 
+A template of the host that lacks a part the control cannot work without logs one warning for the control type and the
+part, through the Avalonia logger or, in WPF, through `Trace`: `PART_Buttons` of the message box, `PART_Canvas` of the
+tree list, and `PART_Input` and `PART_List` of the quick pick. A control of the host's own calls
+`MissingTemplateReporter.ReportMissingPart(this, partName)` for a part of its own. A part of another name leaves its
+behavior off and logs nothing.
+
 ## Select Light, Dark or high contrast
 
 | Variant | WPF | Avalonia |
