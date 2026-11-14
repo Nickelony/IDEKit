@@ -406,6 +406,27 @@ and show the lines a collapsed fold hides in a hover over its placeholder. Passe
 Done when each is a command or an option in both bindings, a file reopened in a new session shows the folds it
 closed with, and the hover over a collapsed fold shows its hidden lines.
 
+### EDITOR-230 - Draw the selection and the line highlights around an inserted row instead of covering them
+**Value 55 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+Neither engine can insert a row between two lines, so the code lens row and the review rows stand inside the
+visual line they belong to and make it taller. The selection and current-line layers of the engine paint the
+whole height of a visual line, so `CodeLensGenerator` puts a full-width backdrop of the editor background
+behind its row to hide them there. The backdrop cuts the selection border where the row starts, breaks the
+rounded corners of the selection on the line above, clips the bottom of a squiggle of the line above, and
+hides any other background layer in the row, such as an indent guide.
+
+Drawing the selection and the current-line highlight from geometry that covers only the text rows of a visual
+line, with the engine's own selection brush cleared and its current-line highlight off, and measuring the text
+rows in the diagnostics, highlight and find renderers, removes the need for the backdrop. The inline widget
+host (EDITOR-208) inserts rows the same way, so both share the geometry.
+
+Depends on: lands with or before EDITOR-208, which inserts rows the same way.
+
+Done when a selection that spans a line with a lens row has its border and rounded corners around the text
+rows only, a squiggle on the line above a lens row is drawn whole, an indent guide shows in the row, and the
+code lens generator paints no backdrop, in both bindings.
+
 ### ROSLYN-34 - Put the caret inside the documentation skeleton
 **Value 50 · M · feature · Nickelony.Lsp.Roslyn**
 
