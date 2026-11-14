@@ -286,7 +286,7 @@ Done when each transform has a planner with tests over empty, single-line, multi
 both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
 
 ### UNDO-1 - A generic undo and redo history for an IDE, an editor and any application
-**Value 74 · L · design · Nickelony.Toolkit.UndoHistory (a new package)**
+**Value 74 · L · design · Nickelony.Toolkit.UndoHistory (a new group with .Commands)**
 
 Three undo models live side by side and none serves the others. `UndoHistory` of `Nickelony.Toolkit.TreeList`
 is engine-free and thread-safe, keeps a maximum depth and empties both lists at a barrier, but only the tree list
@@ -307,6 +307,11 @@ the undo runs. A leaf package would hold one history for all of them:
   changes from the history.
 - **Failures** of an undo or a redo reach the host and set a barrier, because later entries would apply to a
   state that is gone.
+- **A bridge to the command runner**, `Nickelony.Toolkit.UndoHistory.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
+  is for the quick pick, registers the undo and redo commands, enables them from the history of the active scope,
+  titles them with the description of the next entry, and records a command that returns its inverse as an
+  entry. The history itself references no command package, so an application without the command runner uses it
+  as the tree list does.
 
 The design note settles the scope model and the editor adapters before code, and the tree list moves onto the
 package in the same change.
