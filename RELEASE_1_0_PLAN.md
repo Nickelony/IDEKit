@@ -61,6 +61,7 @@ and the executor writes the design into the guide that owns the topic.
 | D16 | Plugins come after 1.0; 1.0 only makes them additive (6.29). | The registry study found one change that breaks later, the untyped catalog event; every other registry is sealed or has a sibling-interface seam. Key bindings keep context tokens, availability and the dispatcher chain instead of `when` expressions, because a plugin registers code and needs no condition written as data. |
 | D17 | The scout's API-shaping rows land before 1.0 (3.26, 3.27, the popup names of 6.17 and the design of 6.30), and four rows for the hosts too (4.29, 4.30, 5.20, 6.31); the rest waits in the backlog. | A change to `Diagnostic` and to the edit model breaks hosts after 1.0, the popups and generators are rewritten now, and the four host rows serve script editors with no server and compilers whose output is the only diagnostics. |
 | D18 | Adapters over AvalonDock and Dock land in 1.0 (6.32, 6.33); a docking family of our own stays after 1.0 (D15). | TombIDE adopts AvalonDock with floating windows, so a host needs them, and a floating group added to the editor layout after 1.0 would change what a host walking the layout sees. |
+| D19 | The modern editor look of the samples becomes a library feature where it suits the library (6.35); an own text engine is not needed for it. | The owner judged the prototype a significant improvement, and the look study reproduced every difference from Visual Studio Code with properties, margins, a text-view layer and theme keys in both engines. |
 
 ## 4. Phases
 
@@ -911,6 +912,19 @@ binding surface and a sample.
 - [ ] **6.34 (MSGBOX-2, THEMING-1)** The Avalonia message box takes a `TopLevel?` owner, and a helper follows
   a change of the contrast preference (triage of 2026-11-13). The owner parameter changes type, so it lands
   before 1.0.
+- [ ] **6.35 new** Modern editor look in the library (owner decision of 2026-11-14, D19): the pieces that
+  section 9 of the look study (`temp/release-1-0/study-look.md`) assigns to the library, over the merged
+  `EditorResourceKeys` and `EditorSurface`. First, on the merged build, the WPF text-area style that sets only
+  `SelectionBrush` and so may leave white selected text on the Light selection (the study's first piece). Code
+  only, beside 6.18: a line height ratio that follows the host's `FontFamily`, a gutter call that survives
+  `ShowLineNumbers` toggles and keeps margin indexes, with the caret-line number margin, and a reduced-motion
+  source. With the 6.19 lane, which edits the same theme files: the selection radius and current-line border
+  keys, the caret-line number key, thin overlay scroll bars, and the fade of the fold chevrons over the whole
+  gutter inside `FoldingChevronMargin`. Opt-in after that: the gliding caret once its idle cost is measured,
+  and the eased wheel only if a host asks. The occurrence highlight, the apply-and-revert machinery of the
+  sample, host options such as `HighlightCurrentLine`, and a popup shadow stay out. Done when both samples get
+  the look through the library calls instead of `shared/Samples/Look`, the theme keys hold parity in every
+  variant, the ThemingGuide key tables list the new keys, and tomb-gate4 needs no source change.
 
 ### Phase 7 - Agent support
 
