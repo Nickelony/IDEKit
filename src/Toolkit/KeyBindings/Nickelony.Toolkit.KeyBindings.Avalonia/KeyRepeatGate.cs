@@ -9,9 +9,9 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// <remarks>
 /// <para>
 /// The gate records each admitted key and forgets it when the key is released. It observes <see cref="InputElement.KeyUpEvent"/> on the tunnel
-/// stage of the scope, handled events included, so a release that another handler consumed still clears the key. It forgets every key when focus
-/// leaves the scope, also into a popup of the scope, and when the window that contains the scope is deactivated, because a release that goes
-/// to another element, a popup or another window never reaches the scope.
+/// stage of every element of the application, handled events included, so a release that another handler consumed, or that went to a popup
+/// or another window, still clears the key. It forgets every key too when focus leaves the scope, also into a popup of the scope, and when the window
+/// that contains the scope is deactivated, because a release that goes to another application is not observed at all.
 /// </para>
 /// <para>
 /// The gate is not thread-safe: it observes input events and must be created, used and disposed on the UI thread.
@@ -23,6 +23,7 @@ public sealed class KeyRepeatGate : IDisposable
 	private readonly Dictionary<Key, (KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome)> _heldKeys = [];
 	private readonly InputElement _scope;
 	private readonly ScopeFocusSubscription _focus;
+	private readonly IDisposable _releases;
 
 	private bool _isDisposed;
 
@@ -35,7 +36,13 @@ public sealed class KeyRepeatGate : IDisposable
 
 		_scope = scope;
 
-		_scope.AddHandler(routedEvent: InputElement.KeyUpEvent, handler: HandleKeyUp, routes: RoutingStrategies.Tunnel, handledEventsToo: true);
+		// A release that goes to a popup or to another window of the application never reaches the scope, and a scope with no focused element sees no
+		// focus loss when a popup takes the focus. The gate therefore observes the release at every element of the application.
+		_releases = InputElement.KeyUpEvent.AddClassHandler<InputElement>(
+			handler: HandleKeyUp,
+			routes: RoutingStrategies.Tunnel,
+			handledEventsToo: true
+		);
 
 		_focus = new ScopeFocusSubscription(_scope, Reset, countsPopupsAsInside: false);
 	}
@@ -84,11 +91,11 @@ public sealed class KeyRepeatGate : IDisposable
 
 		_isDisposed = true;
 
-		_scope.RemoveHandler(InputElement.KeyUpEvent, HandleKeyUp);
+		_releases.Dispose();
 
 		_focus.Dispose();
 		Reset();
 	}
 
-	private void HandleKeyUp(object? sender, KeyEventArgs e) => _heldKeys.Remove(e.Key);
+	private void HandleKeyUp(InputElement sender, KeyEventArgs e) => _heldKeys.Remove(e.Key);
 }

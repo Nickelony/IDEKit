@@ -148,6 +148,37 @@ public sealed class KeyRepeatGateTests
 	}
 
 	[TestMethod]
+	public void Admit_AReleaseThatGoesToAnotherWindowWhileTheFocusIsOutsideTheScope_ForgetsTheKey()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+
+			var input = new TextBox();
+			var popup = new Window { Content = input };
+
+			// The focus is outside the scope when its command opens the popup, so the focus entering the popup is no focus loss of the scope.
+			rig.Outside.Focus();
+			popup.Show();
+			input.Focus();
+
+			try
+			{
+				Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
+
+				// The release goes to the popup, because it holds the focus.
+				popup.KeyRelease(key: Key.A, modifiers: RawInputModifiers.None, physicalKey: PhysicalKey.None, keySymbol: null);
+
+				Assert.IsTrue(rig.Gate.Admit(TestKeyEvents.CreateKeyDown(Key.A)));
+			}
+			finally
+			{
+				popup.Close();
+			}
+		});
+	}
+
+	[TestMethod]
 	public void Admit_AReleaseInsideAContextMenuOfTheScope_ForgetsTheKey()
 	{
 		AvaloniaToolkitTestHost.Run(() =>

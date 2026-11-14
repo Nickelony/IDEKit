@@ -911,7 +911,9 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   returns an `IDisposable` that detaches the handlers, and it runs on the UI thread.
 - The Avalonia `KeyRepeatGate` applies the opposite rule to a popup: focus that moves into a popup of its scope, such
   as a context menu or a flyout, forgets the held keys, because a key release that goes to a popup never reaches the
-  scope.
+  scope. It also forgets a key whose release reaches any element of the application, a popup or another window
+  included, so a window with no focused element, which sees no focus loss when its command opens a popup, does not
+  take the next press of that key for a repeat.
 - `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint, and `PendingContext` of a dispatcher names the context the buffered chord was started under, so a host with a routing policy of its own abandons a chord whose context has since become inactive.
 - One chord resolves to at most one command per active context.
 - A host that needs context-specific routing combines the mechanisms. Mutually exclusive modes inside one
