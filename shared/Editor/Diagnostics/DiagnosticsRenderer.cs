@@ -364,7 +364,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <paramref name="textView"/> or <paramref name="drawingContext"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A position at the end of the document paints its last character. Error, Warning,
+	/// A position at the end of the document paints its last character. A range paints only the rows that hold one of its characters,
+	/// so a range that ends at the first column of a row, as one over a line break does, paints nothing on that row. Error, Warning,
 	/// and Information draw a zig-zag underline, Hint draws a straight one, and None draws nothing; a host that needs different underline
 	/// shapes adds its own <see cref="IBackgroundRenderer"/>. A pass reuses the previous underline geometry until the view lays out again or scrolls,
 	/// the document changes, or the applied segments change; a pen assigned between passes applies to the next pass.
@@ -473,6 +474,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			_segment.StartOffset = startOffset;
 			_segment.EndOffset = endOffset;
 
+			int firstRect = rects.Count;
+
 			foreach (Rect rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, _segment, false))
 			{
 				if (rect.Height <= 0.0)
@@ -482,6 +485,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 				// are widened instead of dropped so the underline stays visible.
 				rects.Add(EnsureRenderableWidth(rect));
 			}
+
+			DropRectanglesOfTheRowWhereTheRangeEnds(textView, document, endOffset, rects, firstRect);
 		}
 
 		// The geometries are assigned together after every build step succeeded, so a throwing rectangle query leaves the previous build whole.
@@ -496,6 +501,51 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		_hintGeometry = hintGeometry;
 
 		GeometryBuildCount++;
+	}
+
+	/// <summary>
+	/// Removes the rectangles that the text view measured on the row where a range ends at the row's first column, because no character of the range
+	/// lies on that row.
+	/// </summary>
+	/// <param name="textView">The text view the rectangles are measured in.</param>
+	/// <param name="document">The document the view shows.</param>
+	/// <param name="endOffset">The exclusive end of the normalized range.</param>
+	/// <param name="rects">The collected rectangles of one severity.</param>
+	/// <param name="firstRect">The index in <paramref name="rects"/> of the first rectangle of this range.</param>
+	/// <remarks>
+	/// The view measures a zero-width rectangle at the first column of the row that a range ends at, which a range over a line break or over a whole
+	/// wrapped row does. A single rectangle is the mark of a position, such as one at the end of the document, so it stays.
+	/// </remarks>
+	private static void DropRectanglesOfTheRowWhereTheRangeEnds(
+		TextView textView,
+		TextDocument document,
+		int endOffset,
+		List<Rect> rects,
+		int firstRect
+	)
+	{
+		if (rects.Count - firstRect < 2)
+			return;
+
+		DocumentLine line = document.GetLineByOffset(endOffset);
+
+		if (textView.GetVisualLine(line.LineNumber) is not VisualLine visualLine)
+			return;
+
+		int visualColumn = visualLine.GetVisualColumn(endOffset - line.Offset);
+		var row = visualLine.GetTextLine(visualColumn);
+
+		if (visualColumn != visualLine.GetTextLineVisualStartColumn(row))
+			return;
+
+		// The view puts each rectangle at the top of its row, so the rectangles of the row match that top within rounding.
+		double rowTop = visualLine.GetTextLineVisualYPosition(row, VisualYPosition.LineTop) - textView.ScrollOffset.Y;
+
+		for (int index = rects.Count - 1; index >= firstRect; index--)
+		{
+			if (Math.Abs(rects[index].Y - rowTop) < 0.5)
+				rects.RemoveAt(index);
+		}
 	}
 
 	/// <summary>Returns the figure builder that the options select for a severity; a kind that is not defined draws as a squiggle.</summary>
