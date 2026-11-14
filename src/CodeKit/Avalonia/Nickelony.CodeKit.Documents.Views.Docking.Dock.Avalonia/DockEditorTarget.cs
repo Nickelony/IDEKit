@@ -24,7 +24,9 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 /// </remarks>
 internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock area, EditorDockPresenterHooks hooks) : IDockingTarget
 {
-	// The document that the editor area showed in the pane that last had the focus, which a panel that took the focus since keeps it for.
+	// The pane that last had the focus, which a panel that took the focus since keeps, and the document it showed then. A pane that the target
+	// put the focus on stands here even when the library reports the focus elsewhere, such as a pane of a window that is not active.
+	private IDocumentDock? _focusedPane;
 	private IDockable? _focusedDocument;
 
 	// The document that the target made for a tab, which the tab keeps for its life, so the host is asked for the content of a tab once even when the
@@ -41,13 +43,17 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		IDocumentDock? focused = FocusedPane();
 
 		if (focused?.ActiveDockable is { } active)
+		{
+			_focusedPane = focused;
 			_focusedDocument = active;
+		}
 
 		return new DockingSnapshot
 		{
 			Main = new DockingAreaSnapshot { Root = DescribeContainer(area) },
 			Floating = [.. (root.Windows ?? []).Select(DescribeWindow)],
 			ActivePaneKey = focused,
+			LastActivePaneKey = _focusedPane,
 		};
 	}
 
@@ -60,7 +66,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 			SetChildren(area, BuildNode(wanted.Main.Root, map));
 
 			RealizeWindows(wanted, map);
-			Focus(wanted);
+			Focus(wanted, map);
 		}
 		finally
 		{
@@ -344,17 +350,26 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 			host.WindowState = state;
 	}
 
-	// Gives the focus to the document of the active group. A panel that took the focus keeps it while the editor area shows the document it showed
-	// then, so a change that moves no focus, such as a window that a person resized, leaves the panel as it is.
-	private void Focus(DockingSnapshot wanted)
+	// Gives the focus to the document of the active group. A panel that took the focus keeps it while the editor area shows the pane and the document
+	// it showed then, so a change that moves no focus, such as a window that a person resized, leaves the panel as it is. A dock with no document
+	// takes no focus, and stands as the pane that last had it, so the next describe agrees with the layout.
+	private void Focus(DockingSnapshot wanted, DockingMap map)
 	{
-		if (wanted.ActivePaneKey is not IDocumentDock pane || pane.ActiveDockable is not { } active || factory.FindRoot(pane, static _ => true) is not { } owner)
+		object? key = wanted.ActiveGroup is { } group ? map.KeyOf(group) : wanted.ActivePaneKey;
+
+		if (key is not IDocumentDock pane)
 			return;
 
-		if (FocusedPane() is null && ReferenceEquals(active, _focusedDocument))
+		IDockable? active = pane.ActiveDockable;
+
+		if (active is not null && FocusedPane() is null && ReferenceEquals(pane, _focusedPane) && ReferenceEquals(active, _focusedDocument))
 			return;
 
-		factory.SetFocusedDockable(owner, active);
+		if (active is not null && factory.FindRoot(pane, static _ => true) is { } owner)
+			factory.SetFocusedDockable(owner, active);
+
+		_focusedPane = pane;
+		_focusedDocument = active;
 	}
 
 	private static string NewId() => "dock-" + Guid.NewGuid().ToString("N");

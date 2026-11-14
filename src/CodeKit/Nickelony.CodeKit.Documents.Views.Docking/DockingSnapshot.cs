@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Documents.Views.Tabs;
+
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>What a docking library shows, or what an editor layout wants it to show, as records that name no library type.</summary>
@@ -16,17 +18,29 @@ public sealed record DockingSnapshot
 	/// <summary>The floating windows, in no order that the synchronizer relies on, because it pairs a window with its area by key.</summary>
 	public IReadOnlyList<DockingAreaSnapshot> Floating { get; init; } = [];
 
-	/// <summary>
-	/// The pane that has the focus, or <see langword="null"/> while none has it, such as while a panel does. A library that reports none leaves
-	/// the active group of the layout as it is.
-	/// </summary>
+	/// <summary>The pane that has the focus, or <see langword="null"/> while none has it, such as while a panel does.</summary>
 	public object? ActivePaneKey { get; init; }
 
+	/// <summary>
+	/// The active group of the layout, which a target focuses even when the library has no pane for it yet; a snapshot of the library leaves
+	/// it <see langword="null"/>.
+	/// </summary>
+	public EditorGroup? ActiveGroup { get; init; }
+
+	/// <summary>
+	/// The pane that last had the focus, or <see langword="null"/> while none ever had it. While a panel has the focus, this pane is the active
+	/// one of the library, so a change of the active group of the layout reaches it. A library that reports neither pane has no opinion
+	/// about the active group.
+	/// </summary>
+	public object? LastActivePaneKey { get; init; }
+
 	// Compares a snapshot of the layout with a snapshot of the library: when they match, nothing needs realizing. A library that reports no focused
-	// pane, because a panel has the focus, has no opinion about the active group.
+	// pane and no earlier one has no opinion about the active group, and while a panel has the focus the pane that last had it is the active one.
 	internal bool Matches(DockingSnapshot shown)
 	{
-		if (shown.ActivePaneKey is not null && !ReferenceEquals(ActivePaneKey, shown.ActivePaneKey))
+		object? active = shown.ActivePaneKey ?? shown.LastActivePaneKey;
+
+		if (active is not null && !ReferenceEquals(ActivePaneKey, active))
 			return false;
 
 		if (!Main.Matches(shown.Main) || Floating.Count != shown.Floating.Count)

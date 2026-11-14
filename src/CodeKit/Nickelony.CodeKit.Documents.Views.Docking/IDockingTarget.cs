@@ -17,7 +17,7 @@ public interface IDockingTarget
 	/// A target names the library objects in the <c>Key</c> members and leaves <see cref="DockingPaneSnapshot.Group"/>,
 	/// <see cref="DockingTabSnapshot.Tab"/> and <see cref="DockingAreaSnapshot.Area"/> <see langword="null"/>, because the synchronizer pairs
 	/// the objects through the <see cref="DockingMap"/>. It leaves <see cref="DockingSnapshot.ActivePaneKey"/> <see langword="null"/> while a panel
-	/// has the focus.
+	/// has the focus, and names the pane that last had it in <see cref="DockingSnapshot.LastActivePaneKey"/>.
 	/// </remarks>
 	DockingSnapshot Describe();
 

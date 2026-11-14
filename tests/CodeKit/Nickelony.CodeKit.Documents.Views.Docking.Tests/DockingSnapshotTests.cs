@@ -61,6 +61,18 @@ public sealed class DockingSnapshotTests
 		Assert.IsFalse(wanted.Matches(wanted with { ActivePaneKey = s_paneA }));
 	}
 
+	[TestMethod]
+	public void ALibraryWithNoFocusedPane_MatchesTheActivePaneAgainstThePaneThatLastHadTheFocus()
+	{
+		var main = new DockingAreaSnapshot { Root = Pane(s_paneA, s_documentA) };
+		var wanted = new DockingSnapshot { Main = main, ActivePaneKey = s_paneA };
+
+		Assert.IsTrue(wanted.Matches(wanted with { ActivePaneKey = null, LastActivePaneKey = s_paneA }));
+		Assert.IsFalse(wanted.Matches(wanted with { ActivePaneKey = null, LastActivePaneKey = s_paneB }));
+		Assert.IsTrue(wanted.Matches(wanted with { ActivePaneKey = null, LastActivePaneKey = null }), "A library that reports no pane has no opinion.");
+		Assert.IsTrue(wanted.Matches(wanted with { ActivePaneKey = s_paneA, LastActivePaneKey = s_paneB }), "The pane that has the focus wins.");
+	}
+
 	private static DockingNodeSnapshot Pane(object? pane, params object[] documents)
 	{
 		return new DockingNodeSnapshot

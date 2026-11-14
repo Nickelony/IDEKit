@@ -61,9 +61,11 @@ synchronizer.Realize();   // show the layout once the wiring is done
 - **A library that shows no pane anywhere is realized, not read.** A reconcile before the first realize shows
   the layout instead of emptying it. A main area with no pane beside a window that has one is a change to read,
   and the main area keeps an empty group.
-- **A library with no focused pane has no opinion about the active group.** `DockingSnapshot.ActivePaneKey` is
-  `null` while a panel has the focus, and the synchronizer then neither compares the active group nor realizes
-  the layout for it, so a click in a panel leaves the editor area as it is.
+- **A panel that has the focus leaves the active group where it is.** `DockingSnapshot.ActivePaneKey` is `null`
+  while a panel has the focus, and `LastActivePaneKey` names the editor pane that last had it. The synchronizer
+  compares the active group of the layout with that pane, so a click in a panel leaves the editor area as it is,
+  and a host command that activates another group reaches the library. A library that reports neither pane has
+  no opinion.
 - **A pane that took over the group of another pane stands for it.** A drop or a float of the only tab of a
   group makes a new pane for the group, and the pane that the library keeps empty is dropped from the
   arrangement.

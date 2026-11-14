@@ -533,11 +533,13 @@ the library shows and reports that it changed. The packages and their order are 
 - **`EditorArea.Tag` is the host's.** The adapter keeps its own map from an area to its window.
 - **Focus follows the library.** The active content of AvalonDock and the focused dockable of Dock become
   `EditorLayout.Activate`, so `ActiveGroup` is the group of the window that has the focus. A panel that has the
-  focus is no focused pane: the snapshot reports none, the layout keeps its active group, and a realize leaves
-  the focus of the panel alone while the editor area shows the document it showed when the panel took the focus.
-  A dock with no document is no focused pane either, because no tab can make its group active, and the focus that
-  the library keeps on the empty dock of the main area while the active group stands in a window would otherwise
-  differ from the layout after every realize.
+  focus is no focused pane: the snapshot reports none and names the pane that last had the focus, the layout keeps
+  its active group, and a realize leaves the focus of the panel alone while that pane is the active group and the
+  editor area shows the document it showed when the panel took the focus. A host command that activates another
+  group is not a click in a panel, so the realize moves the focus to that group. A dock with no document is no
+  focused pane either, because no tab can make its group active, and the focus that the library keeps on the empty
+  dock of the main area while the active group stands in a window would otherwise differ from the layout after
+  every realize.
 
 ## 6. Tool windows
 

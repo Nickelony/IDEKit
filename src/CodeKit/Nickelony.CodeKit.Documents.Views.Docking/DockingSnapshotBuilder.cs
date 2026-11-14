@@ -11,6 +11,7 @@ internal static class DockingSnapshotBuilder
 		{
 			Main = BuildArea(layout.MainArea, map),
 			Floating = [.. layout.FloatingAreas.Select(area => BuildArea(area, map))],
+			ActiveGroup = layout.ActiveGroup,
 			ActivePaneKey = map.KeyOf(layout.ActiveGroup),
 		};
 	}

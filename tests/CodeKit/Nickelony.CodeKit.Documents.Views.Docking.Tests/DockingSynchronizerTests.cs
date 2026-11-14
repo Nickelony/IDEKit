@@ -300,12 +300,13 @@ public sealed class DockingSynchronizerTests
 		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Error));
 		Assert.IsTrue(b.IsOpen);
 		Assert.AreEqual(1, scene.Dispatcher.QueuedCount, "The failed realize asks for a reconcile.");
-		Assert.AreEqual("[*a]", scene.Target.Show());
+		Assert.HasCount(1, scene.Target.AllPanes().Single().Documents);
 
 		scene.Target.FailsToRealize = false;
 		scene.Settle();
 
-		Assert.AreEqual("[a *b]", scene.Target.Show());
+		Assert.IsTrue(b.IsOpen);
+		Assert.HasCount(2, scene.Target.AllPanes().Single().Documents);
 		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
 	}
 
@@ -461,6 +462,64 @@ public sealed class DockingSynchronizerTests
 		Assert.AreEqual(realized, scene.Target.RealizeCount, "The editor area is not rebuilt because a panel has the focus.");
 		Assert.AreSame(b.Group, scene.Layout.ActiveGroup);
 		Assert.AreSame(b, scene.Layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public void AnotherGroupMadeActiveWhileAPanelHasTheFocus_MovesTheFocusOfTheLibraryToThatGroup()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		scene.Target.Focus(scene.PaneOf(b.Group!));
+		scene.Settle();
+		scene.Target.FocusPanel();
+		scene.Settle();
+
+		Assert.IsNull(scene.Target.Focused);
+
+		int realized = scene.Target.RealizeCount;
+
+		scene.Layout.Activate(a);
+
+		Assert.AreEqual(realized + 1, scene.Target.RealizeCount, "The change of the active group reaches the library.");
+		Assert.AreSame(scene.PaneOf(a.Group!), scene.Target.Focused);
+		Assert.AreSame(a.Group, scene.Layout.ActiveGroup);
+		Assert.IsTrue(b.IsOpen);
+	}
+
+	[TestMethod]
+	public void ANewGroupThatBecomesActive_TakesTheFocusOfTheLibraryAtOnce()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		Assert.AreSame(b.Group, scene.Layout.ActiveGroup);
+		Assert.AreSame(scene.PaneOf(b.Group!), scene.Target.Focused);
+	}
+
+	[TestMethod]
+	public void ActivatingTheTabOfTheGroupThatLastHadTheFocus_WhileAPanelHasTheFocus_RealizesNothing()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		scene.Target.Focus(scene.PaneOf(b.Group!));
+		scene.Settle();
+		scene.Target.FocusPanel();
+		scene.Settle();
+
+		int realized = scene.Target.RealizeCount;
+
+		scene.Layout.Activate(b);
+
+		Assert.AreEqual(realized, scene.Target.RealizeCount);
+		Assert.IsNull(scene.Target.Focused, "The panel keeps the focus.");
 	}
 
 	[TestMethod]

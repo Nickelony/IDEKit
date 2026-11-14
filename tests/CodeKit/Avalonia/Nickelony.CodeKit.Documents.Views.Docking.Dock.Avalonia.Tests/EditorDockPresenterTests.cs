@@ -178,6 +178,35 @@ public sealed class EditorDockPresenterTests
 	}
 
 	[TestMethod]
+	public async Task AnotherGroupMadeActiveWhileAPanelHasTheFocus_TakesTheFocusOfTheLibrary()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+
+			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+
+			scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left });
+			DockTestHost.Settle();
+
+			Tool tool = Assert.ContainsSingle(scene.Tools);
+
+			scene.Factory.SetFocusedDockable(scene.RootDock, scene.DocumentOf("b"));
+			DockTestHost.Settle();
+			scene.Factory.SetFocusedDockable(scene.RootDock, tool);
+			DockTestHost.Settle();
+
+			scene.Layout.Activate(a);
+			DockTestHost.Settle();
+
+			Assert.AreSame(scene.DocumentOf("a"), scene.RootDock.FocusedDockable, "The editor area takes the focus from the panel for the group that became active.");
+			Assert.AreEqual("[a] [b]", scene.ShowGroups());
+		});
+	}
+
+	[TestMethod]
 	public async Task TheDocumentSelectorOfTheLibrary_IsOffWhileThePresenterLives_AndTheValueItFoundReturnsWhenItIsDisposed()
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>

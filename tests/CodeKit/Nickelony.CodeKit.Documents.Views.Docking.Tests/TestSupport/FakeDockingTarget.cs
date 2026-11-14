@@ -16,6 +16,8 @@ internal sealed class FakeDockingTarget : IDockingTarget
 {
 	private readonly List<Window> _floating = [];
 
+	private Pane? _focused;
+
 	/// <summary>Raised after every gesture, as the events of a library are.</summary>
 	public event Action? Changed;
 
@@ -23,7 +25,19 @@ internal sealed class FakeDockingTarget : IDockingTarget
 
 	public IReadOnlyList<Window> Floating => _floating;
 
-	public Pane? Focused { get; set; }
+	/// <summary>The pane that has the focus, or <see langword="null"/> while a panel does.</summary>
+	public Pane? Focused
+	{
+		get => _focused;
+		set
+		{
+			_focused = value;
+			LastFocused = value ?? LastFocused;
+		}
+	}
+
+	/// <summary>The pane that last had the focus, which a panel that took the focus does not change.</summary>
+	public Pane? LastFocused { get; private set; }
 
 	/// <summary>The number of times that <see cref="Realize"/> ran.</summary>
 	public int RealizeCount { get; private set; }
@@ -50,6 +64,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 			Main = DescribeWindow(Main),
 			Floating = [.. _floating.Select(DescribeWindow)],
 			ActivePaneKey = Focused,
+			LastActivePaneKey = LastFocused,
 		};
 	}
 
@@ -86,7 +101,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 			_floating.Add(window);
 		}
 
-		Focused = wanted.ActivePaneKey as Pane;
+		Focused = (wanted.ActiveGroup is { } group ? map.KeyOf(group) : wanted.ActivePaneKey) as Pane;
 
 		if (RaisesChangedWhileRealizing)
 			Changed?.Invoke();

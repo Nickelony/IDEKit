@@ -55,12 +55,16 @@ Nickelony.CodeKit.Documents.Views.Docking.DockingPaneSnapshot.Tabs.get -> System
 Nickelony.CodeKit.Documents.Views.Docking.DockingPaneSnapshot.Tabs.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot!
+Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.ActiveGroup.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup?
+Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.ActiveGroup.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.ActivePaneKey.get -> object?
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.ActivePaneKey.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.DockingSnapshot() -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.Equals(Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot? other) -> bool
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.Floating.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot!>!
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.Floating.init -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.LastActivePaneKey.get -> object?
+Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.LastActivePaneKey.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.Main.get -> Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot!
 Nickelony.CodeKit.Documents.Views.Docking.DockingSnapshot.Main.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingSynchronizer
