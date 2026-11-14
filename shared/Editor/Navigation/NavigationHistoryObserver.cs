@@ -8,23 +8,19 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Reports the caret moves, the edits and the focus of one <see cref="TextEditor"/> to a <see cref="NavigationHistory"/>.</summary>
 /// <remarks>

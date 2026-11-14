@@ -1,18 +1,14 @@
 #if AVALONIA
 using EditorControl = AvaloniaEdit.TextEditor;
-#else
-using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 #else
+using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Installs custom syntax highlighting on a newly created code-block editor before built-in resolution.</summary>
 /// <param name="editor">The newly created editor.</param>

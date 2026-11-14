@@ -8,19 +8,15 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Toolbar = Avalonia.Controls.StackPanel;
+
+namespace Nickelony.Toolkit.Commands.Surface.Avalonia;
+
 #else
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Toolbar = System.Windows.Controls.ToolBar;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.Toolkit.Commands.Surface.Avalonia;
-
-#else
 
 namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 

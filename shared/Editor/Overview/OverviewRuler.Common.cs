@@ -13,6 +13,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -21,17 +24,10 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// A strip beside an editor that shows the whole document at once: marks for diagnostics, find matches, the caret line and the lines

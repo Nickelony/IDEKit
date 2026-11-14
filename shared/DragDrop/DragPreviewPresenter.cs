@@ -1,20 +1,16 @@
 #if AVALONIA
 using Element = Avalonia.Controls.Control;
 using PreviewTemplate = Avalonia.Controls.Templates.IDataTemplate;
-#else
-using Element = System.Windows.FrameworkElement;
-using PreviewTemplate = System.Windows.DataTemplate;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
+using Element = System.Windows.FrameworkElement;
+using PreviewTemplate = System.Windows.DataTemplate;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
-#endif
+#endif // AVALONIA
 /// <summary>Shows what is dragged in a small window that follows the pointer, also outside the window of the source.</summary>
 /// <remarks>
 /// <para>

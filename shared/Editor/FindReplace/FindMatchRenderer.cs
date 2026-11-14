@@ -10,6 +10,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.FindReplace;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -18,17 +21,10 @@ using Nickelony.Toolkit.Theming.Wpf;
 using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.FindReplace;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Highlights the matches of a <see cref="FindController"/> in a text view and marks its current match.</summary>
 /// <remarks>

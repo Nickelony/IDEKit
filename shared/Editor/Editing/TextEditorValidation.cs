@@ -1,20 +1,16 @@
 #if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
 
 #else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Checks the state of the <see cref="TextEditor"/> that an editing operation requires.</summary>
 internal static class TextEditorValidation

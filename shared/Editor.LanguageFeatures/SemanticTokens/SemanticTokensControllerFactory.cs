@@ -5,20 +5,16 @@ using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
-#else
-using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 
 #else
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="SemanticTokensController"/> that colors the semantic tokens of one document in a text area.</summary>
 /// <remarks>

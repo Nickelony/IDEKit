@@ -5,6 +5,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 using ResourceKey = string;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
+
 #else
 using System.Windows;
 using System.Windows.Media;
@@ -13,13 +16,6 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 

@@ -9,6 +9,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
+
 #else
 using System.Windows;
 using System.Windows.Media;
@@ -17,17 +20,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Draws the occurrences of the symbol at the caret as background rectangles behind the text of a text view.</summary>
 /// <remarks>

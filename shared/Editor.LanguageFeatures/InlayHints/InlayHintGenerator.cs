@@ -8,6 +8,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints;
+
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
@@ -15,17 +18,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Draws the inlay hints of a document between its characters, without changing the text the document holds.</summary>
 /// <remarks>

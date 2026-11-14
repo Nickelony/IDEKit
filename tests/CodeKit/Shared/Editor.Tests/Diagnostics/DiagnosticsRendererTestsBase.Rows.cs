@@ -7,6 +7,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
 #else
 using System.Windows;
 using System.Windows.Media;
@@ -16,17 +19,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 // The scenarios that pin which rows a range paints: a range that ends at the first column of a row paints nothing on that row, whether the
 // row follows a line break or a wrap, and a position keeps the mark it has on its own row.

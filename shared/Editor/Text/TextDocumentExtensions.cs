@@ -1,18 +1,14 @@
 #if AVALONIA
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Text;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Text;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Extension methods for the editor's <see cref="TextDocument"/> instances.</summary>
 public static class TextDocumentExtensions

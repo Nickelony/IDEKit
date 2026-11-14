@@ -99,25 +99,31 @@ Placement rules a new binding follows:
 
 ## 2. The shared-source shape (lever B)
 
-A shared file opens with an `#if` block for the engine `using` and one for the file-scoped namespace. A binding
-project states its engine once, as `<EditorEngine>Wpf</EditorEngine>` or `<EditorEngine>Avalonia</EditorEngine>`, and
-`Directory.Build.targets`, which MSBuild imports after the project body, derives the rest from it: it defines
-`AVALONIA` for an Avalonia project, so the AvalonEdit projects compile the `#else` branch.
+A shared file opens with the engine-neutral `using` lines, then one `#if` block that holds the engine `using`
+lines and the file-scoped namespace of each engine. A binding project states its engine once, as
+`<EditorEngine>Wpf</EditorEngine>` or `<EditorEngine>Avalonia</EditorEngine>`, and `Directory.Build.targets`,
+which MSBuild imports after the project body, derives the rest from it: it defines `AVALONIA` for an Avalonia
+project, so the AvalonEdit projects compile the `#else` branch.
 
 ```csharp
 using Nickelony.CodeKit.Text;
 #if AVALONIA
 using AvaloniaEdit.Document;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Text;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
-#endif
 
-#if AVALONIA
-namespace Nickelony.CodeKit.Editor.Avalonia.Text;
-#else
 namespace Nickelony.CodeKit.Editor.Wpf.Text;
-#endif
+
+#endif // AVALONIA
 ```
+
+A `using` alias stays in its branch, each branch keeps a blank line between its last `using` and the
+namespace, and the closing `#endif` names its condition, which `ZA0404` requires. A file with no engine
+`using` opens with a block that holds the namespace alone. A guard test fails a file that opens one block for
+its usings and another for its namespace.
 
 The toolkit adapters use the same header and the same symbol. An adapter project and its test project state
 `<AdapterEngine>Wpf</AdapterEngine>` or `<AdapterEngine>Avalonia</AdapterEngine>` once, and

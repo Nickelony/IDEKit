@@ -13,23 +13,19 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using SolidBrush = Avalonia.Media.ISolidColorBrush;
+
+namespace Nickelony.CodeKit.TextMate.Avalonia;
+
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using SolidBrush = System.Windows.Media.SolidColorBrush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.TextMate.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.TextMate.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Owns the TextMate highlighting of one text view and the document it renders, from the first token to the removal of its colors.</summary>
 /// <remarks>

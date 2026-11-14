@@ -10,6 +10,9 @@ using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
 using Brush = Avalonia.Media.IBrush;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+
+namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -17,17 +20,10 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
-
-#else
 
 namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 internal static class TextMateRunStyleTestHelpers
 {

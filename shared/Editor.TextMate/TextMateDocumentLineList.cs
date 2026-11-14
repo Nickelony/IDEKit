@@ -3,19 +3,15 @@ using TextMateSharp.Grammars;
 using TextMateSharp.Model;
 #if AVALONIA
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.TextMate.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Provides TextMateSharp with a zero-based view of the editor's <see cref="TextDocument"/> lines, each ended by one line feed whatever terminator

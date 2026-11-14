@@ -5,6 +5,9 @@ using Brush = Avalonia.Media.IBrush;
 using Owner = Avalonia.Controls.Control;
 using Pen = Avalonia.Media.IPen;
 using ResourceKey = string;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
+
 #else
 using System.Windows.Media;
 using Nickelony.CodeKit.Editor.Wpf.Media;
@@ -13,13 +16,6 @@ using Brush = System.Windows.Media.Brush;
 using Owner = System.Windows.FrameworkElement;
 using Pen = System.Windows.Media.Pen;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 

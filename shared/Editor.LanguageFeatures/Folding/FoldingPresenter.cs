@@ -10,6 +10,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
+
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Editing;
@@ -19,17 +22,10 @@ using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Shows the folds of a folding controller in the folding margin of a text area, over the editor's own folding manager.</summary>
 /// <remarks>

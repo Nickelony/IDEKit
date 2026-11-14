@@ -2,20 +2,16 @@ using Nickelony.CodeKit.Text.Editing;
 #if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
 
 #else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Applies prepared text-edit batches to the document of the editor's <see cref="TextEditor"/>.</summary>
 /// <remarks>

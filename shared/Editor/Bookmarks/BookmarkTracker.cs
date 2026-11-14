@@ -6,21 +6,17 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Text;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Tracks the bookmarked lines of the editor's <see cref="TextDocument"/> with anchors that follow its edits.</summary>
 /// <remarks>

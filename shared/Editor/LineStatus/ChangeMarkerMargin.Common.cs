@@ -4,21 +4,17 @@ using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
-#else
-using Nickelony.CodeKit.Editor.Wpf.Media;
-using Nickelony.Toolkit.Theming.Wpf;
-using Brush = System.Windows.Media.Brush;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 #else
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Theming.Wpf;
+using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
-#endif
+#endif // AVALONIA
 
 public sealed partial class ChangeMarkerMargin
 {

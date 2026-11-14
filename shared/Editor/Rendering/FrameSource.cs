@@ -1,19 +1,15 @@
 using System.Diagnostics;
 #if AVALONIA
 using Avalonia.Threading;
-#else
-using System.Windows.Threading;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
 #else
+using System.Windows.Threading;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Reports the time that passed since the previous frame while it runs, on the thread that created it.</summary>
 /// <remarks>

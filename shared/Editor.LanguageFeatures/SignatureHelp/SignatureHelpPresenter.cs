@@ -3,20 +3,16 @@ using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 #if AVALONIA
 using AvaloniaEdit.Editing;
 using PopupContent = Avalonia.Controls.Control;
-#else
-using ICSharpCode.AvalonEdit.Editing;
-using PopupContent = System.Windows.UIElement;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 
 #else
+using ICSharpCode.AvalonEdit.Editing;
+using PopupContent = System.Windows.UIElement;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Shows a signature help answer in a popup below its request offset, with content the host builds.</summary>
 /// <remarks>

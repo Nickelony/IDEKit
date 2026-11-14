@@ -2,20 +2,16 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIA
 using Avalonia.Controls;
 using AvaloniaEdit.CodeCompletion;
-#else
-using ICSharpCode.AvalonEdit.CodeCompletion;
-using System.Windows.Controls;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
+using ICSharpCode.AvalonEdit.CodeCompletion;
+using System.Windows.Controls;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Chooses the items that size a completion window and clamps the measured width to the configured limits.</summary>
 /// <remarks>

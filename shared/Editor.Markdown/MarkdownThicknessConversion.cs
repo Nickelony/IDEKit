@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.Markdown;
 #if AVALONIA
 using Avalonia;
-#else
-using System.Windows;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 #else
+using System.Windows;
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Converts the render plan's neutral thickness to the toolkit's own thickness.</summary>
 internal static class MarkdownThicknessConversion

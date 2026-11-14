@@ -1,19 +1,15 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIA
 using Avalonia.Threading;
-#else
-using System.Windows.Threading;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 #else
+using System.Windows.Threading;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Adapts the <see cref="Dispatcher"/> of the UI framework to the UI-framework-neutral <see cref="IUiDispatcher"/> interface.</summary>
 /// <remarks>

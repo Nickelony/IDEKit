@@ -2,21 +2,17 @@
 using Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
-#else
-using System.Windows;
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Rendering;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
 
 #else
+using System.Windows;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Provides helpers that map pointer input to document positions.</summary>
 /// <remarks>

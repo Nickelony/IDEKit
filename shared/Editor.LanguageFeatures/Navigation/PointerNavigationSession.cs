@@ -12,6 +12,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
+
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
@@ -20,17 +23,10 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Navigates to the definition under each left click that holds the navigation modifiers, from attachment until disposal.</summary>
 /// <remarks>

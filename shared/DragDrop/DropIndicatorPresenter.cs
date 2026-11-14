@@ -1,18 +1,14 @@
 #if AVALONIA
 using Element = Avalonia.Controls.Control;
-#else
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Shows where a drop lands over an items control: a line between items, a highlight and the text beside the pointer.</summary>
 /// <param name="element">The control the indicator belongs to.</param>

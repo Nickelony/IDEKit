@@ -1,18 +1,14 @@
 #if AVALONIA
 using IconImage = Avalonia.Media.IImage;
-#else
-using IconImage = System.Windows.Media.ImageSource;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
 #else
+using IconImage = System.Windows.Media.ImageSource;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Groups the optional host callbacks that a <see cref="QuickPickPresenter"/> calls while it draws a row.</summary>
 /// <remarks>

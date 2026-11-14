@@ -2,19 +2,15 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIA
 using Avalonia.Controls;
-#else
-using System.Windows.Controls;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
 #else
+using System.Windows.Controls;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Groups the optional host hooks that restyle the menu of a <see cref="CodeActionPresenter"/>.</summary>
 /// <remarks>

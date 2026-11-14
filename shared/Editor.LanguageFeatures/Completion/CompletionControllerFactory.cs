@@ -9,23 +9,19 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Creates a <see cref="CompletionController"/> that serves a text area and shows its decisions through a <see cref="CompletionPresenter"/>.

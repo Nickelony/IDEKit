@@ -3,19 +3,15 @@ using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit;
-#else
-using ICSharpCode.AvalonEdit;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
 
 #else
+using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Formats on type for the control of an engine, which reads the engine's text input.</summary>
 public static class FormattingServiceExtensions

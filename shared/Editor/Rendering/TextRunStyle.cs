@@ -1,21 +1,17 @@
 #if AVALONIA
 using Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
-#else
-using System.Windows;
-using System.Windows.Media;
-using Brush = System.Windows.Media.Brush;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
 #else
+using System.Windows;
+using System.Windows.Media;
+using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Describes the resolved visual formatting of a text run: a foreground brush, bold and italic settings, and text decorations.</summary>
 /// <param name="Foreground">The foreground brush to apply, when one is resolved.</param>

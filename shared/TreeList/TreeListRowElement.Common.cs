@@ -3,21 +3,17 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Element = Avalonia.Controls.Control;
-#else
-using System.Windows;
-using System.Windows.Controls;
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 #else
+using System.Windows;
+using System.Windows.Controls;
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>The element of one row of the list, a lookless control that assistive technology reads as a tree item.</summary>
 /// <remarks>

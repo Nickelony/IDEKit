@@ -2,20 +2,16 @@ using Nickelony.CodeKit.Text;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Text;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Matches text against the editor's <see cref="TextDocument"/> through the shared <see cref="TextMatchProbe"/>, so the auto-closing service

@@ -6,23 +6,19 @@ using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.TextMate.Avalonia;
+
 #else
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.TextMate.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.TextMate.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Resolves TextMate token scopes into <see cref="TextRunStyle"/> instances using a <see cref="TextMateTokenTheme"/>.</summary>
 /// <remarks>

@@ -2,21 +2,17 @@
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
-#else
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Themes;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 #else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>The editor and element setup that <see cref="DiffPanel"/> and <see cref="MergePanel"/> share.</summary>
 internal static class DiffEditorOperations

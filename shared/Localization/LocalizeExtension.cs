@@ -1,21 +1,17 @@
 #if AVALONIA
 using Avalonia.Data;
 using Avalonia.Markup.Xaml;
-#else
-using System.Windows.Data;
-using System.Windows.Markup;
-using System.Xaml;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.Localization.Avalonia;
 
 #else
+using System.Windows.Data;
+using System.Windows.Markup;
+using System.Xaml;
 
 namespace Nickelony.Toolkit.Localization.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>A markup extension that binds a property to a localized string, which refreshes when the language of the localizer changes.</summary>
 /// <remarks>

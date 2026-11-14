@@ -11,6 +11,9 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 using ResourceKey = string;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
+
 #else
 using System.Windows;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
@@ -25,13 +28,6 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 

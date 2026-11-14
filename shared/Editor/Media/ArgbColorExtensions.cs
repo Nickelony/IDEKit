@@ -2,19 +2,15 @@ using Nickelony.CodeKit.Editor.Media;
 #if AVALONIA
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
-#else
-using System.Windows.Media;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Media;
 
 #else
+using System.Windows.Media;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Media;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Converts the engine-free <see cref="ArgbColor"/> to the engine's color and brush types.</summary>
 public static class ArgbColorExtensions

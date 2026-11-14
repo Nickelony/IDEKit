@@ -4,22 +4,18 @@ using Nickelony.CodeKit.Text;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
+
 #else
 using System.Windows;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Moves a block that is pasted into an editor to the indentation of the place it was pasted at.</summary>
 /// <remarks>

@@ -10,6 +10,9 @@ using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 using Nickelony.CodeKit.Editor.Avalonia.Overview;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using ResourceKey = string;
+
+namespace Nickelony.CodeKit.Editor.Avalonia;
+
 #else
 using System.Windows;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
@@ -23,13 +26,6 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.Wpf.Overview;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf;
 

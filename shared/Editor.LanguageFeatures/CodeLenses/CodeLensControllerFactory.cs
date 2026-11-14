@@ -7,21 +7,17 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="CodeLensController"/> that draws the lenses of a text area above their lines and runs one on a click.</summary>
 /// <remarks>

@@ -6,22 +6,18 @@ using Avalonia;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
+
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="HoverController"/> that serves a text area.</summary>
 /// <remarks>

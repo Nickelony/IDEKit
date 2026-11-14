@@ -13,6 +13,9 @@ using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.LinkedEditing;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -21,17 +24,10 @@ using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.LinkedEditing;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.LinkedEditing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Creates a <see cref="LinkedEditingController"/> that writes an edit of one linked range of an editor's document into the others.

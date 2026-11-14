@@ -7,6 +7,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
+
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
@@ -14,17 +17,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Paints runs of whole lines behind the text of a text view, each run in the brush of the state of its conflict.</summary>
 /// <remarks>

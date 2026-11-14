@@ -1,18 +1,14 @@
 #if AVALONIA
 using Element = Avalonia.Controls.Control;
-#else
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 #else
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>The clipboard of the operating system for the files of a tree list, which a file tree uses to cut, copy and paste files.</summary>
 /// <remarks>

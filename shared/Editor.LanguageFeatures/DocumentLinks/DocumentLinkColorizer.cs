@@ -7,6 +7,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
+
 #else
 using System.Windows;
 using System.Windows.Media;
@@ -14,17 +17,10 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Underlines the links of a document while the editor renders the text view, and finds the link at an offset.</summary>
 /// <remarks>

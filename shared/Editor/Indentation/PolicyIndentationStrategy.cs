@@ -4,22 +4,18 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Indentation;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.Text;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Applies indentation computed by an <see cref="IIndentationPolicy"/> to editor lines.</summary>
 /// <remarks>

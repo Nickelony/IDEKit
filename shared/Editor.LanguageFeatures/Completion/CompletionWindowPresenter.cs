@@ -7,22 +7,18 @@ using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using ClosedHandler = System.EventHandler<System.EventArgs>;
 using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
 using System.Windows;
 using ClosedHandler = System.EventHandler;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates, shows, and closes the completion windows of a single text area, so at most one window is tracked at a time.</summary>
 /// <remarks>

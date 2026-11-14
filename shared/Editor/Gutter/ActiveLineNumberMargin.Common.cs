@@ -4,22 +4,18 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
+
 #else
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Gutter;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>A line number margin that draws the number of the caret line in a stronger color than the others.</summary>
 /// <remarks>

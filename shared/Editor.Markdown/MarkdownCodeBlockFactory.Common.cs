@@ -11,6 +11,9 @@ using Avalonia.Media;
 using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Rendering;
 using EditorControl = AvaloniaEdit.TextEditor;
+
+namespace Nickelony.CodeKit.Markdown.Avalonia;
+
 #else
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -18,17 +21,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Markdown.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates the read-only code-block editors used by <see cref="MarkdownRenderer"/> and wraps them in their bordered host element.</summary>
 /// <remarks>

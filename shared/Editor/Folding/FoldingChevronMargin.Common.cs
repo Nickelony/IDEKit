@@ -13,6 +13,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Folding;
+
 #else
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Folding;
@@ -26,17 +29,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Folding;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Folding;
 
-#endif
+#endif // AVALONIA
 
 public sealed partial class FoldingChevronMargin
 {

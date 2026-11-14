@@ -9,6 +9,9 @@ using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.FindReplace;
+
 #else
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -16,17 +19,10 @@ using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.FindReplace;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>A find and replace bar for one editor: a query box, a replace box, match toggles, a match counter and the match highlights.</summary>
 /// <remarks>

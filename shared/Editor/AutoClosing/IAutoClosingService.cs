@@ -5,22 +5,18 @@ using Nickelony.CodeKit.Text.Editing;
 using Avalonia.Input;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
+
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows.Input;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Provides the auto-closing operations for an individual editor.</summary>
 /// <remarks>

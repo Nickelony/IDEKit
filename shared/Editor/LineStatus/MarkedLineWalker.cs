@@ -1,20 +1,16 @@
 #if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
-#else
-using System.Windows.Media;
-using ICSharpCode.AvalonEdit.Rendering;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 #else
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Walks the marked visual lines of a line-status margin.</summary>
 internal static class MarkedLineWalker

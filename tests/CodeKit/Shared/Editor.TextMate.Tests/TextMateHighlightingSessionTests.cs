@@ -5,22 +5,18 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using static Nickelony.CodeKit.TextMate.Avalonia.Tests.TextMateRunStyleTestHelpers;
+
+namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
-
-#else
 
 namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 [STATestClass]
 public sealed class TextMateHighlightingSessionTests

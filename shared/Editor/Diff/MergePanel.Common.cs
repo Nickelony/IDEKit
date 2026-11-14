@@ -7,6 +7,9 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Highlighting;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
+
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -14,17 +17,10 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Merges two edits of one text in editors: the incoming and the current side above, the base on request, and the result below.</summary>
 /// <remarks>

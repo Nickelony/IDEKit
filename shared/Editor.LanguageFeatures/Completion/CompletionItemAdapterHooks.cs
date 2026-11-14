@@ -5,19 +5,15 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.Text;
 #if AVALONIA
 using ImageSource = Avalonia.Media.IImage;
-#else
-using ImageSource = System.Windows.Media.ImageSource;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
+using ImageSource = System.Windows.Media.ImageSource;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Groups the optional host hooks of a <see cref="CompletionItemAdapter"/>.</summary>
 /// <remarks>

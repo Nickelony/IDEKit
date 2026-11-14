@@ -8,6 +8,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
@@ -15,17 +18,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Fades the text that a diagnostic tags as unnecessary and strikes through the text that it tags as deprecated.</summary>
 /// <remarks>

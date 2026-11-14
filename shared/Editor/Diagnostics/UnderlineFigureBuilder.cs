@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.Editor.Diagnostics;
 #if AVALONIA
 using Avalonia;
-#else
-using System.Windows;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 
 #else
+using System.Windows;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Builds the point sequences of the zig-zag and straight underlines that <see cref="DiagnosticsRenderer"/> strokes under line-box rectangles.

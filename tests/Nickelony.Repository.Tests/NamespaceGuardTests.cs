@@ -105,6 +105,64 @@ public sealed class NamespaceGuardTests
 	}
 
 	[TestMethod]
+	public void ASharedFileOpensWithOneEngineBlockForItsUsingsAndNamespace()
+	{
+		List<string> violations = [];
+
+		string[] homes = [.. RepositoryModel.SharedHomes.Where(home => home.Kind != SharedHomeKind.Neutral).Select(home => home.Folder)];
+
+		foreach (string path in RepositoryModel.SourcePathsUnder(homes))
+		{
+			string[] lines = [.. RepositoryModel.Source(path).Text.Split('\n').Select(line => line.TrimEnd('\r'))];
+
+			if (OpensWithSeparateEngineBlocks(lines))
+			{
+				violations.Add(
+					$"{path}: opens one #if AVALONIA block for its usings and another for its namespace. Merge them into one block that holds the usings and the namespace of each engine."
+				);
+			}
+		}
+
+		Assert.IsEmpty(violations, "Shared headers:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	// A two-branch engine block of usings that is followed, past blank lines, by an engine block that holds the namespace.
+	private static bool OpensWithSeparateEngineBlocks(string[] lines)
+	{
+		for (int start = 0; start < lines.Length - 1; start++)
+		{
+			if (lines[start] != "#if AVALONIA" || !lines[start + 1].StartsWith("using ", StringComparison.Ordinal))
+				continue;
+
+			int end = start + 1;
+			bool hasElse = false;
+
+			while (end < lines.Length && !lines[end].StartsWith("#endif", StringComparison.Ordinal))
+			{
+				hasElse |= lines[end].StartsWith("#else", StringComparison.Ordinal);
+				end++;
+			}
+
+			int next = end + 1;
+
+			while (next < lines.Length && lines[next].Length == 0)
+				next++;
+
+			if (!hasElse || next >= lines.Length || lines[next] != "#if AVALONIA")
+				continue;
+
+			next++;
+
+			while (next < lines.Length && lines[next].Length == 0)
+				next++;
+
+			return next < lines.Length && lines[next].StartsWith("namespace ", StringComparison.Ordinal);
+		}
+
+		return false;
+	}
+
+	[TestMethod]
 	public void EveryTestFileDeclaresTheNameOfItsProject()
 	{
 		List<string> violations = [];

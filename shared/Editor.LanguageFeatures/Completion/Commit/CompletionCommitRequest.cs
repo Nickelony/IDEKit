@@ -4,20 +4,16 @@ using Nickelony.CodeKit.Text;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Editing;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// The inputs of one completion commit: the primary insertion, the segment it replaces, and the item's optional primary text edit

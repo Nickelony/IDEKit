@@ -9,22 +9,18 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="DiagnosticsController"/> that underlines the diagnostics of a text area and draws their tags.</summary>
 /// <remarks>

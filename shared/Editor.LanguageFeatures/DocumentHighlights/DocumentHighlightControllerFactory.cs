@@ -6,21 +6,17 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="DocumentHighlightController"/> that draws the occurrences of the symbol at the caret of a text area.</summary>
 /// <remarks>

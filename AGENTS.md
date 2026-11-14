@@ -114,7 +114,7 @@ The same editor feature exists in every editor binding, so keep it single-source
   as `Nickelony.Toolkit.AsyncCoordination`, and never in source that both compile.
 - A file that is identical modulo the engine namespace is shared, not copied: one body under `shared/Editor/`
   (or `shared/Editor.LanguageFeatures/`, `shared/Editor.Markdown/`, `shared/Editor.TextMate/`) is linked into
-  each binding, with an `#if AVALONIA` header selecting the engine `using` and the file-scoped namespace.
+  each binding, with one `#if AVALONIA` block selecting the engine `using` lines and the file-scoped namespace.
   A binding project and its test project state their engine once, as `<EditorEngine>Wpf</EditorEngine>` or
   `<EditorEngine>Avalonia</EditorEngine>`, and `Directory.Build.targets` defines `AVALONIA` for Avalonia, so
   no project defines it by hand. A toolkit adapter and its test project state `<AdapterEngine>Wpf</AdapterEngine>`

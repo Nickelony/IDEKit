@@ -5,23 +5,19 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using IconImage = Avalonia.Media.IImage;
 using PlacementTarget = Avalonia.Controls.Control;
+
+namespace Nickelony.Toolkit.QuickPick.Avalonia;
+
 #else
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using IconImage = System.Windows.Media.ImageSource;
 using PlacementTarget = System.Windows.UIElement;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.Toolkit.QuickPick.Avalonia;
-
-#else
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Shows the state of a <see cref="QuickPickController"/> as a window near the top of a host element: an input over a list of rows.

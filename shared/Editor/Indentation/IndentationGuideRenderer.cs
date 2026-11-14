@@ -13,6 +13,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
+
 #else
 using System.Windows;
 using System.Windows.Media;
@@ -24,17 +27,10 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
 using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Renders a vertical guide at each indentation level of the visible lines in a text view.</summary>
 /// <remarks>

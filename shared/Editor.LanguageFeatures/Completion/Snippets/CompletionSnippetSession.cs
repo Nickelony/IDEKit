@@ -10,23 +10,19 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using System.Windows.Input;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Drives one inserted snippet in a text area: its keys, its mirrors, its tabstop marks, and the end of the session.</summary>
 /// <remarks>

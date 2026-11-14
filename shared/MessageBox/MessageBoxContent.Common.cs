@@ -7,6 +7,9 @@ using Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Element = Avalonia.Controls.Control;
 using PathShape = Avalonia.Controls.Shapes.Path;
+
+namespace Nickelony.Toolkit.MessageBox.Avalonia;
+
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -14,13 +17,6 @@ using System.Windows.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
 using PathShape = System.Windows.Shapes.Path;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.Toolkit.MessageBox.Avalonia;
-
-#else
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 

@@ -18,6 +18,9 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
@@ -28,17 +31,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Shows completion in the window of an editor: it creates, sizes and closes the completion windows of one text area, shows the tooltip

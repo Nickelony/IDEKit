@@ -6,22 +6,18 @@ using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+
+namespace Nickelony.CodeKit.TextMate.Avalonia;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows.Threading;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.TextMate.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.TextMate.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Applies the styles the <see cref="TextMateThemeStyleResolver"/> resolves from TextMate tokens to the editor's document lines as they are rendered.

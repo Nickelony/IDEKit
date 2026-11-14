@@ -5,6 +5,9 @@ using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
+
 #else
 using System.Windows;
 using System.Windows.Input;
@@ -12,17 +15,10 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Reports each character typed into a text area once its input applied, whichever input handler applied it.</summary>
 /// <remarks>

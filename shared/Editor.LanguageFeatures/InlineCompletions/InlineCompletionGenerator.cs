@@ -7,6 +7,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions;
+
 #else
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
@@ -14,17 +17,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Draws the suggestion of an inline completion as faded text after the caret, without changing the text the document holds.</summary>
 /// <remarks>

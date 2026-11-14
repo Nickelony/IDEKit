@@ -5,21 +5,17 @@ using Nickelony.CodeKit.Text.Validation;
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
-#else
-using System.Windows;
-using System.Windows.Media;
-using ICSharpCode.AvalonEdit.Rendering;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 #else
+using System.Windows;
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
-#endif
+#endif // AVALONIA
 
 public abstract partial class LineStatusMarginBase
 {

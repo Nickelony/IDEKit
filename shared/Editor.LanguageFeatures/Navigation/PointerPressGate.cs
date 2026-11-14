@@ -3,20 +3,16 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIA
 using AvaloniaEdit.Editing;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
-#else
-using ICSharpCode.AvalonEdit.Editing;
-using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 
 #else
+using ICSharpCode.AvalonEdit.Editing;
+using PointerModifiers = System.Windows.Input.ModifierKeys;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Lets a pointer gesture that wins a press tell the other gestures of the same text area to leave it, whichever attached first.</summary>
 /// <remarks>

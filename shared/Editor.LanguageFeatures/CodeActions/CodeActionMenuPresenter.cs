@@ -7,6 +7,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using AvaloniaEdit.Editing;
 using FontWeights = Avalonia.Media.FontWeight;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
+
 #else
 using ICSharpCode.AvalonEdit.Editing;
 using System.Windows;
@@ -14,17 +17,10 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using FontWeights = System.Windows.FontWeights;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Creates and manages the single code-action menu of a text area: standard menu items in a keyed menu style, anchored at the requested point,

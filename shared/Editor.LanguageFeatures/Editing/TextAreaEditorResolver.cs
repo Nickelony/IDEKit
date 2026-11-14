@@ -3,21 +3,17 @@ using Nickelony.CodeKit.Editor;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia;
-#else
-using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 
 #else
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Finds the editor contract of the control that owns a text area.</summary>
 internal static class TextAreaEditorResolver

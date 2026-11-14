@@ -13,6 +13,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
@@ -22,17 +25,10 @@ using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Renders diagnostic underlines in a text view.</summary>
 /// <remarks>

@@ -6,23 +6,19 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using FontWeights = Avalonia.Media.FontWeight;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
+
 #else
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using FontWeights = System.Windows.FontWeights;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Breadcrumbs;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>A bar of the segments of a symbol path, each of which opens the list of its sibling symbols, a lookless control.</summary>
 /// <remarks>

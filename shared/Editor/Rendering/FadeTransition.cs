@@ -1,18 +1,14 @@
 #if AVALONIA
 using Nickelony.Toolkit.Theming.Avalonia;
-#else
-using Nickelony.Toolkit.Theming.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
 #else
+using Nickelony.Toolkit.Theming.Wpf;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Eases a value between 0 and 1 over a duration, so a drawn surface can fade a part of itself in and out.</summary>
 /// <remarks>

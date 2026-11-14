@@ -5,20 +5,16 @@ using Nickelony.Toolkit.TextDiff;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Text;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Provides the line numbers of document lines inserted or modified relative to a recorded baseline.</summary>
 /// <remarks>

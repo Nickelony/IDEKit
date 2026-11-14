@@ -5,23 +5,19 @@ using Nickelony.CodeKit.Text.Editing;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
+
 #else
 using System.Windows;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Gives the line breaks that an editor inserts into a text with no line terminator the style a host chose.</summary>
 /// <remarks>

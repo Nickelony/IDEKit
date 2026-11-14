@@ -8,6 +8,9 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using PointerClickArgs = Avalonia.Input.PointerReleasedEventArgs;
 using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
@@ -15,16 +18,10 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows.Controls;
 using PointerClickArgs = System.Windows.Input.MouseButtonEventArgs;
-#endif // AVALONIA
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 /// <summary>Selects items in a completion window: the clicked item, the best match for the typed word, and the provider-preselected item.</summary>
 internal static class CompletionListSelection
 {

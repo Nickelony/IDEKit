@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.Markdown;
 #if AVALONIA
 using Avalonia.Media;
-#else
-using System.Windows;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 #else
+using System.Windows;
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Converts the theme's neutral flow direction to the toolkit's own flow direction.</summary>
 internal static class MarkdownFlowDirectionConversion

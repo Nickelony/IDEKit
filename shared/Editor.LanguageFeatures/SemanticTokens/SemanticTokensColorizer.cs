@@ -7,22 +7,18 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Applies the styles that a resolver gives semantic tokens while the editor renders the text view.</summary>
 /// <remarks>

@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.Text;
 #if AVALONIA
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Text;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Text;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>An immutable <see cref="ITextSnapshot"/> of the editor's <see cref="TextDocument"/>.</summary>
 /// <remarks>

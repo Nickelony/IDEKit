@@ -1,19 +1,15 @@
 using System.Collections;
 #if AVALONIA
 using Element = Avalonia.Controls.Control;
-#else
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// The layout of the rows of a tree view, which turns a pointer position into the place a drop lands before, after or inside a node.

@@ -3,23 +3,19 @@ using Avalonia.Media;
 using AvaloniaEdit.Rendering;
 using FontStyles = Avalonia.Media.FontStyle;
 using FontWeights = Avalonia.Media.FontWeight;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
+
 #else
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Applies <see cref="TextRunStyle"/> values to visual line elements.</summary>
 /// <remarks>

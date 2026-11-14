@@ -5,6 +5,9 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using PointOrigin = Avalonia.Visual;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -12,17 +15,10 @@ using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using System.Windows;
 using PointOrigin = System.Windows.UIElement;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Provides helpers that map a point of the text area to a document offset.</summary>
 /// <remarks>

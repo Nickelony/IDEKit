@@ -4,21 +4,17 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Avalonia.Media;
-#else
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
 
 #else
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>The rows of the pinned header lines, which a text view shows over its first lines, a lookless control.</summary>
 /// <remarks>

@@ -3,22 +3,18 @@ using System.Collections.Concurrent;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using static Nickelony.CodeKit.TextMate.Avalonia.Tests.TextMateRunStyleTestHelpers;
+
+namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
+
 #else
 using System.Windows;
 using System.Windows.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
-
-#else
 
 namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Pins the conversion of the neutral resolution result into the toolkit's brush and text decorations; the selector, ranking, and value rules

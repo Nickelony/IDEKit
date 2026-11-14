@@ -1,18 +1,14 @@
 #if AVALONIA
 using AvaloniaEdit.Rendering;
-#else
-using ICSharpCode.AvalonEdit.Rendering;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia;
 
 #else
+using ICSharpCode.AvalonEdit.Rendering;
 
 namespace Nickelony.CodeKit.TextMate.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Groups the test-only hooks of <see cref="TextMateHighlightingSession"/> so the session's public <c>Start</c> signature stays free

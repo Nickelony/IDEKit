@@ -6,6 +6,9 @@ using AvaloniaEdit.Highlighting;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using FontStyles = Avalonia.Media.FontStyle;
 using FontWeights = Avalonia.Media.FontWeight;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Highlighting;
+
 #else
 using ICSharpCode.AvalonEdit.Highlighting;
 using Nickelony.CodeKit.Editor.Wpf.Media;
@@ -13,17 +16,10 @@ using System.Windows;
 using System.Windows.Media;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Highlighting;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Converts the neutral <see cref="RegexHighlightingStyle"/> model to the editor's <see cref="HighlightingColor"/>.</summary>
 internal static class RegexHighlightingStyleExtensions

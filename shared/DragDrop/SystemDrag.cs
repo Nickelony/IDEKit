@@ -1,18 +1,14 @@
 #if AVALONIA
 using Element = Avalonia.Controls.Control;
-#else
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
-#endif
+#endif // AVALONIA
 /// <summary>Starts the drag of the operating system for a session and reads the drags and drops that arrive at a target.</summary>
 /// <remarks>
 /// <para>

@@ -1,15 +1,11 @@
 #if AVALONIA
 using ResourceKey = string;
-#else
-using System.Windows;
-using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 #else
+using System.Windows;
+using ResourceKey = System.Windows.ComponentResourceKey;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 

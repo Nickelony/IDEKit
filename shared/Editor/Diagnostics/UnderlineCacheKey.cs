@@ -2,20 +2,16 @@ using System.Collections.ObjectModel;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Rendering;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>The state of a text view and of the applied segments that a cached underline geometry was built for.</summary>
 /// <remarks>

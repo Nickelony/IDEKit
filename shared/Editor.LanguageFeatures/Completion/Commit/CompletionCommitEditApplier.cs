@@ -10,22 +10,18 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Applies a completion commit plan to the text area's document: the replacements as one atomic document change, then the caret.</summary>
 /// <remarks>

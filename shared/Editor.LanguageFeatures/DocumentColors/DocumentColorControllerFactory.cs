@@ -11,6 +11,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -19,17 +22,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="DocumentColorController"/> that draws a swatch in front of each color of an editor's document.</summary>
 /// <remarks>

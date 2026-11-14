@@ -9,23 +9,19 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+
+namespace Nickelony.CodeKit.Markdown.Avalonia;
+
 #else
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Markdown.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Shows a <see cref="ChatTranscript"/>: its messages in a list that renders only the messages in view, with each answer as Markdown that grows

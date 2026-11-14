@@ -15,6 +15,9 @@ using AvaloniaEdit.Editing;
 using Avalonia.Input;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using ImageSource = Avalonia.Media.IImage;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
@@ -26,17 +29,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ImageSource = System.Windows.Media.ImageSource;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Adapts a shared <see cref="CompletionItem"/> to the editor's <see cref="ICompletionData"/> contract.</summary>
 /// <remarks>

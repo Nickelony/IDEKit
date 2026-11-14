@@ -7,22 +7,18 @@ using Avalonia;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using PopupContent = Avalonia.Controls.Control;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
+
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PopupContent = System.Windows.UIElement;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Shows the hover and the diagnostic under the pointer in a popup below their text, with content the host builds.</summary>
 /// <remarks>

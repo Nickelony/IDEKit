@@ -3,20 +3,16 @@ using TextMateSharp.Model;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using static Nickelony.CodeKit.TextMate.Avalonia.Tests.TextMateRunStyleTestHelpers;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
 
 namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Pins the tokenization-state invariants of whole-line deletions: the first preserved tail line must be re-tokenized from the state that entered

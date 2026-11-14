@@ -7,6 +7,9 @@ using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using EngineElement = Avalonia.Controls.Control;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
+
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -14,17 +17,10 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using EngineElement = System.Windows.UIElement;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Gutter;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Holds the gutter of one editor in the shape of its <see cref="EditorGutterOptions"/>, and keeps it there while the engine and the host change

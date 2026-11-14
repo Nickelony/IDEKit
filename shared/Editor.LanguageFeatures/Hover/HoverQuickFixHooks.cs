@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 #if AVALONIA
 using Avalonia;
-#else
-using System.Windows;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 
 #else
+using System.Windows;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Groups the host hooks that give the hover of a diagnostic a row that opens its quick fixes.</summary>
 /// <param name="HasQuickFixesAsync">

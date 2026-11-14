@@ -1,18 +1,14 @@
 #if AVALONIA
 using Avalonia.Controls;
-#else
-using System.Windows.Controls;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 #else
+using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-#endif
+#endif // AVALONIA
 /// <summary>The filter box of a list: a text box in the top right corner whose text keeps the rows that contain it.</summary>
 /// <remarks>
 /// The box is a part of the template of the view, so the overlay positions and fills it and leaves its look to the theme.

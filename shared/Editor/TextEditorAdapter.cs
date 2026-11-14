@@ -10,6 +10,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.Editor.Avalonia;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -19,17 +22,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Gives the editor features the <see cref="CodeEditor"/> contract over a <see cref="TextEditor"/> of the engine.</summary>
 /// <remarks>

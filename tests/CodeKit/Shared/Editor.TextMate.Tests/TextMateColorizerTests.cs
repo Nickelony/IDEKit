@@ -6,6 +6,9 @@ using AvaloniaEdit.Rendering;
 using FontStyles = Avalonia.Media.FontStyle;
 using FontWeights = Avalonia.Media.FontWeight;
 using static Nickelony.CodeKit.TextMate.Avalonia.Tests.TextMateRunStyleTestHelpers;
+
+namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
+
 #else
 using ICSharpCode.AvalonEdit.Rendering;
 using System.Windows.Media;
@@ -13,17 +16,10 @@ using System.Windows.Threading;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
-
-#else
 
 namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 [STATestClass]
 #if !AVALONIA

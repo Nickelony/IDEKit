@@ -3,19 +3,15 @@ using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Editor.Highlighting;
 #if AVALONIA
 using AvaloniaEdit.Highlighting;
-#else
-using ICSharpCode.AvalonEdit.Highlighting;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Highlighting;
 
 #else
+using ICSharpCode.AvalonEdit.Highlighting;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Provides a highlighting definition from regex-based rules.</summary>
 /// <remarks>

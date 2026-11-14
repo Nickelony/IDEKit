@@ -7,22 +7,18 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using MarkdownBrush = Avalonia.Media.ISolidColorBrush;
+
+namespace Nickelony.CodeKit.Markdown.Avalonia;
+
 #else
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using System.Windows;
 using System.Windows.Media;
 using MarkdownBrush = System.Windows.Media.SolidColorBrush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Markdown.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>The engine resources (brushes and fonts) a Markdown theme resolves to, created once per theme instance.</summary>
 /// <remarks>

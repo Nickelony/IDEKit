@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.Text;
 #if AVALONIA
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Text;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Text;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Adapts the live <see cref="TextDocument"/> to the character source the shared scanners read, without allocating or boxing.</summary>
 /// <param name="document">The document to read.</param>

@@ -8,23 +8,19 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
+
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Opens the link under each left click that holds the opening modifiers, from attachment until disposal.</summary>
 /// <remarks>

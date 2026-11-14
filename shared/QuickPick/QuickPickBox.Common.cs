@@ -1,16 +1,12 @@
 #if AVALONIA
 using Avalonia.Controls;
 using Nickelony.Toolkit.Theming.Avalonia;
-#else
-using System.Windows.Controls;
-using Nickelony.Toolkit.Theming.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
 #else
+using System.Windows.Controls;
+using Nickelony.Toolkit.Theming.Wpf;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 

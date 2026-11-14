@@ -11,6 +11,9 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
+
 #else
 using System.ComponentModel;
 using System.Windows.Controls;
@@ -20,17 +23,10 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="StickyScrollController"/> that pins header lines over the top of a text area's view.</summary>
 /// <remarks>

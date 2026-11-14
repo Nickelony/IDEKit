@@ -5,20 +5,16 @@ using TextMateSharp.Registry;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using static Nickelony.CodeKit.TextMate.Avalonia.Tests.TextMateRunStyleTestHelpers;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
 
 namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 [TestClass]
 public sealed class TextMateDocumentLineListTests

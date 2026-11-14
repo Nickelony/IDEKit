@@ -2,19 +2,15 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIA
 using Avalonia;
-#else
-using System.Windows;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
 #else
+using System.Windows;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Presents a list of code actions on a surface of the host, such as a popup or a command palette.</summary>
 /// <remarks>

@@ -9,21 +9,17 @@ using Nickelony.Toolkit.LocalPaths;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
-#else
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Colors the semantic tokens that a source publishes for one document in one text area, until it is disposed or the text area replaces its document.

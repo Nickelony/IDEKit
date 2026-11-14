@@ -1,18 +1,14 @@
 #if AVALONIA
 using Element = Avalonia.Controls.Control;
-#else
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Gives any element the drag and drop of the core with attached properties, and a built-in handler for the standard items controls.

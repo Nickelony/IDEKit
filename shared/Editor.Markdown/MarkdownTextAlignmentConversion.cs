@@ -2,19 +2,15 @@ using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Model;
 #if AVALONIA
 using Avalonia.Media;
-#else
-using System.Windows;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 #else
+using System.Windows;
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Converts a table column's neutral alignment to the toolkit's own text alignment.</summary>
 internal static class MarkdownTextAlignmentConversion

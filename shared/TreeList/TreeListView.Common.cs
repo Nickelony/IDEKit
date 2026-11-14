@@ -4,23 +4,19 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Element = Avalonia.Controls.Control;
+
+namespace Nickelony.Toolkit.TreeList.Avalonia;
+
 #else
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Nickelony.Toolkit.Theming.Wpf;
 using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.Toolkit.TreeList.Avalonia;
-
-#else
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Shows the rows of a tree list controller as a virtualized list with an expander, an inline rename box, selection, keys, and drag and drop

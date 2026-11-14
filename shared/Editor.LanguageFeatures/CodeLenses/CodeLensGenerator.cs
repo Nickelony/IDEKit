@@ -13,6 +13,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
+
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -24,17 +27,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Draws the code lenses of a document as a line of text above the line of their declaration, without changing the text.</summary>
 /// <remarks>

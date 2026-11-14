@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 #if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
-#else
-using Nickelony.CodeKit.Editor.Wpf.Rendering;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 
 #else
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Resolves a semantic token to its visual style.</summary>
 /// <remarks>

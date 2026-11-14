@@ -8,23 +8,19 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
+
 #else
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentLinks;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="DocumentLinkController"/> that underlines the links of a text area and opens one on a modifier click.</summary>
 /// <remarks>

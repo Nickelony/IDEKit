@@ -1,19 +1,15 @@
 using System.Runtime.CompilerServices;
 #if AVALONIA
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Tracks the closing texts an auto-closing service inserted, per document, so the service's default tracking mode recognizes only the closing text

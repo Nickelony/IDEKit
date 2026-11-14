@@ -1,17 +1,13 @@
 #if AVALONIA
 using Avalonia.Controls;
 using IconImage = Avalonia.Media.IImage;
-#else
-using System.Media;
-using System.Windows;
-using IconImage = System.Windows.Media.ImageSource;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
+using System.Media;
+using System.Windows;
+using IconImage = System.Windows.Media.ImageSource;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 

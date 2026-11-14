@@ -1,18 +1,14 @@
 #if AVALONIA
 using Avalonia.Media;
-#else
-using System.Windows.Media;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
 #else
+using System.Windows.Media;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Caches the typeface that a style's bold and italic settings derive from a base typeface, up to a fixed entry count.</summary>
 /// <remarks>

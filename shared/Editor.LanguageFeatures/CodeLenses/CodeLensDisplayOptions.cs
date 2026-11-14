@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 #if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
-#else
-using Nickelony.CodeKit.Editor.Wpf.Rendering;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 
 #else
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Groups what a host sets on the lens row that <see cref="CodeLensControllerFactory"/> draws, and the callback that reports the lenses on show.

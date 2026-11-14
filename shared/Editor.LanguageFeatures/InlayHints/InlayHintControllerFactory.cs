@@ -8,22 +8,18 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlayHints;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates an <see cref="InlayHintController"/> that draws the inlay hints of the lines a text area shows.</summary>
 /// <remarks>

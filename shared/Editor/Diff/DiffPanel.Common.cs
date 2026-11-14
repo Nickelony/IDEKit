@@ -10,6 +10,9 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
+
 #else
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -19,17 +22,10 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Shows two texts and the difference between them in editors: side by side, or inline in one read-only editor.</summary>
 /// <remarks>

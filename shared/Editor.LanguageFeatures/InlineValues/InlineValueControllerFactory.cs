@@ -8,22 +8,18 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineValues;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates an <see cref="InlineValueController"/> that draws the inline values of the lines a text area shows.</summary>
 /// <remarks>

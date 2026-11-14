@@ -1,16 +1,12 @@
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Input;
-#else
-using System.Windows.Controls;
-using System.Windows.Input;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 

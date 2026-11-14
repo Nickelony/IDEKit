@@ -8,23 +8,19 @@ using AvaloniaEdit.Editing;
 using AvaloniaEdit.Folding;
 using Nickelony.CodeKit.Editor.Avalonia.Folding;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Folding;
 using Nickelony.CodeKit.Editor.Wpf.Folding;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="FoldingController"/> that shows the folds of a text area in a folding margin.</summary>
 /// <remarks>

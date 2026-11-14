@@ -8,6 +8,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
+
 #else
 using System.Windows;
 using System.Windows.Media;
@@ -15,17 +18,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>A gutter that shows one action icon at the first line of each hunk of a diff and runs the action when the icon is clicked.</summary>
 /// <remarks>

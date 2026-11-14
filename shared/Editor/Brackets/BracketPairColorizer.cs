@@ -10,6 +10,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Brackets;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
@@ -18,17 +21,10 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Brackets;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Colors the brackets of a text view by nesting depth, marks the unmatched ones, and highlights the pair at the caret.</summary>
 /// <remarks>

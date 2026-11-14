@@ -6,22 +6,18 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Asks an on-type formatting provider for edits whenever one of its trigger characters is typed, from attachment until disposal.</summary>
 /// <remarks>

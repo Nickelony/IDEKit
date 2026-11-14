@@ -4,21 +4,17 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Avalonia.Controls;
 using AvaloniaEdit.CodeCompletion;
 using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
-#else
-using ICSharpCode.AvalonEdit.CodeCompletion;
-using System.Windows;
-using System.Windows.Controls;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
+using ICSharpCode.AvalonEdit.CodeCompletion;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Groups the optional host hooks used by the <see cref="CompletionPresenter"/>.</summary>
 /// <remarks>

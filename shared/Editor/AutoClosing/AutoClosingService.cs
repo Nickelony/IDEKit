@@ -8,6 +8,9 @@ using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using ModifierKeys = Avalonia.Input.KeyModifiers;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
+
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -16,17 +19,10 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 using System.Windows.Input;
 using ModifierKeys = System.Windows.Input.ModifierKeys;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Applies auto-closing (including overtype), pair deletion, and selection wrapping to a <see cref="TextEditor"/> for the pairs configured

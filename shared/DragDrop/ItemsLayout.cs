@@ -2,20 +2,16 @@ using System.Collections;
 #if AVALONIA
 using LayoutOrientation = Avalonia.Layout.Orientation;
 using Element = Avalonia.Controls.Control;
-#else
-using LayoutOrientation = System.Windows.Controls.Orientation;
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
+using LayoutOrientation = System.Windows.Controls.Orientation;
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>The layout of the items of one items control, which turns a pointer position into the place a drop lands.</summary>
 /// <param name="element">The control whose items the layout measures.</param>

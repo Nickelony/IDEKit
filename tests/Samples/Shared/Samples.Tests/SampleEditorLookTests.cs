@@ -1,20 +1,18 @@
 #if AVALONIA
 using Avalonia.Controls;
 using AvaloniaEdit.Editing;
+
+namespace Nickelony.Samples.Avalonia.Tests;
+
 #else
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
-#endif
 
-#if AVALONIA
-namespace Nickelony.Samples.Avalonia.Tests;
-
-#else
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Covers the modern look of the sample editors: what it changes on an editor, and that turning it off puts the engine's look back.</summary>
 [STATestClass]

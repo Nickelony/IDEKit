@@ -7,6 +7,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
 #else
 using System.Windows;
 using System.Windows.Media;
@@ -16,17 +19,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 // The scenarios that pin where a squiggle is allowed to paint: inside the rows that hold the characters of its range, whatever the width,
 // the line breaks, the wrapping and the line height around it. Each one measures the geometry that the renderer strokes, with the pen that

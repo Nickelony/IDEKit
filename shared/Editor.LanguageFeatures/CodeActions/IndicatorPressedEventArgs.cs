@@ -1,18 +1,14 @@
 #if AVALONIA
 using Avalonia;
-#else
-using System.Windows;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
 #else
+using System.Windows;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Reports that the user pressed the code-action indicator in a <see cref="CodeActionMargin"/>.</summary>
 public sealed class IndicatorPressedEventArgs : EventArgs

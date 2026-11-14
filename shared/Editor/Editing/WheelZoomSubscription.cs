@@ -3,20 +3,16 @@ using Nickelony.CodeKit.Editor.Zoom;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit;
-#else
-using System.Windows.Input;
-using ICSharpCode.AvalonEdit;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
 
 #else
+using System.Windows.Input;
+using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Zooms the font of an editor with the mouse wheel while Ctrl is held.</summary>
 /// <remarks>

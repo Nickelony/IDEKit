@@ -6,22 +6,18 @@ using Avalonia;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
+
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Tracks the pointer over a text area and resolves it to a document offset for a <see cref="HoverController"/>.</summary>
 /// <remarks>

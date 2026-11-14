@@ -1,16 +1,12 @@
 #if AVALONIA
 using Avalonia;
 using AvaloniaEdit;
-#else
-using System.Windows;
-using ICSharpCode.AvalonEdit;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
 #else
+using System.Windows;
+using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 

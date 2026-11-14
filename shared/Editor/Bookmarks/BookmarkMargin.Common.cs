@@ -5,22 +5,18 @@ using Avalonia;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
+
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Brush = System.Windows.Media.Brush;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 
-#endif
+#endif // AVALONIA
 
 public partial class BookmarkMargin
 {

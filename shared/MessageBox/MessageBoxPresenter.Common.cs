@@ -2,17 +2,13 @@
 using Avalonia.Controls;
 using IconImage = Avalonia.Media.IImage;
 using MessageBoxOwner = Avalonia.Controls.TopLevel;
-#else
-using System.Windows;
-using IconImage = System.Windows.Media.ImageSource;
-using MessageBoxOwner = System.Windows.Window;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
+using System.Windows;
+using IconImage = System.Windows.Media.ImageSource;
+using MessageBoxOwner = System.Windows.Window;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 

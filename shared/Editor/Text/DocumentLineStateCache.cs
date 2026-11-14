@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.Editor.Highlighting;
 #if AVALONIA
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Text;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Text;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Tracks parser continuation states at line starts for the editor's <see cref="TextDocument"/> and invalidates affected states

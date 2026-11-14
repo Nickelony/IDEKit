@@ -7,22 +7,18 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
+
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Creates a <see cref="SignatureHelpController"/> that serves a text area.</summary>
 /// <remarks>

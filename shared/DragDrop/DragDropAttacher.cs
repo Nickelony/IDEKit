@@ -1,19 +1,15 @@
 using System.Collections;
 #if AVALONIA
 using Element = Avalonia.Controls.Control;
-#else
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.DragDrop.Avalonia;
 
 #else
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.DragDrop.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Wires one element to the drag and drop of the core: it starts a drag from a press and takes the drags and drops that reach it.</summary>
 /// <remarks>

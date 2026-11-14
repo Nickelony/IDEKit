@@ -1,20 +1,16 @@
 #if AVALONIA
 using Avalonia.Controls;
 using Element = Avalonia.Controls.Control;
-#else
-using System.Windows.Controls;
-using Element = System.Windows.FrameworkElement;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 #else
+using System.Windows.Controls;
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-#endif
+#endif // AVALONIA
 /// <summary>Draws where a drop would land: a line between rows, a highlight of the rows it goes inside, and the text of the decision.</summary>
 /// <remarks>
 /// The three elements are the lookless controls of the drag and drop package, so a theme or a style of a host changes their look and the overlay

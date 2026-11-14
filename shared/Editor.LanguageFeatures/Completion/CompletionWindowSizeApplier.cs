@@ -3,19 +3,16 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
-#else
-using ICSharpCode.AvalonEdit.CodeCompletion;
-using ICSharpCode.AvalonEdit.Editing;
-#endif
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
+using ICSharpCode.AvalonEdit.CodeCompletion;
+using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 /// <summary>Sets the width of a completion window to what its items need, within the configured limits.</summary>
 /// <remarks>
 /// The width is measured on every call, because the item template, the font and the chrome of the window can change between two opens and an in-place

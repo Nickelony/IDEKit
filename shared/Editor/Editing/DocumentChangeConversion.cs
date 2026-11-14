@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.Text.Editing;
 #if AVALONIA
 using AvaloniaEdit.Document;
-#else
-using ICSharpCode.AvalonEdit.Document;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
 
 #else
+using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Converts a change of an editor's document to the changes of the text model.</summary>
 public static class DocumentChangeConversion

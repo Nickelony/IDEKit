@@ -8,6 +8,9 @@ using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Brush = Avalonia.Media.IBrush;
 using PopupContent = Avalonia.Controls.Control;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
+
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -18,17 +21,10 @@ using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Brush = System.Windows.Media.Brush;
 using PopupContent = System.Windows.UIElement;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Shows the content of one feature in a framed popup below a document offset of a text area, and closes it by the rules every feature popup shares.

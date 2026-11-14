@@ -9,6 +9,9 @@ using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 using ResourceKey = string;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
+
 #else
 using System.Windows;
 using System.Windows.Media;
@@ -17,17 +20,10 @@ using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 using ResourceKey = System.Windows.ComponentResourceKey;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
-
-#else
 
 namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
-#endif
+#endif // AVALONIA
 
 public abstract partial class LineStatusIconMarginBase
 {

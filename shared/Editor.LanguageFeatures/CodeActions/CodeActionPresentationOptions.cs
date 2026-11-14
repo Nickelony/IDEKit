@@ -2,19 +2,15 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIA
 using AvaloniaEdit.Editing;
-#else
-using ICSharpCode.AvalonEdit.Editing;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
 #else
+using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Groups the menu presentation inputs of a <see cref="CodeActionPresenter"/>.</summary>
 /// <remarks>

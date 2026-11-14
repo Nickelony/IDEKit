@@ -1,19 +1,15 @@
 using Nickelony.CodeKit.Text.Editing;
 #if AVALONIA
 using AvaloniaEdit;
-#else
-using ICSharpCode.AvalonEdit;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Editing;
 
 #else
+using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Applies the single operation of a keystroke to an editor through its edit target.</summary>
 /// <remarks>

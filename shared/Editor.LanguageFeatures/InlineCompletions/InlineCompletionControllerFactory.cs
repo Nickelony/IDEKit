@@ -9,23 +9,19 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions;
+
 #else
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.InlineCompletions;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Creates an <see cref="InlineCompletionController"/> that draws the suggestion of a provider as faded text after the caret of a text area.

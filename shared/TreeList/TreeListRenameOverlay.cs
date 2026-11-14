@@ -1,18 +1,14 @@
 #if AVALONIA
 using Avalonia.Controls;
-#else
-using System.Windows.Controls;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 #else
+using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-#endif
+#endif // AVALONIA
 /// <summary>The inline rename box of a list: a text box over the label of the row being edited, and the message below it.</summary>
 /// <remarks>
 /// The boxes are parts of the template of the view, so the overlay positions and fills them and leaves their look to the theme.

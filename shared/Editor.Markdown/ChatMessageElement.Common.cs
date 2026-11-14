@@ -9,6 +9,9 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using Element = Avalonia.Controls.Control;
 using Run = Avalonia.Controls.Documents.Run;
+
+namespace Nickelony.CodeKit.Markdown.Avalonia;
+
 #else
 using System.Windows;
 using System.Windows.Automation.Peers;
@@ -16,17 +19,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Element = System.Windows.FrameworkElement;
 using Run = System.Windows.Documents.Run;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Markdown.Avalonia;
-
-#else
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>The element that shows one message of a transcript: its header, its text or its Markdown blocks, and its tool calls.</summary>
 /// <remarks>

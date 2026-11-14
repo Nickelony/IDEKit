@@ -1,19 +1,15 @@
 using System.Runtime.CompilerServices;
 #if AVALONIA
 using AvaloniaEdit;
-#else
-using ICSharpCode.AvalonEdit;
-#endif // AVALONIA
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
 
 #else
+using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Gutter;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>
 /// Gives the gutter of an editor the spacing of a code editor: padded line numbers, the number of the caret line in a stronger color,

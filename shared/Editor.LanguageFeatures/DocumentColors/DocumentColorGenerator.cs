@@ -10,6 +10,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
+
 #else
 using System.Windows;
 using System.Windows.Controls;
@@ -20,17 +23,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
-#endif // AVALONIA
-
-#if AVALONIA
-
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.DocumentColors;
-
-#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Draws a small swatch of its color in front of each piece of text that stands for a color, without changing the text.</summary>
 /// <remarks>

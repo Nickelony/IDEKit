@@ -5,20 +5,17 @@ using Avalonia.Input;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
-#else
-using ICSharpCode.AvalonEdit.CodeCompletion;
-using ICSharpCode.AvalonEdit.Editing;
-using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif
-#if AVALONIA
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
+using ICSharpCode.AvalonEdit.CodeCompletion;
+using ICSharpCode.AvalonEdit.Editing;
+using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 /// <summary>
 /// Commits the selected completion item when its commit character is typed, so one keystroke accepts the item and inserts the character.
 /// </summary>

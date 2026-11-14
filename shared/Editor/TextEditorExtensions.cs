@@ -1,19 +1,15 @@
 using System.Runtime.CompilerServices;
 #if AVALONIA
 using AvaloniaEdit;
-#else
-using ICSharpCode.AvalonEdit;
-#endif
-
-#if AVALONIA
 
 namespace Nickelony.CodeKit.Editor.Avalonia;
 
 #else
+using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Gives a <see cref="TextEditor"/> of the engine the <see cref="CodeEditor"/> contract that the editor features take.</summary>
 public static class TextEditorExtensions
