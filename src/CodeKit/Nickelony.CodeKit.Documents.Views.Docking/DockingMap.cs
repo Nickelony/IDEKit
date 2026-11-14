@@ -95,9 +95,8 @@ public sealed class DockingMap
 		Bind(_areas, area, key);
 	}
 
-	/// <summary>Drops the pair that a library object stands in, whatever it stands for.</summary>
-	/// <param name="key">The pane, document or window that the library stopped showing.</param>
-	public void Release(object? key)
+	// Drops the pair that a library object stands in, whatever it stands for.
+	internal void Release(object? key)
 	{
 		if (key is null)
 			return;

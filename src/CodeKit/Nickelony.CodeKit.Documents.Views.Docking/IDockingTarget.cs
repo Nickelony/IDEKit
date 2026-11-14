@@ -13,6 +13,12 @@ public interface IDockingTarget
 	/// <returns>
 	/// The panes with the strip order of their documents, the splits with their sizes, the windows with their bounds, and the focused pane.
 	/// </returns>
+	/// <remarks>
+	/// A target names the library objects in the <c>Key</c> members and leaves <see cref="DockingPaneSnapshot.Group"/>,
+	/// <see cref="DockingTabSnapshot.Tab"/> and <see cref="DockingAreaSnapshot.Area"/> <see langword="null"/>, because the synchronizer pairs
+	/// the objects through the <see cref="DockingMap"/>. It leaves <see cref="DockingSnapshot.ActivePaneKey"/> <see langword="null"/> while a panel
+	/// has the focus.
+	/// </remarks>
 	DockingSnapshot Describe();
 
 	/// <summary>Makes the library show what the layout wants.</summary>

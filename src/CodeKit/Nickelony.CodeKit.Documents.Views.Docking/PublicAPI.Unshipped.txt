@@ -27,7 +27,6 @@ Nickelony.CodeKit.Documents.Views.Docking.DockingMap.GroupOf(object? key) -> Nic
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.KeyOf(Nickelony.CodeKit.Documents.Views.Tabs.EditorArea! area) -> object?
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.KeyOf(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! group) -> object?
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.KeyOf(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> object?
-Nickelony.CodeKit.Documents.Views.Docking.DockingMap.Release(object? key) -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.TabOf(object? key) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot!
