@@ -510,6 +510,98 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
+	public void AGroupThatTheLayoutGainsWhileAReconcileIsPending_SurvivesThatReconcileAtItsPlace()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		scene.Settle();
+		scene.Closed.Clear();
+
+		scene.Target.Focus(scene.PaneOf(a.Group!));
+
+		EditorTab beside = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "a2");
+
+		Assert.IsNull(scene.Map.KeyOf(beside.Group!), "The library is not touched while its own edit waits to be read.");
+
+		scene.Settle();
+
+		Assert.IsEmpty(scene.Closed, "The tab of the new group did not merge into the group that shows its document.");
+		Assert.IsTrue(beside.IsOpen);
+		Assert.IsTrue(b.IsOpen);
+		Assert.AreEqual("cols([*a] [*a2] [*b])", scene.ShowLayout());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void AWindowThatTheLayoutGainsForANewTabWhileAReconcileIsPending_SurvivesThatReconcile()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		scene.Target.Focus(scene.PaneOf(a.Group!));
+
+		EditorTab c = scene.Layout.Open(DockingTestHost.Uri("c"), tag: "c");
+		EditorArea area = scene.Layout.Float(c, new WindowBounds(X: 5, Y: 6, Width: 300, Height: 200));
+
+		scene.Settle();
+
+		Assert.AreSame(area, Assert.ContainsSingle(scene.Layout.FloatingAreas));
+		Assert.AreSame(area, c.Group!.Area);
+		Assert.AreEqual(new WindowBounds(X: 5, Y: 6, Width: 300, Height: 200), area.Bounds);
+		Assert.AreEqual("[*a] | window [*c]", scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void AGroupThatTheLayoutGainsInAWindowWhileAReconcileIsPending_SurvivesThatReconcile()
+	{
+		using var scene = new DockingTestHost();
+
+		_ = scene.Open("a");
+
+		EditorTab b = scene.Open("b");
+
+		_ = scene.Layout.Float(b);
+
+		scene.Settle();
+		scene.Target.Focus(scene.PaneOf(b.Group!));
+
+		EditorTab beside = scene.Layout.Split(tab: b, kind: EditorSplitKind.Down, tag: "b2");
+
+		scene.Settle();
+
+		Assert.IsTrue(beside.IsOpen);
+		Assert.AreEqual("[*a] | window rows([*b] [*b2])", scene.ShowLayout());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+	}
+
+	[TestMethod]
+	public void AChangeOfTheLayoutDuringAHold_ReachesTheLibraryWhenTheHoldEnds()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		IDisposable hold = scene.Synchronizer.Hold();
+
+		_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+
+		Assert.AreEqual(0, scene.Dispatcher.QueuedCount);
+		Assert.AreEqual("[*a]", scene.Target.Show(), "A hold keeps the library as it is.");
+
+		hold.Dispose();
+
+		Assert.AreEqual(1, scene.Dispatcher.QueuedCount);
+
+		scene.Settle();
+
+		Assert.AreEqual("cols([*a] [*b])", scene.Target.Show());
+	}
+
+	[TestMethod]
 	public void ALibraryThatShowsNothing_IsRealizedFromTheLayoutAndNeverReadAsAnEmptyLayout()
 	{
 		var layout = new EditorLayout();

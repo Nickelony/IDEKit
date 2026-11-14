@@ -90,12 +90,20 @@ public sealed class DockingSynchronizer : IDisposable
 
 	/// <summary>Makes the library show the layout, which a change of the layout needs and a start does once.</summary>
 	/// <remarks>
-	/// The call does nothing while a reconcile is pending, held or running, because that reconcile repairs the library after it read it.
+	/// The call does nothing while a reconcile is pending or running, because that reconcile repairs the library
+	/// after it read it. During a <see cref="Hold"/> it asks for the reconcile that runs when the last hold ends, so a change of the layout reaches
+	/// the library even when the library raised no event meanwhile.
 	/// </remarks>
 	public void Realize()
 	{
-		if (_isApplying || _isDisposed || _isPosted || _isPending || _holds > 0)
+		if (_isApplying || _isDisposed || _isPosted || _isPending)
 			return;
+
+		if (_holds > 0)
+		{
+			_isPending = true;
+			return;
+		}
 
 		_isApplying = true;
 

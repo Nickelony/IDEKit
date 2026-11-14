@@ -11,12 +11,22 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 /// made a group of its own, hands the shape of every area to <see cref="EditorLayout.Arrange"/> in one call, and follows the selected document
 /// and the focused pane. It never reads the id of a library element: the <see cref="DockingMap"/> pairs objects.
 /// </para>
+/// <para>
+/// A group or a floating area that the layout gained after the library last drew has no library object yet, so the applier keeps it at its place
+/// in the layout instead of reading its absence as a removal.
+/// </para>
 /// </remarks>
 internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map)
 {
 	internal void Apply(DockingSnapshot shown)
 	{
 		map.Prune(layout);
+
+		// A pair is released below for every object the library stopped showing, which leaves a group that the library removed looking like one it
+		// never drew, so the groups and areas without a library object are listed first.
+		HashSet<EditorGroup> undrawnGroups = [.. layout.Groups.Where(group => map.KeyOf(group) is null)];
+		HashSet<EditorArea> undrawnAreas = [.. layout.FloatingAreas.Where(area => map.KeyOf(area) is null)];
+
 		ReleaseUnshown(shown);
 
 		Dictionary<DockingPaneSnapshot, EditorGroup> placed = new(ReferenceEqualityComparer.Instance);
@@ -45,7 +55,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 				Reorder(pane, group);
 		}
 
-		Arrange(shown, placed);
+		Arrange(shown, placed, undrawnGroups, undrawnAreas);
 		Activate(shown, placed, original);
 	}
 
@@ -141,42 +151,72 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 		}
 	}
 
-	private void Arrange(DockingSnapshot shown, Dictionary<DockingPaneSnapshot, EditorGroup> placed)
+	private void Arrange(
+		DockingSnapshot shown,
+		Dictionary<DockingPaneSnapshot, EditorGroup> placed,
+		HashSet<EditorGroup> undrawnGroups,
+		HashSet<EditorArea> undrawnAreas
+	)
 	{
 		HashSet<EditorGroup> live = [.. layout.Groups];
-		EditorArrangementNode? main = ToNode(shown.Main.Root, placed, live);
+		EditorArrangement own = layout.Capture().Arrangement;
 		List<EditorAreaArrangement> floating = [];
 		List<(DockingAreaSnapshot Window, string Id)> created = [];
 
 		foreach (DockingAreaSnapshot window in shown.Floating)
 		{
-			if (ToNode(window.Root, placed, live) is not { } root)
+			EditorArea? known = map.AreaOf(window.Key) is { } existing && layout.FloatingAreas.Contains(existing) ? existing : null;
+			EditorArrangementNode? root = ToNode(window.Root, placed, live);
+
+			if (known is not null)
+				root = DockingArrangementTree.Add(root, area: known, undrawn: undrawnGroups, live);
+
+			if (root is null)
 				continue;
 
-			EditorArea? existing = map.AreaOf(window.Key);
-			string id = existing is not null && layout.FloatingAreas.Contains(existing) ? existing.Id : "dock-" + Guid.NewGuid().ToString("N");
+			string id = known?.Id ?? "dock-" + Guid.NewGuid().ToString("N");
 
-			if (existing is null || id != existing.Id)
+			if (known is null)
 				created.Add((window, id));
 
 			floating.Add(new EditorAreaArrangement { Id = id, Root = root, Bounds = window.Bounds, IsMaximized = window.IsMaximized });
 		}
 
-		EditorAreaArrangement mainArea = layout.Capture().Arrangement.Main;
+		// An area that the layout gained after the library last drew has no window, so the layout's own shape stands for it.
+		foreach (EditorAreaArrangement entry in own.Floating)
+		{
+			if (layout.FloatingAreas.FirstOrDefault(area => area.Id == entry.Id) is { } area && undrawnAreas.Contains(area))
+				floating.Add(entry);
+		}
 
-		// A library that shows no known pane in the main area, such as one whose only dock moved into a window, leaves the groups of the layout that
-		// no window shows, or an empty group when there are none, because the main area always holds a group.
-		main ??=
-			DockingArrangementTree.Without(mainArea.Root, [.. floating.SelectMany(static area => DockingArrangementTree.GroupIds(area.Root))])
-			?? new EditorArrangementNode { GroupId = "dock-" + Guid.NewGuid().ToString("N") };
+		EditorArrangementNode mainRoot = MainRoot(shown, placed, undrawnGroups, live, own: own.Main.Root, floating);
 
-		layout.Arrange(new EditorArrangement { Main = mainArea with { Root = main }, Floating = floating });
+		layout.Arrange(new EditorArrangement { Main = own.Main with { Root = mainRoot }, Floating = floating });
 
 		foreach ((DockingAreaSnapshot window, string id) in created)
 		{
 			if (window.Key is { } key && layout.FloatingAreas.FirstOrDefault(area => area.Id == id) is { } area)
 				map.Bind(area, key);
 		}
+	}
+
+	// The main area shows what the library shows in it. A library that shows no known pane there, such as one whose only dock moved into a window,
+	// leaves the groups of the layout that no window shows, or an empty group when there are none, because the main area always holds a group.
+	private EditorArrangementNode MainRoot(
+		DockingSnapshot shown,
+		Dictionary<DockingPaneSnapshot, EditorGroup> placed,
+		HashSet<EditorGroup> undrawnGroups,
+		HashSet<EditorGroup> live,
+		EditorArrangementNode own,
+		List<EditorAreaArrangement> floating
+	)
+	{
+		if (ToNode(shown.Main.Root, placed, live) is { } root)
+			return DockingArrangementTree.Add(root, area: layout.MainArea, undrawn: undrawnGroups, live) ?? root;
+
+		HashSet<string> floated = [.. floating.SelectMany(static area => DockingArrangementTree.GroupIds(area.Root))];
+
+		return DockingArrangementTree.Without(own, floated) ?? new EditorArrangementNode { GroupId = "dock-" + Guid.NewGuid().ToString("N") };
 	}
 
 	// Builds the arrangement node of a shown node. A pane the layout holds no group for drops out, and a split left with one child is that child.

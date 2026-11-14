@@ -23,7 +23,9 @@ library into operations of the layout and makes the library equal the layout aga
    before the pin border.
 
 A change of the layout reaches the library through `Realize` without a reconcile. A library edit that arrives while a reconcile is
-pending or held waits for it, because that reconcile reads the library first and repairs it afterward.
+pending or held waits for it, because that reconcile reads the library first and repairs it afterward. A `Realize` that a hold refuses asks
+for the reconcile that runs when the last hold ends, and a group or a floating area that the layout gained after the library last drew
+keeps its place in the layout through the reconcile, because the library has no pane or window for it yet.
 
 ## The surface of an engine package
 
