@@ -1,9 +1,9 @@
 # Shell integration guide
 
 `Nickelony.Toolkit.FileAssociation` associates a file extension with an application for the current user, and
-`Nickelony.Toolkit.Icons` writes the icon of an application for Windows, macOS and Linux and looks up the icon of a file.
-Neither needs administrator rights, and neither calls `System.Drawing.Common`. This guide owns the per-platform
-behavior of the association, the rules of the icon writers and the lookup of file icons.
+`Nickelony.Toolkit.NativeIcons` writes the icon of an application for Windows, macOS and Linux and looks up the icon
+of a file. Neither needs administrator rights, and neither calls `System.Drawing.Common`. This guide owns the
+per-platform behavior of the association, the rules of the icon writers and the lookup of file icons.
 
 ## File association
 
@@ -93,20 +93,21 @@ plist. `GetAssociatedExecutable` returns `null`, because macOS offers no query b
 
 ## Application icons
 
-`Nickelony.Toolkit.Icons` writes the icon of an application for Windows, macOS and Linux from one set of images, and
-looks up the icon the operating system shows for a file. It holds two kinds of work, kept apart in the API:
+`Nickelony.Toolkit.NativeIcons` writes the icon of an application for Windows, macOS and Linux from one set of
+images, and looks up the icon the operating system shows for a file. It holds two kinds of work, kept apart in the
+API:
 
 - **The writers work on files.** They take paths and bytes, call no operating system and ask no platform check, so a
   build on Linux patches a Windows `.exe`, a build on Windows lays out a macOS bundle icon, and a build on macOS lays
-  out the Linux icon files. They live in the `Nickelony.Toolkit.Icons` namespace and report what they wrote.
+  out the Linux icon files. They live in the `Nickelony.Toolkit.NativeIcons` namespace and report what they wrote.
 - **The host work asks or changes the running machine.** The lookup of a file icon, the installation of icons for the
-  current user and the notification of the Windows shell live in `Nickelony.Toolkit.Icons.Host`, and each answers with
-  an outcome that says when the machine cannot do it.
+  current user and the notification of the Windows shell live in `Nickelony.Toolkit.NativeIcons.Host`, and each
+  answers with an outcome that says when the machine cannot do it.
 
 ### One image for every platform
 
 ```csharp
-using Nickelony.Toolkit.Icons;
+using Nickelony.Toolkit.NativeIcons;
 
 var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
 
@@ -298,7 +299,7 @@ A host that switches over the outcome keeps a default branch, because the set ca
 ## The icon of any file
 
 ```csharp
-using Nickelony.Toolkit.Icons.Host;
+using Nickelony.Toolkit.NativeIcons.Host;
 
 var icons = new FileIconService();
 
@@ -371,7 +372,7 @@ The writers put icons in a staging folder or a bundle. `IconInstaller` makes the
 each by the way its operating system learns of new icons:
 
 ```csharp
-using Nickelony.Toolkit.Icons.Host;
+using Nickelony.Toolkit.NativeIcons.Host;
 
 var installer = new IconInstaller();
 
@@ -412,7 +413,7 @@ var windowIcon = new WindowIcon(new MemoryStream(png));
 ## Moving from IconUtilities
 
 `IconUtilities` 1.0.2 injected and extracted icons on Windows over `System.Drawing.Common`. Every call has a home in
-`Nickelony.Toolkit.Icons`, and the table says whether the result is the same.
+`Nickelony.Toolkit.NativeIcons`, and the table says whether the result is the same.
 
 | `IconUtilities` | Now | Same result |
 | --- | --- | --- |

@@ -1,0 +1,27 @@
+namespace Nickelony.Toolkit.NativeIcons;
+
+/// <summary>Reads the application icon of a Windows executable from its resources, on any platform.</summary>
+/// <remarks>
+/// The application icon is the first group icon of the file, which is the one the shell shows. The reader parses the PE image itself and calls
+/// no Windows API, so it also reads an executable that was copied to Linux or macOS.
+/// </remarks>
+public static class ExecutableIconReader
+{
+	/// <summary>Reads the application icon of the executable at a path.</summary>
+	/// <param name="path">The path of a PE file such as an <c>.exe</c> or a <c>.dll</c>.</param>
+	/// <returns>The images of the icon, or <see langword="null"/> when the file holds no icon.</returns>
+	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
+	/// <exception cref="InvalidDataException">The file is no PE image, or its resources are malformed.</exception>
+	/// <exception cref="IOException">The file cannot be read.</exception>
+	public static IconImageSet? Read(string path)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(path);
+		return Read(File.ReadAllBytes(path));
+	}
+
+	/// <summary>Reads the application icon of a PE image in memory.</summary>
+	/// <param name="image">The complete content of the executable.</param>
+	/// <returns>The images of the icon, or <see langword="null"/> when the image holds no icon.</returns>
+	/// <exception cref="InvalidDataException">The bytes are no PE image, or its resources are malformed.</exception>
+	public static IconImageSet? Read(ReadOnlySpan<byte> image) => IconResources.Extract(PeImage.Open(image.ToArray()).ReadResources());
+}

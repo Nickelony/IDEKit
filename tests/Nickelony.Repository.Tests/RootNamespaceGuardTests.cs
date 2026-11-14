@@ -183,37 +183,37 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
-			"Nickelony.Toolkit.Icons.Icon*",
+			"Nickelony.Toolkit.NativeIcons.Icon*",
 			"The icon model and the codecs and writers of the icon targets are the surface a build tool imports first, while the lookup of file icons and the installer sit in the Host namespace."
 		),
 
 		(
-			"Nickelony.Toolkit.Icons.Icns*",
+			"Nickelony.Toolkit.NativeIcons.Icns*",
 			"The .icns codec is part of the surface a build tool imports first, while the lookup of file icons and the installer sit in the Host namespace."
 		),
 
 		(
-			"Nickelony.Toolkit.Icons.RasterImage",
+			"Nickelony.Toolkit.NativeIcons.RasterImage",
 			"Every icon target decodes, scales and encodes through the pixels of one image, and the name carries the package concept."
 		),
 
 		(
-			"Nickelony.Toolkit.Icons.PngCodec",
+			"Nickelony.Toolkit.NativeIcons.PngCodec",
 			"Every icon target reads and writes PNG images through it, and the name carries the package concept."
 		),
 
 		(
-			"Nickelony.Toolkit.Icons.Executable*",
+			"Nickelony.Toolkit.NativeIcons.Executable*",
 			"The reader and the writer of the icon group of a Windows executable are part of the surface a build tool imports first."
 		),
 
 		(
-			"Nickelony.Toolkit.Icons.AppBundle*",
+			"Nickelony.Toolkit.NativeIcons.AppBundle*",
 			"The writer of the icon of a macOS bundle is part of the surface a build tool imports first."
 		),
 
 		(
-			"Nickelony.Toolkit.Icons.ApplicationIcon*",
+			"Nickelony.Toolkit.NativeIcons.ApplicationIcon*",
 			"The one-call writer of the icon of an application is the surface a build tool imports first."
 		),
 

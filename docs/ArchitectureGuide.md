@@ -451,10 +451,11 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   an updater, so a host takes the updater of its choice.
 - The association of a file extension with an application for the current user is in `Nickelony.Toolkit.FileAssociation`,
   and the icons of an application on Windows, macOS and Linux are written, and the icon of a file is looked up, in
-  `Nickelony.Toolkit.Icons`; the [shell integration guide](ShellIntegrationGuide.md) owns both. They are two packages
-  because a host that sets an association takes no PE parser and no image codec, and a host that writes an icon takes no
-  registry or desktop-entry code. The icon package keeps the writers, which only write files, in its root namespace and
-  the work that asks or changes the running machine in `Nickelony.Toolkit.Icons.Host`, because two audiences import them.
+  `Nickelony.Toolkit.NativeIcons`; the [shell integration guide](ShellIntegrationGuide.md) owns both. They are two
+  packages because a host that sets an association takes no PE parser and no image codec, and a host that writes an
+  icon takes no registry or desktop-entry code. The icon package keeps the writers, which only write files, in its
+  root namespace and the work that asks or changes the running machine in `Nickelony.Toolkit.NativeIcons.Host`,
+  because two audiences import them.
 - The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in
   `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`), with the `.gitignore` reader
   (`GitIgnoreFilter`) and the contract over the files it reads (`IFileTreeFileSystem`). The quick-open file list walks

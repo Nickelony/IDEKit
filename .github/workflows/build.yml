@@ -99,7 +99,7 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.UserPipes.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests
-          dotnet build tests/Toolkit/Nickelony.Toolkit.Icons.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests
           dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
           dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
           dotnet build tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Tests
@@ -276,13 +276,13 @@ jobs:
 
       - name: Test Icons
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Icons.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests --no-build --filter "$TEST_FILTER"
 
       # The runner has a desktop icon theme, which the lookup of file icons reads. The Windows shell tests of the project report
       # inconclusive here by design.
       - name: Test Icons against the desktop
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Icons.Tests --no-build --filter "TestCategory=Integration"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests --no-build --filter "TestCategory=Integration"
 
       - name: Test Localization
         if: success() || failure()
@@ -346,7 +346,7 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Build
-        run: dotnet build tests/Toolkit/Nickelony.Toolkit.Icons.Tests
+        run: dotnet build tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests
 
       - name: Test Icons
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Icons.Tests --no-build --filter "TestCategory!=InteractiveWindow&TestCategory!=Performance"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests --no-build --filter "TestCategory!=InteractiveWindow&TestCategory!=Performance"

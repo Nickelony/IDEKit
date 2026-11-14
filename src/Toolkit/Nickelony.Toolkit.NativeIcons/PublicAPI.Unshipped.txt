@@ -1,0 +1,298 @@
+﻿#nullable enable
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.<Clone>$() -> Nickelony.Toolkit.NativeIcons.AppBundleIconOptions!
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.AllowUpscaling.get -> bool
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.AllowUpscaling.init -> void
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.AppBundleIconOptions() -> void
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.Equals(Nickelony.Toolkit.NativeIcons.AppBundleIconOptions? other) -> bool
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.IconFileName.get -> string!
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.IconFileName.init -> void
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.Sizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.Sizes.init -> void
+Nickelony.Toolkit.NativeIcons.AppBundleIconWriter
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.<Clone>$() -> Nickelony.Toolkit.NativeIcons.ApplicationIconRequest!
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.AllowUpscaling.get -> bool
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.AllowUpscaling.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ApplicationIconRequest() -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.BundleOptions.get -> Nickelony.Toolkit.NativeIcons.AppBundleIconOptions?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.BundleOptions.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.BundlePath.get -> string?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.BundlePath.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.Equals(Nickelony.Toolkit.NativeIcons.ApplicationIconRequest? other) -> bool
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ExecutableOptions.get -> Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ExecutableOptions.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ExecutablePath.get -> string?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ExecutablePath.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.IcnsFilePath.get -> string?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.IcnsFilePath.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.IcoFilePath.get -> string?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.IcoFilePath.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.Source.get -> Nickelony.Toolkit.NativeIcons.IconImageSet!
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.Source.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ThemeIconName.get -> string?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ThemeIconName.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ThemeOptions.get -> Nickelony.Toolkit.NativeIcons.IconThemeOptions?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ThemeOptions.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ThemeRootPath.get -> string?
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ThemeRootPath.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.WindowsSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.WindowsSizes.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconResult
+Nickelony.Toolkit.NativeIcons.ApplicationIconResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.ApplicationIconResult!
+Nickelony.Toolkit.NativeIcons.ApplicationIconResult.ApplicationIconResult() -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconResult.Equals(Nickelony.Toolkit.NativeIcons.ApplicationIconResult? other) -> bool
+Nickelony.Toolkit.NativeIcons.ApplicationIconResult.Succeeded.get -> bool
+Nickelony.Toolkit.NativeIcons.ApplicationIconResult.Targets.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.NativeIcons.IconTargetResult!>!
+Nickelony.Toolkit.NativeIcons.ApplicationIconResult.Targets.init -> void
+Nickelony.Toolkit.NativeIcons.ApplicationIconWriter
+Nickelony.Toolkit.NativeIcons.ExecutableIconReader
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.<Clone>$() -> Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions!
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.Equals(Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions? other) -> bool
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.ExecutableIconWriteOptions() -> void
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.FirstImageId.get -> int?
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.FirstImageId.init -> void
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.GroupId.get -> int?
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.GroupId.init -> void
+Nickelony.Toolkit.NativeIcons.ExecutableIconWriter
+Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome.Failed = 6 -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome.Found = 1 -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome.FoundVector = 2 -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome.NoIcon = 4 -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome.NotFound = 3 -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome.Unknown = 0 -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome.Unsupported = 5 -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.<Clone>$() -> Nickelony.Toolkit.NativeIcons.Host.FileIconRequest!
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.AllowVector.get -> bool
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.AllowVector.init -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.Equals(Nickelony.Toolkit.NativeIcons.Host.FileIconRequest? other) -> bool
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.FileIconRequest() -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.FilePath.get -> string!
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.FilePath.init -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.PixelSize.get -> int?
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.PixelSize.init -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.Size.get -> Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind
+Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.Size.init -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.Host.FileIconResult!
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Detail.get -> string?
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Detail.init -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Equals(Nickelony.Toolkit.NativeIcons.Host.FileIconResult? other) -> bool
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.FileIconResult() -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Image.get -> Nickelony.Toolkit.NativeIcons.IconImage?
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Image.init -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Outcome.get -> Nickelony.Toolkit.NativeIcons.Host.FileIconOutcome
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Outcome.init -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Svg.get -> System.ReadOnlyMemory<byte>?
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Svg.init -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconResult.ToIcoBytes() -> byte[]!
+Nickelony.Toolkit.NativeIcons.Host.FileIconService
+Nickelony.Toolkit.NativeIcons.Host.FileIconService.FileIconService() -> void
+Nickelony.Toolkit.NativeIcons.Host.FileIconService.Get(Nickelony.Toolkit.NativeIcons.Host.FileIconRequest! request) -> Nickelony.Toolkit.NativeIcons.Host.FileIconResult!
+Nickelony.Toolkit.NativeIcons.Host.FileIconService.Get(string! filePath, Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind size) -> Nickelony.Toolkit.NativeIcons.Host.FileIconResult!
+Nickelony.Toolkit.NativeIcons.Host.FileIconService.IsAvailable.get -> bool
+Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind
+Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind.ExtraLarge = 2 -> Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind
+Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind.Jumbo = 3 -> Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind
+Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind.Large = 1 -> Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind
+Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind.Small = 0 -> Nickelony.Toolkit.NativeIcons.Host.FileIconSizeKind
+Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome
+Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome.Canceled = 5 -> Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome
+Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome.Failed = 4 -> Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome
+Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome.Installed = 1 -> Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome
+Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome.NothingToInstall = 2 -> Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome
+Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome.Unknown = 0 -> Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome
+Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome.Unsupported = 3 -> Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.Host.IconInstallResult!
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.CopiedFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.CopiedFiles.init -> void
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.Detail.get -> string?
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.Detail.init -> void
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.Equals(Nickelony.Toolkit.NativeIcons.Host.IconInstallResult? other) -> bool
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.IconInstallResult() -> void
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.Outcome.get -> Nickelony.Toolkit.NativeIcons.Host.IconInstallOutcome
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.Outcome.init -> void
+Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.Succeeded.get -> bool
+Nickelony.Toolkit.NativeIcons.Host.IconInstaller
+Nickelony.Toolkit.NativeIcons.Host.IconInstaller.IconInstaller() -> void
+Nickelony.Toolkit.NativeIcons.Host.IconInstaller.InstallLinuxThemeAsync(string! stagingRoot, string! themeName = "hicolor", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.NativeIcons.Host.IconInstallResult!>!
+Nickelony.Toolkit.NativeIcons.Host.IconInstaller.NotifyWindowsShell() -> Nickelony.Toolkit.NativeIcons.Host.IconInstallResult!
+Nickelony.Toolkit.NativeIcons.Host.IconInstaller.TouchMacBundle(string! bundlePath) -> Nickelony.Toolkit.NativeIcons.Host.IconInstallResult!
+Nickelony.Toolkit.NativeIcons.IcnsCodec
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.IcnsDecodeResult!
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.Deconstruct(out Nickelony.Toolkit.NativeIcons.IconImageSet! Images, out System.Collections.Generic.IReadOnlyList<string!>! SkippedTypes) -> void
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.Equals(Nickelony.Toolkit.NativeIcons.IcnsDecodeResult? other) -> bool
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.IcnsDecodeResult(Nickelony.Toolkit.NativeIcons.IconImageSet! Images, System.Collections.Generic.IReadOnlyList<string!>! SkippedTypes) -> void
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.Images.get -> Nickelony.Toolkit.NativeIcons.IconImageSet!
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.Images.init -> void
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.SkippedTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.SkippedTypes.init -> void
+Nickelony.Toolkit.NativeIcons.IconFileCodec
+Nickelony.Toolkit.NativeIcons.IconImage
+Nickelony.Toolkit.NativeIcons.IconImage.BitsPerPixel.get -> int
+Nickelony.Toolkit.NativeIcons.IconImage.Data.get -> System.ReadOnlyMemory<byte>
+Nickelony.Toolkit.NativeIcons.IconImage.Decode() -> Nickelony.Toolkit.NativeIcons.RasterImage!
+Nickelony.Toolkit.NativeIcons.IconImage.Height.get -> int
+Nickelony.Toolkit.NativeIcons.IconImage.IconImage(int width, int height, int bitsPerPixel, System.ReadOnlyMemory<byte> data) -> void
+Nickelony.Toolkit.NativeIcons.IconImage.IsPng.get -> bool
+Nickelony.Toolkit.NativeIcons.IconImage.Width.get -> int
+Nickelony.Toolkit.NativeIcons.IconImageSet
+Nickelony.Toolkit.NativeIcons.IconImageSet.Count.get -> int
+Nickelony.Toolkit.NativeIcons.IconImageSet.FindBestFit(int size) -> Nickelony.Toolkit.NativeIcons.IconImage!
+Nickelony.Toolkit.NativeIcons.IconImageSet.GetEnumerator() -> System.Collections.Generic.IEnumerator<Nickelony.Toolkit.NativeIcons.IconImage!>!
+Nickelony.Toolkit.NativeIcons.IconImageSet.IconImageSet(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.NativeIcons.IconImage!>! images) -> void
+Nickelony.Toolkit.NativeIcons.IconImageSet.ResizeTo(System.Collections.Generic.IEnumerable<int>! sizes, bool allowUpscaling = false) -> Nickelony.Toolkit.NativeIcons.IconResizeResult!
+Nickelony.Toolkit.NativeIcons.IconImageSet.this[int index].get -> Nickelony.Toolkit.NativeIcons.IconImage!
+Nickelony.Toolkit.NativeIcons.IconResizeResult
+Nickelony.Toolkit.NativeIcons.IconResizeResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.IconResizeResult!
+Nickelony.Toolkit.NativeIcons.IconResizeResult.Deconstruct(out Nickelony.Toolkit.NativeIcons.IconImageSet? Icon, out System.Collections.Generic.IReadOnlyList<int>! MissingSizes, out System.Collections.Generic.IReadOnlyList<int>! UpscaledSizes) -> void
+Nickelony.Toolkit.NativeIcons.IconResizeResult.Equals(Nickelony.Toolkit.NativeIcons.IconResizeResult? other) -> bool
+Nickelony.Toolkit.NativeIcons.IconResizeResult.Icon.get -> Nickelony.Toolkit.NativeIcons.IconImageSet?
+Nickelony.Toolkit.NativeIcons.IconResizeResult.Icon.init -> void
+Nickelony.Toolkit.NativeIcons.IconResizeResult.IconResizeResult(Nickelony.Toolkit.NativeIcons.IconImageSet? Icon, System.Collections.Generic.IReadOnlyList<int>! MissingSizes, System.Collections.Generic.IReadOnlyList<int>! UpscaledSizes) -> void
+Nickelony.Toolkit.NativeIcons.IconResizeResult.MissingSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.NativeIcons.IconResizeResult.MissingSizes.init -> void
+Nickelony.Toolkit.NativeIcons.IconResizeResult.UpscaledSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.NativeIcons.IconResizeResult.UpscaledSizes.init -> void
+Nickelony.Toolkit.NativeIcons.IconTargetKind
+Nickelony.Toolkit.NativeIcons.IconTargetKind.LinuxIconTheme = 4 -> Nickelony.Toolkit.NativeIcons.IconTargetKind
+Nickelony.Toolkit.NativeIcons.IconTargetKind.MacOSBundle = 2 -> Nickelony.Toolkit.NativeIcons.IconTargetKind
+Nickelony.Toolkit.NativeIcons.IconTargetKind.MacOSIconFile = 3 -> Nickelony.Toolkit.NativeIcons.IconTargetKind
+Nickelony.Toolkit.NativeIcons.IconTargetKind.WindowsExecutable = 0 -> Nickelony.Toolkit.NativeIcons.IconTargetKind
+Nickelony.Toolkit.NativeIcons.IconTargetKind.WindowsIconFile = 1 -> Nickelony.Toolkit.NativeIcons.IconTargetKind
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.BinaryPropertyList = 8 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.Canceled = 11 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.Failed = 10 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.InfoPlistMissing = 7 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.NoImages = 3 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.NoResourceSection = 6 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.NotAnExecutable = 5 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.TargetNotFound = 4 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.Unknown = 0 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.UnsupportedPropertyList = 9 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.Written = 1 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetOutcome.WrittenWithMissingSizes = 2 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetResult
+Nickelony.Toolkit.NativeIcons.IconTargetResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.IconTargetResult!
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Detail.get -> string?
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Detail.init -> void
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Equals(Nickelony.Toolkit.NativeIcons.IconTargetResult? other) -> bool
+Nickelony.Toolkit.NativeIcons.IconTargetResult.IconTargetResult() -> void
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Kind.get -> Nickelony.Toolkit.NativeIcons.IconTargetKind
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Kind.init -> void
+Nickelony.Toolkit.NativeIcons.IconTargetResult.MissingSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.NativeIcons.IconTargetResult.MissingSizes.init -> void
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Outcome.get -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Outcome.init -> void
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Succeeded.get -> bool
+Nickelony.Toolkit.NativeIcons.IconTargetResult.UpscaledSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.NativeIcons.IconTargetResult.UpscaledSizes.init -> void
+Nickelony.Toolkit.NativeIcons.IconTargetResult.WrittenFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.NativeIcons.IconTargetResult.WrittenFiles.init -> void
+Nickelony.Toolkit.NativeIcons.IconThemeOptions
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.<Clone>$() -> Nickelony.Toolkit.NativeIcons.IconThemeOptions!
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.AllowUpscaling.get -> bool
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.AllowUpscaling.init -> void
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.Context.get -> string!
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.Context.init -> void
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.Equals(Nickelony.Toolkit.NativeIcons.IconThemeOptions? other) -> bool
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.IconThemeOptions() -> void
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.Sizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.Sizes.init -> void
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.Svg.get -> System.ReadOnlyMemory<byte>?
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.Svg.init -> void
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.ThemeName.get -> string!
+Nickelony.Toolkit.NativeIcons.IconThemeOptions.ThemeName.init -> void
+Nickelony.Toolkit.NativeIcons.IconThemeWriter
+Nickelony.Toolkit.NativeIcons.PngCodec
+Nickelony.Toolkit.NativeIcons.RasterImage
+Nickelony.Toolkit.NativeIcons.RasterImage.Height.get -> int
+Nickelony.Toolkit.NativeIcons.RasterImage.Pixels.get -> System.ReadOnlyMemory<byte>
+Nickelony.Toolkit.NativeIcons.RasterImage.RasterImage(int width, int height, System.ReadOnlyMemory<byte> pixels) -> void
+Nickelony.Toolkit.NativeIcons.RasterImage.Resize(int width, int height) -> Nickelony.Toolkit.NativeIcons.RasterImage!
+Nickelony.Toolkit.NativeIcons.RasterImage.Width.get -> int
+override Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.ApplicationIconResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.ApplicationIconResult.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.ApplicationIconResult.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.Host.FileIconResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.Host.FileIconResult.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.Host.FileIconResult.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.IconResizeResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.IconResizeResult.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.IconResizeResult.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.IconTargetResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.IconTargetResult.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.IconTargetResult.ToString() -> string!
+override Nickelony.Toolkit.NativeIcons.IconThemeOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.NativeIcons.IconThemeOptions.GetHashCode() -> int
+override Nickelony.Toolkit.NativeIcons.IconThemeOptions.ToString() -> string!
+static Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.Default.get -> Nickelony.Toolkit.NativeIcons.AppBundleIconOptions!
+static Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.operator !=(Nickelony.Toolkit.NativeIcons.AppBundleIconOptions? left, Nickelony.Toolkit.NativeIcons.AppBundleIconOptions? right) -> bool
+static Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.operator ==(Nickelony.Toolkit.NativeIcons.AppBundleIconOptions? left, Nickelony.Toolkit.NativeIcons.AppBundleIconOptions? right) -> bool
+static Nickelony.Toolkit.NativeIcons.AppBundleIconWriter.WriteAsync(string! bundlePath, Nickelony.Toolkit.NativeIcons.IconImageSet! source, Nickelony.Toolkit.NativeIcons.AppBundleIconOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.NativeIcons.IconTargetResult!>!
+static Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.operator !=(Nickelony.Toolkit.NativeIcons.ApplicationIconRequest? left, Nickelony.Toolkit.NativeIcons.ApplicationIconRequest? right) -> bool
+static Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.operator ==(Nickelony.Toolkit.NativeIcons.ApplicationIconRequest? left, Nickelony.Toolkit.NativeIcons.ApplicationIconRequest? right) -> bool
+static Nickelony.Toolkit.NativeIcons.ApplicationIconResult.operator !=(Nickelony.Toolkit.NativeIcons.ApplicationIconResult? left, Nickelony.Toolkit.NativeIcons.ApplicationIconResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.ApplicationIconResult.operator ==(Nickelony.Toolkit.NativeIcons.ApplicationIconResult? left, Nickelony.Toolkit.NativeIcons.ApplicationIconResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.ApplicationIconWriter.WriteAsync(Nickelony.Toolkit.NativeIcons.ApplicationIconRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.NativeIcons.ApplicationIconResult!>!
+static Nickelony.Toolkit.NativeIcons.ExecutableIconReader.Read(System.ReadOnlySpan<byte> image) -> Nickelony.Toolkit.NativeIcons.IconImageSet?
+static Nickelony.Toolkit.NativeIcons.ExecutableIconReader.Read(string! path) -> Nickelony.Toolkit.NativeIcons.IconImageSet?
+static Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.Default.get -> Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions!
+static Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.operator !=(Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions? left, Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions? right) -> bool
+static Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions.operator ==(Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions? left, Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions? right) -> bool
+static Nickelony.Toolkit.NativeIcons.ExecutableIconWriter.Replace(System.ReadOnlySpan<byte> image, Nickelony.Toolkit.NativeIcons.IconImageSet! icon, Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions? options = null) -> byte[]!
+static Nickelony.Toolkit.NativeIcons.ExecutableIconWriter.ReplaceAsync(string! path, Nickelony.Toolkit.NativeIcons.IconImageSet! icon, Nickelony.Toolkit.NativeIcons.ExecutableIconWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.operator !=(Nickelony.Toolkit.NativeIcons.Host.FileIconRequest? left, Nickelony.Toolkit.NativeIcons.Host.FileIconRequest? right) -> bool
+static Nickelony.Toolkit.NativeIcons.Host.FileIconRequest.operator ==(Nickelony.Toolkit.NativeIcons.Host.FileIconRequest? left, Nickelony.Toolkit.NativeIcons.Host.FileIconRequest? right) -> bool
+static Nickelony.Toolkit.NativeIcons.Host.FileIconResult.operator !=(Nickelony.Toolkit.NativeIcons.Host.FileIconResult? left, Nickelony.Toolkit.NativeIcons.Host.FileIconResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.Host.FileIconResult.operator ==(Nickelony.Toolkit.NativeIcons.Host.FileIconResult? left, Nickelony.Toolkit.NativeIcons.Host.FileIconResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.operator !=(Nickelony.Toolkit.NativeIcons.Host.IconInstallResult? left, Nickelony.Toolkit.NativeIcons.Host.IconInstallResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.Host.IconInstallResult.operator ==(Nickelony.Toolkit.NativeIcons.Host.IconInstallResult? left, Nickelony.Toolkit.NativeIcons.Host.IconInstallResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IcnsCodec.Decode(System.ReadOnlySpan<byte> icnsBytes) -> Nickelony.Toolkit.NativeIcons.IcnsDecodeResult!
+static Nickelony.Toolkit.NativeIcons.IcnsCodec.Encode(Nickelony.Toolkit.NativeIcons.IconImageSet! images) -> byte[]!
+static Nickelony.Toolkit.NativeIcons.IcnsCodec.SupportedSizes.get -> System.Collections.Generic.IReadOnlyList<int>!
+static Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.operator !=(Nickelony.Toolkit.NativeIcons.IcnsDecodeResult? left, Nickelony.Toolkit.NativeIcons.IcnsDecodeResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.operator ==(Nickelony.Toolkit.NativeIcons.IcnsDecodeResult? left, Nickelony.Toolkit.NativeIcons.IcnsDecodeResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IconFileCodec.Decode(System.ReadOnlySpan<byte> icoBytes) -> Nickelony.Toolkit.NativeIcons.IconImageSet!
+static Nickelony.Toolkit.NativeIcons.IconFileCodec.Encode(Nickelony.Toolkit.NativeIcons.IconImageSet! images) -> byte[]!
+static Nickelony.Toolkit.NativeIcons.IconFileCodec.MaxImageSize.get -> int
+static Nickelony.Toolkit.NativeIcons.IconImage.FromBitmap(Nickelony.Toolkit.NativeIcons.RasterImage! image) -> Nickelony.Toolkit.NativeIcons.IconImage!
+static Nickelony.Toolkit.NativeIcons.IconImage.FromPng(Nickelony.Toolkit.NativeIcons.RasterImage! image) -> Nickelony.Toolkit.NativeIcons.IconImage!
+static Nickelony.Toolkit.NativeIcons.IconImageSet.MaxCount.get -> int
+static Nickelony.Toolkit.NativeIcons.IconResizeResult.operator !=(Nickelony.Toolkit.NativeIcons.IconResizeResult? left, Nickelony.Toolkit.NativeIcons.IconResizeResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IconResizeResult.operator ==(Nickelony.Toolkit.NativeIcons.IconResizeResult? left, Nickelony.Toolkit.NativeIcons.IconResizeResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IconTargetResult.operator !=(Nickelony.Toolkit.NativeIcons.IconTargetResult? left, Nickelony.Toolkit.NativeIcons.IconTargetResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IconTargetResult.operator ==(Nickelony.Toolkit.NativeIcons.IconTargetResult? left, Nickelony.Toolkit.NativeIcons.IconTargetResult? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IconThemeOptions.Default.get -> Nickelony.Toolkit.NativeIcons.IconThemeOptions!
+static Nickelony.Toolkit.NativeIcons.IconThemeOptions.operator !=(Nickelony.Toolkit.NativeIcons.IconThemeOptions? left, Nickelony.Toolkit.NativeIcons.IconThemeOptions? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IconThemeOptions.operator ==(Nickelony.Toolkit.NativeIcons.IconThemeOptions? left, Nickelony.Toolkit.NativeIcons.IconThemeOptions? right) -> bool
+static Nickelony.Toolkit.NativeIcons.IconThemeWriter.WriteAsync(string! rootPath, string! iconName, Nickelony.Toolkit.NativeIcons.IconImageSet! source, Nickelony.Toolkit.NativeIcons.IconThemeOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.NativeIcons.IconTargetResult!>!
+static Nickelony.Toolkit.NativeIcons.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes) -> Nickelony.Toolkit.NativeIcons.RasterImage!
+static Nickelony.Toolkit.NativeIcons.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes, int maxPixels) -> Nickelony.Toolkit.NativeIcons.RasterImage!
+static Nickelony.Toolkit.NativeIcons.PngCodec.DefaultMaxPixels.get -> int
+static Nickelony.Toolkit.NativeIcons.PngCodec.Encode(Nickelony.Toolkit.NativeIcons.RasterImage! image) -> byte[]!
+static Nickelony.Toolkit.NativeIcons.RasterImage.MaxSize.get -> int

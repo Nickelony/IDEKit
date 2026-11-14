@@ -77,7 +77,7 @@ public sealed record FileAssociationRequest
 	}
 
 	/// <summary>
-	/// The name of an icon of the icon theme, such as the one that <c>Nickelony.Toolkit.Icons</c> installs,
+	/// The name of an icon of the icon theme, such as the one that <c>Nickelony.Toolkit.NativeIcons</c> installs,
 	/// or <see langword="null"/> to use <see cref="IconPath"/>.
 	/// </summary>
 	/// <exception cref="ArgumentException">

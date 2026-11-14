@@ -13,7 +13,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.FileAssociation\Nickelony.Toolkit.FileAssociation.csproj" />
-		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.Icons\Nickelony.Toolkit.Icons.csproj" />
+		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.NativeIcons\Nickelony.Toolkit.NativeIcons.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

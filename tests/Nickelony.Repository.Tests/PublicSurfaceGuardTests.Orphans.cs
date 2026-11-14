@@ -198,147 +198,147 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Icons: ExecutableIconReader",
+			"Toolkit.NativeIcons: ExecutableIconReader",
 			"scenario: A launcher tool shows the icon of a game executable by reading its images from the file (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: ExecutableIconWriter",
+			"Toolkit.NativeIcons: ExecutableIconWriter",
 			"scenario: A project setup tool stamps the icon of a game onto the launcher executable it copies into a project (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconFileCodec",
+			"Toolkit.NativeIcons: IconFileCodec",
 			"scenario: A host converts the images of an executable to an .ico file, or reads an .ico file to stamp onto one (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconImage",
+			"Toolkit.NativeIcons: IconImage",
 			"scenario: A host decodes the PNG or bitmap bytes of one image of an icon with the imaging library it already uses (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconImageSet",
+			"Toolkit.NativeIcons: IconImageSet",
 			"scenario: A host picks the image of an icon that fits a size, or lists every image of it (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconTargetKind",
+			"Toolkit.NativeIcons: IconTargetKind",
 			"scenario: A build tool tells which kind of target a result describes when it writes several (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconTargetOutcome",
+			"Toolkit.NativeIcons: IconTargetOutcome",
 			"scenario: A build tool tells a written icon from a bundle that needs its property list converted first (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconTargetResult",
+			"Toolkit.NativeIcons: IconTargetResult",
 			"scenario: A build tool shows the files it wrote and the sizes it could not produce (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: ApplicationIconWriter",
+			"Toolkit.NativeIcons: ApplicationIconWriter",
 			"scenario: A release script on one machine writes the icon of an application for Windows, macOS and Linux from one 1024 pixel image (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: ApplicationIconRequest",
+			"Toolkit.NativeIcons: ApplicationIconRequest",
 			"scenario: A release script names the executable, the bundle and the Linux prefix to write, and the sizes of each (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: ApplicationIconResult",
+			"Toolkit.NativeIcons: ApplicationIconResult",
 			"scenario: A release script lists, for each platform, what was written and which sizes the source lacked (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconInstaller",
+			"Toolkit.NativeIcons: IconInstaller",
 			"scenario: An installer or a settings page makes the new icons of an application show up for the current user (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconInstallResult",
+			"Toolkit.NativeIcons: IconInstallResult",
 			"scenario: An installer shows the files it copied and the note about a missing icon cache tool (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconInstallOutcome",
+			"Toolkit.NativeIcons: IconInstallOutcome",
 			"scenario: An installer tells a finished installation from a system that does not do it (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: FileIconService",
+			"Toolkit.NativeIcons: FileIconService",
 			"scenario: A project manager shows the icon that the operating system gives a launcher executable, a document or a folder (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: FileIconRequest",
+			"Toolkit.NativeIcons: FileIconRequest",
 			"scenario: A host asks for the icon of a file at a pixel size, or refuses an SVG answer because it draws raster images only (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: FileIconResult",
+			"Toolkit.NativeIcons: FileIconResult",
 			"scenario: A host turns the PNG bytes or the ICO bytes of a file icon into its own image type (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: FileIconOutcome",
+			"Toolkit.NativeIcons: FileIconOutcome",
 			"scenario: A host tells a path with no icon from an operating system that offers no lookup (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: FileIconSizeKind",
+			"Toolkit.NativeIcons: FileIconSizeKind",
 			"scenario: A host asks for the small, large, extra large or jumbo icon of a file, as the Windows shell names the sizes (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconThemeOptions",
+			"Toolkit.NativeIcons: IconThemeOptions",
 			"scenario: A packaging tool chooses the sizes, the theme and the context folder of the icons it installs, and adds an SVG (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconThemeWriter",
+			"Toolkit.NativeIcons: IconThemeWriter",
 			"scenario: A packaging tool on any machine lays out the hicolor icon files of a Linux application in the staging folder of an AppImage, a package or a Flatpak (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: AppBundleIconOptions",
+			"Toolkit.NativeIcons: AppBundleIconOptions",
 			"scenario: A build tool names the icon file of a bundle and chooses the sizes of its .icns file (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: AppBundleIconWriter",
+			"Toolkit.NativeIcons: AppBundleIconWriter",
 			"scenario: A packaging tool on any machine puts the icon into a macOS application bundle (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: ExecutableIconWriteOptions",
+			"Toolkit.NativeIcons: ExecutableIconWriteOptions",
 			"scenario: A build tool writes the icon of a launcher under the group id and image ids that its own tooling expects (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: RasterImage",
+			"Toolkit.NativeIcons: RasterImage",
 			"scenario: A host reads the pixels of an icon image for its own imaging library, or scales one large image to the sizes a platform wants (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: PngCodec",
+			"Toolkit.NativeIcons: PngCodec",
 			"scenario: A build tool reads or writes the PNG files of an icon without an imaging library (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IconResizeResult",
+			"Toolkit.NativeIcons: IconResizeResult",
 			"scenario: A build tool turns one large image into the sizes a platform wants and tells the user which sizes it could not produce (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IcnsCodec",
+			"Toolkit.NativeIcons: IcnsCodec",
 			"scenario: A build tool writes the .icns file of a macOS application, or reads one to convert its images (ShellIntegrationGuide)."
 		),
 
 		(
-			"Toolkit.Icons: IcnsDecodeResult",
+			"Toolkit.NativeIcons: IcnsDecodeResult",
 			"scenario: A build tool lists the entries of an .icns file that it could not convert (ShellIntegrationGuide)."
 		),
 
