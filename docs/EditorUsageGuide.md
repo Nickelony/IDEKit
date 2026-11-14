@@ -362,6 +362,28 @@ textView.Redraw();
 - `CodeActionMargin` is not a palette member, because it lives in the language-features binding. It starts with a
   neutral gray icon rather than a sample color, and a host sets `IconBrush` on the `CodeActionPresenter.Margin` it gets.
 
+## Gutter
+
+`EditorGutter.Apply(editor)` gives the gutter of an editor the spacing of a code editor, and returns a handle that puts the
+margins of the engine back when it is disposed:
+
+```csharp
+IDisposable gutter = EditorGutter.Apply(editor, new EditorGutterOptions { TextPadding = 10 });
+```
+
+- **The line numbers are padded and the caret line is marked.** The call replaces the line number margin of the engine with
+  one that has `LineNumberLeftPadding` and `LineNumberRightPadding` around the numbers and draws the number of the caret line
+  in a stronger color. While no theme defines that color, the number takes the color of the text of the editor.
+- **The dotted line goes, and a spacer holds the text padding.** The spacer is the last margin of the gutter and is
+  `TextPadding` wide; `KeepSeparator` keeps the dotted line, and a `TextPadding` of `0` adds no spacer.
+- **The shape survives what the engine and the host do to the list.** A toggle of `ShowLineNumbers` creates a new line number
+  margin that the call replaces at the index the engine gave it, so a host that moves its own margins to the front of the
+  gutter after each toggle finds them where it put them, and a margin that joins later, such as the folding margin, is placed
+  before the spacer.
+- **The list is reshaped after its change event.** The list refuses a change made inside the event, so the call reshapes it
+  on the dispatcher of the editor before the next frame. Call it on the thread of the editor.
+- **A second call replaces the first.** `Apply` disposes the earlier handle of the same editor.
+
 ## Line height
 
 `EditorSurface.SetLineHeightRatio(editor, 1.35)` makes a line at least 1.35 times the font size tall, which is the height that

@@ -127,6 +127,19 @@ Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPen.set ->
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.FoldingChevronMargin() -> void
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.FoldingManager.get -> AvaloniaEdit.Folding.FoldingManager?
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.FoldingManager.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutter
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions!
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.EditorGutterOptions() -> void
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.Equals(Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions? other) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.KeepSeparator.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.KeepSeparator.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.LineNumberLeftPadding.get -> double
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.LineNumberLeftPadding.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.LineNumberRightPadding.get -> double
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.LineNumberRightPadding.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.TextPadding.get -> double
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.TextPadding.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.GetNamedColor(string! name) -> AvaloniaEdit.Highlighting.HighlightingColor?
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.GetNamedRuleSet(string! name) -> AvaloniaEdit.Highlighting.HighlightingRuleSet?
@@ -265,6 +278,9 @@ override Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.Equals(object? obj) ->
 override Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Avalonia.Diff.DiffTheme.ToString() -> string!
 override Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.Render(Avalonia.Media.DrawingContext! context) -> void
+override Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.ToString() -> string!
 override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.DrawMarker(Avalonia.Media.DrawingContext! drawingContext, AvaloniaEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
 override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.OnPointerExited(Avalonia.Input.PointerEventArgs! e) -> void
 override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.OnPointerMoved(Avalonia.Input.PointerEventArgs! e) -> void
@@ -517,6 +533,10 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarToggleForegro
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererCurrentMatchBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererMatchBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.ThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutter.Apply(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions? options = null) -> System.IDisposable!
+static Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.Default.get -> Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions!
+static Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.operator !=(Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions? left, Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.operator ==(Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions? left, Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions? right) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.ApplyStyle(AvaloniaEdit.TextEditor! editor) -> void
 static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.GetLineHeightRatio(AvaloniaEdit.TextEditor! editor) -> double
 static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.SetLineHeightRatio(AvaloniaEdit.TextEditor! editor, double value) -> void

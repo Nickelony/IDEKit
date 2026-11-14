@@ -38,6 +38,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor.Wpf: EditorGutterOptions",
+			"scenario: A host sets the space around the line numbers and before the text, or keeps the dotted line of the engine, where the sample takes the defaults (EditorUsageGuide)."
+		),
+
+		(
+			"CodeKit.Editor.Avalonia: EditorGutterOptions",
+			"scenario: A host sets the space around the line numbers and before the text, or keeps the dotted line of the engine, where the sample takes the defaults (EditorUsageGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Wpf: CodeActionPresentationOptions",
 			"scenario: A host that replaces the menu of the code actions with its own passes a MenuFactory in the presentation options (EditorLanguageFeaturesGuide)."
 		),

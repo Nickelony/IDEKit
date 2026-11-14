@@ -127,6 +127,19 @@ Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ChevronPen.set -> void
 Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingChevronMargin() -> void
 Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingManager.get -> ICSharpCode.AvalonEdit.Folding.FoldingManager?
 Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FoldingManager.set -> void
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutter
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions!
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.EditorGutterOptions() -> void
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.Equals(Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions? other) -> bool
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.KeepSeparator.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.KeepSeparator.init -> void
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.LineNumberLeftPadding.get -> double
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.LineNumberLeftPadding.init -> void
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.LineNumberRightPadding.get -> double
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.LineNumberRightPadding.init -> void
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.TextPadding.get -> double
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.TextPadding.init -> void
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.GetNamedColor(string! name) -> ICSharpCode.AvalonEdit.Highlighting.HighlightingColor?
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.GetNamedRuleSet(string! name) -> ICSharpCode.AvalonEdit.Highlighting.HighlightingRuleSet?
@@ -264,6 +277,9 @@ override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnIconClicked(ICS
 override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Wpf.Diff.DiffTheme.ToString() -> string!
+override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.ToString() -> string!
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.HitTestCore(System.Windows.Media.PointHitTestParameters! hitTestParameters) -> System.Windows.Media.HitTestResult!
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnMouseLeave(System.Windows.Input.MouseEventArgs! e) -> void
@@ -521,6 +537,10 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarToggleForegroundCh
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererCurrentMatchBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererMatchBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.LightThemeUri.get -> System.Uri!
+static Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutter.Apply(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions? options = null) -> System.IDisposable!
+static Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.Default.get -> Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions!
+static Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.operator !=(Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions? left, Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.operator ==(Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions? left, Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions? right) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.ApplyStyle(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
 static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.GetLineHeightRatio(ICSharpCode.AvalonEdit.TextEditor! editor) -> double
 static Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.SetLineHeightRatio(ICSharpCode.AvalonEdit.TextEditor! editor, double value) -> void

@@ -66,6 +66,8 @@ Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
 
 EditorSurface.ApplyStyle(editor);
 EditorSurface.SetLineHeightRatio(editor, 1.35); // a line is at least 1.35 times the font size tall
+
+IDisposable gutter = EditorGutter.Apply(editor); // padded line numbers, a marked caret line and a padded text edge
 ```
 
 ## Remarks

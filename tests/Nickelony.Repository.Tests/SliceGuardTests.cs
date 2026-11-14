@@ -32,6 +32,7 @@ public sealed class SliceGuardTests
 	private static readonly AllowList s_bindingOnlySlices = new(
 		"binding-only slices",
 		("Breadcrumbs", "The bar and the factory that show the symbol path of a caret, which exist only against an engine's controls."),
+		("Gutter", "The spacing of the list of margins left of a text area, which exists only against an engine's margins and the change event of its list."),
 		("Rendering", "Text-run styling types that exist only against an engine's rendering types."),
 		("StickyScroll", "The strip and the factory that pin header lines over a text view, which exist only against an engine's controls.")
 	);

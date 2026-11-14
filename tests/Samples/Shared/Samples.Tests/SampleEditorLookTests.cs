@@ -37,7 +37,8 @@ public sealed class SampleEditorLookTests
 
 				Assert.IsTrue(workbench.Tabs.ModernLookEnabled);
 				Assert.IsTrue(pane.Session.Look.IsModern);
-				Assert.HasCount(1, margins.OfType<SampleLineNumberMargin>().ToArray());
+				Assert.HasCount(1, margins.OfType<LineNumberMargin>().ToArray());
+				Assert.AreNotEqual(typeof(LineNumberMargin), margins.OfType<LineNumberMargin>().Single().GetType());
 				Assert.IsFalse(margins.Any(margin => DottedLineMargin.IsDottedLineMargin(margin)));
 				Assert.IsTrue(pane.Editor.Options.HighlightCurrentLine);
 				Assert.IsNull(pane.Editor.TextArea.SelectionBorder);
@@ -64,15 +65,15 @@ public sealed class SampleEditorLookTests
 
 				Assert.IsFalse(workbench.Tabs.ModernLookEnabled);
 				Assert.IsFalse(pane.Session.Look.IsModern);
-				Assert.IsEmpty(margins.OfType<SampleLineNumberMargin>().ToArray());
 				Assert.HasCount(1, margins.OfType<LineNumberMargin>().ToArray());
+				Assert.AreEqual(typeof(LineNumberMargin), margins.OfType<LineNumberMargin>().Single().GetType());
 				Assert.HasCount(1, margins.Where(margin => DottedLineMargin.IsDottedLineMargin(margin)).ToArray());
 				Assert.IsFalse(pane.Editor.Options.HighlightCurrentLine);
 
 				workbench.Commands.RunCommand(SampleCommandIds.ToggleModernLook);
 
 				Assert.IsTrue(pane.Session.Look.IsModern);
-				Assert.HasCount(1, margins.OfType<SampleLineNumberMargin>().ToArray());
+				Assert.AreNotEqual(typeof(LineNumberMargin), margins.OfType<LineNumberMargin>().Single().GetType());
 				Assert.IsFalse(margins.Any(margin => DottedLineMargin.IsDottedLineMargin(margin)));
 
 				return Task.CompletedTask;

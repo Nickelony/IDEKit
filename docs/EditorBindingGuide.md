@@ -258,9 +258,15 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   `Nickelony.Toolkit.AsyncCoordination.Avalonia` implements it over the toolkit dispatcher, so shared controller
   code never names a toolkit dispatcher type.
 - **A binding writes no dispatcher adapter of its own.** It references the package of its toolkit.
+- **The gutter** (`EditorGutter`) shapes the list of margins of one toolkit's text area. It names the engine's line number
+  margin, its dotted line and the change event of the list, so it has no engine-free half.
 - **Margins and renderers** (`LineStatusMarginBase`-derived margins,
   `DiagnosticsRenderer`) draw into one toolkit's visual layers: the margins derive from the engine's
   `AbstractMargin`, and the renderer implements `IBackgroundRenderer`.
+- **Code that reacts to a change of `TextArea.LeftMargins` changes the list after the event.** The list refuses a change
+  that is made while it raises its change event once the text area and another handler are subscribed, so a margin that
+  joins or leaves is handled on the dispatcher, as `EditorGutter` does, and a margin that must not draw a frame is hidden
+  at once instead of being moved.
 - **Input services** bind to one toolkit's event shapes (text-entering, preview key,
   mouse) - `AutoClosingService` is the reference.
 - **Text-area glue** such as `TextAreaNavigationExtensions` and `TextEditorNavigationExtensions`

@@ -248,6 +248,7 @@ public sealed class VocabularyGuardTests
 				"Extension",
 				"File",
 				"Group",
+				"Gutter",
 				"Hash",
 				"Hunk",
 				"Identity",
