@@ -610,6 +610,21 @@ merge view scroll level; find works inside a diff; and a command jumps from a ch
 Done when a conflict whose sides change different words resolves with one command in both bindings, the bands
 follow the panes as they scroll, and jump to source opens the file at the change.
 
+### THEMING-2 - Key the look values that code still holds, and add hover and focus keys
+**Value 40 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+Some look values sit in code where no key or style reaches them: the opacities and the gap of
+`CompletionItemAdapter`, the local gray background of the Avalonia toolbar separator in
+`CommandSurfaceEmitter`, the margin and the assistant background of the internal `ChatMessageElement`, the 0.5
+opacity of a disabled button in the find bar and the change review panel, and the 0.5 of
+`DiagnosticTagColorizerUnnecessaryOpacity`. No row of a list has a hover key and no input a focus key, and
+`ChangeReviewPanelButtonBackgroundHover` covers pressed as well. A WPF host that follows Windows high contrast
+merges and removes the Dark dictionaries of each package by hand; a helper that follows
+`SystemParameters.HighContrast` for every referenced package would do it once.
+
+Done when each value above reads a key with entries in every variant, the new hover, pressed and focus keys
+exist in both engines, and a WPF sample switches into and out of high contrast through the helper.
+
 ### TREELIST-8 - Follow a move that replaces a file, and copy unsaved text, in the document-store bridge
 **Value 35 · M · feature · Nickelony.CodeKit.Documents.Views.TreeList**
 
@@ -621,6 +636,21 @@ text of its source.
 
 Done when a move that replaces a file leaves one document at the new path and none at the old one, and a copy of a file with unsaved text
 holds that text.
+
+### THEMING-3 - Close the guard and document gaps of the lookless surface
+**Value 35 · S · test · Nickelony.Repository.Tests**
+
+The state guard of `LooklessParityGuardTests` reads the WPF triggers into Avalonia only, so an Avalonia
+pseudo-class with no WPF state (the `:move`, `:copy` and `:link` of the drop hint, which no theme selects)
+passes unchecked, and the Classic check reads only `Color` attributes. An allow-list row says AvaloniaEdit
+builds no completion tooltip, though AvaloniaEdit 12 shows the description in its own
+`CompletionTipContentControl` that no key styles (the gap itself is EDITOR-110). The key table of the theming
+guide omits the find matches, the diff and merge tints and the diagnostic tag colorizer, and its guard checks
+only the surfaces it already lists; three readmes lack the high-contrast rule, and the guide repeats the 1.35
+line-height ratio that `EditorSurface` owns.
+
+Done when the state guard reads both directions, the Classic check reads every value kind, the allow-list
+reason is true, and the guide and readmes list every key and the high-contrast rule once.
 
 ## Plan for 1.4
 
@@ -1329,6 +1359,19 @@ neutral `Nickelony.Toolkit.Colors` would let both drop the reference. The move i
 change for the editor packages that name the type.
 
 Done when `TextMate` and `Markdown` do not reference `Editor`.
+
+### THEMING-4 - One property word and one state position in every resource key
+**Value 30 · M · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+The key rule is `{Owner}{Element}{Property}{State}`, but the state is not always last
+(`FindMatchRendererCurrentMatchBrush`, `QuickPickBoxRowOpacityDimmed`), an enum value is a suffix in the chat
+keys and a prefix in the message box keys, one concept has several words (Secondary and Muted, Row and
+ListItem, Chrome, Frame and Window), and `LineStatusIconMarginBaseIconBrush` carries `Base` into a host-facing
+key. Each rename is cheap before publication and breaks a host theme after it.
+
+Depends on: lands before publication or waits for a major version.
+
+Done when every key follows one word per concept and the state last, and a guard rejects the forms above.
 
 ### V2-7 - A theme catalog without an editor
 **Value 25 · S · design · Nickelony.CodeKit.Editor**
