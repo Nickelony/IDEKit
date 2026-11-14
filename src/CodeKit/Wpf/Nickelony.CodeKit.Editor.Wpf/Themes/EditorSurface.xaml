@@ -13,12 +13,136 @@
 	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
 	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionCornerRadius}">3</sys:Double>
+	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThickness}">14</sys:Double>
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceStyle}" TargetType="{x:Type ae:TextEditor}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceBackground}}" />
 		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceForeground}}" />
 		<Setter Property="LineNumbersForeground" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceLineNumbersForeground}}" />
 		<Setter Property="themes:EditorSurface.LineHeightRatio" Value="1.35" />
+
+		<!--
+			Implicit styles of the scroll bars and the scroll viewer inside the editor, which the resources of this style keep from every other scroll bar of the
+			host: thin bars with no arrows that float over the text instead of taking a column beside it.
+		-->
+		<Style.Resources>
+			<Style x:Key="{x:Type ScrollBar}" TargetType="{x:Type ScrollBar}">
+				<Setter Property="Background" Value="Transparent" />
+				<Setter Property="SnapsToDevicePixels" Value="True" />
+				<Setter Property="Template">
+					<Setter.Value>
+						<ControlTemplate TargetType="{x:Type ScrollBar}">
+							<Grid Background="Transparent">
+								<Track x:Name="PART_Track" IsDirectionReversed="True">
+									<Track.DecreaseRepeatButton>
+										<RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False" IsTabStop="False">
+											<RepeatButton.Template>
+												<ControlTemplate TargetType="{x:Type RepeatButton}">
+													<Border Background="Transparent" />
+												</ControlTemplate>
+											</RepeatButton.Template>
+										</RepeatButton>
+									</Track.DecreaseRepeatButton>
+									<Track.IncreaseRepeatButton>
+										<RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False" IsTabStop="False">
+											<RepeatButton.Template>
+												<ControlTemplate TargetType="{x:Type RepeatButton}">
+													<Border Background="Transparent" />
+												</ControlTemplate>
+											</RepeatButton.Template>
+										</RepeatButton>
+									</Track.IncreaseRepeatButton>
+									<Track.Thumb>
+										<Thumb MinHeight="28" MinWidth="28">
+											<Thumb.Template>
+												<ControlTemplate TargetType="{x:Type Thumb}">
+													<Border
+														x:Name="Bar"
+														Margin="3"
+														Background="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackground}}"
+														CornerRadius="3"
+													/>
+													<ControlTemplate.Triggers>
+														<Trigger Property="IsMouseOver" Value="True">
+															<Setter TargetName="Bar" Property="Background" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover}}" />
+														</Trigger>
+														<Trigger Property="IsDragging" Value="True">
+															<Setter TargetName="Bar" Property="Background" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed}}" />
+														</Trigger>
+													</ControlTemplate.Triggers>
+												</ControlTemplate>
+											</Thumb.Template>
+										</Thumb>
+									</Track.Thumb>
+								</Track>
+							</Grid>
+							<ControlTemplate.Triggers>
+								<Trigger Property="Orientation" Value="Horizontal">
+									<Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+								</Trigger>
+							</ControlTemplate.Triggers>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+				<Style.Triggers>
+					<Trigger Property="Orientation" Value="Vertical">
+						<Setter Property="Width" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThickness}}" />
+						<Setter Property="MinWidth" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThickness}}" />
+					</Trigger>
+					<Trigger Property="Orientation" Value="Horizontal">
+						<Setter Property="Height" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThickness}}" />
+						<Setter Property="MinHeight" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThickness}}" />
+					</Trigger>
+				</Style.Triggers>
+			</Style>
+
+			<Style x:Key="{x:Type ScrollViewer}" TargetType="{x:Type ScrollViewer}">
+				<Setter Property="Template">
+					<Setter.Value>
+						<ControlTemplate TargetType="{x:Type ScrollViewer}">
+							<Grid Background="{TemplateBinding Background}">
+								<ScrollContentPresenter
+									x:Name="PART_ScrollContentPresenter"
+									Margin="{TemplateBinding Padding}"
+									CanContentScroll="{TemplateBinding CanContentScroll}"
+									CanHorizontallyScroll="False"
+									CanVerticallyScroll="False"
+									Content="{TemplateBinding Content}"
+									ContentTemplate="{TemplateBinding ContentTemplate}"
+								/>
+								<ScrollBar
+									x:Name="PART_VerticalScrollBar"
+									HorizontalAlignment="Right"
+									Cursor="Arrow"
+									Maximum="{TemplateBinding ScrollableHeight}"
+									Orientation="Vertical"
+									ViewportSize="{TemplateBinding ViewportHeight}"
+									Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+									Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+								/>
+
+								<!-- The horizontal bar stops where the vertical bar starts, so the two never cross: the second column is as wide as the vertical bar. -->
+								<Grid VerticalAlignment="Bottom">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="{Binding ActualWidth, ElementName=PART_VerticalScrollBar}" />
+									</Grid.ColumnDefinitions>
+									<ScrollBar
+										x:Name="PART_HorizontalScrollBar"
+										Cursor="Arrow"
+										Maximum="{TemplateBinding ScrollableWidth}"
+										Orientation="Horizontal"
+										ViewportSize="{TemplateBinding ViewportWidth}"
+										Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"
+										Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+									/>
+								</Grid>
+							</Grid>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+			</Style>
+		</Style.Resources>
 	</Style>
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceTextAreaStyle}" TargetType="{x:Type aeEditing:TextArea}">

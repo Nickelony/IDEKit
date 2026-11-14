@@ -17,7 +17,8 @@ namespace Nickelony.Repository.Tests;
 /// A drawn surface passes a key and a fallback to <c>ThemeResourceSource</c>, <c>ThemePenSource</c>,
 /// <c>ThemedTextRunStyle</c> or the constructor of <c>LineStatusIconMarginBase</c>. The fallback is a static field named <c>s_fallback...</c>
 /// of the same file, written as an <c>ArgbColor</c> or an engine <c>Color</c>, which the guard reads as text and compares with the Light entry
-/// of the key in both engines. A key that no theme defines is skipped.
+/// of the key in both engines. A key that no theme defines is skipped. The guard reads the files below <c>shared</c> and the theme folder of the
+/// Avalonia editor package, where the scroll bar follower lives.
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
 {
@@ -53,7 +54,9 @@ public sealed partial class LooklessParityGuardTests
 				avaloniaLight[key] = color;
 		}
 
-		foreach (string file in RepositoryModel.EnumerateFiles(RepositoryPaths.Below("shared"), "*.cs"))
+		string[] roots = [RepositoryPaths.Below("shared"), RepositoryPaths.Below("src", "CodeKit", "Avalonia", "Nickelony.CodeKit.Editor.Avalonia", "Themes")];
+
+		foreach (string file in roots.SelectMany(root => RepositoryModel.EnumerateFiles(root, "*.cs")))
 		{
 			string text = File.ReadAllText(file);
 

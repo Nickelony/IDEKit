@@ -62,6 +62,18 @@ public static class EditorResourceKeys
 	/// <summary>The color of the number of the line with the caret, which stands out from the other line numbers.</summary>
 	public static ResourceKey EditorSurfaceLineNumbersForegroundActive { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLineNumbersForegroundActive));
 
+	/// <summary>The fill of the thumb of a scroll bar of the editor.</summary>
+	public static ResourceKey EditorSurfaceScrollBarThumbBackground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackground));
+
+	/// <summary>The fill of the thumb of a scroll bar of the editor while the pointer is over it.</summary>
+	public static ResourceKey EditorSurfaceScrollBarThumbBackgroundHover { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackgroundHover));
+
+	/// <summary>The fill of the thumb of a scroll bar of the editor while it is dragged.</summary>
+	public static ResourceKey EditorSurfaceScrollBarThumbBackgroundPressed { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackgroundPressed));
+
+	/// <summary>The width of the vertical scroll bar of the editor and the height of the horizontal one, in device-independent pixels.</summary>
+	public static ResourceKey EditorSurfaceScrollBarThickness { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThickness));
+
 	/// <summary>The fill of the selected text.</summary>
 	public static ResourceKey EditorSurfaceSelectionBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionBrush));
 

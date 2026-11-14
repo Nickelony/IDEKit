@@ -81,6 +81,10 @@ public static class EditorSurface
 #endif // AVALONIAEDIT
 
 		CurrentLineBorderFollower.Follow(editor.TextArea.TextView);
+
+#if AVALONIAEDIT
+		ScrollBarResourceFollower.Follow(editor);
+#endif // AVALONIAEDIT
 	}
 
 #if AVALONIAEDIT

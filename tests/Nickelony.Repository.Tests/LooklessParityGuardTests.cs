@@ -262,6 +262,10 @@ public sealed partial class LooklessParityGuardTests
 
 				HashSet<string> triggers = [.. StateTriggers(wpfFile, type)];
 
+				// A theme file whose templates belong to another control, such as the scroll bar styles inside the editor theme, has no control of its own to check.
+				if (triggers.Count == 0)
+					continue;
+
 				string avaloniaText = File.Exists(avaloniaFile) ? File.ReadAllText(avaloniaFile) : string.Empty;
 				string code = File.ReadAllText(AvaloniaCodeFile(package, type));
 

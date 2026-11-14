@@ -13,6 +13,9 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceLineNumbersForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackground}" Color="{x:Static SystemColors.ControlDarkColor}" Opacity="0.4" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover}" Color="{x:Static SystemColors.ControlDarkColor}" Opacity="0.7" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed}" Color="{x:Static SystemColors.ControlDarkColor}" Opacity="0.9" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.4" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBackground}" Color="{x:Static SystemColors.GrayTextColor}" Opacity="0.25" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceCurrentLineBorderBrush}" Color="{x:Static SystemColors.GrayTextColor}" />

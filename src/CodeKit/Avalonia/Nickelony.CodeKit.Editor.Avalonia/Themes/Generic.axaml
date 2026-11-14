@@ -35,6 +35,16 @@
 		<Setter Property="Foreground" Value="{DynamicResource EditorSurfaceForeground}" />
 		<Setter Property="LineNumbersForeground" Value="{DynamicResource EditorSurfaceLineNumbersForeground}" />
 		<Setter Property="themes:EditorSurface.LineHeightRatio" Value="1.35" />
+
+	</Style>
+
+	<!-- The scroll bars of the editor have no arrows. Their size and colors are resources that ApplyStyle keeps in the resources of the editor, because a resource of a style reaches every control of the host. -->
+	<Style Selector="ae|TextEditor.nickelony-editor-surface ScrollBar /template/ RepeatButton#PART_LineUpButton">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+
+	<Style Selector="ae|TextEditor.nickelony-editor-surface ScrollBar /template/ RepeatButton#PART_LineDownButton">
+		<Setter Property="IsVisible" Value="False" />
 	</Style>
 
 	<Style Selector="aeEditing|TextArea.nickelony-editor-surface">

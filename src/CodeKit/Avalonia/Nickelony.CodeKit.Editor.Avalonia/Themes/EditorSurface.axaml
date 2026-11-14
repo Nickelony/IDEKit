@@ -4,6 +4,7 @@
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
 	<x:Double x:Key="EditorSurfaceSelectionCornerRadius">3</x:Double>
+	<x:Double x:Key="EditorSurfaceScrollBarThickness">14</x:Double>
 
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
@@ -11,6 +12,9 @@
 			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#6E7681" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForegroundActive" Color="#171184" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackground" Color="#66646464" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundHover" Color="#B3646464" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundPressed" Color="#99000000" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#ADD6FF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#F2F2F2" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#EEEEEE" />
@@ -24,6 +28,9 @@
 			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#858585" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForegroundActive" Color="#CCCCCC" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackground" Color="#66797979" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundHover" Color="#B3646464" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundPressed" Color="#66BFBFBF" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#264F78" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#2A2D2E" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#282828" />
@@ -37,6 +44,9 @@
 			<SolidColorBrush x:Key="EditorSurfaceForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForeground" Color="#CCCCCC" />
 			<SolidColorBrush x:Key="EditorSurfaceLineNumbersForegroundActive" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackground" Color="#99FFFFFF" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundHover" Color="#CCFFFFFF" />
+			<SolidColorBrush x:Key="EditorSurfaceScrollBarThumbBackgroundPressed" Color="#FFFFFFFF" />
 			<SolidColorBrush x:Key="EditorSurfaceSelectionBrush" Color="#661AEBFF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBackground" Color="#33FFFFFF" />
 			<SolidColorBrush x:Key="EditorSurfaceCurrentLineBorderBrush" Color="#F38518" />
