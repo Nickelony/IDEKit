@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
@@ -33,6 +34,28 @@ internal static class CodeActionTestHelpers
 	/// <param name="item">The menu item.</param>
 	/// <returns>The name a screen reader or a drive tool reads.</returns>
 	internal static string GetItemAutomationName(MenuItem item) => UIElementAutomationPeer.CreatePeerForElement(item).GetName();
+
+	/// <summary>Gives the keyboard focus to a menu item, as the user does with the arrow keys.</summary>
+	/// <param name="item">The menu item.</param>
+	internal static void FocusItem(MenuItem item) => Assert.IsTrue(item.Focus());
+
+	/// <summary>Returns the title of the item of the menu that holds the keyboard focus.</summary>
+	/// <param name="menu">The code-action menu.</param>
+	/// <returns>The title, or <see langword="null"/> when no item of the menu holds the focus.</returns>
+	internal static string? FocusedItemTitle(ContextMenu menu) =>
+		menu.Items.OfType<MenuItem>().FirstOrDefault(item => item.IsKeyboardFocusWithin)?.Header is TextBlock header ? header.Text : null;
+
+	/// <summary>Counts the times the text area of an editor takes the keyboard focus from now on.</summary>
+	/// <param name="editor">The editor to watch.</param>
+	/// <returns>A function that reads the count.</returns>
+	internal static Func<int> CountEditorFocusGains(TextEditor editor)
+	{
+		int gains = 0;
+
+		editor.TextArea.GotKeyboardFocus += (_, _) => gains++;
+
+		return () => gains;
+	}
 
 	/// <summary>Closes the menu the way the user does, without the presenter asking.</summary>
 	/// <param name="menu">The code-action menu.</param>

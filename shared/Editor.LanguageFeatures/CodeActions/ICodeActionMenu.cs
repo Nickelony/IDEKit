@@ -20,8 +20,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// <remarks>
 /// <para>
 /// A <see cref="CodeActionPresenter"/> drives the menu from the text area's thread and disposes it with the presenter. It calls <see cref="TryOpen"/>
-/// for each open gesture and <see cref="Close"/> when the controller replaces or clears the action set, so the menu never shows stale items.
-/// Read <see cref="IsOpen"/> instead of waiting for an event, because the menu closes itself when the user dismisses it.
+/// for each open gesture, and when the controller replaces the action set it calls <see cref="TryRefresh"/> or <see cref="Close"/>, so the menu
+/// never shows stale items. Read <see cref="IsOpen"/> instead of waiting for an event, because the menu closes itself when the user dismisses it.
 /// </para>
 /// <para>
 /// The default menu is a themed context menu that restores the focus of the editor when it closes; a replacement does that itself.
@@ -42,6 +42,18 @@ public interface ICodeActionMenu : IDisposable
 	/// </param>
 	/// <returns><see langword="true"/> when the menu is showing the actions; otherwise, <see langword="false"/>.</returns>
 	bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked);
+
+	/// <summary>Shows other actions in the open menu without closing it.</summary>
+	/// <param name="actions">The actions to present, in order, as <see cref="TryOpen"/> takes them.</param>
+	/// <returns>
+	/// <see langword="true"/> when the open menu now shows the actions; <see langword="false"/> when the menu is not open or cannot change
+	/// its actions in place, which the presenter answers by closing it.
+	/// </returns>
+	/// <remarks>
+	/// The menu keeps the keyboard focus and the user's place: the item the user is on stays when an action of the same title is still offered,
+	/// and a menu that cannot do that returns <see langword="false"/> instead. The callback of <see cref="TryOpen"/> serves the new actions.
+	/// </remarks>
+	bool TryRefresh(IReadOnlyList<CodeAction> actions);
 
 	/// <summary>Closes the menu when it is open.</summary>
 	void Close();

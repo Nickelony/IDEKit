@@ -37,11 +37,13 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.Dispose()
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.IsMenuOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.Margin.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin!
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.TryOpenMenu() -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.TryOpenMenu(System.Windows.Point anchor) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionPresenter.TryOpenMenu(int lineNumber, System.Windows.Point anchor) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.Close() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.TryOpen(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! actions, System.Windows.Point anchor, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome>!>! invoked) -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.ICodeActionMenu.TryRefresh(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>! actions) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs.Anchor.get -> System.Windows.Point
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.IndicatorPressedEventArgs.LineNumber.get -> int

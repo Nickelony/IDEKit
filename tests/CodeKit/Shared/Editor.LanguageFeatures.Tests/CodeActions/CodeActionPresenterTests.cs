@@ -301,6 +301,39 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
+	public void TryOpenMenuAtPoint_WithActions_OpensTheMenuAtThePointWhateverLineTheActionsBelongTo()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		host.Editor.CaretOffset = 4;
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.IsTrue(presenter.TryOpenMenu(new Point(12.0, 34.0)));
+
+		ContextMenu menu = host.Menus[^1];
+
+		Assert.AreEqual(12.0, menu.HorizontalOffset);
+		Assert.AreEqual(34.0, menu.VerticalOffset);
+	}
+
+	[TestMethod]
+	public void TryOpenMenuAtPoint_WithoutActions_ReturnsFalse()
+	{
+		using var host = new CodeActionPresenterTestHost();
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Assert.IsFalse(presenter.TryOpenMenu(new Point(1.0, 1.0)));
+		Assert.IsFalse(presenter.IsMenuOpen);
+	}
+
+	[TestMethod]
 	public void TryOpenMenuAtAnchor_LineWithoutIndicator_ReturnsFalse()
 	{
 		using var host = new CodeActionPresenterTestHost
@@ -488,7 +521,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_ReopensTheMenuAtTheSameAnchorWithTheNewItems()
+	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_ReplacesTheItemsOfTheOpenMenuInPlace()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -501,8 +534,8 @@ public sealed class CodeActionPresenterTests
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 		Assert.IsTrue(presenter.TryOpenMenu());
 
-		ContextMenu staleMenu = host.Menus[^1];
-		var staleOffsets = new Point(staleMenu.HorizontalOffset, staleMenu.VerticalOffset);
+		ContextMenu openMenu = host.Menus[^1];
+		var openOffsets = new Point(openMenu.HorizontalOffset, openMenu.VerticalOffset);
 		CodeAction replacement = CodeActionPresenterTestHost.CreateItem("Extract expression");
 
 		host.RequestCodeActionsAsync = (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([replacement]);
@@ -510,11 +543,187 @@ public sealed class CodeActionPresenterTests
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 
 		Assert.IsTrue(presenter.IsMenuOpen);
-
-		ContextMenu refreshed = host.Menus[^1];
-
-		Assert.AreEqual(staleOffsets, new Point(refreshed.HorizontalOffset, refreshed.VerticalOffset));
+		Assert.HasCount(1, host.Menus);
+		Assert.AreEqual(1, openMenu.Items.Count);
+		Assert.AreEqual("Extract expression", ((TextBlock)((MenuItem)openMenu.Items[0]!).Header!).Text);
+		Assert.AreEqual(openOffsets, new Point(openMenu.HorizontalOffset, openMenu.VerticalOffset));
 		Assert.AreSame(replacement, controller.Actions[0]);
+	}
+
+	[TestMethod]
+	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_RunsTheNewActionWhenItsItemIsClicked()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		CodeAction replacement = CodeActionPresenterTestHost.CreateItem("Extract expression");
+
+		host.RequestCodeActionsAsync = (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([replacement]);
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		((MenuItem)host.Menus[^1].Items[0]!).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+		DispatcherTestHelpers.PumpUntil(() => host.Executed.Count == 1);
+
+		Assert.AreSame(replacement, host.Executed[0]);
+	}
+
+	[TestMethod]
+	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_MovesNoKeyboardFocusToTheEditorAndKeepsItInTheMenu()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem("Fix it"),
+					CodeActionPresenterTestHost.CreateItem("Extract expression"),
+				]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+
+		TestWindowActivation.Activate(host.HostWindow);
+		host.Editor.TextArea.Focus();
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		ContextMenu menu = host.Menus[^1];
+
+		DispatcherTestHelpers.PumpUntilIdle();
+		CodeActionTestHelpers.FocusItem((MenuItem)menu.Items[1]!);
+
+		Func<int> editorFocusGains = CodeActionTestHelpers.CountEditorFocusGains(host.Editor);
+
+		host.RequestCodeActionsAsync = static (_, _) =>
+			Task.FromResult<IReadOnlyList<CodeAction>>([
+				CodeActionPresenterTestHost.CreateItem("Inline variable"),
+				CodeActionPresenterTestHost.CreateItem("Extract expression"),
+			]);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(presenter.IsMenuOpen);
+		Assert.AreEqual(0, editorFocusGains());
+		Assert.AreEqual("Extract expression", CodeActionTestHelpers.FocusedItemTitle(menu));
+	}
+
+	[TestMethod]
+	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_KeepsTheHighlightedActionByItsTitle()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem("Fix it"),
+					CodeActionPresenterTestHost.CreateItem("Extract expression"),
+					CodeActionPresenterTestHost.CreateItem("Inline variable"),
+				]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+
+		TestWindowActivation.Activate(host.HostWindow);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		ContextMenu menu = host.Menus[^1];
+
+		DispatcherTestHelpers.PumpUntilIdle();
+		CodeActionTestHelpers.FocusItem((MenuItem)menu.Items[2]!);
+
+		Assert.AreEqual("Inline variable", CodeActionTestHelpers.FocusedItemTitle(menu));
+
+		host.RequestCodeActionsAsync = static (_, _) =>
+			Task.FromResult<IReadOnlyList<CodeAction>>([
+				CodeActionPresenterTestHost.CreateItem("Move to file"),
+				CodeActionPresenterTestHost.CreateItem("Inline variable"),
+				CodeActionPresenterTestHost.CreateItem("Fix it"),
+			]);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("Inline variable", CodeActionTestHelpers.FocusedItemTitle(menu));
+	}
+
+	[TestMethod]
+	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_FocusesTheFirstItemWhenItsTitleIsGone()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem("Fix it"),
+					CodeActionPresenterTestHost.CreateItem("Extract expression"),
+				]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+
+		TestWindowActivation.Activate(host.HostWindow);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		ContextMenu menu = host.Menus[^1];
+
+		DispatcherTestHelpers.PumpUntilIdle();
+		CodeActionTestHelpers.FocusItem((MenuItem)menu.Items[1]!);
+
+		host.RequestCodeActionsAsync = static (_, _) =>
+			Task.FromResult<IReadOnlyList<CodeAction>>([
+				CodeActionPresenterTestHost.CreateItem("Move to file"),
+				CodeActionPresenterTestHost.CreateItem("Inline variable"),
+			]);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("Move to file", CodeActionTestHelpers.FocusedItemTitle(menu));
+	}
+
+	[TestMethod]
+	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_KeepsTheItemsThatTheMenuHookAdded()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+			ConfigureMenu = static menu => menu.Items.Add(new MenuItem { Header = "Settings" }),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		host.RequestCodeActionsAsync = static (_, _) =>
+			Task.FromResult<IReadOnlyList<CodeAction>>([
+				CodeActionPresenterTestHost.CreateItem("Extract expression"),
+				CodeActionPresenterTestHost.CreateItem("Inline variable"),
+			]);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		ContextMenu menu = host.Menus[^1];
+
+		Assert.AreEqual(3, menu.Items.Count);
+		Assert.AreEqual("Extract expression", ((TextBlock)((MenuItem)menu.Items[0]!).Header!).Text);
+		Assert.AreEqual("Inline variable", ((TextBlock)((MenuItem)menu.Items[1]!).Header!).Text);
+		Assert.AreEqual("Settings", ((MenuItem)menu.Items[2]!).Header);
 	}
 
 	[TestMethod]

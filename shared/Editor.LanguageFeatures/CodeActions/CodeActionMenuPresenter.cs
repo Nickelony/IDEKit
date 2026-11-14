@@ -32,9 +32,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The presenter must be created and used on the thread that owns the text area. Opening a menu replaces an open menu. The menu takes keyboard focus
-/// while it is open - standard menu behavior - and the element that had focus before the menu opened is restored when it closes, so a margin click
-/// that opened the menu never moves the caret and the editor keeps working after the menu closes.
+/// The presenter must be created and used on the thread that owns the text area. Opening a menu replaces an open menu. The menu takes keyboard
+/// focus while it is open - standard menu behavior - and the element that had focus before the menu opened is restored when it closes, so a margin
+/// click that opened the menu never moves the caret and the editor keeps working after the menu closes. A refresh replaces the items of the open menu
+/// and gives the focus to an item of the new set, so the focus never passes through the editor.
 /// </para>
 /// <para>
 /// The item containers are the standard <see cref="MenuItem"/> ones, so the selection highlight follows the platform menu highlight
@@ -52,7 +53,11 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	private readonly Action<ContextMenu>? _configureMenu;
 	private readonly Action<MenuItem, CodeAction>? _configureMenuItem;
 
+	// The items that the menu holds for the actions of the open set, so a refresh replaces them and leaves the items a host hook added.
+	private readonly List<(MenuItem Item, CodeAction Action)> _actionItems = [];
+
 	private ContextMenu? _menu;
+	private Func<CodeAction, Task<CodeActionExecutionOutcome>>? _invoked;
 	private IInputElement? _focusedBeforeOpen;
 	private bool _isDisposed;
 
@@ -95,12 +100,16 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		CodeActionMenuSeam.ApplyStyle(menu);
 		CodeActionMenuSeam.ApplyPlacement(menu, _textArea, anchor);
 
-		AddItems(menu.Items, actions, invoked);
+		_actionItems.AddRange(CreateItems(actions, invoked));
+
+		foreach ((MenuItem item, _) in _actionItems)
+			menu.Items.Add(item);
 
 		_configureMenu?.Invoke(menu);
 
 		menu.Closed += HandleMenuClosed;
 		_focusedBeforeOpen = CodeActionMenuSeam.GetFocusedElement(_textArea);
+		_invoked = invoked;
 		_menu = menu;
 
 		try
@@ -120,6 +129,41 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 			return false;
 
 		CodeActionMenuSeam.FocusFirstItem(menu);
+
+		return true;
+	}
+
+	/// <inheritdoc/>
+	public bool TryRefresh(IReadOnlyList<CodeAction> actions)
+	{
+		if (_isDisposed || _menu is not { } menu || _invoked is not { } invoked)
+			return false;
+
+		// The item the user is on is read before the items change, and the new item of the same title takes the focus, else the first one. A menu
+		// that holds the focus itself, as the WPF one does until a key moves to an item, keeps it, because the replacement leaves it where it was.
+		MenuItem? current = CodeActionMenuSeam.GetCurrentItem(menu, [.. _actionItems.Select(entry => entry.Item)]);
+		int currentIndex = current is null ? -1 : _actionItems.FindIndex(entry => ReferenceEquals(entry.Item, current));
+		string? currentTitle = currentIndex < 0 ? null : _actionItems[currentIndex].Action.Title;
+
+		List<(MenuItem Item, CodeAction Action)> stale = [.. _actionItems];
+		int position = stale.Count > 0 ? menu.Items.IndexOf(stale[0].Item) : menu.Items.Count;
+
+		_actionItems.Clear();
+		_actionItems.AddRange(CreateItems(actions, invoked));
+
+		// The new items stand beside the stale ones while the focus moves, because an engine hands the focus of a removed item to the editor
+		// that held it before the menu opened.
+		for (int index = 0; index < _actionItems.Count; index++)
+			menu.Items.Insert(position + stale.Count + index, _actionItems[index].Item);
+
+		if (_actionItems.Count > 0 && current is not null)
+		{
+			int targetIndex = currentTitle is null ? -1 : _actionItems.FindIndex(entry => string.Equals(entry.Action.Title, currentTitle, StringComparison.Ordinal));
+			CodeActionMenuSeam.FocusItem(menu, _actionItems[Math.Max(targetIndex, 0)].Item);
+		}
+
+		foreach ((MenuItem item, _) in stale)
+			menu.Items.Remove(item);
 
 		return true;
 	}
@@ -150,8 +194,10 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		Close();
 	}
 
-	private void AddItems(ItemCollection items, IReadOnlyList<CodeAction> actions, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
+	private List<(MenuItem Item, CodeAction Action)> CreateItems(IReadOnlyList<CodeAction> actions, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
 	{
+		List<(MenuItem Item, CodeAction Action)> items = [];
+
 		for (int index = 0; index < actions.Count; index++)
 		{
 			CodeAction item = actions[index];
@@ -170,13 +216,20 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 			// A submenu opens its children and runs nothing itself, so only an action without children is invoked.
 			if (item.Children.Count > 0)
-				AddItems(menuItem.Items, item.Children, invoked);
+			{
+				foreach ((MenuItem child, _) in CreateItems(item.Children, invoked))
+					menuItem.Items.Add(child);
+			}
 			else
+			{
 				menuItem.Click += (_, _) => _ = invoked(item);
+			}
 
 			_configureMenuItem?.Invoke(menuItem, item);
-			items.Add(menuItem);
+			items.Add((menuItem, item));
 		}
+
+		return items;
 	}
 
 	private void HandleMenuClosed(object? sender, EventArgs e)
@@ -188,6 +241,9 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 		menu.Closed -= HandleMenuClosed;
 		_menu = null;
+		_invoked = null;
+
+		_actionItems.Clear();
 
 		RestoreFocus();
 	}

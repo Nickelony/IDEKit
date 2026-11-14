@@ -60,13 +60,13 @@ public sealed record CodeActionMenuOptions
 	}
 
 	/// <summary>
-	/// Whether a newer published set of actions opens the menu again at the same anchor with the new actions,
-	/// instead of closing it; defaults to <see langword="false"/>, so a newer set closes the menu.
+	/// Whether a newer published set of actions replaces the items of the open menu instead of closing it; defaults to <see langword="false"/>,
+	/// so a newer set closes the menu.
 	/// </summary>
 	/// <remarks>
-	/// A menu that the new set empties closes either way. The refreshed menu is a new one: it starts on its first item, whichever item the stale
-	/// menu had highlighted, and the keyboard focus returns to the element that had it before the stale menu opened while that menu closes,
-	/// and then moves to the refreshed menu.
+	/// A menu that the new set empties closes either way. The refreshed menu is the same menu: the keyboard focus stays in it and moves
+	/// to the item whose title the user was on, or to the first item when the new set holds no such title, and it never passes through the editor.
+	/// A replacement menu that cannot change its actions in place closes, as it does with the option off.
 	/// </remarks>
 	public bool RefreshesOpenMenu { get; init; }
 

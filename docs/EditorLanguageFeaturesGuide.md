@@ -1444,7 +1444,8 @@ changed without a caret move, for example new diagnostics, and it supersedes any
 request. The host key gesture (Ctrl+.) calls `TryOpenMenu`.
 
 The published snapshot is readable through `Actions`. A host with its own indicator opens the same menu
-at its own click point with `TryOpenMenu(line, anchor)`. The default menu is a themed context menu. Its chrome
+at its own click point with `TryOpenMenu(line, anchor)`, and a host that has no line to name, because its actions
+belong to a context other than the caret, with `TryOpenMenu(anchor)`. The default menu is a themed context menu. Its chrome
 is customizable through `CodeActionMenuHooks.ConfigureMenu`, and each created item through
 `CodeActionMenuHooks.ConfigureMenuItem`. A host with another popup surface implements `ICodeActionMenu` and
 returns it from `CodeActionPresentationOptions.MenuFactory`; the presenter then drives that menu in place of the
@@ -1459,8 +1460,10 @@ can tell the user that the action is `AlreadyRunning`. A provider offers such ac
 `RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions`.
 
 A newer published set closes an open menu by default, because its items present the older set. A host that finds the
-close disruptive sets `CodeActionMenuOptions.RefreshesOpenMenu`: the presenter then re-opens the menu at the same
-anchor with the new items, and a set that is empty still closes it.
+close disruptive sets `CodeActionMenuOptions.RefreshesOpenMenu`: the presenter then replaces the items of the open
+menu through `ICodeActionMenu.TryRefresh`, and a set that is empty still closes it. The refreshed menu is the same menu,
+so no focus passes through the editor, and the item the user is on stays when the new set holds an action of the same
+title, else the first item takes the focus. A menu whose `TryRefresh` returns `false` closes as it does by default.
 
 The margin's left-press gesture is the library default: a host that owns the gesture sets
 `CodeActionMargin.OpensOnLeftClick` to `false` and opens the menu itself. `CodeActionMargin.IndicatorPressed`

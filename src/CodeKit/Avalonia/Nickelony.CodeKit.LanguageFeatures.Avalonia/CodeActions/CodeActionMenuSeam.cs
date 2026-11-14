@@ -58,6 +58,41 @@ internal static class CodeActionMenuSeam
 		);
 	}
 
+	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='GetCurrentItem']/*"/>
+	/// <remarks>
+	/// The focused item is the one the keyboard moved to, and the selected one is the one the pointer or the last key chose.
+	/// </remarks>
+	internal static MenuItem? GetCurrentItem(ContextMenu menu, IReadOnlyList<MenuItem> items)
+	{
+		foreach (MenuItem item in items)
+		{
+			if (item.IsKeyboardFocusWithin)
+				return item;
+		}
+
+		return menu.SelectedItem is MenuItem selected && items.Contains(selected) ? selected : null;
+	}
+
+	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='FocusItem']/*"/>
+	/// <remarks>
+	/// The focus is retried once the dispatcher is loaded when the item has no place in the visual tree yet.
+	/// </remarks>
+	internal static void FocusItem(ContextMenu menu, MenuItem item)
+	{
+		if (item.Focus(NavigationMethod.Directional))
+			return;
+
+		Dispatcher.UIThread.Post(
+			() =>
+			{
+				if (menu.IsOpen)
+					_ = item.Focus(NavigationMethod.Directional);
+			},
+
+			DispatcherPriority.Loaded
+		);
+	}
+
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='Close']/*"/>
 	internal static void Close(ContextMenu menu) => menu.Close();
 

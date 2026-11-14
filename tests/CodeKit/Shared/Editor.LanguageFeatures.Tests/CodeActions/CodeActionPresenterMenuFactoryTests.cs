@@ -114,6 +114,57 @@ public sealed class CodeActionPresenterMenuFactoryTests
 	}
 
 	[TestMethod]
+	public void RequestAsync_NewSetWithRefreshesOpenMenu_ShowsItInTheOpenReplacementMenuWithoutClosingIt()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+		using var menu = new RecordingMenu();
+
+		using var presenter = new CodeActionPresenter(
+			host.Editor.TextArea,
+			controller,
+			new CodeActionPresentationOptions { MenuFactory = _ => menu, MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } }
+		);
+
+		host.Editor.CaretOffset = 4;
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(1.0, 1.0)));
+
+		host.RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Extract")]);
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.AreEqual(1, menu.RefreshCount);
+		Assert.AreEqual(0, menu.CloseCount);
+		Assert.IsTrue(presenter.IsMenuOpen);
+		Assert.AreEqual("Extract", menu.Actions.Single().Title);
+	}
+
+	[TestMethod]
+	public void RequestAsync_NewSetWithRefreshesOpenMenu_ClosesAReplacementMenuThatCannotRefresh()
+	{
+		using CodeActionPresenterTestHost host = CreateHost();
+		using CodeActionController controller = host.CreateController();
+		using var menu = new RecordingMenu { CanRefresh = false };
+
+		using var presenter = new CodeActionPresenter(
+			host.Editor.TextArea,
+			controller,
+			new CodeActionPresentationOptions { MenuFactory = _ => menu, MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } }
+		);
+
+		host.Editor.CaretOffset = 4;
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(1.0, 1.0)));
+
+		host.RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Extract")]);
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		Assert.AreEqual(0, menu.RefreshCount);
+		Assert.AreEqual(1, menu.CloseCount);
+		Assert.IsFalse(presenter.IsMenuOpen);
+	}
+
+	[TestMethod]
 	public void Dispose_DisposesTheReplacementMenu()
 	{
 		using CodeActionPresenterTestHost host = CreateHost();
@@ -151,6 +202,10 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		public int CloseCount { get; private set; }
 
+		public int RefreshCount { get; private set; }
+
+		public bool CanRefresh { get; init; } = true;
+
 		public bool IsDisposed { get; private set; }
 
 		public bool IsOpen { get; private set; }
@@ -161,6 +216,17 @@ public sealed class CodeActionPresenterMenuFactoryTests
 			Anchor = anchor;
 			Invoked = invoked;
 			IsOpen = true;
+
+			return true;
+		}
+
+		public bool TryRefresh(IReadOnlyList<CodeAction> actions)
+		{
+			if (!IsOpen || !CanRefresh)
+				return false;
+
+			Actions = actions;
+			RefreshCount++;
 
 			return true;
 		}

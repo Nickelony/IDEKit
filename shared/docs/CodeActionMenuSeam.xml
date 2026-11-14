@@ -18,6 +18,19 @@
 			<param name="menu">The menu that opened.</param>
 		</member>
 
+		<member name="GetCurrentItem">
+			<summary>Returns the item of the open menu that the user is on, or <see langword="null" /> when the user is on none of them.</summary>
+			<param name="menu">The open menu.</param>
+			<param name="items">The items to choose from, which are items of <paramref name="menu" />.</param>
+			<returns>The item that holds the keyboard focus or the highlight; otherwise, <see langword="null" />.</returns>
+		</member>
+
+		<member name="FocusItem">
+			<summary>Gives the keyboard focus to an item of the open menu, which a refresh needs because it removed the item that held the focus.</summary>
+			<param name="menu">The open menu.</param>
+			<param name="item">The item to focus, which is an item of <paramref name="menu" />.</param>
+		</member>
+
 		<member name="Close">
 			<summary>Closes the menu.</summary>
 			<param name="menu">The menu to close.</param>

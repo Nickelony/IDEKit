@@ -38,6 +38,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// <para>
 /// A menu presents the action set that was published when it opened. When the controller replaces or clears that set, the presenter closes the menu,
 /// so its items always belong to the current set; a menu that a <see cref="CodeActionController.Changed"/> handler reopened with the new set stays.
+/// With <see cref="CodeActionMenuOptions.RefreshesOpenMenu"/> a replaced set that still holds actions changes the items of the open menu instead.
 /// </para>
 /// </remarks>
 public sealed class CodeActionPresenter : IDisposable
@@ -57,7 +58,6 @@ public sealed class CodeActionPresenter : IDisposable
 
 	// The action set the open menu was created for; compared by reference, because every publish creates a new snapshot.
 	private IReadOnlyList<CodeAction>? _shownActions;
-	private Point? _shownAnchor;
 	private bool _isDisposed;
 
 	/// <param name="textArea">The text area the margin and the menu belong to.</param>
@@ -139,6 +139,19 @@ public sealed class CodeActionPresenter : IDisposable
 		return TryOpenMenu(indicatorLine, GetIndicatorAnchor(indicatorLine));
 	}
 
+	/// <summary>Opens the actions menu for the current context, anchored at the specified position, when actions are available.</summary>
+	/// <param name="anchor">The menu's top-left position in the text area's coordinate space.</param>
+	/// <returns>
+	/// <see langword="true"/> when the menu opened; otherwise, <see langword="false"/> because no actions are available or the editor
+	/// is not connected to a presentation source.
+	/// </returns>
+	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread.</exception>
+	/// <remarks>
+	/// A host opens the actions of a controller whose context is not the caret, such as a diagnostic's, where the host has no line to name
+	/// and the position is the only place the menu can open at.
+	/// </remarks>
+	public bool TryOpenMenu(Point anchor) => TryOpenMenu(GetIndicatorLineNumber(), anchor);
+
 	/// <summary>
 	/// Opens the actions menu for the specified document line, anchored at the specified position, when the current context's actions are available
 	/// for that line.
@@ -172,7 +185,6 @@ public sealed class CodeActionPresenter : IDisposable
 		bool opened = _menu.TryOpen(actions, anchor, invoked: InvokeActionAsync);
 
 		_shownActions = opened ? actions : null;
-		_shownAnchor = opened ? anchor : null;
 
 		// A host hook that runs while the menu opens can replace or clear the controller's set before the menu is tracked, which the change
 		// handler cannot see, so the opened menu is checked against the current set once more.
@@ -271,16 +283,10 @@ public sealed class CodeActionPresenter : IDisposable
 
 		if (_menu.IsOpen && !ReferenceEquals(_shownActions, _controller.Actions))
 		{
-			if (_menuOptions.RefreshesOpenMenu && _controller.HasActions && _shownAnchor is { } anchor)
-			{
-				// The refreshed set opens where the stale one was, so the menu keeps its place and only its items change.
-				_menu.Close();
-				_ = TryOpenMenu(GetIndicatorLineNumber(), anchor);
-			}
+			if (_menuOptions.RefreshesOpenMenu && _controller.HasActions && _menu.TryRefresh(_controller.Actions))
+				_shownActions = _controller.Actions;
 			else
-			{
 				_menu.Close();
-			}
 		}
 
 		// A closed menu presents no set, whether it closed by itself or this call closed it, so the presenter releases the set and its payloads.

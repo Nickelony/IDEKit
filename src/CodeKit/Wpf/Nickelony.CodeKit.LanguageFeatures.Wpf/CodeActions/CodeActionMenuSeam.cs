@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
@@ -54,6 +55,53 @@ internal static class CodeActionMenuSeam
 		Justification = "The shared presenter calls the seam with one signature, and the Avalonia twin uses the parameter."
 	)]
 	internal static void FocusFirstItem(ContextMenu menu) { }
+
+	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='GetCurrentItem']/*"/>
+	/// <remarks>
+	/// The focused item is the one the keyboard moved to, and the highlighted one is the one the pointer is over.
+	/// </remarks>
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The shared presenter calls the seam with one signature, and the Avalonia twin uses the parameter."
+	)]
+	internal static MenuItem? GetCurrentItem(ContextMenu menu, IReadOnlyList<MenuItem> items)
+	{
+		foreach (MenuItem item in items)
+		{
+			if (item.IsKeyboardFocusWithin)
+				return item;
+		}
+
+		foreach (MenuItem item in items)
+		{
+			if (item.IsHighlighted)
+				return item;
+		}
+
+		return null;
+	}
+
+	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='FocusItem']/*"/>
+	/// <remarks>
+	/// An item that the menu received in the same call has no container in the visual tree until the menu lays out, so the menu lays out first
+	/// and the focus is retried once the dispatcher is loaded when the item still refuses it.
+	/// </remarks>
+	internal static void FocusItem(ContextMenu menu, MenuItem item)
+	{
+		menu.UpdateLayout();
+
+		if (item.Focus())
+			return;
+
+		Action focusWhenLoaded = () =>
+		{
+			if (menu.IsOpen)
+				_ = item.Focus();
+		};
+
+		_ = menu.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, focusWhenLoaded);
+	}
 
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='Close']/*"/>
 	internal static void Close(ContextMenu menu) => menu.IsOpen = false;
