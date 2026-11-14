@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<Description>Associates a file extension with an application for the current user on Windows and Linux without administrator rights, and models macOS, where an application declares its document types in the Info.plist of its bundle at build time, as an outcome and a plist fragment instead of pretending to set them.</Description>
-		<PackageTags>file-association;file-type;registry;xdg-mime;desktop-entry;info-plist;nickelony</PackageTags>
+		<PackageTags>file-association;file-system;file-type;registry;xdg-mime;desktop-entry;info-plist;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 
