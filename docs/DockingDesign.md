@@ -532,6 +532,9 @@ the library shows and reports that it changed. The packages and their order are 
   `EditorLayout.Activate`, so `ActiveGroup` is the group of the window that has the focus. A panel that has the
   focus is no focused pane: the snapshot reports none, the layout keeps its active group, and a realize leaves
   the focus of the panel alone while the editor area shows the document it showed when the panel took the focus.
+  A dock with no document is no focused pane either, because no tab can make its group active, and the focus that
+  the library keeps on the empty dock of the main area while the active group stands in a window would otherwise
+  differ from the layout after every realize.
 
 ## 6. Tool windows
 

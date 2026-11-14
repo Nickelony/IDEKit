@@ -156,7 +156,9 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		}
 	}
 
-	// The document dock of the editor area that has the focus, or null while a panel or nothing has it.
+	// The document dock of the editor area that has the focus, or null while a panel, a dock with no document or nothing has it. A dock with no
+	// document stands for an empty group, which no tab can activate, and the focus that the library keeps on it while the active group stands in
+	// another window would otherwise differ from the layout after every realize.
 	private IDocumentDock? FocusedPane()
 	{
 		IDockable? focused = root.FocusedDockable;
@@ -169,7 +171,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 		return focused switch
 		{
-			IDocumentDock documents => documents,
+			IDocumentDock documents when documents.VisibleDockables?.Any(static item => item is IDocument) is true => documents,
 			IDocument { Owner: IDocumentDock owner } => owner,
 			_ => null,
 		};
