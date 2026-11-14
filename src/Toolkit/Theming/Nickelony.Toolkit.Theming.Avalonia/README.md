@@ -20,7 +20,7 @@ using Nickelony.Toolkit.Theming.Avalonia;
 application.RequestedThemeVariant = ThemeVariantResolver.Resolve(ThemeVariant.Light, application.PlatformSettings);
 ```
 
-`Resolve` returns `ThemeVariantResolver.HighContrast` when the platform reports a high-contrast preference and the variant you asked for otherwise. Call it again when `PlatformSettings.ColorValuesChanged` is raised to follow a change while the application runs.
+`Resolve` returns `ThemeVariantResolver.HighContrast` when the platform reports a high-contrast preference and the variant you asked for otherwise. To follow a change while the application runs, call `ThemeVariantResolver.Follow(application, ThemeVariant.Light)` once instead: it assigns the variant now and again on every change of the preference until the returned subscription is disposed.
 
 A renderer or a margin reads a brush of the theme through the control it draws on, and redraws when the theme changes:
 

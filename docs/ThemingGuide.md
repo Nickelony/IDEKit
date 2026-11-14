@@ -48,14 +48,15 @@ the base call.
 | --- | --- | --- |
 | Light | The default; `Themes/Light.xaml` is merged by `Generic.xaml`. | `RequestedThemeVariant` is `Light`. |
 | Dark | Merge `Themes/Dark.xaml` into the application resources; replace it with `Light.xaml`, or remove it, to go back. | `RequestedThemeVariant` is `Dark`. |
-| High contrast | WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. The host writes no code. | `ThemeVariantResolver.Resolve(requested, application.PlatformSettings)` returns the `HighContrast` variant while the platform asks for high contrast. |
+| High contrast | WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. The host writes no code. | `ThemeVariantResolver.Follow(application, requested)` assigns the `HighContrast` variant while the platform asks for high contrast, and the requested variant otherwise. |
 
 - **A merged `Dark.xaml` outranks the themed dictionary.** A WPF host merges no variant while
   `SystemParameters.HighContrast` is set, so the system colors reach the controls.
 - **The `HighContrast` variant inherits Dark.** An entry of an Avalonia theme dictionary that lacks a key falls back to
   the `Dark` entry.
-- **Fluent has no high-contrast variant.** The host assigns the resolved variant to `RequestedThemeVariant`, and does so
-  again when `PlatformSettings.ColorValuesChanged` is raised.
+- **Fluent has no high-contrast variant.** `ThemeVariantResolver.Follow` assigns the resolved variant to
+  `RequestedThemeVariant` and assigns it again when `PlatformSettings.ColorValuesChanged` is raised, until its
+  subscription is disposed. A host that wants one assignment calls `ThemeVariantResolver.Resolve`.
 - **A host writes the HighContrast entry of its own keys with `x:Static`.** The XAML converter of a theme variant reads
   the built-in variants only, so the key is `{x:Static theming:ThemeVariantResolver.HighContrast}`.
 

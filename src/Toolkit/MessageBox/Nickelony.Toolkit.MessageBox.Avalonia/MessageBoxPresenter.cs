@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 internal static partial class MessageBoxPresenter
 {
 	private static void Show(
-		Window? owner,
+		TopLevel? owner,
 		MessageBoxContent content,
 		string? caption,
 		MessageBoxIcon icon,
@@ -23,7 +23,7 @@ internal static partial class MessageBoxPresenter
 
 	/// <summary>Shows the content in the presentation that the options and the lifetime of the application choose.</summary>
 	internal static void Show(
-		Window? owner,
+		TopLevel? owner,
 		MessageBoxContent content,
 		string? caption,
 		MessageBoxWindowOptions options,
@@ -31,18 +31,18 @@ internal static partial class MessageBoxPresenter
 		IApplicationLifetime? lifetime
 	)
 	{
-		Window? chosenOwner = owner ?? FindOwner(lifetime);
+		TopLevel? chosenOwner = owner ?? FindOwner(lifetime);
 
 		if (UsesOverlay(options.Presentation, chosenOwner, lifetime) && TryShowOverlay(owner: chosenOwner, content, caption, lifetime))
 			return;
 
-		new MessageBoxWindow(content, caption, options).ShowWindow(chosenOwner, isModal);
+		new MessageBoxWindow(content, caption, options).ShowWindow(chosenOwner as Window, isModal);
 	}
 
-	// An application whose lifetime has a single view, such as one on mobile or in a browser, can open no window, so any presentation shows
-	// an overlay there.
-	private static bool UsesOverlay(MessageBoxPresentationMode mode, Window? owner, IApplicationLifetime? lifetime) =>
-		mode == MessageBoxPresentationMode.Overlay || (owner is null && lifetime is ISingleViewApplicationLifetime);
+	// A top level that is no window cannot own a dialog, and an application whose lifetime has a single view, such as one on mobile or in a browser,
+	// can open no window, so any presentation shows an overlay there.
+	private static bool UsesOverlay(MessageBoxPresentationMode mode, TopLevel? owner, IApplicationLifetime? lifetime) =>
+		mode == MessageBoxPresentationMode.Overlay || (owner is not Window && (owner is not null || lifetime is ISingleViewApplicationLifetime));
 
 	private static Window? FindOwner(IApplicationLifetime? lifetime)
 	{
@@ -64,7 +64,7 @@ internal static partial class MessageBoxPresenter
 	private static IImage? ResolveKindImage(MessageBoxContent content, MessageBoxIcon icon, MessageBoxWindowOptions options) =>
 		OverrideOf(icon, options);
 
-	private static bool TryShowOverlay(Window? owner, MessageBoxContent content, string? caption, IApplicationLifetime? lifetime)
+	private static bool TryShowOverlay(TopLevel? owner, MessageBoxContent content, string? caption, IApplicationLifetime? lifetime)
 	{
 		TopLevel? topLevel = owner ?? FindSingleViewHost(lifetime);
 

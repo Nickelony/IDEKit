@@ -53,8 +53,8 @@ await MessageBoxWindow.ShowAsync(
 
 ## Remarks
 
-- **The box shows in a window or as an overlay.** A window with an owner opens as a dialog, and one without an owner opens beside the others. A `null` owner means the active window of a desktop application, or its main window. `Automatic` shows an overlay in the main view of an application with a single-view lifetime, such as one on mobile or in a browser, because no window can open there.
-- **High contrast is a variant that the host selects.** Fluent has none, so assign `ThemeVariantResolver.Resolve(requested, application.PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`: it returns the `HighContrast` variant while the platform asks for high contrast.
+- **The box shows in a window or as an overlay.** A window with an owner opens as a dialog, and one without an owner opens beside the others. A `null` owner means the active window of a desktop application, or its main window. The owner is a `TopLevel`, and one that is no window, such as a view that a host shows beside others, gets an overlay in its own overlay layer. `Automatic` shows an overlay in the main view of an application with a single-view lifetime, such as one on mobile or in a browser, because no window can open there.
+- **High contrast is a variant that the host selects.** Fluent has none, so call `ThemeVariantResolver.Follow(application, requested)` of `Nickelony.Toolkit.Theming.Avalonia`: it assigns the `HighContrast` variant to `RequestedThemeVariant` while the platform asks for high contrast, and the requested variant otherwise.
 - **The icons are vector glyphs**, because Avalonia has no system icons, and the box plays no sound.
 - **The look is a theme.** `MessageBoxResourceKeys` declares the keys, `MessageBoxContent` has the properties for the sizes, spacings and alignments, and a style for the class `MessageBoxResourceKeys.MessageBoxContentButtonStyle` restyles the buttons of a message box apart from the other buttons.
 - **A text message wraps**, and any other object is shown as the content of the message.

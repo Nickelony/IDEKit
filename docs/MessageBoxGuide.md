@@ -28,7 +28,9 @@ if (answer == MessageBoxOutcome.Yes)
 
 The Avalonia call is the same with `using Nickelony.Toolkit.MessageBox.Avalonia;`. The owner is the window the box belongs
 to; `null` means the active window of the application, then its main window, and a box with neither centers on the screen.
-An Avalonia host adds the theme of the package to its styles once, as the [theming guide](ThemingGuide.md) shows.
+An Avalonia owner may be any `TopLevel`: a `Window` owns a dialog, and a top level that is no window, such as the view
+of a single-view application, shows the box as an overlay in its overlay layer. An Avalonia host adds the theme of the
+package to its styles once, as the [theming guide](ThemingGuide.md) shows.
 
 ## Blocking and asynchronous calls
 
@@ -81,7 +83,7 @@ gives each preset button the keys it answers, and the box answers by those roles
 | --- | --- | --- |
 | `Automatic` | In a window where the application has windows, and as an overlay where it has none. | The default. WPF always has windows. An Avalonia desktop lifetime has them, and a single-view lifetime, as on mobile or in a browser, has none. |
 | `Window` | In a window of the operating system. | Where no window can open, the box shows as an overlay instead, so a box can always ask its question. |
-| `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | `ShowAsync` only. The owner is the given owner, the active window, then the main window or the single view. |
+| `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | `ShowAsync` only. The owner is the given owner, the active window, then the main window or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. |
 
 - **The overlay dims the owner and keeps the focus in the box.** It swallows the pointer over the owner, cycles Tab within
   the box, answers Escape by the cancel role and Enter by the focused button or the default one, and gives the focus back

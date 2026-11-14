@@ -173,23 +173,6 @@ move what it repeats from the signature or from the guide that owns the topic.
 Done when every block the report lists has been read, and each one left past the aim holds only facts its signature
 and its guide do not carry.
 
-### CLIENT-53 - One event for every server refresh request
-**Value 45 · M · refactor · trigger-gated · Nickelony.Lsp.Client**
-
-Depends on: a point where no other change edits the diagnostics and semantic-token handlers. It is a breaking
-change, so it moves to Plan for 2.0 if it misses publication.
-
-`ILanguageServerClient` raises the refresh requests of a server through separate mechanisms: `SemanticTokensRefreshRequested`,
-`DiagnosticRefreshRequested`, and `ServerRefreshRequested` with a `ServerRefreshKind` (inlay hints, code lenses, inline values).
-They answer one job, the host asking again for a feature, and the dispatcher, the subscriber sets, the
-`LanguageServerFeatureProvider` handlers and the fake clients carry them side by side. Fold the first two into
-`ServerRefreshRequested` by adding `SemanticTokens` and `Diagnostics` to `ServerRefreshKind`, and delete the two dedicated events,
-which is a breaking change that lands before publication. The change reaches the provider's diagnostics and semantic-token
-handlers and their tests, so its trigger is a point where no other change edits them.
-
-Done when `ILanguageServerClient` declares `ServerRefreshRequested` alone for the refresh requests, the provider handles every
-feature from it, the public API baseline lists no dedicated refresh event, and the client and provider suites pass.
-
 ### REPO-11 - Check the nuget.org links after publication
 **Value 40 · S · docs · Repository**
 
@@ -279,27 +262,6 @@ refreshed set still holds an action of the same title. A WPF context menu focuse
 one does after its popup shows, so the replacement has to give a focused item back explicitly in each engine.
 
 Done when a refresh moves no keyboard focus to the editor, keeps the highlighted action by title, and a test on each engine covers both.
-
-### MSGBOX-2 - Let an Avalonia single-view host name the owner of a message box
-**Value 30 · S · api · Nickelony.Toolkit.MessageBox**
-
-`MessageBoxWindow.ShowAsync` takes a `Window?` owner. An application with a single-view lifetime has no `Window`, so it passes
-`null` and the box finds the main view through the lifetime. A host that shows several views, or a browser page with more than
-one top level, cannot name the one the overlay belongs to. Take a `TopLevel?` instead of the `Window?` in the Avalonia overloads,
-which a `Window` call still satisfies, and let the overlay of an owner that is no window use the same overlay layer.
-
-Done when a single-view test passes a view as the owner and the overlay appears in that view, and this entry is deleted.
-
-### THEMING-1 - Follow a change of the contrast preference while the application runs
-**Value 25 · S · api · Nickelony.Toolkit.Theming**
-
-`ThemeVariantResolver.Resolve` reads the contrast preference once, so a host assigns the variant again by hand when
-`PlatformSettings.ColorValuesChanged` is raised. Offer a small helper that subscribes to the event and assigns the resolved variant
-to `RequestedThemeVariant`, with the requested variant of the host as its input, so no host repeats the subscription. Additive: a
-new method on the resolver or a sibling type.
-
-Done when a headless test raises the event and sees the application take the `HighContrast` variant and leave it, and this entry
-is deleted.
 
 ### REPO-10 - Adopt the 120-column documentation width
 **Value 20 · S · docs · Repository**

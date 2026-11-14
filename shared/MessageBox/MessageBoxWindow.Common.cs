@@ -1,8 +1,10 @@
 #if AVALONIAMESSAGEBOX
 using Avalonia.Controls;
+using MessageBoxOwner = Avalonia.Controls.TopLevel;
 #else
 using System.Windows;
 using System.Windows.Controls;
+using MessageBoxOwner = System.Windows.Window;
 #endif // AVALONIAMESSAGEBOX
 
 #if AVALONIAMESSAGEBOX
@@ -65,7 +67,10 @@ public sealed partial class MessageBoxWindow : Window
 	internal IReadOnlyList<Button> Buttons => (Content as MessageBoxContent)?.Buttons ?? [];
 
 	/// <summary>Shows a message box with a preset set of buttons.</summary>
-	/// <param name="owner">The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.</param>
+	/// <param name="owner">
+	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window. An Avalonia owner
+	/// may be any top level, and one that is no window shows the box as an overlay in that top level.
+	/// </param>
 	/// <param name="message">The message: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
 	/// <param name="buttons">The preset set of buttons.</param>
@@ -78,7 +83,7 @@ public sealed partial class MessageBoxWindow : Window
 	/// <paramref name="buttons"/>, <paramref name="icon"/> or <paramref name="defaultButton"/> is not a defined value.
 	/// </exception>
 	public static Task<MessageBoxOutcome> ShowAsync(
-		Window? owner,
+		MessageBoxOwner? owner,
 		object message,
 		string? caption = null,
 		MessageBoxButtons buttons = MessageBoxButtons.OK,
@@ -97,11 +102,11 @@ public sealed partial class MessageBoxWindow : Window
 	}
 
 	/// <summary>Shows a message box with the host's own buttons and the options of <see cref="DefaultOptions"/>.</summary>
-	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?)" path="/typeparam|/param[not(@name='options')]|/returns"/>
+	/// <inheritdoc cref="ShowAsync{TOutcome}(MessageBoxOwner?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?)" path="/typeparam|/param[not(@name='options')]|/returns"/>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
 	public static Task<TOutcome> ShowAsync<TOutcome>(
-		Window? owner,
+		MessageBoxOwner? owner,
 		object message,
 		string? caption,
 		MessageBoxIcon icon,
@@ -114,7 +119,10 @@ public sealed partial class MessageBoxWindow : Window
 
 	/// <summary>Shows a message box with the host's own buttons.</summary>
 	/// <typeparam name="TOutcome">The outcome type of the host's buttons.</typeparam>
-	/// <param name="owner">The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.</param>
+	/// <param name="owner">
+	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window. An Avalonia owner
+	/// may be any top level, and one that is no window shows the box as an overlay in that top level.
+	/// </param>
 	/// <param name="message">The message: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
 	/// <param name="icon">The icon beside the message.</param>
@@ -124,7 +132,7 @@ public sealed partial class MessageBoxWindow : Window
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
 	public static Task<TOutcome> ShowAsync<TOutcome>(
-		Window? owner,
+		MessageBoxOwner? owner,
 		object message,
 		string? caption,
 		MessageBoxIcon icon,

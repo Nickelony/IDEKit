@@ -6,5 +6,6 @@ Nickelony.Toolkit.Theming.Avalonia.ThemeResourceSource<T>.ThemeResourceSource(Av
 Nickelony.Toolkit.Theming.Avalonia.ThemeResourceSource<T>.Value.get -> T
 Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver
 static Nickelony.Toolkit.Theming.Avalonia.MissingTemplateReporter.ReportIfMissing(Avalonia.Controls.Primitives.TemplatedControl! control, System.Uri! includeUri) -> void
+static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.Follow(Avalonia.Application! application, Avalonia.Styling.ThemeVariant! requested) -> System.IDisposable!
 static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.HighContrast.get -> Avalonia.Styling.ThemeVariant!
 static Nickelony.Toolkit.Theming.Avalonia.ThemeVariantResolver.Resolve(Avalonia.Styling.ThemeVariant! requested, Avalonia.Platform.IPlatformSettings? platformSettings) -> Avalonia.Styling.ThemeVariant!

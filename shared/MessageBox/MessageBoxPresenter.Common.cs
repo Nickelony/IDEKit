@@ -1,9 +1,11 @@
 #if AVALONIAMESSAGEBOX
 using Avalonia.Controls;
 using IconImage = Avalonia.Media.IImage;
+using MessageBoxOwner = Avalonia.Controls.TopLevel;
 #else
 using System.Windows;
 using IconImage = System.Windows.Media.ImageSource;
+using MessageBoxOwner = System.Windows.Window;
 #endif // AVALONIAMESSAGEBOX
 
 #if AVALONIAMESSAGEBOX
@@ -26,7 +28,7 @@ internal static partial class MessageBoxPresenter
 	/// when <c>isModal</c> is set, and a test clears it so the call does not block; <c>content</c> receives the content that the box shows.
 	/// </summary>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
-		Window? owner,
+		MessageBoxOwner? owner,
 		object message,
 		string? caption,
 		MessageBoxIcon icon,
