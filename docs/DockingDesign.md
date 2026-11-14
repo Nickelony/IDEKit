@@ -495,7 +495,7 @@ the library shows and reports that it changed. The packages and their order are 
   library's and not ours.
 - **The docks the adapter holds never collapse.** The library replaces a dock that is collapsable and left with one
   child by that child, as it removes the empty dock that a drop made, so the editor area, the center and the frame
-  set `IsCollapsable` to false. Otherwise the adapter would read a dock that is no longer in the tree and show a
+  set `IsCollapsable` to false. Otherwise the adapter would read a dock that has left the tree and show a
   tab as lost.
 - **A tab keeps its document for its life.** The adapter makes the document of a tab once and asks the host for the
   content once, even when a reconcile read the library at a moment that showed the document in no dock.
