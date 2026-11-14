@@ -73,6 +73,49 @@ socket queues the connection, so a ninth relay there may wait for a session inst
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 
+### UNDO-1 - One undo and redo history for an IDE, an editor and any application
+**Value 80 · XL · design · Nickelony.Toolkit.UndoHistory (a new package) and a new .Commands bridge**
+
+Several undo models live side by side and none serves the others, and three of them are public:
+
+- **`UndoHistory`** of `Nickelony.Toolkit.TreeList` is engine-free and thread-safe, keeps a maximum depth and
+  empties both lists at a barrier; `FileOperationService` takes one in its constructor and returns it from
+  `History`.
+- **`WorkspaceEditHistory`** of `Nickelony.CodeKit.Documents.Views` takes back a workspace edit across every file
+  it changed as one step opened with `BeginStep`, refuses an undo once a file changed since, and has no redo.
+- **`CommandRunnerOptions.UndoScopeFactory`** lets a command open one undo scope of the host.
+- **Each editor document** keeps the undo stack of its engine.
+
+Tomb Editor's `UndoManager` groups several changes into one step, skips an entry whose objects are gone through
+a validity check, and builds the redo entry while the undo runs. Replacing a public model after publication
+breaks a compiled host, so the history lands before publication and the public models move onto it in the same
+change. A leaf package holds one history for all of them:
+
+- **Entries** undo and redo synchronously or asynchronously, carry a description for an "Undo Rename" menu item,
+  report whether they are still valid, and can merge with the entry before them, so a slider drag or a run of
+  typing is one step.
+- **Groups** collect the entries of one user action into one step, opened as a scope that a nested action joins.
+- **Scopes** keep one history per context, such as a document, a tree or a level, and a global entry spans
+  scopes, as a workspace edit spans documents; the host decides which scope the focus selects.
+- **Engine stacks** stay where they are: an adapter per editor engine records a document's text changes as
+  entries of its scope instead of replacing the engine's undo.
+- **The saved point** marks the step that matches the file on disk, so a host reads whether a scope has unsaved
+  changes from the history.
+- **Failures** of an undo or a redo reach the host and set a barrier, because later entries would apply to a
+  state that is gone.
+- **A bridge to the command runner**, `Nickelony.Toolkit.UndoHistory.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
+  is for the quick pick, registers the undo and redo commands, enables them from the history of the active scope,
+  titles them with the description of the next entry, supplies the undo scope of a command run, and records a
+  command that returns its inverse as an entry. The history itself references no command package, so an
+  application without the command runner uses it as the tree list does.
+
+A design note in `docs/` settles the scope model, the editor adapters and the place of each existing model
+before code, and the owner reads it first.
+
+Done when the history has tests over groups, merges, scopes, barriers, the saved point and concurrent async
+entries, the tree list and the workspace edit history record their steps in it, a rename across files undoes and
+redoes as one step in both sample heads, and the bridge titles the undo and redo commands from the history.
+
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 
@@ -196,6 +239,58 @@ administrator.
 
 Done when a run that may create links passes those tests.
 
+### CONTROLS-3 - Rename the spaced panels package to the WPF controls package
+**Value 35 · S · design · Nickelony.Toolkit.SpacedPanels.Wpf**
+
+`Nickelony.Toolkit.SpacedPanels.Wpf` holds panels that WPF lacks and Avalonia has, which is the reason CONTROLS-1
+gives for `Nickelony.Toolkit.Controls.Wpf`. Renaming the package and its namespace lets the controls of CONTROLS-1
+and CONTROLS-2 join a published package, where a rename after publication retires one.
+`Nickelony.Toolkit.MessageBox.Wpf` references the package, so it takes the new id.
+
+Done when the package, its namespace, its tests, `docs/SpacedPanelsGuide.md` and its readme carry the new name,
+CONTROLS-1 names the package as its home, and the build and the guards pass.
+
+### V2-3 - Move `ArgbColor` to a neutral color package
+**Value 30 · M · design · Nickelony.CodeKit.Editor**
+
+`ArgbColor` is an `Editor.Media` type, so `TextMate` and `Markdown` reference all of `Editor` for it. A
+neutral `Nickelony.Toolkit.Colors` would let both drop the reference. The move is a namespace and package
+change for the editor packages that name the type. COLOR-1 needs a neutral color value too, so this move before
+publication gives the picker `ArgbColor` from `Nickelony.Toolkit.Colors`; otherwise the picker carries a color
+type of its own beside `ArgbColor` until the move.
+
+Done when `TextMate` and `Markdown` do not reference `Editor`.
+
+### THEMING-4 - One property word and one state position in every resource key
+**Value 30 · M · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+The key rule is `{Owner}{Element}{Property}{State}`, but the state is not always last
+(`FindMatchRendererCurrentMatchBrush`, `QuickPickBoxRowOpacityDimmed`), an enum value is a suffix in the chat
+keys and a prefix in the message box keys, one concept has several words (Secondary and Muted, Row and
+ListItem, Chrome, Frame and Window), and `LineStatusIconMarginBaseIconBrush` carries `Base` into a host-facing
+key. Each rename is cheap before publication and breaks a host theme after it.
+
+Done when every key follows one word per concept and the state last, and a guard rejects the forms above.
+
+### V2-7 - A theme catalog without an editor
+**Value 25 · S · design · Nickelony.CodeKit.Editor**
+
+`ThemeCatalog<T>` and `ThemeCatalogHooks` name no editor type, yet they live in `CodeKit.Editor.Themes`. A
+host without an editor that wants named themes would need a Toolkit leaf, which moves a public type.
+
+Done when a host without an editor consumes the catalog from a Toolkit package.
+
+### THEMING-7 - Keep the WPF-only selection keys out of the Avalonia holders
+**Value 25 · S · design · Nickelony.CodeKit.Editor.Avalonia**
+
+`EditorSurfaceSelectionForeground` and `TreeListViewEditSelectionBrush` are WPF keys, but the shared holders
+also list them in `EditorResourceKeys` of the Avalonia editor binding and `TreeListResourceKeys` of the Avalonia
+tree list, where nothing defines or reads them. Allow-list rows of `LooklessParityGuardTests` keep them, against
+the rule that public surface nothing produces is deleted, and deleting a public key breaks a host theme that
+names it.
+
+Done when the keys exist only in WPF and their allow-list rows are gone.
+
 ### REPO-10 - Adopt the 120-column documentation width
 **Value 20 · S · docs · Repository**
 
@@ -208,8 +303,8 @@ no documentation comment.
 
 ## Plan for 1.1
 
-The debug adapter family as the headline, the comforts that the hosts build by hand today, one undo history
-for every host, the jump history of go to definition, the diagnostics and code lenses that show when a
+The debug adapter family as the headline, the comforts that the hosts build by hand today, the jump history of
+go to definition, the diagnostics and code lenses that show when a
 document opens, and a Problems list that keeps the problems of files the host has not opened.
 
 ### DAP-1 - A debug adapter family
@@ -285,42 +380,6 @@ trim-whitespace and tab-conversion commands in an editor base class of its own.
 
 Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, a command per transform runs in
 both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
-
-### UNDO-1 - A generic undo and redo history for an IDE, an editor and any application
-**Value 74 · L · design · Nickelony.Toolkit.UndoHistory (a new group with .Commands)**
-
-Three undo models live side by side and none serves the others. `UndoHistory` of `Nickelony.Toolkit.TreeList`
-is engine-free and thread-safe, keeps a maximum depth and empties both lists at a barrier, but only the tree list
-uses it. Each editor document keeps the undo stack of its engine, so a workspace edit such as a rename across
-files is one step per document and not one step for the user. Tomb Editor's `UndoManager` groups several changes
-into one step, skips an entry whose objects are gone through a validity check, and builds the redo entry while
-the undo runs. A leaf package would hold one history for all of them:
-
-- **Entries** undo and redo synchronously or asynchronously, carry a description for an "Undo Rename" menu item,
-  report whether they are still valid, and can merge with the entry before them, so a slider drag or a run of
-  typing is one step.
-- **Groups** collect the entries of one user action into one step, opened as a scope that a nested action joins.
-- **Scopes** keep one history per context, such as a document, a tree or a level, and a global entry spans
-  scopes, as a workspace edit spans documents; the host decides which scope the focus selects.
-- **Engine stacks** stay where they are: an adapter per editor engine records a document's text changes as
-  entries of its scope instead of replacing the engine's undo.
-- **The saved point** marks the step that matches the file on disk, so a host reads whether a scope has unsaved
-  changes from the history.
-- **Failures** of an undo or a redo reach the host and set a barrier, because later entries would apply to a
-  state that is gone.
-- **A bridge to the command runner**, `Nickelony.Toolkit.UndoHistory.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
-  is for the quick pick, registers the undo and redo commands, enables them from the history of the active scope,
-  titles them with the description of the next entry, and records a command that returns its inverse as an
-  entry. The history itself references no command package, so an application without the command runner uses it
-  as the tree list does.
-
-The design note settles the scope model and the editor adapters before code. The tree list keeps its own
-`UndoHistory`, because `FileOperationService` takes and returns it in public members; moving the tree list onto
-the package is UNDO-2, which waits for a major version.
-
-Done when the history has tests over groups, merges, scopes, barriers, the saved point and concurrent async
-entries, a rename across files undoes as one step in both sample heads, and a Tomb Editor branch runs one of its
-undo types through it.
 
 ### TREELIST-13 - A solution view: named groups of project folders in one tree
 **Value 72 · L · feature · Nickelony.Toolkit.TreeList.Files**
@@ -471,7 +530,7 @@ with it and grows when its content grows, a key moves the keyboard into the zone
 the document, and the guide states whether the two generators moved onto the host.
 
 ### CONTROLS-1 - The input controls that WPF lacks
-**Value 70 · L · feature · Nickelony.Toolkit.Controls.Wpf (a new package)**
+**Value 70 · L · feature · Nickelony.Toolkit.Controls.Wpf**
 
 WPF ships no numeric field, no suggestion box, no filtering combo box, no drop-down button and no placeholder
 text, all of which Avalonia has built in, so each WPF host builds them by hand. Tomb Editor's DarkUI.WPF holds
@@ -489,8 +548,8 @@ would hold them as lookless controls that read theme keys. Two additions come wi
   place of the Levenshtein distance of DarkUI.
 
 `SearchableComboBox` has no Avalonia counterpart, so it may gain an Avalonia half later.
-`Nickelony.Toolkit.SpacedPanels.Wpf` exists for the same reason, but folding it into this package after
-publication retires a published package, so the fold is decided before publication or waits for a major version.
+`Nickelony.Toolkit.SpacedPanels.Wpf` exists for the same reason, and CONTROLS-3 renames it to this package, so
+the controls join it.
 
 Done when each control has tests over its value rules and runs in the WPF sample head under the light, dark and
 high-contrast themes with keyboard alone, and a Tomb Editor branch replaces the DarkUI versions with them.
@@ -1532,19 +1591,6 @@ Done when each factory listed takes a `CodeEditor` and lives in an engine-free p
 the pointer-to-offset mapping exist once in the adapter of each binding, and the shared binding tests reach the factories through
 `GetCodeEditor()`.
 
-### UNDO-2 - Move the tree list onto the shared undo history
-**Value 40 · M · design · Nickelony.Toolkit.TreeList**
-
-`Nickelony.Toolkit.TreeList.UndoHistory` is public, and `FileOperationService` takes one in its constructor and
-returns it from `History`, so replacing it with the history of UNDO-1 changes members that a compiled host
-calls. Until then a file operation of the tree is a step of the tree's own history, so a rename in the tree and
-an edit in a document undo from two histories.
-
-Depends on UNDO-1, which lands after publication, so this waits for a major version.
-
-Done when the tree list's `UndoHistory` is deleted, `FileOperationService` records its steps in a scope of the
-shared history, and a rename in the tree and a text edit undo from one history in both sample heads.
-
 ### V2-1 - Move the stamped file operations into a Toolkit leaf
 **Value 35 · L · design · Nickelony.CodeKit.Documents**
 
@@ -1565,51 +1611,6 @@ one package, but it makes `CodeKit.Text` reference a Toolkit leaf, which rewrite
 references nothing, and moves public types.
 
 Done when the tier rule is amended and the types live in `Nickelony.Toolkit.TextFiles`.
-
-### V2-3 - Move `ArgbColor` to a neutral color package
-**Value 30 · M · design · Nickelony.CodeKit.Editor**
-
-`ArgbColor` is an `Editor.Media` type, so `TextMate` and `Markdown` reference all of `Editor` for it. A
-neutral `Nickelony.Toolkit.Colors` would let both drop the reference. The move is a namespace and package
-change for the editor packages that name the type. COLOR-1 needs a neutral color value too, so this move before
-publication gives the picker `ArgbColor` from `Nickelony.Toolkit.Colors`; otherwise the picker carries a color
-type of its own beside `ArgbColor` until the move.
-
-Done when `TextMate` and `Markdown` do not reference `Editor`.
-
-### THEMING-4 - One property word and one state position in every resource key
-**Value 30 · M · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
-
-The key rule is `{Owner}{Element}{Property}{State}`, but the state is not always last
-(`FindMatchRendererCurrentMatchBrush`, `QuickPickBoxRowOpacityDimmed`), an enum value is a suffix in the chat
-keys and a prefix in the message box keys, one concept has several words (Secondary and Muted, Row and
-ListItem, Chrome, Frame and Window), and `LineStatusIconMarginBaseIconBrush` carries `Base` into a host-facing
-key. Each rename is cheap before publication and breaks a host theme after it.
-
-Depends on: lands before publication or waits for a major version.
-
-Done when every key follows one word per concept and the state last, and a guard rejects the forms above.
-
-### V2-7 - A theme catalog without an editor
-**Value 25 · S · design · Nickelony.CodeKit.Editor**
-
-`ThemeCatalog<T>` and `ThemeCatalogHooks` name no editor type, yet they live in `CodeKit.Editor.Themes`. A
-host without an editor that wants named themes would need a Toolkit leaf, which moves a public type.
-
-Done when a host without an editor consumes the catalog from a Toolkit package.
-
-### THEMING-7 - Keep the WPF-only selection keys out of the Avalonia holders
-**Value 25 · S · design · Nickelony.CodeKit.Editor.Avalonia**
-
-`EditorSurfaceSelectionForeground` and `TreeListViewEditSelectionBrush` are WPF keys, but the shared holders
-also list them in `EditorResourceKeys` of the Avalonia editor binding and `TreeListResourceKeys` of the Avalonia
-tree list, where nothing defines or reads them. Allow-list rows of `LooklessParityGuardTests` keep them, against
-the rule that public surface nothing produces is deleted, and deleting a public key breaks a host theme that
-names it.
-
-Depends on: lands before publication or waits for a major version.
-
-Done when the keys exist only in WPF and their allow-list rows are gone.
 
 ### V2-4 - Split `CommandKit` and `QuickPick` into families of their own
 **Value 20 · L · design · Nickelony.Toolkit**

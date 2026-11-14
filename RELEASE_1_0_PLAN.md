@@ -46,7 +46,7 @@ and the executor writes the design into the guide that owns the topic.
 | D1 | Pull every entry forward except the list in section 5. | The owner asked for a complete 1.0. |
 | D2 | Breaking changes land in phase 1 where possible, and are allowed in any phase before phase 10. | A breaking change after 1.0 costs a major version; doing the shape first spares later phases a rework. |
 | D3 | A debug adapter (DAP) family is out of 1.0 and is the headline of 1.1. | It is a new family with its own views (breakpoints, call stack, variables); it is additive, so it breaks nothing by waiting, and it would double the scope. |
-| D4 | Package splits and moves (V2-1, V2-2, V2-3, V2-4, V2-7) are ranked by the sweep of 9.4; the owner picks which land before 1.0, and the rest stay for 2.0. | The owner's guidance of 2026-11-08 (no split for tidiness alone) is a guideline, as the owner said on 2026-11-13: a split that is good hygiene costs least before 1.0 freezes the shape. |
+| D4 | Package splits and moves (V2-1, V2-2, V2-4; D21 takes V2-3 and V2-7) are ranked by the sweep of 9.4; the owner picks which land before 1.0, and the rest stay for 2.0. | The owner's guidance of 2026-11-08 (no split for tidiness alone) is a guideline, as the owner said on 2026-11-13: a split that is good hygiene costs least before 1.0 freezes the shape. |
 | D5 | Every measurement-gated, watch and perf entry is measured in phase 8 with the harness from phase 0, fixed when it misses its gate, and deleted with its numbers recorded in the guide when it does not. | A gate that is never measured never closes. |
 | D6 | The editor staples the code lacks (breadcrumbs, sticky scroll, bracket pairs, indent guides, rename preview) join phase 4 as new items. | A modern editor has them; a grep of `src`, `shared` and `BACKLOG.md` finds none. |
 | D7 | INTEL-52 is split: document colors, linked editing and inline values come forward; monikers and notebook sync stay. | The first set changes what a person sees in the editor; the second has no host or server that asks. |
@@ -63,6 +63,7 @@ and the executor writes the design into the guide that owns the topic.
 | D18 | Adapters over AvalonDock and Dock land in 1.0 (6.32, 6.33); a docking family of our own stays after 1.0 (D15). | TombIDE adopts AvalonDock with floating windows, so a host needs them, and a floating group added to the editor layout after 1.0 would change what a host walking the layout sees. |
 | D19 | The modern editor look of the samples becomes a library feature where it suits the library (6.35); an own text engine is not needed for it. | The owner judged the prototype a significant improvement, and the look study reproduced every difference from Visual Studio Code with properties, margins, a text-view layer and theme keys in both engines. |
 | D20 | The additive features leave 1.0 for the backlog: 2.12, 2.13, the open half of 2.7, 4.23, 4.26 to 4.28, 5.15, 6.31 and the measurements of phase 8; 4.24 and the caret and wheel of 6.35 become ideas; 6.22, 6.25 and 6.26 are ticked with their macOS and X11 runs in REPO-43. 4.29 and 4.30 stay. | Each moved item adds public surface in an additive form or fixes behavior without a break, so a minor release carries it; 1.0 keeps the breaking changes, the lookless work, the editing and language comforts a host meets every day, and the release work (owner decision of 2026-11-14). |
+| D21 | THEMING-4, THEMING-7, V2-3, V2-7, CONTROLS-3 and the whole of UNDO-1 land at the start of phase 9, before its review (owner decision of 2026-11-14). | Each changes a published member, so after 1.0 it waits for a major version: the key renames break host themes, COLOR-1 in 1.1 needs the neutral color type, the controls package lets 1.2 add to a published package, and the undo history replaces three public undo models (the tree list's `UndoHistory`, `WorkspaceEditHistory` and the command runner's `UndoScopeFactory`). |
 
 ## 4. Phases
 
@@ -986,6 +987,20 @@ gate.
 
 ### Phase 9 - The whole-codebase review
 
+Items 9.5 to 9.9 land first (D21), so the review of 9.1 and the sweep of 9.4 read their result. Each renamed or
+moved public member joins the break list of 10.4.
+
+- [ ] **9.5 (THEMING-4, THEMING-7)** One word per concept and the state last in every resource key, with the
+  guard that rejects the old forms, and the WPF-only selection keys out of the Avalonia holders.
+- [ ] **9.6 (V2-3)** `ArgbColor` moves to a new `Nickelony.Toolkit.Colors`, and `TextMate` and `Markdown` drop
+  their reference to `Editor`.
+- [ ] **9.7 (V2-7)** `ThemeCatalog<T>` and `ThemeCatalogHooks` move to an engine-neutral
+  `Nickelony.Toolkit.Theming` in the folder of its `.Wpf` and `.Avalonia` halves.
+- [ ] **9.8 (CONTROLS-3)** `Nickelony.Toolkit.SpacedPanels.Wpf` becomes `Nickelony.Toolkit.Controls.Wpf`.
+- [ ] **9.9 (UNDO-1)** The undo and redo history as a complete package. The design note comes first, and the
+  owner reads it before any code; then `Nickelony.Toolkit.UndoHistory`, its `.Commands` bridge and the editor
+  adapters, with the tree list and the workspace edit history moved onto it. The largest item of the phase: a
+  lane of its own, split into commits by the note.
 - [ ] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up.
 - [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
@@ -1020,7 +1035,7 @@ gate.
 
 | Entry | Reason |
 | --- | --- |
-| V2-1, V2-2, V2-3, V2-4, V2-7 | The package splits and moves that the sweep of 9.4 ranks and the owner leaves for later (D4). |
+| V2-1, V2-2, V2-4 | The package splits and moves that the sweep of 9.4 ranks and the owner leaves for later (D4). |
 | CORE-16, PATH-1 | Cross-process bookmarks and a Unix file-name edge; low value. |
 | EDITOR-207 | Snippet choices: the first choice is inserted and the stop works; a list is a comfort after the completion popup's restyle. |
 | KEYS-35, V2-11 | Plugin support: additive after 1.0 once 6.29 has typed the catalog event (D16). |
