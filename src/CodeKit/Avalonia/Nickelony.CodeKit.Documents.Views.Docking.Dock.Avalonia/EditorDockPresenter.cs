@@ -93,7 +93,6 @@ public sealed class EditorDockPresenter : IDisposable
 		root.DefaultDockable = frame;
 		root.ActiveDockable = frame;
 
-		_target = new DockEditorTarget(factory: _factory, root, area, hooks);
 		_panels = new DockedPanelLayout(factory: _factory, frame, center, area);
 
 		_panels.Initialize();
@@ -101,6 +100,7 @@ public sealed class EditorDockPresenter : IDisposable
 		_factory.InitLayout(root);
 
 		_control = new DockControl { Factory = _factory, Layout = root, InitializeFactory = true };
+		_target = new DockEditorTarget(factory: _factory, root, area, hooks, view: _control);
 		_synchronizer = new DockingSynchronizer(layout, target: _target, dispatcher, logger);
 		_coalescer = new DockingCloseCoalescer(closer, dispatcher);
 

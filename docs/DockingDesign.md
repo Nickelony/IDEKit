@@ -543,6 +543,11 @@ the library shows and reports that it changed. The packages and their order are 
   focused pane either, because no tab can make its group active, and the focus that the library keeps on the empty
   dock of the main area while the active group stands in a window would otherwise differ from the layout after
   every realize.
+- **A realize runs the layout pass before it sets the focus.** The control of a rebuilt dock writes the active
+  document of its dock to the model when the pass makes it, and the library focuses the document that the last
+  write named. The Dock adapter runs the pass inside the realize, where it ignores those events, so the focus that
+  it sets afterward stays, and a pane that the library focused on its own does not undo a change of the active
+  group.
 
 ## 6. Tool windows
 

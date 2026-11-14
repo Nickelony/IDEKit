@@ -186,7 +186,9 @@ public sealed class EditorDockPresenterTests
 
 			EditorTab a = scene.Open("a");
 
-			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+			EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+
+			_ = scene.Open("c", b.Group);
 
 			scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left });
 			DockTestHost.Settle();
@@ -202,7 +204,7 @@ public sealed class EditorDockPresenterTests
 			DockTestHost.Settle();
 
 			Assert.AreSame(scene.DocumentOf("a"), scene.RootDock.FocusedDockable, "The editor area takes the focus from the panel for the group that became active.");
-			Assert.AreEqual("[a] [b]", scene.ShowGroups());
+			Assert.AreEqual("[a] [b c]", scene.ShowGroups());
 		});
 	}
 

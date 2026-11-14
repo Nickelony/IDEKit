@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
@@ -22,7 +23,7 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 /// the library already has, so a view keeps its place and its state, and it removes what a snapshot lacks.
 /// </para>
 /// </remarks>
-internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock area, EditorDockPresenterHooks hooks) : IDockingTarget
+internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock area, EditorDockPresenterHooks hooks, Layoutable? view = null) : IDockingTarget
 {
 	// The pane that last had the focus, which a panel that took the focus since keeps, and the document it showed then. A pane that the target
 	// put the focus on stands here even when the library reports the focus elsewhere, such as a pane of a window that is not active.
@@ -71,6 +72,10 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 			SetChildren(area, BuildNode(wanted.Main.Root, map));
 
 			RealizeWindows(wanted, map);
+
+			// The controls of the rebuilt docks bind the active document of each dock when the layout pass makes them, and the library focuses the
+			// document that the last such binding wrote. The pass runs here, where the presenter ignores those events, so the focus set after it stays.
+			view?.UpdateLayout();
 			Focus(wanted, map);
 		}
 		finally
