@@ -739,20 +739,22 @@ binding surface and a sample.
   binding, `IEditorNavigationTarget` merged; engine-typed baseline lines 95 to 63 in the editor bindings and
   63 to 49 in the WPF language features; the pointer and typed-text factories wait for EDITOR-196); gate m52c
   green.
-- [ ] **6.17 new** Lookless editor surfaces, the second lane, which starts once 6.16 and 6.21 are merged:
+- [x] **6.17 new** Lookless editor surfaces, the second lane, which starts once 6.16 and 6.21 are merged:
   `FeaturePopupChrome` (the frame of hover and signature help), the completion popup frame and the completion
   styles, the completion tooltip, the code-action menu, the find bar, the breadcrumb bar and the sticky-scroll
   strip, and the text editor as a hosted engine control: the Editor package's keys for the background,
   foreground, selection, line numbers, current line, link text and folding placeholder, a keyed WPF style that
-  every place creating an editor applies with `SetResourceReference(StyleProperty, key)`, and an Avalonia style
-  class that the creating code adds. The lane adds `ThemeResourceSource` and the WPF half of the theming leaf
-  (first consumers: the find bar and `FindMatchRenderer`), and the Markdown change: the colors of
+  every place creating an editor applies with `SetResourceReference(StyleProperty, key)`, and an Avalonia
+  style class that the creating code adds. The lane adds `ThemeResourceSource` and the WPF half of the theming
+  leaf (first consumers: the find bar and `FindMatchRenderer`), and the Markdown change: the colors of
   `MarkdownRenderTheme` become optional, the emitters write resource references, and the derived Markdown
   colors are keys, so hover and signature-help content follows a variant switch with no render.
   `FeaturePopupTheme`, `CompletionWindowTheme`, `CompletionTooltipTheme` and `CodeActionMenuTheme` are
   deleted. Done when the lane gate of 6.16 holds for these controls, a Dark switch in the sample restyles an
   open hover, its Markdown and the editor behind it with no render, and the Avalonia popups and the sticky
-  strip get their template through `SetParent`.
+  strip get their template through `SetParent`. Status: `37439d643` to `ae1f346d9` (11 commits), merge fixes
+  `38274dde6` and the commit after it; `BreadcrumbBar.FileName` shows the file before the path, as VS Code
+  does; the Windows high-contrast switch by hand stays the owner's check.
 - [ ] **6.18 new** Lookless panels, the third lane, which starts once 6.17 is merged: the diff, merge and
   change-review panels and the chat transcript view, together with every consumer of `DiffTheme`, so that the
   record dies in the one lane that converts them all: `DiffHighlightRenderer`, `MergeRegionRenderer`,
