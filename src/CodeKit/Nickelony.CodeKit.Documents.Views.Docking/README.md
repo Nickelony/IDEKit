@@ -37,4 +37,4 @@ The [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingG
 
 ## License
 
-MIT © 2026 Kewin Kupilas.
+MIT © 2018-2026 Kewin Kupilas.
