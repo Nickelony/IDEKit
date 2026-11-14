@@ -189,11 +189,21 @@ paint program with no export step. The formats differ in cost:
 | --- | --- | --- |
 | `.psd` and `.psb` | A documented layout with a flattened copy of the image, written while Maximize Compatibility is on, which a flag in the image resources reports | Small: the header, the PackBits or raw image data, RGB, grayscale and CMYK at 8, 16 and 32 bits |
 | `.xcf` (GIMP) | A documented layout with no flattened copy, so the reader blends the layers itself: 64 by 64 tiles in RLE or zlib, offsets, opacity, masks, groups and depths from 8-bit to 32-bit float | Large; a layer with a GIMP 3 non-destructive filter needs GEGL, so the reader reports it instead of drawing it wrong |
-| `.af` and `.afphoto` (Affinity) | An undocumented serialized document of vector and raster layers with live filters; a small preview thumbnail is the one known bitmap | Unknown until a study of sample files shows whether full-size pixels are stored |
+| `.af` and `.afphoto` (Affinity) | An undocumented serialized document of vector and raster layers with live filters, with full-size pixels per raster layer and a PNG thumbnail | Large, and how far the Affinity 1 reader below carries to Affinity 2 and `.af` is unknown until sample files are read |
 
 The XCF coder of ImageMagick (`coders/xcf.c`, under the Apache-2.0-derived ImageMagick license, which allows a
 port with its notice) is a reference for the tile and layer decoding; which XCF versions and depths it covers needs
 checking before it is followed. Magick.NET itself is no option, because it ships native binaries.
+
+For Affinity, [afread](https://github.com/VMDevCpp/afread) (MIT, C++, written for Affinity 1 files) reads the
+container: a file table of tagged entries (`#FAT`, `#FT2` to `#FT4`, `Prot`, `Thmb`), each compressed with zlib or
+zstd, then the tagged object model of the document and the pixels of each raster layer, one plane per channel in
+blocks 256 bytes wide, as RGB at 8, 16 or 32 bits, grayscale, CMYK or LAB. A port would need a managed zstd
+decoder, such as ZstdSharp (MIT), and would still blend the layers itself, with the vector layers, adjustments and
+live filters out of reach. A thumbnailer for KDE Plasma
+([Affinity-thumbnailer-KDE-plasma](https://github.com/Nczer/Affinity-thumbnailer-KDE-plasma)) shows that the
+thumbnail is a whole PNG stored uncompressed, which a scan for the PNG signature finds; it serves as a preview,
+not a texture.
 
 A save writes the file while the watcher fires, so a reload retries a sharing violation as the shared retry of
 `Nickelony.Toolkit.AtomicFiles` does and waits for the debounce of `Nickelony.Toolkit.FileWatching`.
