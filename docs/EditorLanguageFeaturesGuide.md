@@ -128,8 +128,8 @@ Completion takes its provider and the document URI the same way, and its `Comple
 provider's items into a decision.
 
 Completion is neutral the same way, with the window half in a presenter. `CompletionPresenter` takes the text area, a
-`CompletionPresentationOptions` bag (its window and tooltip themes, its `CompletionWindowOptions`, its
-commit-character setting and its tooltip delay) and a `CompletionPresenterHooks` bag, and creates the
+`CompletionPresentationOptions` bag (its `CompletionWindowOptions`, its commit-character setting, whether it
+filters the list, and the timing of its resolve requests) and a `CompletionPresenterHooks` bag, and creates the
 `CompletionWindowPresenter` for that text area itself, exposed as `presenter.WindowPresenter`. It keeps the window,
 its sizing, its tooltip and the commit-character policy. A host observes window closures through
 `WindowPresenter.WindowClosed` without keeping its own window-tracking state. A host keeps its own completion-item
@@ -294,7 +294,8 @@ The two popups share one frame, the lookless `FeaturePopupChrome`, whose look is
 `LanguageFeaturesResourceKeys`: a host overrides `FeaturePopupChromeMaxWidth` for a wider popup, and a switch of the
 theme variant restyles an open popup. `HoverPresentationOptions` holds the behavior (`KeepOpenOverPopup` and
 `AnchorAtPointer`) and the text of the quick-fix row (`QuickFixLabel`). The [theming guide](ThemingGuide.md) says how a host includes and overrides the theme.
-`CompletionPresenter` and `CodeActionPresenter` take a `presentation` argument with their own bag, and the theme property of a presenter restyles it later. The options that time or steer requests stay in the
+`CompletionPresenter` and `CodeActionPresenter` take a `presentation` argument with their own bag, and the keys of
+`LanguageFeaturesResourceKeys` restyle them. The options that time or steer requests stay in the
 options records of `Nickelony.CodeKit.LanguageFeatures.Controllers`.
 
 A diagnostic in the popup can offer its quick fixes. Pass `HoverQuickFixHooks` as the `quickFixes` argument of

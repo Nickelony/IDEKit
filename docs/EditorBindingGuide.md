@@ -281,8 +281,9 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   (`Controllers.Completion`) is another.
 - **Window and menu options are plain numbers and flags.** `CompletionWindowOptions` and `CodeActionMenuOptions`
   hold geometry as plain numbers and flags, and the binding applies them with its own toolkit.
-- **The presentation options stay per binding**, because they also carry the themes. The window and menu options
-  reach the completion presenter and the code-action presenter through them
+- **The presentation options stay per binding**, because they carry what only one engine has: the WPF tooltip settings
+  of the completion options, and the menu factory of the code-action options, which takes the engine's text area.
+  The window and menu options reach the completion presenter and the code-action presenter through them
   (`CompletionPresentationOptions.WindowOptions`, `CodeActionPresentationOptions.MenuOptions`).
 - **A presentation-state record that names no toolkit type is a `LanguageFeatures.Controllers` type too**:
   `CompletionPresentationState` and `SignatureHelpPresentationState` hold what a host reads back from
