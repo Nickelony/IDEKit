@@ -262,8 +262,22 @@ no documentation comment.
 
 ## Plan for 1.1
 
-The comforts that the hosts build by hand today, the jump history of go to definition, and the check that a
-document shows its diagnostics when it opens.
+The debug adapter family as the headline, the comforts that the hosts build by hand today, the jump history of
+go to definition, and the check that a document shows its diagnostics when it opens.
+
+### DAP-1 - A debug adapter family
+**Value 80 · XL · feature · Nickelony.Dap (a new family)**
+
+No package speaks the Debug Adapter Protocol, so a host that runs scripts or programs has no breakpoints, call
+stack or variables beside the editor. A family beside the language server packages speaks the protocol to a
+debug adapter: the messages, a client that starts and stops a session and steps through it, and views for the
+breakpoints (set in the editor margin and listed), the call stack, the variables and a debug console. It is
+additive, so it breaks nothing by waiting, and the test explorer and the debug profile of a test depend on it.
+The family is large enough for a design note first, as the docking adapters had, that settles the packages,
+the reuse of the Lsp transport and the views over the tree list.
+
+Done when a sample starts a session against a real debug adapter in both heads, stops at a breakpoint set in
+the margin, shows the call stack and the variables of the stopped frame, steps, and ends the session cleanly.
 
 ### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
 **Value 80 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**

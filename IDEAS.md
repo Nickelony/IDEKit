@@ -17,13 +17,6 @@ starting one. An editor named in an idea is one that has the feature today.
 
 ## Next candidates for the backlog
 
-### A debug adapter family
-Value 80
-
-A family beside the language server packages that speaks the Debug Adapter Protocol, with its own views:
-breakpoints, a call stack and variables. It is additive, so it breaks nothing by waiting, and the test explorer
-and the debug profile of a test depend on it.
-
 ### Highlight invisible and confusable characters
 Value 60
 
