@@ -102,8 +102,13 @@ window.Content = dock.Root;
 - **A close goes through the closer.** The presenter cancels each close of a document or a window and runs it
   through the `EditorTabCloser`, so the question about unsaved text comes first. A window that a drop emptied
   closes without closing a tab, and a window that closes together with its owner closes none either.
-- **The host stops the presenter before its window closes.** `Dispose` ends the following of the layout, so the
-  windows that close with the application leave the tabs open and the layout saves as it was.
+- **A floating window keeps the bounds a person gives it.** The library raises no event for an edge resize or
+  a snap of the window system, so the presenter asks for a reconcile on the `Resized` and `PositionChanged`
+  events of the host window, and the layout takes the new bounds before the next change would put the window
+  back.
+- **The host stops the presenter before its window closes.** `Dispose` ends the following of the layout and
+  releases the attachments of the windows that are still open, so the windows that close with the application
+  leave the tabs open and the layout saves as it was.
 - **Panels belong to the host.** A panel is no tab of the layout. The host gives its side, its share and whether it
   is shown, and the drop overlays let a panel only reorder inside its own tool dock. `CapturePanels` returns
   `DockedPanelState` records and `RestorePanels` puts them back, because the serializers of Dock fail to read back

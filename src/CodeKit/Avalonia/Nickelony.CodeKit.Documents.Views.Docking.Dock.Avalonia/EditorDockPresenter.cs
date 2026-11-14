@@ -38,6 +38,7 @@ public sealed class EditorDockPresenter : IDisposable
 	private readonly DockingCloseCoalescer _coalescer;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly List<Action> _unsubscribe = [];
+	private readonly Dictionary<Window, Action> _windowCleanups = [];
 
 	private IDisposable? _dragHold;
 	private bool _isDisposed;
@@ -148,6 +149,9 @@ public sealed class EditorDockPresenter : IDisposable
 		foreach (Action unsubscribe in _unsubscribe)
 			unsubscribe();
 
+		foreach (Action detach in _windowCleanups.Values.ToArray())
+			detach();
+
 		_dragHold?.Dispose();
 		_synchronizer.Dispose();
 	}
@@ -207,25 +211,45 @@ public sealed class EditorDockPresenter : IDisposable
 
 	// A window that opens gets the attachments of the host. A window that closes because its owner does belongs to the closing of the application,
 	// which keeps the layout and asks the person once, so the window closes with no question and no tab closes. The window remembers the reason for
-	// the length of one dispatcher turn.
+	// the length of one dispatcher turn. A window that a person resizes or moves by the window system raises no event of the library, so its own
+	// events ask for the reconcile that reads the new bounds, which the next change of the layout would otherwise undo.
 	private void HandleWindowOpened(object? sender, global::Dock.Model.Core.Events.WindowOpenedEventArgs e)
 	{
 		if (e.Window is not { Host: Window host } window)
 			return;
 
-		host.Closing += (_, closing) =>
+		void HandleClosing(object? source, WindowClosingEventArgs closing)
 		{
 			if (closing.CloseReason is WindowCloseReason.OwnerWindowClosing or WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown)
 			{
 				_ = _factory.OwnerClosing.Add(window);
 				_dispatcher.Post(() => _factory.OwnerClosing.Remove(window));
 			}
-		};
+		}
+
+		void HandleBoundsChanged(object? source, EventArgs changed) => _synchronizer.RequestReconcile();
+
+		host.Closing += HandleClosing;
+		host.Resized += HandleBoundsChanged;
+		host.PositionChanged += HandleBoundsChanged;
 
 		IDisposable? attachment = _hooks.AttachWindow?.Invoke(host);
 
-		if (attachment is not null)
-			host.Closed += (_, _) => attachment.Dispose();
+		void Detach()
+		{
+			if (!_windowCleanups.Remove(host))
+				return;
+
+			host.Closing -= HandleClosing;
+			host.Resized -= HandleBoundsChanged;
+			host.PositionChanged -= HandleBoundsChanged;
+
+			attachment?.Dispose();
+		}
+
+		_windowCleanups[host] = Detach;
+
+		host.Closed += (_, _) => Detach();
 	}
 
 	private void HandleWindowClosing(object? sender, global::Dock.Model.Core.Events.WindowClosingEventArgs e)

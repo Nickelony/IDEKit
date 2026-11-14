@@ -1,5 +1,9 @@
+using Avalonia;
+using Avalonia.Controls;
 using Dock.Model.Core;
 using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.Toolkit.Windowing;
+using Nickelony.Toolkit.Windowing.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests;
 
@@ -146,6 +150,47 @@ public sealed class EditorDockGestureTests
 	}
 
 	[TestMethod]
+	public async Task AFloatingWindowThatAPersonResizesAndMoves_KeepsItsBoundsWhenTheLayoutChanges()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+
+			EditorTab b = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.FloatDockable(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			Window host = Assert.ContainsSingle(scene.Attached);
+			WindowBounds initial = host.GetBounds();
+
+			host.Position = new PixelPoint(120, 140);
+			host.Width = 701;
+			host.Height = 502;
+
+			DockTestHost.Settle();
+
+			WindowBounds moved = host.GetBounds();
+			EditorArea area = Assert.ContainsSingle(scene.Layout.FloatingAreas);
+
+			Assert.AreNotEqual(initial, moved);
+			Assert.AreEqual(moved, area.Bounds, "The layout follows the window that a person resized.");
+
+			_ = scene.Open("c");
+
+			DockTestHost.Settle();
+
+			Assert.AreEqual(moved, host.GetBounds(), "The window keeps its bounds.");
+			Assert.AreEqual(moved, area.Bounds);
+			Assert.IsTrue(b.IsOpen);
+		});
+	}
+
+	[TestMethod]
 	public async Task ADocumentThatTheLibraryCloses_ClosesItsTabThroughTheCloser()
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>
@@ -208,6 +253,34 @@ public sealed class EditorDockGestureTests
 
 			Assert.IsFalse(b.IsOpen);
 			Assert.ContainsSingle(scene.Attached);
+		});
+	}
+
+	[TestMethod]
+	public async Task ADisposedPresenter_EndsTheAttachmentsOfTheWindowsThatAreStillOpen()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = scene.Open("a");
+			_ = scene.Open("b");
+
+			DockTestHost.Settle();
+
+			scene.Factory.FloatDockable(scene.DocumentOf("b"));
+			DockTestHost.Settle();
+
+			Assert.ContainsSingle(scene.Attached);
+			Assert.AreEqual(0, scene.Detached);
+
+			scene.Presenter.Dispose();
+
+			Assert.AreEqual(1, scene.Detached);
+
+			scene.Presenter.Dispose();
+
+			Assert.AreEqual(1, scene.Detached);
 		});
 	}
 

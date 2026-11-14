@@ -21,8 +21,9 @@ public sealed class EditorDockPresenterHooks
 	public Func<EditorTab, bool>? IsModifiedOf { get; init; }
 
 	/// <summary>
-	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens. The presenter calls it on the UI
-	/// thread once for each window and disposes the handle it returns when the window closes; <see langword="null"/> attaches nothing.
+	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens. The presenter calls
+	/// it on the UI thread once for each window and disposes the handle it returns when the window closes or the presenter is disposed;
+	/// <see langword="null"/> attaches nothing.
 	/// </summary>
 	public Func<Window, IDisposable?>? AttachWindow { get; init; }
 }
