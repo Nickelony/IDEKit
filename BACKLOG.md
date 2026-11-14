@@ -309,6 +309,27 @@ trim-whitespace and tab-conversion commands in an editor base class of its own.
 Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, a command per transform runs in
 both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
 
+### TREELIST-13 - A solution view: named groups of project folders in one tree
+**Value 72 · L · feature · Nickelony.Toolkit.TreeList.Files**
+
+`FileTreeSource` lists the files below one root folder. Visual Studio's Solution Explorer shows a solution as
+one tree: the solution at the top, solution folders that exist only in the solution file, a node per project,
+and below each project the folders and files of its directory, without `bin` and `obj`. A host that is not a
+.NET IDE has the same shape when it holds several project folders; the file explorer of TombIDE shows one root
+folder today (`FileExplorerToolWindow.RootDirectoryPath`).
+
+A source over a structure that the host describes gives that view to any host: group nodes (a solution, a
+virtual folder) and project nodes, each project mapped to a root folder whose files the existing listing reads
+on demand, with its own exclusion rules and nesting, plus single file items for files that belong to a group
+rather than a folder. The host changes the structure at run time and the tree keeps the expand state, the
+selection and the focus of the items that survive, as a folder reload does. The filter searches every project
+root; rename, move and drag work inside a project folder and between folders, and a group node takes only the
+moves its host allows. A reader of `.sln` and `.slnx` files into that structure is a separate, optional
+package, so the tree list takes no solution-format dependency.
+
+Done when the samples show the repository's `Nickelony.slnx` as a solution tree in both heads, and a structure
+that a host builds without a solution file, with two projects in named groups, in the same view.
+
 ### INTEL-55 - Pin that a document shows its diagnostics when it opens
 **Value 72 · M · testing · Nickelony.CodeKit.LanguageFeatures.Controllers**
 
