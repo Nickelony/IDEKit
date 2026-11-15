@@ -1,0 +1,129 @@
+# Color picker guide
+
+The color picker lets a person choose a color from a square, sliders, fields and swatches, in a popup behind a swatch
+button or inline in a window, and it takes its whole look from theme keys and templates. It is a `Toolkit` group,
+`Nickelony.Toolkit.ColorPicker.Wpf` and `Nickelony.Toolkit.ColorPicker.Avalonia`, over the color models of
+`Nickelony.Toolkit.ColorSpaces`, and it needs no editor. This guide covers the parts, the live and committed colors, the
+popup, the palettes, the intensity and the look. [The design note](ColorPickerDesign.md) gives the reasons.
+
+## Show a swatch button
+
+`ColorPickerButton` shows a color as a swatch and opens a compact picker in a popup when it is clicked or pressed with the
+keyboard. Its `Picker` is the picker in the popup, where a host sets the palettes and listens for the live and the
+committed colors:
+
+```csharp
+using Nickelony.Toolkit.ColorPicker.Wpf;   // or Nickelony.Toolkit.ColorPicker.Avalonia
+using Nickelony.Toolkit.ColorSpaces;
+
+var button = new ColorPickerButton { Color = ArgbColor.FromRgb(0xFF, 0x88, 0x00) };
+
+button.Picker.Palettes = [new ColorPalette("Basic", basicColors), new ColorPalette("Custom", customSlots, isEditable: true)];
+button.Picker.LiveColorChanged += (_, _) => Preview(button.Picker.LiveColor);
+button.Picker.ColorCommitted += (_, _) => Save(button.Picker.Color);
+```
+
+A commit sets `button.Color` too, so a binding on `Color` is the shortest host. Add the theme as
+[the theming guide](ThemingGuide.md#include-a-theme) describes: an Avalonia host includes
+`ColorPickerResourceKeys.ThemeUri` once, and a WPF host includes nothing for Light.
+
+## The parts
+
+Each part is a lookless control, so a host places it in a layout of its own and retemplates it.
+
+| Part | What it edits | Template parts |
+| --- | --- | --- |
+| `ColorSquare` | The saturation and the value of its `Color`, an `HsvColor`, with the hue tinting the surface. | `PART_Surface`, `PART_Thumb` |
+| `ColorSlider` | One `ColorChannel` of its `Color`, with a track that paints the gradient of the channel. | `PART_Track`, `PART_Thumb` |
+| `ColorSwatchGrid` | Nothing: it shows the slots of a `ColorPalette` and reports a gesture on a swatch. | `PART_Items` |
+| `ColorPicker` | The committed `Color`, an `ArgbColor`, and an `Intensity`, through the parts below. | Listed in the design note. |
+| `ColorPickerButton` | A swatch that opens a picker; its `Color` follows the commits. | `PART_Swatch` |
+
+`ColorPickerPopup` is no control: it shows a picker in a popup that is anchored to an element or a rectangle.
+
+A part changes its `Color` while a person drags it or presses a key on it, and raises `ColorChanged`. The square and the
+slider take the focus with a press, and with the focus the arrow keys move a value by 1 percent, 10 percent with
+Shift, Home and End move to an end, and the page keys move by a tenth. The default template of `ColorPicker` composes
+the square, a hue and an alpha slider, a hex field, a field for each channel, the swatches and the buttons, and a part
+that a retemplate leaves out loses only its own behavior.
+
+## Live and committed colors
+
+`ColorPicker` holds two colors. `LiveColor` is what the parts show while a person edits, and `Color` is the committed one.
+A drag, a key, a click on a swatch and a field that is applied change only the live color and raise
+`LiveColorChanged`. These gestures end the edit:
+
+| Gesture | Result |
+| --- | --- |
+| Enter in a field, the square, a slider or the swatches, the OK button, a click outside the popup | `Commit`: `Color` becomes the live color, the color goes first into `Recent`, and `ColorCommitted` is raised. |
+| A double click on a swatch | The swatch is chosen and committed. |
+| Escape, the Cancel button | `Cancel`: the live color goes back to `Color`, which raises `LiveColorChanged` when it changed, and `ColorCanceled` is raised. |
+
+A host that applies each live change, as a realtime dialog does, restores what it showed when it sees
+`ColorCanceled`. Setting `Color` from the host resets the live color without an event.
+
+A field applies when it loses the focus and when Enter is pressed in it. A hex text accepts `#RGB`, `#ARGB`, `#RRGGBB`
+and `#AARRGGBB`, with or without the hash sign, and a text without alpha keeps the alpha of the color. A text that is no
+value marks the field with the error border and changes nothing, and a channel field accepts 0 to 255.
+
+## Open a popup at a rectangle
+
+`ColorPickerPopup` places a picker below an element, or below a rectangle in the coordinates of that element. The rectangle
+is the swatch of a color that an editor draws beside the text, which the popup keeps clear:
+
+```csharp
+using var popup = new ColorPickerPopup(editorElement);
+
+popup.Picker.Color = currentColor;
+popup.Picker.ColorCommitted += (_, _) => Replace(popup.Picker.Color);
+popup.Open(anchor: swatchRectangle);   // null anchors to the whole element
+```
+
+The popup commits the live color when it closes without an answer, so a click outside it ends the edit as Enter does, and
+Escape and the Cancel button end it with `ColorCanceled`. It moves the focus into the picker when it opens and gives it
+back when it closes. It resolves the theme through its element, so a theme and the keys of the host reach the picker
+while it is open.
+
+## Palettes and recent colors
+
+A `ColorPalette` is a name and a list of slots that each hold a color or nothing. `Palettes` of a picker shows each one under
+its name, and `Recent` is the palette of the last colors that were committed, newest first and without repeats, up to
+`MaxRecentColors`. A host saves `Recent` and the editable palettes from their `Changed` events and fills them again at
+start-up.
+
+| Gesture on a swatch | Result |
+| --- | --- |
+| A click, or Space | The picker takes the color of the swatch. A slot of an editable palette that is empty takes the live color. |
+| Ctrl and a click, or Ctrl and Enter | An editable palette stores the live color in the slot. |
+| Delete | An editable palette empties the slot. |
+| Arrow keys, Home, End | The keyboard moves between the swatches. |
+
+The grid changes nothing itself: it raises `SwatchInvoked` for each gesture, and the `SwatchInvokedEventArgs` carry the
+palette, the index and a `ColorSwatchActionKind`, which is `Choose`, `Assign`, `Clear` or `Commit`. The template of a
+swatch reads a `ColorSwatchModel`, whose `Color` and `Brush` paint the swatch and whose `IsSelected` and `IsCurrent`
+mark it.
+
+## Alpha, intensity and compact layout
+
+- **`HasAlpha`** is `true` by default. Set it to `false` for a color without alpha: the picker keeps the alpha at 255, writes
+  the hex text as `#RRGGBB` and hides the alpha parts.
+- **`MaxIntensity`** above 1 shows an intensity slider and field and lets a person set an `Intensity` up to the maximum.
+  `RgbColor.SplitIntensity` splits a color above 1 into the color and the intensity that go in, and `WithIntensity` restores
+  it. The default of 1 hides the parts.
+- **`IsExpanded`** switches between the compact layout, with the swatches and the hex field, and the layout that adds the
+  square, the sliders and the numeric fields. The toggle of the default template sets it.
+
+## The look
+
+The keys of `ColorPickerResourceKeys` give each part its borders, thumb, focus and swatch states, and the picker its
+background, text, fields and error border. WPF and Avalonia ship Light, Dark and high-contrast values for each key, as
+[the theming guide](ThemingGuide.md) describes. The fields are text boxes, and the buttons and the expander are the
+buttons of the engine, so the style of a host for those types applies to them. `ColorPickerLabels` holds the texts of the
+default template for a host that translates them:
+
+```csharp
+picker.Labels = ColorPickerLabels.Default with { Accept = "Anwenden", Cancel = "Abbrechen", Recent = "Zuletzt" };
+```
+
+The samples show the picker three ways, as a button, as a popup anchored to the swatch of a rectangle and inline, under
+**View > Color picker...**.

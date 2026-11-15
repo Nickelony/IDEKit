@@ -1,0 +1,237 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of ColorPicker, and its control theme. The compact layout shows the swatches of the opening and the live color, the hex field, the toggle that expands the picker, the swatches and the buttons; the expanded layout adds the square, the sliders and the numeric fields.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:colorspaces="using:Nickelony.Toolkit.ColorSpaces"
+	xmlns:local="using:Nickelony.Toolkit.ColorPicker.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="ColorPickerBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ColorPickerBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="ColorPickerCaptionForeground" Color="#5A5A5A" />
+			<SolidColorBrush x:Key="ColorPickerPreviewBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="ColorPickerFieldBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerFieldForeground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ColorPickerFieldBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="ColorPickerFieldBorderBrushError" Color="#D13438" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="ColorPickerBackground" Color="#252526" />
+			<SolidColorBrush x:Key="ColorPickerForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="ColorPickerBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ColorPickerCaptionForeground" Color="#9D9D9D" />
+			<SolidColorBrush x:Key="ColorPickerPreviewBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ColorPickerFieldBackground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ColorPickerFieldForeground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="ColorPickerFieldBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ColorPickerFieldBorderBrushError" Color="#F48771" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="ColorPickerBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ColorPickerForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerCaptionForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerPreviewBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerFieldBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ColorPickerFieldForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerFieldBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerFieldBorderBrushError" Color="#FFFF00" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:ColorPicker}" TargetType="local:ColorPicker">
+		<Setter Property="Background" Value="{DynamicResource ColorPickerBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource ColorPickerForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Padding" Value="10" />
+		<Setter Property="Width" Value="280" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border
+					Padding="{TemplateBinding Padding}"
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+					TextElement.Foreground="{TemplateBinding Foreground}"
+				>
+					<Border.Styles>
+						<Style Selector="TextBox">
+							<Setter Property="Background" Value="{DynamicResource ColorPickerFieldBackground}" />
+							<Setter Property="Foreground" Value="{DynamicResource ColorPickerFieldForeground}" />
+							<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerFieldBorderBrush}" />
+							<Setter Property="CaretBrush" Value="{DynamicResource ColorPickerFieldForeground}" />
+							<Setter Property="Padding" Value="4,2" />
+							<Setter Property="MinHeight" Value="0" />
+						</Style>
+						<Style Selector="TextBox.invalid">
+							<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerFieldBorderBrushError}" />
+						</Style>
+						<Style Selector="TextBlock.caption">
+							<Setter Property="Foreground" Value="{DynamicResource ColorPickerCaptionForeground}" />
+							<Setter Property="Margin" Value="0,0,0,2" />
+						</Style>
+					</Border.Styles>
+
+					<StackPanel>
+						<Grid ColumnDefinitions="Auto,Auto,*,Auto">
+							<Border
+								Name="PART_Opening"
+								Grid.Column="0"
+								Width="24"
+								Height="24"
+								BorderBrush="{DynamicResource ColorPickerPreviewBorderBrush}"
+								BorderThickness="1,1,0,1"
+							/>
+							<Border
+								Name="PART_Current"
+								Grid.Column="1"
+								Width="24"
+								Height="24"
+								BorderBrush="{DynamicResource ColorPickerPreviewBorderBrush}"
+								BorderThickness="0,1,1,1"
+							/>
+							<TextBox
+								Name="PART_HexField"
+								Grid.Column="2"
+								Margin="8,0,8,0"
+								VerticalAlignment="Center"
+								AutomationProperties.Name="{ReflectionBinding Labels.Hex, RelativeSource={RelativeSource TemplatedParent}}"
+								MaxLength="9"
+							/>
+							<ToggleButton
+								Grid.Column="3"
+								Padding="8,2"
+								VerticalAlignment="Center"
+								Content="{ReflectionBinding Labels.Details, RelativeSource={RelativeSource TemplatedParent}}"
+								IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
+							/>
+						</Grid>
+
+						<StackPanel Name="Details" Margin="0,8,0,0" IsVisible="False">
+							<local:ColorSquare
+								Name="PART_Square"
+								Height="140"
+								AutomationProperties.Name="{ReflectionBinding Labels.Square, RelativeSource={RelativeSource TemplatedParent}}"
+							/>
+							<local:ColorSlider
+								Name="PART_HueSlider"
+								Margin="0,8,0,0"
+								AutomationProperties.Name="{ReflectionBinding Labels.Hue, RelativeSource={RelativeSource TemplatedParent}}"
+								Channel="Hue"
+							/>
+							<local:ColorSlider
+								Name="PART_AlphaSlider"
+								Margin="0,6,0,0"
+								AutomationProperties.Name="{ReflectionBinding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}"
+								Channel="Alpha"
+								IsVisible="False"
+							/>
+
+							<Grid Margin="0,8,0,0" ColumnDefinitions="*,*,*,*">
+								<StackPanel Grid.Column="0" Margin="0,0,4,0">
+									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Red, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBox Name="PART_RedField" MaxLength="3" />
+								</StackPanel>
+								<StackPanel Grid.Column="1" Margin="2,0,2,0">
+									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Green, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBox Name="PART_GreenField" MaxLength="3" />
+								</StackPanel>
+								<StackPanel Grid.Column="2" Margin="2,0,2,0">
+									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Blue, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBox Name="PART_BlueField" MaxLength="3" />
+								</StackPanel>
+								<StackPanel Name="AlphaFieldGroup" Grid.Column="3" Margin="4,0,0,0" IsVisible="False">
+									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBox Name="PART_AlphaField" MaxLength="3" />
+								</StackPanel>
+							</Grid>
+
+							<Grid Name="IntensityRow" Margin="0,8,0,0" ColumnDefinitions="*,64" IsVisible="False">
+								<StackPanel Grid.Column="0" Margin="0,0,8,0">
+									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}" />
+									<Slider
+										Name="PART_IntensitySlider"
+										AutomationProperties.Name="{ReflectionBinding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}"
+										Maximum="{TemplateBinding MaxIntensity}"
+										Minimum="1"
+										SmallChange="0.01"
+									/>
+								</StackPanel>
+								<TextBox Name="PART_IntensityField" Grid.Column="1" VerticalAlignment="Bottom" MaxLength="8" />
+							</Grid>
+						</StackPanel>
+
+						<StackPanel Name="RecentGroup" Margin="0,8,0,0" IsVisible="False">
+							<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}" />
+							<local:ColorSwatchGrid
+								Name="PART_Recent"
+								Palette="{TemplateBinding Recent}"
+								SelectedColor="{TemplateBinding LiveColor}"
+							/>
+						</StackPanel>
+
+						<ItemsControl
+							Name="PART_Palettes"
+							Focusable="False"
+							IsTabStop="False"
+							ItemsSource="{TemplateBinding Palettes}"
+						>
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="colorspaces:ColorPalette">
+									<StackPanel Margin="0,8,0,0">
+										<TextBlock Classes="caption" Text="{Binding Name}" />
+										<local:ColorSwatchGrid
+											Palette="{Binding}"
+											SelectedColor="{Binding $parent[local:ColorPicker].LiveColor}"
+										/>
+									</StackPanel>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+
+						<StackPanel Margin="0,10,0,0" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="6">
+							<Button
+								Name="PART_Accept"
+								MinWidth="72"
+								Padding="8,3"
+								Content="{ReflectionBinding Labels.Accept, RelativeSource={RelativeSource TemplatedParent}}"
+								HorizontalContentAlignment="Center"
+							/>
+							<Button
+								Name="PART_Cancel"
+								MinWidth="72"
+								Padding="8,3"
+								Content="{ReflectionBinding Labels.Cancel, RelativeSource={RelativeSource TemplatedParent}}"
+								HorizontalContentAlignment="Center"
+							/>
+						</StackPanel>
+					</StackPanel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:expanded /template/ StackPanel#Details">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+		<Style Selector="^:has-alpha /template/ local|ColorSlider#PART_AlphaSlider">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+		<Style Selector="^:has-alpha /template/ StackPanel#AlphaFieldGroup">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+		<Style Selector="^:has-intensity /template/ Grid#IntensityRow">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+		<Style Selector="^:has-recent /template/ StackPanel#RecentGroup">
+			<Setter Property="IsVisible" Value="True" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

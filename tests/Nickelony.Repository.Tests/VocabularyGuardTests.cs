@@ -180,6 +180,13 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
+				"The controls of a color picker, named as color editors name theirs: the control that holds the colors, the square that edits two channels and the slider that edits one.",
+				"Picker",
+				"Slider",
+				"Square"
+			),
+
+			.. Nouns(
 				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, the texts of the buttons, and the keys a button answers.",
 				"Button",
 				"Buttons",

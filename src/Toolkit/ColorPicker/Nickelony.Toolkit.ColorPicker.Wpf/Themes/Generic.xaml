@@ -1,0 +1,14 @@
+<!--
+	The generic dictionary of the assembly (ThemeInfo points WPF at it). It merges the Light values as the default and the style of each control
+	by pack address, because a relative source in a merged dictionary does not resolve here.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<ResourceDictionary.MergedDictionaries>
+		<ResourceDictionary Source="/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/Light.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/ColorSquare.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/ColorSlider.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/ColorSwatchGrid.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/ColorPicker.xaml" />
+		<ResourceDictionary Source="/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/ColorPickerButton.xaml" />
+	</ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

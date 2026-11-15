@@ -1,0 +1,44 @@
+<!-- Every key of the package with its Dark value, which a host merges into its application resources for a dark look. A section heads each control. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.ColorPicker.Wpf"
+>
+	<!-- ColorSquare -->
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrushActive}" Color="#3794FF" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbOuterBorderBrush}" Color="#000000" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbInnerBorderBrush}" Color="#FFFFFF" />
+
+	<!-- ColorSlider -->
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrushActive}" Color="#3794FF" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderThumbBackground}" Color="#D4D4D4" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderThumbBorderBrush}" Color="#1E1E1E" />
+
+	<!-- ColorSwatchGrid -->
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushSelected}" Color="#3794FF" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushCurrent}" Color="#D4D4D4" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBackground}" Color="#2D2D30" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBorderBrush}" Color="#444444" />
+
+	<!-- ColorPicker -->
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerBackground}" Color="#252526" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerForeground}" Color="#D4D4D4" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerCaptionForeground}" Color="#9D9D9D" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerPreviewBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBackground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldForeground}" Color="#D4D4D4" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrushError}" Color="#F48771" />
+
+	<!-- ColorPickerButton -->
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBackground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover}" Color="#9D9D9D" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushPressed}" Color="#3794FF" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushActive}" Color="#3794FF" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushDisabled}" Color="#3C3C3C" />
+</ResourceDictionary>

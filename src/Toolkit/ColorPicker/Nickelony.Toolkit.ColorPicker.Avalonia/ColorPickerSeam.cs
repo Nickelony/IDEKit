@@ -1,0 +1,231 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Primitives.PopupPositioning;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Nickelony.Toolkit.ColorSpaces;
+
+namespace Nickelony.Toolkit.ColorPicker.Avalonia;
+
+/// <summary>Gives the shared color picker its Avalonia calls: brushes, pointer capture, subscriptions, the popup and the focus.</summary>
+/// <remarks>
+/// The two toolkit packages declare the same members, so the shared controls read one set of names. An Avalonia popup outside the logical tree takes
+/// no control themes, so the picker would render as an empty frame; the popup therefore takes its placement target as its logical parent.
+/// </remarks>
+internal static class ColorPickerSeam
+{
+	/// <summary>Creates the brush that paints a color.</summary>
+	/// <param name="color">The color.</param>
+	internal static IBrush CreateBrush(ArgbColor color) => new ImmutableSolidColorBrush(ToColor(color));
+
+	/// <summary>Creates the brush that paints a gradient from the left to the right.</summary>
+	/// <param name="stops">The offsets, between 0 and 1, and the color at each.</param>
+	internal static IBrush CreateGradient(IReadOnlyList<(double Offset, ArgbColor Color)> stops)
+	{
+		return new ImmutableLinearGradientBrush(
+			gradientStops: [.. stops.Select(stop => new ImmutableGradientStop(stop.Offset, ToColor(stop.Color)))],
+			startPoint: new RelativePoint(0.0, 0.5, RelativeUnit.Relative),
+			endPoint: new RelativePoint(1.0, 0.5, RelativeUnit.Relative)
+		);
+	}
+
+	/// <summary>Reads the size that an element was laid out at.</summary>
+	/// <param name="element">The element.</param>
+	internal static (double Width, double Height) GetSize(Control element) => (element.Bounds.Width, element.Bounds.Height);
+
+	/// <summary>Calls back when an element is laid out at another size.</summary>
+	/// <param name="element">The element.</param>
+	/// <param name="changed">The callback.</param>
+	internal static IDisposable TrackSize(Control element, Action changed)
+	{
+		void Handler(object? sender, AvaloniaPropertyChangedEventArgs e)
+		{
+			if (e.Property == Visual.BoundsProperty)
+				changed();
+		}
+
+		element.PropertyChanged += Handler;
+
+		return new ActionSubscription(() => element.PropertyChanged -= Handler);
+	}
+
+	/// <summary>
+	/// Reports a press of the left button on an element, the moves while it stays pressed, and its end, with the pointer captured in between.
+	/// </summary>
+	/// <param name="element">The element.</param>
+	/// <param name="pressed">The callback for the press, with the position in the coordinates of the element.</param>
+	/// <param name="moved">The callback for a move while the button is held.</param>
+	/// <param name="ended">The callback for the release of the button and for the loss of the capture.</param>
+	internal static IDisposable TrackPointer(Control element, Action<double, double> pressed, Action<double, double> moved, Action ended)
+	{
+		void Down(object? sender, PointerPressedEventArgs e)
+		{
+			PointerPoint point = e.GetCurrentPoint(element);
+
+			if (!point.Properties.IsLeftButtonPressed)
+				return;
+
+			e.Pointer.Capture(element);
+			pressed(point.Position.X, point.Position.Y);
+			e.Handled = true;
+		}
+
+		void Move(object? sender, PointerEventArgs e)
+		{
+			if (e.Pointer.Captured != element)
+				return;
+
+			Point point = e.GetPosition(element);
+
+			moved(point.X, point.Y);
+		}
+
+		void Up(object? sender, PointerReleasedEventArgs e)
+		{
+			if (e.Pointer.Captured != element)
+				return;
+
+			e.Pointer.Capture(null);
+			e.Handled = true;
+		}
+
+		void Lost(object? sender, PointerCaptureLostEventArgs e) => ended();
+
+		element.PointerPressed += Down;
+		element.PointerMoved += Move;
+		element.PointerReleased += Up;
+		element.PointerCaptureLost += Lost;
+
+		return new ActionSubscription(() =>
+		{
+			element.PointerPressed -= Down;
+			element.PointerMoved -= Move;
+			element.PointerReleased -= Up;
+			element.PointerCaptureLost -= Lost;
+		});
+	}
+
+	/// <summary>Finds the model of the swatch that holds an element of its template.</summary>
+	/// <param name="source">The element that the pointer pressed.</param>
+	internal static ColorSwatchModel? FindSwatch(object? source)
+	{
+		return (source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().Select(control => control.DataContext).OfType<ColorSwatchModel>().FirstOrDefault();
+	}
+
+	/// <summary>Calls back when a text box loses the keyboard focus.</summary>
+	/// <param name="field">The text box.</param>
+	/// <param name="lost">The callback.</param>
+	internal static IDisposable SubscribeLostFocus(TextBox field, Action lost)
+	{
+		void Handler(object? sender, RoutedEventArgs e) => lost();
+
+		field.LostFocus += Handler;
+
+		return new ActionSubscription(() => field.LostFocus -= Handler);
+	}
+
+	/// <summary>Calls back when a button is clicked.</summary>
+	/// <param name="button">The button.</param>
+	/// <param name="clicked">The callback.</param>
+	internal static IDisposable SubscribeClick(Button button, Action clicked)
+	{
+		void Handler(object? sender, RoutedEventArgs e) => clicked();
+
+		button.Click += Handler;
+
+		return new ActionSubscription(() => button.Click -= Handler);
+	}
+
+	/// <summary>Calls back with the value of a slider when it changes.</summary>
+	/// <param name="slider">The slider.</param>
+	/// <param name="changed">The callback.</param>
+	internal static IDisposable SubscribeValue(Slider slider, Action<double> changed)
+	{
+		void Handler(object? sender, AvaloniaPropertyChangedEventArgs e)
+		{
+			if (e.Property == RangeBase.ValueProperty && e.NewValue is double value)
+				changed(value);
+		}
+
+		slider.PropertyChanged += Handler;
+
+		return new ActionSubscription(() => slider.PropertyChanged -= Handler);
+	}
+
+	/// <summary>Marks a field whose text is no value, which the template shows with the error border.</summary>
+	/// <param name="field">The field.</param>
+	/// <param name="isInvalid">Whether the text is no value.</param>
+	internal static void SetInvalid(TextBox field, bool isInvalid) => ColorPicker.SetIsInvalid(field, isInvalid);
+
+	/// <summary>Creates the popup that shows a picker below its placement target.</summary>
+	/// <param name="target">The element that the popup is placed against.</param>
+	/// <param name="picker">The content of the popup.</param>
+	internal static Popup CreatePopup(Control target, ColorPicker picker)
+	{
+		var popup = new Popup
+		{
+			PlacementTarget = target,
+			Placement = PlacementMode.BottomEdgeAlignedLeft,
+			IsLightDismissEnabled = true,
+			Child = picker,
+		};
+
+		((ISetLogicalParent)popup).SetParent(target);
+		KeyboardNavigation.SetTabNavigation(picker, KeyboardNavigationMode.Cycle);
+
+		return popup;
+	}
+
+	/// <summary>Anchors the popup to a rectangle of its target, or to the whole target.</summary>
+	/// <param name="popup">The popup.</param>
+	/// <param name="anchor">The rectangle in the coordinates of the target, or <see langword="null"/>.</param>
+	internal static void Place(Popup popup, Rect? anchor) => popup.PlacementRect = anchor;
+
+	/// <summary>Lets go of the placement target and the logical parent of a popup.</summary>
+	/// <param name="popup">The popup.</param>
+	internal static void ReleasePopup(Popup popup)
+	{
+		((ISetLogicalParent)popup).SetParent(null);
+		popup.PlacementTarget = null;
+	}
+
+	/// <summary>Reads the element that holds the keyboard focus.</summary>
+	/// <param name="target">An element of the window that holds the focus.</param>
+	internal static object? GetFocusedElement(Control target) => TopLevel.GetTopLevel(target)?.FocusManager?.GetFocusedElement();
+
+	/// <summary>Gives the focus back to the element that held it before a popup opened.</summary>
+	/// <param name="element">The element that held the focus.</param>
+	/// <param name="target">The placement target.</param>
+	internal static void RestoreFocus(object? element, Control target)
+	{
+		if (element is InputElement { IsVisible: true, IsEffectivelyEnabled: true, Focusable: true } focusable)
+			focusable.Focus();
+	}
+
+	/// <summary>Moves the focus into the picker once the popup laid it out.</summary>
+	/// <param name="picker">The picker.</param>
+	internal static void FocusLater(ColorPicker picker)
+	{
+		Dispatcher.UIThread.Post(
+			() =>
+			{
+				if (picker.IsEffectivelyVisible)
+					picker.FocusEntry();
+			},
+
+			DispatcherPriority.Loaded
+		);
+	}
+
+	private static Color ToColor(ArgbColor color) => Color.FromArgb(a: color.A, r: color.R, g: color.G, b: color.B);
+
+	private sealed class ActionSubscription(Action dispose) : IDisposable
+	{
+		public void Dispose() => dispose();
+	}
+}

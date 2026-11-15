@@ -1,0 +1,85 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of ColorSquare, and its control theme. The control paints the background of PART_Surface with the hue, and the two rectangles fade it to white along the saturation and to black along the value.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:colorspaces="using:Nickelony.Toolkit.ColorSpaces"
+	xmlns:local="using:Nickelony.Toolkit.ColorPicker.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="ColorSquareBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="ColorSquareBorderBrushActive" Color="#0078D4" />
+			<SolidColorBrush x:Key="ColorSquareThumbOuterBorderBrush" Color="#000000" />
+			<SolidColorBrush x:Key="ColorSquareThumbInnerBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="ColorSquareBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ColorSquareBorderBrushActive" Color="#3794FF" />
+			<SolidColorBrush x:Key="ColorSquareThumbOuterBorderBrush" Color="#000000" />
+			<SolidColorBrush x:Key="ColorSquareThumbInnerBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="ColorSquareBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorSquareBorderBrushActive" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorSquareThumbOuterBorderBrush" Color="#000000" />
+			<SolidColorBrush x:Key="ColorSquareThumbInnerBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:ColorSquare}" TargetType="local:ColorSquare">
+		<Setter Property="BorderBrush" Value="{DynamicResource ColorSquareBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="MinWidth" Value="120" />
+		<Setter Property="MinHeight" Value="90" />
+		<Setter Property="Focusable" Value="True" />
+		<Setter Property="FocusAdorner" Value="{x:Null}" />
+		<Setter Property="Cursor" Value="Cross" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+					<Panel Name="PART_Surface">
+						<Rectangle IsHitTestVisible="False">
+							<Rectangle.Fill>
+								<LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+									<GradientStop Offset="0" Color="#FFFFFFFF" />
+									<GradientStop Offset="1" Color="#00FFFFFF" />
+								</LinearGradientBrush>
+							</Rectangle.Fill>
+						</Rectangle>
+						<Rectangle IsHitTestVisible="False">
+							<Rectangle.Fill>
+								<LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+									<GradientStop Offset="0" Color="#00000000" />
+									<GradientStop Offset="1" Color="#FF000000" />
+								</LinearGradientBrush>
+							</Rectangle.Fill>
+						</Rectangle>
+						<Border
+							Name="PART_Thumb"
+							Width="16"
+							Height="16"
+							BorderBrush="{DynamicResource ColorSquareThumbOuterBorderBrush}"
+							BorderThickness="1"
+							CornerRadius="8"
+							IsHitTestVisible="False"
+						>
+							<Border BorderBrush="{DynamicResource ColorSquareThumbInnerBorderBrush}" BorderThickness="2" CornerRadius="7" />
+						</Border>
+					</Panel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:focus">
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorSquareBorderBrushActive}" />
+		</Style>
+		<Style Selector="^:dragging /template/ Border#PART_Thumb">
+			<Setter Property="BorderThickness" Value="2" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

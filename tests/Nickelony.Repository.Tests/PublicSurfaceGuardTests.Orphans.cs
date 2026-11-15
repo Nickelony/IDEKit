@@ -398,28 +398,78 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.ColorSpaces: ColorChannel",
-			"scenario: A host names the channel that a slider of its own edits, and reads or writes it on a color with GetChannel and WithChannel (ColorPickerDesign)."
-		),
-
-		(
-			"Toolkit.ColorSpaces: ColorPalette",
-			"scenario: A host supplies the palettes that a picker shows and keeps the custom slots of a user (ColorPickerDesign)."
-		),
-
-		(
 			"Toolkit.ColorSpaces: HslColor",
 			"scenario: A host writes or reads a color as hue, saturation and lightness, as a style sheet does (ColorPickerDesign)."
 		),
 
 		(
-			"Toolkit.ColorSpaces: HsvColor",
-			"scenario: A host edits a color as hue, saturation and value with a control of its own (ColorPickerDesign)."
+			"Toolkit.ColorPicker.Wpf: ColorPickerLabels",
+			"scenario: A WPF host translates the texts of the default template of a picker (ColorPickerGuide)."
 		),
 
 		(
-			"Toolkit.ColorSpaces: RgbColor",
-			"scenario: A host converts a color with channels above 1 between the picker and the colors of its renderer (ColorPickerDesign)."
+			"Toolkit.ColorPicker.Avalonia: ColorPickerLabels",
+			"scenario: An Avalonia host translates the texts of the default template of a picker (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Wpf: ColorSlider",
+			"scenario: A WPF host places the slider of one channel in a layout of its own, or retemplates it (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Avalonia: ColorSlider",
+			"scenario: An Avalonia host places the slider of one channel in a layout of its own, or retemplates it (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Wpf: ColorSquare",
+			"scenario: A WPF host places the saturation and value square in a layout of its own, or retemplates it (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Avalonia: ColorSquare",
+			"scenario: An Avalonia host places the saturation and value square in a layout of its own, or retemplates it (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Wpf: ColorSwatchActionKind",
+			"scenario: A WPF host reads from the gesture of a grid what a person did on a swatch (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Avalonia: ColorSwatchActionKind",
+			"scenario: An Avalonia host reads from the gesture of a grid what a person did on a swatch (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Wpf: ColorSwatchGrid",
+			"scenario: A WPF host shows a palette as a grid of swatches outside a picker, or retemplates the grid (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Avalonia: ColorSwatchGrid",
+			"scenario: An Avalonia host shows a palette as a grid of swatches outside a picker, or retemplates the grid (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Wpf: ColorSwatchModel",
+			"scenario: A WPF host writes the template of a swatch from the model of a slot (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Avalonia: ColorSwatchModel",
+			"scenario: An Avalonia host writes the template of a swatch from the model of a slot (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Wpf: SwatchInvokedEventArgs",
+			"scenario: A WPF host reads the palette, the slot and the action of a gesture on a grid it hosts (ColorPickerGuide)."
+		),
+
+		(
+			"Toolkit.ColorPicker.Avalonia: SwatchInvokedEventArgs",
+			"scenario: An Avalonia host reads the palette, the slot and the action of a gesture on a grid it hosts (ColorPickerGuide)."
 		),
 
 		(

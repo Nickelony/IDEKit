@@ -1,0 +1,276 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Nickelony.Toolkit.ColorSpaces;
+
+namespace Nickelony.Toolkit.ColorPicker.Wpf;
+
+public sealed partial class ColorPicker : Control
+{
+	/// <summary>Identifies the <see cref="Color"/> dependency property.</summary>
+	public static readonly DependencyProperty ColorProperty = DependencyProperty.Register(
+		name: nameof(Color),
+		propertyType: typeof(ArgbColor),
+		ownerType: typeof(ColorPicker),
+
+		typeMetadata: new FrameworkPropertyMetadata(
+			defaultValue: ArgbColor.Black,
+			flags: FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+			propertyChangedCallback: (sender, _) => ((ColorPicker)sender).HandleColorChanged()
+		)
+	);
+
+	/// <summary>Identifies the <see cref="Intensity"/> dependency property.</summary>
+	public static readonly DependencyProperty IntensityProperty = DependencyProperty.Register(
+		name: nameof(Intensity),
+		propertyType: typeof(double),
+		ownerType: typeof(ColorPicker),
+
+		typeMetadata: new FrameworkPropertyMetadata(
+			defaultValue: 1.0,
+			flags: FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+			propertyChangedCallback: (sender, _) => ((ColorPicker)sender).HandleColorChanged()
+		),
+
+		validateValueCallback: value => IsAtLeastOne((double)value)
+	);
+
+	/// <summary>Identifies the <see cref="MaxIntensity"/> dependency property.</summary>
+	public static readonly DependencyProperty MaxIntensityProperty = DependencyProperty.Register(
+		name: nameof(MaxIntensity),
+		propertyType: typeof(double),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(1.0, (sender, _) => ((ColorPicker)sender).HandleMaxIntensityChanged()),
+		validateValueCallback: value => IsAtLeastOne((double)value)
+	);
+
+	/// <summary>Identifies the <see cref="HasAlpha"/> dependency property.</summary>
+	public static readonly DependencyProperty HasAlphaProperty = DependencyProperty.Register(
+		name: nameof(HasAlpha),
+		propertyType: typeof(bool),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(true, (sender, _) => ((ColorPicker)sender).HandleHasAlphaChanged())
+	);
+
+	/// <summary>Identifies the <see cref="IsExpanded"/> dependency property.</summary>
+	public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
+		name: nameof(IsExpanded),
+		propertyType: typeof(bool),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)
+	);
+
+	/// <summary>Identifies the <see cref="Palettes"/> dependency property.</summary>
+	public static readonly DependencyProperty PalettesProperty = DependencyProperty.Register(
+		name: nameof(Palettes),
+		propertyType: typeof(IReadOnlyList<ColorPalette>),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(null)
+	);
+
+	/// <summary>Identifies the <see cref="MaxRecentColors"/> dependency property.</summary>
+	public static readonly DependencyProperty MaxRecentColorsProperty = DependencyProperty.Register(
+		name: nameof(MaxRecentColors),
+		propertyType: typeof(int),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(12),
+		validateValueCallback: value => (int)value > 0
+	);
+
+	/// <summary>Identifies the <see cref="Labels"/> dependency property.</summary>
+	public static readonly DependencyProperty LabelsProperty = DependencyProperty.Register(
+		name: nameof(Labels),
+		propertyType: typeof(ColorPickerLabels),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(ColorPickerLabels.Default),
+		validateValueCallback: value => value is not null
+	);
+
+	/// <summary>
+	/// Identifies the <c>IsInvalid</c> attached property, which a template reads to show the error border of a field whose text is no value.
+	/// </summary>
+	public static readonly DependencyProperty IsInvalidProperty = DependencyProperty.RegisterAttached(
+		name: "IsInvalid",
+		propertyType: typeof(bool),
+		ownerType: typeof(ColorPicker),
+		defaultMetadata: new FrameworkPropertyMetadata(false)
+	);
+
+	private static readonly DependencyPropertyKey s_recentPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(Recent),
+		propertyType: typeof(ColorPalette),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(null)
+	);
+
+	private static readonly DependencyPropertyKey s_liveColorPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(LiveColor),
+		propertyType: typeof(ArgbColor),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(ArgbColor.Black)
+	);
+
+	private static readonly DependencyPropertyKey s_hasIntensityPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(HasIntensity),
+		propertyType: typeof(bool),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(false)
+	);
+
+	private static readonly DependencyPropertyKey s_hasRecentPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(HasRecent),
+		propertyType: typeof(bool),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(false)
+	);
+
+	/// <summary>Identifies the <see cref="Recent"/> dependency property.</summary>
+	public static readonly DependencyProperty RecentProperty = s_recentPropertyKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="LiveColor"/> dependency property.</summary>
+	public static readonly DependencyProperty LiveColorProperty = s_liveColorPropertyKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="HasIntensity"/> dependency property.</summary>
+	public static readonly DependencyProperty HasIntensityProperty = s_hasIntensityPropertyKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="HasRecent"/> dependency property.</summary>
+	public static readonly DependencyProperty HasRecentProperty = s_hasRecentPropertyKey.DependencyProperty;
+
+	static ColorPicker()
+	{
+		DefaultStyleKeyProperty.OverrideMetadata(typeof(ColorPicker), new FrameworkPropertyMetadata(typeof(ColorPicker)));
+		IsTabStopProperty.OverrideMetadata(typeof(ColorPicker), new FrameworkPropertyMetadata(false));
+	}
+
+	/// <summary>Creates a picker that holds opaque black and has no palettes.</summary>
+	public ColorPicker()
+	{
+		SetValue(s_recentPropertyKey, new ColorPalette("Recent", []));
+		AddHandler(ColorSwatchGrid.SwatchInvokedEvent, (EventHandler<SwatchInvokedEventArgs>)((_, e) => HandleSwatchInvoked(e)));
+
+		InitializeState();
+	}
+
+	/// <summary>The committed color, in the range of the picker; defaults to opaque black. A host sets it to open the picker on a color.</summary>
+	/// <remarks>
+	/// Only <see cref="Commit"/> changes it from the inside, and an assignment resets <see cref="LiveColor"/> to it.
+	/// </remarks>
+	public ArgbColor Color
+	{
+		get => (ArgbColor)GetValue(ColorProperty);
+		set => SetValue(ColorProperty, value);
+	}
+
+	/// <summary>The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
+	public double Intensity
+	{
+		get => (double)GetValue(IntensityProperty);
+		set => SetValue(IntensityProperty, value);
+	}
+
+	/// <summary>
+	/// The largest intensity that a person can set; above <c>1</c> the picker shows the intensity parts, and the default of <c>1</c> hides
+	/// them and keeps the intensity at <c>1</c>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
+	public double MaxIntensity
+	{
+		get => (double)GetValue(MaxIntensityProperty);
+		set => SetValue(MaxIntensityProperty, value);
+	}
+
+	/// <summary>
+	/// Whether the color has an alpha channel; defaults to <see langword="true"/>. Without it the picker keeps the alpha opaque, formats the hex text
+	/// as <c>#RRGGBB</c> and the default template hides the alpha parts.
+	/// </summary>
+	public bool HasAlpha
+	{
+		get => (bool)GetValue(HasAlphaProperty);
+		set => SetValue(HasAlphaProperty, value);
+	}
+
+	/// <summary>
+	/// Whether the picker shows the square, the sliders and the numeric fields besides the compact parts; defaults to <see langword="false"/>.
+	/// </summary>
+	public bool IsExpanded
+	{
+		get => (bool)GetValue(IsExpandedProperty);
+		set => SetValue(IsExpandedProperty, value);
+	}
+
+	/// <summary>The palettes that the picker shows below the recent colors, or <see langword="null"/> for none.</summary>
+	public IReadOnlyList<ColorPalette>? Palettes
+	{
+		get => (IReadOnlyList<ColorPalette>?)GetValue(PalettesProperty);
+		set => SetValue(PalettesProperty, value);
+	}
+
+	/// <summary>The number of recent colors that the picker keeps; defaults to <c>12</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is not positive.</exception>
+	public int MaxRecentColors
+	{
+		get => (int)GetValue(MaxRecentColorsProperty);
+		set => SetValue(MaxRecentColorsProperty, value);
+	}
+
+	/// <summary>The texts of the default template; defaults to <see cref="ColorPickerLabels.Default"/>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	public ColorPickerLabels Labels
+	{
+		get => (ColorPickerLabels)GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
+	}
+
+	/// <summary>
+	/// The recent colors, newest first, which each commit updates; a host fills it from its settings and saves it from its change event.
+	/// </summary>
+	public ColorPalette Recent => (ColorPalette)GetValue(RecentProperty);
+
+	/// <summary>Whether <see cref="MaxIntensity"/> is above <c>1</c>, so the intensity parts show.</summary>
+	public bool HasIntensity => (bool)GetValue(HasIntensityProperty);
+
+	/// <summary>Whether <see cref="Recent"/> holds a color, so its swatches show.</summary>
+	public bool HasRecent => (bool)GetValue(HasRecentProperty);
+
+	/// <summary>Gets whether the text of a field is no value of its channel.</summary>
+	/// <param name="element">The field.</param>
+	public static bool GetIsInvalid(DependencyObject element)
+	{
+		ArgumentNullException.ThrowIfNull(element);
+		return (bool)element.GetValue(IsInvalidProperty);
+	}
+
+	/// <summary>Sets whether the text of a field is no value of its channel, which the default template shows with the error border.</summary>
+	/// <param name="element">The field.</param>
+	/// <param name="value">Whether the text is no value.</param>
+	public static void SetIsInvalid(DependencyObject element, bool value)
+	{
+		ArgumentNullException.ThrowIfNull(element);
+		element.SetValue(IsInvalidProperty, value);
+	}
+
+	/// <inheritdoc/>
+	public override void OnApplyTemplate()
+	{
+		base.OnApplyTemplate();
+		AttachParts(GetTemplateChild);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnPreviewKeyDown(KeyEventArgs e)
+	{
+		base.OnPreviewKeyDown(e);
+
+		if (HandleKeyInput(e.Key, Keyboard.Modifiers.HasFlag(ModifierKeys.Control), e.OriginalSource))
+			e.Handled = true;
+	}
+
+	private static bool IsAtLeastOne(double value) => double.IsFinite(value) && value >= 1.0;
+
+	private void SetLiveColor(ArgbColor value) => SetValue(s_liveColorPropertyKey, value);
+
+	private void SetHasIntensity(bool value) => SetValue(s_hasIntensityPropertyKey, value);
+
+	private void SetHasRecent(bool value) => SetValue(s_hasRecentPropertyKey, value);
+}

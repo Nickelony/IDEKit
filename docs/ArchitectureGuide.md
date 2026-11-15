@@ -382,6 +382,14 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   a row reads and the shared half of the box are one source that both compile, because their images and brushes are toolkit
   types, and the theme files stay per engine. `QuickPickRowKind` names what a row shows in `Nickelony.Toolkit.QuickPick`,
   which references no UI framework. Each package references the theming leaf of its engine.
+- The color picker is the lookless `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker` and `ColorPickerButton` of
+  `Nickelony.Toolkit.ColorPicker.Wpf` and `Nickelony.Toolkit.ColorPicker.Avalonia`, with the `ColorPickerPopup` that anchors a
+  picker to an element or a rectangle. Their shared halves, the key holder `ColorPickerResourceKeys` and the texts of
+  `ColorPickerLabels` are one source that both compile, because their brushes and elements are toolkit types, and the theme
+  files stay per engine. The color models, the hex format, the intensity split and the `ColorPalette` are in
+  `Nickelony.Toolkit.ColorSpaces`, which references no UI framework, so a package that needs no picker takes them too. Each
+  picker package references that leaf and the theming leaf of its engine. [The design note](ColorPickerDesign.md) gives the
+  reasons.
 - The warning that a lookless Avalonia control logs when its theme is not included, the warning that a lookless control logs
   when its template lacks an essential part, the HighContrast theme variant, and the `ThemeResourceSource` that a drawn
   surface reads its theme resources through are in `Nickelony.Toolkit.Theming.Avalonia` and `Nickelony.Toolkit.Theming.Wpf`,

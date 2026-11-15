@@ -42,6 +42,8 @@
       href: TextDiffGuide.md
     - name: Message box
       href: MessageBoxGuide.md
+    - name: Color picker
+      href: ColorPickerGuide.md
     - name: Theming
       href: ThemingGuide.md
     - name: Spaced panels

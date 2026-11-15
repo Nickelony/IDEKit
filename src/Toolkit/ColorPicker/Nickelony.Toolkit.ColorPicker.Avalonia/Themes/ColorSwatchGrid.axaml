@@ -1,0 +1,88 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of ColorSwatchGrid, and its control theme: the swatches of the palette in a grid of Columns columns, each with the border of its state.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:colorspaces="using:Nickelony.Toolkit.ColorSpaces"
+	xmlns:local="using:Nickelony.Toolkit.ColorPicker.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrushSelected" Color="#0078D4" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrushCurrent" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchEmptyBackground" Color="#F3F3F3" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchEmptyBorderBrush" Color="#C8C8C8" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrushSelected" Color="#3794FF" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrushCurrent" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchEmptyBackground" Color="#2D2D30" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchEmptyBorderBrush" Color="#444444" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrushSelected" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchBorderBrushCurrent" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchEmptyBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ColorSwatchGridSwatchEmptyBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:ColorSwatchGrid}" TargetType="local:ColorSwatchGrid">
+		<Setter Property="Focusable" Value="True" />
+		<Setter Property="FocusAdorner" Value="{x:Null}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<ItemsControl Name="PART_Items" Focusable="False" IsTabStop="False" ItemsSource="{TemplateBinding Swatches}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<UniformGrid HorizontalAlignment="Left" Columns="{Binding $parent[local:ColorSwatchGrid].Columns}" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="local:ColorSwatchModel">
+							<Border
+								Classes="swatch"
+								Classes.current="{Binding IsCurrent}"
+								Classes.empty="{Binding IsEmpty}"
+								Classes.selected="{Binding IsSelected}"
+								AutomationProperties.Name="{Binding Name}"
+								ToolTip.Tip="{Binding Name}"
+							>
+								<Border Background="{Binding Brush}" />
+							</Border>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+					<ItemsControl.Styles>
+						<Style Selector="Border.swatch">
+							<Setter Property="Width" Value="20" />
+							<Setter Property="Height" Value="20" />
+							<Setter Property="Margin" Value="1" />
+							<Setter Property="Background" Value="Transparent" />
+							<Setter Property="BorderBrush" Value="{DynamicResource ColorSwatchGridSwatchBorderBrush}" />
+							<Setter Property="BorderThickness" Value="1" />
+						</Style>
+						<Style Selector="Border.swatch.empty">
+							<Setter Property="Background" Value="{DynamicResource ColorSwatchGridSwatchEmptyBackground}" />
+							<Setter Property="BorderBrush" Value="{DynamicResource ColorSwatchGridSwatchEmptyBorderBrush}" />
+						</Style>
+						<Style Selector="Border.swatch.selected">
+							<Setter Property="BorderBrush" Value="{DynamicResource ColorSwatchGridSwatchBorderBrushSelected}" />
+							<Setter Property="BorderThickness" Value="2" />
+						</Style>
+						<Style Selector="Border.swatch.current">
+							<Setter Property="BorderBrush" Value="{DynamicResource ColorSwatchGridSwatchBorderBrushCurrent}" />
+							<Setter Property="BorderThickness" Value="2" />
+						</Style>
+					</ItemsControl.Styles>
+				</ItemsControl>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

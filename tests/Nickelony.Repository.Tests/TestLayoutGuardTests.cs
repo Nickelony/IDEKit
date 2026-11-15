@@ -301,6 +301,16 @@ public sealed class TestLayoutGuardTests
 			return projectNames.Length > 0;
 		}
 
+		if (root == RepositoryModel.ColorPickerSharedTreesFolder)
+		{
+			projectNames =
+				tree == "Controls.Tests"
+					? ["Nickelony.Toolkit.ColorPicker.Wpf.Tests", "Nickelony.Toolkit.ColorPicker.Avalonia.Tests"]
+					: [];
+
+			return projectNames.Length > 0;
+		}
+
 		if (root == RepositoryModel.MessageBoxSharedTreesFolder)
 		{
 			projectNames =

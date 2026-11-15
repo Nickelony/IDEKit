@@ -1,0 +1,66 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of ColorSlider, and its control theme. The control paints the background of PART_Track with the gradient of its channel.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:colorspaces="using:Nickelony.Toolkit.ColorSpaces"
+	xmlns:local="using:Nickelony.Toolkit.ColorPicker.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="ColorSliderBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="ColorSliderBorderBrushActive" Color="#0078D4" />
+			<SolidColorBrush x:Key="ColorSliderThumbBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorSliderThumbBorderBrush" Color="#1E1E1E" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="ColorSliderBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ColorSliderBorderBrushActive" Color="#3794FF" />
+			<SolidColorBrush x:Key="ColorSliderThumbBackground" Color="#D4D4D4" />
+			<SolidColorBrush x:Key="ColorSliderThumbBorderBrush" Color="#1E1E1E" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="ColorSliderBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorSliderBorderBrushActive" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorSliderThumbBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ColorSliderThumbBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:ColorSlider}" TargetType="local:ColorSlider">
+		<Setter Property="BorderBrush" Value="{DynamicResource ColorSliderBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="MinWidth" Value="80" />
+		<Setter Property="MinHeight" Value="18" />
+		<Setter Property="Focusable" Value="True" />
+		<Setter Property="FocusAdorner" Value="{x:Null}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+					<Panel Name="PART_Track">
+						<Border
+							Name="PART_Thumb"
+							Width="8"
+							Background="{DynamicResource ColorSliderThumbBackground}"
+							BorderBrush="{DynamicResource ColorSliderThumbBorderBrush}"
+							BorderThickness="1"
+							CornerRadius="2"
+							IsHitTestVisible="False"
+						/>
+					</Panel>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:focus">
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorSliderBorderBrushActive}" />
+		</Style>
+		<Style Selector="^:dragging /template/ Border#PART_Thumb">
+			<Setter Property="BorderThickness" Value="2" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

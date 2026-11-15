@@ -1,0 +1,74 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of ColorPickerButton, and its control theme: a frame around the swatch of the color.
+-->
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:colorspaces="using:Nickelony.Toolkit.ColorSpaces"
+	xmlns:local="using:Nickelony.Toolkit.ColorPicker.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="ColorPickerButtonBackground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushHover" Color="#606060" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushPressed" Color="#0078D4" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushActive" Color="#0078D4" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushDisabled" Color="#C8C8C8" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="ColorPickerButtonBackground" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushHover" Color="#9D9D9D" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushPressed" Color="#3794FF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushActive" Color="#3794FF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushDisabled" Color="#3C3C3C" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="ColorPickerButtonBackground" Color="#000000" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushHover" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushPressed" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushActive" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushDisabled" Color="#A0A0A0" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<ControlTheme x:Key="{x:Type local:ColorPickerButton}" TargetType="local:ColorPickerButton">
+		<Setter Property="Background" Value="{DynamicResource ColorPickerButtonBackground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Padding" Value="2" />
+		<Setter Property="MinWidth" Value="36" />
+		<Setter Property="MinHeight" Value="24" />
+		<Setter Property="FocusAdorner" Value="{x:Null}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border
+					Padding="{TemplateBinding Padding}"
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+				>
+					<Border Name="PART_Swatch" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+
+		<Style Selector="^:pointerover">
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushHover}" />
+		</Style>
+		<Style Selector="^:focus-visible">
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushActive}" />
+		</Style>
+		<Style Selector="^:pressed">
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushPressed}" />
+		</Style>
+		<Style Selector="^:disabled">
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushDisabled}" />
+		</Style>
+	</ControlTheme>
+</ResourceDictionary>

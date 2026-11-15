@@ -83,6 +83,11 @@
 		<Project Path="src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/ColorPicker/">
+		<Project Path="src/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Avalonia/Nickelony.Toolkit.ColorPicker.Avalonia.csproj" />
+		<Project Path="src/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Wpf/Nickelony.Toolkit.ColorPicker.Wpf.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Toolkit/Commands/">
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands/Nickelony.Toolkit.Commands.csproj" />
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/Nickelony.Toolkit.Commands.Mcp.csproj" />
@@ -254,6 +259,11 @@
 		<Project Path="tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests/Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests.csproj" />
 		<Project Path="tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests/Nickelony.Toolkit.AsyncCoordination.Tests.csproj" />
 		<Project Path="tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Wpf.Tests/Nickelony.Toolkit.AsyncCoordination.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/ColorPicker/">
+		<Project Path="tests/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Avalonia.Tests/Nickelony.Toolkit.ColorPicker.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Wpf.Tests/Nickelony.Toolkit.ColorPicker.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Commands/">

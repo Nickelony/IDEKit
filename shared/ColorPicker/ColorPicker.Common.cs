@@ -1,0 +1,593 @@
+using System.Globalization;
+using Nickelony.Toolkit.ColorSpaces;
+
+#if AVALONIA
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+
+namespace Nickelony.Toolkit.ColorPicker.Avalonia;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace Nickelony.Toolkit.ColorPicker.Wpf;
+
+#endif // AVALONIA
+
+/// <summary>
+/// A lookless picker that holds a committed color and a live one, and composes a saturation and value square, sliders, hex and numeric fields,
+/// swatches of recent colors and palettes, and the buttons that commit or cancel.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The default template names these parts, and a template that lacks one loses its behavior and never throws:
+/// <c>PART_Square</c> (a <see cref="ColorSquare"/>), <c>PART_HueSlider</c> and <c>PART_AlphaSlider</c> (a <see cref="ColorSlider"/>),
+/// <c>PART_IntensitySlider</c> (a slider), <c>PART_HexField</c>, <c>PART_RedField</c>, <c>PART_GreenField</c>, <c>PART_BlueField</c>,
+/// <c>PART_AlphaField</c> and <c>PART_IntensityField</c> (text boxes), <c>PART_Recent</c> (a <see cref="ColorSwatchGrid"/>),
+/// <c>PART_Palettes</c> (an items control whose items are the <see cref="Palettes"/>), <c>PART_Current</c> and <c>PART_Opening</c> (borders that show
+/// the live and the committed color) and <c>PART_Accept</c> and <c>PART_Cancel</c> (buttons).
+/// </para>
+/// <para>
+/// The states are properties: WPF templates trigger on <see cref="IsExpanded"/>, <see cref="HasAlpha"/>,
+/// <see cref="HasIntensity"/> and <see cref="HasRecent"/>, and Avalonia themes select the pseudo-classes <c>:expanded</c>, <c>:has-alpha</c>,
+/// <c>:has-intensity</c> and <c>:has-recent</c>.
+/// </para>
+/// <para>
+/// A part changes <see cref="LiveColor"/> and nothing else, and <see cref="Commit"/> and <see cref="Cancel"/> are the only ways to end an edit.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ColorPickerGuide.md">guide</see> describes the gestures.
+/// </para>
+/// </remarks>
+public sealed partial class ColorPicker
+{
+	internal const string SquarePartName = "PART_Square";
+	internal const string HueSliderPartName = "PART_HueSlider";
+	internal const string AlphaSliderPartName = "PART_AlphaSlider";
+	internal const string IntensitySliderPartName = "PART_IntensitySlider";
+	internal const string HexFieldPartName = "PART_HexField";
+	internal const string RedFieldPartName = "PART_RedField";
+	internal const string GreenFieldPartName = "PART_GreenField";
+	internal const string BlueFieldPartName = "PART_BlueField";
+	internal const string AlphaFieldPartName = "PART_AlphaField";
+	internal const string IntensityFieldPartName = "PART_IntensityField";
+	internal const string RecentPartName = "PART_Recent";
+	internal const string PalettesPartName = "PART_Palettes";
+	internal const string CurrentPartName = "PART_Current";
+	internal const string OpeningPartName = "PART_Opening";
+	internal const string AcceptPartName = "PART_Accept";
+	internal const string CancelPartName = "PART_Cancel";
+
+	private readonly List<IDisposable> _partSubscriptions = [];
+
+	private ColorSquare? _square;
+
+	private ColorSlider? _hueSlider;
+	private ColorSlider? _alphaSlider;
+
+	private Slider? _intensitySlider;
+
+	private TextBox? _hexField;
+	private TextBox? _redField;
+	private TextBox? _greenField;
+	private TextBox? _blueField;
+	private TextBox? _alphaField;
+	private TextBox? _intensityField;
+
+	private ColorSwatchGrid? _recent;
+	private ItemsControl? _palettes;
+
+	private Border? _current;
+	private Border? _opening;
+
+	private Button? _accept;
+	private Button? _cancel;
+
+	private HsvColor _live = new(Hue: 0.0, Saturation: 0.0, Value: 0.0);
+	private double _liveIntensity = 1.0;
+
+	private bool _isRefreshing;
+	private bool _isCommitting;
+
+	/// <summary>
+	/// Raised after the live color or the live intensity changed, by any part, a key or a swatch, but not by a change of <see cref="Color"/>.
+	/// </summary>
+	public event EventHandler? LiveColorChanged;
+
+	/// <summary>
+	/// Raised after <see cref="Commit"/> made the live color the committed one, whether or not it differs from the committed color.
+	/// </summary>
+	public event EventHandler? ColorCommitted;
+
+	/// <summary>Raised after <see cref="Cancel"/> gave the live color back to the committed one.</summary>
+	public event EventHandler? ColorCanceled;
+
+	/// <summary>The color that the parts edit, which becomes <see cref="Color"/> at <see cref="Commit"/>.</summary>
+	/// <remarks>
+	/// The hue of the editor survives a gray, so a slider does not jump back to red when the live color has no hue.
+	/// </remarks>
+	public ArgbColor LiveColor => _live.ToRgb().ToArgb();
+
+	/// <summary>The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>.</summary>
+	public double LiveIntensity => _liveIntensity;
+
+	/// <summary>The square, or <see langword="null"/> while the template lacks it.</summary>
+	internal ColorSquare? SquarePart => _square;
+
+	/// <summary>The hue slider, or <see langword="null"/> while the template lacks it.</summary>
+	internal ColorSlider? HueSliderPart => _hueSlider;
+
+	/// <summary>The alpha slider, or <see langword="null"/> while the template lacks it.</summary>
+	internal ColorSlider? AlphaSliderPart => _alphaSlider;
+
+	/// <summary>The intensity slider, or <see langword="null"/> while the template lacks it.</summary>
+	internal Slider? IntensitySliderPart => _intensitySlider;
+
+	/// <summary>The hex field, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBox? HexFieldPart => _hexField;
+
+	/// <summary>The field of the red channel, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBox? RedFieldPart => _redField;
+
+	/// <summary>The field of the green channel, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBox? GreenFieldPart => _greenField;
+
+	/// <summary>The field of the blue channel, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBox? BlueFieldPart => _blueField;
+
+	/// <summary>The field of the alpha channel, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBox? AlphaFieldPart => _alphaField;
+
+	/// <summary>The field of the intensity, or <see langword="null"/> while the template lacks it.</summary>
+	internal TextBox? IntensityFieldPart => _intensityField;
+
+	/// <summary>The grid of the recent colors, or <see langword="null"/> while the template lacks it.</summary>
+	internal ColorSwatchGrid? RecentPart => _recent;
+
+	/// <summary>The items control of the palettes, or <see langword="null"/> while the template lacks it.</summary>
+	internal ItemsControl? PalettesPart => _palettes;
+
+	/// <summary>The swatch of the live color, or <see langword="null"/> while the template lacks it.</summary>
+	internal Border? CurrentPart => _current;
+
+	/// <summary>The swatch of the committed color, or <see langword="null"/> while the template lacks it.</summary>
+	internal Border? OpeningPart => _opening;
+
+	/// <summary>The button that commits, or <see langword="null"/> while the template lacks it.</summary>
+	internal Button? AcceptPart => _accept;
+
+	/// <summary>The button that cancels, or <see langword="null"/> while the template lacks it.</summary>
+	internal Button? CancelPart => _cancel;
+
+	/// <summary>Makes the live color the committed one, pushes it to the recent colors and raises <see cref="ColorCommitted"/>.</summary>
+	/// <remarks>
+	/// Enter in any part and the button of the template call it, and so does the popup of the picker when a click outside ends it. A host calls
+	/// it to end an edit that no gesture of the picker ended.
+	/// </remarks>
+	public void Commit()
+	{
+		ArgbColor color = LiveColor;
+		double intensity = _liveIntensity;
+
+		_isCommitting = true;
+
+		try
+		{
+			Color = color;
+			Intensity = intensity;
+		}
+		finally
+		{
+			_isCommitting = false;
+		}
+
+		PushRecent(color);
+		RefreshPreview();
+
+		ColorCommitted?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>Gives the live color back to the committed one and raises <see cref="ColorCanceled"/>.</summary>
+	/// <remarks>
+	/// Escape in any part and the button of the template call it. <see cref="LiveColorChanged"/> is raised first when the live color changes,
+	/// so a host that showed the live colors restores what it showed before it sees the cancel.
+	/// </remarks>
+	public void Cancel()
+	{
+		bool changed = ResetLive(Color, Intensity);
+
+		RefreshParts();
+
+		if (changed)
+			LiveColorChanged?.Invoke(this, EventArgs.Empty);
+
+		ColorCanceled?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>
+	/// Moves the keyboard focus to the part that a person starts with: the hex field of the compact picker, and the square of the expanded one.
+	/// </summary>
+	/// <returns><see langword="true"/> when a part took the focus.</returns>
+	public bool FocusEntry()
+	{
+		Control? entry = IsExpanded && _square is not null ? _square : _hexField;
+
+		entry ??= _square;
+
+		return entry?.Focus() ?? false;
+	}
+
+	private void InitializeState()
+	{
+		ResetLive(Color, Intensity);
+
+		Recent.Changed += HandleRecentChanged;
+		HandleRecentChanged(this, EventArgs.Empty);
+	}
+
+	private void AttachParts(Func<string, object?> find)
+	{
+		foreach (IDisposable subscription in _partSubscriptions)
+			subscription.Dispose();
+
+		_partSubscriptions.Clear();
+
+		_square = find(SquarePartName) as ColorSquare;
+		_hueSlider = find(HueSliderPartName) as ColorSlider;
+		_alphaSlider = find(AlphaSliderPartName) as ColorSlider;
+		_intensitySlider = find(IntensitySliderPartName) as Slider;
+		_hexField = find(HexFieldPartName) as TextBox;
+		_redField = find(RedFieldPartName) as TextBox;
+		_greenField = find(GreenFieldPartName) as TextBox;
+		_blueField = find(BlueFieldPartName) as TextBox;
+		_alphaField = find(AlphaFieldPartName) as TextBox;
+		_intensityField = find(IntensityFieldPartName) as TextBox;
+		_recent = find(RecentPartName) as ColorSwatchGrid;
+		_palettes = find(PalettesPartName) as ItemsControl;
+		_current = find(CurrentPartName) as Border;
+		_opening = find(OpeningPartName) as Border;
+		_accept = find(AcceptPartName) as Button;
+		_cancel = find(CancelPartName) as Button;
+
+		SubscribePart(_square, static (square, handler) => square.ColorChanged += handler, static (square, handler) => square.ColorChanged -= handler);
+		SubscribePart(_hueSlider, static (slider, handler) => slider.ColorChanged += handler, static (slider, handler) => slider.ColorChanged -= handler);
+		SubscribePart(_alphaSlider, static (slider, handler) => slider.ColorChanged += handler, static (slider, handler) => slider.ColorChanged -= handler);
+
+		if (_intensitySlider is not null)
+			_partSubscriptions.Add(ColorPickerSeam.SubscribeValue(_intensitySlider, HandleIntensitySliderChanged));
+
+		foreach (TextBox field in Fields())
+			_partSubscriptions.Add(ColorPickerSeam.SubscribeLostFocus(field, () => ApplyField(field)));
+
+		if (_accept is not null)
+			_partSubscriptions.Add(ColorPickerSeam.SubscribeClick(_accept, Commit));
+
+		if (_cancel is not null)
+			_partSubscriptions.Add(ColorPickerSeam.SubscribeClick(_cancel, Cancel));
+
+		RefreshParts();
+	}
+
+	private void SubscribePart<TPart>(TPart? part, Action<TPart, EventHandler> subscribe, Action<TPart, EventHandler> unsubscribe)
+		where TPart : class
+	{
+		if (part is null)
+			return;
+
+		subscribe(part, HandlePartColorChanged);
+		_partSubscriptions.Add(new ActionSubscription(() => unsubscribe(part, HandlePartColorChanged)));
+	}
+
+	private IEnumerable<TextBox> Fields()
+	{
+		foreach (TextBox? field in new[] { _hexField, _redField, _greenField, _blueField, _alphaField, _intensityField })
+		{
+			if (field is not null)
+				yield return field;
+		}
+	}
+
+	private void HandlePartColorChanged(object? sender, EventArgs e)
+	{
+		if (_isRefreshing)
+			return;
+
+		HsvColor? edited = sender switch
+		{
+			ColorSquare square => square.Color,
+			ColorSlider slider => slider.Color,
+			_ => null,
+		};
+
+		if (edited is { } color)
+			SetLive(color, intensity: null);
+	}
+
+	private void HandleIntensitySliderChanged(double value)
+	{
+		if (!_isRefreshing)
+			SetLive(_live, intensity: value);
+	}
+
+	private void HandleColorChanged()
+	{
+		if (_isCommitting)
+			return;
+
+		ResetLive(Color, Intensity);
+		RefreshParts();
+	}
+
+	private void HandleMaxIntensityChanged()
+	{
+		SetHasIntensity(MaxIntensity > 1.0);
+
+		if (Intensity > MaxIntensity)
+			Intensity = MaxIntensity;
+
+		if (_liveIntensity > MaxIntensity)
+			SetLive(_live, intensity: MaxIntensity);
+		else
+			RefreshParts();
+	}
+
+	private void HandleHasAlphaChanged() => SetLive(_live, intensity: null);
+
+	private void HandleRecentChanged(object? sender, EventArgs e) => SetHasRecent(Recent.Slots.Count > 0);
+
+	/// <summary>Treats a gesture on a swatch of a grid inside the picker as a new live color, a commit or a change of an editable palette.</summary>
+	/// <param name="e">The gesture; the method marks it handled.</param>
+	internal void HandleSwatchInvoked(SwatchInvokedEventArgs e)
+	{
+		ColorPalette palette = e.Palette;
+		ArgbColor? slot = e.Color;
+
+		switch (e.Action)
+		{
+			case ColorSwatchActionKind.Choose or ColorSwatchActionKind.Commit:
+				if (slot is { } color)
+				{
+					SetLiveFromArgb(color);
+
+					if (e.Action == ColorSwatchActionKind.Commit)
+						Commit();
+				}
+				else if (palette.IsEditable)
+				{
+					palette.SetSlot(e.Index, LiveColor);
+				}
+
+				break;
+
+			case ColorSwatchActionKind.Assign when palette.IsEditable:
+				palette.SetSlot(e.Index, LiveColor);
+				break;
+
+			case ColorSwatchActionKind.Clear when palette.IsEditable:
+				palette.SetSlot(e.Index, null);
+				break;
+		}
+
+		e.Handled = true;
+	}
+
+	/// <summary>Treats Enter and Escape in the picker as the end of the edit.</summary>
+	/// <param name="key">The key that was pressed.</param>
+	/// <param name="isControlHeld">Whether Ctrl was held.</param>
+	/// <param name="source">The element that holds the focus.</param>
+	/// <returns><see langword="true"/> when the picker took the key, so the event is handled.</returns>
+	internal bool HandleKeyInput(Key key, bool isControlHeld, object? source)
+	{
+		if (key == Key.Escape)
+		{
+			Cancel();
+			return true;
+		}
+
+		if (key != Key.Enter)
+			return false;
+
+		switch (source)
+		{
+			case TextBox field when Fields().Contains(field):
+				if (ApplyField(field))
+					Commit();
+
+				return true;
+
+			case ColorSwatchGrid when isControlHeld:
+				return false;
+
+			case ColorSwatchGrid grid:
+				grid.ChooseCurrent();
+				Commit();
+
+				return true;
+
+			case ColorSquare or ColorSlider or Slider:
+				Commit();
+				return true;
+
+			default:
+				return false;
+		}
+	}
+
+	private static double ClampIntensity(double intensity, double maximum) =>
+		double.IsNaN(intensity) ? 1.0 : Math.Clamp(intensity, 1.0, Math.Max(1.0, maximum));
+
+	// The editor keeps the hue that it had when the new color has none, so a gray does not send the hue slider back to red.
+	private bool ResetLive(ArgbColor color, double intensity)
+	{
+		ArgbColor before = LiveColor;
+		double beforeIntensity = _liveIntensity;
+
+		if (!HasAlpha)
+			color = color with { A = 255 };
+
+		if (before != color)
+			_live = RgbColor.FromArgb(color).ToHsv(achromaticHue: _live.Hue);
+
+		_liveIntensity = ClampIntensity(intensity, MaxIntensity);
+
+		return before != LiveColor || beforeIntensity != _liveIntensity;
+	}
+
+	internal void SetLiveFromArgb(ArgbColor color)
+	{
+		if (!HasAlpha)
+			color = color with { A = 255 };
+
+		if (color != LiveColor)
+			SetLive(RgbColor.FromArgb(color).ToHsv(achromaticHue: _live.Hue), intensity: null);
+	}
+
+	private void SetLive(HsvColor value, double? intensity)
+	{
+		ArgbColor beforeColor = LiveColor;
+		double beforeIntensity = _liveIntensity;
+
+		_live = HasAlpha ? value : value with { Alpha = 1.0 };
+
+		if (intensity is { } requested)
+			_liveIntensity = ClampIntensity(requested, MaxIntensity);
+
+		RefreshParts();
+
+		if (LiveColor != beforeColor || _liveIntensity != beforeIntensity)
+			LiveColorChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	private void RefreshParts()
+	{
+		_isRefreshing = true;
+
+		try
+		{
+			SetLiveColor(LiveColor);
+
+			if (_square is not null)
+				_square.Color = _live;
+
+			if (_hueSlider is not null)
+				_hueSlider.Color = _live;
+
+			if (_alphaSlider is not null)
+				_alphaSlider.Color = _live;
+
+			if (_intensitySlider is not null)
+				_intensitySlider.Value = _liveIntensity;
+
+			RefreshFields();
+			RefreshPreview();
+		}
+		finally
+		{
+			_isRefreshing = false;
+		}
+	}
+
+	private void RefreshFields()
+	{
+		ArgbColor color = LiveColor;
+
+		SetFieldText(_hexField, color.ToHex(includeAlpha: HasAlpha));
+		SetFieldText(_redField, color.R.ToString(CultureInfo.InvariantCulture));
+		SetFieldText(_greenField, color.G.ToString(CultureInfo.InvariantCulture));
+		SetFieldText(_blueField, color.B.ToString(CultureInfo.InvariantCulture));
+		SetFieldText(_alphaField, color.A.ToString(CultureInfo.InvariantCulture));
+		SetFieldText(_intensityField, _liveIntensity.ToString("0.##", CultureInfo.CurrentCulture));
+	}
+
+	private static void SetFieldText(TextBox? field, string text)
+	{
+		if (field is null)
+			return;
+
+		field.Text = text;
+		ColorPickerSeam.SetInvalid(field, false);
+	}
+
+	private void RefreshPreview()
+	{
+		if (_current is not null)
+			_current.Background = ColorPickerSeam.CreateBrush(LiveColor);
+
+		if (_opening is not null)
+			_opening.Background = ColorPickerSeam.CreateBrush(Color);
+	}
+
+	private void PushRecent(ArgbColor color)
+	{
+		IEnumerable<ArgbColor?> older = Recent.Slots.Where(slot => slot != color).Take(Math.Max(0, MaxRecentColors - 1));
+		Recent.Replace([color, .. older]);
+	}
+
+	// A field applies when it loses the focus or Enter is pressed in it. A text that is no value of its channel marks the field and changes nothing.
+	internal bool ApplyField(TextBox field)
+	{
+		string text = field.Text?.Trim() ?? string.Empty;
+
+		bool isValid = field == _hexField ? TryApplyHex(text)
+			: field == _intensityField ? TryApplyIntensity(text)
+			: TryApplyChannel(field, text);
+
+		ColorPickerSeam.SetInvalid(field, !isValid);
+
+		return isValid;
+	}
+
+	private bool TryApplyHex(string text)
+	{
+		string hex = text.StartsWith('#') ? text : "#" + text;
+
+		if (!ArgbColor.TryParse(hex, out ArgbColor color, out bool hasAlpha))
+			return false;
+
+		// A text without alpha leaves the alpha of the live color as it is.
+		SetLiveFromArgb(hasAlpha ? color : color with { A = LiveColor.A });
+
+		return true;
+	}
+
+	private bool TryApplyChannel(TextBox field, string text)
+	{
+		if (!int.TryParse(s: text, style: NumberStyles.None, provider: CultureInfo.InvariantCulture, result: out int value) || value is < 0 or > 255)
+			return false;
+
+		ArgbColor color = LiveColor;
+		byte channel = (byte)value;
+
+		if (field == _redField)
+			color = color with { R = channel };
+		else if (field == _greenField)
+			color = color with { G = channel };
+		else if (field == _blueField)
+			color = color with { B = channel };
+		else if (field == _alphaField)
+			color = color with { A = HasAlpha ? channel : (byte)255 };
+
+		SetLiveFromArgb(color);
+
+		return true;
+	}
+
+	private bool TryApplyIntensity(string text)
+	{
+		if (!double.TryParse(s: text, style: NumberStyles.Float, provider: CultureInfo.CurrentCulture, result: out double value) || !double.IsFinite(value))
+			return false;
+
+		if (value < 1.0 || value > MaxIntensity)
+			return false;
+
+		SetLive(_live, intensity: value);
+
+		return true;
+	}
+
+	private sealed class ActionSubscription(Action unsubscribe) : IDisposable
+	{
+		public void Dispose() => unsubscribe();
+	}
+}

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF color picker for Nickelony.Toolkit.ColorSpaces: lookless parts for a saturation and value square, channel sliders, swatches of recent colors and palettes with custom slots, hex and numeric fields, and a compact picker in a popup that anchors to an element or a rectangle, with live and committed changes and a Light, Dark and high-contrast theme.</Description>
+		<PackageTags>wpf;color-picker;color;lookless;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The controls are one source with the Avalonia package; the AVALONIA define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\ColorPicker\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The tests reach the parts of the controls that no host needs, such as the thumb, the track and the fields. -->
+		<InternalsVisibleTo Include="Nickelony.Toolkit.ColorPicker.Wpf.Tests" />
+	</ItemGroup>
+</Project>

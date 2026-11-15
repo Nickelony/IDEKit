@@ -170,6 +170,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.Windowing", []),
 		("Toolkit.Windowing.{Engine}", ["Toolkit.Windowing"]),
 		("Toolkit.Windowing.Operations", ["Toolkit.Windowing", "Toolkit.Operations", "Toolkit.AsyncCoordination"]),
+		("Toolkit.ColorPicker.{Engine}", ["Toolkit.ColorSpaces", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.MessageBox", []),
 		("Toolkit.MessageBox.{Engine}", ["Toolkit.MessageBox", "Toolkit.SpacedPanels.Wpf", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.SpacedPanels.Wpf", []),

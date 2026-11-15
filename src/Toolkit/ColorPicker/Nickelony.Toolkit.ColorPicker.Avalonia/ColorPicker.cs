@@ -1,0 +1,269 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Nickelony.Toolkit.ColorSpaces;
+using Nickelony.Toolkit.Theming.Avalonia;
+
+namespace Nickelony.Toolkit.ColorPicker.Avalonia;
+
+public sealed partial class ColorPicker : TemplatedControl
+{
+	/// <summary>Identifies the <see cref="Color"/> styled property.</summary>
+	public static readonly StyledProperty<ArgbColor> ColorProperty = AvaloniaProperty.Register<ColorPicker, ArgbColor>(
+		nameof(Color),
+		ArgbColor.Black,
+		defaultBindingMode: BindingMode.TwoWay
+	);
+
+	/// <summary>Identifies the <see cref="Intensity"/> styled property.</summary>
+	public static readonly StyledProperty<double> IntensityProperty = AvaloniaProperty.Register<ColorPicker, double>(
+		name: nameof(Intensity),
+		defaultValue: 1.0,
+		defaultBindingMode: BindingMode.TwoWay,
+		validate: IsAtLeastOne
+	);
+
+	/// <summary>Identifies the <see cref="MaxIntensity"/> styled property.</summary>
+	public static readonly StyledProperty<double> MaxIntensityProperty = AvaloniaProperty.Register<ColorPicker, double>(
+		nameof(MaxIntensity),
+		1.0,
+		validate: IsAtLeastOne
+	);
+
+	/// <summary>Identifies the <see cref="HasAlpha"/> styled property.</summary>
+	public static readonly StyledProperty<bool> HasAlphaProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(HasAlpha), true);
+
+	/// <summary>Identifies the <see cref="IsExpanded"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsExpandedProperty = AvaloniaProperty.Register<ColorPicker, bool>(
+		nameof(IsExpanded),
+		defaultBindingMode: BindingMode.TwoWay
+	);
+
+	/// <summary>Identifies the <see cref="Palettes"/> styled property.</summary>
+	public static readonly StyledProperty<IReadOnlyList<ColorPalette>?> PalettesProperty = AvaloniaProperty.Register<
+		ColorPicker,
+		IReadOnlyList<ColorPalette>?
+	>(nameof(Palettes));
+
+	/// <summary>Identifies the <see cref="MaxRecentColors"/> styled property.</summary>
+	public static readonly StyledProperty<int> MaxRecentColorsProperty = AvaloniaProperty.Register<ColorPicker, int>(
+		nameof(MaxRecentColors),
+		12,
+		validate: value => value > 0
+	);
+
+	/// <summary>Identifies the <see cref="Labels"/> styled property.</summary>
+	public static readonly StyledProperty<ColorPickerLabels> LabelsProperty = AvaloniaProperty.Register<ColorPicker, ColorPickerLabels>(
+		nameof(Labels),
+		ColorPickerLabels.Default,
+		validate: value => value is not null
+	);
+
+	/// <summary>
+	/// Identifies the <c>IsInvalid</c> attached property, which a template reads to show the error border of a field whose text is no value.
+	/// </summary>
+	public static readonly AttachedProperty<bool> IsInvalidProperty = AvaloniaProperty.RegisterAttached<ColorPicker, TextBox, bool>("IsInvalid");
+
+	/// <summary>Identifies the <see cref="Recent"/> direct property.</summary>
+	public static readonly DirectProperty<ColorPicker, ColorPalette> RecentProperty = AvaloniaProperty.RegisterDirect<ColorPicker, ColorPalette>(
+		nameof(Recent),
+		picker => picker.Recent
+	);
+
+	/// <summary>Identifies the <see cref="LiveColor"/> direct property.</summary>
+	public static readonly DirectProperty<ColorPicker, ArgbColor> LiveColorProperty = AvaloniaProperty.RegisterDirect<ColorPicker, ArgbColor>(
+		nameof(LiveColor),
+		picker => picker.LiveColor
+	);
+
+	/// <summary>Identifies the <see cref="HasIntensity"/> direct property.</summary>
+	public static readonly DirectProperty<ColorPicker, bool> HasIntensityProperty = AvaloniaProperty.RegisterDirect<ColorPicker, bool>(
+		nameof(HasIntensity),
+		picker => picker.HasIntensity
+	);
+
+	/// <summary>Identifies the <see cref="HasRecent"/> direct property.</summary>
+	public static readonly DirectProperty<ColorPicker, bool> HasRecentProperty = AvaloniaProperty.RegisterDirect<ColorPicker, bool>(
+		nameof(HasRecent),
+		picker => picker.HasRecent
+	);
+
+	private ArgbColor _liveColor = ArgbColor.Black;
+
+	private bool _hasIntensity;
+	private bool _hasRecent;
+
+	static ColorPicker()
+	{
+		ColorProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleColorChanged());
+		IntensityProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleColorChanged());
+		MaxIntensityProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleMaxIntensityChanged());
+
+		HasAlphaProperty.Changed.AddClassHandler<ColorPicker>(
+			(picker, _) =>
+			{
+				picker.PseudoClasses.Set(":has-alpha", picker.HasAlpha);
+				picker.HandleHasAlphaChanged();
+			}
+		);
+
+		IsExpandedProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.PseudoClasses.Set(":expanded", picker.IsExpanded));
+		IsInvalidProperty.Changed.AddClassHandler<TextBox>((field, e) => field.Classes.Set("invalid", e.NewValue is true));
+	}
+
+	/// <summary>Creates a picker that holds opaque black and has no palettes.</summary>
+	public ColorPicker()
+	{
+		Recent = new ColorPalette("Recent", []);
+
+		PseudoClasses.Set(":has-alpha", true);
+
+		AddHandler(ColorSwatchGrid.SwatchInvokedEvent, (object? _, SwatchInvokedEventArgs e) => HandleSwatchInvoked(e));
+
+		AddHandler(
+			KeyDownEvent,
+
+			(object? _, KeyEventArgs e) =>
+			{
+				if (HandleKeyInput(e.Key, e.KeyModifiers.HasFlag(KeyModifiers.Control), e.Source))
+					e.Handled = true;
+			},
+
+			RoutingStrategies.Tunnel
+		);
+
+		InitializeState();
+	}
+
+	/// <summary>The committed color, in the range of the picker; defaults to opaque black. A host sets it to open the picker on a color.</summary>
+	/// <remarks>
+	/// Only <see cref="Commit"/> changes it from the inside, and an assignment resets <see cref="LiveColor"/> to it.
+	/// </remarks>
+	public ArgbColor Color
+	{
+		get => GetValue(ColorProperty);
+		set => SetValue(ColorProperty, value);
+	}
+
+	/// <summary>The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
+	public double Intensity
+	{
+		get => GetValue(IntensityProperty);
+		set => SetValue(IntensityProperty, value);
+	}
+
+	/// <summary>
+	/// The largest intensity that a person can set; above <c>1</c> the picker shows the intensity parts, and the default of <c>1</c> hides
+	/// them and keeps the intensity at <c>1</c>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
+	public double MaxIntensity
+	{
+		get => GetValue(MaxIntensityProperty);
+		set => SetValue(MaxIntensityProperty, value);
+	}
+
+	/// <summary>
+	/// Whether the color has an alpha channel; defaults to <see langword="true"/>. Without it the picker keeps the alpha opaque, formats the hex text
+	/// as <c>#RRGGBB</c> and the default template hides the alpha parts.
+	/// </summary>
+	public bool HasAlpha
+	{
+		get => GetValue(HasAlphaProperty);
+		set => SetValue(HasAlphaProperty, value);
+	}
+
+	/// <summary>
+	/// Whether the picker shows the square, the sliders and the numeric fields besides the compact parts; defaults to <see langword="false"/>.
+	/// </summary>
+	public bool IsExpanded
+	{
+		get => GetValue(IsExpandedProperty);
+		set => SetValue(IsExpandedProperty, value);
+	}
+
+	/// <summary>The palettes that the picker shows below the recent colors, or <see langword="null"/> for none.</summary>
+	public IReadOnlyList<ColorPalette>? Palettes
+	{
+		get => GetValue(PalettesProperty);
+		set => SetValue(PalettesProperty, value);
+	}
+
+	/// <summary>The number of recent colors that the picker keeps; defaults to <c>12</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is not positive.</exception>
+	public int MaxRecentColors
+	{
+		get => GetValue(MaxRecentColorsProperty);
+		set => SetValue(MaxRecentColorsProperty, value);
+	}
+
+	/// <summary>The texts of the default template; defaults to <see cref="ColorPickerLabels.Default"/>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	public ColorPickerLabels Labels
+	{
+		get => GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
+	}
+
+	/// <summary>
+	/// The recent colors, newest first, which each commit updates; a host fills it from its settings and saves it from its change event.
+	/// </summary>
+	public ColorPalette Recent { get; }
+
+	/// <summary>Whether <see cref="MaxIntensity"/> is above <c>1</c>, so the intensity parts show.</summary>
+	public bool HasIntensity => _hasIntensity;
+
+	/// <summary>Whether <see cref="Recent"/> holds a color, so its swatches show.</summary>
+	public bool HasRecent => _hasRecent;
+
+	/// <summary>Gets whether the text of a field is no value of its channel.</summary>
+	/// <param name="element">The field.</param>
+	public static bool GetIsInvalid(TextBox element)
+	{
+		ArgumentNullException.ThrowIfNull(element);
+		return element.GetValue(IsInvalidProperty);
+	}
+
+	/// <summary>Sets whether the text of a field is no value of its channel, which the default template shows with the error border.</summary>
+	/// <param name="element">The field.</param>
+	/// <param name="value">Whether the text is no value.</param>
+	public static void SetIsInvalid(TextBox element, bool value)
+	{
+		ArgumentNullException.ThrowIfNull(element);
+		element.SetValue(IsInvalidProperty, value);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+	{
+		base.OnApplyTemplate(e);
+		AttachParts(name => e.NameScope.Find(name));
+	}
+
+	/// <inheritdoc/>
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		MissingTemplateReporter.ReportIfMissing(this, ColorPickerResourceKeys.ThemeUri);
+	}
+
+	private static bool IsAtLeastOne(double value) => double.IsFinite(value) && value >= 1.0;
+
+	private void SetLiveColor(ArgbColor value) => SetAndRaise(LiveColorProperty, ref _liveColor, value);
+
+	private void SetHasIntensity(bool value)
+	{
+		SetAndRaise(HasIntensityProperty, ref _hasIntensity, value);
+		PseudoClasses.Set(":has-intensity", value);
+	}
+
+	private void SetHasRecent(bool value)
+	{
+		SetAndRaise(HasRecentProperty, ref _hasRecent, value);
+		PseudoClasses.Set(":has-recent", value);
+	}
+}

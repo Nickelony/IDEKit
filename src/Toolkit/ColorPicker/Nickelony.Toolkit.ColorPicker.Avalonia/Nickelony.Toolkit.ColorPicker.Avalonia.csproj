@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Avalonia is cross-platform, so this adapter targets net8.0 (not net8.0-windows). -->
+		<TargetFramework>net8.0</TargetFramework>
+		<Description>Avalonia color picker for Nickelony.Toolkit.ColorSpaces: lookless parts for a saturation and value square, channel sliders, swatches of recent colors and palettes with custom slots, hex and numeric fields, and a compact picker in a popup that anchors to a control or a rectangle, with live and committed changes and a Light, Dark and HighContrast theme.</Description>
+		<PackageTags>avalonia;color-picker;color;lookless;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Avalonia</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
+		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Shared with the WPF package; the AVALONIA define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\ColorPicker\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The tests reach the parts of the controls that no host needs, such as the thumb, the track and the fields. -->
+		<InternalsVisibleTo Include="Nickelony.Toolkit.ColorPicker.Avalonia.Tests" />
+	</ItemGroup>
+</Project>

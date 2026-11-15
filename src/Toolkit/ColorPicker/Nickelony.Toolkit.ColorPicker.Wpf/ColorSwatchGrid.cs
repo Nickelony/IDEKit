@@ -1,0 +1,128 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Nickelony.Toolkit.ColorSpaces;
+
+namespace Nickelony.Toolkit.ColorPicker.Wpf;
+
+public sealed partial class ColorSwatchGrid : Control
+{
+	/// <summary>Identifies the <see cref="SwatchInvoked"/> routed event, which bubbles from the grid.</summary>
+	public static readonly RoutedEvent SwatchInvokedEvent = EventManager.RegisterRoutedEvent(
+		name: nameof(SwatchInvoked),
+		routingStrategy: RoutingStrategy.Bubble,
+		handlerType: typeof(EventHandler<SwatchInvokedEventArgs>),
+		ownerType: typeof(ColorSwatchGrid)
+	);
+
+	/// <summary>Identifies the <see cref="Palette"/> dependency property.</summary>
+	public static readonly DependencyProperty PaletteProperty = DependencyProperty.Register(
+		name: nameof(Palette),
+		propertyType: typeof(ColorPalette),
+		ownerType: typeof(ColorSwatchGrid),
+
+		typeMetadata: new FrameworkPropertyMetadata(
+			defaultValue: null,
+			propertyChangedCallback: (sender, e) => ((ColorSwatchGrid)sender).HandlePaletteChanged((ColorPalette?)e.OldValue, (ColorPalette?)e.NewValue)
+		)
+	);
+
+	/// <summary>Identifies the <see cref="SelectedColor"/> dependency property.</summary>
+	public static readonly DependencyProperty SelectedColorProperty = DependencyProperty.Register(
+		name: nameof(SelectedColor),
+		propertyType: typeof(ArgbColor?),
+		ownerType: typeof(ColorSwatchGrid),
+		typeMetadata: new FrameworkPropertyMetadata(null, (sender, _) => ((ColorSwatchGrid)sender).UpdateStates())
+	);
+
+	/// <summary>Identifies the <see cref="Columns"/> dependency property.</summary>
+	public static readonly DependencyProperty ColumnsProperty = DependencyProperty.Register(
+		name: nameof(Columns),
+		propertyType: typeof(int),
+		ownerType: typeof(ColorSwatchGrid),
+		typeMetadata: new FrameworkPropertyMetadata(8),
+		validateValueCallback: value => (int)value > 0
+	);
+
+	private static readonly DependencyPropertyKey s_swatchesPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(Swatches),
+		propertyType: typeof(IReadOnlyList<ColorSwatchModel>),
+		ownerType: typeof(ColorSwatchGrid),
+		typeMetadata: new FrameworkPropertyMetadata(Array.Empty<ColorSwatchModel>())
+	);
+
+	/// <summary>Identifies the <see cref="Swatches"/> dependency property.</summary>
+	public static readonly DependencyProperty SwatchesProperty = s_swatchesPropertyKey.DependencyProperty;
+
+	static ColorSwatchGrid()
+	{
+		DefaultStyleKeyProperty.OverrideMetadata(typeof(ColorSwatchGrid), new FrameworkPropertyMetadata(typeof(ColorSwatchGrid)));
+		FocusableProperty.OverrideMetadata(typeof(ColorSwatchGrid), new FrameworkPropertyMetadata(true));
+	}
+
+	/// <summary>Raised when a person chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host above the grid.</summary>
+	public event EventHandler<SwatchInvokedEventArgs> SwatchInvoked
+	{
+		add => AddHandler(SwatchInvokedEvent, value);
+		remove => RemoveHandler(SwatchInvokedEvent, value);
+	}
+
+	/// <summary>The palette that the grid shows, or <see langword="null"/> for an empty grid; defaults to <see langword="null"/>.</summary>
+	public ColorPalette? Palette
+	{
+		get => (ColorPalette?)GetValue(PaletteProperty);
+		set => SetValue(PaletteProperty, value);
+	}
+
+	/// <summary>The color that the picker shows, whose swatch the grid marks as selected, or <see langword="null"/> for none.</summary>
+	public ArgbColor? SelectedColor
+	{
+		get => (ArgbColor?)GetValue(SelectedColorProperty);
+		set => SetValue(SelectedColorProperty, value);
+	}
+
+	/// <summary>The number of swatches in a row, which the up and down keys move by; defaults to <c>8</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is not positive.</exception>
+	public int Columns
+	{
+		get => (int)GetValue(ColumnsProperty);
+		set => SetValue(ColumnsProperty, value);
+	}
+
+	/// <summary>The swatches of <see cref="Palette"/>, one model for each slot, which the default template shows.</summary>
+	public IReadOnlyList<ColorSwatchModel> Swatches => (IReadOnlyList<ColorSwatchModel>)GetValue(SwatchesProperty);
+
+	/// <inheritdoc/>
+	public override void OnApplyTemplate()
+	{
+		base.OnApplyTemplate();
+		AttachParts(GetTemplateChild(ItemsPartName) as ItemsControl);
+	}
+
+	/// <inheritdoc/>
+	protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+	{
+		base.OnMouseLeftButtonDown(e);
+
+		if (HandlePress(e.OriginalSource, e.ClickCount, Keyboard.Modifiers.HasFlag(ModifierKeys.Control)))
+			e.Handled = true;
+	}
+
+	/// <inheritdoc/>
+	protected override void OnKeyDown(KeyEventArgs e)
+	{
+		base.OnKeyDown(e);
+
+		if (HandleKey(e.Key, Keyboard.Modifiers.HasFlag(ModifierKeys.Control)))
+			e.Handled = true;
+	}
+
+	/// <inheritdoc/>
+	protected override void OnIsKeyboardFocusedChanged(DependencyPropertyChangedEventArgs e)
+	{
+		base.OnIsKeyboardFocusedChanged(e);
+		HandleFocusChanged((bool)e.NewValue);
+	}
+
+	private void SetSwatches(IReadOnlyList<ColorSwatchModel> swatches) => SetValue(s_swatchesPropertyKey, swatches);
+}

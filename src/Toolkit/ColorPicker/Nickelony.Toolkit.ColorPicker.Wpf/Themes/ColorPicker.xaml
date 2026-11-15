@@ -1,0 +1,220 @@
+<!--
+	The default style and template of ColorPicker. The compact layout shows the swatch of the opening color and of the live one, the hex field, the
+	toggle that expands the picker, the swatches and the buttons. The expanded layout adds the square, the sliders and the numeric fields. The fields take
+	their colors from the keys through one implicit style, which is based on the style of a text box that the host or the theme gives.
+-->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:colorspaces="clr-namespace:Nickelony.Toolkit.ColorSpaces;assembly=Nickelony.Toolkit.ColorSpaces"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.ColorPicker.Wpf"
+>
+	<Style TargetType="{x:Type local:ColorPicker}">
+		<Style.Resources>
+			<Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="{x:Type TextBox}">
+				<Setter Property="Background" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerFieldBackground}}" />
+				<Setter Property="Foreground" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerFieldForeground}}" />
+				<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrush}}" />
+				<Setter Property="CaretBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerFieldForeground}}" />
+				<Setter Property="Padding" Value="4,2" />
+				<Style.Triggers>
+					<Trigger Property="local:ColorPicker.IsInvalid" Value="True">
+						<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrushError}}" />
+					</Trigger>
+				</Style.Triggers>
+			</Style>
+
+			<Style x:Key="Caption" TargetType="{x:Type TextBlock}">
+				<Setter Property="Foreground" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerCaptionForeground}}" />
+				<Setter Property="Margin" Value="0,0,0,2" />
+			</Style>
+
+			<DataTemplate x:Key="Palette" DataType="{x:Type colorspaces:ColorPalette}">
+				<StackPanel Margin="0,8,0,0">
+					<TextBlock Style="{StaticResource Caption}" Text="{Binding Name, Mode=OneTime}" />
+					<local:ColorSwatchGrid
+						Palette="{Binding}"
+						SelectedColor="{Binding LiveColor, RelativeSource={RelativeSource AncestorType={x:Type local:ColorPicker}}}"
+					/>
+				</StackPanel>
+			</DataTemplate>
+		</Style.Resources>
+
+		<Setter Property="Background" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerBackground}}" />
+		<Setter Property="Foreground" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerForeground}}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerBorderBrush}}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="Padding" Value="10" />
+		<Setter Property="Width" Value="280" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="{x:Type local:ColorPicker}">
+					<Border
+						Padding="{TemplateBinding Padding}"
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						TextElement.Foreground="{TemplateBinding Foreground}"
+					>
+						<StackPanel>
+							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" />
+								</Grid.ColumnDefinitions>
+
+								<Border
+									x:Name="PART_Opening"
+									Grid.Column="0"
+									Width="24"
+									Height="24"
+									BorderBrush="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerPreviewBorderBrush}}"
+									BorderThickness="1,1,0,1"
+								/>
+								<Border
+									x:Name="PART_Current"
+									Grid.Column="1"
+									Width="24"
+									Height="24"
+									BorderBrush="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerPreviewBorderBrush}}"
+									BorderThickness="0,1,1,1"
+								/>
+								<TextBox
+									x:Name="PART_HexField"
+									Grid.Column="2"
+									Margin="8,0,8,0"
+									VerticalAlignment="Center"
+									AutomationProperties.Name="{Binding Labels.Hex, RelativeSource={RelativeSource TemplatedParent}}"
+									MaxLength="9"
+								/>
+								<ToggleButton
+									Grid.Column="3"
+									Padding="8,2"
+									VerticalAlignment="Center"
+									Content="{Binding Labels.Details, RelativeSource={RelativeSource TemplatedParent}}"
+									IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+								/>
+							</Grid>
+
+							<StackPanel x:Name="Details" Margin="0,8,0,0" Visibility="Collapsed">
+								<local:ColorSquare
+									x:Name="PART_Square"
+									Height="140"
+									AutomationProperties.Name="{Binding Labels.Square, RelativeSource={RelativeSource TemplatedParent}}"
+								/>
+								<local:ColorSlider
+									x:Name="PART_HueSlider"
+									Margin="0,8,0,0"
+									AutomationProperties.Name="{Binding Labels.Hue, RelativeSource={RelativeSource TemplatedParent}}"
+									Channel="Hue"
+								/>
+								<local:ColorSlider
+									x:Name="PART_AlphaSlider"
+									Margin="0,6,0,0"
+									AutomationProperties.Name="{Binding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}"
+									Channel="Alpha"
+									Visibility="Collapsed"
+								/>
+
+								<Grid Margin="0,8,0,0">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="*" />
+									</Grid.ColumnDefinitions>
+
+									<StackPanel Grid.Column="0" Margin="0,0,4,0">
+										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Red, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBox x:Name="PART_RedField" MaxLength="3" />
+									</StackPanel>
+									<StackPanel Grid.Column="1" Margin="2,0,2,0">
+										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Green, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBox x:Name="PART_GreenField" MaxLength="3" />
+									</StackPanel>
+									<StackPanel Grid.Column="2" Margin="2,0,2,0">
+										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Blue, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBox x:Name="PART_BlueField" MaxLength="3" />
+									</StackPanel>
+									<StackPanel x:Name="AlphaFieldGroup" Grid.Column="3" Margin="4,0,0,0" Visibility="Collapsed">
+										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBox x:Name="PART_AlphaField" MaxLength="3" />
+									</StackPanel>
+								</Grid>
+
+								<Grid x:Name="IntensityRow" Margin="0,8,0,0" Visibility="Collapsed">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="64" />
+									</Grid.ColumnDefinitions>
+
+									<StackPanel Grid.Column="0" Margin="0,0,8,0">
+										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}" />
+										<Slider
+											x:Name="PART_IntensitySlider"
+											AutomationProperties.Name="{Binding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}"
+											Maximum="{Binding MaxIntensity, RelativeSource={RelativeSource TemplatedParent}}"
+											Minimum="1"
+											SmallChange="0.01"
+										/>
+									</StackPanel>
+									<TextBox x:Name="PART_IntensityField" Grid.Column="1" VerticalAlignment="Bottom" MaxLength="8" />
+								</Grid>
+							</StackPanel>
+
+							<StackPanel x:Name="RecentGroup" Margin="0,8,0,0" Visibility="Collapsed">
+								<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}" />
+								<local:ColorSwatchGrid
+									x:Name="PART_Recent"
+									Palette="{Binding Recent, RelativeSource={RelativeSource TemplatedParent}}"
+									SelectedColor="{Binding LiveColor, RelativeSource={RelativeSource TemplatedParent}}"
+								/>
+							</StackPanel>
+
+							<ItemsControl
+								x:Name="PART_Palettes"
+								Focusable="False"
+								IsTabStop="False"
+								ItemTemplate="{StaticResource Palette}"
+								ItemsSource="{Binding Palettes, RelativeSource={RelativeSource TemplatedParent}}"
+							/>
+
+							<StackPanel Margin="0,10,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+								<Button
+									x:Name="PART_Accept"
+									MinWidth="72"
+									Margin="0,0,6,0"
+									Padding="8,3"
+									Content="{Binding Labels.Accept, RelativeSource={RelativeSource TemplatedParent}}"
+								/>
+								<Button
+									x:Name="PART_Cancel"
+									MinWidth="72"
+									Padding="8,3"
+									Content="{Binding Labels.Cancel, RelativeSource={RelativeSource TemplatedParent}}"
+								/>
+							</StackPanel>
+						</StackPanel>
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsExpanded" Value="True">
+							<Setter TargetName="Details" Property="Visibility" Value="Visible" />
+						</Trigger>
+						<Trigger Property="HasAlpha" Value="True">
+							<Setter TargetName="PART_AlphaSlider" Property="Visibility" Value="Visible" />
+							<Setter TargetName="AlphaFieldGroup" Property="Visibility" Value="Visible" />
+						</Trigger>
+						<Trigger Property="HasIntensity" Value="True">
+							<Setter TargetName="IntensityRow" Property="Visibility" Value="Visible" />
+						</Trigger>
+						<Trigger Property="HasRecent" Value="True">
+							<Setter TargetName="RecentGroup" Property="Visibility" Value="Visible" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>

@@ -94,6 +94,11 @@ The table lists the controls and what makes each look. Each new control name is 
 | Control | Look | Group |
 | --- | --- | --- |
 | `QuickPickBox` | A popup frame, an input, a placeholder, a busy bar and a list. | Composite |
+| `ColorSquare`, `ColorSlider` | A surface that the control paints with the hue or the gradient of a channel, and a thumb that it moves. | Composite: the template holds the frame, the fixed overlays and the thumb, and names the surface and the thumb as parts ([the color picker note](ColorPickerDesign.md)) |
+| `ColorSwatchGrid` | An items control of the swatches of a palette. | Composite: one item template draws a swatch from its model |
+| `ColorPicker` | A square, sliders, fields, swatch grids and buttons. | Composite: the template composes the parts and shows the compact or the expanded layout by the state |
+| `ColorPickerButton` | A frame around the swatch of a color. | Composite: a `Button` whose template names the swatch as a part |
+| `ColorPickerPopup` | The popup that shows a picker. | Behavior only: it places a picker and assigns no look |
 | Quick-pick row | An item, a separator or a message. | Composite: one template for each kind, which the default theme picks for the box (section 4.3) |
 | `TreeListView` | A `Border` over a canvas, a scroll bar and the overlays. | Composite |
 | `TreeListRowElement` | One realized slot of the list. | Composite: public, so a host can retemplate a row |

@@ -1,0 +1,183 @@
+#nullable enable
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Cancel() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Color.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.ColorCanceled -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.ColorCommitted -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.ColorPicker() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Commit() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.FocusEntry() -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.HasAlpha.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.HasAlpha.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.HasIntensity.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.HasRecent.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Intensity.get -> double
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Intensity.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.IsExpanded.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.IsExpanded.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Labels.get -> Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Labels.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.LiveColor.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.LiveColorChanged -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.LiveIntensity.get -> double
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxIntensity.get -> double
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxIntensity.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxRecentColors.get -> int
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxRecentColors.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Palettes.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorSpaces.ColorPalette!>?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Palettes.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Recent.get -> Nickelony.Toolkit.ColorSpaces.ColorPalette!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.Color.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.ColorPickerButton() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.IsPickerOpen.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.OpenPicker() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.Picker.get -> Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.<Clone>$() -> Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Accept.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Accept.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Alpha.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Alpha.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Blue.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Blue.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Cancel.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Cancel.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.ColorPickerLabels() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Details.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Details.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Equals(Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels? other) -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Green.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Green.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Hex.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Hex.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Hue.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Hue.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Intensity.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Intensity.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Recent.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Recent.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Red.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Red.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Square.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Square.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup.Close() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup.Closed -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup.ColorPickerPopup(System.Windows.UIElement! target, Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker? picker = null) -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup.Dispose() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup.IsOpen.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup.Open(System.Windows.Rect? anchor = null) -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup.Picker.get -> Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.Channel.get -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.Channel.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.Color.get -> Nickelony.Toolkit.ColorSpaces.HsvColor
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.Color.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.ColorChanged -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.ColorSlider() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.IsDragging.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.Color.get -> Nickelony.Toolkit.ColorSpaces.HsvColor
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.Color.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.ColorChanged -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.ColorSquare() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.IsDragging.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind.Assign = 1 -> Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind.Choose = 0 -> Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind.Clear = 2 -> Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind.Commit = 3 -> Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.ColorSwatchGrid() -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Columns.get -> int
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Columns.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Palette.get -> Nickelony.Toolkit.ColorSpaces.ColorPalette?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Palette.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SelectedColor.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SelectedColor.set -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SwatchInvoked -> System.EventHandler<Nickelony.Toolkit.ColorPicker.Wpf.SwatchInvokedEventArgs!>!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.Swatches.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel!>!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel.Brush.get -> System.Windows.Media.Brush?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel.Index.get -> int
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel.IsCurrent.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel.IsEmpty.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel.IsSelected.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchModel.Name.get -> string?
+Nickelony.Toolkit.ColorPicker.Wpf.SwatchInvokedEventArgs
+Nickelony.Toolkit.ColorPicker.Wpf.SwatchInvokedEventArgs.Action.get -> Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Wpf.SwatchInvokedEventArgs.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
+Nickelony.Toolkit.ColorPicker.Wpf.SwatchInvokedEventArgs.Index.get -> int
+Nickelony.Toolkit.ColorPicker.Wpf.SwatchInvokedEventArgs.Palette.get -> Nickelony.Toolkit.ColorSpaces.ColorPalette!
+override Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.OnApplyTemplate() -> void
+override Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.OnApplyTemplate() -> void
+override Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Equals(object? obj) -> bool
+override Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.GetHashCode() -> int
+override Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.ToString() -> string!
+override Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.OnApplyTemplate() -> void
+override Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.OnApplyTemplate() -> void
+override Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.OnApplyTemplate() -> void
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.GetIsInvalid(System.Windows.DependencyObject! element) -> bool
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.SetIsInvalid(System.Windows.DependencyObject! element, bool value) -> void
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Default.get -> Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.operator !=(Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels? left, Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels? right) -> bool
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.operator ==(Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels? left, Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels? right) -> bool
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerButtonBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerButtonBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerButtonBorderBrushActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerButtonBorderBrushDisabled.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerButtonBorderBrushPressed.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerCaptionForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerFieldBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerFieldBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerFieldBorderBrushError.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerFieldForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorPickerPreviewBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSliderBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSliderBorderBrushActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSliderThumbBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSliderThumbBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSquareBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSquareBorderBrushActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSquareThumbInnerBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSquareThumbOuterBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushCurrent.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushSelected.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerResourceKeys.LightThemeUri.get -> System.Uri!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.ColorProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.HasAlphaProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.HasIntensityProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.HasRecentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.IntensityProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.IsExpandedProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.IsInvalidProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.LabelsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.LiveColorProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxIntensityProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxRecentColorsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.PalettesProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.RecentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.ColorProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.ChannelProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.ColorProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.IsDraggingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.ColorProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSquare.IsDraggingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.ColumnsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.PaletteProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SelectedColorProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SwatchInvokedEvent -> System.Windows.RoutedEvent!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSwatchGrid.SwatchesProperty -> System.Windows.DependencyProperty!

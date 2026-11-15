@@ -61,6 +61,11 @@ public sealed class TestOrganizationGuardTests
 		),
 
 		(
+			"tests/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Avalonia.Tests/TestSupport/AvaloniaTestApp.cs: AvaloniaTestApp",
+			"The Avalonia application subclass that the color picker suite starts, named for the toolkit type it extends; it adds the theme of the package to the plain one."
+		),
+
+		(
 			"tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia.Tests/TestSupport/AvaloniaTestApp.cs: AvaloniaTestApp",
 			"The Avalonia application subclass that the message box suite starts, named for the toolkit type it extends; it adds the theme of the package to the plain one."
 		),

@@ -1,0 +1,177 @@
+#nullable enable
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Cancel() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Color.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.ColorCanceled -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.ColorCommitted -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.ColorPicker() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Commit() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.FocusEntry() -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.HasAlpha.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.HasAlpha.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.HasIntensity.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.HasRecent.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Intensity.get -> double
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Intensity.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.IsExpanded.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.IsExpanded.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Labels.get -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Labels.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.LiveColor.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.LiveColorChanged -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.LiveIntensity.get -> double
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxIntensity.get -> double
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxIntensity.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxRecentColors.get -> int
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxRecentColors.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Palettes.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorSpaces.ColorPalette!>?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Palettes.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Recent.get -> Nickelony.Toolkit.ColorSpaces.ColorPalette!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.Color.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.ColorPickerButton() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.IsPickerOpen.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.OpenPicker() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.Picker.get -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.<Clone>$() -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Accept.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Accept.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Alpha.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Alpha.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Blue.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Blue.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Cancel.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Cancel.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.ColorPickerLabels() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Details.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Details.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Equals(Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels? other) -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Green.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Green.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Hex.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Hex.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Hue.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Hue.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Intensity.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Intensity.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Recent.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Recent.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Red.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Red.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Square.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Square.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup.Close() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup.Closed -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup.ColorPickerPopup(Avalonia.Controls.Control! target, Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker? picker = null) -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup.Dispose() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup.IsOpen.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup.Open(Avalonia.Rect? anchor = null) -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup.Picker.get -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.Channel.get -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.Channel.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.Color.get -> Nickelony.Toolkit.ColorSpaces.HsvColor
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.Color.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.ColorChanged -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.ColorSlider() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.IsDragging.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.Color.get -> Nickelony.Toolkit.ColorSpaces.HsvColor
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.Color.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.ColorChanged -> System.EventHandler?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.ColorSquare() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.IsDragging.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind.Assign = 1 -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind.Choose = 0 -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind.Clear = 2 -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind.Commit = 3 -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.ColorSwatchGrid() -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Columns.get -> int
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Columns.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Palette.get -> Nickelony.Toolkit.ColorSpaces.ColorPalette?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Palette.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SelectedColor.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SelectedColor.set -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SwatchInvoked -> System.EventHandler<Nickelony.Toolkit.ColorPicker.Avalonia.SwatchInvokedEventArgs!>!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.Swatches.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel!>!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel.Brush.get -> Avalonia.Media.IBrush?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel.Index.get -> int
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel.IsCurrent.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel.IsEmpty.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel.IsSelected.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel.Name.get -> string?
+Nickelony.Toolkit.ColorPicker.Avalonia.SwatchInvokedEventArgs
+Nickelony.Toolkit.ColorPicker.Avalonia.SwatchInvokedEventArgs.Action.get -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchActionKind
+Nickelony.Toolkit.ColorPicker.Avalonia.SwatchInvokedEventArgs.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
+Nickelony.Toolkit.ColorPicker.Avalonia.SwatchInvokedEventArgs.Index.get -> int
+Nickelony.Toolkit.ColorPicker.Avalonia.SwatchInvokedEventArgs.Palette.get -> Nickelony.Toolkit.ColorSpaces.ColorPalette!
+override Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Equals(object? obj) -> bool
+override Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.GetHashCode() -> int
+override Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.ToString() -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.GetIsInvalid(Avalonia.Controls.TextBox! element) -> bool
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.SetIsInvalid(Avalonia.Controls.TextBox! element, bool value) -> void
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Default.get -> Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.operator !=(Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels? left, Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels? right) -> bool
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.operator ==(Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels? left, Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels? right) -> bool
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerBackground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerButtonBackground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerButtonBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerButtonBorderBrushActive.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerButtonBorderBrushDisabled.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerButtonBorderBrushPressed.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerCaptionForeground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerFieldBackground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerFieldBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerFieldBorderBrushError.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerFieldForeground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerForeground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerPreviewBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSliderBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSliderBorderBrushActive.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSliderThumbBackground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSliderThumbBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSquareBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSquareBorderBrushActive.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSquareThumbInnerBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSquareThumbOuterBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushCurrent.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushSelected.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBackground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBorderBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ThemeUri.get -> System.Uri!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.ColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.ArgbColor>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.HasAlphaProperty -> Avalonia.StyledProperty<bool>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.HasIntensityProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!, bool>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.HasRecentProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!, bool>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.IntensityProperty -> Avalonia.StyledProperty<double>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.IsExpandedProperty -> Avalonia.StyledProperty<bool>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.IsInvalidProperty -> Avalonia.AttachedProperty<bool>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.LabelsProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels!>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.LiveColorProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!, Nickelony.Toolkit.ColorSpaces.ArgbColor>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxIntensityProperty -> Avalonia.StyledProperty<double>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxRecentColorsProperty -> Avalonia.StyledProperty<int>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.PalettesProperty -> Avalonia.StyledProperty<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorSpaces.ColorPalette!>?>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.RecentProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!, Nickelony.Toolkit.ColorSpaces.ColorPalette!>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.ColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.ArgbColor>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.ChannelProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.ColorChannel>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.ColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.HsvColor>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.IsDraggingProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider!, bool>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.ColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.HsvColor>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare.IsDraggingProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorSquare!, bool>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.ColumnsProperty -> Avalonia.StyledProperty<int>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.PaletteProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.ColorPalette?>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SelectedColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.ArgbColor?>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SwatchInvokedEvent -> Avalonia.Interactivity.RoutedEvent<Nickelony.Toolkit.ColorPicker.Avalonia.SwatchInvokedEventArgs!>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid.SwatchesProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchGrid!, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorPicker.Avalonia.ColorSwatchModel!>!>!
