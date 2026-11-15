@@ -216,6 +216,105 @@ every color key below, so a host overrides one by name as [Change a few keys](#c
 | `FeaturePopupChrome` | `FeaturePopupChromePadding` | The space between the border of the frame of a hover or signature-help popup and its content |
 | `FeaturePopupChrome` | `FeaturePopupChromeMaxWidth` | The widest the frame of a hover or signature-help popup grows before its content wraps, in device-independent pixels |
 
+## Import a Visual Studio Code theme
+
+`ColorThemeReader` of `Nickelony.CodeKit.Themes` reads the color theme file of Visual Studio Code and returns
+plain values: the colors of the editor surfaces keyed by theme resource key, the TextMate rules of the tokens,
+and the styles of the semantic tokens. A host builds its own theme type from the result and lists it in a
+`ThemeCatalog<TTheme>` beside the themes it ships.
+
+```csharp
+ColorThemeReadResult result = new ColorThemeReader(logger).ReadFile(path);
+
+if (!result.Succeeded)
+    return Report(result.Issue);                // the file, line and column of the fault
+
+ColorTheme theme = result.Theme;
+
+_colors?.Dispose();                             // puts back the values that the previous import replaced
+_colors = EditorThemeColorApplier.Apply(Application.Current.Resources, theme.Colors);
+
+highlighting.Theme = theme.TokenTheme;          // the TextMate rules
+TextMateTokenStyle style = theme.SemanticStyles.Resolve(token.Type, token.Modifiers);
+```
+
+- **The file is read as Visual Studio Code reads it.** Comments and trailing commas are allowed, and `include`
+  names another theme file relative to the folder of the file that names it. The including file wins a color,
+  and its rules come after the included rules. A chain of includes that leads back to a file, or nests too
+  deeply, is an issue.
+- **A fault is a result, not an exception.** The `ColorThemeIssue` holds the file, which is the included file
+  when the fault lies there, and the one-based line and column. Text that is not JSON, a member of the wrong
+  shape and an include that cannot be read each give one.
+- **The color map is complete.** A key that the file leaves out takes the color of the Dark or the Light theme
+  of its package, chosen by the `type` of the file, so an imported theme that sets a few colors still looks
+  whole. A `type` of `hc` takes the Dark colors and `hcLight` the Light colors, because the contrast of the
+  window follows the operating system.
+- **Alpha follows the surface.** A color that a surface draws over the text keeps its alpha, so a selection or
+  a find match shows the text through it. A color that is text or a stroke is composed over the editor
+  background, so it keeps one look wherever it is drawn. The last column of the table says which.
+- **What the reader cannot use is logged.** A key of the file that no surface reads is logged once for the
+  read, at information level, with the number of keys and the first of them. A color that is no hexadecimal
+  color, and a selector that is no semantic token selector, is logged and left out.
+- **A semantic token takes the most specific rule per property.** An exact type outranks `*`, then more
+  modifiers outrank fewer, then a rule with a language, and a later rule outranks an earlier one. The
+  foreground and each font trait come from the first rule in that order that sets them. A token that no rule
+  styles resolves to a style without formatting, so the TextMate colors show through.
+
+`EditorThemeColorApplier.Apply` writes each color as a solid brush under its key, as the override of [a few
+keys](#change-a-few-keys) does, so it outranks the Light and Dark entries. The drawn surfaces and the styles
+follow the write without a redraw by the host. The handle that `Apply` returns puts back what the write
+replaced, so disposing it returns the editors to the theme variant. A name in the map that no key of
+`EditorResourceKeys` carries is skipped.
+
+### The keys that an import writes
+
+`LooklessParityGuardTests` keeps the first two columns in step with the reader and with the theme files, and
+compares the Dark and Light colors of each key that the reader uses with the entries of both engines.
+
+| Key of the file | Theme resource key | Alpha |
+| --- | --- | --- |
+| `editor.background` | `EditorSurfaceBackground` | Composes over the background of the kind |
+| `editor.foreground` | `EditorSurfaceForeground` | Composes over the background |
+| `editorLineNumber.foreground` | `EditorSurfaceLineNumbersForeground` | Composes over the background |
+| `editorLineNumber.activeForeground` | `EditorSurfaceLineNumbersForegroundActive` | Composes over the background |
+| `scrollbarSlider.background` | `EditorSurfaceScrollBarThumbBackground` | Keeps the alpha |
+| `scrollbarSlider.hoverBackground` | `EditorSurfaceScrollBarThumbBackgroundHover` | Keeps the alpha |
+| `scrollbarSlider.activeBackground` | `EditorSurfaceScrollBarThumbBackgroundPressed` | Keeps the alpha |
+| `editor.selectionBackground` | `EditorSurfaceSelectionBrush` | Keeps the alpha |
+| `editor.lineHighlightBackground` | `EditorSurfaceCurrentLineBackground` | Keeps the alpha |
+| `editor.lineHighlightBorder` | `EditorSurfaceCurrentLineOutlineBrush` | Composes over the background |
+| `editorLink.activeForeground`, then `textLink.foreground` | `EditorSurfaceLinkForeground` | Composes over the background |
+| `editor.foldPlaceholderForeground` | `EditorSurfaceFoldingPlaceholderForeground` | Composes over the background |
+| `editor.findMatchHighlightBackground` | `FindMatchRendererMatchBrush` | Keeps the alpha |
+| `editor.findMatchBackground` | `FindMatchRendererMatchBrushCurrent` | Keeps the alpha |
+| `editorOverviewRuler.background` | `OverviewRulerBackground` | Keeps the alpha |
+| `minimapSlider.background` | `OverviewRulerViewportBrush` | Keeps the alpha |
+| `editorOverviewRuler.errorForeground` | `OverviewRulerErrorBrush` | Composes over the background |
+| `editorOverviewRuler.warningForeground` | `OverviewRulerWarningBrush` | Composes over the background |
+| `editorOverviewRuler.infoForeground` | `OverviewRulerInformationBrush` | Composes over the background |
+| `editorOverviewRuler.findMatchForeground` | `OverviewRulerFindMatchBrush` | Composes over the background |
+| `editorError.foreground` | `DiagnosticsRendererErrorBrush` | Composes over the background |
+| `editorWarning.foreground` | `DiagnosticsRendererWarningBrush` | Composes over the background |
+| `editorInfo.foreground` | `DiagnosticsRendererInformationBrush` | Composes over the background |
+| `editorHint.foreground` | `DiagnosticsRendererHintBrush` | Composes over the background |
+| `editorIndentGuide.background1`, then `editorIndentGuide.background` | `IndentationGuideRendererBrush` | Keeps the alpha |
+| `editorIndentGuide.activeBackground1`, then `editorIndentGuide.activeBackground` | `IndentationGuideRendererBrushActive` | Keeps the alpha |
+| `editorBracketHighlight.foreground1` | `BracketPairColorizerDepth1Brush` | Composes over the background |
+| `editorBracketHighlight.foreground2` | `BracketPairColorizerDepth2Brush` | Composes over the background |
+| `editorBracketHighlight.foreground3` | `BracketPairColorizerDepth3Brush` | Composes over the background |
+| `editorBracketHighlight.unexpectedBracket.foreground` | `BracketPairColorizerUnmatchedBrush` | Composes over the background |
+| `editorBracketMatch.background` | `BracketPairColorizerMatchBrush` | Keeps the alpha |
+| `editorGutter.modifiedBackground` | `ChangeMarkerMarginMarkerBrush` | Composes over the background |
+| `editorGutter.foldingControlForeground` | `FoldingChevronMarginBrush` | Composes over the background |
+| `diffEditor.insertedLineBackground` | `DiffPanelAddedLineBrush` | Keeps the alpha |
+| `diffEditor.insertedTextBackground` | `DiffPanelAddedWordBrush` | Keeps the alpha |
+| `diffEditor.removedLineBackground` | `DiffPanelRemovedLineBrush` | Keeps the alpha |
+| `diffEditor.removedTextBackground` | `DiffPanelRemovedWordBrush` | Keeps the alpha |
+
+The colors of the workbench, such as the tree list, the tabs, the quick pick and the message box, are not
+read, and neither are the fonts of a theme or a `tokenColors` that names a TextMate theme file instead of
+listing rules.
+
 ## Follow the motion preference
 
 An animation that a package or a host runs reads `MotionPreference.AreAnimationsEnabled` when it starts, and jumps to

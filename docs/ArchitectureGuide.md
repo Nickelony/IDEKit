@@ -71,7 +71,7 @@ language-feature contracts:
               v                                          |
        neutral packages (no engine, no language          |
        server): LanguageFeatures, Controllers,  <--------+ (LanguageFeatures)
-       Markdown, TextMate, Documents, Documents.Views
+       Markdown, TextMate, Themes, Documents, Documents.Views
                  |                                |
                  v                                v
  CodeKit.Editor (engine-free,          Toolkit packages: Commands, quick pick,
@@ -509,6 +509,7 @@ are disjoint, so an id identifies one event across these packages:
 | The Markdown package and its binding packages | 2000-2003 |
 | The TextMate package | 3000-3004 |
 | `Nickelony.Toolkit.KeyBindings` | 4000-4008 |
+| The Themes package | 5000-5001 |
 
 A package that adds host-facing events takes an unused block and adds it to this table. Inside the Controllers
 block, each feature takes its own decade (1000, 1010, and so on), so the block's upper bound grows by a decade

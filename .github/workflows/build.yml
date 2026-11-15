@@ -89,6 +89,7 @@ jobs:
           dotnet build tests/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests
           dotnet build tests/CodeKit/Markdown/Nickelony.CodeKit.Markdown.Tests
           dotnet build tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Tests
+          dotnet build tests/CodeKit/Themes/Nickelony.CodeKit.Themes.Tests
           dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Tests
           dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.TreeList.Tests
           dotnet build tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests
@@ -237,6 +238,10 @@ jobs:
       - name: Test TextMate
         if: success() || failure()
         run: dotnet test tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Themes
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Themes/Nickelony.CodeKit.Themes.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Documents.Views
         if: success() || failure()

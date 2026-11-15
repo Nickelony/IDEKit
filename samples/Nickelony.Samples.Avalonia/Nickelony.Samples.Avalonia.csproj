@@ -31,6 +31,7 @@
 		<ProjectReference Include="..\..\src\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Markdown\Nickelony.CodeKit.Markdown\Nickelony.CodeKit.Markdown.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\TextMate\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Themes\Nickelony.CodeKit.Themes\Nickelony.CodeKit.Themes.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents\Nickelony.CodeKit.Documents.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Files\Nickelony.Toolkit.QuickPick.Files.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />

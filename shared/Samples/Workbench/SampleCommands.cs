@@ -1535,6 +1535,15 @@ internal sealed partial class SampleCommands : IDisposable
 				() => _tabs.Theme.IsDark
 			),
 
+			Command(
+				id: SampleCommandIds.ImportTheme,
+				caption: "_Import Visual Studio Code theme",
+				menu: "_View",
+				run: _tabs.ImportThemes,
+				runsAnywhere: true,
+				description: "Writes two color theme files in the format of Visual Studio Code, a night theme and a day theme that includes a base file, into the themes folder of the open folder, reads them, lists them beside the Light and Dark themes and switches to the night theme. Toggle theme then steps through every theme. The editor colors, the token colors and the semantic token styles of a file apply to every editor."
+			),
+
 			WithChecked(
 				Command(
 					id: SampleCommandIds.ToggleModernLook,

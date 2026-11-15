@@ -1,0 +1,121 @@
+using Nickelony.Toolkit.ColorSpaces;
+#if AVALONIA
+using Avalonia.Controls;
+using Avalonia.Media;
+using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.Avalonia.Themes;
+using Brush = Avalonia.Media.IBrush;
+
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Media;
+using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.Wpf.Themes;
+
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+
+#endif // AVALONIA
+
+/// <summary>Covers the write of an imported color map into the resources that the editor surfaces read.</summary>
+[STATestClass]
+public sealed class EditorThemeColorApplierTests
+{
+	private static Color ColorOf(object? brush) =>
+#if AVALONIA
+		((ISolidColorBrush)brush!).Color;
+#else
+		((SolidColorBrush)brush!).Color;
+#endif
+
+	private static IReadOnlyDictionary<string, ArgbColor> Colors(params (string Name, ArgbColor Color)[] entries) =>
+		entries.ToDictionary(entry => entry.Name, entry => entry.Color);
+
+#if AVALONIA
+	private static IResourceDictionary CreateResources() => new ResourceDictionary();
+#else
+	private static ResourceDictionary CreateResources() => new();
+#endif
+
+	[TestMethod]
+	public void Apply_AColorKeyedByTheNameOfAKey_WritesASolidBrushUnderTheKey()
+	{
+		var resources = CreateResources();
+
+		using IDisposable _ = EditorThemeColorApplier.Apply(
+			resources,
+			Colors((nameof(EditorResourceKeys.EditorSurfaceSelectionBrush), new ArgbColor(A: 0x80, R: 0x26, G: 0x4F, B: 0x78)))
+		);
+
+		Assert.AreEqual(Color.FromArgb(a: 0x80, r: 0x26, g: 0x4F, b: 0x78), ColorOf(resources[EditorResourceKeys.EditorSurfaceSelectionBrush]));
+	}
+
+	[TestMethod]
+	public void Apply_ANameThatIsNoKeyOfTheHolder_IsSkipped()
+	{
+		var resources = CreateResources();
+
+		using IDisposable _ = EditorThemeColorApplier.Apply(
+			resources,
+			Colors(("TreeListRowBackgroundSelected", ArgbColor.White), (nameof(EditorResourceKeys.EditorSurfaceBackground), ArgbColor.Black))
+		);
+
+		Assert.HasCount(1, resources);
+	}
+
+	[TestMethod]
+	public void Dispose_PutsBackWhatTheWriteReplacedAndRemovesWhatItAdded()
+	{
+		var resources = CreateResources();
+		Brush original = new SolidColorBrush(Color.FromRgb(1, 2, 3));
+		resources[EditorResourceKeys.EditorSurfaceBackground] = original;
+
+		IDisposable lease = EditorThemeColorApplier.Apply(
+			resources,
+			Colors((nameof(EditorResourceKeys.EditorSurfaceBackground), ArgbColor.Black), (nameof(EditorResourceKeys.EditorSurfaceForeground), ArgbColor.White))
+		);
+
+		Assert.HasCount(2, resources);
+		Assert.AreEqual(Color.FromRgb(0, 0, 0), ColorOf(resources[EditorResourceKeys.EditorSurfaceBackground]));
+
+		lease.Dispose();
+		lease.Dispose();
+
+		Assert.HasCount(1, resources);
+		Assert.AreSame(original, resources[EditorResourceKeys.EditorSurfaceBackground]);
+	}
+
+	[TestMethod]
+	public void Apply_NullArguments_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorThemeColorApplier.Apply(null!, Colors()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditorThemeColorApplier.Apply(CreateResources(), null!));
+	}
+
+#if !AVALONIA
+	[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+	[TestMethod]
+	public void Apply_OnTheResourcesOfAWindow_ColorsAnEditorThatTheStyleCovers()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a");
+		using HostWindow _ = hostWindow;
+
+		EditorSurface.ApplyStyle(editor);
+
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(editor.Background));
+
+		using IDisposable lease = EditorThemeColorApplier.Apply(
+			hostWindow.Resources,
+
+			Colors(
+				(nameof(EditorResourceKeys.EditorSurfaceBackground), ArgbColor.FromRgb(0x10, 0x18, 0x20)),
+				(nameof(EditorResourceKeys.EditorSurfaceSelectionBrush), ArgbColor.FromRgb(0x20, 0x40, 0x60))
+			)
+		);
+
+		Assert.AreEqual(Color.FromRgb(0x10, 0x18, 0x20), ColorOf(editor.Background));
+		Assert.AreEqual(Color.FromRgb(0x20, 0x40, 0x60), ColorOf(editor.TextArea.SelectionBrush));
+	}
+}

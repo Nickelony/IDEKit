@@ -139,29 +139,6 @@ Done when the model round-trips every space with tests, the compact picker and e
 under the light, dark and high-contrast themes, keyboard alone can set every value, and the popup opens anchored
 to a rectangle.
 
-### THEMING-8 - Import the editor and token colors of a Visual Studio Code theme
-**Value 75 · M · feature · Nickelony.CodeKit.Themes (a new package)**
-
-A host builds each theme by hand: `TextMateTokenTheme` takes its rules in code (scope, foreground, font style), and
-the sample derives its editor colors, popup colors and Markdown colors from one palette record. No code reads a
-theme file, so a host cannot offer the themes people already have. A Visual Studio Code theme is one JSON file
-with comments, an optional `include` of a base theme, a `type` of dark, light or high contrast, and the maps
-`colors` (keys such as `editor.background` and `editor.selectionBackground`), `tokenColors` (TextMate scope
-selectors with `foreground` and `fontStyle`) and `semanticTokenColors`.
-
-A loader reads the file, resolves the include, and returns a `TextMateTokenTheme` for the token colors, a style
-set for the semantic tokens that a host gives its `ISemanticTokenStyleResolver`, and the editor colors keyed by
-the theme resource keys of the editor surfaces, so `ThemeCatalog<TTheme>` lists imported themes beside built-in
-ones. The colors come back as a map from our keys, so THEMING-9 adds the workbench keys without a new shape. A key
-the theme leaves out takes the value of its `type`, a color with alpha composes over its background, a key with
-no counterpart is ignored and logged once for the file, and a malformed file fails with the position of the
-error. TextMateSharp, which the TextMate binding references, reads theme files already; check whether its reader
-covers the include and the comments before writing one.
-
-Done when a dark and a light theme file of Visual Studio Code color the text, the tokens, the gutter, the
-selection, the find matches and the diagnostics in both sample heads, tests pin the include, the alpha, the
-defaults of each `type` and the error position, and the catalog lists the imported themes.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 
@@ -338,11 +315,11 @@ Done when the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` an
 ### THEMING-9 - Map the workbench colors of a Visual Studio Code theme
 **Value 55 · M · feature · Nickelony.CodeKit.Themes**
 
-THEMING-8 maps the editor keys of a theme file. Its workbench keys, such as `list.activeSelectionBackground`,
-`tab.activeBackground`, `quickInput.background` and `button.background`, have counterparts in the keys of the tree
-list, the tabs, the quick pick and the message box, so an imported theme could color the whole application.
-
-Depends on THEMING-8.
+`ColorThemeReader` maps the editor keys of a theme file to the names of the keys of `EditorResourceKeys`, and its
+`ColorTheme.Colors` map holds a key by name, so another package's keys join it without a new shape. The workbench keys of
+a file, such as `list.activeSelectionBackground`, `tab.activeBackground`, `quickInput.background` and `button.background`,
+have counterparts in the keys of the tree list, the tabs, the quick pick and the message box, and the reader ignores them
+today, so an imported theme could color the whole application.
 
 Done when an imported theme colors the tree list, the tabs, the quick pick and the message box in both sample
 heads, and a test pins each mapped key.

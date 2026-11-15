@@ -1,0 +1,136 @@
+using Nickelony.Toolkit.ColorSpaces;
+
+namespace Nickelony.CodeKit.Themes;
+
+/// <summary>
+/// The colors of a theme file that the editor surfaces read: which key of the file colors which theme resource key, and the colors a file leaves out.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A mapping names the theme resource key by the name of its property in <c>EditorResourceKeys</c>, which is also the key string, so the neutral
+/// map holds no engine type. A mapping lists the keys of the file in order of preference, and the Dark and Light colors of a key that the file leaves
+/// out are the values of the Dark and Light theme files of the package that owns the key.
+/// </para>
+/// <para>
+/// A <see cref="Composed"/> mapping composes a color with an alpha over the editor background, because the surface it colors is a text or a stroke
+/// that must not show the layer under it. An <see cref="Overlay"/> mapping keeps the alpha, because the surface is a fill that the editor draws
+/// over text or other fills.
+/// </para>
+/// </remarks>
+internal static class EditorColorMap
+{
+	internal static IReadOnlyList<ColorMapEntry> Entries { get; } =
+	[
+		Composed(key: "EditorSurfaceBackground", sources: "editor.background", dark: "#1E1E1E", light: "#FFFFFF"),
+		Composed(key: "EditorSurfaceForeground", sources: "editor.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
+		Composed(key: "EditorSurfaceLineNumbersForeground", sources: "editorLineNumber.foreground", dark: "#858585", light: "#6E7681"),
+		Composed(key: "EditorSurfaceLineNumbersForegroundActive", sources: "editorLineNumber.activeForeground", dark: "#CCCCCC", light: "#171184"),
+		Overlay(key: "EditorSurfaceScrollBarThumbBackground", sources: "scrollbarSlider.background", dark: "#66797979", light: "#66646464"),
+		Overlay(key: "EditorSurfaceScrollBarThumbBackgroundHover", sources: "scrollbarSlider.hoverBackground", dark: "#B3646464", light: "#B3646464"),
+		Overlay(key: "EditorSurfaceScrollBarThumbBackgroundPressed", sources: "scrollbarSlider.activeBackground", dark: "#66BFBFBF", light: "#99000000"),
+		Overlay(key: "EditorSurfaceSelectionBrush", sources: "editor.selectionBackground", dark: "#264F78", light: "#ADD6FF"),
+		Overlay(key: "EditorSurfaceCurrentLineBackground", sources: "editor.lineHighlightBackground", dark: "#2A2D2E", light: "#F2F2F2"),
+		Composed(key: "EditorSurfaceCurrentLineOutlineBrush", sources: "editor.lineHighlightBorder", dark: "#282828", light: "#EEEEEE"),
+		Composed(key: "EditorSurfaceLinkForeground", sources: "editorLink.activeForeground|textLink.foreground", dark: "#4DA3FF", light: "#0066CC"),
+		Composed(key: "EditorSurfaceFoldingPlaceholderForeground", sources: "editor.foldPlaceholderForeground", dark: "#A0A0A0", light: "#808080"),
+		Overlay(key: "FindMatchRendererMatchBrush", sources: "editor.findMatchHighlightBackground", dark: "#66EA5C00", light: "#60E2A52C"),
+		Overlay(key: "FindMatchRendererMatchBrushCurrent", sources: "editor.findMatchBackground", dark: "#B3EA5C00", light: "#B0F58220"),
+		Overlay(key: "OverviewRulerBackground", sources: "editorOverviewRuler.background", dark: "#20808080", light: "#20808080"),
+		Overlay(key: "OverviewRulerViewportBrush", sources: "minimapSlider.background", dark: "#40A0A0A0", light: "#38808080"),
+		Composed(key: "OverviewRulerErrorBrush", sources: "editorOverviewRuler.errorForeground", dark: "#F14C4C", light: "#DC4C3C"),
+		Composed(key: "OverviewRulerWarningBrush", sources: "editorOverviewRuler.warningForeground", dark: "#CCA700", light: "#E2A52C"),
+		Composed(key: "OverviewRulerInformationBrush", sources: "editorOverviewRuler.infoForeground", dark: "#3794FF", light: "#58AAFF"),
+		Composed(key: "OverviewRulerFindMatchBrush", sources: "editorOverviewRuler.findMatchForeground", dark: "#EA5C00", light: "#F58220"),
+		Composed(key: "DiagnosticsRendererErrorBrush", sources: "editorError.foreground", dark: "#E0F14C4C", light: "#E0DC4C3C"),
+		Composed(key: "DiagnosticsRendererWarningBrush", sources: "editorWarning.foreground", dark: "#E0CCA700", light: "#E0E2A52C"),
+		Composed(key: "DiagnosticsRendererInformationBrush", sources: "editorInfo.foreground", dark: "#E03794FF", light: "#E058AAFF"),
+		Composed(key: "DiagnosticsRendererHintBrush", sources: "editorHint.foreground", dark: "#C0A6A6A6", light: "#C0808080"),
+		Overlay(key: "IndentationGuideRendererBrush", sources: "editorIndentGuide.background1|editorIndentGuide.background", dark: "#28FFFFFF", light: "#70808080"),
+		Overlay(key: "IndentationGuideRendererBrushActive", sources: "editorIndentGuide.activeBackground1|editorIndentGuide.activeBackground", dark: "#5CFFFFFF", light: "#C0808080"),
+		Composed(key: "BracketPairColorizerDepth1Brush", sources: "editorBracketHighlight.foreground1", dark: "#FFD700", light: "#0431FA"),
+		Composed(key: "BracketPairColorizerDepth2Brush", sources: "editorBracketHighlight.foreground2", dark: "#DA70D6", light: "#319331"),
+		Composed(key: "BracketPairColorizerDepth3Brush", sources: "editorBracketHighlight.foreground3", dark: "#179FFF", light: "#7B3814"),
+		Composed(key: "BracketPairColorizerUnmatchedBrush", sources: "editorBracketHighlight.unexpectedBracket.foreground", dark: "#FF6464", light: "#E54B4B"),
+		Overlay(key: "BracketPairColorizerMatchBrush", sources: "editorBracketMatch.background", dark: "#40FFFFFF", light: "#60808080"),
+		Composed(key: "ChangeMarkerMarginMarkerBrush", sources: "editorGutter.modifiedBackground", dark: "#3794FF", light: "#1E90FF"),
+		Composed(key: "FoldingChevronMarginBrush", sources: "editorGutter.foldingControlForeground", dark: "#B4A0A0A0", light: "#B4808080"),
+		Overlay(key: "DiffPanelAddedLineBrush", sources: "diffEditor.insertedLineBackground", dark: "#402EA043", light: "#302EA043"),
+		Overlay(key: "DiffPanelAddedWordBrush", sources: "diffEditor.insertedTextBackground", dark: "#802EA043", light: "#702EA043"),
+		Overlay(key: "DiffPanelRemovedLineBrush", sources: "diffEditor.removedLineBackground", dark: "#40F85149", light: "#30F85149"),
+		Overlay(key: "DiffPanelRemovedWordBrush", sources: "diffEditor.removedTextBackground", dark: "#80F85149", light: "#70F85149"),
+	];
+
+	// The editor background is the backdrop of every other composed color, so it settles first.
+	private static readonly ColorMapEntry s_background = Entries.Single(mapping => mapping.Key == "EditorSurfaceBackground");
+
+	private static readonly HashSet<string> s_sources = new(Entries.SelectMany(mapping => mapping.Sources), StringComparer.Ordinal);
+
+	/// <summary>Tells whether a key of a theme file colors any theme resource key.</summary>
+	internal static bool IsMapped(string fileKey) => s_sources.Contains(fileKey);
+
+	/// <summary>Returns the color of every mapped theme resource key: the color that the file writes, or the color of the kind's theme.</summary>
+	/// <param name="fileColors">The colors of the file keyed by the names that the file uses.</param>
+	/// <param name="kind">The kind of the theme, which chooses the colors of the keys that the file leaves out.</param>
+	internal static Dictionary<string, ArgbColor> Resolve(IReadOnlyDictionary<string, ArgbColor> fileColors, ColorThemeKind kind)
+	{
+		bool isDark = kind is ColorThemeKind.Dark or ColorThemeKind.HighContrast;
+
+		ColorMapEntry background = s_background;
+		ArgbColor defaultBackground = isDark ? background.Dark : background.Light;
+
+		// A background with an alpha composes over the background of the kind, and every other color with an alpha composes over this result.
+		ArgbColor editorBackground = TryFind(background, fileColors, out ArgbColor written) ? ComposeOver(written, defaultBackground) : defaultBackground;
+
+		Dictionary<string, ArgbColor> colors = new(Entries.Count, StringComparer.Ordinal);
+
+		foreach (ColorMapEntry mapping in Entries)
+		{
+			if (mapping == background)
+				colors[mapping.Key] = editorBackground;
+			else if (!TryFind(mapping, fileColors, out written))
+				colors[mapping.Key] = isDark ? mapping.Dark : mapping.Light;
+			else if (mapping.KeepsAlpha)
+				colors[mapping.Key] = written;
+			else
+				colors[mapping.Key] = ComposeOver(written, editorBackground);
+		}
+
+		return colors;
+	}
+
+	/// <summary>Draws a color over an opaque backdrop and returns the opaque result.</summary>
+	internal static ArgbColor ComposeOver(ArgbColor color, ArgbColor backdrop)
+	{
+		if (color.A == 255)
+			return color;
+
+		double opacity = color.A / 255.0;
+
+		return ArgbColor.FromRgb(Mix(color.R, backdrop.R, opacity), Mix(color.G, backdrop.G, opacity), Mix(color.B, backdrop.B, opacity));
+	}
+
+	private static byte Mix(byte top, byte bottom, double opacity) => (byte)Math.Round((top * opacity) + (bottom * (1.0 - opacity)));
+
+	private static bool TryFind(ColorMapEntry mapping, IReadOnlyDictionary<string, ArgbColor> fileColors, out ArgbColor color)
+	{
+		foreach (string source in mapping.Sources)
+		{
+			if (fileColors.TryGetValue(source, out color))
+				return true;
+		}
+
+		color = default;
+		return false;
+	}
+
+	private static ColorMapEntry Composed(string key, string sources, string dark, string light) =>
+		Create(key, sources, dark, light, keepsAlpha: false);
+
+	private static ColorMapEntry Overlay(string key, string sources, string dark, string light) =>
+		Create(key, sources, dark, light, keepsAlpha: true);
+
+	private static ColorMapEntry Create(string key, string sources, string dark, string light, bool keepsAlpha) =>
+		new(key, Sources: sources.Split('|'), Dark: Parse(dark), Light: Parse(light), keepsAlpha);
+
+	private static ArgbColor Parse(string text) => ArgbColor.TryParse(text, out ArgbColor color) ? color : ArgbColor.Black;
+}

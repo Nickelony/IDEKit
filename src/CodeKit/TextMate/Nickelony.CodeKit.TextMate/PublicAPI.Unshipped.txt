@@ -1,4 +1,5 @@
 #nullable enable
+Nickelony.CodeKit.TextMate.TextMateColorParser
 Nickelony.CodeKit.TextMate.TextMateScopeResolver
 Nickelony.CodeKit.TextMate.TextMateScopeResolver.Resolve(System.Collections.Generic.IReadOnlyList<string!>? scopes) -> Nickelony.CodeKit.TextMate.TextMateTokenStyle
 Nickelony.CodeKit.TextMate.TextMateScopeResolver.TextMateScopeResolver(Nickelony.CodeKit.TextMate.TextMateTokenTheme! theme, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
@@ -41,6 +42,7 @@ override Nickelony.CodeKit.TextMate.TextMateTokenTheme.ToString() -> string!
 override Nickelony.CodeKit.TextMate.TextMateTokenThemeRule.Equals(object? obj) -> bool
 override Nickelony.CodeKit.TextMate.TextMateTokenThemeRule.GetHashCode() -> int
 override Nickelony.CodeKit.TextMate.TextMateTokenThemeRule.ToString() -> string!
+static Nickelony.CodeKit.TextMate.TextMateColorParser.TryParse(string? value, out Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> bool
 static Nickelony.CodeKit.TextMate.TextMateTokenStyle.Empty.get -> Nickelony.CodeKit.TextMate.TextMateTokenStyle
 static Nickelony.CodeKit.TextMate.TextMateTokenStyle.operator !=(Nickelony.CodeKit.TextMate.TextMateTokenStyle left, Nickelony.CodeKit.TextMate.TextMateTokenStyle right) -> bool
 static Nickelony.CodeKit.TextMate.TextMateTokenStyle.operator ==(Nickelony.CodeKit.TextMate.TextMateTokenStyle left, Nickelony.CodeKit.TextMate.TextMateTokenStyle right) -> bool

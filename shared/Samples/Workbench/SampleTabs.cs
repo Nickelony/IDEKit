@@ -7,10 +7,12 @@ using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Editor.Zoom;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Themes;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
+using Nickelony.Toolkit.Theming;
 #if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
@@ -48,11 +50,16 @@ internal sealed class SampleTabs : IDisposable
 
 	private readonly SemaphoreSlim _openGate = new(1, 1);
 
+	private readonly SampleThemeColors _themeColors = new();
+
 	// The untitled documents that a closed tab carried away, which the next close awaits so a command answers once the name is free again.
 	private readonly List<Task> _releases = [];
 
 	private SamplePane? _activePane;
 	private int _viewCount;
+
+	// The built-in themes, and the themes that the import command read since.
+	private ThemeCatalog<SampleTheme> _themes = SampleThemes.Catalog;
 
 	/// <param name="panes">The set that holds the open panes, which the tabs add to and remove from.</param>
 	/// <param name="root">The open folder, which a relative path of a command starts at.</param>
@@ -83,7 +90,7 @@ internal sealed class SampleTabs : IDisposable
 	{
 		Panes = panes;
 		Settings = settings;
-		Theme = SampleThemes.Catalog.GetTheme(settings.Theme);
+		Theme = _themes.GetTheme(settings.Theme);
 
 		_root = root;
 		_logger = logger;
@@ -359,10 +366,15 @@ internal sealed class SampleTabs : IDisposable
 			Layout.Remove(tab);
 	}
 
-	/// <summary>Switches every editor and preview to the named theme of <see cref="SampleThemes.Catalog"/>.</summary>
+	/// <summary>
+	/// Switches every editor and preview to the named theme of the catalog, which lists the imported themes beside the built-in ones.
+	/// </summary>
 	internal void SetTheme(string name)
 	{
-		Theme = SampleThemes.Catalog.GetTheme(name);
+		Theme = _themes.GetTheme(name);
+
+		// The colors of an imported theme go into the resources first, so the editors that the theme restyles read them.
+		_themeColors.Apply(Theme);
 
 		foreach (SamplePane pane in Panes)
 			pane.Session.ApplyTheme(Theme);
@@ -503,11 +515,50 @@ internal sealed class SampleTabs : IDisposable
 		_statusBar.Report($"Zoom: font size {source.FontSize:0.#}");
 	}
 
-	/// <summary>Switches to the other theme of the catalog.</summary>
+	/// <summary>Switches to the next theme of the catalog, and to the first after the last.</summary>
 	internal void ToggleTheme()
 	{
-		SampleTheme next = SampleThemes.Catalog.Themes.First(theme => theme.Name != Theme.Name);
-		SetTheme(next.Name);
+		IReadOnlyList<SampleTheme> themes = _themes.Themes;
+		int current = themes.ToList().FindIndex(theme => theme.Name == Theme.Name);
+
+		SetTheme(themes[(current + 1) % themes.Count].Name);
+	}
+
+	/// <summary>
+	/// Writes the sample's Visual Studio Code theme files into the <c>themes</c> folder of the open folder, reads them, lists the themes
+	/// in the catalog beside the built-in ones and switches to the first.
+	/// </summary>
+	/// <remarks>
+	/// A file that cannot be read is reported with its place in the status bar, and the other themes still import. The catalog is built
+	/// again from the built-in themes each time, so importing twice lists each theme once.
+	/// </remarks>
+	internal void ImportThemes()
+	{
+		var reader = new ColorThemeReader(_logger);
+		List<SampleTheme> imported = [];
+
+		foreach (string path in SampleThemeFiles.Write(Path.Combine(_root, SampleThemeFiles.FolderName)))
+		{
+			ColorThemeReadResult result = reader.ReadFile(path);
+
+			if (!result.Succeeded)
+			{
+				ColorThemeIssue issue = result.Issue;
+				_statusBar.Report($"{issue.FilePath}({issue.LineNumber},{issue.ColumnNumber}): {issue.Message}");
+
+				continue;
+			}
+
+			imported.Add(SampleThemes.FromColorTheme(result.Theme));
+		}
+
+		if (imported.Count == 0)
+			return;
+
+		_themes = SampleThemes.CreateCatalog([.. SampleThemes.Catalog.Themes, .. imported]);
+
+		SetTheme(imported[0].Name);
+		_statusBar.Report($"Imported {string.Join(" and ", imported.Select(theme => theme.Name))}; Toggle theme shows each one");
 	}
 
 	/// <summary>
@@ -692,6 +743,7 @@ internal sealed class SampleTabs : IDisposable
 	{
 		Closer.Dispose();
 		_openGate.Dispose();
+		_themeColors.Dispose();
 
 		foreach (SamplePane pane in Panes)
 		{

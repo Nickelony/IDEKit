@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.TextMate;
+using Nickelony.CodeKit.Themes;
 using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Samples;
@@ -18,6 +19,13 @@ namespace Nickelony.Samples;
 /// <param name="Function">The color of function names, which the semantic tokens apply.</param>
 /// <param name="TokenTheme">The TextMate rules that color the document.</param>
 /// <param name="MarkdownTheme">The theme the hover and signature-help popups render Markdown with.</param>
+/// <param name="EditorColors">
+/// The colors of an imported theme keyed by theme resource key, which the editor surfaces read, or <see langword="null"/> for a theme whose colors
+/// come from the Light or Dark theme files.
+/// </param>
+/// <param name="SemanticStyles">
+/// The styles that an imported theme gives to semantic tokens, or <see langword="null"/> for a theme that styles function names only.
+/// </param>
 internal sealed record SampleTheme(
 	string Name,
 	bool IsDark,
@@ -31,5 +39,7 @@ internal sealed record SampleTheme(
 	ArgbColor Number,
 	ArgbColor Function,
 	TextMateTokenTheme TokenTheme,
-	MarkdownRenderTheme MarkdownTheme
+	MarkdownRenderTheme MarkdownTheme,
+	IReadOnlyDictionary<string, ArgbColor>? EditorColors = null,
+	SemanticTokenStyleSet? SemanticStyles = null
 );

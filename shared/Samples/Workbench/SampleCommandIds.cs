@@ -98,6 +98,7 @@ internal static class SampleCommandIds
 	internal const string PreviousRecentTab = "view.previousRecentTab";
 	internal const string Preview = "view.preview";
 	internal const string ToggleTheme = "view.toggleTheme";
+	internal const string ImportTheme = "view.importTheme";
 	internal const string ToggleModernLook = "view.toggleModernLook";
 	internal const string ZoomIn = "view.zoomIn";
 	internal const string ZoomOut = "view.zoomOut";

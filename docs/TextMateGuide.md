@@ -25,6 +25,10 @@ Each binding declares its own types in the one namespace that names it.
 - A theme style resolver wraps the neutral scope resolver and converts its result to `TextRunStyle` values
   (a brush and text decorations) from the base binding's `Rendering` namespace.
 
+A host that has a theme as a Visual Studio Code theme file reads it with `ColorThemeReader` of
+`Nickelony.CodeKit.Themes`, which returns the `TextMateTokenTheme` and the other colors of the theme. The
+[theming guide](ThemingGuide.md#import-a-visual-studio-code-theme) owns the import.
+
 The file tree and the generated API reference are the inventory.
 
 The binding packages bring the TextMateSharp core runtime on top of the base binding, so a host that does not

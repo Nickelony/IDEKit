@@ -44,6 +44,10 @@
 		<Project Path="src/CodeKit/TextMate/Nickelony.CodeKit.TextMate/Nickelony.CodeKit.TextMate.csproj" />
 	</Folder>
 
+	<Folder Name="/src/CodeKit/Themes/">
+		<Project Path="src/CodeKit/Themes/Nickelony.CodeKit.Themes/Nickelony.CodeKit.Themes.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Lsp/">
 		<Project Path="src/Lsp/Nickelony.Lsp.Client/Nickelony.Lsp.Client.csproj" />
 		<Project Path="src/Lsp/Nickelony.Lsp.Lua/Nickelony.Lsp.Lua.csproj" />
@@ -209,6 +213,10 @@
 		<Project Path="tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Avalonia.Tests/Nickelony.CodeKit.TextMate.Avalonia.Tests.csproj" />
 		<Project Path="tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Tests/Nickelony.CodeKit.TextMate.Tests.csproj" />
 		<Project Path="tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Wpf.Tests/Nickelony.CodeKit.TextMate.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/CodeKit/Themes/">
+		<Project Path="tests/CodeKit/Themes/Nickelony.CodeKit.Themes.Tests/Nickelony.CodeKit.Themes.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Lsp/">

@@ -1,0 +1,55 @@
+# Nickelony.CodeKit.Themes
+
+**Import of a Visual Studio Code color theme file**: the editor colors keyed by theme resource key, the TextMate token rules
+and the semantic token styles, for any editor engine.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Themes.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Themes)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The package reads the JSON of a theme file, with its comments, trailing commas and `include`, and returns plain values: the
+`TextMateTokenTheme` of `Nickelony.CodeKit.TextMate`, a style set for semantic tokens, and a map from the name of an
+editor theme resource key to an `ArgbColor`. It references no UI framework, so a host copies the map into the resources of its
+own engine, which `EditorThemeColorApplier` of `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` does for the
+editor surfaces.
+
+## Getting started
+
+```powershell
+dotnet add package Nickelony.CodeKit.Themes --prerelease
+```
+
+```csharp
+using Nickelony.CodeKit.TextMate;
+using Nickelony.CodeKit.Themes;
+using Nickelony.Toolkit.ColorSpaces;
+
+ColorThemeReadResult result = new ColorThemeReader().ReadFile(@"C:\themes\dark_modern.json");
+
+if (!result.Succeeded)
+{
+    // The issue names the file, which is an included file when the fault lies there, and the line and column.
+    Console.WriteLine($"{result.Issue.FilePath}({result.Issue.LineNumber},{result.Issue.ColumnNumber}): {result.Issue.Message}");
+    return;
+}
+
+ColorTheme theme = result.Theme;
+
+ArgbColor background = theme.Colors["EditorSurfaceBackground"];      // always present, whichever keys the file sets
+TextMateTokenTheme tokens = theme.TokenTheme;                           // for a TextMate highlighter
+TextMateTokenStyle function = theme.SemanticStyles.Resolve("function"); // for a semantic token resolver
+```
+
+## Remarks
+
+- **The map is complete.** A key that the file leaves out holds the color of the Dark or the Light theme of its package, chosen by the
+  `type` of the file, and a high-contrast type takes the dark or the light colors.
+- **A color with an alpha composes over the editor background** where the surface is a text or a stroke, and keeps its alpha where the
+  surface is a fill over the text.
+- **A key of the file that no editor surface reads** is ignored and logged once for the read.
+- The [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md#import-a-visual-studio-code-theme) owns the
+  mapped keys and how a host applies the map.
+
+## License
+
+MIT © 2018-2026 Kewin Kupilas.

@@ -1,0 +1,417 @@
+using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.TextMate;
+using Nickelony.Toolkit.ColorSpaces;
+
+namespace Nickelony.CodeKit.Themes.Tests;
+
+/// <summary>Pins what <see cref="ColorThemeReader"/> reads from the text of a theme file: the syntax, the colors, the rules and the issues.</summary>
+[TestClass]
+public sealed class ColorThemeReaderTests
+{
+	private const string DarkTheme = """
+		{
+			// A comment and a trailing comma are part of the format.
+			"name": "Sample Dark",
+			"type": "dark",
+			/* A block comment. */
+			"colors": {
+				"editor.background": "#101820",
+				"editor.foreground": "#E0E0E0",
+				"editor.selectionBackground": "#264F7880",
+				"editorLineNumber.foreground": "#FFFFFF80",
+				"editorError.foreground": "#FF5555",
+			},
+			"tokenColors": [
+				{ "settings": { "foreground": "#D0D0D0" } },
+				{ "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#6A9955", "fontStyle": "italic" } },
+				{ "scope": "keyword.control, storage", "settings": { "foreground": "#C586C0" } },
+			],
+		}
+		""";
+
+	private static ColorTheme Read(string json)
+	{
+		ColorThemeReadResult result = new ColorThemeReader().Read(json);
+
+		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
+
+		return result.Theme;
+	}
+
+	[TestMethod]
+	public void Read_CommentsAndTrailingCommas_ReadTheName()
+	{
+		ColorTheme theme = Read(DarkTheme);
+
+		Assert.AreEqual("Sample Dark", theme.Name);
+		Assert.AreEqual(ColorThemeKind.Dark, theme.Kind);
+	}
+
+	[TestMethod]
+	public void Read_TokenColors_BecomeRulesInFileOrder()
+	{
+		ColorTheme theme = Read(DarkTheme);
+
+		IReadOnlyList<TextMateTokenThemeRule> rules = theme.TokenTheme.Rules;
+
+		Assert.HasCount(3, rules);
+		Assert.AreEqual(string.Empty, rules[0].Scope);
+		Assert.AreEqual("#D0D0D0", rules[0].Foreground);
+		Assert.AreEqual("comment, punctuation.definition.comment", rules[1].Scope);
+		Assert.AreEqual("italic", rules[1].FontStyle);
+		Assert.AreEqual("keyword.control, storage", rules[2].Scope);
+		Assert.IsNull(rules[2].FontStyle);
+	}
+
+	[TestMethod]
+	public void Read_TokenColors_ResolveThroughTheScopeResolver()
+	{
+		ColorTheme theme = Read(DarkTheme);
+
+		TextMateTokenStyle style = new TextMateScopeResolver(theme.TokenTheme).Resolve(["source.cs", "comment.line"]);
+
+		Assert.AreEqual(new ArgbColor(A: 255, R: 0x6A, G: 0x99, B: 0x55), style.Foreground);
+		Assert.IsTrue(style.IsItalic);
+	}
+
+	[TestMethod]
+	public void Read_EditorColors_AreKeyedByTheNameOfTheResourceKey()
+	{
+		ColorTheme theme = Read(DarkTheme);
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x18, 0x20), theme.Colors["EditorSurfaceBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xE0, 0xE0, 0xE0), theme.Colors["EditorSurfaceForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xFF, 0x55, 0x55), theme.Colors["DiagnosticsRendererErrorBrush"]);
+	}
+
+	[TestMethod]
+	public void Read_AColorWithAlphaOnAFillOverText_KeepsTheAlpha()
+	{
+		ColorTheme theme = Read(DarkTheme);
+
+		// The hexadecimal color of a file writes its alpha last.
+		Assert.AreEqual(new ArgbColor(A: 0x80, R: 0x26, G: 0x4F, B: 0x78), theme.Colors["EditorSurfaceSelectionBrush"]);
+	}
+
+	[TestMethod]
+	public void Read_AColorWithAlphaOnText_ComposesOverTheEditorBackground()
+	{
+		ColorTheme theme = Read(DarkTheme);
+
+		// 0x80 of white over #101820: 0.502 * 255 + 0.498 * 16, 0.502 * 255 + 0.498 * 24 and 0.502 * 255 + 0.498 * 32, rounded.
+		Assert.AreEqual(ArgbColor.FromRgb(0x88, 0x8C, 0x90), theme.Colors["EditorSurfaceLineNumbersForeground"]);
+	}
+
+	[TestMethod]
+	public void Read_ABackgroundWithAlpha_ComposesOverTheBackgroundOfTheKind()
+	{
+		ColorTheme theme = Read("""{ "type": "light", "colors": { "editor.background": "#00000080" } }""");
+
+		// Half black over the Light background, which is white.
+		Assert.AreEqual(ArgbColor.FromRgb(0x7F, 0x7F, 0x7F), theme.Colors["EditorSurfaceBackground"]);
+	}
+
+	[TestMethod]
+	public void Read_AKeyWithTwoSources_TakesTheFirstThatTheFileSets()
+	{
+		ColorTheme theme = Read("""{ "colors": { "editorIndentGuide.background": "#112233", "editorIndentGuide.background1": "#445566" } }""");
+		Assert.AreEqual(ArgbColor.FromRgb(0x44, 0x55, 0x66), theme.Colors["IndentationGuideRendererBrush"]);
+	}
+
+	[DataRow("dark", ColorThemeKind.Dark, "#1E1E1E", "#264F78", DisplayName = "Dark")]
+	[DataRow("light", ColorThemeKind.Light, "#FFFFFF", "#ADD6FF", DisplayName = "Light")]
+	[DataRow("hc", ColorThemeKind.HighContrast, "#1E1E1E", "#264F78", DisplayName = "HighContrastTakesDark")]
+	[DataRow("hcLight", ColorThemeKind.HighContrastLight, "#FFFFFF", "#ADD6FF", DisplayName = "HighContrastLightTakesLight")]
+	[TestMethod]
+	public void Read_AKeyTheFileLeavesOut_TakesTheColorOfTheKind(string type, ColorThemeKind kind, string background, string selection)
+	{
+		ColorTheme theme = Read($$"""{ "type": "{{type}}" }""");
+
+		Assert.AreEqual(kind, theme.Kind);
+		Assert.IsTrue(ArgbColor.TryParse(background, out ArgbColor expectedBackground));
+		Assert.IsTrue(ArgbColor.TryParse(selection, out ArgbColor expectedSelection));
+		Assert.AreEqual(expectedBackground, theme.Colors["EditorSurfaceBackground"]);
+		Assert.AreEqual(expectedSelection, theme.Colors["EditorSurfaceSelectionBrush"]);
+	}
+
+	[TestMethod]
+	public void Read_NoType_IsDark()
+	{
+		ColorTheme theme = Read("{}");
+
+		Assert.AreEqual(ColorThemeKind.Dark, theme.Kind);
+		Assert.AreEqual(string.Empty, theme.Name);
+		Assert.IsEmpty(theme.TokenTheme.Rules);
+	}
+
+	[TestMethod]
+	public void Read_EveryTheme_HoldsTheSameKeys()
+	{
+		ColorTheme dark = Read(DarkTheme);
+		ColorTheme light = Read("""{ "type": "light" }""");
+
+		CollectionAssert.AreEquivalent(dark.Colors.Keys.ToArray(), light.Colors.Keys.ToArray());
+		Assert.IsGreaterThan(30, dark.Colors.Count);
+	}
+
+	[TestMethod]
+	public void Read_UnmappedColors_AreIgnoredAndLoggedOnceForTheFile()
+	{
+		var logger = new RecordingLogger();
+		const string json = """{ "colors": { "list.activeSelectionBackground": "#112233", "tab.activeBackground": "#445566", "editor.background": "#000000" } }""";
+
+		ColorThemeReadResult result = new ColorThemeReader(logger).Read(json);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.HasCount(1, logger.Entries);
+		Assert.AreEqual(5000, logger.Entries[0].EventId.Id);
+		Assert.AreEqual(LogLevel.Information, logger.Entries[0].Level);
+
+		StringAssert.Contains(logger.Entries[0].Message, "2 colors");
+		StringAssert.Contains(logger.Entries[0].Message, "list.activeSelectionBackground, tab.activeBackground");
+	}
+
+	[TestMethod]
+	public void Read_AnInvalidColor_IsIgnoredAndLogged()
+	{
+		var logger = new RecordingLogger();
+
+		ColorThemeReadResult result = new ColorThemeReader(logger).Read("""{ "colors": { "editor.background": "red" } }""");
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.AreEqual(ArgbColor.FromRgb(0x1E, 0x1E, 0x1E), result.Theme.Colors["EditorSurfaceBackground"]);
+		Assert.HasCount(1, logger.Entries);
+		Assert.AreEqual(5001, logger.Entries[0].EventId.Id);
+		Assert.AreEqual(LogLevel.Warning, logger.Entries[0].Level);
+	}
+
+	[TestMethod]
+	public void Read_AMalformedFile_ReportsTheLineAndTheColumnOfTheFault()
+	{
+		const string json = "{\n\t\"name\": \"Broken\",\n\t\"colors\": {\n\t\t\"editor.background\" \"#000000\"\n\t}\n}";
+
+		ColorThemeReadResult result = new ColorThemeReader().Read(json);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Theme);
+		Assert.AreEqual(4, result.Issue.LineNumber);
+		Assert.AreEqual(23, result.Issue.ColumnNumber);
+		Assert.IsNull(result.Issue.FilePath);
+	}
+
+	[TestMethod]
+	public void Read_AColumnAfterAWideCharacter_CountsCharactersNotBytes()
+	{
+		// The character before the fault takes three bytes in UTF-8 and one UTF-16 code unit.
+		const string json = "{ \"name\": \"€\" \"type\": \"dark\" }";
+
+		ColorThemeReadResult result = new ColorThemeReader().Read(json);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreEqual(1, result.Issue.LineNumber);
+		Assert.AreEqual(json.IndexOf("\"type\"", StringComparison.Ordinal) + 1, result.Issue.ColumnNumber);
+	}
+
+	[DataRow("", DisplayName = "Empty")]
+	[DataRow("   // only a comment", DisplayName = "OnlyAComment")]
+	[DataRow("{ \"name\": ", DisplayName = "Truncated")]
+	[DataRow("{} {}", DisplayName = "TwoValues")]
+	[TestMethod]
+	public void Read_NoJsonObject_ReportsAnIssueInsteadOfThrowing(string json)
+	{
+		ColorThemeReadResult result = new ColorThemeReader().Read(json);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsGreaterThanOrEqualTo(1, result.Issue.LineNumber);
+		Assert.IsGreaterThanOrEqualTo(1, result.Issue.ColumnNumber);
+	}
+
+	[DataRow("[]", 1, 1, DisplayName = "TheRootIsAnArray")]
+	[DataRow("{ \"type\": \"sepia\" }", 1, 11, DisplayName = "UnknownType")]
+	[DataRow("{ \"type\": 3 }", 1, 11, DisplayName = "TypeIsNotAString")]
+	[DataRow("{\n\t\"colors\": []\n}", 2, 12, DisplayName = "ColorsIsNotAnObject")]
+	[DataRow("{\n\t\"tokenColors\": \"./legacy.tmTheme\"\n}", 2, 17, DisplayName = "TokenColorsNamesAFile")]
+	[DataRow("{\n\t\"tokenColors\": {}\n}", 2, 17, DisplayName = "TokenColorsIsNotAList")]
+	[TestMethod]
+	public void Read_AMemberOfTheWrongShape_ReportsTheValueThatIsWrong(string json, int line, int column)
+	{
+		ColorThemeReadResult result = new ColorThemeReader().Read(json);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreEqual(line, result.Issue.LineNumber);
+		Assert.AreEqual(column, result.Issue.ColumnNumber);
+	}
+
+	[TestMethod]
+	public void Read_AnIncludeWithoutAFolder_ReportsTheIssueAtTheInclude()
+	{
+		ColorThemeReadResult result = new ColorThemeReader().Read("{\n\t\"include\": \"./base.json\"\n}");
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreEqual(2, result.Issue.LineNumber);
+		Assert.AreEqual(13, result.Issue.ColumnNumber);
+	}
+
+	[TestMethod]
+	public void Read_AnIncludeWithAFolder_ResolvesTheFileInIt()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+		File.WriteAllText(directory.GetFilePath("base.json"), """{ "colors": { "editor.foreground": "#ABCDEF" } }""");
+
+		ColorThemeReadResult result = new ColorThemeReader().Read("""{ "include": "./base.json" }""", directory.Path);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.AreEqual(ArgbColor.FromRgb(0xAB, 0xCD, 0xEF), result.Theme.Colors["EditorSurfaceForeground"]);
+	}
+
+	[TestMethod]
+	public void ReadFile_AnInclude_MergesTheColorsAndTheRulesWithTheIncludingFileLast()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+
+		File.WriteAllText(
+			directory.GetFilePath("base.json"),
+
+			"""
+			{
+				"type": "light",
+				"name": "Base",
+				"colors": { "editor.background": "#FAFAFA", "editor.foreground": "#222222" },
+				"tokenColors": [ { "scope": "comment", "settings": { "foreground": "#999999" } } ],
+				"semanticTokenColors": { "function": "#111111" }
+			}
+			"""
+		);
+
+		File.WriteAllText(
+			directory.GetFilePath("child.json"),
+
+			"""
+			{
+				"include": "./base.json",
+				"colors": { "editor.foreground": "#333333" },
+				"tokenColors": [ { "scope": "comment", "settings": { "foreground": "#AAAAAA" } } ],
+				"semanticTokenColors": { "function": "#222222" }
+			}
+			"""
+		);
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("child.json"));
+
+		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
+
+		ColorTheme theme = result.Theme;
+
+		Assert.AreEqual("Base", theme.Name, "The including file names no theme, so the name of the included file stays.");
+		Assert.AreEqual(ColorThemeKind.Light, theme.Kind, "The including file names no type, so the included type stays.");
+		Assert.AreEqual(ArgbColor.FromRgb(0xFA, 0xFA, 0xFA), theme.Colors["EditorSurfaceBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), theme.Colors["EditorSurfaceForeground"]);
+		Assert.HasCount(2, theme.TokenTheme.Rules);
+		Assert.AreEqual("#999999", theme.TokenTheme.Rules[0].Foreground);
+		Assert.AreEqual("#AAAAAA", theme.TokenTheme.Rules[1].Foreground);
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x22, 0x22, 0x22), theme.SemanticStyles.Resolve("function").Foreground);
+	}
+
+	[TestMethod]
+	public void ReadFile_ATheme_TakesItsNameFromTheFileWhenItHasNone()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+		File.WriteAllText(directory.GetFilePath("solarized-dusk.json"), "{}");
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("solarized-dusk.json"));
+
+		Assert.AreEqual("solarized-dusk", result.Theme?.Name);
+	}
+
+	[TestMethod]
+	public void ReadFile_AFileWithAByteOrderMark_ReadsTheTheme()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+		File.WriteAllText(directory.GetFilePath("bom.json"), """{ "name": "Marked" }""", new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("bom.json"));
+
+		Assert.AreEqual("Marked", result.Theme?.Name);
+	}
+
+	[TestMethod]
+	public void ReadFile_AMissingFile_ReportsAnIssueAtTheStartOfTheFile()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+		string path = directory.GetFilePath("missing.json");
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(path);
+
+		Assert.IsFalse(result.Succeeded);
+		ColorThemeIssue issue = result.Issue;
+
+		Assert.AreEqual(path, issue.FilePath);
+		Assert.AreEqual(1, result.Issue.LineNumber);
+		Assert.AreEqual(1, result.Issue.ColumnNumber);
+	}
+
+	[TestMethod]
+	public void ReadFile_AMissingInclude_ReportsTheIssueAtTheInclude()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+		string path = directory.GetFilePath("child.json");
+		File.WriteAllText(path, "{\n\t\"include\": \"./gone.json\"\n}");
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(path);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreEqual(path, result.Issue.FilePath);
+		Assert.AreEqual(2, result.Issue.LineNumber);
+		Assert.AreEqual(13, result.Issue.ColumnNumber);
+
+		StringAssert.Contains(result.Issue.Message, "gone.json");
+	}
+
+	[TestMethod]
+	public void ReadFile_AFaultInAnIncludedFile_ReportsThatFileAndPlace()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+
+		string basePath = directory.GetFilePath("base.json");
+
+		File.WriteAllText(basePath, "{\n\t\"colors\": {\n\t\t\"editor.background\": \"#000000\",,\n\t}\n}");
+		File.WriteAllText(directory.GetFilePath("child.json"), """{ "include": "./base.json" }""");
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("child.json"));
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreEqual(basePath, result.Issue.FilePath);
+		Assert.AreEqual(3, result.Issue.LineNumber);
+	}
+
+	[TestMethod]
+	public void ReadFile_IncludesThatLeadBack_ReportAnIssueInsteadOfLooping()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+
+		File.WriteAllText(directory.GetFilePath("a.json"), """{ "include": "./b.json" }""");
+		File.WriteAllText(directory.GetFilePath("b.json"), """{ "include": "./a.json" }""");
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("a.json"));
+
+		Assert.IsFalse(result.Succeeded);
+		StringAssert.Contains(result.Issue.Message, "leads back");
+		Assert.AreEqual(directory.GetFilePath("b.json"), result.Issue.FilePath);
+	}
+
+	[TestMethod]
+	public void ReadFile_TheSameFileIncludedTwiceInAChain_IsNotACycle()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+
+		File.WriteAllText(directory.GetFilePath("leaf.json"), """{ "colors": { "editor.foreground": "#010203" } }""");
+		File.WriteAllText(directory.GetFilePath("middle.json"), """{ "include": "./leaf.json" }""");
+		File.WriteAllText(directory.GetFilePath("top.json"), """{ "include": "./middle.json" }""");
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("top.json"));
+
+		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
+		Assert.AreEqual(ArgbColor.FromRgb(1, 2, 3), result.Theme.Colors["EditorSurfaceForeground"]);
+	}
+}

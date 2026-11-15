@@ -16,7 +16,7 @@ namespace Nickelony.Repository.Tests;
 public sealed partial class EventIdGuardTests
 {
 	// The words that a path carries for each package that owns a block, in the order the guide lists them.
-	private static readonly string[] s_packageWords = ["LanguageFeatures", "Markdown", "TextMate", "KeyBindings"];
+	private static readonly string[] s_packageWords = ["LanguageFeatures", "Markdown", "TextMate", "KeyBindings", "Themes"];
 
 	[TestMethod]
 	public void EveryEventIdLiesInTheBlockOfItsPackageAndIsUnique()

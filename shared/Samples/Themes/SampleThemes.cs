@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.TextMate;
+using Nickelony.CodeKit.Themes;
 using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.Theming;
 
@@ -43,12 +44,49 @@ internal static class SampleThemes
 		Variable: "#E6C8FF"
 	);
 
-	internal static ThemeCatalog<SampleTheme> Catalog { get; } =
-		new(
-			[Create("Light", isDark: false, s_light), Create("Dark", isDark: true, s_dark)],
-			defaultThemeName: "Light",
-			new ThemeCatalogHooks<SampleTheme>(theme => theme.Name)
+	internal static ThemeCatalog<SampleTheme> Catalog { get; } = CreateCatalog([Create("Light", isDark: false, s_light), Create("Dark", isDark: true, s_dark)]);
+
+	/// <summary>Creates a catalog of themes, with Light first, so a theme that a host imported is listed beside the built-in ones.</summary>
+	/// <param name="themes">The themes of the catalog.</param>
+	internal static ThemeCatalog<SampleTheme> CreateCatalog(IEnumerable<SampleTheme> themes) =>
+		new(themes, defaultThemeName: "Light", new ThemeCatalogHooks<SampleTheme>(theme => theme.Name));
+
+	/// <summary>
+	/// Creates the theme of a color theme file: its token rules, semantic styles and editor colors, and the palette that the popups
+	/// and the previews take.
+	/// </summary>
+	/// <param name="imported">The theme that <see cref="ColorThemeReader"/> read.</param>
+	internal static SampleTheme FromColorTheme(ColorTheme imported)
+	{
+		ArgbColor background = imported.Colors["EditorSurfaceBackground"];
+		ArgbColor foreground = imported.Colors["EditorSurfaceForeground"];
+
+		// The popups take a surface and a border that stand out from the editor a little, in the direction of its text.
+		ArgbColor surface = ArgbColor.Blend(background, foreground, 0.06);
+		ArgbColor border = ArgbColor.Blend(background, foreground, 0.2);
+
+		var tokens = new TextMateScopeResolver(imported.TokenTheme);
+
+		ArgbColor TokenColor(params string[] scopes) => tokens.Resolve(["source", .. scopes]).Foreground ?? foreground;
+
+		return new SampleTheme(
+			Name: imported.Name,
+			IsDark: imported.Kind is ColorThemeKind.Dark or ColorThemeKind.HighContrast,
+			background,
+			foreground,
+			surface,
+			border,
+			Selection: imported.Colors["EditorSurfaceSelectionBrush"],
+			Keyword: TokenColor("keyword.control"),
+			Text: TokenColor("string.quoted.double"),
+			Number: TokenColor("constant.numeric"),
+			Function: imported.SemanticStyles.Resolve("function").Foreground ?? TokenColor("entity.name.function"),
+			TokenTheme: imported.TokenTheme,
+			MarkdownTheme: MarkdownRenderTheme.Default with { MaxWidth = 560 },
+			EditorColors: imported.Colors,
+			SemanticStyles: imported.SemanticStyles
 		);
+	}
 
 	private static SampleTheme Create(string name, bool isDark, Palette palette)
 	{
