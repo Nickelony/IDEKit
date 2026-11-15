@@ -7,7 +7,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// Two default bindings conflict only when their <see cref="KeyBindingDescriptor.Context"/> tokens can be co-active (the same token,
 /// or either <see langword="null"/>). The same chord in two contexts is legal, but a chord claimed twice within one context - or by a context-scoped
-/// and an always-active command - is rejected. Command ids compare ordinally.
+/// and an always-active command - is rejected. Command ids compare ordinally. The defaults are checked under US QWERTY, where a stroke
+/// by position names its own key, so a default <c>Control+[K]</c> beside <c>Control+K</c> is rejected, because the catalog ships to every layout
+/// and must not rely on the dispatcher's tie-break between the two readings of a press.
 /// </remarks>
 public sealed class KeyBindingCatalog
 {
@@ -30,7 +32,10 @@ public sealed class KeyBindingCatalog
 		_descriptorsByCommand = new Dictionary<string, KeyBindingDescriptor>(descriptors.Count, StringComparer.Ordinal);
 
 		var catalogedDescriptors = new List<KeyBindingDescriptor>(descriptors.Count);
+
+		// The claims are keyed by the chord as US QWERTY reads it, and each keeps the chord as the descriptor spells it for the messages.
 		var defaultClaims = new ClaimSet();
+		var spellings = new Dictionary<ContextChord, KeyChord>();
 
 		foreach (KeyBindingDescriptor descriptor in descriptors)
 		{
@@ -54,22 +59,16 @@ public sealed class KeyBindingCatalog
 
 			foreach (KeyChord binding in descriptor.DefaultBindings)
 			{
+				var claim = new ContextChord(context, LayoutPairingRules.Normalize(binding, KeyLayout.UsQwerty));
+
 				// A chord two commands claim in co-active contexts can never resolve to one of them, so
 				// the declaration is rejected. Different tokens never overlap, which is what makes the
 				// same chord in two host modes legal.
-				if (
-					BindingClaimRules.TryGetCoActiveClaim(
-						claims: defaultClaims,
-						candidate: new ContextChord(context, binding),
-						out ContextChord conflictingClaim,
-						conflictingOwner: out _
-					)
-				)
-				{
+				if (BindingClaimRules.TryGetCoActiveClaim(claims: defaultClaims, candidate: claim, out ContextChord conflictingClaim, conflictingOwner: out _))
 					throw new ArgumentException(DescribeDuplicateDefaultBinding(context, conflictingClaim.Context, binding), nameof(descriptors));
-				}
 
-				defaultClaims.Add(new ContextChord(context, binding), descriptor.CommandId);
+				defaultClaims.Add(claim, descriptor.CommandId);
+				spellings[claim] = binding;
 			}
 
 			_descriptorsByCommand[descriptor.CommandId] = descriptor;
@@ -101,7 +100,7 @@ public sealed class KeyBindingCatalog
 			foreach (KeyChord prefix in BindingClaimRules.GetStrictPrefixes(claim.Chord))
 			{
 				if (BindingClaimRules.IsPrefixConflict(claims: defaultClaims.Owners, contextScopedChords: defaultClaims.ScopedChords, claim, prefix))
-					throw new ArgumentException(DescribePrefixConflict(claim.Context, prefix, claim.Chord), nameof(descriptors));
+					throw new ArgumentException(DescribePrefixConflict(claim.Context, prefix, spellings[claim]), nameof(descriptors));
 			}
 		}
 	}

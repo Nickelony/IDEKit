@@ -35,9 +35,6 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
 - A command is named by a string id. The id compares ordinally and is the value a persisted override stores, so
   it stays stable across releases.
 
-The [key position design](KeyPositionDesign.md) decides how a stroke names the position of a key instead of
-its character, so a spatial shortcut keeps its place on every keyboard layout.
-
 ## Mouse and modifier gestures
 
 A binding can name a press of a mouse button or the double tap of a modifier. Both are strokes of the key model, so they bind
@@ -122,6 +119,87 @@ PreviewMouseDown += (_, e) =>
   strokes through WPF key gestures, writes a gesture with the Windows text.
 - **A gesture has no key.** `KeyCodeConversion.ToWpfKey` throws for it, and `KeyCodeConversion.ToKeyCode` never returns it.
   `KeyCodeConversion.ToModifier` converts either side of a modifier key to the modifier, for a host that feeds the detector itself.
+
+## Key positions
+
+A stroke names its key by character or by position, so a shortcut named after a letter follows the keyboard
+layout and a spatial one, such as WASD, stays under the same fingers on every layout. The [key position
+design](KeyPositionDesign.md) gives the reasoning behind each rule below.
+
+| The shortcut | Example | It follows |
+| --- | --- | --- |
+| A letter that the user reads off the key | `Ctrl+Z` for undo | The character: the key that the layout labels Z. |
+| A place that the hands remember | WASD, the number row | The position: the key at that place on every layout. |
+
+- **The kind of a stroke is `KeyStroke.Kind`.** `KeyStrokeKind.Character` is the default. A stroke of kind
+  `KeyStrokeKind.Position` names the key that US QWERTY has at the place of the pressed key, as the `code` of
+  a browser keyboard event does, so `new KeyStroke(KeyCode.W, KeyModifiers.None, KeyStrokeKind.Position)`
+  names the place that US QWERTY labels W.
+- **A stroke by position names a key of the position set.** The set holds the letters, the main-row digits,
+  the punctuation keys of the main block and `IntlBackslash`. The constructor refuses any other key, because a
+  function key, an arrow, Enter, a keypad key, a media key and a gesture are the same key on every layout, and
+  so are `Oem8`, `AbntC1` and `AbntC2`, which sit at no place of the US block.
+- **Equality compares the kind.** `Control+W` and `Control+[W]` are two strokes, and a chord may mix kinds,
+  such as `Control+K, [W]`.
+- **The text wraps a position in brackets.** `Control+[W]`, `[1]` and `Alt+[LeftBracket]` are what `ToString`
+  writes and `KeyStroke.TryParse` reads. Only a whole canonical name counts inside the brackets, never a label
+  of a display profile or an alias, so `[Comma]` is a position and `[,]` is not. The numeral of a main-row
+  digit and its member name read as one key, and case is ignored.
+- **A key press carries both readings.** A `KeyPress` holds the key that the layout reported, the position and
+  the modifiers of one input event, and `IKeyBindingDispatcher.Dispatch` takes it. A `KeyStroke` converts to a
+  press implicitly, so a host that dispatches a stroke compiles as it did. A press may have a position and no
+  key, as the press of a dead key does, so a binding by position can still name it.
+
+### Matching a press
+
+A press reads as a stroke by character and, when its key has a place, as a stroke by position. The dispatcher
+settles one reading per press, so a pending chord is always one chord and never a set of live readings.
+
+1. The dispatcher probes the claims of the active context first, then the always-active claims. A press with
+   no context probes the always-active claims alone.
+2. Within a tier it probes the reading by character before the reading by position.
+3. A probe that completes a bound chord of a command that can run dispatches it. Otherwise, a probe that is a
+   strict prefix of such a chord becomes the pending chord.
+4. When no probe settles, the call reports `NotHandled` and drops the buffer.
+
+A binding of the active context therefore beats an always-active binding of the other kind of stroke, and
+where both readings of one press are bound in one tier, the binding by character runs. `PendingChord` shows
+the readings that settled. `IKeyBindingResolver` answers about one `KeyBindingTier` at a time, so a host that
+implements it for itself answers the context tier and the always-active tier.
+
+### Layouts and conflicts
+
+A `KeyLayout` maps each place to the key that the active keyboard layout gives it and each punctuation key to
+the label of its cap, and an `IKeyLayoutSource` supplies the layout that is active now.
+`KeyBindingServiceOptions.LayoutSource` takes a source. A service with no source reads `KeyLayout.UsQwerty`,
+under which a place names its own key. When the source raises `Changed`, the service builds its display text
+again and raises `BindingsChanged` for every command. It rewrites no binding and touches no store, and a
+source that outlives the service does not keep it alive.
+
+Two chords collide when their strokes pair up one to one and every pair names the same key with the same
+modifiers:
+
+| The two strokes | They name the same key when |
+| --- | --- |
+| Both by character | The keys are equal. |
+| Both by position | The places are equal. |
+| One of each | The layout gives the place the key of the stroke by character. |
+
+- **`Validate` and `ApplyAsync` read the current layout.** The place `Z` holds `Z` on QWERTY, `W` on AZERTY
+  and `Y` on QWERTZ, so `Control+[Z]` collides with `Control+Z` on QWERTY only, with `Control+W` on AZERTY
+  only and with `Control+Y` on QWERTZ only. A prefix relationship pairs the strokes the same way.
+- **The catalog is checked under US QWERTY.** A default `Control+[K]` beside `Control+K` is refused, because
+  the catalog ships to every layout and must not rely on the tie-break of the dispatcher.
+- **The map build reads no layout.** A document loads the same under every layout, so a document written under
+  QWERTZ does not fail to load under QWERTY.
+- **`Replace` removes the claim of the owner as the owner spells it.** A command that holds `Control+[Z]`
+  loses that stroke and not a stroke by character that it never held.
+- **`GetLayoutCollisions` lists the pairs that only the layout makes collide.** Each
+  `KeyBindingLayoutCollision` names two commands and their two chords. The query changes and raises nothing,
+  and a key binding editor shows each result as a warning, so a user who switches layouts sees which bindings
+  now compete.
+- **A layout change rewrites nothing.** A stored binding keeps its kind, and a pair that a new layout makes
+  collide is refused only when a user proposes it.
 
 ## Typed input
 
@@ -410,15 +488,18 @@ sealed class SettingsOverridesStore : IKeyBindingOverrideStore
 ```
 
 The model is serialization-ready for both formats with one vocabulary. `KeyBindingOverrides.CurrentVersion`
-is the only schema version this package reads or writes, and a document with any other version is rejected
-rather than tolerated: `KeyBindingService.CreateAsync` throws `NotSupportedException`. The samples below
-show that version as an example value; read it from `CurrentVersion` instead of copying it.
+is the schema version this package writes, and the service reads that version and the one before it, which holds no
+binding by position. A document with any other version is rejected rather than tolerated:
+`KeyBindingService.CreateAsync` throws `NotSupportedException`. The version rose when a binding by position became
+storable, because a reader of an earlier build skips a binding whose key it does not know and could then delete or
+rewrite its entry. The samples below show the version as an example value; read it from `CurrentVersion` instead of
+copying it.
 
 XML uses the `Version` attribute, `<Command>` elements, `<Binding>` elements that hold one or more
 `<Stroke>` elements, and the `Id`/`Key`/`Modifiers` attributes:
 
 ```xml
-<KeyBindingOverrides Version="3">
+<KeyBindingOverrides Version="4">
   <Command Id="Save">
     <Binding>
       <Stroke Key="K" Modifiers="2" />
@@ -432,7 +513,7 @@ JSON uses the members `version`, `commands`, `id`, `bindings`, `strokes`, `key`,
 
 ```json
 {
-  "version": 3,
+  "version": 4,
   "commands": [
     {
       "id": "Save",
@@ -455,7 +536,12 @@ chord. An entry whose bindings are all skipped falls back to its command's catal
 unlike an entry with an empty binding list, which unbinds the command.
 
 A binding may repeat a stroke: two identical `<Stroke>` elements, or two identical entries of `strokes`, load as
-the chord `Control+K, Control+K`. The document keeps the same version, because the shape is unchanged.
+the chord `Control+K, Control+K`.
+
+A stroke by position stores its member name in brackets, so `{ "key": "[W]", "modifiers": 2 }` and
+`<Stroke Key="[W]" Modifiers="2" />` are the document forms of `Control+[W]`, and a main-row digit stores `[D1]`.
+The reading is strict: a bracket, the exact member name of a key of the position set, and a bracket. A name that
+brackets any other key is skipped with the diagnostic of an invalid key name, and its binding with it.
 
 Entries whose command id is not cataloged are ignored with a log entry and are preserved in the
 snapshots the service writes. A mutation is refused when it would introduce a claim that collides with a
@@ -499,6 +585,29 @@ one label from a preset (`KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }`)
 document the values each accepts and how profiles compare. The numeric keypad is where `Default` and
 `KeyDisplayTextFormatter` differ: the formatter renders the member name (`NumPad0`, `Add`), and a profile renders its
 `NumPadPrefix` and the symbol (`NumPad 0`, `NumPad +`).
+
+### Positions and labels
+
+`IKeyDisplayTextFormatter` takes the `KeyLayout?` that the service reads from its layout source, and the
+formatter shows what the user presses:
+
+- **A stroke by position shows what its key shows.** The formatter resolves it to the stroke by character of
+  the key that the layout gives its place, so `Control+[W]` shows `Ctrl+Z` on AZERTY and `Ctrl+W` on QWERTZ. A
+  menu item therefore names the key to press and not a place that the user must translate.
+- **A letter and a main-row digit show their key name under every layout.** `[1]` on AZERTY shows `Ctrl+1`, as
+  `Ctrl+1` by character does, and the cap that carries `&` is not named.
+- **A punctuation key shows the label of its cap.** `DesktopKeyDisplayTextFormatter` shows `Alt+^` for the
+  binding `Alt+Backslash` on a German layout, where the key that the platform calls `Backslash` is the `^`
+  key. The label wins over the glyph of the profile and loses to `KeyLabelOverride`, and a layout with no
+  label for the key leaves the text of the profile.
+- **A layout that the formatter cannot read shows the canonical text.** Without a layout, or for a place that
+  the layout does not know, a stroke by position shows `Control+[W]`. `KeyDisplayTextFormatter` shows key
+  names and never labels, so its text for a stroke by character parses back to it.
+- **A hook never receives a stroke by position.** `GetStrokeText` and `GetKeyText` receive strokes by
+  character and the layout, because the base class resolves a position first. The base class keeps the
+  overloads of `GetDisplayText` that take no layout and pass `null`.
+- **Typed text reads the canonical form.** The label `Z` that an editor shows parses as a stroke by character,
+  so a binding by position is typed with its brackets.
 
 ### Localized labels
 

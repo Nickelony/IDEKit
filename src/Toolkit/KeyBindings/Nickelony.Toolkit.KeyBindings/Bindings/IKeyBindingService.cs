@@ -197,6 +197,20 @@ public interface IKeyBindingService : IKeyBindingResolver
 		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
 	);
 
+	/// <summary>Lists the pairs of bindings that are legal as they are spelled and that the active keyboard layout makes name one key.</summary>
+	/// <returns>
+	/// One collision for each pair of co-active bindings of two commands whose chords pair up stroke for stroke under the current layout;
+	/// an empty list when no pair collides.
+	/// </returns>
+	/// <remarks>
+	/// The query changes nothing and raises nothing. A key binding editor shows
+	/// each result as a warning, so a user who switches layouts sees which bindings now compete: a stroke by position names the key that the layout
+	/// gives its place, so <c>Control+[Z]</c> of one command and <c>Control+W</c> of another collide on AZERTY only. The service refuses
+	/// such a pair only when a user proposes it; until then the dispatcher runs the binding by character when both readings of a press are bound.
+	/// Where the source of the layout learns it from key presses, the answer holds the places pressed so far.
+	/// </remarks>
+	IReadOnlyList<KeyBindingLayoutCollision> GetLayoutCollisions();
+
 	/// <summary>Reads the overrides from the store again, validates them, and publishes them as one change.</summary>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <returns>

@@ -55,6 +55,6 @@ public sealed class KeyBindingServiceOptionsTests
 	/// <summary>A distinct formatter instance so the host override can be observed by reference.</summary>
 	private sealed class StubFormatter : KeyDisplayTextFormatter
 	{
-		protected override string GetKeyText(KeyCode key) => $"<{key}>";
+		protected override string GetKeyText(KeyCode key, KeyLayout? layout) => $"<{key}>";
 	}
 }

@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Routes strokes to the command bound to the chord they form, buffering a chord in progress.</summary>
+/// <summary>Routes key presses to the command bound to the chord they form, buffering a chord in progress.</summary>
 /// <remarks>
 /// The dispatcher owns the pending-chord buffer but not the clock: the host decides when a buffered chord
 /// is abandoned and calls <see cref="CancelPendingChord"/>. A chord belongs to the context it was started in, so a context change between two strokes
@@ -52,25 +52,39 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// <para>
 	/// The caller
 	/// marks the input event consumed for both <see cref="KeyStrokeDispatchOutcome.Dispatched"/> and <see cref="KeyStrokeDispatchOutcome.Pending"/>,
-	/// because a buffered chord consumed the stroke. A stroke starts or continues a chord only while a bound command that can run
-	/// is still reachable from the buffered chord; otherwise, it reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer,
-	/// so a chord that cannot run never consumes its first stroke. A stroke that completes a bound chord whose command cannot run
+	/// because a buffered chord consumed the press. A press starts or continues a chord only while a bound
+	/// command that can run is still reachable from the buffered chord; otherwise, it reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/>
+	/// and drops the buffer, so a chord that cannot run never consumes its first press. A press that completes a bound chord whose command cannot run
 	/// reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer too, unless the chord is also a strict prefix of a longer
-	/// bound chord that a command that can run completes, in which case the continuation wins and the stroke is buffered. A buffered chord is dropped
+	/// bound chord that a command that can run completes, in which case the continuation wins and the press is buffered. A buffered chord is dropped
 	/// when <paramref name="context"/> differs from the one it was started in, and when it holds <see cref="KeyChord.MaxStrokeCount"/> strokes.
 	/// A gesture (<see cref="KeyStroke.IsGesture"/>) is a chord of one stroke, so it ends a chord in progress and resolves alone.
+	/// </para>
+	/// <para>
+	/// A press reads as a stroke by character and, when the key has a place on the keyboard, as a stroke by position, and the dispatcher
+	/// settles one reading per press. It probes the claims of the active context first and then the always-active claims, and within a tier
+	/// the reading by character before the reading by position. A probe settles the press when it completes a bound chord whose command can run,
+	/// which is dispatched, or when it is a strict prefix of a bound chord that such a command completes, which becomes the pending chord.
+	/// Hence a binding of the active context beats an always-active binding of the other kind of stroke, and when both readings of a press
+	/// are bound to different commands in one tier the binding by character runs, which keeps the binding by position reachable on a layout
+	/// where the keys differ. <see cref="PendingChord"/> holds the readings that settled.
+	/// </para>
 	/// </remarks>
-	public KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context)
+	public KeyStrokeDispatchOutcome Dispatch(KeyPress keyPress, string? context)
 	{
-		if (!keyStroke.IsInitialized)
+		if (!keyPress.IsInitialized)
 			return KeyStrokeDispatchOutcome.NotHandled;
+
+		KeyStroke? characterStroke = keyPress.CharacterStroke;
+		KeyStroke? positionStroke = keyPress.PositionStroke;
 
 		// A chord belongs to the context it was started in. A context change abandons the buffered
 		// strokes instead of letting them complete under a context they were never started in. A gesture is a chord
 		// of one stroke, so it never continues a sequence and ends the one in progress.
-		if (HasPendingChord && (keyStroke.IsGesture || !string.Equals(PendingContext, context, StringComparison.Ordinal)))
+		if (HasPendingChord && (characterStroke is { IsGesture: true } || !string.Equals(PendingContext, context, StringComparison.Ordinal)))
 			CancelPendingChord();
 
 		// A chord of the largest stroke count cannot grow, whatever the resolver reports for it, so it is no prefix of a longer chord and the
@@ -81,35 +95,59 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 			return KeyStrokeDispatchOutcome.NotHandled;
 		}
 
+		// A press with no context has no claims of a context to probe, so it probes the always-active tier alone.
+		if (context is not null && TrySettle(characterStroke, positionStroke, context, tier: KeyBindingTier.Context, out KeyStrokeDispatchOutcome outcome))
+			return outcome;
+
+		if (TrySettle(characterStroke, positionStroke, context, tier: KeyBindingTier.AlwaysActive, out outcome))
+			return outcome;
+
+		CancelPendingChord();
+		return KeyStrokeDispatchOutcome.NotHandled;
+	}
+
+	// Probes the readings of a press against one tier, the reading by character first, and reports whether one of them settled the press.
+	private bool TrySettle(KeyStroke? characterStroke, KeyStroke? positionStroke, string? context, KeyBindingTier tier, out KeyStrokeDispatchOutcome outcome)
+	{
+		outcome = KeyStrokeDispatchOutcome.NotHandled;
+
+		return (characterStroke is { } character && TryProbe(reading: character, context, tier, out outcome))
+			|| (positionStroke is { } position && TryProbe(reading: position, context, tier, out outcome));
+	}
+
+	private bool TryProbe(KeyStroke reading, string? context, KeyBindingTier tier, out KeyStrokeDispatchOutcome outcome)
+	{
 		// Build the candidate from a stack buffer so no throwaway array is materialized, and keep it as
-		// the pending chord only once the stroke is known to continue a chord.
+		// the pending chord only once the reading is known to continue a chord.
 		int bufferedCount = PendingChord.StrokeCount;
 		Span<KeyStroke> candidateStrokes = stackalloc KeyStroke[bufferedCount + 1];
 
 		PendingChord.Strokes.CopyTo(candidateStrokes);
-		candidateStrokes[bufferedCount] = keyStroke;
+		candidateStrokes[bufferedCount] = reading;
 
 		var candidate = new KeyChord(candidateStrokes);
 
-		if (_keyBindings.TryGetCommandId(candidate, context, out string? commandId) && _canRunCommand(commandId))
+		if (_keyBindings.TryGetCommandId(keyChord: candidate, context, tier, out string? commandId) && _canRunCommand(commandId))
 		{
 			CancelPendingChord();
 			_runCommand(commandId);
 
-			return KeyStrokeDispatchOutcome.Dispatched;
+			outcome = KeyStrokeDispatchOutcome.Dispatched;
+			return true;
 		}
 
-		// A stroke from which no command that can run is reachable is not part of a chord in progress, so it is
-		// left to the next dispatcher exactly like a complete chord whose command cannot run.
-		if (_keyBindings.IsChordPrefix(candidate, context, _canRunCommand))
+		// A reading from which no command that can run is reachable is not part of a chord in progress, so it is
+		// left to the next probe, and then to the next dispatcher, exactly like a complete chord whose command cannot run.
+		if (_keyBindings.IsChordPrefix(keyChord: candidate, context, tier, commandPredicate: _canRunCommand))
 		{
 			PendingContext = context;
 			PendingChord = candidate;
 
-			return KeyStrokeDispatchOutcome.Pending;
+			outcome = KeyStrokeDispatchOutcome.Pending;
+			return true;
 		}
 
-		CancelPendingChord();
-		return KeyStrokeDispatchOutcome.NotHandled;
+		outcome = KeyStrokeDispatchOutcome.NotHandled;
+		return false;
 	}
 }

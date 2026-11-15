@@ -27,7 +27,7 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 	/// <summary>The chord buffered by the dispatcher that holds one, or the <see langword="default"/> chord when no chord is pending.</summary>
 	/// <remarks>
 	/// A status bar shows it as the hint of a chord in progress. Once a dispatcher holds a chord,
-	/// the chain routes every stroke to it, so at most one dispatcher of the chain buffers a chord; the highest priority wins when a host feeds
+	/// the chain routes every press to it, so at most one dispatcher of the chain buffers a chord; the highest priority wins when a host feeds
 	/// the dispatchers directly.
 	/// </remarks>
 	public KeyChord PendingChord
@@ -54,22 +54,22 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 			dispatcher.CancelPendingChord();
 	}
 
-	/// <summary>Dispatches a stroke through the dispatchers in priority order.</summary>
-	/// <param name="keyStroke">The stroke to dispatch. Uninitialized strokes are never bound.</param>
+	/// <summary>Dispatches a key press through the dispatchers in priority order.</summary>
+	/// <param name="keyPress">The key press to dispatch. An uninitialized press is never bound.</param>
 	/// <param name="context">
 	/// The active context token, or <see langword="null"/> for the always-active context. Every dispatcher receives the same token, because the host
 	/// has one active context.
 	/// </param>
 	/// <returns>
-	/// The outcome reported by the dispatcher that handled the stroke, or <see cref="KeyStrokeDispatchOutcome.NotHandled"/> when no dispatcher did.
+	/// The outcome reported by the dispatcher that handled the press, or <see cref="KeyStrokeDispatchOutcome.NotHandled"/> when no dispatcher did.
 	/// </returns>
 	/// <remarks>
-	/// A stroke that continues a chord goes to the dispatcher that started it and that outcome is final, so a lower-priority context
-	/// cannot steal the continuation; a buffered chord whose context has since become inactive is abandoned and the stroke is dispatched as fresh.
-	/// With no pending chord the chain stops at the first dispatcher that dispatches the stroke or starts a chord; a command that is bound
-	/// but cannot run does not swallow the stroke.
+	/// A press that continues a chord goes to the dispatcher that started it and that outcome is final, so a lower-priority context
+	/// cannot steal the continuation; a buffered chord whose context has since become inactive is abandoned and the press is dispatched as fresh.
+	/// With no pending chord the chain stops at the first dispatcher that dispatches the press or starts a chord; a command that is bound
+	/// but cannot run does not swallow the press.
 	/// </remarks>
-	public KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context)
+	public KeyStrokeDispatchOutcome Dispatch(KeyPress keyPress, string? context)
 	{
 		foreach (KeyBindingDispatcher dispatcher in _dispatchers)
 		{
@@ -77,7 +77,7 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 				continue;
 
 			if (string.Equals(dispatcher.PendingContext, context, StringComparison.Ordinal))
-				return dispatcher.Dispatch(keyStroke, context);
+				return dispatcher.Dispatch(keyPress, context);
 
 			// The chord was started in a context that has since become inactive, so its strokes cannot be
 			// completed here. Abandoning the buffer lets the ordinary priority walk below dispatch the
@@ -87,7 +87,7 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 
 		foreach (KeyBindingDispatcher dispatcher in _dispatchers)
 		{
-			KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(keyStroke, context);
+			KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(keyPress, context);
 
 			if (outcome != KeyStrokeDispatchOutcome.NotHandled)
 				return outcome;

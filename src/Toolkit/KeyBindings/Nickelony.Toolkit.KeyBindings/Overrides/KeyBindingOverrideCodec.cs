@@ -7,9 +7,11 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Converts a persisted override entry to the chords it declares and a chord back to the stored stroke shape.</summary>
 /// <remarks>
 /// The codec is the single home of the strict persisted grammar: it accepts only exact canonical <see cref="KeyCode"/> member names, never a numeric
-/// or alias form, so tolerating typed input in <c>KeyChord.TryParse</c> does not loosen a stored document. A stroke that cannot be parsed is skipped,
-/// and a diagnostic is logged when the caller asks for one. A binding with a skipped stroke is skipped whole, because a chord with a missing stroke
-/// is not the declared chord, and so is a binding of more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
+/// or alias form, so tolerating typed input in <c>KeyChord.TryParse</c> does not loosen a stored document. A stroke by position stores
+/// its member name in brackets, so <c>[W]</c> is the document form of <c>Control+[W]</c> with its modifiers, and a main-row digit stores <c>[D1]</c>;
+/// a bracketed name of a key outside the position set is no stroke. A stroke that cannot be parsed is skipped, and a diagnostic is logged
+/// when the caller asks for one. A binding with a skipped stroke is skipped whole, because a chord with a missing stroke is not the declared chord,
+/// and so is a binding of more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
 /// </remarks>
 internal sealed partial class KeyBindingOverrideCodec
 {
@@ -73,10 +75,12 @@ internal sealed partial class KeyBindingOverrideCodec
 		var binding = new KeyBindingOverrideChord();
 
 		foreach (KeyStroke stroke in chord.Strokes)
-			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = stroke.Key.ToString(), Modifiers = (int)stroke.Modifiers });
+			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = GetKeyName(stroke), Modifiers = (int)stroke.Modifiers });
 
 		return binding;
 	}
+
+	private static string GetKeyName(KeyStroke stroke) => stroke.Kind == KeyStrokeKind.Position ? $"[{stroke.Key}]" : stroke.Key.ToString();
 
 	/// <summary>
 	/// Parses an override entry into the chords that dispatch to its command, skipping binding entries that are empty, repeat a chord,
@@ -159,12 +163,7 @@ internal sealed partial class KeyBindingOverrideCodec
 			return null;
 		}
 
-		// Only exact KeyCode member names are accepted; Enum.TryParse alone would also accept a numeric string such as "62".
-		if (
-			!Enum.TryParse(stroke.KeyName, out KeyCode key)
-			|| !Enum.IsDefined<KeyCode>(key)
-			|| !string.Equals(Enum.GetName(key), stroke.KeyName, StringComparison.Ordinal)
-		)
+		if (!TryReadKeyName(stroke.KeyName, out KeyCode key, out KeyStrokeKind kind))
 		{
 			if (logDiagnostics)
 				LogInvalidKeyName(_logger, commandId, stroke.KeyName);
@@ -180,7 +179,7 @@ internal sealed partial class KeyBindingOverrideCodec
 			return null;
 		}
 
-		if (!KeyStroke.TryCreate(key, (KeyModifiers)stroke.Modifiers, out KeyStroke created))
+		if (!KeyStroke.TryCreate(key, modifiers: (KeyModifiers)stroke.Modifiers, kind, keyStroke: out KeyStroke created))
 		{
 			if (logDiagnostics)
 				LogInvalidGesture(_logger, commandId, $"{key} takes no modifiers");
@@ -189,5 +188,31 @@ internal sealed partial class KeyBindingOverrideCodec
 		}
 
 		return created;
+	}
+
+	// Only exact KeyCode member names are accepted; Enum.TryParse alone would also accept a numeric string such as "62". A bracketed name is a stroke by
+	// position, and it must be the exact member name of a key of the position set.
+	private static bool TryReadKeyName(string keyName, out KeyCode key, out KeyStrokeKind kind)
+	{
+		kind = KeyStrokeKind.Character;
+
+		string name = keyName;
+
+		if (keyName.Length > 2 && keyName[0] == '[' && keyName[^1] == ']')
+		{
+			name = keyName[1..^1];
+			kind = KeyStrokeKind.Position;
+		}
+
+		if (
+			!Enum.TryParse(name, out key)
+			|| !Enum.IsDefined<KeyCode>(key)
+			|| !string.Equals(Enum.GetName(key), name, StringComparison.Ordinal)
+		)
+		{
+			return false;
+		}
+
+		return kind == KeyStrokeKind.Character || KeyCodeRules.IsPosition(key);
 	}
 }

@@ -453,7 +453,7 @@ internal sealed partial class KeyBindingMapBuilder
 			.ToFrozenDictionary(group => group.Key, group => group.Select(entry => entry.Owner).ToImmutableArray());
 	}
 
-	private string DescribeChord(KeyChord chord) => _displayTextFormatter.GetDisplayText(chord);
+	private string DescribeChord(KeyChord chord) => _displayTextFormatter.GetDisplayText(chord, layout: null);
 
 	/// <summary>Describes the context a claim or a binding belongs to.</summary>
 	/// <param name="context">The context token, or <see cref="ContextChord.Always"/> for the always-active context.</param>

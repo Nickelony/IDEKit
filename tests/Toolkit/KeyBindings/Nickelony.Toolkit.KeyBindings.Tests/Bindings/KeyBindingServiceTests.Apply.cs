@@ -812,15 +812,15 @@ public partial class KeyBindingServiceTests
 
 		public ThrowingFormatter(KeyCode throwingKey) => _throwingKey = throwingKey;
 
-		public string GetDisplayText(KeyStroke keyStroke) =>
+		public string GetDisplayText(KeyStroke keyStroke, KeyLayout? layout) =>
 			keyStroke.Key == _throwingKey ? throw new InvalidOperationException("The formatter failed.") : keyStroke.ToString();
 
-		public string GetDisplayText(KeyChord keyChord)
+		public string GetDisplayText(KeyChord keyChord, KeyLayout? layout)
 		{
 			var parts = new List<string>(keyChord.StrokeCount);
 
 			foreach (KeyStroke stroke in keyChord.Strokes)
-				parts.Add(GetDisplayText(stroke));
+				parts.Add(GetDisplayText(stroke, layout));
 
 			return string.Join(", ", parts);
 		}

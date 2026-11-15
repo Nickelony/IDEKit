@@ -140,6 +140,9 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The complete new text of a document that a person reviews before any of it applies, named for what an agent or a tool puts forward, which no table word names.", "Proposal"),
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
+			.. Nouns("What one keyboard event reports of a key: the key that the layout gave it, the place it sits at and the modifiers held, named for the act of pressing a key, which no table word names.", "Press"),
+			.. Nouns("A group of claims that a resolver answers about and a dispatcher probes before the next group, named for the order in which the groups are asked, which no table word names.", "Tier"),
+			.. Nouns("Two bindings of two commands that the active keyboard layout makes name one key, named for what a key binding editor warns about, which no table word names.", "Collision"),
 
 			.. Nouns(
 				"The parts of a tree list that no table word names: the flags of what a drop does, the place of the pointer over the rows, the hub that holds a drag for the trees that share it, the trees of rows and of sizes that the names state, and the structure a hierarchy view binds to, which loads the levels of a call or type hierarchy one at a time.",

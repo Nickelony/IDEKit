@@ -17,17 +17,40 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 
 	protected KeyDisplayTextFormatter() { }
 
+	/// <summary>Returns the display text for a single key stroke, with no keyboard layout.</summary>
+	/// <param name="keyStroke">The key stroke to render.</param>
+	/// <returns>The display text, for example <c>Control+Shift+S</c>.</returns>
+	/// <exception cref="ArgumentException"><paramref name="keyStroke"/> is uninitialized.</exception>
+	public string GetDisplayText(KeyStroke keyStroke) => GetDisplayText(keyStroke, layout: null);
+
+	/// <summary>Returns the display text for a key chord, with no keyboard layout.</summary>
+	/// <param name="keyChord">The key chord to render. A one-stroke chord renders as its single stroke.</param>
+	/// <returns>The display text, for example <c>Control+K, S</c>.</returns>
+	/// <exception cref="ArgumentException"><paramref name="keyChord"/> is uninitialized.</exception>
+	public string GetDisplayText(KeyChord keyChord) => GetDisplayText(keyChord, layout: null);
+
 	/// <inheritdoc/>
-	public string GetDisplayText(KeyStroke keyStroke)
+	/// <remarks>
+	/// A stroke by position resolves to the stroke by character of the key the layout gives its place, and renders as that stroke does, so the text
+	/// names the key to press and not a place the user must translate. Without a layout, or for a place the layout does not know,
+	/// it renders its canonical text, such as <c>Control+[W]</c>, and a hook never receives a stroke by position.
+	/// </remarks>
+	public string GetDisplayText(KeyStroke keyStroke, KeyLayout? layout)
 	{
 		if (!keyStroke.IsInitialized)
 			throw new ArgumentException("The key stroke must be initialized.", nameof(keyStroke));
 
-		return GetStrokeText(keyStroke);
+		if (keyStroke.Kind != KeyStrokeKind.Position)
+			return GetStrokeText(keyStroke, layout);
+
+		if (layout?.GetKey(keyStroke.Key) is { } key)
+			return GetStrokeText(new KeyStroke(key, keyStroke.Modifiers), layout);
+
+		return GetModifierPrefix(keyStroke.Modifiers) + KeyTextNames.GetCanonicalKeyText(keyStroke);
 	}
 
 	/// <inheritdoc/>
-	public string GetDisplayText(KeyChord keyChord)
+	public string GetDisplayText(KeyChord keyChord, KeyLayout? layout)
 	{
 		if (!keyChord.IsInitialized)
 			throw new ArgumentException("The key chord must be initialized.", nameof(keyChord));
@@ -35,44 +58,33 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 		var parts = new List<string>(keyChord.StrokeCount);
 
 		foreach (KeyStroke stroke in keyChord.Strokes)
-			parts.Add(GetDisplayText(stroke));
+			parts.Add(GetDisplayText(stroke, layout));
 
 		return string.Join(GetStrokeSeparator(), parts);
 	}
 
-	/// <summary>Returns the display text of a single, initialized key stroke.</summary>
-	/// <param name="keyStroke">The initialized key stroke to render.</param>
+	/// <summary>Returns the display text of a single, initialized key stroke by character.</summary>
+	/// <param name="keyStroke">The initialized key stroke by character to render.</param>
+	/// <param name="layout">The active keyboard layout, or <see langword="null"/> when none is known.</param>
 	/// <returns>The display text of the stroke.</returns>
 	/// <remarks>
-	/// The base implementation composes the modifier prefix with the key text. A formatter that renders through a toolkit converter
-	/// overrides this member; <see cref="GetDisplayText(KeyStroke)"/> owns the uninitialized-stroke guard and <see cref="GetDisplayText(KeyChord)"/>
-	/// owns the chord sequencing, so an override only has to produce one stroke's text.
+	/// The base implementation composes the modifier prefix with the key text. A formatter that renders through a toolkit
+	/// converter overrides this member; <see cref="GetDisplayText(KeyStroke, KeyLayout?)"/> owns the uninitialized-stroke guard and the resolution
+	/// of a stroke by position, and <see cref="GetDisplayText(KeyChord, KeyLayout?)"/> owns the chord sequencing, so an override only has to produce
+	/// the text of one stroke by character.
 	/// </remarks>
-	protected virtual string GetStrokeText(KeyStroke keyStroke) => GetModifierPrefix(keyStroke.Modifiers) + GetKeyText(keyStroke.Key);
+	protected virtual string GetStrokeText(KeyStroke keyStroke, KeyLayout? layout) =>
+		GetModifierPrefix(keyStroke.Modifiers) + GetKeyText(keyStroke.Key, layout);
 
 	/// <summary>Returns the text a single key renders as.</summary>
 	/// <param name="key">The key to render.</param>
+	/// <param name="layout">The active keyboard layout, or <see langword="null"/> when none is known.</param>
 	/// <returns>The key text.</returns>
 	/// <remarks>
-	/// The base implementation renders the main-row digits as <c>0</c>-<c>9</c> and every other key as its <see cref="KeyCode"/> member name.
+	/// The base implementation renders the main-row digits as <c>0</c>-<c>9</c> and every other key as its <see cref="KeyCode"/> member name,
+	/// and it reads no layout, so its text parses back to the key.
 	/// </remarks>
-	protected virtual string GetKeyText(KeyCode key)
-	{
-		return key switch
-		{
-			KeyCode.D0 => "0",
-			KeyCode.D1 => "1",
-			KeyCode.D2 => "2",
-			KeyCode.D3 => "3",
-			KeyCode.D4 => "4",
-			KeyCode.D5 => "5",
-			KeyCode.D6 => "6",
-			KeyCode.D7 => "7",
-			KeyCode.D8 => "8",
-			KeyCode.D9 => "9",
-			_ => key.ToString(),
-		};
-	}
+	protected virtual string GetKeyText(KeyCode key, KeyLayout? layout) => KeyTextNames.GetCanonicalKeyName(key);
 
 	/// <summary>Returns the text a single modifier renders as.</summary>
 	/// <param name="modifier">The single modifier flag to render.</param>

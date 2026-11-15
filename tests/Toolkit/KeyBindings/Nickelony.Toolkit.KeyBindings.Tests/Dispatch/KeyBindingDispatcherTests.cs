@@ -214,7 +214,16 @@ public sealed class KeyBindingDispatcherTests
 			return false;
 		}
 
+		public bool TryGetCommandId(KeyChord keyChord, string? context, KeyBindingTier tier, [NotNullWhen(true)] out string? command)
+		{
+			command = null;
+			return false;
+		}
+
 		public bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate) => true;
+
+		public bool IsChordPrefix(KeyChord keyChord, string? context, KeyBindingTier tier, Func<string, bool> commandPredicate) =>
+			tier == KeyBindingTier.AlwaysActive;
 	}
 
 	/// <summary>
@@ -241,7 +250,16 @@ public sealed class KeyBindingDispatcherTests
 			return false;
 		}
 
+		public bool TryGetCommandId(KeyChord keyChord, string? context, KeyBindingTier tier, [NotNullWhen(true)] out string? command)
+		{
+			command = null;
+			return tier == KeyBindingTier.AlwaysActive && TryGetCommandId(keyChord, context, out command);
+		}
+
 		public bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate) =>
 			keyChord.Equals(bound) && commandPredicate(TestCommand.SaveAll);
+
+		public bool IsChordPrefix(KeyChord keyChord, string? context, KeyBindingTier tier, Func<string, bool> commandPredicate) =>
+			tier == KeyBindingTier.AlwaysActive && IsChordPrefix(keyChord, context, commandPredicate);
 	}
 }

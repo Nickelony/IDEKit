@@ -78,6 +78,34 @@ internal sealed class PublishedSnapshot
 	internal bool TryGetCommandId(KeyChord chord, string? context, [NotNullWhen(true)] out string? commandId) =>
 		BindingClaimRules.TryGetOwner(CommandsByChord, chord, context, owner: out commandId);
 
+	/// <summary>Resolves the command that one tier of claims dispatches a chord to in a context.</summary>
+	/// <param name="chord">The chord to resolve.</param>
+	/// <param name="context">The active context token, or <see langword="null"/> for the always-active context.</param>
+	/// <param name="tier">The group of claims to ask.</param>
+	/// <param name="commandId">Receives the id of the command when the method returns <see langword="true"/>.</param>
+	/// <returns><see langword="true"/> when the tier dispatches the chord to a command; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The context tier has no claim when there is no active context. The always-active tier has none for a chord
+	/// that the context claims itself, because the claim of the context shadows it, so asking the context tier and then the always-active tier gives
+	/// the answer of the lookup that takes no tier.
+	/// </remarks>
+	internal bool TryGetCommandId(KeyChord chord, string? context, KeyBindingTier tier, [NotNullWhen(true)] out string? commandId)
+	{
+		if (tier == KeyBindingTier.Context)
+		{
+			commandId = null;
+			return context is not null && CommandsByChord.TryGetValue(new ContextChord(context, chord), out commandId);
+		}
+
+		if (context is not null && CommandsByChord.ContainsKey(new ContextChord(context, chord)))
+		{
+			commandId = null;
+			return false;
+		}
+
+		return CommandsByChord.TryGetValue(new ContextChord(ContextChord.Always, chord), out commandId);
+	}
+
 	/// <summary>Determines whether a predicate accepts a command that can complete a prefix in a context.</summary>
 	/// <param name="context">The active context token, or <see langword="null"/> for the always-active context.</param>
 	/// <param name="prefix">The strict prefix to complete.</param>
@@ -89,13 +117,29 @@ internal sealed class PublishedSnapshot
 	/// </remarks>
 	internal bool AcceptsCommandUnderPrefix(string? context, KeyChord prefix, Func<string, bool> commandPredicate)
 	{
-		if (AcceptsCommand(new ContextChord(context, prefix), shadowed: default, commandPredicate))
-			return true;
+		return AcceptsCommandUnderPrefix(context, prefix, tier: KeyBindingTier.Context, commandPredicate)
+			|| AcceptsCommandUnderPrefix(context, prefix, tier: KeyBindingTier.AlwaysActive, commandPredicate);
+	}
 
-		if (context is null)
-			return false;
+	/// <summary>Determines whether a predicate accepts a command of one tier that can complete a prefix in a context.</summary>
+	/// <param name="context">The active context token, or <see langword="null"/> for the always-active context.</param>
+	/// <param name="prefix">The strict prefix to complete.</param>
+	/// <param name="tier">The group of claims to ask.</param>
+	/// <param name="commandPredicate">Decides whether a command counts, from its id; it is called once per command, until it accepts one.</param>
+	/// <returns><see langword="true"/> when the predicate accepts such a command; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The context tier offers no command when there is no active context. The always-active tier leaves out the commands that the context shadows
+	/// under the prefix.
+	/// </remarks>
+	internal bool AcceptsCommandUnderPrefix(string? context, KeyChord prefix, KeyBindingTier tier, Func<string, bool> commandPredicate)
+	{
+		if (tier == KeyBindingTier.Context)
+			return context is not null && AcceptsCommand(new ContextChord(context, prefix), shadowed: default, commandPredicate);
 
-		ShadowedCommandsByChordPrefix.TryGetValue(new ContextChord(context, prefix), out ImmutableArray<string> shadowed);
+		ImmutableArray<string> shadowed = default;
+
+		if (context is not null)
+			ShadowedCommandsByChordPrefix.TryGetValue(new ContextChord(context, prefix), out shadowed);
 
 		return AcceptsCommand(new ContextChord(ContextChord.Always, prefix), shadowed, commandPredicate);
 	}
@@ -165,19 +209,20 @@ internal sealed class PublishedSnapshot
 
 	/// <summary>Returns a copy of the maps that carries the display text of each command with a dispatching binding.</summary>
 	/// <param name="formatter">The formatter that renders each chord.</param>
+	/// <param name="layout">The layout under which the formatter resolves a stroke by position and labels a punctuation key.</param>
 	/// <remarks>
-	/// The display text of a command is fixed by its bindings, so it is computed once when the maps are published instead of on every read.
-	/// Each publish formats every command again instead of carrying the previous texts forward, so a formatter that reads state outside the chord,
-	/// such as a culture, is current after the next publish.
+	/// The display text of a command is fixed by its bindings and the layout, so it is computed once when the maps are published
+	/// instead of on every read. Each publish formats every command again instead of carrying the previous texts forward, so a formatter that reads
+	/// state outside the chord, such as a culture, is current after the next publish, and so is the text of a layout that changed.
 	/// </remarks>
-	internal PublishedSnapshot WithDisplayText(IKeyDisplayTextFormatter formatter)
+	internal PublishedSnapshot WithDisplayText(IKeyDisplayTextFormatter formatter, KeyLayout layout)
 	{
 		var displayTextByCommand = new Dictionary<string, string>(BindingsByCommand.Count, StringComparer.Ordinal);
 
 		foreach (KeyValuePair<string, IReadOnlyList<KeyChord>> entry in BindingsByCommand)
 		{
 			if (entry.Value.Count > 0)
-				displayTextByCommand[entry.Key] = string.Join(" / ", entry.Value.Select(binding => formatter.GetDisplayText(binding)));
+				displayTextByCommand[entry.Key] = string.Join(" / ", entry.Value.Select(binding => formatter.GetDisplayText(binding, layout)));
 		}
 
 		return new PublishedSnapshot(BindingsByCommand, CommandsByChord, CommandsByChordPrefix, ShadowedCommandsByChordPrefix, ContextScopedChords)

@@ -87,7 +87,7 @@ public sealed class KeyDisplayTextFormatterTests
 	/// <summary>A formatter that relabels the control modifier and the S key, and falls back to the base text for everything else.</summary>
 	private sealed class RelabelingFormatter : KeyDisplayTextFormatter
 	{
-		protected override string GetKeyText(KeyCode key) => key == KeyCode.S ? "s" : base.GetKeyText(key);
+		protected override string GetKeyText(KeyCode key, KeyLayout? layout) => key == KeyCode.S ? "s" : base.GetKeyText(key, layout);
 
 		protected override string GetModifierText(KeyModifiers modifier) =>
 			modifier == KeyModifiers.Control ? "ctrl" : base.GetModifierText(modifier);

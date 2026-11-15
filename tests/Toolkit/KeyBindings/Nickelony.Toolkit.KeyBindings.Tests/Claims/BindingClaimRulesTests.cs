@@ -185,11 +185,11 @@ public sealed class BindingClaimRulesTests
 
 		Assert.IsTrue(
 			BindingClaimRules.HasPrefixRelationship(
-				commandsByChord: bound,
-				contextScopedChords: new HashSet<KeyChord>(),
+				claims: new LayoutClaimIndex(bound, KeyLayout.UsQwerty),
 				chord: s_k,
 				command: TestCommand.Save,
-				context: null
+				context: null,
+				layout: KeyLayout.UsQwerty
 			)
 		);
 	}
@@ -201,11 +201,11 @@ public sealed class BindingClaimRulesTests
 
 		Assert.IsTrue(
 			BindingClaimRules.HasPrefixRelationship(
-				commandsByChord: bound,
-				contextScopedChords: new HashSet<KeyChord>(),
+				claims: new LayoutClaimIndex(bound, KeyLayout.UsQwerty),
 				chord: s_kThenSThenX,
 				command: TestCommand.SaveAll,
-				context: null
+				context: null,
+				layout: KeyLayout.UsQwerty
 			)
 		);
 	}
@@ -221,21 +221,21 @@ public sealed class BindingClaimRulesTests
 
 		Assert.IsFalse(
 			BindingClaimRules.HasPrefixRelationship(
-				commandsByChord: bound,
-				contextScopedChords: new HashSet<KeyChord>(),
+				claims: new LayoutClaimIndex(bound, KeyLayout.UsQwerty),
 				chord: s_kThenS,
 				command: TestCommand.Save,
-				context: null
+				context: null,
+				layout: KeyLayout.UsQwerty
 			)
 		);
 
 		Assert.IsFalse(
 			BindingClaimRules.HasPrefixRelationship(
-				commandsByChord: bound,
-				contextScopedChords: new HashSet<KeyChord>(),
+				claims: new LayoutClaimIndex(bound, KeyLayout.UsQwerty),
 				chord: s_k,
 				command: TestCommand.Save,
-				context: null
+				context: null,
+				layout: KeyLayout.UsQwerty
 			)
 		);
 	}
@@ -247,11 +247,11 @@ public sealed class BindingClaimRulesTests
 
 		Assert.IsFalse(
 			BindingClaimRules.HasPrefixRelationship(
-				commandsByChord: bound,
-				contextScopedChords: new HashSet<KeyChord> { s_kThenS },
+				claims: new LayoutClaimIndex(bound, KeyLayout.UsQwerty),
 				chord: s_k,
 				command: TestCommand.Build,
-				context: Geometry
+				context: Geometry,
+				layout: KeyLayout.UsQwerty
 			)
 		);
 	}
@@ -263,11 +263,11 @@ public sealed class BindingClaimRulesTests
 
 		Assert.IsTrue(
 			BindingClaimRules.HasPrefixRelationship(
-				commandsByChord: bound,
-				contextScopedChords: new HashSet<KeyChord> { s_k },
+				claims: new LayoutClaimIndex(bound, KeyLayout.UsQwerty),
 				chord: s_kThenS,
 				command: TestCommand.Save,
-				context: null
+				context: null,
+				layout: KeyLayout.UsQwerty
 			)
 		);
 	}

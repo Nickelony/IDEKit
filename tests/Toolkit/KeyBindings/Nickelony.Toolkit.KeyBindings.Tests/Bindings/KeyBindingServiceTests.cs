@@ -39,14 +39,18 @@ public sealed partial class KeyBindingServiceTests
 	{
 		public string Suffix { get; set; } = string.Empty;
 
-		public string GetDisplayText(KeyStroke keyStroke) => KeyDisplayTextFormatter.Default.GetDisplayText(keyStroke) + Suffix;
+		public string GetDisplayText(KeyStroke keyStroke, KeyLayout? layout) =>
+			KeyDisplayTextFormatter.Default.GetDisplayText(keyStroke, layout) + Suffix;
 
-		public string GetDisplayText(KeyChord keyChord) => KeyDisplayTextFormatter.Default.GetDisplayText(keyChord) + Suffix;
+		public string GetDisplayText(KeyChord keyChord, KeyLayout? layout) =>
+			KeyDisplayTextFormatter.Default.GetDisplayText(keyChord, layout) + Suffix;
 	}
 
 	private sealed class BracketFormatter : IKeyDisplayTextFormatter
 	{
-		public string GetDisplayText(KeyStroke keyStroke) => $"[{keyStroke.Key}]";
-		public string GetDisplayText(KeyChord keyChord) => string.Join(' ', keyChord.Strokes.ToArray().Select(GetDisplayText));
+		public string GetDisplayText(KeyStroke keyStroke, KeyLayout? layout) => $"[{keyStroke.Key}]";
+
+		public string GetDisplayText(KeyChord keyChord, KeyLayout? layout) =>
+			string.Join(' ', keyChord.Strokes.ToArray().Select(stroke => GetDisplayText(stroke, layout)));
 	}
 }

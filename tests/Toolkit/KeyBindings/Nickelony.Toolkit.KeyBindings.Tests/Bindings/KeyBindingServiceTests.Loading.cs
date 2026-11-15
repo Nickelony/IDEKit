@@ -216,8 +216,25 @@ public partial class KeyBindingServiceTests
 		);
 
 		Assert.ThrowsExactly<NotSupportedException>(() =>
-			CreateService(new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion - 1 })
+			CreateService(new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion - 2 })
 		);
+	}
+
+	[TestMethod]
+	public void Constructor_TheVersionBeforeTheCurrentOne_LoadsAndWritesTheCurrentVersion()
+	{
+		KeyBindingOverrides? saved = null;
+
+		var overrides = CreateOverrides(TestCommand.Save, (nameof(KeyCode.F5), 0));
+		overrides.Version = KeyBindingOverrides.CurrentVersion - 1;
+
+		KeyBindingService service = CreateService(overrides, saveOverrides: snapshot => (saved = snapshot) is not null);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.F5, KeyModifiers.None), service.GetBindings(TestCommand.Save)[0]);
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.ApplyAsync(TestCommand.Find, [new KeyStroke(KeyCode.F6, KeyModifiers.None)]).GetAwaiter().GetResult());
+		Assert.IsNotNull(saved);
+		Assert.AreEqual(KeyBindingOverrides.CurrentVersion, saved.Version);
+		Assert.AreEqual(KeyBindingOverrides.CurrentVersion - 1, overrides.Version, "The document the host holds is not changed.");
 	}
 
 	[TestMethod]

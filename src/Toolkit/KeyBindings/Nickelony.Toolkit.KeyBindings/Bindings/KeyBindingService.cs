@@ -31,10 +31,19 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	)]
 	private static partial void LogUnknownOverrideCommand(ILogger logger, string commandId);
 
+	[LoggerMessage(
+		EventId = 4008,
+		EventName = "LayoutChangeNotApplied",
+		Level = LogLevel.Warning,
+		Message = "The key bindings could not be refreshed for the changed keyboard layout. The previous display text stays."
+	)]
+	private static partial void LogLayoutChangeNotApplied(ILogger logger, Exception exception);
+
 	private readonly ILogger _logger;
 	private readonly IKeyDisplayTextFormatter _displayTextFormatter;
 	private readonly bool _suppressUnchangedApply;
 	private readonly IUiDispatcher? _dispatcher;
+	private readonly IKeyLayoutSource? _layoutSource;
 	private readonly KeyBindingCatalog _catalog;
 	private readonly IKeyBindingOverrideStore _overridesStore;
 	private readonly KeyBindingMapBuilder _mapBuilder;
@@ -71,7 +80,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// a binding with a <see langword="null"/> stroke list, or a <see langword="null"/> stroke element.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// The overrides use a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>.
+	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/> nor the version before it.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable command owns or that would displace
@@ -127,7 +136,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// a binding with a <see langword="null"/> stroke list, or a <see langword="null"/> stroke element.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// The overrides use a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>.
+	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/> nor the version before it.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable command owns or that would displace
@@ -170,10 +179,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	{
 		KeyBindingOverrideValidation.ThrowIfMalformed(initialOverrides, nameof(initialOverrides));
 
-		if (initialOverrides.Version != KeyBindingOverrides.CurrentVersion)
+		if (!KeyBindingOverrides.IsReadableVersion(initialOverrides.Version))
 		{
 			throw new NotSupportedException(
-				$"The overrides use schema version {initialOverrides.Version}, but this package supports only version {KeyBindingOverrides.CurrentVersion}."
+				$"The overrides use schema version {initialOverrides.Version}, but this package reads only version {KeyBindingOverrides.CurrentVersion} and the version before it."
 			);
 		}
 
@@ -181,6 +190,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		_displayTextFormatter = options.DisplayTextFormatter;
 		_suppressUnchangedApply = options.SuppressUnchangedApply;
 		_dispatcher = options.Dispatcher;
+		_layoutSource = options.LayoutSource;
 		_catalog = catalog;
 		_overridesStore = overridesStore;
 		_overrideCodec = new KeyBindingOverrideCodec(_logger);
@@ -201,18 +211,25 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		LogUnknownOverrideEntries(current);
 
-		_appliedOverrides = current.Clone();
-		_published = maps.WithDisplayText(_displayTextFormatter);
+		_appliedOverrides = CloneAtCurrentVersion(current);
+		_published = maps.WithDisplayText(_displayTextFormatter, Layout);
+
+		if (_layoutSource is not null)
+			WeakLayoutSubscription.Attach(_layoutSource, this);
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.BindingsChanged"/>
 	public event EventHandler<BindingsChangedEventArgs>? BindingsChanged;
 
-	/// <inheritdoc cref="IKeyBindingResolver.TryGetCommandId"/>
+	/// <inheritdoc cref="IKeyBindingResolver.TryGetCommandId(KeyChord, string?, out string?)"/>
 	public bool TryGetCommandId(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? commandId) =>
 		_published.TryGetCommandId(keyChord, context, out commandId);
 
-	/// <inheritdoc cref="IKeyBindingResolver.IsChordPrefix"/>
+	/// <inheritdoc cref="IKeyBindingResolver.TryGetCommandId(KeyChord, string?, KeyBindingTier, out string?)"/>
+	public bool TryGetCommandId(KeyChord keyChord, string? context, KeyBindingTier tier, [NotNullWhen(true)] out string? commandId) =>
+		_published.TryGetCommandId(chord: keyChord, context, tier, out commandId);
+
+	/// <inheritdoc cref="IKeyBindingResolver.IsChordPrefix(KeyChord, string?, Func{string, bool})"/>
 	/// <exception cref="ArgumentNullException"><paramref name="commandPredicate"/> is <see langword="null"/>.</exception>
 	public bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate)
 	{
@@ -222,6 +239,20 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		return published.AcceptsCommandUnderPrefix(context, keyChord, commandPredicate);
 	}
+
+	/// <inheritdoc cref="IKeyBindingResolver.IsChordPrefix(KeyChord, string?, KeyBindingTier, Func{string, bool})"/>
+	/// <exception cref="ArgumentNullException"><paramref name="commandPredicate"/> is <see langword="null"/>.</exception>
+	public bool IsChordPrefix(KeyChord keyChord, string? context, KeyBindingTier tier, Func<string, bool> commandPredicate)
+	{
+		ArgumentNullException.ThrowIfNull(commandPredicate);
+
+		PublishedSnapshot published = _published;
+
+		return published.AcceptsCommandUnderPrefix(context, prefix: keyChord, tier, commandPredicate);
+	}
+
+	/// <summary>The keyboard layout that is active now, or <see cref="KeyLayout.UsQwerty"/> when the options name no source.</summary>
+	private KeyLayout Layout => _layoutSource?.Current ?? KeyLayout.UsQwerty;
 
 	/// <inheritdoc cref="IKeyBindingService.Contexts"/>
 	public IReadOnlySet<string> Contexts => _contexts;
@@ -374,11 +405,14 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		if (!TryValidateCommandState(commandId, bindings, out KeyBindingDescriptor? descriptor, failure: out outcome))
 			return null;
 
+		PublishedSnapshot published = _published;
+
 		outcome = _conflictDetector.Analyze(
 			descriptor,
 			bindings,
 			conflictPolicy,
-			published: _published,
+			published,
+			Layout,
 			out Dictionary<string, List<KeyChord>> conflictsByOwner,
 			out conflictingCommandId,
 			out conflictingChord
@@ -392,8 +426,15 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		foreach ((string owner, List<KeyChord> ownerConflicts) in conflictsByOwner)
 		{
-			if (_catalog.TryGetDescriptor(owner, out KeyBindingDescriptor? ownerDescriptor))
-				candidate.RemoveChords(ownerDescriptor.CommandId, ownerConflicts, _overrideCodec);
+			if (!_catalog.TryGetDescriptor(owner, out KeyBindingDescriptor? ownerDescriptor))
+				continue;
+
+			candidate.RemoveChords(ownerDescriptor.CommandId, ownerConflicts, _overrideCodec);
+
+			// The proposal shadows a catalog default only when it spells the chord as the owner does. A chord that the layout makes collide, such as
+			// Control+W against Control+[Z], is no shadow, so the owner gives it up through an entry of its own.
+			if (ownerConflicts.Exists(chord => !bindings.Contains(chord)))
+				candidate.ReplaceWithout(ownerDescriptor.CommandId, published.BindingsByCommand[owner].Where(chord => !ownerConflicts.Contains(chord)));
 		}
 
 		return candidate;
@@ -444,6 +485,38 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		);
 	}
 
+	/// <inheritdoc cref="IKeyBindingService.GetLayoutCollisions"/>
+	public IReadOnlyList<KeyBindingLayoutCollision> GetLayoutCollisions() => KeyBindingConflictDetector.FindLayoutCollisions(_published, Layout);
+
+	/// <summary>Builds the display text again for the layout that is active now and tells every subscriber that the bindings changed.</summary>
+	/// <remarks>
+	/// The change runs as a mutation, one at a time with the others, and touches neither the overrides nor the store: the stored bindings
+	/// keep their kind, and only what they show depends on the layout. The source raises its event on any thread, so the work is not awaited,
+	/// and a fault is logged.
+	/// </remarks>
+	internal void HandleLayoutChanged()
+	{
+		_ = RunExclusiveAsync(
+			operation: _ =>
+			{
+				try
+				{
+					_published = _published.WithDisplayText(_displayTextFormatter, Layout);
+					RaiseBindingsChanged(new BindingsChangedEventArgs(commandId: null, affectsAllCommands: true));
+				}
+				catch (Exception exception)
+				{
+					// The formatter and the handlers of the event belong to the host, and nothing awaits this background work, so a fault is logged and not rethrown.
+					LogLayoutChangeNotApplied(_logger, exception);
+				}
+
+				return Task.FromResult(KeyBindingOutcome.Succeeded);
+			},
+
+			CancellationToken.None
+		);
+	}
+
 	/// <inheritdoc cref="IKeyBindingService.ReloadAsync"/>
 	/// <exception cref="InvalidOperationException">The store returned <see langword="null"/>.</exception>
 	/// <remarks>
@@ -478,8 +551,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 				LogUnknownOverrideEntries(current);
 
-				_appliedOverrides = current.Clone();
-				_published = maps.WithDisplayText(_displayTextFormatter);
+				_appliedOverrides = CloneAtCurrentVersion(current);
+				_published = maps.WithDisplayText(_displayTextFormatter, Layout);
 
 				RaiseBindingsChanged(new BindingsChangedEventArgs(commandId: null, affectsAllCommands: true));
 
@@ -509,7 +582,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			return false;
 		}
 
-		if (loaded.Version != KeyBindingOverrides.CurrentVersion)
+		if (!KeyBindingOverrides.IsReadableVersion(loaded.Version))
 			return false;
 
 		KeyBindingOverrides read = ReadFormerIds(loaded);
@@ -523,6 +596,18 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		maps = buildResult.Maps;
 
 		return true;
+	}
+
+	/// <summary>
+	/// Copies the overrides at the current schema version, so a document of the version before it is held and written as the current one.
+	/// </summary>
+	private static KeyBindingOverrides CloneAtCurrentVersion(KeyBindingOverrides overrides)
+	{
+		KeyBindingOverrides clone = overrides.Clone();
+
+		clone.Version = KeyBindingOverrides.CurrentVersion;
+
+		return clone;
 	}
 
 	/// <summary>Reads the entries a user saved under a former id of a command as the entries of its current id.</summary>
@@ -649,7 +734,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		bool skipIfUnchanged = false
 	)
 	{
-		// The service accepts only CurrentVersion, so stamping it here keeps every persisted snapshot at the current schema version.
+		// The service writes only CurrentVersion, so stamping it here keeps every persisted snapshot at the current schema version.
 		snapshot.Version = KeyBindingOverrides.CurrentVersion;
 
 		if (!TryAnalyzeCandidate(snapshot, out PublishedSnapshot? maps, out KeyBindingOutcome outcome))
@@ -660,7 +745,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			return KeyBindingOutcome.Succeeded;
 
 		KeyBindingOverrides persisted = snapshot.Clone();
-		PublishedSnapshot published = maps.WithDisplayText(_displayTextFormatter);
+		PublishedSnapshot published = maps.WithDisplayText(_displayTextFormatter, Layout);
 
 		try
 		{

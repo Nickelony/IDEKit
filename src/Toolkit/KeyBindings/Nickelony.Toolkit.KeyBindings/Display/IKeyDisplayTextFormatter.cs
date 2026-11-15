@@ -11,16 +11,24 @@ public interface IKeyDisplayTextFormatter
 {
 	/// <summary>Returns the display text for a single key stroke.</summary>
 	/// <param name="keyStroke">The key stroke to render.</param>
+	/// <param name="layout">
+	/// The active keyboard layout, or <see langword="null"/> when none is known. A stroke by position shows what the key at its place shows
+	/// under the layout, and a stroke by character of a punctuation key may show the label of its cap.
+	/// </param>
 	/// <returns>The display text, for example <c>Control+Shift+S</c>.</returns>
 	/// <exception cref="ArgumentException"><paramref name="keyStroke"/> is uninitialized.</exception>
-	string GetDisplayText(KeyStroke keyStroke);
+	/// <remarks>
+	/// Without a layout, or for a place that the layout does not know, a stroke by position shows its canonical text, such as <c>Control+[W]</c>.
+	/// </remarks>
+	string GetDisplayText(KeyStroke keyStroke, KeyLayout? layout);
 
 	/// <summary>Returns the display text for a key chord.</summary>
 	/// <param name="keyChord">The key chord to render. A one-stroke chord renders as its single stroke.</param>
+	/// <param name="layout">The active keyboard layout, or <see langword="null"/> when none is known.</param>
 	/// <returns>The display text, for example <c>Control+K, S</c>.</returns>
 	/// <exception cref="ArgumentException"><paramref name="keyChord"/> is uninitialized.</exception>
 	/// <remarks>
 	/// An implementation decides how the stroke texts are separated; the package default joins them with <c>, </c>.
 	/// </remarks>
-	string GetDisplayText(KeyChord keyChord);
+	string GetDisplayText(KeyChord keyChord, KeyLayout? layout);
 }

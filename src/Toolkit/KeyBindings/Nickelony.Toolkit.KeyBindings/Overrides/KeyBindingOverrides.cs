@@ -11,16 +11,23 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// command ignores its entry. An entry whose bindings are all invalid
 /// falls back to the catalog defaults and logs a warning when the overrides load. The warning carries an event id from the key bindings
 /// block of the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#log-event-ids">log event ids registry</see>.
-/// Only <see cref="CurrentVersion"/> is read or written; any other version is rejected. The collections stay mutable <see cref="List{T}"/> properties
-/// so the serializers can populate them.
+/// Only <see cref="CurrentVersion"/> is written, and the service reads it and the version before it, which holds no binding
+/// by position and so reads unchanged; any other version is rejected. A reader of an earlier build finds no key named
+/// <c>[W]</c> in a binding by position, skips the binding, and could then delete or rewrite its entry, so the version rises with the first document
+/// that can hold one. The collections stay mutable <see cref="List{T}"/> properties so the serializers can populate them.
 /// </remarks>
 public sealed class KeyBindingOverrides
 {
-	/// <summary>The schema version written and read by this package.</summary>
+	/// <summary>The schema version this package writes, and the newest one it reads.</summary>
 	/// <remarks>
 	/// A property and not a constant, so a host that reads it does not compile a version into its own assembly.
 	/// </remarks>
-	public static int CurrentVersion => 3;
+	public static int CurrentVersion => 4;
+
+	/// <summary>Determines whether the service reads a document of a schema version: the current version and the one before it.</summary>
+	/// <param name="version">The schema version of the document.</param>
+	/// <returns><see langword="true"/> when the service reads the version; otherwise, <see langword="false"/>.</returns>
+	internal static bool IsReadableVersion(int version) => version == CurrentVersion || version == CurrentVersion - 1;
 
 	public KeyBindingOverrides()
 	{
@@ -103,6 +110,15 @@ public sealed class KeyBindingOverrides
 	/// <summary>Returns the entry for a command, or <see langword="null"/> when the collection has none.</summary>
 	internal KeyBindingOverrideEntry? Find(string commandId) =>
 		Entries.Find(entry => string.Equals(entry.CommandId, commandId, StringComparison.Ordinal));
+
+	/// <summary>Replaces the entry of a command with one that holds exactly the given chords.</summary>
+	/// <param name="commandId">The id of the command whose entry is written.</param>
+	/// <param name="chords">The chords the entry declares; none unbinds the command.</param>
+	internal void ReplaceWithout(string commandId, IEnumerable<KeyChord> chords)
+	{
+		Entries.RemoveAll(entry => string.Equals(entry.CommandId, commandId, StringComparison.Ordinal));
+		Entries.Add(KeyBindingOverrideCodec.CreateEntry(commandId, chords));
+	}
 
 	/// <summary>Removes the chords from the entry of a command.</summary>
 	/// <param name="commandId">The id of the command whose entry is rewritten.</param>

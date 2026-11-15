@@ -201,9 +201,10 @@ public interface IKeyLayoutSource
   The handler runs as a mutation through the mutation gate, republishes the maps with the display text of the
   new layout, and raises `BindingsChanged` with `AffectsAllCommands` through `KeyBindingServiceOptions.Dispatcher`,
   as every mutation does. It touches neither the overrides nor the store.
-- **The service holds the source weakly.** The service is not disposable, because a mutation that waits on its
-  gate must not fault, and a source normally lives as long as the process. The subscription goes through a
-  weak handler, so a source that outlives a service does not keep it alive.
+- **The subscription holds the service weakly.** The service is not disposable, because a mutation that waits on
+  its gate must not fault, and a source normally lives as long as the process. The source holds a weak handler,
+  so a source that outlives a service does not keep it alive, and the handler removes itself on the first change
+  after the service was collected.
 
 ### 2.5 Conflicts under the active layout
 
@@ -247,7 +248,9 @@ Each check applies the rules at its own level:
 - **A position that the layout does not know stays positional.** It collides only with the same position
   stroke, and the display shows its canonical text.
 - **`Replace` removes the owner's claim in the owner's own spelling.** A command that holds `Ctrl+[Z]` loses
-  that stroke, and not a character stroke it never held.
+  that stroke, and not a character stroke it never held. A catalog default that the proposal spells another way,
+  such as `Ctrl+W` against `Ctrl+[Z]`, is no exact shadow of the proposal, so the owner gives it up through an
+  entry of its own.
 - **The service answers a read-only query.** `GetLayoutCollisions()` returns each pair of published claims that
   collide under the current layout but are legal as spelled, as a `KeyBindingLayoutCollision` of two command
   ids and their two chords. It changes nothing and raises nothing, and the key binding editor shows each result
@@ -281,8 +284,9 @@ stores as `D1`.
   apply by that reader deletes or rewrites the entry, so the user's binding is lost and not only skipped.
 - **A reader refuses a document of another version whole.** `KeyBindingService.CreateAsync` throws
   `NotSupportedException`, a reload answers `InvalidOverrides`, and `JsonKeyBindingOverrideStore` keeps the file
-  as it is. The package reads and writes only the current version, so it refuses a document of the earlier
-  version by the same rule, and the host starts from the catalog defaults.
+  as it is. The package writes the current version and reads it and the version before it, because that document
+  holds no binding by position and so reads unchanged. The next write stamps the current version, and a version
+  two or more below the current one is refused like any other.
 - **The stores need no other change.** `JsonKeyBindingOverrideStore` persists the document as it is.
 
 ### 2.7 Display and the key binding editor
@@ -485,12 +489,9 @@ tests cover the dispatcher, the detector, the formatter and the codec in one pro
 
 ## 7. Build order
 
-1. **The neutral model**: the stroke kind, the key press, the dispatcher and the chain, the resolver tier, the
-   layout types, the detector and its collision query, the formatter, the codec with its schema version, and the
-   parser, with the layout tests. No engine is involved.
-2. **The adapters**: `ToKeyPress` and the layout source for Avalonia and for WPF, the shared Windows source
+1. **The adapters**: `ToKeyPress` and the layout source for Avalonia and for WPF, the shared Windows source
    and tables, and the recorder kind with the Avalonia `Record` extension.
-3. **The samples and the guide**: each sample binds a spatial pair by position and shows its label, and the
+2. **The samples and the guide**: each sample binds a spatial pair by position and shows its label, and the
    key bindings guide absorbs the rules of this note and links it.
 
 A host that calls only `HandleKeyDown` compiles unchanged, because the adapter converts the event itself.

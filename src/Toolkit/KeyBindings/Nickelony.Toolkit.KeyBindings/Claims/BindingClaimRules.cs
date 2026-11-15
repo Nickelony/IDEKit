@@ -104,36 +104,30 @@ internal static class BindingClaimRules
 
 	/// <summary>
 	/// Determines whether a proposed chord has a strict prefix relationship with a bound chord of another command, in either direction,
-	/// within a context.
+	/// within a context, under a keyboard layout.
 	/// </summary>
-	/// <param name="commandsByChord">The id of the command a context-and-chord resolves to.</param>
-	/// <param name="contextScopedChords">The chords that have a context-scoped claim.</param>
+	/// <param name="claims">The claims of the published snapshot, indexed under <paramref name="layout"/>.</param>
 	/// <param name="chord">The proposed chord.</param>
 	/// <param name="command">The id of the command the proposal applies to.</param>
 	/// <param name="context">The context token the proposal would use, or <see langword="null"/> for the always-active context.</param>
+	/// <param name="layout">The layout under which strokes by position and strokes by character pair.</param>
 	/// <returns><see langword="true"/> when a co-active prefix relationship exists; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// Chords the command already owns are ignored: the proposal replaces its whole stored set. Only co-active contexts compete, so a prefix
 	/// relationship with a chord in a different context leaves both chords reachable.
 	/// </remarks>
-	internal static bool HasPrefixRelationship(
-		IReadOnlyDictionary<ContextChord, string> commandsByChord,
-		IReadOnlySet<KeyChord> contextScopedChords,
-		KeyChord chord,
-		string command,
-		string? context
-	)
+	internal static bool HasPrefixRelationship(LayoutClaimIndex claims, KeyChord chord, string command, string? context, KeyLayout layout)
 	{
 		var proposed = new ContextChord(context, chord);
 
 		// The proposal is a strict prefix of a longer bound chord: the proposal resolves first, so the
 		// longer chord could never dispatch.
-		foreach (KeyValuePair<ContextChord, string> bound in commandsByChord)
+		foreach (LayoutClaimIndex.IndexedClaim bound in claims.All)
 		{
 			if (
-				!string.Equals(bound.Value, command, StringComparison.Ordinal)
-				&& proposed.IsCoActiveWith(bound.Key)
-				&& IsStrictPrefix(chord, bound.Key.Chord)
+				!string.Equals(bound.Owner, command, StringComparison.Ordinal)
+				&& proposed.IsCoActiveWith(bound.Claim)
+				&& LayoutPairingRules.IsStrictPrefixOf(chord, bound.Claim.Chord, layout)
 			)
 			{
 				return true;
@@ -144,7 +138,7 @@ internal static class BindingClaimRules
 		// proposal could never dispatch.
 		foreach (KeyChord prefix in GetStrictPrefixes(chord))
 		{
-			if (IsChordClaimedByCoActiveBinding(commandsByChord, contextScopedChords, chord: prefix, context, command))
+			if (IsChordClaimedByCoActiveBinding(claims, chord: prefix, context, command))
 				return true;
 		}
 
@@ -215,22 +209,20 @@ internal static class BindingClaimRules
 		return true;
 	}
 
-	/// <summary>Determines whether another command claims the chord in a context that is co-active with the given context.</summary>
+	/// <summary>
+	/// Determines whether another command claims the chord, or a chord that pairs with it, in a context that is co-active with the given context.
+	/// </summary>
 	/// <remarks>
 	/// An always-active proposal collides with any context-scoped claim of the chord without an owner check: a command's bindings all live
 	/// in its single context, so a context-scoped claim never belongs to the command that proposes an always-active binding.
 	/// </remarks>
-	private static bool IsChordClaimedByCoActiveBinding(
-		IReadOnlyDictionary<ContextChord, string> commandsByChord,
-		IReadOnlySet<KeyChord> contextScopedChords,
-		KeyChord chord,
-		string? context,
-		string command
-	)
+	private static bool IsChordClaimedByCoActiveBinding(LayoutClaimIndex claims, KeyChord chord, string? context, string command)
 	{
-		if (TryGetOwner(commandsByChord, chord, context, out string? owner))
-			return !string.Equals(owner, command, StringComparison.Ordinal);
+		(IReadOnlyList<LayoutClaimIndex.IndexedClaim> hits, bool hasContextScopedClaim) = claims.FindCoActive(chord, context);
 
-		return context is null && contextScopedChords.Contains(chord);
+		if (hits.Count > 0)
+			return hits.Any(hit => !string.Equals(hit.Owner, command, StringComparison.Ordinal));
+
+		return context is null && hasContextScopedClaim;
 	}
 }

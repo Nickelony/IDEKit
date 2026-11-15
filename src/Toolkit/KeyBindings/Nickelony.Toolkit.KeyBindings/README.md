@@ -75,6 +75,9 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
   synchronously calls `KeyBindingService.Create` with the overrides it already read.
 - A binding is a `KeyChord`: an ordered sequence of one or more `KeyStroke` values, so `Control+K, S` is two
   strokes and a single stroke is a one-stroke chord.
+- A stroke names its key by character, which follows the keyboard layout, or by position, written `Control+[W]`, which keeps its
+  place on every layout, so a spatial shortcut such as WASD stays under the same fingers. A `KeyLayout` from the `LayoutSource`
+  option of the service tells the conflict check and the display text which key the layout gives a place.
 - `KeyCode` owns its own dense numbering and canonical serialized names, so a toolkit adapter translates
   through an explicit table instead of a cast.
 - A host that runs its commands through `Nickelony.Toolkit.Commands` connects them with the two delegates of

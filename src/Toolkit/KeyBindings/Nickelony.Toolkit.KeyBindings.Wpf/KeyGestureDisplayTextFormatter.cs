@@ -19,6 +19,10 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// WPF rejects a letter or main-row digit without Ctrl, Alt, or the Windows key as a gesture (Shift alone is not sufficient). Those strokes,
 /// which the key model still allows, render as the modifier-and-key text WPF's own converters produce, such as <c>Shift+S</c>, instead of throwing.
 /// </para>
+/// <para>
+/// A stroke by position renders as the stroke by character of the key that the layout gives its place, and a punctuation key shows the label
+/// of its cap where WPF's own key text would say <c>OemQuestion</c>; both read the <see cref="KeyLayout"/> that the service passes.
+/// </para>
 /// </remarks>
 public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 {
@@ -26,11 +30,11 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 	private static readonly ModifierKeysConverter s_modifierKeysConverter = new();
 	private static readonly DesktopKeyDisplayTextFormatter s_gestureFormatter = new(KeyDisplayProfile.Windows);
 
-	// The rendered text of a gesture, keyed by key, modifiers, and culture. Formatting allocates a
+	// The rendered text of a gesture, keyed by key, modifiers, culture, and the label of the cap. Formatting allocates a
 	// KeyGesture and, for a stroke WPF rejects, costs an exception, so the memo keeps one render per
-	// key/modifier/culture. The key space is bounded, so the cache needs no eviction; equal-named
-	// cultures dedup by value.
-	private readonly ConcurrentDictionary<(Key Key, ModifierKeys Modifiers, CultureInfo Culture), string> _displayTextCache = new();
+	// key/modifier/culture/label. The label belongs to the key, because a memo keyed by the key alone would serve the text of an earlier layout.
+	// The key space is bounded, so the cache needs no eviction; equal-named cultures dedup by value.
+	private readonly ConcurrentDictionary<(Key Key, ModifierKeys Modifiers, CultureInfo Culture, string? Label), string> _displayTextCache = new();
 
 	private readonly CultureInfo? _culture;
 
@@ -41,28 +45,56 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 	public static KeyGestureDisplayTextFormatter CurrentCulture { get; } = new();
 
 	/// <inheritdoc/>
-	protected override string GetStrokeText(KeyStroke keyStroke)
+	protected override string GetStrokeText(KeyStroke keyStroke, KeyLayout? layout)
 	{
 		// A gesture has no WPF key, so the Windows text of the neutral formatter names it.
 		if (keyStroke.IsGesture)
-			return s_gestureFormatter.GetDisplayText(keyStroke);
+			return s_gestureFormatter.GetDisplayText(keyStroke, layout);
 
 		Key key = KeyCodeConversion.ToWpfKey(keyStroke.Key);
 		ModifierKeys modifiers = KeyCodeConversion.ToWpfModifierKeys(keyStroke.Modifiers);
 		CultureInfo culture = _culture ?? CultureInfo.CurrentCulture;
 
+		string? label = IsPunctuation(keyStroke.Key) ? layout?.GetLabel(keyStroke.Key) : null;
+
 		// The read and the store are separate instead of GetOrAdd so the common hit costs no closure
 		// allocation; a lost race only recomputes the same text.
-		(Key key, ModifierKeys modifiers, CultureInfo culture) cacheKey = (key, modifiers, culture);
+		(Key key, ModifierKeys modifiers, CultureInfo culture, string? label) cacheKey = (key, modifiers, culture, label);
 
 		if (_displayTextCache.TryGetValue(cacheKey, out string? displayText))
 			return displayText;
 
-		displayText = FormatGesture(key, modifiers, culture);
+		displayText = label is null ? FormatGesture(key, modifiers, culture) : FormatLabeledKey(label, modifiers, culture);
 
 		_displayTextCache.TryAdd(cacheKey, displayText);
 
 		return displayText;
+	}
+
+	// A punctuation key of the position set: the keys whose cap label depends on the layout, where a letter or a main-row digit shows its key name.
+	private static bool IsPunctuation(KeyCode key)
+	{
+		return key
+			is KeyCode.Semicolon
+				or KeyCode.Equals
+				or KeyCode.Comma
+				or KeyCode.Minus
+				or KeyCode.Period
+				or KeyCode.Slash
+				or KeyCode.Grave
+				or KeyCode.LeftBracket
+				or KeyCode.Backslash
+				or KeyCode.RightBracket
+				or KeyCode.Apostrophe
+				or KeyCode.IntlBackslash;
+	}
+
+	private static string FormatLabeledKey(string label, ModifierKeys modifiers, CultureInfo culture)
+	{
+		string modifierText =
+			s_modifierKeysConverter.ConvertTo(context: null, culture, value: modifiers, destinationType: typeof(string)) as string ?? string.Empty;
+
+		return modifierText.Length == 0 ? label : $"{modifierText}+{label}";
 	}
 
 	private static string FormatGesture(Key key, ModifierKeys modifiers, CultureInfo culture)

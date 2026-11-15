@@ -23,6 +23,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// and a run of separators is tolerated. A key label may hold a space, so the parser tries each label that fits and keeps the reading that consumes
 /// the whole text.
 /// </para>
+/// <para>
+/// A key in brackets, such as <c>Ctrl+[W]</c>, is a stroke by position. Only a whole canonical name of a key of the position set is read
+/// between the brackets, never a label of a display profile or an alias, so <c>[Comma]</c> is a stroke by position and <c>[,]</c> is not.
+/// </para>
 /// </remarks>
 public sealed class KeyTextParser
 {
@@ -291,11 +295,34 @@ public sealed class KeyTextParser
 			}
 		}
 
+		if (TryMatchPosition(text, position, modifiers, end: out int positionEnd, stroke: out KeyStroke positionStroke))
+			yield return (positionEnd, positionStroke);
+
 		foreach (LabelEntry<KeyCode> label in _keyLabels)
 		{
 			if (StartsWith(text, position, label.Text) && KeyStroke.TryCreate(label.Value, modifiers, out KeyStroke stroke))
 				yield return (position + label.Text.Length, stroke);
 		}
+	}
+
+	// A stroke by position is a bracket, one whole canonical name of a key of the position set, and a bracket. Any other text that starts with a bracket
+	// keeps its reading as the label of a key, so a profile that labels the left bracket key "[" still reads "Ctrl+[" and "[,]" as before.
+	private static bool TryMatchPosition(string text, int position, KeyModifiers modifiers, out int end, out KeyStroke stroke)
+	{
+		end = position;
+		stroke = default;
+
+		if (position >= text.Length || text[position] != '[')
+			return false;
+
+		int close = text.IndexOf(']', position + 1);
+
+		if (close < 0 || !KeyTextNames.TryGetPosition(text.Substring(position + 1, close - position - 1), out KeyCode key))
+			return false;
+
+		end = close + 1;
+
+		return KeyStroke.TryCreate(key, modifiers, kind: KeyStrokeKind.Position, keyStroke: out stroke);
 	}
 
 	private bool TrySkipModifierSeparator(string text, int position, string label, out int next)

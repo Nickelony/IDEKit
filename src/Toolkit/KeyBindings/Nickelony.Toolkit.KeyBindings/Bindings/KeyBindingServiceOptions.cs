@@ -41,6 +41,20 @@ public sealed record KeyBindingServiceOptions
 	/// </remarks>
 	public IUiDispatcher? Dispatcher { get; init; }
 
-	/// <summary>The default options: the canonical display-text formatter, no dispatcher, and every apply written.</summary>
+	/// <summary>The source of the active keyboard layout, or <see langword="null"/> to read <see cref="KeyLayout.UsQwerty"/>.</summary>
+	/// <remarks>
+	/// <para>
+	/// The service hands the layout of the source to the validation, the conflict check and the display text, so a stroke by position shows
+	/// and collides as the key that the user finds at its place. When the source raises <see cref="IKeyLayoutSource.Changed"/>, the service builds
+	/// the display text again and raises <see cref="IKeyBindingService.BindingsChanged"/> for every command, and it rewrites no binding.
+	/// </para>
+	/// <para>
+	/// The service subscribes through a weak handler, so a source that outlives a service does not keep it alive. A toolkit adapter supplies
+	/// a source.
+	/// </para>
+	/// </remarks>
+	public IKeyLayoutSource? LayoutSource { get; init; }
+
+	/// <summary>The default options: the canonical display-text formatter, no layout source, no dispatcher, and every apply written.</summary>
 	public static KeyBindingServiceOptions Default { get; } = new();
 }

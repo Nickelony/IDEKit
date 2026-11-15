@@ -1145,6 +1145,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.KeyBindings: IKeyLayoutSource",
+			"scenario: A host with its own reader of the active keyboard layout implements it and passes it to KeyBindingServiceOptions (KeyBindingsGuide)."
+		),
+
+		(
+			"Toolkit.KeyBindings: KeyBindingLayoutCollision",
+			"scenario: A key binding editor reads each collision that GetLayoutCollisions returns and shows it as a warning (KeyBindingsGuide)."
+		),
+
+		(
 			"Toolkit.KeyBindings: KeyBindingOverrideChord",
 			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."
 		),
@@ -1157,6 +1167,21 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.KeyBindings: KeyBindingOverrideStroke",
 			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."
+		),
+
+		(
+			"Toolkit.KeyBindings: KeyBindingTier",
+			"scenario: A host that implements IKeyBindingResolver answers about the tier that each call names (KeyBindingsGuide)."
+		),
+
+		(
+			"Toolkit.KeyBindings: KeyPress",
+			"scenario: A host that dispatches events of its own builds one from the key, the place and the modifiers of an event (KeyBindingsGuide)."
+		),
+
+		(
+			"Toolkit.KeyBindings: KeyStrokeKind",
+			"scenario: A host reads the kind of a stroke to tell a binding by position from a binding by character (KeyBindingsGuide)."
 		),
 
 		("Lsp.Client: ILanguageServerConnection", "scenario: A host with its own transport or connection uses the seam (ClientGuide)."),

@@ -289,6 +289,7 @@ public sealed class KeyBindingConflictDetectorTests
 			bindings,
 			conflictPolicy: policy,
 			published: subject.Published,
+			layout: KeyLayout.UsQwerty,
 			out Dictionary<string, List<KeyChord>> conflictsByOwner
 		);
 

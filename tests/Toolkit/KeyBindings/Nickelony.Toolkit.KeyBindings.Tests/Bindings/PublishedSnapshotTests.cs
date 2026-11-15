@@ -11,7 +11,7 @@ public sealed class PublishedSnapshotTests
 	{
 		PublishedSnapshot source = BuildMaps();
 
-		PublishedSnapshot copy = source.WithDisplayText(KeyDisplayTextFormatter.Default);
+		PublishedSnapshot copy = source.WithDisplayText(KeyDisplayTextFormatter.Default, KeyLayout.UsQwerty);
 
 		Assert.AreNotSame(source, copy);
 		Assert.IsEmpty(source.DisplayTextByCommand);
@@ -29,7 +29,7 @@ public sealed class PublishedSnapshotTests
 		PublishedSnapshot source = BuildMaps();
 		IKeyDisplayTextFormatter formatter = KeyDisplayTextFormatter.Default;
 
-		PublishedSnapshot copy = source.WithDisplayText(formatter);
+		PublishedSnapshot copy = source.WithDisplayText(formatter, KeyLayout.UsQwerty);
 
 		foreach ((string command, IReadOnlyList<KeyChord> bindings) in copy.BindingsByCommand)
 		{
@@ -40,7 +40,7 @@ public sealed class PublishedSnapshotTests
 			else
 			{
 				Assert.AreEqual(
-					string.Join(" / ", bindings.Select(binding => formatter.GetDisplayText(binding))),
+					string.Join(" / ", bindings.Select(binding => formatter.GetDisplayText(binding, KeyLayout.UsQwerty))),
 					copy.DisplayTextByCommand[command]
 				);
 			}
