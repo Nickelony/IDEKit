@@ -21,8 +21,8 @@ public sealed class EditorAvalonDockPresenterHooks
 	public Func<EditorTab, bool>? IsModifiedOf { get; init; }
 
 	/// <summary>
-	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock. The presenter asks again each time the
-	/// menu opens, so a menu may list the commands that suit the tab as it is then.
+	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock. The presenter asks each time a person presses
+	/// the right button on a header, so a menu may fill itself when it opens with the commands that suit the tab as it is then.
 	/// </summary>
 	public Func<EditorTab, System.Windows.Controls.ContextMenu?>? ContextMenuOf { get; init; }
 

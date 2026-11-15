@@ -48,6 +48,17 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 				IsModifiedOf = tab => Modified.Contains(tab),
 
+				ContextMenuOf = tab =>
+				{
+					MenuTabs.Add(tab);
+
+					var menu = new ContextMenu();
+
+					_ = menu.Items.Add(new MenuItem { Header = "Pin " + (string)tab.Tag! });
+
+					return menu;
+				},
+
 				AttachWindow = window =>
 				{
 					Attached.Add(window);
@@ -84,6 +95,9 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 	/// <summary>The tabs whose content the presenter asked for, in the order it asked.</summary>
 	public List<EditorTab> Created { get; } = [];
+
+	/// <summary>The tabs whose context menu the presenter asked for, in the order it asked.</summary>
+	public List<EditorTab> MenuTabs { get; } = [];
 
 	/// <summary>The tabs that the library marks as unsaved.</summary>
 	public HashSet<EditorTab> Modified { get; } = [];

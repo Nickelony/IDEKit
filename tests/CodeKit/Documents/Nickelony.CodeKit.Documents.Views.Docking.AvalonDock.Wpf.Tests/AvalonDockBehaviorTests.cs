@@ -279,6 +279,29 @@ public sealed class AvalonDockBehaviorTests
 	}
 
 	[TestMethod]
+	public async Task APressOfTheRightButtonOnTheHeaderOfATab_GivesTheManagerTheMenuThatTheHostAnswersForThatTab()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		foreach (EditorTab tab in new[] { a, b, a })
+		{
+			LayoutDocumentTabItem header = FindVisual<LayoutDocumentTabItem>(scene.Manager).First(candidate => candidate.Model == scene.DocumentOf((string)tab.Tag!));
+
+			scene.Presenter.PrepareTabMenu(header);
+
+			Assert.AreSequenceEqual(["Pin " + tab.Tag], [.. scene.Manager.DocumentContextMenu.Items.OfType<MenuItem>().Select(item => (string)item.Header)]);
+		}
+
+		Assert.AreSequenceEqual([a, b, a], scene.MenuTabs);
+	}
+
+	[TestMethod]
 	public async Task AfterDispose_ThePresenterStopsFollowingTheLayout()
 	{
 		await using var scene = new AvalonDockTestHost();

@@ -228,6 +228,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_manager.LayoutFloatingWindowControlCreated += HandleWindowCreated;
 		_manager.LayoutFloatingWindowControlClosed += HandleWindowClosed;
 		_manager.PreviewMouseLeftButtonUp += HandleMouseUp;
+		_manager.PreviewMouseRightButtonDown += HandleTabRightPress;
 
 		_unsubscribe.Add(() => _manager.DocumentClosing -= HandleDocumentClosing);
 		_unsubscribe.Add(() => _manager.LayoutChanged -= HandleLayoutChanged);
@@ -235,13 +236,12 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_unsubscribe.Add(() => _manager.LayoutFloatingWindowControlCreated -= HandleWindowCreated);
 		_unsubscribe.Add(() => _manager.LayoutFloatingWindowControlClosed -= HandleWindowClosed);
 		_unsubscribe.Add(() => _manager.PreviewMouseLeftButtonUp -= HandleMouseUp);
+		_unsubscribe.Add(() => _manager.PreviewMouseRightButtonDown -= HandleTabRightPress);
 
 		SubscribeRoot(_root);
 
 		_unsubscribe.Add(() => UnsubscribeRoot(_root));
 
-		if (_hooks.ContextMenuOf is not null)
-			SubscribeTabMenu();
 	}
 
 	private void SubscribeRoot(LayoutRoot root)
@@ -318,6 +318,23 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		}
 
 		_manager.DocumentPaneControlStyle = style;
+	}
+
+	// The manager has one menu for the header of every tab, so a press of the right button on a header gives it the menu that the host answers for that
+	// tab before the library opens it. The host builds the menu, which fills itself when it opens.
+	private void HandleTabRightPress(object sender, MouseButtonEventArgs e)
+	{
+		if ((e.OriginalSource ?? e.Source) is DependencyObject source)
+			PrepareTabMenu(source);
+	}
+
+	internal void PrepareTabMenu(DependencyObject source)
+	{
+		if (_hooks.ContextMenuOf is not { } menuOf || TabOfHeader(source) is not { } tab)
+			return;
+
+		if (menuOf(tab) is { } menu)
+			_manager.DocumentContextMenu = menu;
 	}
 
 	// A release of the left button ends a splitter drag, whose sizes the library keeps without any event.
@@ -416,6 +433,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			}
 		}
 
+		host.PreviewMouseRightButtonDown += HandleTabRightPress;
 		host.LocationChanged += HandleBoundsChanged;
 		host.SizeChanged += (source, changed) => Request();
 		host.StateChanged += HandleBoundsChanged;
@@ -428,6 +446,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			if (!_windowCleanups.Remove(host))
 				return;
 
+			host.PreviewMouseRightButtonDown -= HandleTabRightPress;
 			host.LocationChanged -= HandleBoundsChanged;
 			host.StateChanged -= HandleBoundsChanged;
 			dragging.RemoveValueChanged(host, HandleDragging);
@@ -441,32 +460,4 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	}
 
 	private void HandleWindowClosed(object? sender, LayoutFloatingWindowControlClosedEventArgs e) => Request();
-
-	private void SubscribeTabMenu()
-	{
-		var menu = new ContextMenu();
-
-		menu.Opened += (_, _) => FillTabMenu(menu);
-
-		_manager.DocumentContextMenu = menu;
-	}
-
-	// The menu of AvalonDock is one object for every tab, so it is filled with the items of the host's menu each time it opens.
-	private void FillTabMenu(ContextMenu menu)
-	{
-		menu.Items.Clear();
-
-		if (menu.DataContext is not LayoutItem { LayoutElement: LayoutDocument document }
-			|| _synchronizer.Map.TabOf(document) is not { } tab
-			|| _hooks.ContextMenuOf?.Invoke(tab) is not { } source)
-		{
-			return;
-		}
-
-		foreach (object item in source.Items.Cast<object>().ToArray())
-		{
-			source.Items.Remove(item);
-			_ = menu.Items.Add(item);
-		}
-	}
 }
