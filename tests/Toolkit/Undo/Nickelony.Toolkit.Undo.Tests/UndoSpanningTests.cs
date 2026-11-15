@@ -213,6 +213,46 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
+	public async Task UndoHereOnlyAsync_WhenThePartIsBlocked_RefusesAndLeavesTheStepWhole()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		List<string> log = [];
+
+		RecordingUndoEntry changeA = new("change a", log) { UndoReadiness = UndoReadiness.Blocked("a.lua is busy.") };
+		RecordingUndoEntry changeB = new("change b", log);
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(changeA);
+			b.Record(changeB);
+		}
+
+		b.Record(new RecordingUndoEntry("Typing", log));
+
+		UndoResult result = await a.UndoHereOnlyAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		StringAssert.Contains(result.Message, "a.lua is busy.");
+
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, a.UndoDescriptions.ToArray());
+		CollectionAssert.AreEqual(new[] { "Typing", "Rename symbol" }, b.UndoDescriptions.ToArray());
+
+		changeA.UndoReadiness = UndoReadiness.Ready;
+
+		Assert.AreEqual(UndoOutcome.Applied, (await b.UndoAsync()).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await b.UndoAsync()).Outcome, "The step is still one step of both histories, so undoing it from b takes back both parts.");
+		Assert.IsFalse(a.CanUndo);
+		Assert.AreEqual("Rename symbol", a.NextRedoDescription);
+
+		CollectionAssert.Contains(log, "undo change a");
+		CollectionAssert.Contains(log, "undo change b");
+	}
+
+	[TestMethod]
 	public async Task UndoHereOnlyAsync_OfAnEntryThatIsNoGroup_IsRefused()
 	{
 		UndoTracker tracker = new();

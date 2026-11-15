@@ -85,11 +85,15 @@ public sealed class WorkspaceEditApplier
 		using UndoGroup group = histories.Tracker.BeginGroup(_options.UndoDescription);
 
 		var recorder = new WorkspaceEditRecorder(histories, _coordinator, _options);
-		WorkspaceEditApplyResult applied = await ApplyConfirmedAsync(edit, recorder, cancellationToken).ConfigureAwait(false);
 
-		recorder.Complete();
-
-		return applied;
+		try
+		{
+			return await ApplyConfirmedAsync(edit, recorder, cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			recorder.Complete();
+		}
 	}
 
 	// The confirmation comes first and runs before the first await, on the thread of the caller, so nothing is opened, published or changed

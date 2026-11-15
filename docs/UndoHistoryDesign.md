@@ -239,7 +239,8 @@ The two `Rename symbol` rows are one entry. The rules follow from that:
   unprompted:
   - `UndoHereOnlyAsync` undoes the part of the newest entry that belongs to this history. It is available when
     each child of the entry touches one history, and the rest of the children stay as an entry of the other
-    histories, below the entries that blocked them.
+    histories, below the entries that blocked them. The history checks the part first and cuts only a part that is
+    not blocked, so a refusal leaves the entry whole.
   - `DiscardNewest(description)` drops the newest entry from every history it spans without running it, and
     records a described barrier in each of them. The entries older than it are cleared too, because they were
     made for the state it changed. The entries above it stay.
@@ -612,6 +613,9 @@ overwrote, described by the label of the operation.
 - **The entry releases the documents its run opened.** The check and the run open a file that the store did not track so
   that they can read and replace it, and the entry releases the file again when it did not leave it dirty or attached to
   a view, so no result carries a list of opened documents.
+- **A cancellation counts before the first change only.** The store entry checks the token once, before it changes a
+  file, and runs every change after that with a token that is never canceled, because files that a canceled run left
+  half changed match no step. A cancellation that arrives later is ignored, and the run ends as `Applied`.
 
 The group of a workspace edit is the unit the user sees: one `Rename symbol` that changes four files and renames one undoes
 and redoes as one step, and it refuses while typing sits above it in any file it changed.

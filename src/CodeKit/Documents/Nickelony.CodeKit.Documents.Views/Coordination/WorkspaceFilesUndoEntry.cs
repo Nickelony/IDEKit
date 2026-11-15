@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <para>
 /// The entry reads and changes files through the store, and it releases the documents its run opened when it left them clean and shown by no view,
 /// so no result carries a list of opened documents. A failure after the first change sets a barrier, because the files are then in no state
-/// that an entry describes.
+/// that an entry describes, and a cancellation counts only before the first change for the same reason.
 /// </para>
 /// </remarks>
 internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
@@ -83,20 +83,21 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 	public async ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
+		// The token ends the run before the first change only, because files that a canceled run left half changed match no step.
+		cancellationToken.ThrowIfCancellationRequested();
+
 		List<DocumentUri> opened = [];
 
 		try
 		{
 			for (int index = _actions.Count - 1; index >= 0; index--)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
-
 				DocumentOperationFailure? failure = _actions[index] switch
 				{
-					TextChangeAction text => await WriteTextAsync(path: text.FilePath, content: text.BeforeContent, format: text.BeforeFormat, commit: text.WasCommitted, opened, cancellationToken).ConfigureAwait(false),
-					FileCreationAction created => await DeleteFileAsync(created.FilePath, opened, cancellationToken).ConfigureAwait(false),
-					FileRenameAction renamed => await RenameAsync(from: renamed.NewPath, to: renamed.OldPath, isFolder: renamed.IsFolder, opened, cancellationToken).ConfigureAwait(false),
-					FileDeletionAction deleted => await CreateFileAsync(path: deleted.FilePath, content: deleted.Content, format: deleted.Format, opened, cancellationToken).ConfigureAwait(false),
+					TextChangeAction text => await WriteTextAsync(path: text.FilePath, content: text.BeforeContent, format: text.BeforeFormat, commit: text.WasCommitted, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
+					FileCreationAction created => await DeleteFileAsync(created.FilePath, opened, CancellationToken.None).ConfigureAwait(false),
+					FileRenameAction renamed => await RenameAsync(from: renamed.NewPath, to: renamed.OldPath, isFolder: renamed.IsFolder, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
+					FileDeletionAction deleted => await CreateFileAsync(path: deleted.FilePath, content: deleted.Content, format: deleted.Format, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
 					_ => null,
 				};
 
@@ -112,20 +113,20 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 	public async ValueTask RedoAsync(CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		List<DocumentUri> opened = [];
 
 		try
 		{
 			foreach (WorkspaceEditAction action in _actions)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
-
 				DocumentOperationFailure? failure = action switch
 				{
-					TextChangeAction text => await WriteTextAsync(path: text.FilePath, content: text.AfterContent, format: null, commit: text.WasCommitted, opened, cancellationToken).ConfigureAwait(false),
-					FileCreationAction created => await CreateFileAsync(path: created.FilePath, content: string.Empty, format: null, opened, cancellationToken).ConfigureAwait(false),
-					FileRenameAction renamed => await RenameAsync(from: renamed.OldPath, to: renamed.NewPath, isFolder: renamed.IsFolder, opened, cancellationToken).ConfigureAwait(false),
-					FileDeletionAction deleted => await DeleteFileAsync(deleted.FilePath, opened, cancellationToken).ConfigureAwait(false),
+					TextChangeAction text => await WriteTextAsync(path: text.FilePath, content: text.AfterContent, format: null, commit: text.WasCommitted, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
+					FileCreationAction created => await CreateFileAsync(path: created.FilePath, content: string.Empty, format: null, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
+					FileRenameAction renamed => await RenameAsync(from: renamed.OldPath, to: renamed.NewPath, isFolder: renamed.IsFolder, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
+					FileDeletionAction deleted => await DeleteFileAsync(deleted.FilePath, opened, CancellationToken.None).ConfigureAwait(false),
 					_ => null,
 				};
 

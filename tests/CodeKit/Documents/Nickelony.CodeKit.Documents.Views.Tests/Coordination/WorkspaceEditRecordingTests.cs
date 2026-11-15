@@ -305,12 +305,65 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.AreEqual("-- a\n" + FirstText + "typed after the edit", view.Text);
 	}
 
+	[TestMethod]
+	public async Task ACancellationAfterTheFirstFile_DoesNotStopAnUndoOrARedoThatHasChangedAFile()
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+
+		using var host = new TestHost(fileSystem: fileSystem);
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+		await host.ReleaseAsync(host.First);
+		await host.ReleaseAsync(host.Second);
+
+		using var undoSource = new CancellationTokenSource();
+
+		fileSystem.AfterWrite = _ => undoSource.Cancel();
+
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.First), undoSource.Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+
+		using var redoSource = new CancellationTokenSource();
+
+		fileSystem.AfterWrite = _ => redoSource.Cancel();
+
+		UndoResult redone = await host.Histories.RedoAsync(host.HistoryOf(host.First), redoSource.Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual("-- b\n" + SecondText, File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ACancellationBeforeTheFirstChange_LeavesEveryFileAndTheStep()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+		await host.ReleaseAsync(host.First);
+		await host.ReleaseAsync(host.Second);
+
+		using var source = new CancellationTokenSource();
+
+		await source.CancelAsync();
+
+		UndoResult result = await host.Histories.UndoAsync(host.HistoryOf(host.First), source.Token);
+
+		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual("-- b\n" + SecondText, File.ReadAllText(host.Second));
+		Assert.IsTrue(host.HistoryOf(host.First).CanUndo);
+	}
+
 	private sealed class TestHost : IDisposable
 	{
 		private readonly TemporaryDirectory _directory = new();
 		private readonly WorkspaceEditApplier _applier;
 
-		internal TestHost(bool commitsUnattached = true, long maxKeptContentBytes = 1024 * 1024)
+		internal TestHost(bool commitsUnattached = true, long maxKeptContentBytes = 1024 * 1024, IDocumentFileSystem? fileSystem = null)
 		{
 			First = PathOf("first.lua");
 			Second = PathOf("second.lua");
@@ -318,7 +371,7 @@ public sealed class WorkspaceEditRecordingTests
 			File.WriteAllText(First, FirstText);
 			File.WriteAllText(Second, SecondText);
 
-			Store = new DocumentStore(new LocalDocumentFileSystem());
+			Store = new DocumentStore(fileSystem ?? new LocalDocumentFileSystem());
 
 			Coordinator = new DocumentViewCoordinator(
 				Store,

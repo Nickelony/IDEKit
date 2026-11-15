@@ -128,7 +128,8 @@ A blocked spanning entry offers three ways out, and the host chooses:
 - **Undo the blocking entries** as many times as `BlockingEntryCount` says, and try again.
 - **`UndoHereOnlyAsync`** undoes the part that belongs to this history. It is available for a group whose
   children each touch one history, and the rest of the children stay as an entry of each other history, below
-  the entries that blocked them.
+  the entries that blocked them. The part is checked before anything is cut, so a part that is blocked is
+  refused and leaves the step whole.
 - **`DiscardNewest`** drops the newest entry from every history it spans without running it, and records a
   described barrier in each of them. The entries older than it are cleared, and the entries above it stay.
 

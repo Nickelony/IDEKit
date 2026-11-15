@@ -45,13 +45,22 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 			if (early is not null)
 				return early;
 
-			if (hereOnly && node.IsSpanning && Split(ref node) is { } refusal)
-				return refusal;
+			UndoReadiness? known = null;
+
+			if (hereOnly && node.IsSpanning)
+			{
+				(UndoNode? own, UndoResult? refusal, known) = await CutAsync(node, cancellationToken).ConfigureAwait(true);
+
+				if (refusal is not null)
+					return refusal;
+
+				node = own ?? throw new InvalidOperationException("The cut of the step gave neither a part nor a refusal.");
+			}
 
 			_node = node;
 			Enter(node.Entry);
 
-			return await RunNodeAsync(node, cancellationToken).ConfigureAwait(true);
+			return await RunNodeAsync(node, known, cancellationToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -112,13 +121,13 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 		}
 	}
 
-	private async ValueTask<UndoResult> RunNodeAsync(UndoNode node, CancellationToken cancellationToken)
+	private async ValueTask<UndoResult> RunNodeAsync(UndoNode node, UndoReadiness? known, CancellationToken cancellationToken)
 	{
 		UndoReadiness readiness;
 
 		try
 		{
-			readiness = await UndoEntryInvoker.CheckAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken).ConfigureAwait(true);
+			readiness = known ?? await UndoEntryInvoker.CheckAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -194,13 +203,41 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 	}
 
 	/// <summary>Cuts a group that spans histories into one group for each history, and keeps the part of this history to run alone.</summary>
-	private UndoResult? Split(ref UndoNode node)
+	/// <remarks>
+	/// The part is checked before anything is cut, so a part that is blocked leaves the step whole.
+	/// </remarks>
+	private async ValueTask<(UndoNode? Part, UndoResult? Refusal, UndoReadiness? Readiness)> CutAsync(UndoNode whole, CancellationToken cancellationToken)
 	{
-		UndoNode whole = node;
-
 		if (whole.Entry is not UndoGroupEntry group)
-			return new UndoResult(UndoOutcome.Refused, whole.Description, $"'{whole.Description}' is one change across several histories, so it cannot be cut.");
+			return (null, new UndoResult(UndoOutcome.Refused, whole.Description, $"'{whole.Description}' is one change across several histories, so it cannot be cut."), null);
 
+		UndoReadiness? readiness = null;
+
+		try
+		{
+			UndoReadiness answer = await UndoEntryInvoker
+				.CheckAsync(tracker, entry: group.Subset(history), redo: false, fallback: whole.FallbackDispatcher, cancellationToken)
+				.ConfigureAwait(true);
+
+			if (answer.Kind == UndoReadinessKind.Blocked)
+				return (null, new UndoResult(UndoOutcome.Refused, whole.Description, answer.Reason), null);
+
+			readiness = answer;
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return (null, Canceled(whole), null);
+		}
+		catch (Exception)
+		{
+			// The part checks itself again once it is cut, and a check that throws then ends the run as a failure of the history that it cut.
+		}
+
+		return (Split(whole, group), null, readiness);
+	}
+
+	private UndoNode Split(UndoNode whole, UndoGroupEntry group)
+	{
 		UndoNode? own = null;
 
 		lock (tracker.Gate)
@@ -230,8 +267,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 			_ = spanned.Lane.Release();
 		}
 
-		node = own ?? throw new InvalidOperationException("The history is not one of the histories of its newest entry.");
-		return null;
+		return own ?? throw new InvalidOperationException("The history is not one of the histories of its newest entry.");
 	}
 
 	private UndoResult Apply(UndoNode node)

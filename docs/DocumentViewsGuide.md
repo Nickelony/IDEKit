@@ -815,6 +815,8 @@ open in its flow opens one named `UndoDescription`, which is `Workspace edit` by
   one megabyte by default. A deleted file above the limit, a deleted folder and a file that a rename replaced record a
   barrier in the histories of the files they deleted or overwrote, and those histories end there.
 - **A failure after the first change sets a barrier.** The files are then in no state that an entry describes.
+- **A cancellation counts before the first change only.** The entry checks the token once, and the changes after it run
+  to their end, because files that a canceled run left half changed match no step.
 
 The [undo history design](UndoHistoryDesign.md#6-files-and-workspace-edits) records the reasons.
 
