@@ -196,7 +196,8 @@ A member answers a request when it serves the document and offers the feature:
   overlap fail there and never apply half.
 - **The events are the members' events** with the composite as sender. `DiagnosticsUpdated` carries the
   diagnostics of every member for the document, not the list of the member that raised it, so a handler needs
-  no second read.
+  no second read, and the oldest version that the members state, because the merged set describes the oldest
+  text.
 - **The composite owns its members** and disposes them with itself.
 - **A feature that arrives as a sibling contract** of `ILanguageServerFeatureProvider`, such as inlay hints,
   code lenses, document colors and the workspace symbol stream, is not merged: the composite does not

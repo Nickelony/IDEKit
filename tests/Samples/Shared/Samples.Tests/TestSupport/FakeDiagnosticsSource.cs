@@ -16,6 +16,6 @@ internal sealed class FakeDiagnosticsSource : IDiagnosticsSource
 
 	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => [];
 
-	internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics) =>
-		DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics));
+	internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version = null) =>
+		DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version));
 }

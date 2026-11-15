@@ -100,11 +100,11 @@ internal sealed class ProviderEvents
 		}
 	}
 
-	internal void RaiseDiagnosticsUpdated(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics)
+	internal void RaiseDiagnosticsUpdated(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version = null)
 	{
 		Raise<EventHandler<DiagnosticsUpdatedEventArgs>>(
 			() => _diagnosticsUpdated,
-			handler => handler(_sender, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics)),
+			handler => handler(_sender, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version)),
 			"Diagnostics subscriber"
 		);
 	}

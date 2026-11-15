@@ -104,6 +104,97 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 	}
 
 	[TestMethod]
+	public async Task DiagnosticsPublished_NamesTheNumberTheHostGaveTheMirroredText_AndTheReadKeepsItWhileNewerTextWaits()
+	{
+		string filePath = TestPaths.Script("test.test");
+		DocumentUri documentUri = TestDocumentUris.Of(filePath);
+
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		List<long?> announced = [];
+		provider.DiagnosticsUpdated += (_, eventArgs) => announced.Add(eventArgs.Version);
+
+		provider.OpenDocument(documentUri, "local value = 1", documentVersion: 40);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+
+		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Warning for the first text."));
+
+		Assert.AreEqual(40L, Assert.ContainsSingle(announced));
+
+		DiagnosticsSnapshot read = provider.GetDiagnosticsSnapshot(documentUri);
+
+		Assert.HasCount(1, read.Diagnostics);
+		Assert.AreEqual(40L, read.Version);
+
+		// The host numbered its next text 41, and the cached set still describes the text before it until the server publishes again.
+		provider.UpdateDocument(documentUri, "local value = 12", documentVersion: 41);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
+
+		Assert.AreEqual(40L, provider.GetDiagnosticsSnapshot(documentUri).Version);
+
+		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 2, startCharacter: 6, endCharacter: 11, message: "Warning for the second text."));
+
+		Assert.AreSequenceEqual(new long?[] { 40, 41 }, [.. announced]);
+		Assert.AreEqual(41L, provider.GetDiagnosticsSnapshot(documentUri).Version);
+	}
+
+	[TestMethod]
+	public async Task DiagnosticsPublished_WithoutAServerVersion_NamesTheNumberOfTheTextTheProviderHadMirrored()
+	{
+		string filePath = TestPaths.Script("test.test");
+		DocumentUri documentUri = TestDocumentUris.Of(filePath);
+
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		List<long?> announced = [];
+		provider.DiagnosticsUpdated += (_, eventArgs) => announced.Add(eventArgs.Version);
+
+		provider.OpenDocument(documentUri, "local value = 1", documentVersion: 40);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+
+		client.PublishDiagnostics(CreateDiagnostics(filePath, version: null, startCharacter: 6, endCharacter: 11, message: "Unnumbered warning."));
+
+		Assert.AreEqual(40L, Assert.ContainsSingle(announced));
+		Assert.AreEqual(40L, provider.GetDiagnosticsSnapshot(documentUri).Version);
+	}
+
+	[TestMethod]
+	public async Task DiagnosticsPublished_ForATextTheHostNumberedNone_StatesNoVersion()
+	{
+		string filePath = TestPaths.Script("test.test");
+		DocumentUri documentUri = TestDocumentUris.Of(filePath);
+
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		List<long?> announced = [];
+		provider.DiagnosticsUpdated += (_, eventArgs) => announced.Add(eventArgs.Version);
+
+		provider.OpenDocument(documentUri, "local value = 1");
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+
+		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Warning."));
+
+		Assert.IsNull(Assert.ContainsSingle(announced));
+		Assert.IsNull(provider.GetDiagnosticsSnapshot(documentUri).Version);
+		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(documentUri).Diagnostics);
+	}
+
+	[TestMethod]
+	public void GetDiagnosticsSnapshot_BeforeAnyDiagnosticsArrive_IsEmptyWithoutAVersion()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		DiagnosticsSnapshot read = provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(TestPaths.Script("test.test")));
+
+		Assert.IsEmpty(read.Diagnostics);
+		Assert.IsNull(read.Version);
+	}
+
+	[TestMethod]
 	public async Task DiagnosticsPublished_WithoutVersion_StoresFallbackDiagnosticsForTrackedDocument()
 	{
 		string workspaceRoot = TestPaths.Root;

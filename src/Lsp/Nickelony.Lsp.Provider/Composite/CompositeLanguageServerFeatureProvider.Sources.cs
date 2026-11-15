@@ -16,7 +16,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The event carries the diagnostics that every member that serves the document holds, in member order, not only those of the member
-	/// that raised it.
+	/// that raised it, and the version that <see cref="GetDiagnosticsSnapshot"/> describes.
 	/// </remarks>
 	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
@@ -41,6 +41,21 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		return [.. _set.Targets(documentUri, offers: null).SelectMany(member => member.GetDiagnostics(documentUri))];
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The diagnostics of the members that serve the document, in member order. The version is the oldest one that the members state,
+	/// because a member that computed its set for older text makes the merged set describe that text too; it is <see langword="null"/> when a member
+	/// that holds diagnostics states none. A member that holds no diagnostics and states no version says nothing about the text.
+	/// </remarks>
+	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		List<DiagnosticsSnapshot> snapshots = [.. _set.Targets(documentUri, offers: null).Select(member => member.GetDiagnosticsSnapshot(documentUri))];
+
+		return new DiagnosticsSnapshot([.. snapshots.SelectMany(snapshot => snapshot.Diagnostics)], MergeVersions(snapshots));
 	}
 
 	/// <inheritdoc/>
@@ -117,18 +132,48 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		if (_set.IsClosed || DiagnosticsUpdated is not { } handlers)
 			return;
 
-		// The raising member sent its list with the event, and the others are read as they stand.
+		// The raising member sent its set with the event, and the others are read as they stand.
 		var merged = new List<Diagnostic>();
+		var snapshots = new List<DiagnosticsSnapshot>();
 
 		foreach (ILanguageServerFeatureProvider member in _set.Members)
 		{
 			if (ReferenceEquals(member, sender))
+			{
 				merged.AddRange(eventArgs.Diagnostics);
+				snapshots.Add(new DiagnosticsSnapshot(eventArgs.Diagnostics, eventArgs.Version));
+			}
 			else if (_set.Serves(member, eventArgs.DocumentUri))
-				merged.AddRange(member.GetDiagnostics(eventArgs.DocumentUri));
+			{
+				DiagnosticsSnapshot snapshot = member.GetDiagnosticsSnapshot(eventArgs.DocumentUri);
+
+				merged.AddRange(snapshot.Diagnostics);
+				snapshots.Add(snapshot);
+			}
 		}
 
-		handlers.Invoke(this, new DiagnosticsUpdatedEventArgs(eventArgs.DocumentUri, merged));
+		handlers.Invoke(this, new DiagnosticsUpdatedEventArgs(eventArgs.DocumentUri, merged, MergeVersions(snapshots)));
+	}
+
+	private static long? MergeVersions(IEnumerable<DiagnosticsSnapshot> snapshots)
+	{
+		long? oldest = null;
+
+		foreach (DiagnosticsSnapshot snapshot in snapshots)
+		{
+			if (snapshot.Version is not { } version)
+			{
+				// A member that holds diagnostics and states no version leaves the merged set unnumbered, and one that holds none says nothing.
+				if (snapshot.Diagnostics.Count > 0)
+					return null;
+
+				continue;
+			}
+
+			oldest = oldest is { } known ? Math.Min(known, version) : version;
+		}
+
+		return oldest;
 	}
 
 	private void HandleSemanticTokensUpdated(object? sender, SemanticTokensUpdatedEventArgs eventArgs)

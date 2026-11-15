@@ -18,8 +18,8 @@ namespace Nickelony.Samples;
 /// when a split shows the document twice, and the diagnostics are the ones the language session of that pane shows. The editor commands refuse a path
 /// outside the open folder, and the command that runs an editor command by id reaches only the editing commands of a fixed list, because its run is
 /// outside the approval of the bridge. The diagnostics of a file
-/// that no tab shows are the ones the running language servers hold, and the version of the diagnostics of a tab is the version of the document store
-/// when the controller last delivered them.
+/// that no tab shows are the ones the running language servers hold, and the version of the diagnostics of a tab is the version of the text its
+/// producer computed them for when the producer states one, and otherwise the version of the document store when the controller last delivered them.
 /// </remarks>
 internal sealed class SampleEditorContext : IDisposable
 {
@@ -238,7 +238,7 @@ internal sealed class SampleEditorContext : IDisposable
 
 	private void Attach(DocumentUri uri, DiagnosticsController controller)
 	{
-		EventHandler stamp = (_, _) => _ = StampAsync(uri);
+		EventHandler stamp = (_, _) => _ = StampAsync(uri, controller);
 
 		_diagnostics.Attach(uri, controller);
 
@@ -256,10 +256,18 @@ internal sealed class SampleEditorContext : IDisposable
 		_stamps.Remove(uri);
 	}
 
-	// A set that a controller delivers describes the text of the editor at that moment, and the store numbers the text it holds, so the pending edits
-	// are published and the version is read after them. An edit that follows is numbered above the stamp until the controller delivers again.
-	private async Task StampAsync(DocumentUri uri)
+	// A set that a language server pushed names the version of the text it computed the set for, which can be older than the text of the editor
+	// while the provider has not mirrored the latest edit, so the stamp is that version. A set that the pull of a local provider produced describes the
+	// text of the editor at that moment, and the store numbers the text it holds, so the pending edits are published and the version is read after
+	// them. An edit that follows is numbered above the stamp until the controller delivers again.
+	private async Task StampAsync(DocumentUri uri, DiagnosticsController controller)
 	{
+		if (controller.CurrentVersion is { } computedFor)
+		{
+			_stamps[uri] = computedFor;
+			return;
+		}
+
 		string path = SampleDocuments.PathOf(uri);
 
 		await _documents.PublishAsync(path);

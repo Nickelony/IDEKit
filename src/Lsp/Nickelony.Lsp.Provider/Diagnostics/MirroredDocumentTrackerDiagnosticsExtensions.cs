@@ -21,6 +21,23 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 		);
 	}
 
+	/// <summary>Returns the cached diagnostics with the host's version of the text they were computed for.</summary>
+	/// <param name="documents">The tracker of the documents.</param>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <returns>The cached set, or an empty set without a version when none is stored.</returns>
+	/// <remarks>
+	/// The diagnostics and their version come from one read of the cache under the tracker's lock, so they always belong together.
+	/// </remarks>
+	internal static DiagnosticsSnapshot GetDiagnosticsSnapshot(this MirroredDocumentTracker documents, DocumentUri documentUri)
+	{
+		return documents.ReadPayload<DiagnosticsPayloadCache, DiagnosticsSnapshot>(
+			documentUri,
+			slot: s_slot,
+			read: static cache => new DiagnosticsSnapshot(cache.GetProjection(), cache.HostVersion),
+			fallbackValue: DiagnosticsSnapshot.Empty
+		);
+	}
+
 	/// <summary>Returns the cached diagnostics together with the content snapshot their offsets refer to.</summary>
 	/// <param name="documents">The tracker of the documents.</param>
 	/// <param name="documentUri">The URI of the document.</param>
@@ -47,12 +64,16 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 	/// <param name="publishedDiagnostics">The diagnostics payload to cache.</param>
 	/// <param name="expectedDocumentVersion">The tracked document version observed when the payload was parsed.</param>
 	/// <param name="sourceContent">The content snapshot the diagnostic offsets were resolved against.</param>
+	/// <param name="hostVersion">
+	/// The number the host gave the text the payload was computed for, or <see langword="null"/> when the host gave that text none.
+	/// </param>
 	/// <returns><see langword="true"/> when the payload was stored; otherwise, <see langword="false"/>.</returns>
 	internal static bool TryStoreDiagnostics(
 		this MirroredDocumentTracker documents,
 		ParsedDiagnostics publishedDiagnostics,
 		int expectedDocumentVersion,
-		string sourceContent
+		string sourceContent,
+		long? hostVersion = null
 	)
 	{
 		return documents.TryStorePayload(
@@ -68,6 +89,8 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 				// Adopt the projection the payload already computed so the cached read and the published payload share
 				// one owned snapshot instead of projecting the same entries twice.
 				cache.AdoptProjection(publishedDiagnostics.Diagnostics);
+				cache.HostVersion = hostVersion;
+
 				return true;
 			}
 		);

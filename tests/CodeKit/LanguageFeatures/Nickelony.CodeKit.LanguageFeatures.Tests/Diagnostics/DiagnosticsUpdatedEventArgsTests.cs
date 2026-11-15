@@ -37,4 +37,16 @@ public sealed class DiagnosticsUpdatedEventArgsTests
 		var eventArgs = new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), []);
 		Assert.IsEmpty(eventArgs.Diagnostics);
 	}
+
+	[TestMethod]
+	public void Constructor_WithoutAVersion_StatesNone() =>
+		Assert.IsNull(new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), []).Version);
+
+	[TestMethod]
+	public void Constructor_WithAVersion_CarriesIt() =>
+		Assert.AreEqual(7L, new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), [], version: 7).Version);
+
+	[TestMethod]
+	public void Constructor_NegativeVersion_Throws() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), [], version: -1));
 }

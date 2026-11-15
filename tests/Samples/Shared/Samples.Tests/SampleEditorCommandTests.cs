@@ -1,5 +1,8 @@
 using System.IO;
 using System.Text.Json;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
@@ -538,6 +541,77 @@ public sealed class SampleEditorCommandTests
 				Assert.IsLessThan(edited, stale!.Value);
 
 				await WaitForDiagnosticsVersionAsync(workbench, version => version == edited, "The diagnostics did not catch up with the edit.");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetDiagnostics_OfASetAServerComputedBeforeAnEdit_NamesTheTextBeforeTheEditEvenWhenItArrivesAfterTheEdit()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "x  \n";
+				workbench.Tabs.ActivePane = pane;
+
+				var source = new FakeDiagnosticsSource();
+
+				pane.Session.ReplaceLanguage(SampleLanguageFeatures.None with { DiagnosticsSource = source });
+
+				long before = Answer(await RunAsync(workbench, SampleCommandIds.ReadDocument)).GetProperty("version").GetInt64();
+				long edited = Answer(await RunAsync(workbench, SampleCommandIds.ReplaceText, Json(new { oldText = "x", newText = "y" }))).GetProperty("version").GetInt64();
+
+				Assert.IsGreaterThan(before, edited);
+
+				DocumentUri uri = SampleDocuments.UriOf(pane.FilePath);
+				var warning = new Diagnostic(DiagnosticSeverity.Warning, "Trailing whitespace.", new TextRange(1, 2));
+
+				// The server analyzed the text before the edit, and its set arrives after the host applied the edit but before the provider mirrored it,
+				// so the number of the store at the delivery would call the set the answer to the edit.
+				source.Raise(uri, [warning], version: before);
+
+				long? stamped = await WaitForDiagnosticsVersionAsync(workbench, version => version is not null, "The pushed set did not arrive.");
+
+				Assert.AreEqual(before, stamped);
+
+				// The set for the text of the edit names the version of the edit.
+				source.Raise(uri, [warning], version: edited);
+
+				await WaitForDiagnosticsVersionAsync(workbench, version => version == edited, "The set for the edit did not arrive.");
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task GetDiagnostics_OfASetAServerStatesNoVersionFor_NamesTheStoreVersionAtTheDelivery()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Editor.Text = "x  \n";
+				workbench.Tabs.ActivePane = pane;
+
+				var source = new FakeDiagnosticsSource();
+
+				pane.Session.ReplaceLanguage(SampleLanguageFeatures.None with { DiagnosticsSource = source });
+
+				source.Raise(SampleDocuments.UriOf(pane.FilePath), [new Diagnostic(DiagnosticSeverity.Warning, "Trailing whitespace.", new TextRange(1, 2))]);
+
+				long read = Answer(await RunAsync(workbench, SampleCommandIds.ReadDocument)).GetProperty("version").GetInt64();
+
+				await WaitForDiagnosticsVersionAsync(workbench, version => version == read, "A set without a version was not stamped with the store version.");
 			}
 		);
 	}

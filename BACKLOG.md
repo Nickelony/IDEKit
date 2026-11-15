@@ -255,21 +255,6 @@ Both work on both engines under the same options and theme keys as the other mes
 Done when the prompt returns the entered text, rejects text the callback refuses with its message, and cancels on
 Escape, and a host content of two fields validates and returns in both sample heads.
 
-### INTEL-53 - Name the document version that a pushed diagnostics set was computed for
-**Value 55 · M · correctness · Nickelony.CodeKit.LanguageFeatures.Controllers**
-
-`DiagnosticsController` shows a pushed set and raises `Changed`, but neither it nor `IDiagnosticsSource` says which text the producer
-analyzed. The sample stamps `editor.getDiagnostics` with the version of its document store at the moment of the delivery, so a set that a
-server computed for the text before an edit, delivered after the host applied the edit and before the provider mirrored it to the server,
-is stamped with the version of the edit and reads as its answer. `DiagnosticsSource` already drops a payload whose `version` is older than
-the mirrored one, which leaves only that window. Thread the producer's version through `DiagnosticsUpdatedEventArgs`,
-`DiagnosticsController.Current` and the version a pull read, as additive members, and stamp the answer with it; until then the stamp can run
-ahead of the text a set describes by the edits that the provider has not mirrored yet.
-
-Done when the controller, its event and a pull read carry the version the producer computed for, and the sample
-stamps `editor.getDiagnostics` with it, covered by a test that delivers a set computed before an edit after the
-edit.
-
 ### WINDOW-1 - Show the progress of an operation on the taskbar button of Windows
 **Value 50 · M · feature · Nickelony.Toolkit.Windowing**
 

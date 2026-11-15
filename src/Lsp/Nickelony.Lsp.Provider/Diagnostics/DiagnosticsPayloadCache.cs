@@ -21,6 +21,15 @@ internal sealed class DiagnosticsPayloadCache : IPayloadCache
 	internal VersionFencedCache<DiagnosticEntry> Entries { get; } = new();
 
 	/// <summary>
+	/// The number the host gave the text that the cached entries were computed for, or <see langword="null"/> when the host gave that text none.
+	/// </summary>
+	/// <remarks>
+	/// The tracker stores it with the entries under its lock, so a read under the lock sees both from one payload. It is kept beside the entries
+	/// and not in the version fence, because a payload without a version carries none of its own and the fence must not advance for it.
+	/// </remarks>
+	internal long? HostVersion { get; set; }
+
+	/// <summary>
 	/// Returns the shared-diagnostic projection of the cached entries, reusing the previous projection while the cached payload is unchanged.
 	/// </summary>
 	/// <returns>The cached diagnostics in entry order, backed by a read-only collection.</returns>
@@ -52,7 +61,11 @@ internal sealed class DiagnosticsPayloadCache : IPayloadCache
 	}
 
 	/// <inheritdoc/>
-	public void Clear() => Entries.Clear();
+	public void Clear()
+	{
+		Entries.Clear();
+		HostVersion = null;
+	}
 
 	/// <inheritdoc/>
 	public void ResetVersionStamp() => Entries.ResetVersionStamp();

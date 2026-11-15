@@ -912,6 +912,10 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
   [`IDiagnosticsSource` contract](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
   says. `ProjectDiagnosticsSource` drops the result of an analysis that a later change superseded, and the
   language-server provider drops a payload that names another document version than the one it tracks.
+- `CurrentVersion` names the version of the text that `Current` was computed for, which is the number the host
+  gave that text, so a host that tells an agent which text its diagnostics describe reports it and not the
+  version of its store at the delivery. The language-server provider states it, `ProjectDiagnosticsSource` and
+  the answer of a pull state none, and the controller then answers `null`.
 - A set reaches the controller one dispatcher turn after its source raised it, so an edit handled in between shows
   the set shifted until the next set replaces it.
 - Every edit restarts `DiagnosticsControllerOptions.SettleDelay` and cancels the pull in flight, so typing pulls

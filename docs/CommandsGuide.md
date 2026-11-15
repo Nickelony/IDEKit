@@ -1048,7 +1048,9 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   the review both work on the text.
 - **A diagnostics answer names the document version.** An empty list reads the same before and after the analysis of
   an edit has finished, so the answer carries the version the host computed it for, and a caller compares it with the
-  version of its edit before it trusts the list. The version is absent for a document that is not open. With
+  version of its edit before it trusts the list. A host whose source states the version of the text it
+  analyzed, as the language-server provider does, answers that version, which can be older than the edit
+  while the server has not seen it yet. The version is absent for a document that is not open. With
   `GetDocumentVersionAsync`, `editor.getContext` names the version of each open document and `editor.proposeChange`
   names the version after the accepted hunks, in the numbering of the diagnostics, so an agent that used no edit
   command of the host still has a version to compare.

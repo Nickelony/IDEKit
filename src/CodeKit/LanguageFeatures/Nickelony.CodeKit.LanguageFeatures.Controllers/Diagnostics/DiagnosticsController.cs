@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// The newest delivery wins. A pushed set replaces the shown one, and so does the answer of a pull, unless an edit
 /// or a push came after the pull started: the edit makes the pulled text stale, and the push is the producer's newer word, so either cancels the pull
 /// and drops its answer. A pull that fails keeps the shown set and logs the failure. A pushed set that the producer computed for older text is shown
-/// at its offsets in the current text until the next set.
+/// at its offsets in the current text until the next set, and <see cref="CurrentVersion"/> names that text.
 /// </para>
 /// <para>
 /// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the <see cref="DiagnosticsControllerOptions.SettleDelay"/>,
@@ -124,7 +124,7 @@ public sealed partial class DiagnosticsController : IDisposable
 			dispatcher.Post(() => _ = PullAsync());
 	}
 
-	/// <summary>Raised on the dispatcher thread after <see cref="Current"/> changed.</summary>
+	/// <summary>Raised on the dispatcher thread after <see cref="Current"/> and <see cref="CurrentVersion"/> were replaced.</summary>
 	public event EventHandler? Changed;
 
 	/// <summary>
@@ -134,6 +134,17 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// The ranges describe the text the producer saw, so after an edit <see cref="TryGetShownRange"/> answers where each one is shown now.
 	/// </remarks>
 	public IReadOnlyList<Diagnostic> Current { get; private set; } = [];
+
+	/// <summary>
+	/// The version of the text that <see cref="Current"/> was computed for, which is the number the host gave that text,
+	/// or <see langword="null"/> when the set states none.
+	/// </summary>
+	/// <remarks>
+	/// A pushed set carries the version its producer states, so after an edit it can name a text older
+	/// than the one the editor shows now. The set that the answer of a pull produced states none, because the provider read the text of the request,
+	/// which has no number, and so does the empty list before the first delivery and after disposal.
+	/// </remarks>
+	public long? CurrentVersion { get; private set; }
 
 	/// <summary>Finds the shown diagnostic at an offset of the document as it is now.</summary>
 	/// <param name="offset">The zero-based offset in the current document.</param>
@@ -251,7 +262,7 @@ public sealed partial class DiagnosticsController : IDisposable
 		_debouncer.Cancel();
 		_subscription?.Dispose();
 
-		Show([]);
+		Show([], version: null);
 	}
 
 	/// <summary>
@@ -270,12 +281,13 @@ public sealed partial class DiagnosticsController : IDisposable
 		_subscription?.Dispose();
 
 		Current = [];
+		CurrentVersion = null;
 
 		if (_detach is { } detach)
 			CallbackContainment.TryRun(detach, ReportHostCallbackFault);
 	}
 
-	private void HandlePushed(IReadOnlyList<Diagnostic> diagnostics)
+	private void HandlePushed(IReadOnlyList<Diagnostic> diagnostics, long? version)
 	{
 		if (_lifetime.IsDisposed || _isDocumentReplaced)
 			return;
@@ -284,7 +296,7 @@ public sealed partial class DiagnosticsController : IDisposable
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
 
-		Show(diagnostics);
+		Show(diagnostics, version);
 	}
 
 	private async Task PullAsync()
@@ -314,7 +326,7 @@ public sealed partial class DiagnosticsController : IDisposable
 						_dispatcher.Invoke(() =>
 						{
 							if (_lifetime.IsCurrent(generation))
-								Show(diagnostics);
+								Show(diagnostics, version: null);
 						}),
 
 					onFailure: exception =>
@@ -338,7 +350,7 @@ public sealed partial class DiagnosticsController : IDisposable
 		}
 	}
 
-	private void Show(IReadOnlyList<Diagnostic>? diagnostics)
+	private void Show(IReadOnlyList<Diagnostic>? diagnostics, long? version)
 	{
 		// A provider that breaks its contract with a null list or a null entry must not corrupt the shown set.
 		List<Diagnostic> shown = new(diagnostics?.Count ?? 0);
@@ -355,6 +367,8 @@ public sealed partial class DiagnosticsController : IDisposable
 		IReadOnlyList<Diagnostic> current = shown.AsReadOnly();
 
 		Current = current;
+		CurrentVersion = version;
+
 		CallbackContainment.TryRun(() => _showDiagnostics(current), ReportHostCallbackFault);
 		Changed?.Invoke(this, EventArgs.Empty);
 	}

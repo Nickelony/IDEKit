@@ -10,9 +10,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// implements <see cref="IDiagnosticsProvider"/>.
 /// </para>
 /// <para>
-/// A set carries no document version, and a consumer shows it at its offsets in the text as it is now, without mapping it through the edits made
-/// since the producer read the text. A source therefore raises a set only when it describes the text that the host last reported, and it drops a set
-/// that a later edit superseded.
+/// A consumer shows a set at its offsets in the text as it is now, without mapping it through the edits made since the producer read the text.
+/// A source therefore raises a set only when it describes the text that the host last reported, and it drops a set that a later edit superseded.
+/// </para>
+/// <para>
+/// A set also names the version of the text the producer computed it for, which is the number the host gave that text, when the producer knows it:
+/// <see cref="DiagnosticsUpdatedEventArgs.Version"/> and <see cref="DiagnosticsSnapshot.Version"/> carry it. The text the host changed since is newer
+/// than the set, so a host that tells an agent which text its diagnostics describe reports that version and not the one it holds now.
 /// </para>
 /// </remarks>
 public interface IDiagnosticsSource
@@ -28,4 +32,16 @@ public interface IDiagnosticsSource
 	/// <returns>An owned immutable snapshot of the current diagnostics, or an empty list when the source holds none for the document.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri);
+
+	/// <summary>Returns the current diagnostics for a document with the version of the text they were computed for.</summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <returns>
+	/// An owned immutable snapshot of the current diagnostics and their version, with an empty list when the source holds none for the document.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The diagnostics and the version are one read, so they always belong together. The default implementation reads <see cref="GetDiagnostics"/>
+	/// and states no version, which is right for a source whose producer numbers no text.
+	/// </remarks>
+	DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) => new(GetDiagnostics(documentUri), version: null);
 }

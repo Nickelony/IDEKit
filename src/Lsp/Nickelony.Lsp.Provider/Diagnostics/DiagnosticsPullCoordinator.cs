@@ -28,7 +28,7 @@ internal sealed class DiagnosticsPullCoordinator
 	private readonly RequestRunner _requestRunner;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly Func<PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> _mapAndStore;
-	private readonly Action<DocumentUri, IReadOnlyList<Diagnostic>> _raiseUpdated;
+	private readonly Action<DocumentUri, IReadOnlyList<Diagnostic>, long?> _raiseUpdated;
 	private readonly Action<string, IReadOnlyList<DiagnosticPayload>?> _reportUntracked;
 
 	// Runs the superseding per-document pulls: a new pull for a document cancels the previous one, and disposal drains
@@ -46,7 +46,9 @@ internal sealed class DiagnosticsPullCoordinator
 	/// Maps a payload for a tracked document with the provider's policy and stores it, and returns the diagnostics to raise or <see langword="null"/>
 	/// when the payload is dropped.
 	/// </param>
-	/// <param name="raiseUpdated">Raises the update event for a document with its diagnostics.</param>
+	/// <param name="raiseUpdated">
+	/// Raises the update event for a document with its diagnostics and the number the host gave the text they were computed for.
+	/// </param>
 	/// <param name="reportUntracked">
 	/// Reports the diagnostics of a related document that nothing tracks, given its URI as the server sent it, for a host that asks for them.
 	/// </param>
@@ -55,7 +57,7 @@ internal sealed class DiagnosticsPullCoordinator
 		RequestRunner requestRunner,
 		DocumentOperationScheduler scheduler,
 		Func<PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> mapAndStore,
-		Action<DocumentUri, IReadOnlyList<Diagnostic>> raiseUpdated,
+		Action<DocumentUri, IReadOnlyList<Diagnostic>, long?> raiseUpdated,
 		Action<string, IReadOnlyList<DiagnosticPayload>?> reportUntracked
 	)
 	{
@@ -299,7 +301,7 @@ internal sealed class DiagnosticsPullCoordinator
 
 		// A newer report of another source already carries this one, so a stale raise would only show older diagnostics.
 		if (sources.IsLatest(applied))
-			_raiseUpdated(document.HostDocumentUri, diagnostics);
+			_raiseUpdated(document.HostDocumentUri, diagnostics, _context.Documents.GetVersionNumber(document.DocumentUri, document.Version));
 	}
 
 	/// <summary>Determines whether a request-time document snapshot still matches the tracked document.</summary>

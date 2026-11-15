@@ -639,6 +639,13 @@ A rejected payload raises no `DiagnosticsUpdated`. `InvalidateServerSynchronizat
 reports. An unchanged pull report advances the stored result id only while the tracked version still equals
 the snapshot version.
 
+A payload that passed the fence describes the text of the snapshot it was parsed against, also when the server
+stated no version, so the event, the cached set and `GetDiagnosticsSnapshot` name the number the host gave
+that text. The tracker stores the number with the entries under its lock, because the history of tracked
+versions is bounded and a read after more edits could not map the tracked version again. A text the host gave
+no number states none. The composite names the oldest number of its members, because a member that computed
+its set for older text makes the merged set describe that text too.
+
 ## Diagnostics for documents nothing tracks
 
 A server that analyzes a workspace publishes diagnostics for files the host never opened. The provider drops

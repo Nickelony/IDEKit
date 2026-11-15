@@ -70,6 +70,21 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// The read never starts the server, and it returns an empty set before the first diagnostics arrive and after disposal. On a document
+	/// URI whose scheme the profile does not serve the read degrades to an empty set, and the provider logs the URI. The version of the set
+	/// is the <c>documentVersion</c> that <see cref="OpenDocument"/> or <see cref="UpdateDocument"/> stated for the text that the provider
+	/// had mirrored to the server when the diagnostics arrived, also when the host stated newer text since, and <see langword="null"/> for a text
+	/// the host stated no version for. The diagnostics and the version come from one read, and <see cref="DiagnosticsUpdated"/> carries
+	/// the same version.
+	/// </remarks>
+	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return Composition.DiagnosticsSource.GetDiagnosticsSnapshot(documentUri);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
 	/// A session without full semantic-token support never raises <see cref="SemanticTokensUpdated"/> and reads an empty set. On a document
 	/// URI whose scheme the profile does not serve the read degrades to an empty set, and the provider logs the URI. The version of the set
 	/// is the <c>documentVersion</c> that <see cref="OpenDocument"/> or <see cref="UpdateDocument"/> stated for the text the server computed

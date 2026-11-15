@@ -185,6 +185,9 @@ internal sealed class StubFeatureProvider
 	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) =>
 		Run(nameof(GetDiagnostics), [documentUri], (IReadOnlyList<Diagnostic>)[]);
 
+	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) =>
+		Run(nameof(GetDiagnosticsSnapshot), [documentUri], new DiagnosticsSnapshot(GetDiagnostics(documentUri), version: null));
+
 	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri) =>
 		Run(nameof(GetSemanticTokens), [documentUri], SemanticTokensSnapshot.Empty);
 

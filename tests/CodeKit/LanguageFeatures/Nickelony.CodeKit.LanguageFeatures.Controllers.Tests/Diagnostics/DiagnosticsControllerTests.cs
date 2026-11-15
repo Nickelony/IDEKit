@@ -143,6 +143,91 @@ public sealed class DiagnosticsControllerTests
 	}
 
 	[TestMethod]
+	public void PushedSet_NamesTheVersionOfTheTextItsProducerComputedItFor_EvenAfterAnEditSince()
+	{
+		using var host = new Host();
+		using DiagnosticsController controller = host.Create(withProvider: false, withSource: true);
+
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.IsNull(controller.CurrentVersion);
+
+		// The host applied an edit that the producer has not seen, so the set describes the version before it.
+		host.Text = "inserted one two";
+		controller.HandleTextChanged();
+		host.Source.Raise(DocumentUri, [s_pushed], version: 7);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(7L, controller.CurrentVersion);
+		Assert.AreSequenceEqual([s_pushed], [.. controller.Current]);
+	}
+
+	[TestMethod]
+	public void PushedSet_WithoutAVersion_ReplacesTheVersionOfTheEarlierSetWithNone()
+	{
+		using var host = new Host();
+		using DiagnosticsController controller = host.Create(withProvider: false, withSource: true);
+
+		host.Source.Raise(DocumentUri, [s_pushed], version: 7);
+		host.Dispatcher.PumpUntilIdle();
+
+		host.Source.Raise(DocumentUri, [s_pulled]);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.IsNull(controller.CurrentVersion);
+	}
+
+	[TestMethod]
+	public void Creation_WithASource_ShowsTheVersionOfTheSetItAlreadyHolds()
+	{
+		using var host = new Host();
+
+		host.Source.Current[DocumentUri] = [s_pushed];
+		host.Source.Versions[DocumentUri] = 12;
+
+		using DiagnosticsController controller = host.Create(withProvider: false, withSource: true);
+
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(12L, controller.CurrentVersion);
+	}
+
+	[TestMethod]
+	public void PulledSet_StatesNoVersion_AndReplacesTheVersionOfAPushedSet()
+	{
+		using var host = new Host();
+		host.Provider.Answer = [s_pulled];
+
+		using DiagnosticsController controller = host.Create(withSource: true);
+
+		host.Source.Raise(DocumentUri, [s_pushed], version: 7);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(7L, controller.CurrentVersion);
+
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => controller.Current.Count == 1 && controller.Current[0] == s_pulled);
+
+		Assert.IsNull(controller.CurrentVersion);
+	}
+
+	[TestMethod]
+	public void Dispose_ClearsTheVersionWithTheSet()
+	{
+		using var host = new Host();
+		DiagnosticsController controller = host.Create(withProvider: false, withSource: true);
+
+		host.Source.Raise(DocumentUri, [s_pushed], version: 7);
+		host.Dispatcher.PumpUntilIdle();
+
+		controller.Dispose();
+
+		Assert.IsEmpty(controller.Current);
+		Assert.IsNull(controller.CurrentVersion);
+	}
+
+	[TestMethod]
 	public void PushForAnotherDocument_IsIgnored()
 	{
 		using var host = new Host();
@@ -551,13 +636,18 @@ public sealed class DiagnosticsControllerTests
 
 		internal Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> Current { get; } = [];
 
+		internal Dictionary<DocumentUri, long> Versions { get; } = [];
+
 		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
 
 		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) =>
 			Current.TryGetValue(documentUri, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [];
 
-		internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics) =>
-			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics));
+		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) =>
+			new(GetDiagnostics(documentUri), Versions.TryGetValue(documentUri, out long version) ? version : null);
+
+		internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version = null) =>
+			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version));
 	}
 
 	/// <summary>Owns the dispatcher, the provider, the source and the editor hooks one controller test drives.</summary>

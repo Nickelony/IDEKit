@@ -290,6 +290,90 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public void DiagnosticsUpdated_NamesTheOldestVersionTheMembersState()
+	{
+		Diagnostic held = Warning("held by the first");
+		Diagnostic raised = Warning("raised by the second");
+
+		StubFeatureProvider first = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([held], version: 5));
+		StubFeatureProvider second = Member();
+
+		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
+
+		DiagnosticsUpdatedEventArgs? update = null;
+		composite.DiagnosticsUpdated += (_, eventArgs) => update = eventArgs;
+
+		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [raised], version: 7));
+
+		// The first member computed its set for the text numbered 5, so the merged set describes that text too.
+		Assert.AreEqual(5L, update!.Version);
+		Assert.AreSequenceEqual([held, raised], update.Diagnostics);
+	}
+
+	[TestMethod]
+	public void DiagnosticsUpdated_WhenAMemberThatHoldsDiagnosticsStatesNoVersion_StatesNone()
+	{
+		Diagnostic held = Warning("held by the first");
+		Diagnostic raised = Warning("raised by the second");
+
+		StubFeatureProvider first = Member().Return("GetDiagnostics", (IReadOnlyList<Diagnostic>)[held]);
+		StubFeatureProvider second = Member();
+
+		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
+
+		DiagnosticsUpdatedEventArgs? update = null;
+		composite.DiagnosticsUpdated += (_, eventArgs) => update = eventArgs;
+
+		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [raised], version: 7));
+
+		Assert.IsNull(update!.Version);
+	}
+
+	[TestMethod]
+	public void DiagnosticsUpdated_AMemberThatHoldsNothingAndStatesNoVersion_SaysNothingAboutTheText()
+	{
+		StubFeatureProvider first = Member();
+		StubFeatureProvider second = Member();
+
+		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
+
+		DiagnosticsUpdatedEventArgs? update = null;
+		composite.DiagnosticsUpdated += (_, eventArgs) => update = eventArgs;
+
+		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [Warning("raised by the second")], version: 7));
+
+		Assert.AreEqual(7L, update!.Version);
+	}
+
+	[TestMethod]
+	public void GetDiagnosticsSnapshot_JoinsTheMembersAndNamesTheOldestVersion()
+	{
+		Diagnostic fromFirst = Warning("from the first");
+		Diagnostic fromSecond = Warning("from the second");
+
+		StubFeatureProvider first = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([fromFirst], version: 9));
+		StubFeatureProvider second = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([fromSecond], version: 6));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
+
+		DiagnosticsSnapshot snapshot = composite.GetDiagnosticsSnapshot(s_document);
+
+		Assert.AreSequenceEqual([fromFirst, fromSecond], snapshot.Diagnostics);
+		Assert.AreEqual(6L, snapshot.Version);
+	}
+
+	[TestMethod]
+	public void GetDiagnosticsSnapshot_WithoutAnyDiagnostics_IsEmptyWithoutAVersion()
+	{
+		using var composite = new CompositeLanguageServerFeatureProvider([Member(), Member()]);
+
+		DiagnosticsSnapshot snapshot = composite.GetDiagnosticsSnapshot(s_document);
+
+		Assert.IsEmpty(snapshot.Diagnostics);
+		Assert.IsNull(snapshot.Version);
+	}
+
+	[TestMethod]
 	public void SemanticTokens_ComeFromTheFirstMemberThatHoldsSome_AndTheEventCarriesThem()
 	{
 		var token = new SemanticToken(new TextRange(0, 3), "keyword", []);

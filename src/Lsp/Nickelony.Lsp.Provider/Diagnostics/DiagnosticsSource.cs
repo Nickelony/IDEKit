@@ -97,15 +97,18 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	}
 
 	/// <inheritdoc/>
-	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
+	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => GetDiagnosticsSnapshot(documentUri).Diagnostics;
+
+	/// <inheritdoc/>
+	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
 	{
 		if (_context.Disposal.IsDisposed)
-			return [];
+			return DiagnosticsSnapshot.Empty;
 
 		if (!_context.AcceptsDocument(documentUri, "Diagnostics read"))
-			return [];
+			return DiagnosticsSnapshot.Empty;
 
-		return _context.Documents.GetDiagnostics(documentUri);
+		return _context.Documents.GetDiagnosticsSnapshot(documentUri);
 	}
 
 	/// <summary>Queues a pull-diagnostics request for a document that was synchronized or reopened.</summary>
@@ -147,8 +150,11 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 
 	/// <summary>Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new URI.</summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
-	public void RaiseUpdatedForRename(DocumentUri documentUri) =>
-		_events.RaiseDiagnosticsUpdated(_context.Documents.GetHostDocumentUri(documentUri), _context.Documents.GetDiagnostics(documentUri));
+	public void RaiseUpdatedForRename(DocumentUri documentUri)
+	{
+		DiagnosticsSnapshot cached = _context.Documents.GetDiagnosticsSnapshot(documentUri);
+		_events.RaiseDiagnosticsUpdated(_context.Documents.GetHostDocumentUri(documentUri), cached.Diagnostics, cached.Version);
+	}
 
 	/// <summary>Cancels the in-flight pull for one document and drops the result id threaded for it.</summary>
 	/// <param name="documentUri">The document.</param>
@@ -200,7 +206,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		if (_context.Disposal.IsDisposed || diagnostics is null)
 			return;
 
-		_events.RaiseDiagnosticsUpdated(document.HostDocumentUri, diagnostics);
+		_events.RaiseDiagnosticsUpdated(document.HostDocumentUri, diagnostics, HostVersionOf(document));
 	}
 
 	/// <summary>Reports the diagnostics a server sent for a document that nothing tracks, when the options ask for them.</summary>
@@ -304,6 +310,13 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		);
 	}
 
+	/// <summary>Returns the number the host gave the text of a tracked snapshot, which is the text a payload accepted for it describes.</summary>
+	/// <remarks>
+	/// A payload is accepted only when it names the snapshot's version or none, and the store fences it against that version, so the host's number
+	/// of the snapshot is the number of the text the diagnostics were computed for, also for a server that states no version.
+	/// </remarks>
+	private long? HostVersionOf(MirroredDocumentSnapshot document) => _context.Documents.GetVersionNumber(document.DocumentUri, document.Version);
+
 	private ReadOnlyCollection<Diagnostic>? MapAndStorePayload(PublishDiagnosticsParams parameters, MirroredDocumentSnapshot document)
 	{
 		if (_diagnosticMappingPolicy is not { } policy)
@@ -334,7 +347,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		if (_context.Disposal.IsDisposed)
 			return null;
 
-		if (!_context.Documents.TryStoreDiagnostics(publishedDiagnostics, document.Version, document.Content))
+		if (!_context.Documents.TryStoreDiagnostics(publishedDiagnostics, expectedDocumentVersion: document.Version, sourceContent: document.Content, hostVersion: HostVersionOf(document)))
 		{
 			_context.Logger.LogDebug(
 				"{DisplayName} diagnostics payload for '{DocumentUri}' was superseded before it could be stored and was dropped.",

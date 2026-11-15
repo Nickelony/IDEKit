@@ -18,7 +18,8 @@ public sealed class DiagnosticsPullCoordinatorTests
 		internal TestHost(
 			bool supportsPullDiagnostics = true,
 			Func<IReadOnlyList<Diagnostic>?>? mapped = null,
-			Action<PublishDiagnosticsParams>? stored = null
+			Action<PublishDiagnosticsParams>? stored = null,
+			long? hostVersion = null
 		)
 		{
 			Client = new FakeLanguageServerClient { SupportsPullDiagnostics = supportsPullDiagnostics };
@@ -29,7 +30,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 			Context = context;
 			Path = TestPaths.Script("pull.lua");
 
-			Context.Documents.Synchronize(Path, "local a = 1", leases: DocumentLeaseKinds.Open);
+			Context.Documents.Synchronize(filePath: Path, content: "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: hostVersion);
 			Document = Context.Documents.GetDocumentSnapshot(Path) ?? throw new InvalidOperationException("The document should be tracked.");
 
 			Coordinator = new DiagnosticsPullCoordinator(
@@ -43,7 +44,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 					return (mapped ?? (static () => []))();
 				},
 
-				raiseUpdated: (path, _) => Raised.Add(path),
+				raiseUpdated: (path, _, version) => Raised.Add((path, version)),
 				reportUntracked: static (_, _) => { }
 			);
 		}
@@ -58,7 +59,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 		internal DiagnosticsPullCoordinator Coordinator { get; }
 
-		internal List<DocumentUri> Raised { get; } = [];
+		internal List<(DocumentUri Path, long? Version)> Raised { get; } = [];
 
 		internal async Task<JsonElement> PullAsync(int expectedRequestCount)
 		{
@@ -95,7 +96,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));
 
-		Assert.AreSequenceEqual([DocumentUri.FromLocalPath(fixture.Path).ToString()], [.. fixture.Raised.Select(static uri => uri.ToString())]);
+		Assert.AreSequenceEqual([DocumentUri.FromLocalPath(fixture.Path).ToString()], [.. fixture.Raised.Select(static raised => raised.Path.ToString())]);
 
 		JsonElement parameters = await fixture.PullAsync(expectedRequestCount: 1);
 
@@ -116,7 +117,27 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 		fixture.Coordinator.ApplyReportCore(document, FullReport("r1"));
 
-		Assert.AreSequenceEqual([TestDocumentUris.Of("host-id")], [.. fixture.Raised]);
+		Assert.AreSequenceEqual([TestDocumentUris.Of("host-id")], [.. fixture.Raised.Select(static raised => raised.Path)]);
+	}
+
+	[TestMethod]
+	public void ApplyReportCore_RaisesTheUpdateWithTheNumberTheHostGaveTheTextItPulledFor()
+	{
+		using var fixture = new TestHost(hostVersion: 41);
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));
+
+		Assert.AreEqual(41L, Assert.ContainsSingle(fixture.Raised).Version);
+	}
+
+	[TestMethod]
+	public void ApplyReportCore_ForATextTheHostNumberedNone_RaisesTheUpdateWithoutAVersion()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));
+
+		Assert.IsNull(Assert.ContainsSingle(fixture.Raised).Version);
 	}
 
 	[TestMethod]
