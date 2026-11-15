@@ -175,6 +175,19 @@ band of its own above the first row while it is open, so no row hides behind it.
 Done when the first row of a filtered list is visible and reachable with the pointer in a list as narrow as the file
 explorer of the samples, in each engine, covered by a layout test.
 
+### EDITOR-235 - Draw a code lens smaller than the text and center it in its row
+**Value 50 · S · feature · Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
+
+`CodeLensGenerator` draws each title as a `TextBlock` at the font size of the editor in a row one editor line tall,
+and places it from the line metrics of the editor, so on Avalonia the title sits off the middle of its row.
+Visual Studio Code draws a lens at 90 percent of the editor font through `editor.codeLensFontSize` and has an
+`editor.codeLensFontFamily`, and Visual Studio gives CodeLens a smaller font of its own. `CodeLensDisplayOptions`
+gains a scale of the editor font size, which defaults to 0.9, and a font family, which defaults to the editor's; the
+row is as tall as the scaled title needs, and the title is centered in it by its measured size in every binding.
+
+Done when the options are in every binding, a test pins the row height and the centered title at the default and at
+a scale of 1, and the samples show the smaller lens centered in each head.
+
 ### REPO-37 - Run the documentation pass over the comments and pages
 **Value 45 · XL · docs · Repository**
 
