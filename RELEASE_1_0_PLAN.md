@@ -1022,7 +1022,8 @@ renamed or moved public member joins the break list of 10.4.
   under Windows high contrast of the Avalonia message box buttons and the WPF selected text.
 - [x] **9.18 (INTEL-53)** A diagnostics set names the document version it was computed for. Status:
   `27d058f04` (gate m79).
-- [ ] **9.19 (WINDOW-1)** Taskbar progress on Windows; macOS and Linux are WINDOW-2.
+- [x] **9.19 (WINDOW-1)** Taskbar progress on Windows; macOS and Linux are WINDOW-2. Status: `f2f445ffb` (gate
+  m79).
 - [ ] **9.20 (WS-67)** The walkers skip an entry with a link target instead of every reparse point, so a synced
   folder lists in every process.
 - [ ] **9.21 (MSGBOX-3)** A text prompt and a host content slot in the message box, on both engines.
