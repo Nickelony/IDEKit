@@ -1,6 +1,7 @@
 #if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 using Nickelony.CodeKit.Editor.Avalonia.Brackets;
+using Nickelony.CodeKit.Editor.Avalonia.CharacterMarks;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
@@ -17,6 +18,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia;
 using System.Windows;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.Brackets;
+using Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
@@ -264,6 +266,15 @@ public static class EditorResourceKeys
 
 	/// <summary>The background of the bracket at the caret and its partner.</summary>
 	public static ResourceKey BracketPairColorizerMatchBrush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerMatchBrush));
+
+	/// <summary>The color of the label inside the box of a marked character.</summary>
+	public static ResourceKey CharacterMarkRendererForeground { get; } = Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererForeground));
+
+	/// <summary>The fill of the box of a marked character.</summary>
+	public static ResourceKey CharacterMarkRendererBackground { get; } = Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererBackground));
+
+	/// <summary>The color of the border of the box of a marked character.</summary>
+	public static ResourceKey CharacterMarkRendererBorderBrush { get; } = Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererBorderBrush));
 
 	/// <summary>The fill of the bookmark icon.</summary>
 	public static ResourceKey BookmarkMarginIconBrush { get; } = Create(typeof(BookmarkMargin), nameof(BookmarkMarginIconBrush));

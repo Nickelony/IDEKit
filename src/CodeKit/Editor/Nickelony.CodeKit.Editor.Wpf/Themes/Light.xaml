@@ -84,6 +84,11 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerUnmatchedBrush}" Color="#E54B4B" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BracketPairColorizerMatchBrush}" Color="#60808080" />
 
+	<!-- CharacterMarkRenderer -->
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.CharacterMarkRendererForeground}" Color="#6B5700" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.CharacterMarkRendererBackground}" Color="#26BD9B03" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.CharacterMarkRendererBorderBrush}" Color="#BD9B03" />
+
 	<!-- BookmarkMargin -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.BookmarkMarginIconBrush}" Color="#E6A23C" />
 

@@ -45,6 +45,17 @@ Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.Pairs.get -> System.C
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.Pairs.set -> void
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.UnmatchedBrush.get -> System.Windows.Media.Brush!
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.UnmatchedBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.CharacterMarkRenderer(ICSharpCode.AvalonEdit.Editing.TextArea! textArea) -> void
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.Comments.get -> Nickelony.CodeKit.Editor.Scanning.CommentSyntax
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.Comments.set -> void
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.Dispose() -> void
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.Draw(ICSharpCode.AvalonEdit.Rendering.TextView! textView, System.Windows.Media.DrawingContext! drawingContext) -> void
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.Layer.get -> ICSharpCode.AvalonEdit.Rendering.KnownLayer
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.MaxTextLength.get -> int
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.MaxTextLength.set -> void
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.Options.get -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions!
+Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.Options.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticTagColorizer
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticTagColorizer.ApplySegments(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
 Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticTagColorizer.ClearSegments() -> void
@@ -221,6 +232,8 @@ Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextDocumentSnapshot(ICSh
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextLength.get -> int
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
+override Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.ConstructElement(int offset) -> ICSharpCode.AvalonEdit.Rendering.VisualLineElement?
+override Nickelony.CodeKit.Editor.Wpf.CharacterMarks.CharacterMarkRenderer.GetFirstInterestedOffset(int startOffset) -> int
 override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.ToString() -> string!
@@ -502,6 +515,9 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerDepth
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerMatchBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.BracketPairColorizerUnmatchedBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.ChangeMarkerMarginMarkerBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.CharacterMarkRendererBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.CharacterMarkRendererBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.CharacterMarkRendererForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticsRendererErrorBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticsRendererHintBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticsRendererInformationBrush.get -> System.Windows.ComponentResourceKey!

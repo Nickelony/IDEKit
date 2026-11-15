@@ -524,6 +524,30 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 - `codeEditor.MoveToMatchingBracket(syntax)` moves the caret to the partner of the bracket it touches, on the same
   side, and returns `false` where the caret touches no bracket with a partner. The samples bind Ctrl+Shift+\.
 
+## Character marks
+
+`CharacterMarkRenderer` draws each bidirectional control, invisible character and no-break space of a text view as a
+box that holds its short name, and shows its code point and name in a tooltip while the pointer is over the box:
+
+```csharp
+var renderer = new CharacterMarkRenderer(editor.TextArea)
+{
+    Comments = luaSyntax,
+    Options = CharacterMarkOptions.Default with { MarkNoBreakSpaces = false, MarkInStrings = false },
+};
+```
+
+- The renderer adds itself to the element generators and the background renderers of the text view, so it needs no
+  other call. `Dispose` removes it and closes its tooltip.
+- A mark replaces the character on the screen only. The text of the document, the caret stops, the selection and the
+  clipboard keep the character.
+- Each kind of character has an option of its own in `CharacterMarkOptions`, and `MarkInComments` and `MarkInStrings`
+  leave out a scope that the [comment syntax](EditorGuide.md#character-marks) in `Comments` finds.
+- The colors are the keys `CharacterMarkRendererForeground`, `CharacterMarkRendererBackground` and
+  `CharacterMarkRendererBorderBrush`, which the text view resolves, so a theme switch repaints the boxes.
+- The scan runs once per document version, and a document longer than `MaxTextLength` shows no marks.
+- Use the renderer on the thread of its text view.
+
 ## Line commands
 
 `ApplyLineEdit` duplicates, moves, joins, deletes, starts, sorts, reverses, deduplicates or trims the lines of the editor's

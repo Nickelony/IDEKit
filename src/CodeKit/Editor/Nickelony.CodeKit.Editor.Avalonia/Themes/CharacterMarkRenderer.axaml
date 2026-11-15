@@ -1,0 +1,22 @@
+<!-- The Light, Dark and HighContrast values of the keys of CharacterMarkRenderer, which draw the box of a marked character. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="CharacterMarkRendererForeground" Color="#6B5700" />
+			<SolidColorBrush x:Key="CharacterMarkRendererBackground" Color="#26BD9B03" />
+			<SolidColorBrush x:Key="CharacterMarkRendererBorderBrush" Color="#BD9B03" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="CharacterMarkRendererForeground" Color="#E2C541" />
+			<SolidColorBrush x:Key="CharacterMarkRendererBackground" Color="#33BD9B03" />
+			<SolidColorBrush x:Key="CharacterMarkRendererBorderBrush" Color="#BD9B03" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="CharacterMarkRendererForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="CharacterMarkRendererBackground" Color="#33FFFFFF" />
+			<SolidColorBrush x:Key="CharacterMarkRendererBorderBrush" Color="#FFFFFF" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

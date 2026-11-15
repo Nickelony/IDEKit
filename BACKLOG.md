@@ -215,21 +215,6 @@ round-trip the text form and refuse a document of the earlier schema version, th
 that one layout causes, a character stroke of a punctuation key shows its layout label, and both samples bind a
 positional chord.
 
-### EDITOR-233 - Mark invisible and bidirectional control characters
-**Value 60 · M · feature · Nickelony.CodeKit.Editor and the editor bindings**
-
-Nothing looks for characters that make source read differently from how it compiles: bidirectional control
-characters (U+202A to U+202E and U+2066 to U+2069, the characters of the "Trojan Source" attack), zero-width and
-other invisible characters (U+200B, U+200C, U+200D, U+2060, and U+FEFF inside a line), and a no-break space where
-a space was meant. A scanner in `Nickelony.CodeKit.Editor` returns the ranges of a text with their kind, as
-`CommentOperations.EnumerateComments` returns comment spans, and a renderer per editor binding draws a box or a
-replacement glyph over each range, with a hover that names the code point. Each kind has an option of its own and
-the scanner returns only the kinds a host enables, so a kind added later, such as the letters of EDITOR-234,
-reaches no host that did not ask for it. An option can leave out comments or strings.
-
-Done when the scanner has tests over each kind and over the comment and string exclusions, and both bindings draw
-the mark and its hover in the sample.
-
 ### MSGBOX-3 - A text prompt and a host content slot in the message box
 **Value 60 · M · feature · Nickelony.Toolkit.MessageBox**
 
@@ -498,12 +483,10 @@ heads, and a test pins each mapped key.
 **Value 55 · M · feature · Nickelony.CodeKit.Editor**
 
 A letter of another script that looks like a Latin one, such as the Cyrillic `а` in place of `a`, makes an
-identifier read as another. A kind of EDITOR-233, off by default, marks it from a table of letters and the Latin
-letters they imitate, which the package carries as data from the Unicode confusables list. A letter common in a
-locale that the host names is exempt, because Visual Studio Code found that without that rule every Cyrillic string
-of a Russian program is marked.
-
-Depends on EDITOR-233.
+identifier read as another. A new `CharacterMarkKind` with an option of its own in `CharacterMarkOptions`, off by
+default, marks it from a table of letters and the Latin letters they imitate, which the package carries as data from
+the Unicode confusables list. A letter common in a locale that the host names is exempt, because Visual Studio Code
+found that without that rule every Cyrillic string of a Russian program is marked.
 
 Done when the kind marks a confusable letter in an identifier, leaves a host's locale letters alone, and draws in
 both bindings.

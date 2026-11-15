@@ -189,6 +189,9 @@ every color key below, so a host overrides one by name as [Change a few keys](#c
 | `BracketPairColorizer` | `BracketPairColorizerDepth3Brush` | The color of a matched bracket at the third nesting depth, after which the colors repeat from the first |
 | `BracketPairColorizer` | `BracketPairColorizerUnmatchedBrush` | The color of a bracket that has no partner |
 | `BracketPairColorizer` | `BracketPairColorizerMatchBrush` | The background of the bracket at the caret and its partner |
+| `CharacterMarkRenderer` | `CharacterMarkRendererForeground` | The color of the label inside the box of a marked character |
+| `CharacterMarkRenderer` | `CharacterMarkRendererBackground` | The fill of the box of a marked character |
+| `CharacterMarkRenderer` | `CharacterMarkRendererBorderBrush` | The color of the border of the box of a marked character |
 | `BookmarkMargin` | `BookmarkMarginIconBrush` | The fill of the bookmark icon |
 | `ChangeMarkerMargin` | `ChangeMarkerMarginMarkerBrush` | The fill of the bar that marks a changed line |
 | `LineStatusIconMarginBase` | `LineStatusIconMarginIconBrush` | The fill of the icon of a line-status margin that has no key of its own |

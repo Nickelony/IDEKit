@@ -45,6 +45,17 @@ Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Pairs.get -> Sys
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Pairs.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.UnmatchedBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.UnmatchedBrush.set -> void
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.CharacterMarkRenderer(AvaloniaEdit.Editing.TextArea! textArea) -> void
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Comments.get -> Nickelony.CodeKit.Editor.Scanning.CommentSyntax
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Comments.set -> void
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Draw(AvaloniaEdit.Rendering.TextView! textView, Avalonia.Media.DrawingContext! drawingContext) -> void
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.MaxTextLength.get -> int
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.MaxTextLength.set -> void
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Options.get -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions!
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Options.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer.ApplySegments(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer.ClearSegments() -> void
@@ -221,6 +232,8 @@ Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.TextDocumentSnapshot
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.TextLength.get -> int
 override Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.OnIconClicked(AvaloniaEdit.Rendering.VisualLine! visualLine, Avalonia.Point position) -> bool
+override Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.ConstructElement(int offset) -> AvaloniaEdit.Rendering.VisualLineElement?
+override Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.GetFirstInterestedOffset(int startOffset) -> int
 override Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.Render(Avalonia.Media.DrawingContext! context) -> void
 override Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.GetHashCode() -> int
@@ -491,6 +504,9 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizer
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizerMatchBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.BracketPairColorizerUnmatchedBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.ChangeMarkerMarginMarkerBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.CharacterMarkRendererBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.CharacterMarkRendererBorderBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.CharacterMarkRendererForeground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticsRendererErrorBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticsRendererHintBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticsRendererInformationBrush.get -> string!

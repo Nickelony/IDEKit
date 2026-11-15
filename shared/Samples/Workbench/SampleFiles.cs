@@ -22,6 +22,7 @@ internal sealed class SampleFiles
 	internal const string CSharpFileName = "Sample.cs";
 	internal const string CSharpProjectFileName = "Sample.csproj";
 	internal const string VisualBasicFileName = "Sample.vb";
+	internal const string CharacterMarksFileName = "marks.txt";
 	internal const string KeyBindingsFileName = "keybindings.json";
 	internal const string QuickPickRecentsFileName = "quickpick.json";
 
@@ -108,6 +109,7 @@ internal sealed class SampleFiles
 		2. Open `lib/util.lua` and rename the folder `lib` in the explorer: the open tab follows.
 		3. Split a tab with *View > Split editor* and type in either half.
 		4. Write TODO or FIXME in this file or in any other Markdown or text file: each open editor of such a file marks it.
+		5. Open `marks.txt`: each invisible character, no-break space and bidirectional control shows as a box, and a hover names it.
 
 		| File | Language features |
 		| --- | --- |
@@ -149,6 +151,14 @@ internal sealed class SampleFiles
 		    End Sub
 		End Module
 		""";
+
+	// The invisible characters are written as escapes, so this source file holds none of them.
+	private const string CharacterMarksTemplate =
+		"Every marked character below shows as a box with its short name, and a hover on the box names its code point.\n"
+		+ "\n"
+		+ "A zero-width space inside a word: invis\u200Bible\n"
+		+ "A no-break space in a price: 100\u00A0EUR\n"
+		+ "A right-to-left override that reorders what follows: txt.\u202Egnp.exe\u2069\n";
 
 	// Three versions of one text for the merge view: both sides changed the version and one highlight to different text, which makes two
 	// conflicts, and each side also changed lines the other left alone.
@@ -258,6 +268,7 @@ internal sealed class SampleFiles
 		WriteWhenMissing(CSharpPath, CSharpTemplate);
 		WriteWhenMissing(Path.Combine(Root, CSharpProjectFileName), CSharpProjectTemplate());
 		WriteWhenMissing(VisualBasicPath, VisualBasicTemplate);
+		WriteWhenMissing(Path.Combine(Root, CharacterMarksFileName), CharacterMarksTemplate);
 		WriteWhenMissing(Path.Combine(Root, "merge", "base.txt"), MergeBaseTemplate);
 		WriteWhenMissing(Path.Combine(Root, "merge", "current.txt"), MergeCurrentTemplate);
 		WriteWhenMissing(Path.Combine(Root, "merge", "incoming.txt"), MergeIncomingTemplate);

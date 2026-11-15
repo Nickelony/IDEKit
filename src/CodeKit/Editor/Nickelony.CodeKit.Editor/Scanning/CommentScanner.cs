@@ -93,11 +93,17 @@ internal ref struct CommentScanner
 	/// </summary>
 	internal readonly bool IsInCode => !IsInNonCodeState && !_delimiterConsumed;
 
+	/// <summary>Whether the most recent move left the scanner inside a comment, which counts the pending characters of a delimiter.</summary>
+	internal readonly bool IsInComment => _commentState != CommentStates.None;
+
+	/// <summary>Whether the most recent move left the scanner inside a string literal, which counts the pending characters of a closer.</summary>
+	internal readonly bool IsInString => _strings.IsInString || _strings.HasPendingCloserCharacter;
+
 	/// <summary>
 	/// Whether the scanner sits inside a string or a comment, counting the string state's pending closing-delimiter characters as content;
 	/// <see cref="IsInCode"/> adds the one-shot delimiter flag on top.
 	/// </summary>
-	private readonly bool IsInNonCodeState => _commentState != CommentStates.None || _strings.IsInString || _strings.HasPendingCloserCharacter;
+	private readonly bool IsInNonCodeState => IsInComment || IsInString;
 
 	/// <summary>The index where a line comment started during the most recent move, or <c>-1</c> when none started.</summary>
 	internal int LineCommentStartIndex { get; private set; }

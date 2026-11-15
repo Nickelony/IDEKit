@@ -325,6 +325,23 @@ indentation, as the [editor conventions](#editor-conventions) state.
   of the partner as the caret was on of the bracket it touched, so a second call goes back. A caret that touches no
   bracket, or one without a partner, stays.
 
+## Character marks
+
+`CharacterMarkOperations.Scan` finds the characters that make source read differently from how it compiles and returns
+each as a `CharacterMark` with its offset, the character and its `CharacterMarkKind`.
+
+- **Each kind has an option of its own.** `CharacterMarkOptions` turns a kind on or off, and the scan returns only the
+  kinds that are on, so a kind that a later release adds reaches no host that did not turn it on.
+- **A byte order mark at the start of the text is the signature of the file.** The scan leaves it unmarked and marks
+  one anywhere else, including the start of a later line.
+- **Comments and strings can be left out.** `MarkInComments` and `MarkInStrings` read the `CommentSyntax` the scan is
+  given, and a `default` syntax has neither, so nothing is left out.
+- **A mark names its character.** `CodePoint` is the Unicode notation, such as `U+202E`, `Name` is the Unicode name,
+  `Label` is the short name that a renderer draws in the character's place, and `Description` joins the code point and
+  the name for a hover.
+- **A renderer finds a mark by offset.** `FindFirstAtOrAfter` and `FindAt` search the list by bisection, so a renderer
+  visits only the marks of the lines it paints.
+
 ## Language configuration
 
 `LanguageConfigurationParser.Parse` reads the `language-configuration.json` format of Visual Studio Code into a

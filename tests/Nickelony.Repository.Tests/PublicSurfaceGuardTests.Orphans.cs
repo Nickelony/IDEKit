@@ -837,6 +837,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
 		("CodeKit.Editor: AutoClosingPairKind", "adopter: tomb-gate4 TextEditorBase sets it on the quote pairs it configures."),
+		("CodeKit.Editor: CharacterMarkKind", "scenario: A host that filters or counts the marks of a scan reads the kind of each from its CharacterMark (EditorGuide)."),
 		("CodeKit.Editor: CommentKind", "scenario: A host that scans comments reads it from a CommentSpan (EditorGuide)."),
 
 		(

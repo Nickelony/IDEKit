@@ -33,7 +33,7 @@ public sealed class SampleWindowWorkspaceTests
 			async window =>
 			{
 				// The window opens the folder lib, so its file is the row below it once the folder has loaded.
-				string[] expected = ["lib", "util.lua", "merge", "README.md", "Sample.cs", "Sample.csproj", "sample.lua", "Sample.vb", "settings.json"];
+				string[] expected = ["lib", "util.lua", "merge", "marks.txt", "README.md", "Sample.cs", "Sample.csproj", "sample.lua", "Sample.vb", "settings.json"];
 
 				await SampleTestHost.WaitUntilAsync(
 					() => window.Workbench.ExplorerLabels().SequenceEqual(expected),

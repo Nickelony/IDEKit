@@ -1,6 +1,7 @@
 global using Nickelony.CodeKit.Editor.AutoClosing;
 global using Nickelony.CodeKit.Editor.Bookmarks;
 global using Nickelony.CodeKit.Editor.Brackets;
+global using Nickelony.CodeKit.Editor.CharacterMarks;
 global using Nickelony.CodeKit.Editor.Comments;
 global using Nickelony.CodeKit.Editor.FindReplace;
 global using Nickelony.CodeKit.Editor.Formatting;

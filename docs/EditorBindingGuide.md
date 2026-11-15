@@ -117,6 +117,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Comment and string scanning** (`Editor.Scanning`): `CommentOperations`.
 - **Line comments** (`Editor.Comments`): `LineCommentPlanner`, `BlockCommentPlanner` and `CommentContinuationPlanner`.
 - **Brackets** (`Editor.Brackets`): `BracketOperations`.
+- **Character marks** (`Editor.CharacterMarks`): `CharacterMarkOperations`.
 - **Line commands** (`Editor.LineEditing`): `LineEditPlanner`.
 - **Navigation identity and history** (`Editor.Navigation`): `NavigationLocation`, `NavigationHistory` and `CodeEditor.AttachNavigationHistory`.
 - **Line-status contracts** (`Editor.LineStatus`): `ILineStatusSource`.
@@ -205,6 +206,7 @@ binding is free to arrange them differently.
 | Edit-target adapter | `TextEditorEditTarget` (base, internal; the adapter hands it out as `CodeEditor.EditTarget`) | `ITextEditVersionTarget` (`CodeKit.Text.Editing`) |
 | Auto-closing input service | `AutoClosingService` (base) | `AutoClosingPlanner` (`Editor.AutoClosing`) |
 | Bracket pair colors | `BracketPairColorizer` (base) | `BracketOperations` (`Editor.Brackets`), `CommentSyntax` (`Editor.Scanning`) |
+| Character marks | `CharacterMarkRenderer` (base) | `CharacterMarkOperations` (`Editor.CharacterMarks`), `CommentSyntax` (`Editor.Scanning`) |
 | On-type formatting attachment | `FormattingServiceExtensions.AttachOnTypeFormatting` (language features) | `FormattingService` (`Controllers.Formatting`), `IOnTypeFormattingProvider` (`LanguageFeatures.Formatting`) |
 | Pointer-to-offset helpers | `TextAreaExtensions` and `TextEditorNavigationExtensions` (base) | none - they map a point through the layout of the text view |
 | Navigation history reporting | `NavigationHistoryObserver` (base) | `NavigationHistory`, `CodeEditorNavigationExtensions.AttachNavigationHistory` (`Editor.Navigation`) |

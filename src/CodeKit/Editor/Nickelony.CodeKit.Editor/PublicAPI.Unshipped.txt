@@ -662,6 +662,10 @@ override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.GetHashCode() -
 override Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Brackets.BracketPair.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Brackets.BracketToken.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.ToString() -> string!
 override Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.GetHashCode() -> int
@@ -866,6 +870,8 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.Brackets.BracketPair.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Brackets.BracketToken.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Brackets.BracketToken.ToString() -> string
+~override Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Comments.BlockCommentPlan.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Comments.BlockCommentRequest.Equals(object obj) -> bool
@@ -1657,6 +1663,40 @@ static Nickelony.CodeKit.Editor.Formatting.SavePassRequest.operator ==(Nickelony
 ~override Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Formatting.SavePassRequest.ToString() -> string
 Nickelony.CodeKit.Editor.Brackets.CodeEditorBracketExtensions
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Character.get -> char
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Character.init -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.CharacterMark() -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.CharacterMark(int Offset, char Character, Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind Kind) -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.CodePoint.get -> string!
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Deconstruct(out int Offset, out char Character, out Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind Kind) -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Description.get -> string!
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Equals(Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark other) -> bool
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Kind.get -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Kind.init -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Label.get -> string!
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Name.get -> string?
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Offset.get -> int
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.Offset.init -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind.BidirectionalControl = 0 -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind.Invisible = 1 -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind.NoBreakSpace = 2 -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkKind
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOperations
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.<Clone>$() -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions!
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.CharacterMarkOptions() -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.Equals(Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions? other) -> bool
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkBidirectionalControls.get -> bool
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkBidirectionalControls.init -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkInComments.get -> bool
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkInComments.init -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkInStrings.get -> bool
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkInStrings.init -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkInvisibleCharacters.get -> bool
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkInvisibleCharacters.init -> void
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkNoBreakSpaces.get -> bool
+Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.MarkNoBreakSpaces.init -> void
 Nickelony.CodeKit.Editor.Indentation.CodeEditorPasteExtensions
 Nickelony.CodeKit.Editor.Indentation.PasteReindentPlanner
 Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest
@@ -1713,6 +1753,14 @@ override Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.Equals(object? obj) -> b
 override Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions.ToString() -> string!
 static Nickelony.CodeKit.Editor.Brackets.CodeEditorBracketExtensions.MoveToMatchingBracket(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> bool
+static Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.operator !=(Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark left, Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark right) -> bool
+static Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark.operator ==(Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark left, Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark right) -> bool
+static Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOperations.FindAt(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark>! marks, int offset) -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark?
+static Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOperations.FindFirstAtOrAfter(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark>! marks, int offset) -> int
+static Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOperations.Scan(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions! options, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax = default(Nickelony.CodeKit.Editor.Scanning.CommentSyntax)) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.CharacterMarks.CharacterMark>!
+static Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.Default.get -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions!
+static Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.operator !=(Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions? left, Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions? right) -> bool
+static Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions.operator ==(Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions? left, Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions? right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorPasteExtensions.ReindentPastedText(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Text.TextRange pasted, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Indentation.PasteReindentPlanner.Plan(in Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest request) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
 static Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.operator !=(Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest left, Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest right) -> bool

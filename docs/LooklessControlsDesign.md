@@ -122,6 +122,7 @@ The table lists the controls and what makes each look. Each new control name is 
 | `DiagnosticsRenderer`, `IndentationGuideRenderer`, `DocumentHighlightRenderer` | Background renderers. | Drawn |
 | `DiffHighlightRenderer`, `MergeRegionRenderer` | Background renderers. | Drawn |
 | `BracketPairColorizer` | A colorizing transformer that cycles its colors by depth. | Drawn |
+| `CharacterMarkRenderer` | An element generator that replaces a character with a label, and a background renderer that draws the box around it. | Drawn |
 | `BookmarkMargin`, `ChangeMarkerMargin`, `FoldingChevronMargin`, `CodeActionMargin`, `DiffHunkMargin`, `MergeConflictMargin` | Margins of a text area, with the gray default of the line-status icon and of the code-action icon. | Drawn |
 | `ReviewBlockGenerator`, the code-lens generator | Line-element generators whose rows are built in code above or below a line and take vertical space. | Composite: the rows are plain elements styled by one shared style, as the sticky-strip rows are, and the keys belong to a public type that is not the generator (section 7; the [inline widget note](InlineWidgetDesign.md) says why) |
 | The highlights of `InlineReviewPresenter` | Renderers. | Drawn |

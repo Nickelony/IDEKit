@@ -46,6 +46,16 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void CharacterMarkKindValues_AreStable()
+	{
+		AssertPinnedValues(
+			(CharacterMarkKind.BidirectionalControl, 0),
+			(CharacterMarkKind.Invisible, 1),
+			(CharacterMarkKind.NoBreakSpace, 2)
+		);
+	}
+
+	[TestMethod]
 	public void FindFailureKindValues_AreStable()
 	{
 		AssertPinnedValues(

@@ -24,6 +24,7 @@ internal sealed class SampleEditorSession : IDisposable
 	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
 	private readonly Func<DocumentUri, CancellationToken, Task<bool>>? _openLinkAsync;
 	private readonly Action<string>? _runCommand;
+	private readonly SampleCharacterMarks _characterMarks;
 
 	private ISampleHighlighter? _highlighting;
 	private readonly ILogger? _logger;
@@ -82,6 +83,7 @@ internal sealed class SampleEditorSession : IDisposable
 		_theme = theme;
 		_hoverDelay = hoverDelay;
 		_highlighting = CreateHighlighter(editor, Kind, theme);
+		_characterMarks = new SampleCharacterMarks(editor);
 
 		Breadcrumbs = new BreadcrumbBar { FontSize = 12.0, FileName = System.IO.Path.GetFileName(documentId) };
 		Editing = new SampleEditingFeatures(editor, Kind) { LiteralLines = () => (_highlighting as TextMateHighlighter)?.LinesInsideStrings };
@@ -262,6 +264,7 @@ internal sealed class SampleEditorSession : IDisposable
 		LineStatus.Dispose();
 		IndentationGuides.Dispose();
 		BracketPairs.Dispose();
+		_characterMarks.Dispose();
 		Editing.Dispose();
 		_highlighting?.Dispose();
 	}

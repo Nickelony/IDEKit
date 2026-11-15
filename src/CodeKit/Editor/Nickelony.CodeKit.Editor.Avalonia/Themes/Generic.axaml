@@ -20,6 +20,7 @@
 				<ResourceInclude Source="/Themes/DiagnosticsRenderer.axaml" />
 				<ResourceInclude Source="/Themes/IndentationGuideRenderer.axaml" />
 				<ResourceInclude Source="/Themes/BracketPairColorizer.axaml" />
+				<ResourceInclude Source="/Themes/CharacterMarkRenderer.axaml" />
 				<ResourceInclude Source="/Themes/BookmarkMargin.axaml" />
 				<ResourceInclude Source="/Themes/ChangeMarkerMargin.axaml" />
 				<ResourceInclude Source="/Themes/LineStatusIconMarginBase.axaml" />
