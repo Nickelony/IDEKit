@@ -422,8 +422,8 @@ internal sealed class SampleWindow : Window
 
 			if (e.NewValue is true)
 				Workbench.Tabs.IsExplorerFocused = true;
-			else if (!IsInMenu(TopLevel.GetTopLevel(_explorer)?.FocusManager?.GetFocusedElement() as Visual))
-				Workbench.Tabs.IsExplorerFocused = false;
+			else
+				Dispatcher.UIThread.Post(ReleaseExplorerFocus, DispatcherPriority.Input);
 		};
 
 		// The key bindings see every stroke of the window first, so a shortcut works in the explorer and the lists too.
@@ -921,6 +921,13 @@ internal sealed class SampleWindow : Window
 		{
 			Workbench.StatusBar.Report($"Failed: {exception.Message}");
 		}
+	}
+
+	// The focus manager names the new element only after the explorer reports that it lost the focus, so the check waits for the change to finish.
+	private void ReleaseExplorerFocus()
+	{
+		if (!_explorer.IsKeyboardFocusWithin && !IsInMenu(TopLevel.GetTopLevel(_explorer)?.FocusManager?.GetFocusedElement() as Visual))
+			Workbench.Tabs.IsExplorerFocused = false;
 	}
 
 	// A menu that opens takes the keyboard focus while it is open, and the command it runs belongs to the part that had the focus before.
