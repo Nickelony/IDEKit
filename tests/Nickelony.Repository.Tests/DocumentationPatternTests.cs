@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Text.RegularExpressions;
 using Nickelony.Testing;
 
@@ -46,12 +46,12 @@ public sealed class DocumentationPatternTests
 	[TestMethod]
 	[DataRow("all three packages")]
 	[DataRow("All four providers read it.")]
-	public void AllCountBansACensusOfAGrowingFamily(string text) => AssertBanned("all three", text);
+	public void AllCountBansACensusOfAGrowingFamily(string text) => AssertBanned("all of a family", text);
 
 	[TestMethod]
 	[DataRow("A reader that handles all three values of the enum.")]
 	[DataRow("Checks all three.")]
-	public void AllCountAllowsAFixedSet(string text) => AssertAllowed("all three", text);
+	public void AllCountAllowsAFixedSet(string text) => AssertAllowed("all of a family", text);
 
 	[TestMethod]
 	[DataRow("The three packages share the guard.")]
@@ -68,8 +68,8 @@ public sealed class DocumentationPatternTests
 	[TestMethod]
 	public void BindingCountsAreBannedAndAnHonestPhrasePasses()
 	{
-		AssertBanned("both packages", "both bindings");
-		AssertBanned("all three", "all two bindings");
+		AssertBanned("both of a family", "both bindings");
+		AssertBanned("all of a family", "all two bindings");
 		AssertBanned("a set census", "the two bindings");
 
 		AssertPasses("each binding");
@@ -79,8 +79,8 @@ public sealed class DocumentationPatternTests
 	[TestMethod]
 	public void EngineCountsAreBannedAndAnHonestPhrasePasses()
 	{
-		AssertBanned("both packages", "both engines");
-		AssertBanned("all three", "all two engines");
+		AssertBanned("both of a family", "both engines");
+		AssertBanned("all of a family", "all two engines");
 		AssertBanned("a set census", "the two engines");
 
 		AssertPasses("each engine");
@@ -90,8 +90,8 @@ public sealed class DocumentationPatternTests
 	[TestMethod]
 	public void AdapterCountsAreBannedAndAnHonestPhrasePasses()
 	{
-		AssertBanned("both packages", "both adapters");
-		AssertBanned("all three", "all two adapters");
+		AssertBanned("both of a family", "both adapters");
+		AssertBanned("all of a family", "all two adapters");
 		AssertBanned("a set census", "the two adapters");
 
 		AssertPasses("each adapter");
@@ -101,8 +101,8 @@ public sealed class DocumentationPatternTests
 	[TestMethod]
 	public void HeadCountsAreBannedAndAnHonestPhrasePasses()
 	{
-		AssertBanned("both packages", "both heads");
-		AssertBanned("all three", "all two heads");
+		AssertBanned("both of a family", "both heads");
+		AssertBanned("all of a family", "all two heads");
 		AssertBanned("a set census", "the two heads");
 
 		AssertPasses("each sample head");
@@ -112,19 +112,20 @@ public sealed class DocumentationPatternTests
 	[TestMethod]
 	public void HalfCountsAreBannedAndAnHonestPhrasePasses()
 	{
-		AssertBanned("both packages", "both halves");
-		AssertBanned("all three", "all two halves");
-		AssertBanned("a set census", "the two halves");
+		AssertBanned("both of a family", "both engine halves");
+		AssertBanned("all of a family", "all two engine halves");
+		AssertBanned("a set census", "the two engine halves");
 
 		AssertPasses("each engine half");
+		AssertPasses("the two halves of a surrogate pair");
 		AssertPasses("both keys");
 	}
 
 	[TestMethod]
 	public void FamilyCountsAreBannedAndAnHonestPhrasePasses()
 	{
-		AssertBanned("both packages", "both families");
-		AssertBanned("all three", "all two families");
+		AssertBanned("both of a family", "both families");
+		AssertBanned("all of a family", "all two families");
 		AssertBanned("a set census", "the two families");
 
 		AssertPasses("each family");

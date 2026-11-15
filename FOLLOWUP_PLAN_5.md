@@ -542,7 +542,7 @@ pins the new value.
       server or an ordinary tool never meets it, and the item states how it was chosen. PROC-2 keeps its
       streaming seam as an open entry. Done when CLIENT-45 is done as it says with a default bound, and a capture
       with no option set stops at the default and reports truncation.
-- [x] **7A.10 EDITOR-59 and EDITOR-37.** Render task lists and footnotes in both bindings, and fall back per
+- [x] **7A.10 EDITOR-59 and EDITOR-37.** Render task lists and footnotes in each binding, and fall back per
       block. No option keeps the old behavior unless a host needs it. Done when a Markdown test shows each
       rendered, and a throwing node leaves the blocks around it.
 - [x] **7A.11 WS-48, WS-18 and WS-27.** Add the release to `IDocumentStore`, the enumeration to `IDocumentReader`

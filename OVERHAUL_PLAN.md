@@ -222,7 +222,7 @@ Names:
   processing, and no type has that name. `FileWatching` keeps its name, because it says what a searcher types.
 - **O13 - Names around the packages.** The repository becomes `Nickelony/Toolkit`, by the owner's choice, and
   the root README and the docs site take the title "Nickelony Toolkit". That title covers every family while
-  one family shares its word, so the README opens by naming the three families and what each is for. The
+  one family shares its word, so the README opens by naming every family and what each is for. The
   solution becomes `Nickelony.slnx`. The icons move to `CodeKit`, `Lsp` and `Toolkit` as placeholders until
   the owner draws new ones.
 
@@ -497,9 +497,9 @@ What changes in `KeyBindings`:
 - [x] **9.1 `Toolkit.QuickPick.Commands`.** Promote the sample's `CommandQuickPickProvider`. Take the shortcut
       text as a delegate, so it references no `KeyBindings`, and the shown title as a delegate, so a host can
       translate it and follow a language change. Done when the sample uses the package.
-- [x] **9.2 Samples run on commands.** Route the sample commands through a `CommandCatalog` in both heads.
-      Done when a live drive of both heads exercises keys, menus and the palette.
-      Status 2026-11-01: the live drive passed all seven steps in both heads; the evidence is in `temp/overhaul/drive/`.
+- [x] **9.2 Samples run on commands.** Route the sample commands through a `CommandCatalog` in each sample head.
+      Done when a live drive of each sample head exercises keys, menus and the palette.
+      Status 2026-11-01: the live drive passed all seven steps in each sample head; the evidence is in `temp/overhaul/drive/`.
 - [x] **9.3 Query commands.** Add read-only commands for the open document, the selection and the diagnostics.
       Done when a test reads each as JSON.
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -77,21 +77,21 @@ internal static partial class BannedPhrases
 
 	/// <summary>A census of a family that grows, where the noun names the family; "all three" of a type's fixed members passes.</summary>
 	[GeneratedRegex(
-		@"\ball (?:two|three|four|five) (?:readmes?|packages?|products?|providers?|projects?|bindings?|engines?|adapters?|heads?|halves?|families)\b",
+		@"\ball (?:two|three|four|five) (?:readmes?|packages?|products?|providers?|projects?|bindings?|engines?|adapters?|heads?|engine halves|families)\b",
 		Options
 	)]
 	private static partial Regex AllFamily();
 
 	/// <summary>A census of a family that grows, where the noun names the family; "both keys" of a type's fixed pair passes.</summary>
 	[GeneratedRegex(
-		@"\bboth (?:readmes?|packages?|products?|providers?|projects?|bindings?|engines?|adapters?|heads?|halves?|families)\b",
+		@"\bboth (?:readmes?|packages?|products?|providers?|projects?|bindings?|engines?|adapters?|heads?|engine halves|families)\b",
 		Options
 	)]
 	private static partial Regex BothFamily();
 
 	/// <summary>A census of a family that grows, where the noun names the family; "the two keys" or "the three options" of a type pass.</summary>
 	[GeneratedRegex(
-		@"\bthe (?:two|three|four|five) (?:rules?|packages?|products?|providers?|projects?|tiers?|bindings?|engines?|adapters?|heads?|halves?|families)\b",
+		@"\bthe (?:two|three|four|five) (?:rules?|packages?|products?|providers?|projects?|tiers?|bindings?|engines?|adapters?|heads?|engine halves|families)\b",
 		Options
 	)]
 	private static partial Regex TheCountedFamily();
@@ -162,8 +162,8 @@ internal static partial class BannedPhrases
 			("keep in mind", KeepInMind()),
 			("it is worth", ItIsWorth()),
 			("in other words", InOtherWords()),
-			("all three", AllFamily()),
-			("both packages", BothFamily()),
+			("all of a family", AllFamily()),
+			("both of a family", BothFamily()),
 			("a set census", TheCountedFamily()),
 			("simply", Simply()),
 			("basically", Basically()),
