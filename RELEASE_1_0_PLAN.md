@@ -1007,8 +1007,9 @@ renamed or moved public member joins the break list of 10.4.
   the phase: a lane of its own, split into commits by the note. Status: the note `80219af7b` was reviewed and
   approved by the owner on 2026-11-15 with its open questions decided; the code runs as a prototype the owner
   may adjust before 1.0.
-- [ ] **9.10 (EDITOR-110)** The Avalonia binding shows completion in a popup it owns, ported from the WPF
-  binding with its Markdown tooltip, and the hooks typed to AvaloniaEdit's completion window go.
+- [x] **9.10 (EDITOR-110)** The Avalonia binding shows completion in a popup it owns, ported from the WPF
+  binding with its Markdown tooltip, and the hooks typed to AvaloniaEdit's completion window go. Status:
+  `2b64aa59e` (gate m80).
 - [ ] **9.11 (KEYS-37)** A stroke binds to a key position or to a key character. The design note comes first and
   an Opus review reads it before code.
 - [x] **9.12 (EDITOR-206)** Every go-to path records its jump in a navigation history that the host attaches
