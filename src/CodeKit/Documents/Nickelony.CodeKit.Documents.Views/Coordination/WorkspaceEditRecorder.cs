@@ -106,7 +106,7 @@ internal sealed class WorkspaceEditRecorder(DocumentHistoryTracker histories, ID
 
 		UndoHistory first = histories.GetHistory(_touched[0]);
 
-		first.Record(new WorkspaceFilesUndoEntry(coordinator, openOptions: options.OpenOptions, description, actions: [.. _actions]));
+		first.Record(new WorkspaceFilesUndoEntry(coordinator, openOptions: options.OpenOptions, description, actions: [.. _actions], textWritten: histories.NoteText));
 
 		foreach (DocumentUri touched in _touched.Skip(1).Distinct(_comparer))
 		{

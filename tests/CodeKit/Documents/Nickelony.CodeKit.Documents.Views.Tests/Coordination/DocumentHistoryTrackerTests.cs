@@ -208,6 +208,78 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
+	public async Task ATextEntry_OfAFileThatTheStoreDoesNotTrack_UndoesAndRedoesThroughTheFile()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentUri uri = DocumentUri.FromLocalPath(host.DocumentPath);
+		UndoHistory history = histories.GetHistory(uri);
+
+		await File.WriteAllTextAsync(host.DocumentPath, "edited", TestContext.CancellationToken);
+
+		history.Record(histories.CreateTextEntry(documentUri: uri, description: "Edit", textBefore: "initial", textAfter: "edited"));
+
+		Assert.IsFalse(host.Store.TryGetSnapshot(uri, out _));
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("initial", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+		Assert.IsFalse(host.Store.TryGetSnapshot(uri, out _), "The entry releases the document that it opened.");
+
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("edited", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task ATextEntry_OfAFileThatChangedOnDisk_RefusesAndKeepsTheFile()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentUri uri = DocumentUri.FromLocalPath(host.DocumentPath);
+		UndoHistory history = histories.GetHistory(uri);
+
+		await File.WriteAllTextAsync(host.DocumentPath, "changed by another program", TestContext.CancellationToken);
+
+		history.Record(histories.CreateTextEntry(documentUri: uri, description: "Edit", textBefore: "initial", textAfter: "edited"));
+
+		UndoResult result = await histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.IsTrue(history.CanUndo);
+		Assert.AreEqual("changed by another program", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task ARedoOfASpanningTextEntry_SurvivesTheDocumentOpeningAgain()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		UndoHistory history = histories.GetHistory(opened.DocumentUri);
+		UndoHistory other = histories.Tracker.CreateHistory("other");
+
+		_ = await host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat), TestContext.CancellationToken);
+
+		using (histories.Tracker.BeginGroup("Rename"))
+		{
+			history.Record(histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Rename here", textBefore: "initial", textAfter: "edited"));
+			other.Record(Entry("Rename there"));
+		}
+
+		host.Coordinator.DetachView(host.View);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(other, TestContext.CancellationToken)).Outcome);
+
+		_ = await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: s_openOptions, view: new FakeCoordinatorView(host, "second-view"), cancellationToken: TestContext.CancellationToken);
+
+		Assert.IsTrue(history.CanRedo, "The text that the undo put back is the text the history expects, so no barrier ends it.");
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(other, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("edited", await histories.ReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
 	public async Task OneRecorderAtATime_OwnsTheRecordingOfAHistory()
 	{
 		await using var host = new CoordinatorTestHost();

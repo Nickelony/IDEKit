@@ -39,7 +39,7 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 	/// <param name="historyOptions">The options of every history, or <see langword="null"/> for the defaults.</param>
 	internal EditorUndoTestHost(string? text = null, UndoHistoryOptions? historyOptions = null)
 	{
-		Store = new DocumentStore(new LocalDocumentFileSystem());
+		Store = new DocumentStore(new FakeInlineDocumentFileSystem(new LocalDocumentFileSystem()));
 		Coordinator = new DocumentViewCoordinator(Store, UiDispatcher.FromCurrent());
 		Histories = new DocumentHistoryTracker(Coordinator, historyOptions);
 		Clock = new FakeTimeProvider();
@@ -91,6 +91,20 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 	{
 		pane.Recorder.Dispose();
 		Coordinator.DetachView(pane.View);
+	}
+
+	/// <summary>Saves a document, closes its pane and has the store stop tracking it, as a host does that keeps no closed file.</summary>
+	internal async Task SaveCloseAndReleaseAsync(Pane pane)
+	{
+		Assert.IsTrue(Store.TryGetSnapshot(pane.Uri, out DocumentSnapshot? saved));
+
+		_ = await Coordinator.CommitAsync(new DocumentCommitRequest(saved.Identity, saved.OnDiskStamp));
+
+		Close(pane);
+
+		Assert.IsTrue(Store.TryGetSnapshot(pane.Uri, out DocumentSnapshot? closed));
+
+		_ = await Coordinator.ReleaseAsync(new DocumentReleaseRequest(closed.Identity));
 	}
 
 	public async ValueTask DisposeAsync()

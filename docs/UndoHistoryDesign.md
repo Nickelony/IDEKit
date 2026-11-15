@@ -486,7 +486,14 @@ outlives the tracking of the store while it holds an entry that spans histories.
 document. It marks the saved point when the document is committed, and drops the entries that sit on the history alone
 when the last view closes. It removes the history when nothing is left. A view that reopens a file finds the history
 under its key and compares the text it opened with the text the history held when the last view closed. A file that
-changed while it was closed ends the history with a barrier that says so. A host that released the files an apply
+changed while it was closed ends the history with a barrier that says so. The tracker remembers the text that an entry of
+the history left in a document, so an undo or a redo that ran while the document was closed does not end the history
+when the document opens again.
+
+A text entry of a document that the store does not track, such as a file that the host released after its tab closed,
+goes through the file and shares the code of the files entry of a workspace edit (section 6): it opens the file,
+checks that its text is what the step left, writes and commits the other text, and releases the document again. The
+entry is obsolete only when the document has no file or the file is gone. A host that released the files an apply
 opened therefore keeps the rename undoable, because the entry holds the content it needs.
 
 ### 3.7 Where the code lives

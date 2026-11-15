@@ -29,8 +29,15 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 	private readonly LocalPathComparisonPolicy _comparison;
 	private readonly IReadOnlyList<WorkspaceEditAction> _actions;
+	private readonly Action<DocumentUri, string>? _textWritten;
 
-	internal WorkspaceFilesUndoEntry(IDocumentViewCoordinator coordinator, DocumentOpenOptions? openOptions, string description, IReadOnlyList<WorkspaceEditAction> actions)
+	internal WorkspaceFilesUndoEntry(
+		IDocumentViewCoordinator coordinator,
+		DocumentOpenOptions? openOptions,
+		string description,
+		IReadOnlyList<WorkspaceEditAction> actions,
+		Action<DocumentUri, string>? textWritten = null
+	)
 	{
 		DocumentOpenOptions options = openOptions ?? DocumentOpenOptions.Default;
 
@@ -39,6 +46,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		_creating = options with { CreateIfMissing = true };
 		_comparison = coordinator.Documents.Options.DocumentIdentity.FileDefault;
 		_actions = actions;
+		_textWritten = textWritten;
 
 		Description = description;
 	}
@@ -273,6 +281,8 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		if (replaced.StoreResult is not { Applied: true, Snapshot: { } written })
 			return Failure($"'{current.DisplayName}' could not change its text.");
 
+		_textWritten?.Invoke(written.DocumentUri, written.Content);
+
 		return commit && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0 ? await CommitAsync(written, cancellationToken).ConfigureAwait(false) : null;
 	}
 
@@ -304,6 +314,8 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		if (replaced.StoreResult is not { Applied: true, Snapshot: { } written })
 			return Failure($"'{snapshot.DisplayName}' could not take its text.");
+
+		_textWritten?.Invoke(written.DocumentUri, written.Content);
 
 		return await CommitAsync(written, cancellationToken).ConfigureAwait(false);
 	}

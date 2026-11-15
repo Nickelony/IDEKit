@@ -25,6 +25,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly UndoHistoryOptions? _historyOptions;
+	private readonly DocumentOpenOptions? _openOptions;
 	private readonly Action<Exception>? _reportFault;
 	private readonly object _syncRoot = new();
 	private readonly Dictionary<UndoHistory, string> _lastTexts = [];
@@ -36,13 +37,23 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views the histories follow.</param>
 	/// <param name="historyOptions">The options of each history that is created, or <see langword="null"/> for the defaults.</param>
 	/// <param name="reportFault">Receives the exception of an entry whose disposal or merge threw, or <see langword="null"/> to ignore it.</param>
+	/// <param name="openOptions">
+	/// The options that open a file again when an entry undoes the text of a document that the store does not track,
+	/// or <see langword="null"/> for <see cref="DocumentOpenOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
-	public DocumentHistoryTracker(IDocumentViewCoordinator coordinator, UndoHistoryOptions? historyOptions = null, Action<Exception>? reportFault = null)
+	public DocumentHistoryTracker(
+		IDocumentViewCoordinator coordinator,
+		UndoHistoryOptions? historyOptions = null,
+		Action<Exception>? reportFault = null,
+		DocumentOpenOptions? openOptions = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 
 		_coordinator = coordinator;
 		_historyOptions = historyOptions;
+		_openOptions = openOptions;
 		_reportFault = reportFault;
 
 		Tracker = new UndoTracker(new UndoTrackerOptions { KeyComparer = new DocumentKeyComparer(coordinator.Documents.Options.DocumentIdentity.Comparer) }, reportFault);
@@ -163,8 +174,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <returns>The entry, which the caller records in the history of the document or in a group.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The entry checks that the text of the document is what the change left and answers blocked otherwise, and it restores no caret. A host uses
-	/// it for a document that no editor engine records, and the recorder of an editor degrades its entries to it when the editor closes.
+	/// The entry checks that the text of the document is what the change left and answers blocked otherwise, and it restores no caret.
+	/// A host uses it for a document that no editor engine records, and the recorder of an editor degrades its entries to it when the editor closes.
+	/// A document that the store does not track, such as a closed file that the host released, is opened from its file, written and committed,
+	/// and released again, as the entry of a workspace edit does for the files that no view shows.
 	/// </remarks>
 	public IUndoEntry CreateTextEntry(DocumentUri documentUri, string description, string textBefore, string textAfter)
 	{
@@ -214,6 +227,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		if (replaced.StoreResult is not { Applied: true })
 			throw new UndoRefusedException(UndoReadiness.Blocked($"The text of '{snapshot.DisplayName}' could not be replaced: {replaced.StoreResult?.Outcome.ToString() ?? "a view blocks it"}."));
+
+		NoteText(documentUri, text);
 	}
 
 	/// <summary>
@@ -240,6 +255,23 @@ public sealed class DocumentHistoryTracker : IDisposable
 	}
 
 	internal bool IsTracked(DocumentUri documentUri) => _coordinator.Documents.TryGetSnapshot(documentUri, out _);
+
+	/// <summary>Creates the entry that undoes and redoes a text change of a document that the store does not track, through its file.</summary>
+	internal IUndoEntry CreateFileTextEntry(string filePath, string description, string textBefore, string textAfter)
+	{
+		return new WorkspaceFilesUndoEntry(
+			coordinator: _coordinator,
+			openOptions: _openOptions,
+			description,
+			actions: [new TextChangeAction(filePath, BeforeContent: textBefore, AfterContent: textAfter, BeforeFormat: null, WasCommitted: true)],
+			textWritten: NoteText
+		);
+	}
+
+	/// <summary>
+	/// Records the text that an entry of a history left in a document, which a view that opens the document later is compared with.
+	/// </summary>
+	internal void NoteText(DocumentUri documentUri, string text) => Remember(documentUri, text);
 
 	public void Dispose()
 	{

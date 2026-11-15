@@ -670,7 +670,7 @@ static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions
 static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.operator !=(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.operator ==(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? right) -> bool
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.DocumentHistoryTracker(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.Undo.UndoHistoryOptions? historyOptions = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.DocumentHistoryTracker(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.Undo.UndoHistoryOptions? historyOptions = null, System.Action<System.Exception!>? reportFault = null, Nickelony.CodeKit.Documents.DocumentOpenOptions? openOptions = null) -> void
 virtual Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorResult<TStoreResult>.StoreResult.get -> TStoreResult?
 virtual Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Dispose(bool disposing) -> void
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.IsReadOnly.get -> bool
