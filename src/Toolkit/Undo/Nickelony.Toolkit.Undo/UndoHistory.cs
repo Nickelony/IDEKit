@@ -237,6 +237,33 @@ public sealed class UndoHistory
 		);
 	}
 
+	/// <summary>Extends the newest entry over a change that continued it, so the change adds no step of its own.</summary>
+	/// <param name="entry">
+	/// The entry that the change continued: the newest entry of this history, the last child of the newest group that holds this history alone,
+	/// or the last child of the group that the calling flow has open.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the revision of the newest entry moved to the state after the change; <see langword="false"/> when the history
+	/// left everything as it was and the caller records the change as an entry of its own.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// It is the amendment that <see cref="IUndoEntry.TryMerge"/> makes for a plain entry, for an entry that cannot merge because its group closed.
+	/// The caller changes the entry so that its undo and redo cover the change, and calls this after the change was made.
+	/// </para>
+	/// <para>
+	/// It declines when the history sits at its saved point, because the save sealed the newest entry and the saved state stays
+	/// one undo away; when the redo list holds an entry; when the history is removed or holds no depth; when a run or a record that waits for a run
+	/// holds the history; and when the newest entry spans several histories or is not <paramref name="entry"/>.
+	/// </para>
+	/// </remarks>
+	public bool TryAmendNewest(IUndoEntry entry)
+	{
+		ArgumentNullException.ThrowIfNull(entry);
+		return _tracker.TryAmend(this, entry);
+	}
+
 	/// <summary>Reverts the newest entry, or the newest spanning entry across every history it sits on.</summary>
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>
 	/// <returns>What the call did; it never throws for a token that was canceled.</returns>
@@ -299,6 +326,27 @@ public sealed class UndoHistory
 		_undo.Add(node);
 		_current = node.After;
 		changes.MarkChanged(this);
+	}
+
+	/// <summary>Moves the newest node to a new revision when it holds the entry, as a merge does, and leaves the saved point where it was.</summary>
+	internal bool TryAmendNewestLocked(IUndoEntry entry, UndoChangeSet changes)
+	{
+		// The save sealed the newest entry, so a change after it stays a step of its own and the saved state stays one undo away.
+		if (_redo.Count > 0 || _saved == _current || NewestLocked(redo: false) is not { IsSpanning: false } newest)
+			return false;
+
+		if (newest.Entry is UndoGroupEntry group ? !group.EndsWith(entry) : !ReferenceEquals(newest.Entry, entry))
+			return false;
+
+		newest.After = _tracker.NextRevisionLocked();
+		newest.Bytes = newest.Entry.EstimatedBytes;
+
+		_current = newest.After;
+
+		changes.MarkChanged(this);
+		EvictLocked(changes);
+
+		return true;
 	}
 
 	internal void RemoveNodeLocked(UndoNode node, UndoChangeSet changes)

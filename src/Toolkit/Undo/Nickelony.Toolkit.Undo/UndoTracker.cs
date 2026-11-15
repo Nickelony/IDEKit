@@ -308,6 +308,31 @@ public sealed class UndoTracker
 		Submit([history], changes => RecordLocked(history, entry, changes));
 	}
 
+	internal bool TryAmend(UndoHistory history, IUndoEntry entry)
+	{
+		// A change that a run of this flow makes belongs to the running entry, so it extends nothing.
+		if (ActiveRun is not null)
+			return false;
+
+		UndoChangeSet changes = new();
+
+		lock (Gate)
+		{
+			// An entry that an open group collected has no revision yet, so the change joins it when the group commits.
+			if (OpenAmbientLocked()?.Root is { IsClosed: false } open)
+			{
+				int newest = open.Children.FindLastIndex(child => child.Histories.Contains(history));
+				return newest >= 0 && ReferenceEquals(open.Children[newest].Entry, entry);
+			}
+
+			if (history.IsRemoved || history.Options.MaxDepth == 0 || IsHeldLocked([history]) || !history.TryAmendNewestLocked(entry, changes))
+				return false;
+		}
+
+		changes.Complete(this);
+		return true;
+	}
+
 	internal void CloseGroup(UndoGroup group)
 	{
 		UndoHistory[] touched;

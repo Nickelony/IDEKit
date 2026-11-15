@@ -1,0 +1,182 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+[TestClass]
+public sealed class UndoAmendTests
+{
+	[TestMethod]
+	public async Task TryAmendNewest_OfTheNewestEntry_AddsNoStepAndMovesTheHistoryPastItsSavedPoint()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry newest = new("newest");
+		int raised = 0;
+
+		history.Record(newest);
+		history.Changed += (_, _) => raised++;
+
+		Assert.IsTrue(history.TryAmendNewest(newest));
+
+		CollectionAssert.AreEqual(new[] { "newest" }, history.UndoDescriptions.ToArray());
+
+		Assert.AreEqual(1, raised);
+		Assert.IsTrue(history.HasUnsavedChanges);
+
+		_ = await history.UndoAsync();
+
+		Assert.IsFalse(history.HasUnsavedChanges, "The undo returned to the state before the entry, which was the saved one.");
+
+		_ = await history.RedoAsync();
+
+		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsFalse(history.CanRedo);
+	}
+
+	[TestMethod]
+	public async Task TryAmendNewest_OfTheNewestChildOfTheNewestGroup_ExtendsTheGroup()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		RecordingUndoEntry first = new("first");
+		RecordingUndoEntry last = new("last");
+
+		using (tracker.BeginGroup("Paste"))
+		{
+			history.Record(first);
+			history.Record(last);
+		}
+
+		Assert.IsFalse(history.TryAmendNewest(first), "Only the newest child holds the state that the change continued.");
+		Assert.IsTrue(history.TryAmendNewest(last));
+
+		CollectionAssert.AreEqual(new[] { "Paste" }, history.UndoDescriptions.ToArray());
+		Assert.IsTrue(history.HasUnsavedChanges);
+
+		_ = await history.UndoAsync();
+
+		Assert.IsFalse(history.HasUnsavedChanges);
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_OfTheNewestChildOfAnOpenGroup_AnswersTrueAndLeavesTheListsAlone()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		RecordingUndoEntry first = new("first");
+		RecordingUndoEntry last = new("last");
+
+		using (tracker.BeginGroup("Paste"))
+		{
+			history.Record(first);
+			history.Record(last);
+
+			Assert.IsTrue(history.TryAmendNewest(last));
+			Assert.IsFalse(history.TryAmendNewest(first));
+			Assert.IsFalse(history.CanUndo, "The open group is no step yet.");
+		}
+
+		CollectionAssert.AreEqual(new[] { "Paste" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_OfAnEntryThatIsNotTheNewest_AnswersFalseAndChangesNothing()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry older = new("older");
+		int raised = 0;
+
+		history.Record(older);
+		history.Record(new RecordingUndoEntry("newest"));
+
+		history.Changed += (_, _) => raised++;
+
+		Assert.IsFalse(history.TryAmendNewest(older));
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
+	public async Task TryAmendNewest_WhileTheRedoListHoldsAnEntry_AnswersFalse()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry older = new("older");
+
+		history.Record(older);
+		history.Record(new RecordingUndoEntry("newest"));
+
+		_ = await history.UndoAsync();
+
+		Assert.IsFalse(history.TryAmendNewest(older));
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_OfASpanningEntry_AnswersFalse()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a");
+		UndoHistory b = tracker.CreateHistory("b");
+
+		RecordingUndoEntry spanning = new("rename");
+
+		tracker.RecordSpanning(spanning, [a, b]);
+
+		Assert.IsFalse(a.TryAmendNewest(spanning));
+		Assert.IsFalse(b.TryAmendNewest(spanning));
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_AtTheSavedPoint_AnswersFalseSoTheSavedStateStaysOneUndoAway()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry newest = new("newest");
+
+		history.Record(newest);
+		history.MarkSaved();
+
+		Assert.IsFalse(history.TryAmendNewest(newest));
+		Assert.IsFalse(history.HasUnsavedChanges);
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_OnARemovedHistory_AnswersFalse()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		RecordingUndoEntry newest = new("newest");
+
+		history.Record(newest);
+		tracker.RemoveHistory("document");
+
+		Assert.IsFalse(history.TryAmendNewest(newest));
+	}
+
+	[TestMethod]
+	public async Task TryAmendNewest_WhileARunHoldsTheHistory_AnswersFalse()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		GatedUndoEntry gated = new("gated");
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(gated);
+
+		Task<UndoResult> undo = history.UndoAsync().AsTask();
+
+		await gated.UndoStarted;
+
+		Assert.IsFalse(history.TryAmendNewest(gated));
+
+		gated.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await undo).Outcome);
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_ForAnEntryThatIsNull_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new UndoTracker().CreateHistory("document").TryAmendNewest(null!));
+}

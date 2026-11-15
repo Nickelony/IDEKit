@@ -25,6 +25,9 @@ internal sealed class UndoGroupEntry : IUndoEntry, IDisposable
 
 	public long EstimatedBytes => _children.Sum(child => child.Entry.EstimatedBytes);
 
+	/// <summary>Whether the newest child of the group is the entry, so a change that continued it extends the group.</summary>
+	internal bool EndsWith(IUndoEntry entry) => _children.Length > 0 && ReferenceEquals(_children[^1].Entry, entry);
+
 	/// <summary>Makes the group that holds the children of some histories, which the escape of a blocked spanning entry runs alone.</summary>
 	internal UndoGroupEntry Subset(IReadOnlyCollection<UndoHistory> histories) =>
 		new(_tracker, Description, [.. _children.Where(child => child.Histories.Any(histories.Contains))]);

@@ -209,8 +209,17 @@ newest absorbed it, in which case nothing is pushed and the absorbed entry is di
   step, because the state to return to is the state before the drag.
 - **Merge runs under the lock of the tracker**, so it reads its two arguments and calls nothing else.
 
-An editor adapter does not merge through this call, because the engine defines its own steps and the adapter
-joins them by its own rule (section 3.2).
+An editor adapter merges only a run of typing through this call, because the engine defines its own steps and the
+adapter joins them by its own rule (section 3.2).
+
+A change that continues the newest entry adds no step through `TryAmendNewest(entry)`: the recorder hands the change
+to the entry first, and the history then moves the revision of the newest step to the state after the change, as a
+merge does, and leaves the saved point where it was. The call succeeds when the newest step is the entry, or a
+group that holds this history alone and has the entry as its last child, or when a group that the calling flow
+still has open has the entry as its last child for this history, because the group commits the entry with the
+state after the change. It returns `false` and changes nothing when the history is at its saved point, because a
+save seals the newest entry, when the redo list holds an entry, when a run or a record that waits for a run holds the
+history, and when the newest step spans several histories or does not hold the entry.
 
 ### 2.6 Spanning entries
 
@@ -412,11 +421,16 @@ into the engine for every update, and records one mirror entry for it.
 - **One engine group has one owner.** The editing code calls `StartContinuedUndoGroup` with the descriptor
   `UndoGroupDescriptor.Continuation` for a line terminator and for a paste reindent, and the engine then puts the
   marker of the next update into the group before it. The recorder reads `UndoStack.LastGroupDescriptor` while the
-  update runs and gives that marker to the entry that owns the newest group, so the entry it records joins that
-  entry through `TryMerge`. Where the history cannot merge them, because a group of a command, a save or a barrier
-  sealed the entry before, the continuation is an entry of its own that owns no marker and plays through its
-  owner. Whichever of the two runs first plays the shared group, and the other finds it played. A group that holds
-  both is one step, and two steps undo with the first press and do nothing visible with the second.
+  update runs and gives that marker to the entry that owns the newest group, and it records no entry for the
+  update. It asks the history to extend the entry with `UndoHistory.TryAmendNewest` (section 2.5), which succeeds
+  for the newest plain step, for the last child of the newest group, and for an entry that a group still collects,
+  so the step that holds the group covers the continuation and one press undoes both.
+- **A continuation that no step can take is a text entry.** The history declines when a save came between the two,
+  because the saved text stays one undo away, and when a later step or a step that spans other histories stands
+  above the owner. The engine cannot play a group in halves, so the owner degrades to a text entry with the
+  continuation, and each takes one press that restores its own text. A continuation whose owner left the history,
+  because of an eviction or because a barrier of another history removed the spanning step that held it, finds no
+  owner and is a text entry alone, so no step plays the group of an owner that is gone.
 - **A run of typing is one step.** The engine makes one update for each text input, so every keystroke would be an
   entry. A mirror entry absorbs the next entry in `TryMerge` when both are one character typed or deleted, the
   later one touches the end of the earlier one, and it arrives within `TypingMergeWindow`. The entry then owns several
@@ -694,6 +708,7 @@ public sealed class UndoHistory
     public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default);
     public void DiscardNewest(string description);
+    public bool TryAmendNewest(IUndoEntry entry);
 }
 
 public interface IUndoEntry

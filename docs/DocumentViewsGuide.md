@@ -856,7 +856,10 @@ UndoResult undone = await histories.UndoAsync(recorder.History);
 - **An entry degrades to a text entry** that puts the text before or after back through the store, when the engine cannot
   play its group: the editor replaced or cleared its stack, a replacement of the store pushed a group into it, the
   recorder was disposed, or a step that left the history, such as one that a barrier of another file removed, sits
-  above the entry in the engine stack. The check of such an entry is blocked once the text is not what the step left.
+  above the entry in the engine stack. An update that the editor continued into the group before it, as a paste
+  reindent does, extends the step of that group and adds none. When a save or a later step sits between the two,
+  the update and its step are text entries, which each take one press. The check of such an entry is blocked once the
+  text is not what the step left.
   A document that the store does not track, such as a file that the host released after its tab closed, is undone
   through its file: the entry opens it, writes and commits the other text, and releases it again.
 - **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine records a barrier

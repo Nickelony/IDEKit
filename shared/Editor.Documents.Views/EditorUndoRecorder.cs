@@ -363,7 +363,7 @@ public sealed class EditorUndoRecorder : IDisposable
 		// An update that changed no text leaves a group of optional operations, which the engine discards, unless it continued a group.
 		if (_changes.Count == 0)
 		{
-			owner?.Adopt(marker);
+			owner?.Adopt(marker, after: null);
 			return;
 		}
 
@@ -380,27 +380,49 @@ public sealed class EditorUndoRecorder : IDisposable
 			return;
 		}
 
-		owner?.Adopt(marker);
+		if (_isContinued)
+		{
+			RecordContinuation(owner, marker, before, after);
+			return;
+		}
 
 		var entry = new EditorUndoMirrorEntry(
 			recorder: this,
 			histories: _histories,
 			History,
-			marker: owner is null ? marker : null,
-			owner,
+			marker,
 			before,
 			after,
 			typing: FindTypingChange(),
-			continues: _isContinued,
 			timestamp: _clock.GetTimestamp(),
 			dispatcher: _view.Dispatcher
 		);
 
 		_ = _mirrors.Add(entry);
-		_topOwner = owner ?? entry;
+		_topOwner = entry;
 
 		History.Record(entry);
 		UpdateSizeLimit();
+	}
+
+	// A continued update puts its marker into the engine group before it, so one playback plays both and only the entry that owns that group can own the marker.
+	private void RecordContinuation(EditorUndoMirrorEntry? owner, EditorUndoStep marker, ITextSource before, ITextSource after)
+	{
+		// The history extends the step that holds the group, and the continuation adds none.
+		if (owner is not null && History.TryAmendNewest(owner))
+		{
+			owner.Adopt(marker, after);
+			return;
+		}
+
+		// The engine cannot play the group in halves. When the history keeps the owner apart from the continuation, because a save, a later step or
+		// a spanning step stands between them, the owner degrades to a text entry. When no owner is left, its group is gone from the history.
+		if (owner is not null)
+			BumpEpoch();
+
+		_topOwner = null;
+
+		History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", textBefore: before.Text, textAfter: after.Text));
 	}
 
 	/// <summary>Finds the entry that owns the newest group of the engine stack, when the history still holds it and the engine can play it.</summary>

@@ -23,10 +23,10 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// or the recorder was disposed, the entry degrades to a text entry that puts the text before or after back through the store.
 /// </para>
 /// <para>
-/// One engine group has one owner. A run of typing and a group that the engine continued join into one entry, which then owns several markers.
-/// When the history cannot merge a continuation into the entry before it, the continuation is an entry of its own that owns no marker and delegates
-/// to the owner, so whichever of the two runs first plays the group and the other finds it played. The merge runs under the lock of the tracker,
-/// so it reads its two entries and calls nothing else.
+/// One engine group has one owner. A run of typing joins into one entry that owns several markers, and so does a group that the engine continued:
+/// the recorder hands the marker of the continuation to the entry that owns the group before it, and the history amends that entry
+/// instead of adding a step. A continuation that no entry can take, because the history cannot amend its entry, is a text entry. The merge runs
+/// under the lock of the tracker, so it reads its two entries and calls nothing else.
 /// </para>
 /// </remarks>
 internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
@@ -35,9 +35,7 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 	private readonly DocumentHistoryTracker _histories;
 	private readonly UndoHistory _history;
 	private readonly ITextSource _before;
-	private readonly bool _continues;
 	private readonly int _epoch;
-	private readonly EditorUndoMirrorEntry? _owner;
 
 	private EditorUndoStep[] _markers;
 	private EditorUndoRecorder? _recorder;
@@ -51,12 +49,10 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		EditorUndoRecorder recorder,
 		DocumentHistoryTracker histories,
 		UndoHistory history,
-		EditorUndoStep? marker,
-		EditorUndoMirrorEntry? owner,
+		EditorUndoStep marker,
 		ITextSource before,
 		ITextSource after,
 		EditorTypingChange? typing,
-		bool continues,
 		long timestamp,
 		IUiDispatcher dispatcher
 	)
@@ -67,11 +63,9 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		_before = before;
 		_after = after;
 		_typing = typing;
-		_continues = continues;
 		_lastTimestamp = timestamp;
 		_epoch = recorder.Epoch;
-		_owner = owner;
-		_markers = marker is null ? [] : [marker];
+		_markers = [marker];
 
 		Dispatcher = dispatcher;
 		Description = typing is null ? "Edit" : "Typing";
@@ -81,7 +75,7 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 
 	public IUiDispatcher? Dispatcher { get; }
 
-	/// <summary>The markers of the engine groups that this entry plays, which are none for an entry that delegates to its owner.</summary>
+	/// <summary>The markers of the engine groups that this entry plays, which are none for an entry that another entry absorbed.</summary>
 	internal IReadOnlyList<EditorUndoStep> Markers
 	{
 		get
@@ -114,7 +108,7 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 
 	public ValueTask RedoAsync(CancellationToken cancellationToken) => RunAsync(undo: false, cancellationToken);
 
-	/// <summary>Absorbs the entry recorded next when the engine continued the group of this one, or the two are one run of typing.</summary>
+	/// <summary>Absorbs the entry recorded next when the two are one run of typing.</summary>
 	public bool TryMerge(IUndoEntry newer)
 	{
 		if (newer is not EditorUndoMirrorEntry next || !TryGetRecorder(out EditorUndoRecorder? recorder) || !next.TryGetRecorder(out EditorUndoRecorder? nextRecorder) || !ReferenceEquals(recorder, nextRecorder))
@@ -127,11 +121,10 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 					? run.Join(nextRun)
 					: null;
 
-			if (!next._continues && joined is null)
+			if (joined is not { } typing)
 				return false;
 
-			if (joined is { } typing)
-				_typing = typing;
+			_typing = typing;
 
 			lock (next._gate)
 			{
@@ -147,11 +140,20 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		return true;
 	}
 
-	/// <summary>Takes over the marker of an update that the engine continued into the group of this entry.</summary>
-	internal void Adopt(EditorUndoStep marker)
+	/// <summary>
+	/// Takes over the marker of an update that the engine continued into the group of this entry, and the text that the update left.
+	/// </summary>
+	/// <param name="marker">The marker that the engine put into the group of this entry.</param>
+	/// <param name="after">The text after the update, or <see langword="null"/> when the update changed no text.</param>
+	internal void Adopt(EditorUndoStep marker, ITextSource? after)
 	{
 		lock (_gate)
+		{
 			_markers = [.. _markers, marker];
+
+			if (after is not null)
+				_after = after;
+		}
 	}
 
 	/// <summary>Finds the entry that holds the groups of this one now: the entry that absorbed it, or this entry.</summary>
@@ -230,7 +232,7 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 
 	private async ValueTask RunAsync(bool undo, CancellationToken cancellationToken)
 	{
-		if (TryGetRecorder(out EditorUndoRecorder? recorder) && await recorder.PlayAsync(_owner?.Resolve() ?? this, undo, cancellationToken).ConfigureAwait(false))
+		if (TryGetRecorder(out EditorUndoRecorder? recorder) && await recorder.PlayAsync(this, undo, cancellationToken).ConfigureAwait(false))
 			return;
 
 		// The recorder found the engine stack out of step with the history and degraded the entries, so the text entry takes the run.

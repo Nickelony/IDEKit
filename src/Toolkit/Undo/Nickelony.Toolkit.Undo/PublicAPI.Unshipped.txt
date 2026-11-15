@@ -62,6 +62,7 @@ Nickelony.Toolkit.Undo.UndoHistory.Record(Nickelony.Toolkit.Undo.IUndoEntry! ent
 Nickelony.Toolkit.Undo.UndoHistory.RecordBarrier(string! description) -> void
 Nickelony.Toolkit.Undo.UndoHistory.RedoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.Toolkit.Undo.UndoHistory.RedoDescriptions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Undo.UndoHistory.TryAmendNewest(Nickelony.Toolkit.Undo.IUndoEntry! entry) -> bool
 Nickelony.Toolkit.Undo.UndoHistory.UndoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.Toolkit.Undo.UndoHistory.UndoDescriptions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Undo.UndoHistory.UndoHereOnlyAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>

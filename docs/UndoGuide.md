@@ -58,6 +58,8 @@ a further run.
   without one runs on the caller.
 - **`TryMerge`** lets the newest entry absorb the entry recorded next, so a run of typing is one step. Nothing
   merges across an undo, a redo, a barrier or the saved point, and a group never merges.
+- **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so the
+  change adds no step. It returns `false` at the saved point, because a save seals the newest entry.
 
 An entry that finds its precondition missing before it changed anything throws `UndoRefusedException`. The run
 ends as a refusal and sets no barrier.
