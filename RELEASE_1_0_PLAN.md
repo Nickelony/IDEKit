@@ -1008,7 +1008,10 @@ renamed or moved public member joins the break list of 10.4.
   bridge, in that order, with the tree list and the workspace edit history moved onto it. The largest item of
   the phase: a lane of its own, split into commits by the note. Status: the note `80219af7b` was reviewed and
   approved by the owner on 2026-11-15 with its open questions decided; the code runs as a prototype the owner
-  may adjust before 1.0.
+  may adjust before 1.0. The code `d8ee01c52`, `feb711135`, `c30a38eac`, `08068dea1`, `b7619ce75` (gate m83);
+  a Fable review (temp/release-1-0/review-undo-fable.md) rated it 7/10, not ready, with three High and five
+  Medium findings in the editor recorder and workspace edits, which a fix lane settles before the item is
+  ticked.
 - [x] **9.10 (EDITOR-110)** The Avalonia binding shows completion in a popup it owns, ported from the WPF
   binding with its Markdown tooltip, and the hooks typed to AvaloniaEdit's completion window go. Status:
   `2b64aa59e` (gate m80).
