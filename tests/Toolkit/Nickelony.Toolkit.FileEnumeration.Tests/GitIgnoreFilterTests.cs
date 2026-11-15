@@ -222,6 +222,89 @@ public sealed class GitIgnoreFilterTests
 	}
 
 	[TestMethod]
+	public async Task Excludes_CalledFromManyThreadsAtOnce_AnswersEveryPathAndReadsEachGitIgnoreOnce()
+	{
+		const int folderCount = 40;
+		const int threadCount = 16;
+
+		var tree = new FakeFileTree(s_root);
+		tree.AddFile(".gitignore", "*.tmp\n");
+
+		var queries = new List<(string Path, bool IsDirectory, bool Expected)>();
+
+		for (int index = 0; index < folderCount; index++)
+		{
+			string folder = $"pkg{index}";
+			string secret = $"secret{index}.txt";
+			string neighbour = $"secret{(index + 1) % folderCount}.txt";
+
+			tree.AddFile($"{folder}/.gitignore", $"{secret}\n");
+
+			queries.Add((tree.AddFile($"{folder}/a.txt"), IsDirectory: false, Expected: false));
+			queries.Add((tree.AddFile($"{folder}/{secret}"), IsDirectory: false, Expected: true));
+			queries.Add((tree.PathOf($"{folder}/nested"), IsDirectory: true, Expected: false));
+			queries.Add((tree.AddFile($"{folder}/nested/{secret}"), IsDirectory: false, Expected: true));
+			queries.Add((tree.AddFile($"{folder}/nested/{neighbour}"), IsDirectory: false, Expected: false));
+			queries.Add((tree.AddFile($"{folder}/nested/scratch.tmp"), IsDirectory: false, Expected: true));
+		}
+
+		GitIgnoreFilter filter = FilterOf(tree);
+		bool[][] answers = new bool[threadCount][];
+		Task[] threads = new Task[threadCount];
+
+		using var start = new ManualResetEventSlim();
+
+		// Each thread begins at another query, so the threads reach the folders that no thread has read yet at the same time.
+		void AskEveryQuery(int first)
+		{
+			start.Wait();
+
+			for (int step = 0; step < queries.Count; step++)
+			{
+				int index = (first + step) % queries.Count;
+				answers[first][index] = filter.Excludes(queries[index].Path, queries[index].IsDirectory);
+			}
+		}
+
+		for (int thread = 0; thread < threadCount; thread++)
+		{
+			int first = thread;
+			answers[first] = new bool[queries.Count];
+
+			threads[first] = Task.Factory.StartNew(
+				action: () => AskEveryQuery(first),
+				cancellationToken: CancellationToken.None,
+				creationOptions: TaskCreationOptions.LongRunning,
+				scheduler: TaskScheduler.Default
+			);
+		}
+
+		start.Set();
+		await Task.WhenAll(threads);
+
+		var wrongAnswers = new List<string>();
+
+		for (int thread = 0; thread < threadCount; thread++)
+		{
+			for (int index = 0; index < queries.Count; index++)
+			{
+				if (answers[thread][index] != queries[index].Expected)
+					wrongAnswers.Add($"thread {thread} asked about {queries[index].Path}");
+			}
+		}
+
+		Assert.IsEmpty(wrongAnswers);
+
+		Dictionary<string, int> reads = tree.TextReads.GroupBy(path => path, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+
+		Assert.IsEmpty(reads.Where(pair => pair.Value > 1).Select(pair => pair.Key));
+		Assert.AreEqual(1, reads.GetValueOrDefault(tree.PathOf(".gitignore")));
+
+		for (int index = 0; index < folderCount; index++)
+			Assert.AreEqual(1, reads.GetValueOrDefault(tree.PathOf($"pkg{index}/.gitignore")));
+	}
+
+	[TestMethod]
 	public void Constructor_NullArguments_Throw()
 	{
 		var tree = new FakeFileTree(s_root);

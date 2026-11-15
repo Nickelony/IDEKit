@@ -18,8 +18,8 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// of the global ignore file and of an <c>.gitignore</c> above the root are not read, and a POSIX class such as <c>[[:alpha:]]</c> is not supported.
 /// </para>
 /// <para>
-/// The filter caches what it read, so it is not thread-safe and it does not see a later change of a <c>.gitignore</c>. Create one filter
-/// for each walk or each batch of changes.
+/// The filter caches what it read and is safe to share across threads, so each <c>.gitignore</c> is read once however many threads ask.
+/// It does not see a later change of a <c>.gitignore</c>. Create one filter for each walk or each batch of changes.
 /// </para>
 /// </remarks>
 public sealed class GitIgnoreFilter
@@ -30,6 +30,9 @@ public sealed class GitIgnoreFilter
 	private readonly string _root;
 	private readonly IFileTreeFileSystem _fileSystem;
 	private readonly LocalPathComparisonPolicy _pathComparison;
+
+	// Guards both caches and the reads that fill them.
+	private readonly object _cacheLock = new();
 	private readonly Dictionary<string, RuleSet[]> _ruleSetsByFolder;
 	private readonly Dictionary<string, bool> _excludedByFolder;
 
@@ -76,7 +79,9 @@ public sealed class GitIgnoreFilter
 
 		string? parent = Path.GetDirectoryName(path);
 
-		return parent is not null && (IsFolderExcluded(parent) || Evaluate(path, parent, relativePath, isDirectory));
+		// The first caller that needs a folder reads its .gitignore, and the other callers wait for that read.
+		lock (_cacheLock)
+			return parent is not null && (IsFolderExcluded(parent) || Evaluate(path, parent, relativePath, isDirectory));
 	}
 
 	private bool IsFolderExcluded(string folder)
