@@ -61,7 +61,7 @@ and the executor writes the design into the guide that owns the topic.
 | D16 | Plugins come after 1.0; 1.0 only makes them additive (6.29). | The registry study found one change that breaks later, the untyped catalog event; every other registry is sealed or has a sibling-interface seam. Key bindings keep context tokens, availability and the dispatcher chain instead of `when` expressions, because a plugin registers code and needs no condition written as data. |
 | D17 | The scout's API-shaping rows land before 1.0 (3.26, 3.27, the popup names of 6.17 and the design of 6.30), and four rows for the hosts too (4.29, 4.30, 5.20, 6.31); the rest waits in the backlog. | A change to `Diagnostic` and to the edit model breaks hosts after 1.0, the popups and generators are rewritten now, and the four host rows serve script editors with no server and compilers whose output is the only diagnostics. |
 | D18 | Adapters over AvalonDock and Dock land in 1.0 (6.32, 6.33); a docking family of our own stays after 1.0 (D15). | TombIDE adopts AvalonDock with floating windows, so a host needs them, and a floating group added to the editor layout after 1.0 would change what a host walking the layout sees. |
-| D19 | The modern editor look of the samples becomes a library feature where it suits the library (6.35); an own text engine is not needed for it. | The owner judged the prototype a significant improvement, and the look study reproduced every difference from Visual Studio Code with properties, margins, a text-view layer and theme keys in both engines. |
+| D19 | The modern editor look of the samples becomes a library feature where it suits the library (6.35); an own text engine is not needed for it. | The owner judged the prototype a significant improvement, and the look study reproduced every difference from Visual Studio Code with properties, margins, a text-view layer and theme keys in every engine. |
 | D20 | The additive features leave 1.0 for the backlog: 2.12, 2.13, the open half of 2.7, 4.23, 4.26 to 4.28, 5.15, 6.31 and the measurements of phase 8; 4.24 and the caret and wheel of 6.35 become ideas; 6.22, 6.25 and 6.26 are ticked with their macOS and X11 runs in REPO-43. 4.29 and 4.30 stay. | Each moved item adds public surface in an additive form or fixes behavior without a break, so a minor release carries it; 1.0 keeps the breaking changes, the lookless work, the editing and language comforts a host meets every day, and the release work (owner decision of 2026-11-14). |
 | D21 | THEMING-4, THEMING-7, V2-3, V2-7 and the whole of UNDO-1 land at the start of phase 9, before its review (owner decision of 2026-11-14). | Each changes a published member, so after 1.0 it waits for a major version: the key renames break host themes, COLOR-1 needs the neutral color type, and the undo history replaces two public undo models (the tree list's `UndoHistory` and `WorkspaceEditHistory`) and renames the command runner's `UndoScopeFactory` to `UndoGroupFactory`, which stays as the seam. |
 | D22 | EDITOR-110, KEYS-37, EDITOR-206, WS-68, EDITOR-233, THEMING-8, EDITOR-214, THEMING-6, INTEL-53, WINDOW-1, WS-67, MSGBOX-3, COLOR-1, DOCKING-1, TREELIST-14, TREELIST-15, V2-12 and V2-13 land in phase 9 before its review; CONTROLS-3 leaves the plan; AvalonDock 5.0.2 is allowed now, before it is two weeks old (owner decisions of 2026-11-15). | EDITOR-110 replaces a published hook typed to the completion window of AvaloniaEdit, KEYS-37 changes what a key stroke is, and TREELIST-14 proves that the solution view of TREELIST-13 can come later without a break. The others are what a host meets first: Tomb Editor waits on WS-68, WINDOW-1, MSGBOX-3, COLOR-1 and DOCKING-1, and a user of a modern editor expects the jump history, the transforms, the character marks and imported themes. TombIDE hides entries that the globs of the file tree cannot express (TREELIST-15), and the drag and drop and color packages take names that hide no engine type (V2-12, V2-13). `Nickelony.Toolkit.SpacedPanels.Wpf` keeps a name that says what it holds, and the input controls of CONTROLS-1 ship later as packages named for what a reader looks for. |
@@ -348,7 +348,7 @@ binding surface and a sample.
   provider guide).
 - [x] **3.25 new** Nested snippet placeholders and mirrors (Passenger comparison of 2026-11-12, decision D14):
   a snippet session of our own (anchored ranges, nested and touching tab stops, mirrors, multi-line defaults)
-  replaces the plain-text fallback in both bindings (Passenger `src/Passenger.Editor/Snippet.cs`,
+  replaces the plain-text fallback in each binding (Passenger `src/Passenger.Editor/Snippet.cs`,
   `CodeEditor.Snippets.cs`). Done when every case the editor language-features guide lists under "The commit
   is plain text when" expands with its tab stops. Runs after 6.21, because it edits the shared completion
   source. Status: `00d8348ec` and `9e7b909be` (an engine-free `SnippetSession` that keeps every stop on its
@@ -406,13 +406,14 @@ binding surface and a sample.
   break the baseline rule RS0026).
 - [x] **4.12 (INTEL-30, INTEL-32, INTEL-33, INTEL-35)** Project diagnostics completion; symbol modes; symbol
   tags; symbols while a server loads. Status: INTEL-30 landed as `d24ad7d14`; INTEL-32, INTEL-33 and INTEL-35
-  are open (each spans the client, the provider, the quick pick and a live drive of both heads). Completed by
-  `054a515d5` (INTEL-33), `79a4fb069` (INTEL-35), `0768cd700` and `0f5e65ec8` (INTEL-32).
+  are open (each spans the client, the provider, the quick pick and a live drive of each sample head).
+  Completed by `054a515d5` (INTEL-33), `79a4fb069` (INTEL-35), `0768cd700` and `0f5e65ec8` (INTEL-32).
 - [x] **4.13 (EDITOR-24, EDITOR-139)** The code-action menu refreshed in place; a hover popup the pointer can
   enter. Status: `76157356b` (EDITOR-24) and `a737cf2d5` (EDITOR-139; a drive of both sample heads showed the popup
   closing when the pointer left the hovered range, so the popup holds a short grace for a crossing pointer).
-- [x] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory. Status:
-  `402f71521` (EDITOR-129) and `c7cb9f940` (EDITOR-130; the sample drive showed the colored function names in both heads).
+- [x] **4.14 (EDITOR-129, EDITOR-130)** The completion scope tracker; the semantic-tokens controller factory.
+  Status: `402f71521` (EDITOR-129) and `c7cb9f940` (EDITOR-130; the sample drive showed the colored function
+  names in each sample head).
 - [x] **4.15 (EDITOR-131, EDITOR-132, CORE-12)** The column-preserving indentation caret; a chosen line
   terminator; `IdentifierSpanMode.Nearest`. Status: `ca9e6db9e` (EDITOR-131), `18b1ebabb` (EDITOR-132), `e7d286cb1`
   (CORE-12, as a `Nearest` member of the enum).
@@ -437,7 +438,7 @@ binding surface and a sample.
   parameter would break callers), the language layer supplies the lines of multi-line strings and other
   literal blocks where it knows them, and a conversion that would touch a block whose meaning depends on its
   indentation is refused with a reason. Done when a conversion of a file with a multi-line string leaves the
-  string unchanged in both bindings. Status: `4c3f9ae5b` (the TextMate session names the lines inside strings
+  string unchanged in each binding. Status: `4c3f9ae5b` (the TextMate session names the lines inside strings
   once it has read the whole document; a host adds its own).
 - [x] **4.20 new** `LineEditKind` states that its set can grow, so a line command added after 1.0 (start a new
   line above or below, sort) is additive under the growth routes of the architecture guide. Done when its
@@ -464,9 +465,9 @@ binding surface and a sample.
   pairs, folding markers, indentation and on-enter rules, word pattern) that feeds the comment syntax,
   auto-closing, indentation policy and folding the editor has, and a language registry that maps file
   extensions and names to a grammar and a configuration, so a host adds a language without code. Done when the
-  sample's Lua is served from a grammar and a configuration file alone in both heads. Status: `6568eab82`
-  (namespace `Nickelony.CodeKit.Editor.Languages`, `TextMateGrammarReader`; the sample serves Lua from a
-  folder of files) and the layout `eaf1ac4ab`.
+  sample's Lua is served from a grammar and a configuration file alone in each sample head. Status:
+  `6568eab82` (namespace `Nickelony.CodeKit.Editor.Languages`, `TextMateGrammarReader`; the sample serves Lua
+  from a folder of files) and the layout `eaf1ac4ab`.
 - [x] **4.30 new** Providers that need no server (feature scout of 2026-11-13, decision D17): word completion
   from the document and the open files, folding by indentation and by bracket pairs, an outline from host
   regular expressions, and occurrence highlighting of the word at the caret, over the existing provider
@@ -480,27 +481,28 @@ binding surface and a sample.
   3.26, which rewrite the hover. Done when hovering a fixable diagnostic away from the caret in both samples
   lists its fixes and applying one changes the text, and a diagnostic without fixes shows no row; the open
   code-action menu refreshes in place when its actions change (INTEL-54). Status: `062f3be30` (INTEL-54) and
-  `385d6632a` (EDITOR-213), driven in both heads with real Roslyn.
+  `385d6632a` (EDITOR-213), driven in each sample head with real Roslyn.
 
 ### Phase 5 - The IDE surfaces around the editor
 
 - [x] **5.1 (EDITOR-135)** The find controller and the find bar. Status: `3389d58cd` (`FindController` in
   `Nickelony.CodeKit.Editor`; a `FindBar` and a `FindMatchRenderer` in each binding over one shared body; the
-  samples show the bar in place of the find window, and a drive of both heads showed the highlights, the
+  samples show the bar in place of the find window, and a drive of each sample head showed the highlights, the
   counter, replace and the selection scope).
 - [x] **5.2 (WS-50)** Find in files. Status: `04ed77a65` (`Nickelony.Toolkit.FileSearch`, a new leaf over
-  `FileEnumeration` and `TextFiles`: `FileSearchOperations.SearchAsync` streams the matches with progress, a cap
-  and cancellation, and `PlanReplacement` plans the edits; the samples list the matches grouped by file and replace
-  through the document store, and a drive of both heads showed the grouped list, a click opening the file at the
-  match, and the confirmed replacement in two open tabs; the file no tab shows is covered by a test).
+  `FileEnumeration` and `TextFiles`: `FileSearchOperations.SearchAsync` streams the matches with progress, a
+  cap and cancellation, and `PlanReplacement` plans the edits; the samples list the matches grouped by file
+  and replace through the document store, and a drive of each sample head showed the grouped list, a click
+  opening the file at the match, and the confirmed replacement in two open tabs; the file no tab shows is
+  covered by a test).
 - [x] **5.3 (EDITOR-133, EDITOR-134)** The overview ruler and the minimap. Status: `e2b2c41e4`
   (`OverviewRuler` in each binding over one shared body, `OverviewRulerOperations` and `MinimapSurface` in
-  `Nickelony.CodeKit.Editor`, and `TextMateHighlightingSession` as the color source of the minimap; the samples
-  show both, and a drive of both heads showed the marks by lane, the colored minimap, a click on the strip
-  scrolling the editor and a drag on the minimap).
+  `Nickelony.CodeKit.Editor`, and `TextMateHighlightingSession` as the color source of the minimap; the
+  samples show both, and a drive of each sample head showed the marks by lane, the colored minimap, a click on
+  the strip scrolling the editor and a drag on the minimap).
 - [x] **5.4 (V2-6, D8)** The diff and merge package, with an intra-line word diff. Status:
   `24f305cfe..6a2839708` (the `Nickelony.Toolkit.TextDiff` leaf with a time-bounded line diff, word diff, hunk
-  edits and a three-way merge; the diff and merge panels in both bindings; compare and merge in the samples).
+  edits and a three-way merge; the diff and merge panels in each binding; compare and merge in the samples).
   The side editors of the merge view do not scroll together yet.
 - [x] **5.5 (WS-56, WS-24)** An editor-backed document view in each binding; per-view dispatch affinity.
   Status: WS-56 is done in `203d13fe5` (`EditorDocumentView` in the new `Nickelony.CodeKit.Documents.Views.Wpf` and
@@ -549,7 +551,7 @@ binding surface and a sample.
   engine-free `NavigationHistory` with `NavigationStep`, whose history changes only when a step completes;
   `NavigationHistoryObserver` in each binding; places follow the text, 50 per list, one place within 10 lines,
   rename and delete retarget or drop, untitled documents included; the samples bind Alt+Left, Alt+Right, the
-  last edit location and the mouse side buttons, driven live in both engines; EDITOR-206 wires the navigation
+  last edit location and the mouse side buttons, driven live in every engine; EDITOR-206 wires the navigation
   extensions once 6.21 lands).
 - [x] **5.13 new** A tab and editor-group model (Passenger comparison of 2026-11-12, decision D14):
   engine-free, over the view coordinator: pinned tabs kept left and spared by close-others, a tab MRU, split
@@ -797,7 +799,7 @@ binding surface and a sample.
   and the built-in handler for list boxes, list views and flat items controls, Alt+Up and Alt+Down through the
   policy, the reorderable sample lists, `docs/DragDropGuide.md`, the note rewritten as rationale), and
   `6fc80bd8e` and `205f3682a` add the standard `TreeView` (before, after and inside a node, hover expansion,
-  no drop into its own subtree). Every step was driven live in both engines with real input; the Windows
+  no drop into its own subtree). Every step was driven live in every engine with real input; the Windows
   high-contrast check stays with the owner's check of 6.16.
 - [x] **6.9** Phase gate and Opus review. The review reads every template part name, visual state and resource
   key of the lookless controls as frozen public API, since a rename after 1.0 breaks every host template.
@@ -962,7 +964,7 @@ binding surface and a sample.
 - [x] **7.7 (AGENT-2, AGENT-3)** The rest of the review and the editor commands: review an outside write to an
   open saved document, an inline review presenter in the editor, and the remaining commands of AGENT-3.
   Status: `2788db942` (an outside write to an open saved document reviewed against the text before,
-  `ChangeReviewSession.StartAppliedAsync`), `e08ec2c94` (`InlineReviewPresenter` in both bindings),
+  `ChangeReviewSession.StartAppliedAsync`), `e08ec2c94` (`InlineReviewPresenter` in each binding),
   `81f2ed36e` (`editor.getDiagnostics`, `editor.getWorkspaceDiagnostics`, `editor.getDocumentSymbols`,
   `editor.searchWorkspaceSymbols`, `editor.proposeChange`, and an MCP client test over the real bridge pipe),
   `06f0d7475` (both samples serve them).
@@ -1038,7 +1040,7 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.20 (WS-67)** The walkers skip an entry with a link target instead of every reparse point, so a
   synced folder lists in every process. Status: `13a1df017` (gate m79); the synced-folder tests passed against
   the owner OneDrive test folder.
-- [x] **9.21 (MSGBOX-3)** A text prompt and a host content slot in the message box, on both engines. Status:
+- [x] **9.21 (MSGBOX-3)** A text prompt and a host content slot in the message box, on every engine. Status:
   `6960bb3d7`, `f5ab1f957`, `cfb34af86` (gate m80); the WPF high-contrast look waits for the owner check of
   9.17.
 - [x] **9.22 (COLOR-1)** The lookless color picker: the model, the parts and the compact popup, after 9.6; the
