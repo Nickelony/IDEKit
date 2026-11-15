@@ -991,8 +991,9 @@ gate.
 Items 9.5 to 9.26 land first (D21, D22), so the review of 9.1 and the sweep of 9.4 read their result. Each
 renamed or moved public member joins the break list of 10.4.
 
-- [ ] **9.5 (THEMING-4, THEMING-7)** One word per concept and the state last in every resource key, with the
-  guard that rejects the old forms, and the WPF-only selection keys out of the Avalonia holders.
+- [x] **9.5 (THEMING-4, THEMING-7)** One word per concept and the state last in every resource key, with the
+  guard that rejects the old forms, and the WPF-only selection keys out of the Avalonia holders. Status:
+  `f481e4c63`, `ea519b316` (gate m79).
 - [ ] **9.6 (V2-3)** `ArgbColor` moves to a new `Nickelony.Toolkit.Colors`, and `TextMate` and `Markdown` drop
   their reference to `Editor`.
 - [ ] **9.7 (V2-7)** `ThemeCatalog<T>` and `ThemeCatalogHooks` move to an engine-neutral
