@@ -529,10 +529,11 @@ if (step is { Target: { } target } && await ShowAsync(target))
   from the place the caret is at takes that place along and records nothing. Any other move, to another
   line far away or to another document, puts the place it left on the back list and empties the forward list.
   The distance counts lines, never characters, so a long line and a short one weigh alike.
-- **A jump is recorded on purpose.** A go to definition, a reference, a search result or a diagnostic calls
-  `BeginJump` with the place it leaves, before it opens the other document, and calls `Complete` once the target is
-  shown. While a step is pending, `Observe` takes the place as the new starting point and records nothing, so the
-  caret of a document that opens leaves no place behind.
+- **A jump is recorded on purpose.** A reference, a search result or a diagnostic of the host calls `BeginJump`
+  with the place it leaves, before it opens the other document, and calls `Complete` once the target is shown.
+  While a step is pending, `Observe` takes the place as the new starting point and records nothing, so the caret of
+  a document that opens leaves no place behind. The go to entry points of the language features begin their own
+  jump in the history that is attached to the editor.
 - **A step that does not complete changes nothing.** A host that cannot open the target disposes the step, and
   both lists are as they were. It then calls `HandleDocumentDeleted` for that document when the document is gone,
   so the next `BeginBack` reaches the next place instead of the same one.
@@ -571,6 +572,13 @@ keyboard focus, because the caret of a background editor moves when an edit shif
 `HandleActivated` when the person switches to an editor without giving it the focus, such as a click on its tab.
 Several editors of one document set `ReportsTextChanges` to `false` on all but one observer, so a change moves the
 places once.
+
+The observer also attaches its history to the editor, so a host passes the history to no go to call. Each entry point
+of `CodeEditorDefinitionExtensions` and the Ctrl+click of `AttachPointerNavigation` begins a jump from the caret
+before it shows its target and completes it once the target is shown. A request that finds no location, a stale or
+canceled request and a cross-file callback that reports `false` leave the history as it was. A host with a
+`CodeEditor` of its own, and no observer, calls `CodeEditor.AttachNavigationHistory` once and disposes the
+attachment to detach; `CodeEditor.BeginJump(documentUri)` begins the same step for a navigation of the host.
 
 The history is not thread-safe; it belongs to the thread of the editors it observes.
 

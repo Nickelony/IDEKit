@@ -118,7 +118,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Line comments** (`Editor.Comments`): `LineCommentPlanner`, `BlockCommentPlanner` and `CommentContinuationPlanner`.
 - **Brackets** (`Editor.Brackets`): `BracketOperations`.
 - **Line commands** (`Editor.LineEditing`): `LineEditPlanner`.
-- **Navigation identity and history** (`Editor.Navigation`): `NavigationLocation` and `NavigationHistory`.
+- **Navigation identity and history** (`Editor.Navigation`): `NavigationLocation`, `NavigationHistory` and `CodeEditor.AttachNavigationHistory`.
 - **Line-status contracts** (`Editor.LineStatus`): `ILineStatusSource`.
 - **Change notifications** (`Editor.Notifications`): `IChangeNotificationSource`.
 - **Formatting** (`Editor.Formatting`): `IDocumentFormatter`, and `SavePassPlanner` for the pass before a save.
@@ -207,7 +207,7 @@ binding is free to arrange them differently.
 | Bracket pair colors | `BracketPairColorizer` (base) | `BracketOperations` (`Editor.Brackets`), `CommentSyntax` (`Editor.Scanning`) |
 | On-type formatting attachment | `FormattingServiceExtensions.AttachOnTypeFormatting` (language features) | `FormattingService` (`Controllers.Formatting`), `IOnTypeFormattingProvider` (`LanguageFeatures.Formatting`) |
 | Pointer-to-offset helpers | `TextAreaExtensions` and `TextEditorNavigationExtensions` (base) | none - they map a point through the layout of the text view |
-| Navigation history reporting | `NavigationHistoryObserver` (base) | `NavigationHistory` (`Editor.Navigation`) |
+| Navigation history reporting | `NavigationHistoryObserver` (base) | `NavigationHistory`, `CodeEditorNavigationExtensions.AttachNavigationHistory` (`Editor.Navigation`) |
 | Pointer-driven definition navigation | `TextAreaNavigationExtensions.AttachPointerNavigation` (language features) | `CodeEditorDefinitionExtensions` (`Controllers.Navigation`), `IDefinitionProvider` (`LanguageFeatures.Navigation`) |
 | Line-status margins and markers | `LineStatusMarginBase` (base) | `Editor.LineStatus`/`Editor.Bookmarks` contracts |
 | Bookmark persistence | `BookmarkTracker.SaveTo` and `RestoreFrom` (base) | `Editor.Bookmarks` store contracts |

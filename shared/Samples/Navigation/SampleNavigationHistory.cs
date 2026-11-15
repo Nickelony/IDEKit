@@ -39,7 +39,7 @@ internal sealed class SampleNavigationHistory
 
 	internal bool CanGoToNextEdit => _history.CanGoToNextEdit;
 
-	/// <summary>Starts reporting the editor of a pane.</summary>
+	/// <summary>Starts reporting the editor of a pane, which also records the jumps of its go to definition and Ctrl+click.</summary>
 	internal void Attach(SamplePane pane)
 	{
 		_observers[pane] = new NavigationHistoryObserver(pane.Editor, SampleDocuments.UriOf(pane.FilePath), _history);

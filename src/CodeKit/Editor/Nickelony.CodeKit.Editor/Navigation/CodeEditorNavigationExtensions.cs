@@ -1,16 +1,24 @@
+using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Navigation;
 
-/// <summary>Provides helpers that resolve document positions from offsets and that create and apply navigation locations.</summary>
+/// <summary>
+/// Provides helpers that resolve document positions from offsets, that create and apply navigation locations, and that attach
+/// a <see cref="NavigationHistory"/> to an editor.
+/// </summary>
 /// <remarks>
 /// The helpers read and update the editor's document, which is thread-affine, so they must be called on the editor's thread. Mapping a point
 /// of the screen to an offset needs the layout of the engine, so those helpers stay with the binding.
 /// </remarks>
 public static class CodeEditorNavigationExtensions
 {
+	// The history of each editor that has one attached. The table keeps no editor alive, and the attachment is the value, so a handle can tell
+	// whether it is still the one in force.
+	private static readonly ConditionalWeakTable<CodeEditor, HistoryAttachment> s_attachments = [];
+
 	/// <summary>Returns the word at a document offset, where a word is a run of identifier characters.</summary>
 	/// <param name="editor">The editor to inspect.</param>
 	/// <param name="offset">The zero-based document offset to inspect. Values outside the document are clamped.</param>
@@ -151,6 +159,62 @@ public static class CodeEditorNavigationExtensions
 		editor.RevealLine(plan.ScrollLine ?? editor.GetLineNumber(plan.Selection.Offset));
 	}
 
+	/// <summary>Attaches a history to an editor, so each go-to of the editor records its jump in it.</summary>
+	/// <param name="editor">The editor whose go-to navigations record their jumps.</param>
+	/// <param name="history">The history that receives the jumps.</param>
+	/// <returns>
+	/// The attachment, which detaches the history when it is disposed; disposing an attachment that another one replaced does nothing.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="editor"/> or <paramref name="history"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// An editor has one history at a time, and a second attachment replaces the first. The go-to entry points of the language-feature controllers
+	/// and the pointer navigation of the bindings begin their jump through <see cref="BeginJump"/>, so a host attaches once and passes the history
+	/// to no call. A <c>NavigationHistoryObserver</c> of a binding attaches the history it reports to, so a host that observes its editors
+	/// does not call this.
+	/// </para>
+	/// <para>
+	/// The history belongs to the thread of the editor, as the editor does.
+	/// </para>
+	/// </remarks>
+	public static IDisposable AttachNavigationHistory(this CodeEditor editor, NavigationHistory history)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+		ArgumentNullException.ThrowIfNull(history);
+
+		var attachment = new HistoryAttachment(editor, history);
+
+		s_attachments.AddOrUpdate(editor, attachment);
+
+		return attachment;
+	}
+
+	/// <summary>Begins a jump from the caret of an editor in the history that is attached to it.</summary>
+	/// <param name="editor">The editor whose caret and selection are the place the jump leaves.</param>
+	/// <param name="documentUri">The URI of the document the editor shows.</param>
+	/// <returns>
+	/// The step, which a navigation completes once it showed its target, or <see langword="null"/> when no history is attached,
+	/// the editor has no document, or another step of the history is pending. A caller that gets <see langword="null"/> navigates
+	/// all the same, and nothing is recorded.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="editor"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A navigation that opens another document begins the step before it opens that document, so the first caret of the new document
+	/// is no navigation, and disposes the step when that document cannot be opened, as <see cref="NavigationHistory.BeginJump"/> says.
+	/// </remarks>
+	public static NavigationStep? BeginJump(this CodeEditor editor, DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		if (!editor.HasDocument || !s_attachments.TryGetValue(editor, out HistoryAttachment? attachment))
+			return null;
+
+		return attachment.History.BeginJump(
+			new NavigationLocation(documentUri, CaretOffset: editor.CaretOffset, Selection: editor.Selection, PreferredDocumentLine: null)
+		);
+	}
+
 	private static int GetOffset(CodeEditor editor, int lineNumber, int column)
 	{
 		if (!editor.HasDocument)
@@ -161,5 +225,16 @@ public static class CodeEditorNavigationExtensions
 		int safeColumn = Math.Clamp(column, 1, editor.GetLineLength(safeLineNumber) + 1);
 
 		return editor.GetLineOffset(safeLineNumber) + safeColumn - 1;
+	}
+
+	private sealed class HistoryAttachment(CodeEditor editor, NavigationHistory history) : IDisposable
+	{
+		internal NavigationHistory History { get; } = history;
+
+		public void Dispose()
+		{
+			if (s_attachments.TryGetValue(editor, out HistoryAttachment? current) && ReferenceEquals(current, this))
+				s_attachments.Remove(editor);
+		}
 	}
 }

@@ -262,6 +262,25 @@ public sealed class NavigationHistoryObserverTests
 	}
 
 	[TestMethod]
+	public void TheObserver_AttachesItsHistoryToTheEditor_UntilItIsDisposed()
+	{
+		var session = new Session();
+		CodeEditor editor = session.Editor.GetCodeEditor();
+
+		using (NavigationStep? jump = editor.BeginJump(s_documentUri))
+		{
+			Assert.IsNotNull(jump);
+			jump.Complete();
+		}
+
+		Assert.IsTrue(session.History.CanGoBack);
+
+		session.Observer.Dispose();
+
+		Assert.IsNull(editor.BeginJump(s_documentUri));
+	}
+
+	[TestMethod]
 	public void DocumentUri_AfterARename_NamesTheDocumentOfTheNextReport()
 	{
 		var session = new Session();

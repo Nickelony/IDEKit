@@ -238,13 +238,9 @@ internal sealed class SampleNavigation
 
 		_tabs.NavigatedPane = null;
 
-		// The jump joins the history once the caret moved, so a symbol with no definition leaves the history as it was.
-		using NavigationStep? jump = _tabs.History.BeginJump(pane);
-
+		// The history that the pane's observer attached records the jump once the caret moved, so a symbol with no definition leaves it as it was.
 		if (!await goToAsync(pane.Session.Language.Definitions))
 			throw new CommandUnavailableException($"No {target} was found at the caret of {pane.Title}.");
-
-		jump?.Complete();
 
 		_statusBar.Report($"Moved to the {target}");
 

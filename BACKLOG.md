@@ -116,21 +116,6 @@ Done when the history has tests over groups, merges, scopes, barriers, the saved
 entries, the tree list and the workspace edit history record their steps in it, a rename across files undoes and
 redoes as one step in both sample heads, and the bridge titles the undo and redo commands from the history.
 
-### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
-**Value 80 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
-
-`CodeEditorDefinitionExtensions` and `TextAreaNavigationExtensions.AttachPointerNavigation` move the caret to a definition, a type
-definition, a declaration or an implementation, or hands the location in another document to the host's callback, and no path tells
-a `NavigationHistory`. A host records the jump itself, as `SampleNavigation` does: it calls `NavigationHistory.BeginJump` with the
-place the caret leaves before it navigates and completes the step once the caret moved or the callback reported that it showed the
-document. Before publication the cleaner shape is a history that the host attaches once, to the editor or to the
-navigation options, so every go-to path records its jump and no call site passes the history; a request that
-finds no location leaves the history as it was.
-
-Done when each go-to entry point and the pointer navigation of both bindings record a jump into an attached
-history with no history parameter at a call site, and a test on both engines pins the recorded jump and the
-unchanged history for a request with no location.
-
 ### COLOR-1 - A lookless color picker with swatches, fields and a compact popup
 **Value 80 · L · feature · Nickelony.Toolkit.ColorPicker (a new group with .Wpf and .Avalonia)**
 

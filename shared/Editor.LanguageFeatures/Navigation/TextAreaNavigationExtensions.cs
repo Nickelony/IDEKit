@@ -68,8 +68,9 @@ public static class TextAreaNavigationExtensions
 	/// <para>
 	/// A single left press that holds exactly
 	/// <paramref name="modifiers"/> over the text of a line navigates through <see cref="CodeEditorDefinitionExtensions.GoToDefinitionAsync"/>.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see> lists
-	/// the presses that stay plain clicks.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see>
+	/// lists the presses that stay plain clicks. A navigation that shows its target is a jump of the history attached to the editor,
+	/// as <see cref="CodeEditorDefinitionExtensions"/> says.
 	/// </para>
 	/// <para>
 	/// A click that resolves no definition places the caret at the clicked position, unless the document or the caret changed

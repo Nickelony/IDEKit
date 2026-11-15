@@ -552,4 +552,125 @@ public sealed class CodeEditorNavigationExtensionsTests
 		Assert.AreEqual(0, editor.SelectionLength);
 	}
 
+	[TestMethod]
+	public void BeginJump_WithoutAnAttachedHistory_ReturnsNull()
+	{
+		CodeEditor editor = TestHost.CreateEditor("one\r\ntwo").GetCodeEditor();
+		Assert.IsNull(editor.BeginJump(TestDocumentUris.Of("jump.txt")));
+	}
+
+	[TestMethod]
+	public void BeginJump_WithAnAttachedHistory_RecordsTheCaretAndTheSelectionTheJumpLeaves()
+	{
+		DocumentUri documentUri = TestDocumentUris.Of("jump.txt");
+
+		TextEditor engine = TestHost.CreateEditor("one\r\ntwo\r\nthree");
+		CodeEditor editor = engine.GetCodeEditor();
+
+		var history = new NavigationHistory();
+
+		using IDisposable attachment = editor.AttachNavigationHistory(history);
+
+		engine.Select(start: 5, length: 3);
+
+		using (NavigationStep? jump = editor.BeginJump(documentUri))
+		{
+			Assert.IsNotNull(jump);
+			Assert.IsFalse(history.CanGoBack, "A step changes the history only when it completes.");
+
+			jump.Complete();
+		}
+
+		Assert.IsTrue(history.CanGoBack);
+
+		using NavigationStep? back = history.BeginBack(new NavigationLocation(documentUri, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null));
+
+		Assert.AreEqual(new NavigationLocation(documentUri, CaretOffset: 8, Selection: new TextRange(5, 3), PreferredDocumentLine: null), back?.Target);
+	}
+
+	[TestMethod]
+	public void BeginJump_AStepThatIsDisposedWithoutCompleting_LeavesTheHistoryAsItWas()
+	{
+		CodeEditor editor = TestHost.CreateEditor("one\r\ntwo").GetCodeEditor();
+		var history = new NavigationHistory();
+
+		using IDisposable attachment = editor.AttachNavigationHistory(history);
+
+		using (editor.BeginJump(TestDocumentUris.Of("jump.txt")))
+		{
+			// The step is pending, so a second jump finds the history busy.
+			Assert.IsNull(editor.BeginJump(TestDocumentUris.Of("jump.txt")));
+		}
+
+		Assert.IsFalse(history.CanGoBack);
+		Assert.IsNotNull(editor.BeginJump(TestDocumentUris.Of("jump.txt")));
+	}
+
+	[TestMethod]
+	public void BeginJump_ADocumentlessEditor_ReturnsNull()
+	{
+		CodeEditor editor = CreateEditorWithoutDocument();
+
+		using IDisposable attachment = editor.AttachNavigationHistory(new NavigationHistory());
+
+		Assert.IsNull(editor.BeginJump(TestDocumentUris.Of("jump.txt")));
+	}
+
+	[TestMethod]
+	public void AttachNavigationHistory_DisposingTheAttachment_DetachesTheHistory()
+	{
+		CodeEditor editor = TestHost.CreateEditor("one\r\ntwo").GetCodeEditor();
+
+		IDisposable attachment = editor.AttachNavigationHistory(new NavigationHistory());
+
+		Assert.IsNotNull(editor.BeginJump(TestDocumentUris.Of("jump.txt")));
+
+		attachment.Dispose();
+		attachment.Dispose();
+
+		Assert.IsNull(editor.BeginJump(TestDocumentUris.Of("jump.txt")));
+	}
+
+	[TestMethod]
+	public void AttachNavigationHistory_ASecondHistory_ReplacesTheFirstAndTheFirstAttachmentKeepsTheSecond()
+	{
+		CodeEditor editor = TestHost.CreateEditor("one\r\ntwo").GetCodeEditor();
+
+		var first = new NavigationHistory();
+		var second = new NavigationHistory();
+
+		IDisposable firstAttachment = editor.AttachNavigationHistory(first);
+		using IDisposable secondAttachment = editor.AttachNavigationHistory(second);
+
+		editor.BeginJump(TestDocumentUris.Of("jump.txt"))?.Complete();
+
+		Assert.IsFalse(first.CanGoBack);
+		Assert.IsTrue(second.CanGoBack);
+
+		firstAttachment.Dispose();
+
+		Assert.IsNotNull(editor.BeginJump(TestDocumentUris.Of("jump.txt")), "The first attachment was replaced, so disposing it detaches nothing.");
+	}
+
+	[TestMethod]
+	public void AttachNavigationHistory_AnotherEditorHasItsOwnAttachment()
+	{
+		CodeEditor attached = TestHost.CreateEditor("one").GetCodeEditor();
+		CodeEditor other = TestHost.CreateEditor("two").GetCodeEditor();
+
+		using IDisposable attachment = attached.AttachNavigationHistory(new NavigationHistory());
+
+		Assert.IsNull(other.BeginJump(TestDocumentUris.Of("jump.txt")));
+	}
+
+	[TestMethod]
+	public void AttachNavigationHistory_BeginJump_NullArguments_Throw()
+	{
+		CodeEditor editor = TestHost.CreateEditor("one").GetCodeEditor();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorNavigationExtensions.AttachNavigationHistory(null!, new NavigationHistory()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => editor.AttachNavigationHistory(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorNavigationExtensions.BeginJump(null!, TestDocumentUris.Of("jump.txt")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => editor.BeginJump(null!));
+	}
 }

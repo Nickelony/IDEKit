@@ -1,9 +1,11 @@
+using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
@@ -15,6 +17,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 using Nickelony.CodeKit.Text;
@@ -57,6 +60,69 @@ public sealed class PointerNavigationSessionTests
 			Assert.AreEqual(s_bravoOffset, provider.Calls[0].Request.SymbolOffset);
 			Assert.AreEqual("bravo", provider.Calls[0].Request.SymbolName);
 			Assert.AreEqual(s_charlieOffset, editor.CaretOffset);
+		}
+	}
+
+	[TestMethod]
+	public void ModifierClickOnASymbol_RecordsAJumpFromTheCaretItLeft()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(DocumentText);
+
+		var provider = new GatedDefinitionProvider();
+		var history = new NavigationHistory();
+
+		using (hostWindow)
+		using (editor.GetCodeEditor().AttachNavigationHistory(history))
+		{
+			editor.CaretOffset = s_alphaOffset + 2;
+
+			using PointerNavigationSession session = Attach(editor.TextArea, provider, () => s_bravoOffset);
+			Press(editor.TextArea, PointerModifiers.Control);
+
+			Assert.IsFalse(history.CanGoBack, "The press is claimed, and nothing is recorded until the caret moves.");
+
+			provider.Answer(0, LocationAt(3, 8));
+			DispatcherTestHelpers.PumpUntil(() => session.CurrentNavigation.IsCompleted);
+
+			Assert.AreEqual(s_charlieOffset, editor.CaretOffset);
+
+			using NavigationStep? back = history.BeginBack(
+				new NavigationLocation(DocumentUri: TestDocumentUris.Of("elsewhere.txt"), CaretOffset: 0, Selection: default, PreferredDocumentLine: null)
+			);
+
+			Assert.AreEqual(new NavigationLocation(DocumentUri, CaretOffset: s_alphaOffset + 2, Selection: new TextRange(s_alphaOffset + 2, 0), PreferredDocumentLine: null), back?.Target);
+		}
+	}
+
+	[TestMethod]
+	public void ModifierClickThatResolvesNothing_LeavesTheAttachedHistoryAsItWas()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(DocumentText);
+
+		var provider = new GatedDefinitionProvider();
+		var history = new NavigationHistory();
+
+		int availabilityChanged = 0;
+
+		history.AvailabilityChanged += (_, _) => availabilityChanged++;
+
+		using (hostWindow)
+		using (editor.GetCodeEditor().AttachNavigationHistory(history))
+		{
+			using PointerNavigationSession session = Attach(editor.TextArea, provider, () => s_bravoOffset);
+
+			Press(editor.TextArea, PointerModifiers.Control);
+			provider.Answer(0, null);
+			DispatcherTestHelpers.PumpUntil(() => session.CurrentNavigation.IsCompleted);
+
+			// The click falls back to a plain click, which no observer reports here, so the history holds nothing and no step is pending.
+			Assert.AreEqual(s_bravoOffset, editor.CaretOffset);
+			Assert.IsFalse(history.CanGoBack);
+			Assert.AreEqual(0, availabilityChanged);
+
+			using NavigationStep? next = editor.GetCodeEditor().BeginJump(DocumentUri);
+
+			Assert.IsNotNull(next);
 		}
 	}
 

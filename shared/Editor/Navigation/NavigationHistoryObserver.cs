@@ -34,12 +34,18 @@ namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 /// A document that several editors show is reported by one of them. The others set <see cref="ReportsTextChanges"/> to <see langword="false"/>,
 /// because a change that every editor reported would move the places once for each. The observer belongs to the thread of the editor.
 /// </para>
+/// <para>
+/// The observer also attaches the history
+/// to the editor, so each go-to of the language-feature controllers and each pointer navigation records its jump without a call from the host;
+/// disposing the observer detaches it. See <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/>.
+/// </para>
 /// </remarks>
 public sealed class NavigationHistoryObserver : IDisposable
 {
 	private readonly TextEditor _editor;
 	private readonly NavigationHistory _history;
 	private readonly Func<bool> _hasFocus;
+	private readonly IDisposable _attachment;
 
 	private DocumentUri _documentUri;
 	private TextDocument? _document;
@@ -63,6 +69,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 		_documentUri = documentUri ?? throw new ArgumentNullException(nameof(documentUri));
 		_history = history ?? throw new ArgumentNullException(nameof(history));
 		_hasFocus = hasFocus;
+		_attachment = editor.GetCodeEditor().AttachNavigationHistory(history);
 
 		Attach(editor.Document);
 
@@ -119,6 +126,8 @@ public sealed class NavigationHistoryObserver : IDisposable
 			return;
 
 		_isDisposed = true;
+
+		_attachment.Dispose();
 
 		_editor.DocumentChanged -= HandleEditorDocumentChanged;
 		_editor.TextArea.Caret.PositionChanged -= HandleCaretPositionChanged;

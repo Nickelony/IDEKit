@@ -21,6 +21,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// optional cross-file callback, or is reported as not navigated when the callback is omitted, because opening the target document stays host-owned.
 /// </para>
 /// <para>
+/// A navigation that shows its target is a jump of the history attached to the editor,
+/// which <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/> describes. A request that finds no location, a stale or canceled
+/// request and a callback that reports no navigation leave the history as it was.
+/// </para>
+/// <para>
 /// Every entry
 /// point runs on the thread that owns the editor and applies a within-document target only while the document still carries the captured snapshot.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see> owns
@@ -35,6 +40,7 @@ public static class CodeEditorDefinitionExtensions
 	// editor-thread turn, so the version stamp describes exactly the text the resolver receives.
 	private static async Task<bool> NavigateToDefinitionAsync(
 		CodeEditor editor,
+		DocumentUri documentUri,
 		Func<ITextSnapshot, CancellationToken, Task<DefinitionNavigationTarget?>> resolveAsync,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
 		CancellationToken cancellationToken
@@ -53,7 +59,7 @@ public static class CodeEditorDefinitionExtensions
 
 		DefinitionNavigationTarget? target = await resolveAsync(snapshot, cancellationToken).ConfigureAwait(true);
 
-		return await ApplyTargetAsync(editor, version, target, tryNavigateCrossFileDefinitionAsync, cancellationToken)
+		return await ApplyTargetAsync(editor, documentUri, version, target, tryNavigateCrossFileDefinitionAsync, cancellationToken)
 			.ConfigureAwait(true);
 	}
 
@@ -98,6 +104,7 @@ public static class CodeEditorDefinitionExtensions
 
 		return await NavigateToDefinitionAsync(
 				editor,
+				documentUri,
 
 				resolveAsync: (snapshot, token) =>
 					DefinitionResolver.ResolveAtOffsetAsync(
@@ -272,7 +279,10 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 
 		if (targets.Count == 1)
-			await ApplyTargetAsync(editor, version, target: targets[0], tryNavigateCrossFileDefinitionAsync, cancellationToken).ConfigureAwait(true);
+		{
+			await ApplyTargetAsync(editor, documentUri, version, target: targets[0], tryNavigateCrossFileDefinitionAsync, cancellationToken)
+				.ConfigureAwait(true);
+		}
 
 		return [.. targets.Select(target => target.Location)];
 	}
@@ -288,6 +298,7 @@ public static class CodeEditorDefinitionExtensions
 	{
 		return await NavigateToDefinitionAsync(
 				editor,
+				documentUri,
 
 				resolveAsync: (snapshot, token) =>
 					DefinitionResolver.ResolveAtOffsetAsync(
@@ -354,6 +365,7 @@ public static class CodeEditorDefinitionExtensions
 		// guarantee requires; the resolver applies the shared policy to the captured snapshot.
 		return await NavigateToDefinitionAsync(
 				editor,
+				documentUri,
 
 				resolveAsync: (snapshot, token) =>
 					HoverDefinitionResolver.ResolveAsync(
@@ -418,6 +430,7 @@ public static class CodeEditorDefinitionExtensions
 
 		return await NavigateToDefinitionAsync(
 				editor,
+				documentUri,
 
 				resolveAsync: (snapshot, token) =>
 					string.IsNullOrWhiteSpace(symbolName)
@@ -443,9 +456,12 @@ public static class CodeEditorDefinitionExtensions
 	// like the resolvers. An in-document target addresses the captured document, so it is applied only while that document still carries the snapshot
 	// the resolver evaluated, and the check and the application run as one dispatcher callback, so no edit can interleave. A cross-document target
 	// is not checked here, because its coordinates address the other document. Each callback checks the token first, so a navigation that a later
-	// click or a disposal canceled applies nothing, even when its resolver ignored the token.
+	// click or a disposal canceled applies nothing, even when its resolver ignored the token. A navigation that applies its target is a jump of the
+	// history attached to the editor: the step begins in the callback that checks the token, before the host opens another document, and ends
+	// without a record when the host reports that it did not.
 	private static async Task<bool> ApplyTargetAsync(
 		CodeEditor editor,
+		DocumentUri documentUri,
 		long version,
 		DefinitionNavigationTarget? target,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
@@ -468,23 +484,39 @@ public static class CodeEditorDefinitionExtensions
 			// parameter error, so it is reported as an invalid operation; a callback that throws propagates
 			// to the caller, exactly like the resolver callbacks.
 			Task<bool>? navigation = null;
+			NavigationStep? jump = null;
 
-			await editor.Dispatcher.InvokeAsync(() =>
-				{
-					canceled = cancellationToken.IsCancellationRequested;
+			try
+			{
+				await editor.Dispatcher.InvokeAsync(() =>
+					{
+						canceled = cancellationToken.IsCancellationRequested;
 
-					if (!canceled)
+						if (canceled)
+							return;
+
+						jump = editor.BeginJump(documentUri);
 						navigation = tryNavigateCrossFileDefinitionAsync(target.Location, cancellationToken);
-				})
-				.ConfigureAwait(true);
+					})
+					.ConfigureAwait(true);
 
-			if (canceled)
-				throw new OperationCanceledException(cancellationToken);
+				if (canceled)
+					throw new OperationCanceledException(cancellationToken);
 
-			if (navigation is null)
-				throw new InvalidOperationException("The cross-file definition navigation callback returned a null task.");
+				if (navigation is null)
+					throw new InvalidOperationException("The cross-file definition navigation callback returned a null task.");
 
-			return await navigation.ConfigureAwait(true);
+				bool shown = await navigation.ConfigureAwait(true);
+
+				if (shown)
+					jump?.Complete();
+
+				return shown;
+			}
+			finally
+			{
+				jump?.Dispose();
+			}
 		}
 
 		// The cancellation and currency checks and the application are marshaled as one dispatcher callback
@@ -495,7 +527,16 @@ public static class CodeEditorDefinitionExtensions
 		await editor.Dispatcher.InvokeAsync(() =>
 			{
 				canceled = cancellationToken.IsCancellationRequested;
-				navigated = !canceled && IsCurrentVersion(editor, version) && ApplyPosition(editor, start);
+
+				if (canceled || !IsCurrentVersion(editor, version))
+					return;
+
+				using NavigationStep? jump = editor.BeginJump(documentUri);
+
+				navigated = ApplyPosition(editor, start);
+
+				if (navigated)
+					jump?.Complete();
 			})
 			.ConfigureAwait(true);
 
