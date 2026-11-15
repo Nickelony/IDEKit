@@ -7,7 +7,13 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <param name="Operation">The operation that ran.</param>
 /// <param name="Outcome">How the operation ended.</param>
 /// <param name="Failure">Explains a <see cref="ResourceOperationOutcome.Failed"/> operation; otherwise, <see langword="null"/>.</param>
-public sealed record ResourceOperationResult(ResourceOperation Operation, ResourceOperationOutcome Outcome, DocumentOperationFailure? Failure = null);
+public sealed record ResourceOperationResult(ResourceOperation Operation, ResourceOperationOutcome Outcome, DocumentOperationFailure? Failure = null)
+{
+	/// <summary>
+	/// The snapshot of the file before a delete removed it or an overwriting create emptied it, which the undo of the edit writes back.
+	/// </summary>
+	internal DocumentSnapshot? Previous { get; init; }
+}
 
 /// <summary>Describes how one file operation of a workspace edit ended.</summary>
 public enum ResourceOperationOutcome

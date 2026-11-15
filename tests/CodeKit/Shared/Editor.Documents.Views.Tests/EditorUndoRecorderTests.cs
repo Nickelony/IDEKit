@@ -2,7 +2,6 @@ using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Documents.Views.Coordination;
-using Nickelony.CodeKit.Documents.Views.Undo;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;

@@ -1,9 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 
-namespace Nickelony.CodeKit.Documents.Views.Undo;
+namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
 /// Keeps one undo history for each document that a view shows, under the URI of the document, and follows the document through its life.
@@ -30,6 +29,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly object _syncRoot = new();
 	private readonly Dictionary<UndoHistory, string> _lastTexts = [];
 	private readonly Dictionary<UndoHistory, object> _recorders = [];
+	private readonly HashSet<UndoHistory> _known = [];
 
 	private bool _isDisposed;
 
@@ -70,7 +70,12 @@ public sealed class DocumentHistoryTracker : IDisposable
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-		return Tracker.GetOrCreateHistory(documentUri, _historyOptions);
+		UndoHistory history = Tracker.GetOrCreateHistory(documentUri, _historyOptions);
+
+		lock (_syncRoot)
+			_ = _known.Add(history);
+
+		return history;
 	}
 
 	/// <summary>Finds the history of a document.</summary>
@@ -211,6 +216,29 @@ public sealed class DocumentHistoryTracker : IDisposable
 			throw new UndoRefusedException(UndoReadiness.Blocked($"The text of '{snapshot.DisplayName}' could not be replaced: {replaced.StoreResult?.Outcome.ToString() ?? "a view blocks it"}."));
 	}
 
+	/// <summary>
+	/// Tells whether a recorder owns the recording of a history, so the changes of its document reach the history through that recorder.
+	/// </summary>
+	/// <param name="history">The history of a document.</param>
+	/// <returns><see langword="true"/> when a recorder claimed the history; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="history"/> is <see langword="null"/>.</exception>
+	public bool IsRecorded(UndoHistory history)
+	{
+		ArgumentNullException.ThrowIfNull(history);
+
+		lock (_syncRoot)
+			return _recorders.ContainsKey(history);
+	}
+
+	/// <summary>The histories of the documents that lie at or below a folder.</summary>
+	internal IReadOnlyList<UndoHistory> GetHistoriesUnder(string folderPath)
+	{
+		LocalPathComparisonPolicy comparison = _coordinator.Documents.Options.DocumentIdentity.FileDefault;
+
+		lock (_syncRoot)
+			return [.. _known.Where(history => history.Key is DocumentUri { LocalPath: { } path } && LocalPath.IsDirectoryOrDescendant(path, folderPath, comparison))];
+	}
+
 	internal bool IsTracked(DocumentUri documentUri) => _coordinator.Documents.TryGetSnapshot(documentUri, out _);
 
 	public void Dispose()
@@ -336,6 +364,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		{
 			_ = _lastTexts.Remove(history);
 			_ = _recorders.Remove(history);
+			_ = _known.Remove(history);
 		}
 
 		Tracker.RemoveHistory(documentUri);

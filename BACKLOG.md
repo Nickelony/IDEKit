@@ -80,17 +80,10 @@ Done when the `linux` job passes on a push and the guide states what a ninth rel
 models and the engine stacks still stand beside it. Replacing a public model after publication breaks a compiled
 host, so each public model moves onto the history before publication:
 
-- **`WorkspaceEditHistory`** of `Nickelony.CodeKit.Documents.Views` takes back a workspace edit across every file
-  it changed as one step opened with `BeginStep`, refuses an undo once a file changed since, and has no redo.
 - **`CommandRunnerOptions.UndoScopeFactory`** lets a command open one undo step of the host.
-- **Each editor document** keeps the undo stack of its engine, which stays where it is: an adapter per editor
-  engine records a document's text changes as entries of its history instead of replacing the engine's undo.
 
-The open work follows [`docs/UndoHistoryDesign.md`](docs/UndoHistoryDesign.md), which settles the editor adapters, the
-place of each existing model and the bridge:
+The open work follows [`docs/UndoHistoryDesign.md`](docs/UndoHistoryDesign.md), which settles the bridge:
 
-- **The workspace edits record their steps** as groups of the history, with the old types deleted.
-- **The editor adapters** record the groups of a workspace edit as entries of the history of a document.
 - **A bridge to the command runner**, `Nickelony.Toolkit.Undo.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
   is for the quick pick, registers the undo and redo commands, enables them from the active history, titles them
   with the description of the next entry, supplies the undo group of a command run through
@@ -98,8 +91,7 @@ place of each existing model and the bridge:
   returns its inverse as an entry. The undo package references no command package, so an application without the
   command runner uses it as the tree list does.
 
-Done when the workspace edits record their steps in the history, a rename across files undoes and
-redoes as one step in both sample heads, and the bridge titles the undo and redo commands from the active history.
+Done when the bridge titles the undo and redo commands from the active history in both sample heads.
 
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**

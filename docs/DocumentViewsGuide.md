@@ -778,55 +778,49 @@ window. Two applies at once can ask at once. An exception of the hook ends the a
 document changed.
 
 A host that sets the hook also sets `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits`, which tells the server
-that annotations are welcome (the [provider guide](ProviderGuide.md#options)). `WorkspaceEditHistory` takes the same
-options, and a refused edit leaves no step to undo.
+that annotations are welcome (the [provider guide](ProviderGuide.md#options)). A refused edit leaves no step to undo.
 
 ### Undoing an edit across files
 
-`WorkspaceEditHistory` of the `Nickelony.CodeKit.Documents.Views.Undo` namespace applies the edits through a
-`WorkspaceEditApplier` and takes the newest one back across every file it changed, renames and created files included.
+An applier whose options carry a `DocumentHistoryTracker` in `Histories` records the edit in the
+[undo histories](UndoGuide.md) of the files it changes, as one group, so a rename across files undoes and redoes as one
+step.
 
 ```csharp
-var history = new WorkspaceEditHistory(coordinator, new WorkspaceEditApplierOptions { OpenOptions = openOptions });
+var histories = new DocumentHistoryTracker(coordinator);
+var applier = new WorkspaceEditApplier(coordinator, new WorkspaceEditApplierOptions { OpenOptions = openOptions, Histories = histories });
 
-WorkspaceEditApplyResult applied = await history.ApplyAsync(renameEdit);
+await applier.ApplyAsync(renameEdit);
 
-WorkspaceEditUndoResult undone = await history.UndoAsync();
-// undone.Outcome: Undone, or Refused with undone.Reason naming the first file that moved on.
+UndoResult undone = await histories.UndoAsync(histories.GetHistory(DocumentUri.FromLocalPath(path)));
+// undone.Outcome: Applied, or Refused with the blocking history and the number of newer steps above the edit.
 ```
 
-A host that runs its commands through `CommandRunner` makes one command one step by passing `BeginStep` to the undo scope
-factory of the runner; the [commands guide](CommandsGuide.md#one-run-is-one-undo-step) describes the factory:
+A command run opens a group through the undo group factory of the runner, and the apply joins it. An apply with no group
+open in its flow opens one named `UndoDescription`, which is `Workspace edit` by default.
 
-```csharp
-new CommandRunnerOptions { UndoScopeFactory = descriptor => history.BeginStep(descriptor.Title ?? descriptor.Id) }
-```
+- **A recorder carries the document of a view.** The replacement refreshes the view, so the recorder of the view records
+  the change as a mirror entry of the group, and the undo plays the engine groups and restores the caret and the selection.
+- **One entry carries the other files.** The text of a file that no recording view shows, a created file, a renamed file or
+  folder, and a deleted text file are kept in one entry, because the checks of a group run before any child does. The check
+  follows each path through the renames that came after the change, and it answers blocked when a file is not as the edit
+  left it: typed in, saved with other text, renamed, deleted or created again since.
+- **The group spans every file it changed.** A history that the entry touches and no recorder carries holds an entry that
+  does nothing, so typing in any of those files lands above the group, and the undo of the edit is refused until that
+  typing is undone. The result names the history, the newest step above and the number of steps (`BlockingEntryCount`).
+- **The undo runs newest change first and the redo in the order of the edit.** The undo restores text, moves renamed files
+  and folders back, deletes created files and writes a deleted file again, and a document that the apply wrote to its file is
+  written again. The run releases the documents it opened to read when it left them clean and shown by no view.
+- **A deleted text file comes back.** The entry keeps its text up to `WorkspaceEditApplierOptions.MaxKeptContentBytes`,
+  one megabyte by default. A deleted file above the limit, a deleted folder and a file that a rename replaced record a
+  barrier in the histories of the files they deleted or overwrote, and those histories end there.
+- **A failure after the first change sets a barrier.** The files are then in no state that an entry describes.
 
-- **A step is the edits of one scope.** The edits applied while a scope is open belong to it, and an edit applied with no
-  scope is a step of its own. When scopes overlap, an edit belongs to the one opened last. A scope in which no edit changed
-  anything adds no step. The command that undoes a step opens none, or it would record itself.
-- **An undo takes back the newest step only, and only while every file is as the step left it.** The check publishes the
-  pending edits of the views, then compares each text the step changed with the document as it is now, and checks that a
-  renamed file is still at its new name and a created file still exists. A file typed in, saved with other text, renamed
-  or deleted since refuses the undo, and nothing changes. The refusal names the first such file in `Reason`.
-- **A refused step stays.** It is available again once the files are as the edit left them, and `Clear` forgets every step.
-- **The undo runs newest change first.** It restores text, moves renamed files and folders back, and deletes created
-  files, and a document that the apply wrote to its file is written again. A change that cannot be taken back after others
-  were ends the undo as `PartiallyUndone` with the `UndoFailed` failure code.
-- **A deleted or overwritten file refuses the undo.** The history keeps no copy of a file's content, so a step that deleted a
-  file, or created or renamed over an existing one, reports that in `Reason` and takes nothing back.
-- **There is no redo.** A host applies the edit again. The typing of a user stays in the undo stack of the editor, and an
-  editor undo in a file that a step changed makes the step refuse.
-- **`OpenedDocuments` names the files the undo opened to read,** which the host releases as it releases the ones an apply
-  opened.
-- **`Changed` tells a command surface when `CanUndo` may have changed.** It is raised on the thread that changed the history.
-
-The [undo history design](UndoHistoryDesign.md#3-the-editor-adapters) decides how a step across files joins
-the undo stack of each editor.
+The [undo history design](UndoHistoryDesign.md#6-files-and-workspace-edits) records the reasons.
 
 ## Undo and redo of a document
 
-`DocumentHistoryTracker` of the `Nickelony.CodeKit.Documents.Views.Undo` namespace keeps one [undo history](UndoGuide.md)
+`DocumentHistoryTracker` of the `Nickelony.CodeKit.Documents.Views.Coordination` namespace keeps one [undo history](UndoGuide.md)
 for each document that a view shows, under the URI of the document, in an `UndoTracker` that the other contexts of the
 host join. `EditorUndoRecorder` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia`
 mirrors the undo stack of one editor into that history, so typing, a replacement from the store and a command sit in one

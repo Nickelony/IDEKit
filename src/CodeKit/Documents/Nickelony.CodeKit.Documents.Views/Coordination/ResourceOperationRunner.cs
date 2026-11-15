@@ -118,7 +118,7 @@ internal sealed class ResourceOperationRunner
 			.ConfigureAwait(false);
 
 		return committed.StoreResult is { Outcome: DocumentCommitOutcome.Committed } && committed.StoreResult.Snapshot is { ExistsOnDisk: true }
-			? new ResourceOperationResult(create, ResourceOperationOutcome.Applied)
+			? new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = snapshot }
 			: committed.StoreResult is { } rejected
 				? Failed(create, rejected.Failure ?? new DocumentOperationFailure(rejected.Outcome.ToString(), $"'{current.DisplayName}' was not written."))
 				: Refused(create, committed, "written");
@@ -264,7 +264,7 @@ internal sealed class ResourceOperationRunner
 			.ConfigureAwait(false);
 
 		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted }
-			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied)
+			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied) { Previous = snapshot }
 			: deleted.StoreResult is { } failed
 				? Failed(delete, failed.Failure ?? new DocumentOperationFailure(failed.Outcome.ToString(), $"'{path}' was not deleted."))
 				: Refused(delete, deleted, "deleted");

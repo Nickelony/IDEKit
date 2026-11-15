@@ -1,7 +1,7 @@
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 
-namespace Nickelony.CodeKit.Documents.Views.Undo;
+namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
 /// The entry of a text change of a document: an undo puts the text before back through the store and a redo puts the text after back.

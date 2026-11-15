@@ -1,0 +1,395 @@
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.TextFiles;
+using Nickelony.Toolkit.Undo;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+/// <summary>
+/// Covers the undo group that a workspace edit records: the text of files no recorder carries, created, renamed and deleted files, and barriers.
+/// </summary>
+[TestClass]
+public sealed class WorkspaceEditRecordingTests
+{
+	private const string FirstText = "local value = 1";
+	private const string SecondText = "return value";
+
+	private static readonly DocumentOpenOptions s_openOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
+
+	public required TestContext TestContext { get; set; }
+
+	private static TextEdit Insert(string text) => new(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), text);
+
+	private static TextDocumentEdit InsertInto(string path, string text) => new(TestDocumentUris.Of(path), [Insert(text)]);
+
+	[TestMethod]
+	public async Task AnEditOverTwoFiles_UndoesAndRedoesAsOneStep()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
+
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, host.HistoryOf(host.First).UndoDescriptions.ToArray());
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, host.HistoryOf(host.Second).UndoDescriptions.ToArray());
+
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+		Assert.IsFalse(host.HistoryOf(host.Second).CanUndo);
+
+		UndoResult redone = await host.Histories.RedoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual("-- b\n" + SecondText, File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ARenameFollowedByAnEditOfTheNewName_MovesTheFileBackAndRestoresItsText()
+	{
+		using var host = new TestHost();
+		string renamed = host.PathOf("renamed.lua");
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(renamed)), InsertInto(renamed, "-- moved\n")]),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsFalse(File.Exists(host.First));
+		Assert.AreEqual("-- moved\n" + FirstText, File.ReadAllText(renamed));
+
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(renamed), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.IsFalse(File.Exists(renamed));
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+
+		UndoResult redone = await host.Histories.RedoAsync(host.HistoryOf(renamed), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.IsFalse(File.Exists(host.First));
+		Assert.AreEqual("-- moved\n" + FirstText, File.ReadAllText(renamed));
+	}
+
+	[TestMethod]
+	public async Task ACreatedFileWithText_IsDeletedByTheUndoAndCreatedAgainByTheRedo()
+	{
+		using var host = new TestHost();
+		string created = host.PathOf("created.lua");
+
+		await host.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "return 1")]), TestContext.CancellationToken);
+
+		Assert.AreEqual("return 1", File.ReadAllText(created));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(host.HistoryOf(created), TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(File.Exists(created));
+
+		UndoResult redone = await host.Histories.RedoAsync(host.HistoryOf(created), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.AreEqual("return 1", File.ReadAllText(created));
+	}
+
+	[TestMethod]
+	public async Task AFolderRename_MovesTheFolderBackAndAgain()
+	{
+		using var host = new TestHost();
+
+		string folder = host.PathOf("lib");
+		string inside = Path.Combine(folder, "util.lua");
+
+		Directory.CreateDirectory(folder);
+		File.WriteAllText(inside, "return {}");
+
+		string moved = host.PathOf("modules");
+
+		await host.ApplyAsync(new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(folder), TestDocumentUris.Of(moved))]), TestContext.CancellationToken);
+
+		Assert.IsTrue(File.Exists(Path.Combine(moved, "util.lua")));
+
+		UndoHistory history = host.HistoryOf(moved);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.IsTrue(File.Exists(inside));
+		Assert.IsFalse(Directory.Exists(moved));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(Directory.Exists(folder));
+		Assert.IsTrue(File.Exists(Path.Combine(moved, "util.lua")));
+	}
+
+	[TestMethod]
+	public async Task AFileTypedInSinceTheEdit_RefusesTheUndoAndNamesTheBlocker()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+
+		UndoHistory second = host.HistoryOf(host.Second);
+
+		second.Record(UndoEntryFactory.Create("Typing", () => { }, () => { }));
+
+		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreSame(second, refused.BlockingHistory);
+		Assert.AreEqual("Typing", refused.BlockingDescription);
+		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
+	}
+
+	[TestMethod]
+	public async Task AFileChangedOnDiskSinceTheEdit_BlocksTheUndoAndKeepsTheStep()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+		await host.TypeAsync(host.First, "changed by someone else");
+
+		UndoHistory history = host.HistoryOf(host.First);
+		UndoResult refused = await host.Histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		StringAssert.Contains(refused.Message, "first.lua");
+
+		Assert.IsTrue(history.CanUndo);
+		Assert.AreEqual("changed by someone else", File.ReadAllText(host.First));
+	}
+
+	[TestMethod]
+	public async Task ACreatedFileThatWasDeletedSinceTheEdit_MakesTheUndoRefuse()
+	{
+		using var host = new TestHost();
+		string created = host.PathOf("created.lua");
+
+		await host.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "return 1")]), TestContext.CancellationToken);
+
+		await host.ReleaseAsync(created);
+		File.Delete(created);
+
+		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(created), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+	}
+
+	[TestMethod]
+	public async Task ADeletedTextFile_ComesBackThroughTheUndoAndGoesAgainThroughTheRedo()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.Second))]), TestContext.CancellationToken);
+
+		Assert.IsFalse(File.Exists(host.Second));
+
+		UndoHistory history = host.HistoryOf(host.Second);
+
+		UndoResult undone = await host.Histories.UndoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+
+		UndoResult redone = await host.Histories.RedoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.IsFalse(File.Exists(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ADeletedFileAboveTheKeptLimit_RecordsABarrier()
+	{
+		using var host = new TestHost(maxKeptContentBytes: 4);
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), new DeleteFile(TestDocumentUris.Of(host.Second))]), TestContext.CancellationToken);
+
+		UndoResult result = await host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, result.Outcome);
+		StringAssert.Contains(result.Message, "a file that the edit deleted");
+		Assert.IsFalse(File.Exists(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ADeletedFolder_EndsTheHistoriesOfItsFiles()
+	{
+		using var host = new TestHost();
+
+		string folder = host.PathOf("lib");
+		string inside = Path.Combine(folder, "util.lua");
+
+		Directory.CreateDirectory(folder);
+		File.WriteAllText(inside, "return {}");
+
+		UndoHistory insideHistory = host.HistoryOf(inside);
+
+		insideHistory.Record(UndoEntryFactory.Create("Typing", () => { }, () => { }));
+
+		await host.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(folder)) { Recursive = true }]), TestContext.CancellationToken);
+
+		Assert.IsFalse(Directory.Exists(folder));
+		Assert.IsFalse(insideHistory.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task EachEditOfTheCallingGroup_JoinsOneStep()
+	{
+		using var host = new TestHost();
+
+		using (host.Histories.Tracker.BeginGroup("Fix all"))
+		{
+			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- 1\n")]), TestContext.CancellationToken);
+			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.Second, "-- 2\n")]), TestContext.CancellationToken);
+		}
+
+		CollectionAssert.AreEqual(new[] { "Fix all" }, host.HistoryOf(host.First).UndoDescriptions.ToArray());
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task AnEditThatNamedItsTextAndRecordedNothing_AddsNoStep()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(new WorkspaceEdit([]), TestContext.CancellationToken);
+
+		Assert.IsFalse(host.HistoryOf(host.First).CanUndo);
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatAViewShows_ReachesTheStoreThroughTheStepOfAnApplyWithNoRecorder()
+	{
+		using var host = new TestHost(commitsUnattached: false);
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(filePath: host.First, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+
+		Assert.AreEqual("-- a\n" + FirstText, view.Text);
+
+		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(FirstText, view.Text);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+	}
+
+	[TestMethod]
+	public async Task AViewThatTypedSinceTheEdit_BlocksTheUndo()
+	{
+		using var host = new TestHost(commitsUnattached: false);
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(filePath: host.First, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+
+		view.Type(view.Text + "typed after the edit");
+
+		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("-- a\n" + FirstText + "typed after the edit", view.Text);
+	}
+
+	private sealed class TestHost : IDisposable
+	{
+		private readonly TemporaryDirectory _directory = new();
+		private readonly WorkspaceEditApplier _applier;
+
+		internal TestHost(bool commitsUnattached = true, long maxKeptContentBytes = 1024 * 1024)
+		{
+			First = PathOf("first.lua");
+			Second = PathOf("second.lua");
+
+			File.WriteAllText(First, FirstText);
+			File.WriteAllText(Second, SecondText);
+
+			Store = new DocumentStore(new LocalDocumentFileSystem());
+
+			Coordinator = new DocumentViewCoordinator(
+				Store,
+
+				new ScriptedUiDispatcher(action =>
+				{
+					action();
+					return Task.CompletedTask;
+				})
+			);
+
+			Histories = new DocumentHistoryTracker(Coordinator);
+
+			_applier = new WorkspaceEditApplier(
+				Coordinator,
+
+				new WorkspaceEditApplierOptions
+				{
+					OpenOptions = s_openOptions,
+					CommitsUnattachedDocuments = commitsUnattached,
+					Histories = Histories,
+					UndoDescription = "Rename symbol",
+					MaxKeptContentBytes = maxKeptContentBytes,
+				}
+			);
+		}
+
+		internal string First { get; }
+
+		internal string Second { get; }
+
+		internal DocumentStore Store { get; }
+
+		internal DocumentViewCoordinator Coordinator { get; }
+
+		internal DocumentHistoryTracker Histories { get; }
+
+		internal string PathOf(string name) => Path.Combine(_directory.Path, name);
+
+		internal UndoHistory HistoryOf(string path) => Histories.GetHistory(DocumentUri.FromLocalPath(path));
+
+		internal Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken) =>
+			_applier.ApplyAsync(edit, cancellationToken);
+
+		// Types into a document the store tracks and writes it, as a user who typed and saved does.
+		internal async Task TypeAsync(string path, string text)
+		{
+			DocumentSnapshot snapshot = Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? tracked)
+				? tracked
+				: (await Coordinator.OpenAsync(path, s_openOptions)).Snapshot!;
+
+			DocumentSnapshot replaced = Store.Replace(new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)).Snapshot!;
+
+			await Coordinator.CommitAsync(new DocumentCommitRequest(replaced.Identity, replaced.OnDiskStamp));
+		}
+
+		// Stops tracking a document, as closing its last tab does.
+		internal async Task ReleaseAsync(string path)
+		{
+			if (Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot))
+				await Coordinator.ReleaseAsync(new DocumentReleaseRequest(snapshot.Identity));
+		}
+
+		public void Dispose()
+		{
+			Histories.Dispose();
+
+			Coordinator.DisposeAsync().AsTask().GetAwaiter().GetResult();
+			Store.DisposeAsync().AsTask().GetAwaiter().GetResult();
+
+			_directory.Dispose();
+		}
+	}
+}

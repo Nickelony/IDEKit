@@ -2,10 +2,10 @@ using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views.Coordination;
-using Nickelony.CodeKit.Documents.Views.Undo;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -344,19 +344,27 @@ public sealed class WorkspaceEditApplierConfirmationTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_ThroughTheHistory_ADeclinedEditLeavesNothingToUndo()
+	public async Task ApplyAsync_WithAHistoryTracker_ADeclinedEditLeavesNothingToUndo()
 	{
 		using var host = new TestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
 
-		var history = new WorkspaceEditHistory(
+		var applier = new WorkspaceEditApplier(
 			host.Coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true, ConfirmAnnotatedEditAsync = (_, _) => Task.FromResult(false) }
+
+			new WorkspaceEditApplierOptions
+			{
+				OpenOptions = s_openOptions,
+				CommitsUnattachedDocuments = true,
+				Histories = histories,
+				ConfirmAnnotatedEditAsync = (_, _) => Task.FromResult(false),
+			}
 		);
 
-		WorkspaceEditApplyResult result = await history.ApplyAsync(EditOfBoth(host, s_confirmed), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(EditOfBoth(host, s_confirmed), TestContext.CancellationToken);
 
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.Declined, result.Confirmation);
-		Assert.IsFalse(history.CanUndo);
+		Assert.IsFalse(histories.GetHistory(DocumentUri.FromLocalPath(host.First)).CanUndo);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 	}
 

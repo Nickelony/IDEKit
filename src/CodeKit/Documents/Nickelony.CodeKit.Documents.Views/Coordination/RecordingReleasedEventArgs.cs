@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Undo;
 
-namespace Nickelony.CodeKit.Documents.Views.Undo;
+namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Provides the history whose recording a recorder gave up.</summary>
 /// <param name="history">The history that has no recorder now.</param>

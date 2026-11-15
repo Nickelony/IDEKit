@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.FileSystem;
 
-namespace Nickelony.CodeKit.Documents.Views.Undo;
+namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 // One change of a workspace edit that an undo takes back, in the form the undo needs: what the text was before, where a file was created or moved.
 // Every path is the local path of a file or folder, because the undo reaches nothing else.
@@ -17,5 +17,5 @@ internal sealed record FileCreationAction(string FilePath) : WorkspaceEditAction
 
 internal sealed record FileRenameAction(string OldPath, string NewPath, bool IsFolder) : WorkspaceEditAction;
 
-// A change that no undo restores, such as a deleted file or an overwritten one, with the reason the undo gives.
-internal sealed record UnrestorableChange(string Reason) : WorkspaceEditAction;
+// A text file that the edit deleted, with the text and the format it held, so the undo can write it again.
+internal sealed record FileDeletionAction(string FilePath, string Content, TextFileFormat Format) : WorkspaceEditAction;

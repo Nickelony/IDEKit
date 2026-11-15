@@ -1,6 +1,5 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Documents.Views.Undo;
 using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
@@ -9,6 +8,7 @@ using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;
 using Nickelony.Toolkit.Operations;
 using Nickelony.Toolkit.Settings.KeyBindings;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.Samples;
 
@@ -155,12 +155,11 @@ internal sealed partial class SampleCommands : IDisposable
 			new CommandRunnerOptions
 			{
 				Dispatcher = dispatcher,
-				UndoScopeFactory = BeginEditStep,
+				UndoScopeFactory = BeginUndoGroup,
 				Operations = Operations,
 			}
 		);
 
-		documents.EditHistory.Changed += (_, _) => dispatcher.Post(() => Runner.NotifyStateChanged(SampleCommandIds.UndoWorkspaceEdit));
 		editorContext.Runner = Runner;
 		Runner.Ran += (_, e) => HandleCommandRan(e);
 
@@ -509,28 +508,8 @@ internal sealed partial class SampleCommands : IDisposable
 
 	// The command that the rename window runs once it has collected the new name. The command that opens the window is Interactive, and this
 	// one is an Action that a script or a replay can run, because a command never opens a window itself.
-	// One run of a command is one step of the workspace edits it applies. The command that undoes a step opens none, or it would record itself.
-	private IDisposable? BeginEditStep(CommandDescriptor descriptor) =>
-		descriptor.Id == SampleCommandIds.UndoWorkspaceEdit ? null : _documents.EditHistory.BeginStep(descriptor.Title ?? descriptor.Id);
-
-	private async Task UndoWorkspaceEditAsync()
-	{
-		WorkspaceEditUndoResult undone = await _documents.UndoWorkspaceEditAsync();
-
-		string message = undone.Outcome switch
-		{
-			WorkspaceEditUndoOutcome.Undone => $"Undid {undone.Title}",
-			WorkspaceEditUndoOutcome.Refused => $"Cannot undo {undone.Title}: {undone.Reason}",
-			WorkspaceEditUndoOutcome.PartiallyUndone => $"Undid {undone.Title} only in part: {undone.Failure?.Message}",
-			_ => "No workspace edit to undo",
-		};
-
-		_statusBar.Report(message);
-
-		// A command returns its failure, so an undo that changed nothing or stopped short is Unavailable and never Completed.
-		if (undone.Outcome != WorkspaceEditUndoOutcome.Undone)
-			throw new CommandUnavailableException(message);
-	}
+	// One run of a command is one undo step of everything it records: the typing it makes, the workspace edits it applies and the operations of the tree.
+	private UndoGroup BeginUndoGroup(CommandDescriptor descriptor) => _documents.Undo.Tracker.BeginGroup(descriptor.Title ?? descriptor.Id);
 
 	private CommandDescriptor CreateRenameToCommand()
 	{
@@ -1211,18 +1190,6 @@ internal sealed partial class SampleCommands : IDisposable
 				run: () => RequestDialog(SampleDialogKind.Rename),
 				kind: CommandKind.Interactive,
 				beginsGroup: true
-			),
-
-			Command(
-				id: SampleCommandIds.UndoWorkspaceEdit,
-				caption: "Undo _workspace edit",
-				menu: "_Edit",
-				run: UndoWorkspaceEditAsync,
-
-				description: "Takes back the newest edit that changed files across the workspace, such as a rename of a symbol, with its renames and created files. "
-					+ "It refuses, and says which file, when a file has changed since that edit.",
-
-				availability: () => _documents.EditHistory.CanUndo ? null : "No workspace edit to undo"
 			),
 
 			// The menu says what the command does to the caret line: it reads the bookmarks each time a menu opens or the palette lists.

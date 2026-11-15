@@ -558,44 +558,6 @@ Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.IsPreview.init -> void
 Nickelony.CodeKit.Documents.Views.Tabs.TabClosedEventArgs
 Nickelony.CodeKit.Documents.Views.Tabs.TabClosedEventArgs.IsLastTabOfDocument.get -> bool
 Nickelony.CodeKit.Documents.Views.Tabs.TabClosedEventArgs.Tab.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.ApplyAsync(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit! edit, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult!>!
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.BeginStep(string! title) -> System.IDisposable!
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.CanUndo.get -> bool
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.Changed -> System.EventHandler?
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.Clear() -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.UndoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult!>!
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.UndoTitle.get -> string?
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistory.WorkspaceEditHistory(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? applierOptions = null, Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions? options = null) -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions!
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.Equals(Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions? other) -> bool
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.MaxSteps.get -> int
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.MaxSteps.init -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.WorkspaceEditHistoryOptions() -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome.Canceled = 5 -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome.NothingToUndo = 2 -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome.OperationInProgress = 6 -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome.PartiallyUndone = 4 -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome.Refused = 3 -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome.Undone = 1 -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult!
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome Outcome, out string? Title, out string? Reason, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Equals(Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult? other) -> bool
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Failure.init -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.OpenedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.OpenedDocuments.init -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Outcome.init -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Reason.get -> string?
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Reason.init -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Title.get -> string?
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Title.init -> void
-Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.WorkspaceEditUndoResult(Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoOutcome Outcome, string? Title = null, string? Reason = null, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.DeleteLeaseFailed = "DeleteLeaseFailed" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.OpenFailed = "OpenFailed" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.UndoFailed = "UndoFailed" -> string!
@@ -660,12 +622,6 @@ override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.ToS
 override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.ToString() -> string!
-override Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.ToString() -> string!
-override Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.ToString() -> string!
 static Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions!
 static Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.operator !=(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? left, Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions.operator ==(Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? left, Nickelony.CodeKit.Documents.Views.Autosave.DocumentAutosaveOptions? right) -> bool
@@ -713,13 +669,8 @@ static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.opera
 static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions!
 static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.operator !=(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.operator ==(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions!
-static Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.operator !=(Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions? left, Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions.operator ==(Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions? left, Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditHistoryOptions? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.operator !=(Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult? left, Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult.operator ==(Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult? left, Nickelony.CodeKit.Documents.Views.Undo.WorkspaceEditUndoResult? right) -> bool
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.DocumentHistoryTracker(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.Undo.UndoHistoryOptions? historyOptions = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.DocumentHistoryTracker(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.Undo.UndoHistoryOptions? historyOptions = null, System.Action<System.Exception!>? reportFault = null) -> void
 virtual Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorResult<TStoreResult>.StoreResult.get -> TStoreResult?
 virtual Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Dispose(bool disposing) -> void
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.IsReadOnly.get -> bool
@@ -908,18 +859,25 @@ static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.operator 
 static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? right) -> bool
 virtual Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestorer.Invoke(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState! tab, string! groupId) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision!
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.Tracker.get -> Nickelony.Toolkit.Undo.UndoTracker!
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.GetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.Toolkit.Undo.UndoHistory!
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.TryGetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.TryClaimRecording(Nickelony.Toolkit.Undo.UndoHistory! history, object! recorder) -> bool
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.ReleaseRecording(Nickelony.Toolkit.Undo.UndoHistory! history, object! recorder) -> void
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! description, string! textBefore, string! textAfter) -> Nickelony.Toolkit.Undo.IUndoEntry!
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.ReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.ReplaceTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.UndoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.RedoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
-Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker.RecordingReleased -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Undo.RecordingReleasedEventArgs!>?
-Nickelony.CodeKit.Documents.Views.Undo.RecordingReleasedEventArgs
-Nickelony.CodeKit.Documents.Views.Undo.RecordingReleasedEventArgs.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
-Nickelony.CodeKit.Documents.Views.Undo.RecordingReleasedEventArgs.RecordingReleasedEventArgs(Nickelony.Toolkit.Undo.UndoHistory! history) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.Tracker.get -> Nickelony.Toolkit.Undo.UndoTracker!
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.GetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.TryGetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.TryClaimRecording(Nickelony.Toolkit.Undo.UndoHistory! history, object! recorder) -> bool
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.ReleaseRecording(Nickelony.Toolkit.Undo.UndoHistory! history, object! recorder) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! description, string! textBefore, string! textAfter) -> Nickelony.Toolkit.Undo.IUndoEntry!
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.ReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.ReplaceTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.UndoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.RedoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.RecordingReleased -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Coordination.RecordingReleasedEventArgs!>?
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.IsRecorded(Nickelony.Toolkit.Undo.UndoHistory! history) -> bool
+Nickelony.CodeKit.Documents.Views.Coordination.RecordingReleasedEventArgs
+Nickelony.CodeKit.Documents.Views.Coordination.RecordingReleasedEventArgs.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.CodeKit.Documents.Views.Coordination.RecordingReleasedEventArgs.RecordingReleasedEventArgs(Nickelony.Toolkit.Undo.UndoHistory! history) -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Histories.get -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker?
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Histories.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.UndoDescription.get -> string!
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.UndoDescription.init -> void
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.MaxKeptContentBytes.get -> long
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.MaxKeptContentBytes.init -> void

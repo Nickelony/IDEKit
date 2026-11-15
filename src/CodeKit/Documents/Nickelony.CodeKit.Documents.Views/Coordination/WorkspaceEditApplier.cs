@@ -3,6 +3,7 @@ using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -22,7 +23,7 @@ public sealed class WorkspaceEditApplier
 	private readonly bool _checksDocumentVersions;
 	private readonly DocumentReplacementApplierOptions _replacementOptions;
 	private readonly bool _commitsUnattachedDocuments;
-	private readonly IWorkspaceEditObserver? _observer;
+	private readonly WorkspaceEditApplierOptions _options;
 	private readonly Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? _confirmAnnotatedEditAsync;
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow the replacements.</param>
@@ -32,22 +33,18 @@ public sealed class WorkspaceEditApplier
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	public WorkspaceEditApplier(IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions? options = null)
-		: this(coordinator, options, observer: null) { }
-
-	// The observer is the seam through which the edit history sees each step in the order it ran, which the combined result does not keep.
-	internal WorkspaceEditApplier(IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions? options, IWorkspaceEditObserver? observer)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 
 		options ??= WorkspaceEditApplierOptions.Default;
 
+		_options = options;
 		_coordinator = coordinator;
 		_openOptions = options.OpenOptions;
 		_checksDocumentVersions = options.ChecksDocumentVersions;
 		_replacementOptions = options.Replacement;
 		_commitsUnattachedDocuments = options.CommitsUnattachedDocuments;
 		_confirmAnnotatedEditAsync = options.ConfirmAnnotatedEditAsync;
-		_observer = observer;
 	}
 
 	/// <summary>
@@ -78,12 +75,26 @@ public sealed class WorkspaceEditApplier
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(edit);
-		return ApplyConfirmedAsync(edit, cancellationToken);
+		return _options.Histories is { } histories ? ApplyRecordedAsync(edit, histories, cancellationToken) : ApplyConfirmedAsync(edit, observer: null, cancellationToken);
+	}
+
+	// The apply joins the undo group of the calling flow, or opens its own, so the recorders of the views and the entry of the other files land in
+	// one step, and the group commits whatever happened, because the changes that were made are made.
+	private async Task<WorkspaceEditApplyResult> ApplyRecordedAsync(WorkspaceEdit edit, DocumentHistoryTracker histories, CancellationToken cancellationToken)
+	{
+		using UndoGroup group = histories.Tracker.BeginGroup(_options.UndoDescription);
+
+		var recorder = new WorkspaceEditRecorder(histories, _coordinator, _options);
+		WorkspaceEditApplyResult applied = await ApplyConfirmedAsync(edit, recorder, cancellationToken).ConfigureAwait(false);
+
+		recorder.Complete();
+
+		return applied;
 	}
 
 	// The confirmation comes first and runs before the first await, on the thread of the caller, so nothing is opened, published or changed
 	// for an edit that the host declines.
-	private async Task<WorkspaceEditApplyResult> ApplyConfirmedAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyConfirmedAsync(WorkspaceEdit edit, IWorkspaceEditObserver? observer, CancellationToken cancellationToken)
 	{
 		WorkspaceEditConfirmationOutcome confirmation = WorkspaceEditConfirmationOutcome.NotRequired;
 
@@ -96,7 +107,7 @@ public sealed class WorkspaceEditApplier
 		}
 
 		WorkspaceEditApplyResult applied = await (
-			edit.HasResourceOperations ? ApplyOrderedAsync(edit, cancellationToken) : ApplyObservedTextAsync(edit, cancellationToken)
+			edit.HasResourceOperations ? ApplyOrderedAsync(edit, observer, cancellationToken) : ApplyObservedTextAsync(edit, observer, cancellationToken)
 		)
 			.ConfigureAwait(false);
 
@@ -144,7 +155,7 @@ public sealed class WorkspaceEditApplier
 	// Carries out the steps in the order the edit lists them: a run of text edits is planned and replaced as a whole, each file operation
 	// runs on its own, and the first step that does not complete ends the apply, which keeps the steps before it. That is the abort handling
 	// the client advertises.
-	private async Task<WorkspaceEditApplyResult> ApplyOrderedAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyOrderedAsync(WorkspaceEdit edit, IWorkspaceEditObserver? observer, CancellationToken cancellationToken)
 	{
 		var runner = new ResourceOperationRunner(_coordinator, _openOptions);
 
@@ -161,7 +172,7 @@ public sealed class WorkspaceEditApplier
 				ResourceOperationResult done = await runner.RunAsync(operation, cancellationToken).ConfigureAwait(false);
 
 				operations.Add(done);
-				_observer?.ResourceOperationRan(done);
+				observer?.ResourceOperationRan(done);
 				index++;
 
 				if (done.Outcome == ResourceOperationOutcome.Failed)
@@ -175,7 +186,7 @@ public sealed class WorkspaceEditApplier
 			for (; index < changes.Count && changes[index] is TextDocumentEdit documentEdit; index++)
 				run.Add(documentEdit);
 
-			WorkspaceEditApplyResult applied = await ApplyObservedTextAsync(new WorkspaceEdit(run), cancellationToken).ConfigureAwait(false);
+			WorkspaceEditApplyResult applied = await ApplyObservedTextAsync(new WorkspaceEdit(run), observer, cancellationToken).ConfigureAwait(false);
 
 			texts.Add(applied);
 
@@ -256,11 +267,11 @@ public sealed class WorkspaceEditApplier
 		);
 	}
 
-	private async Task<WorkspaceEditApplyResult> ApplyObservedTextAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyObservedTextAsync(WorkspaceEdit edit, IWorkspaceEditObserver? observer, CancellationToken cancellationToken)
 	{
 		WorkspaceEditApplyResult result = await ApplyTextAsync(edit, cancellationToken).ConfigureAwait(false);
 
-		_observer?.TextEditsApplied(result);
+		observer?.TextEditsApplied(result);
 
 		return result;
 	}

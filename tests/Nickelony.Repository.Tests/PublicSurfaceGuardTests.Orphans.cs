@@ -1121,11 +1121,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Documents.Views: WorkspaceEditApplier",
-			"scenario: A host that keeps no undo history applies a language-server edit through the applier directly (DocumentViewsGuide)."
-		),
-
-		(
 			"CodeKit.Documents.Views: AttachedDocumentChangeKind",
 			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it (DocumentViewsGuide)."
 		),
@@ -1313,10 +1308,7 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Toolkit.Undo: UndoReadinessKind", "scenario: A host reads which of the three answers an entry gave when it shows why an undo was refused (UndoGuide)."),
-		("Toolkit.Undo: UndoGroup", "scenario: A host disposes the group that it opened for one user action, so every change of that action is one step (UndoGuide)."),
 		("Toolkit.Undo: UndoCaptureRequest", "scenario: A host describes how to read, apply and check the state that a change replaces, instead of writing an entry class for it (UndoGuide)."),
-		("Toolkit.Undo: UndoCaptureHandle", "scenario: A host commits the capture of a change when the change succeeded and disposes it when the change failed (UndoGuide)."),
-		("Toolkit.Undo: UndoEntryFactory", "scenario: A host records a change from two delegates, or from one when the change has no way back (UndoGuide)."),
-		("Toolkit.Undo: RunCompletedEventArgs", "scenario: A host handler of the RunCompleted event reports a refused undo that no command run reports (UndoGuide).")
+		("Toolkit.Undo: UndoCaptureHandle", "scenario: A host commits the capture of a change when the change succeeded and disposes it when the change failed (UndoGuide).")
 	);
 }

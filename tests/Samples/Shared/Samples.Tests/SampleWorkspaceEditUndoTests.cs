@@ -1,5 +1,5 @@
 using System.IO;
-using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Undo;
 
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -9,12 +9,12 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the undo of a rename that changed two documents, which the command runner scopes as one step.</summary>
+/// <summary>Covers the undo of a rename that changed two documents, which the command runner groups into one step of both histories.</summary>
 [STATestClass]
 public sealed class SampleWorkspaceEditUndoTests
 {
 	[TestMethod]
-	public async Task TheUndoWorkspaceEditCommand_TakesBackARenameAcrossTwoTabs_InOneStep()
+	public async Task ARenameAcrossTwoTabs_UndoesAndRedoesInOneStep()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -33,22 +33,35 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				await workbench.Commands.RenameSymbolAsync("yell");
 
-				Assert.Contains("function util.yell(text)", module.Editor.Text);
-				Assert.Contains("util.yell(", script.Editor.Text);
+				string scriptAfter = script.Editor.Text;
+				string moduleAfter = module.Editor.Text;
 
-				CommandRunResult undone = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoWorkspaceEdit));
+				Assert.Contains("function util.yell(text)", moduleAfter);
+				Assert.Contains("util.yell(", scriptAfter);
 
-				Assert.AreEqual(CommandRunOutcome.Completed, undone.Outcome, undone.Message);
+				UndoHistory scriptHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath));
+				UndoHistory moduleHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(module.FilePath));
+
+				Assert.AreEqual("Rename symbol to", scriptHistory.NextUndoDescription);
+				Assert.AreEqual("Rename symbol to", moduleHistory.NextUndoDescription);
+
+				UndoResult undone = await workbench.Undo.UndoAsync(moduleHistory);
+
+				Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
 				Assert.AreEqual(moduleBefore, module.Editor.Text);
 				Assert.AreEqual(scriptBefore, script.Editor.Text);
 
-				StringAssert.Contains(workbench.StatusBar.Message, "Undid");
+				UndoResult redone = await workbench.Undo.RedoAsync(scriptHistory);
+
+				Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+				Assert.AreEqual(moduleAfter, module.Editor.Text);
+				Assert.AreEqual(scriptAfter, script.Editor.Text);
 			}
 		);
 	}
 
 	[TestMethod]
-	public async Task TheUndoWorkspaceEditCommand_AfterATabWasTypedIn_IsUnavailableAndNamesTheFile()
+	public async Task ARenameAcrossTwoTabs_RefusesTheUndoOnceATabWasTypedInAndNamesTheBlocker()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -64,19 +77,28 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				await workbench.Commands.RenameSymbolAsync("yell");
 
-				script.Editor.Text += "\n-- typed after the rename";
+				script.Editor.Document.Insert(script.Editor.Document.TextLength, "\n-- typed after the rename");
 
-				CommandRunResult undone = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoWorkspaceEdit));
+				UndoHistory scriptHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath));
+				UndoHistory moduleHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(module.FilePath));
 
-				Assert.AreEqual(CommandRunOutcome.Unavailable, undone.Outcome);
-				StringAssert.Contains(undone.Message, "sample.lua");
+				UndoResult refused = await workbench.Undo.UndoAsync(moduleHistory);
+
+				Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+				Assert.AreSame(scriptHistory, refused.BlockingHistory);
+				Assert.AreEqual(1, refused.BlockingEntryCount);
 				Assert.Contains("function util.yell(text)", module.Editor.Text);
+
+				// The typing is the newest step of its file, so undoing it first leaves the rename as the newest step.
+				Assert.AreEqual(UndoOutcome.Applied, (await workbench.Undo.UndoAsync(scriptHistory)).Outcome);
+				Assert.AreEqual(UndoOutcome.Applied, (await workbench.Undo.UndoAsync(moduleHistory)).Outcome);
+				Assert.DoesNotContain("util.yell(", script.Editor.Text);
 			}
 		);
 	}
 
 	[TestMethod]
-	public async Task TheUndoWorkspaceEditCommand_WithNothingToUndo_IsUnavailable()
+	public async Task TheEditorGesture_UndoesTheRenameThatChangedTwoTabs()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -85,8 +107,19 @@ public sealed class SampleWorkspaceEditUndoTests
 
 			async workbench =>
 			{
-				CommandRunResult undone = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoWorkspaceEdit));
-				Assert.AreEqual(CommandRunOutcome.Unavailable, undone.Outcome);
+				SamplePane script = workbench.LuaPane();
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+
+				string scriptBefore = script.Editor.Text;
+
+				module.Editor.CaretOffset = module.Editor.Text.IndexOf("function util.shout", StringComparison.Ordinal) + "function util.sh".Length;
+
+				await workbench.Commands.RenameSymbolAsync("yell");
+
+				Assert.IsTrue(module.Editor.Undo());
+
+				await SampleTestHost.WaitUntilAsync(() => script.Editor.Text == scriptBefore, "The gesture did not undo the rename in the other tab.");
+				Assert.Contains("function util.shout(text)", module.Editor.Text);
 			}
 		);
 	}

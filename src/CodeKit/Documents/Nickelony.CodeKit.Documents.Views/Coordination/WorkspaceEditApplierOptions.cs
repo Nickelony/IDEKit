@@ -9,6 +9,9 @@ public sealed record WorkspaceEditApplierOptions
 {
 	private readonly DocumentReplacementApplierOptions _replacement = DocumentReplacementApplierOptions.Default;
 
+	private string _undoDescription = "Workspace edit";
+	private long _maxKeptContentBytes = 1024 * 1024;
+
 	/// <summary>
 	/// The options that plan only the tracked documents, refuse an edit that addresses an older version of its document, and stop at the first
 	/// document that is not replaced.
@@ -74,6 +77,48 @@ public sealed record WorkspaceEditApplierOptions
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? ConfirmAnnotatedEditAsync { get; init; }
+
+	/// <summary>
+	/// The tracker whose histories record the changes of an apply as one undo step, or <see langword="null"/> (the default) to record nothing.
+	/// </summary>
+	/// <remarks>
+	/// The apply joins the group that the calling flow opened,
+	/// such as the group of a command run, and otherwise opens one named <see cref="UndoDescription"/>. A recorder of the view of a document records
+	/// the change of that document, and one entry records the change of the files that no recorder carries, with the created files and the renames.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#undoing-an-edit-across-files">document views guide</see>
+	/// owns the rules.
+	/// </remarks>
+	public DocumentHistoryTracker? Histories { get; init; }
+
+	/// <summary>The name of the undo step of an apply that no group of the calling flow named; <c>Workspace edit</c> by default.</summary>
+	/// <exception cref="ArgumentException">The value is <see langword="null"/>, empty or whitespace-only.</exception>
+	public string UndoDescription
+	{
+		get => _undoDescription;
+		init
+		{
+			ArgumentException.ThrowIfNullOrWhiteSpace(value);
+			_undoDescription = value;
+		}
+	}
+
+	/// <summary>
+	/// The largest text, in bytes of UTF-8, of a deleted file that the undo step keeps so the undo can write the file again; one megabyte by default.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+	/// <remarks>
+	/// A deleted file above the limit, a deleted folder and a file that a rename replaced record a barrier in the histories of the files
+	/// they deleted or overwrote, because no undo can bring their content back.
+	/// </remarks>
+	public long MaxKeptContentBytes
+	{
+		get => _maxKeptContentBytes;
+		init
+		{
+			ArgumentOutOfRangeException.ThrowIfNegative(value);
+			_maxKeptContentBytes = value;
+		}
+	}
 
 	/// <summary>The choices of the replacement, such as whether it continues past a document that is not replaced.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>

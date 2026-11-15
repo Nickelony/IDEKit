@@ -8,7 +8,6 @@ using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Review;
-using Nickelony.CodeKit.Documents.Views.Undo;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -43,6 +42,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	private readonly DocumentStore _store;
 	private readonly TrashDocumentFileSystem _trash;
 	private readonly DocumentViewCoordinator _coordinator;
+	private readonly WorkspaceEditApplier _applier;
 	private readonly Action<Action> _runOnUiThread;
 
 	/// <param name="trashRoot">The folder that receives the deleted files and folders.</param>
@@ -70,7 +70,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		Undo = new DocumentHistoryTracker(_coordinator);
 
 		// An edit that names a missing file is an issue, so a save never brings the file into existence.
-		EditHistory = new WorkspaceEditHistory(
+		_applier = new WorkspaceEditApplier(
 			_coordinator,
 
 			new WorkspaceEditApplierOptions
@@ -78,9 +78,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 				OpenOptions = SampleEncodings.OpenOptions with { CreateIfMissing = false },
 				CommitsUnattachedDocuments = true,
 				ConfirmAnnotatedEditAsync = (groups, cancellationToken) => ConfirmAnnotatedEdit(groups, cancellationToken),
-			},
-
-			new WorkspaceEditHistoryOptions { MaxSteps = 10 }
+				Histories = Undo,
+			}
 		);
 
 		_runOnUiThread = runOnUiThread;
@@ -100,9 +99,6 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 	/// <summary>Keeps the undo history of each document that a view shows, in a tracker that the other contexts of the workbench share.</summary>
 	internal DocumentHistoryTracker Undo { get; }
-
-	/// <summary>Applies the workspace edits and takes the newest back across the files it changed.</summary>
-	internal WorkspaceEditHistory EditHistory { get; }
 
 	/// <summary>Watches the files and reloads the documents whose files change on disk.</summary>
 	internal SampleFileReloader Reloader { get; }
@@ -463,7 +459,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </remarks>
 	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit)
 	{
-		WorkspaceEditApplyResult applied = await EditHistory.ApplyAsync(edit);
+		WorkspaceEditApplyResult applied = await _applier.ApplyAsync(edit);
 
 		if (applied.Confirmation is WorkspaceEditConfirmationOutcome.Declined or WorkspaceEditConfirmationOutcome.NoHook)
 			throw new InvalidOperationException("The person did not confirm the edit, so it changed nothing.");
@@ -497,25 +493,6 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		}
 
 		return replaced.ChangedDocumentUris.Count;
-	}
-
-	/// <summary>Takes back the newest workspace edit across every file it changed.</summary>
-	/// <returns>How the undo ended, with the reason when a file differs from what the edit left.</returns>
-	/// <remarks>
-	/// The undo opens a file that the store does not track to read it. The sample releases the ones it left clean,
-	/// as <see cref="ApplyEditAsync"/> does.
-	/// </remarks>
-	internal async Task<WorkspaceEditUndoResult> UndoWorkspaceEditAsync()
-	{
-		WorkspaceEditUndoResult undone = await EditHistory.UndoAsync();
-
-		foreach (DocumentUri opened in undone.OpenedDocuments)
-		{
-			if (_store.TryGetSnapshot(opened, out DocumentSnapshot? current) && !current.IsDirty && _coordinator.GetAttachedViews(opened).Count == 0)
-				await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity));
-		}
-
-		return undone;
 	}
 
 	/// <summary>

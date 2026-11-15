@@ -2,10 +2,12 @@ using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Documents.Views.TreeList;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.Operations;
 using Nickelony.Toolkit.TreeList;
+using Nickelony.Toolkit.Undo;
 #if AVALONIA
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
@@ -144,6 +146,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		documents.DocumentChanged += (_, _) => StatusBar.NotifyFormatChanged();
 		documents.StatusChanged += (_, e) => StatusBar.Report(e.Message);
 
+		// The gesture of an editor and the menu of the explorer start a run that no command reports, so the tracker tells what became of it.
+		documents.Undo.Tracker.RunCompleted += (_, e) => StatusBar.Report(DescribeUndoRun(e));
+
 		documents.FilesChanged += (_, _) =>
 		{
 			Explorer.Refresh();
@@ -172,6 +177,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// Holds the drag that starts in one list of the window for the others, so a drop can cross from the explorer to the asset bins.
 	/// </summary>
 	internal DragHub DragHub { get; }
+
+	/// <summary>The undo history of each document that a tab shows, in the tracker that the explorer and the commands share.</summary>
+	internal DocumentHistoryTracker Undo => _documents.Undo;
 
 	/// <summary>The file tree of the sample folder, with the operations that change it.</summary>
 	internal SampleExplorer Explorer { get; }
@@ -371,6 +379,19 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		await Servers.DisposeAsync();
 		await tabsRemembered;
+	}
+
+	private static string DescribeUndoRun(RunCompletedEventArgs run)
+	{
+		string verb = run.IsRedo ? "Redo" : "Undo";
+		UndoResult result = run.Result;
+
+		return result.Outcome switch
+		{
+			UndoOutcome.Applied => $"{verb}: {result.Description}",
+			UndoOutcome.Refused => $"Cannot {verb.ToLowerInvariant()} {result.Description}: {result.Message}",
+			_ => $"{verb}: {result.Message ?? "nothing to do"}",
+		};
 	}
 
 	private static string TrashRootOf(SampleFiles files) =>

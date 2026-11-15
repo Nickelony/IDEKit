@@ -48,7 +48,7 @@ Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.Equals(Nickelony
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.EditorUndoRecorderOptions() -> void
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder
-Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.EditorUndoRecorder(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView! view, Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker! histories, Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions? options = null) -> void
+Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.EditorUndoRecorder(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView! view, Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker! histories, Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions? options = null) -> void
 static readonly Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.HasSeveralDocumentsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.StatusTextProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TypingMergeWindow.init -> void

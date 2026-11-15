@@ -566,29 +566,30 @@ overwrote, described by the label of the operation.
 
 ### 6.2 Workspace edits
 
-`WorkspaceEditApplier` records what an edit changed in the group that is open for its flow, and opens a group of
-its own named by the edit when none is open. The records are:
+`WorkspaceEditApplier` records what an edit changed in the group that is open for its flow when its options carry a
+`DocumentHistoryTracker`, and opens a group of its own named by `UndoDescription` when none is open. The records are:
 
-- **A mirror entry for each document that a view shows.** Its text change is recorded by the recorder of that
-  document (section 3.5).
-- **One store entry for the file changes that no view carries:** the text of files that are not open, created
-  files and renamed files or folders. Its check follows each path through the renames that came after it, because
-  the checks of a group run before any child does (section 2.3), and it compares each text with the document as
-  the store holds it after the views published. A file whose text changed since is `Blocked`, and a renamed file
-  that is gone is `Obsolete`.
-- **The store entry belongs to the history of every file it touches**, created under the `DocumentUri` of the file
-  when none exists. Typing in such a file after the edit therefore lands above the store entry, and the undo of
-  the edit refuses until that typing is undone.
-- **The content of a deleted or overwritten text file is kept** under `MaxKeptContentBytes` of the options of the
-  applier, which is 1 MB for each file by default, and the undo restores it through the store. A deleted folder, a
-  binary file or a file above the cap is a barrier, recorded in the group when the apply made the change. It names
-  the histories of the files the change deleted or overwrote, and it ends them.
-- **The entry releases the documents its run opened.** The undo opens a file that the store did not track so
-  that it can read and replace it, and it releases the file again when it did not leave it dirty or attached to a view, so
-  no result carries a list of opened documents.
+- **A mirror entry for each document that a recording view shows.** Its text change is recorded by the recorder of that
+  document (section 3.5), as the replacement refreshes the view.
+- **One store entry for the file changes that no recording view carries:** the text of files that are not open or whose view
+  records nothing, created files, renamed files or folders, and deleted text files. Its check follows each path through
+  the renames that came after it, because the checks of a group run before any child does (section 2.3), and it compares
+  each text with the document as the store holds it after the views published. A file whose text changed since is
+  `Blocked`. A redo checks the files as they were before the edit, in the order of the changes.
+- **Every other history that the store entry touches holds an entry that does nothing.** A group spans the histories of its
+  children, and a change recorded in one entry could not put a second history under the group. Typing in such a file after
+  the edit therefore lands above the group, and the undo of the edit refuses until that typing is undone.
+- **The content of a deleted text file is kept** under `MaxKeptContentBytes` of the options of the applier, which is 1 MB
+  for each file by default, and the undo writes the file again through the store. A deleted folder, a deleted file above the
+  cap and a file that a rename replaced are a barrier, recorded in the group when the apply made the change. It names the
+  histories of the files the change deleted or overwrote, and it ends them. A file that an overwriting create emptied is a
+  text change, so its content comes back.
+- **The entry releases the documents its run opened.** The check and the run open a file that the store did not track so
+  that they can read and replace it, and the entry releases the file again when it did not leave it dirty or attached to
+  a view, so no result carries a list of opened documents.
 
-The group of a workspace edit is the unit the user sees: one `Rename symbol` that changes four files and renames
-one undoes and redoes as one step, and it refuses while typing sits above it in any file it changed.
+The group of a workspace edit is the unit the user sees: one `Rename symbol` that changes four files and renames one undoes
+and redoes as one step, and it refuses while typing sits above it in any file it changed.
 
 ## 7. The API sketch
 
@@ -781,8 +782,6 @@ the rest of the note stays as the rationale.
 
 | Model | After the change |
 | --- | --- |
-| `WorkspaceEditHistory`, `WorkspaceEditHistoryOptions`, `WorkspaceEditUndoResult` and its outcome | Deleted. `WorkspaceEditApplier` records the groups of section 6.2, and `OpenedDocuments` of the undo result has no replacement because the entry releases what it opened. |
-| The refusal check of the undo runner | Becomes the check of the store entry (section 6.2). |
 | `CommandRunnerOptions.UndoScopeFactory` | Stays as the seam and is renamed `UndoGroupFactory`. |
 | The `UndoStack` of an engine | Stays the executor of text undo, mirrored by the recorder of section 3. |
 
@@ -792,8 +791,6 @@ The change lands in commits that each build and pass. Each commit updates the `P
 the guides, readmes and guard rows that its change makes wrong, and the vocabulary rows it needs, so no step is
 left to a later commit that only writes documentation.
 
-4. **The workspace edits** on groups, `WorkspaceEditHistory` deleted, the sample's rename across files undoing
-   and redoing as one step in both heads, and `DocumentViewsGuide` and `samples/README.md` updated.
 5. **The command bridge**, with the rename of the seam to `UndoGroupFactory` in `Nickelony.Toolkit.Commands` and
    its guide, the titles and the availability of the two commands in both samples, and the sample's own
    `edit.undo`, which undoes one named document, renamed `edit.undoDocument` before the bridge registers
