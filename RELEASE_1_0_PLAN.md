@@ -1020,7 +1020,8 @@ renamed or moved public member joins the break list of 10.4.
 - [ ] **9.17 (THEMING-6)** The high-contrast loose ends of the message box buttons and the selection test,
   with 9.5; the owner checks the buttons live. Status: `03df20ae4` (gate m79); waits for the owner live check
   under Windows high contrast of the Avalonia message box buttons and the WPF selected text.
-- [ ] **9.18 (INTEL-53)** A diagnostics set names the document version it was computed for.
+- [x] **9.18 (INTEL-53)** A diagnostics set names the document version it was computed for. Status:
+  `27d058f04` (gate m79).
 - [ ] **9.19 (WINDOW-1)** Taskbar progress on Windows; macOS and Linux are WINDOW-2.
 - [ ] **9.20 (WS-67)** The walkers skip an entry with a link target instead of every reparse point, so a synced
   folder lists in every process.
