@@ -199,6 +199,14 @@ public sealed class ColorConversionTests
 	}
 
 	[TestMethod]
+	public void GetChannel_ReadsAHueOfExactlyTheFullCircleAsTheEndOfTheRange()
+	{
+		Assert.AreEqual(1.0, new HsvColor(Hue: 360.0, Saturation: 1.0, Value: 1.0).GetChannel(ColorChannel.Hue));
+		Assert.AreEqual(0.0, new HsvColor(Hue: 720.0, Saturation: 1.0, Value: 1.0).GetChannel(ColorChannel.Hue));
+		Assert.AreEqual(1.0, new HsvColor(Hue: 0.0, Saturation: 1.0, Value: 1.0).WithChannel(ColorChannel.Hue, 1.0).GetChannel(ColorChannel.Hue));
+	}
+
+	[TestMethod]
 	public void WithChannel_ReplacesOneChannelAndLeavesTheOthers()
 	{
 		var hsv = new HsvColor(Hue: 180.0, Saturation: 0.5, Value: 0.8, Alpha: 0.3);

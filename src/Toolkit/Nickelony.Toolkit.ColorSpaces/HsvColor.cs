@@ -60,13 +60,16 @@ public readonly record struct HsvColor(double Hue, double Saturation, double Val
 
 	/// <summary>Reads one channel as a position between <c>0</c> and <c>1</c>.</summary>
 	/// <param name="channel">The channel to read.</param>
-	/// <returns>The hue divided by <c>360</c> for <see cref="ColorChannel.Hue"/>, and the channel itself for any other.</returns>
+	/// <returns>
+	/// The hue divided by <c>360</c> for <see cref="ColorChannel.Hue"/>, where a hue of exactly <c>360</c> reads as <c>1</c> so a slider keeps
+	/// its thumb at the end of the range, and the channel itself for any other.
+	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="channel"/> is not a member of <see cref="ColorChannel"/>.</exception>
 	public double GetChannel(ColorChannel channel)
 	{
 		return channel switch
 		{
-			ColorChannel.Hue => NormalizeHue(Hue) / 360.0,
+			ColorChannel.Hue => Hue == 360.0 ? 1.0 : NormalizeHue(Hue) / 360.0,
 			ColorChannel.Saturation => Saturation,
 			ColorChannel.Value => Value,
 			ColorChannel.Alpha => Alpha,
