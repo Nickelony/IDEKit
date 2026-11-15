@@ -1015,7 +1015,8 @@ renamed or moved public member joins the break list of 10.4.
   option.
 - [ ] **9.15 (THEMING-8)** A Visual Studio Code theme imports into the editor and token colors, after 9.5 and
   9.7.
-- [ ] **9.16 (EDITOR-214)** The line and case transforms of the selected text; the hump movement is EDITOR-232.
+- [x] **9.16 (EDITOR-214)** The line and case transforms of the selected text; the hump movement is
+  EDITOR-232. Status: `f384a56b9`, `f0adba307` (gate m79).
 - [ ] **9.17 (THEMING-6)** The high-contrast loose ends of the message box buttons and the selection test, with
   9.5; the owner checks the buttons live.
 - [ ] **9.18 (INTEL-53)** A diagnostics set names the document version it was computed for.
