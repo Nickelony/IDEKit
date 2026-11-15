@@ -108,6 +108,8 @@
       href: FileTreeFilteringDesign.md
     - name: Lookless controls
       href: LooklessControlsDesign.md
+    - name: Color picker
+      href: ColorPickerDesign.md
     - name: Drag and drop
       href: DragAndDropDesign.md
     - name: Inline widgets
