@@ -1032,7 +1032,9 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.20 (WS-67)** The walkers skip an entry with a link target instead of every reparse point, so a
   synced folder lists in every process. Status: `13a1df017` (gate m79); the synced-folder tests passed against
   the owner OneDrive test folder.
-- [ ] **9.21 (MSGBOX-3)** A text prompt and a host content slot in the message box, on both engines.
+- [x] **9.21 (MSGBOX-3)** A text prompt and a host content slot in the message box, on both engines. Status:
+  `6960bb3d7`, `f5ab1f957`, `cfb34af86` (gate m80); the WPF high-contrast look waits for the owner check of
+  9.17.
 - [ ] **9.22 (COLOR-1)** The lookless color picker: the model, the parts and the compact popup, after 9.6; the
   hue ring, the eyedropper and the dialog are COLOR-3.
 - [ ] **9.23 (DOCKING-1)** The robust restore and the named layouts, with the AvalonDock half of 6.33.
