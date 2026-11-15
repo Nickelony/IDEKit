@@ -1,5 +1,9 @@
+using System.ComponentModel;
+using System.Reflection;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media;
+using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
@@ -12,6 +16,8 @@ public sealed class EditorSurfaceClassicThemeTests
 {
 	private static ResourceDictionary Load(string name) =>
 		new() { Source = new Uri($"pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/{name}.xaml") };
+
+	private static Style LoadTextAreaStyle() => (Style)Load("EditorSurface")[EditorResourceKeys.EditorSurfaceTextAreaStyle];
 
 	[TestMethod]
 	public void TheSelection_InClassic_IsTheOpaqueSystemHighlightWithItsTextColor()
@@ -31,6 +37,53 @@ public sealed class EditorSurfaceClassicThemeTests
 	[DataRow("Dark")]
 	public void TheSelection_InLightAndDark_KeepsTheSyntaxColors(string variant) =>
 		Assert.IsNull(Load(variant)[EditorResourceKeys.EditorSurfaceSelectionForeground]);
+
+	[TestMethod]
+	public void TheTextAreaStyle_ReadsTheSystemHighContrastSetting_ThroughOneTrigger()
+	{
+		var trigger = (DataTrigger)Assert.ContainsSingle(LoadTextAreaStyle().Triggers);
+		var binding = (Binding)trigger.Binding;
+
+		var setting = (PropertyInfo)Assert.ContainsSingle(binding.Path.PathParameters);
+
+		Assert.AreEqual(typeof(SystemParameters), setting.DeclaringType);
+		Assert.AreEqual(nameof(SystemParameters.HighContrast), setting.Name);
+		Assert.AreEqual("True", trigger.Value?.ToString());
+	}
+
+	[TestMethod]
+	public void TheTextAreaStyle_WhileTheTriggerHolds_RecolorsTheSelectedTextWithTheKeyOfTheTheme_AndOtherwiseKeepsTheSyntaxColors()
+	{
+		ResourceDictionary surface = Load("EditorSurface");
+		Style style = (Style)surface[EditorResourceKeys.EditorSurfaceTextAreaStyle];
+
+		var trigger = (DataTrigger)Assert.ContainsSingle(style.Triggers);
+
+		// The trigger reads the system setting, which no test can change, so the same trigger reads a source that the test switches.
+		var highContrast = new HighContrastSource();
+
+		trigger.Binding = new Binding(nameof(HighContrastSource.IsOn)) { Source = highContrast };
+
+		var area = new TextArea();
+
+		area.Resources.MergedDictionaries.Add(Load("Classic"));
+		area.Resources.MergedDictionaries.Add(surface);
+
+		area.Style = style;
+
+		((ISupportInitialize)area).BeginInit();
+		((ISupportInitialize)area).EndInit();
+
+		Assert.IsNull(area.SelectionForeground);
+
+		highContrast.IsOn = true;
+
+		Assert.AreEqual(SystemColors.HighlightTextColor, ((SolidColorBrush)area.SelectionForeground).Color);
+
+		highContrast.IsOn = false;
+
+		Assert.IsNull(area.SelectionForeground);
+	}
 
 	[TestMethod]
 	public void TheDiffTints_InClassic_AreTheHighlightAndTheWindowText_AtMostAsStrongAsTheTextStillReads()
@@ -53,5 +106,23 @@ public sealed class EditorSurfaceClassicThemeTests
 
 		Assert.IsLessThan(addedWord.Opacity, addedLine.Opacity);
 		Assert.IsLessThan(removedWord.Opacity, removedLine.Opacity);
+	}
+
+	// A stand-in for SystemParameters.HighContrast that a test switches.
+	private sealed class HighContrastSource : INotifyPropertyChanged
+	{
+		private bool _isOn;
+
+		public event PropertyChangedEventHandler? PropertyChanged;
+
+		public bool IsOn
+		{
+			get => _isOn;
+			set
+			{
+				_isOn = value;
+				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsOn)));
+			}
+		}
 	}
 }

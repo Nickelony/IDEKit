@@ -92,7 +92,27 @@
 								VerticalAlignment="{TemplateBinding VerticalButtonsPanelAlignment}"
 								Orientation="{TemplateBinding ButtonsPanelOrientation}"
 								Spacing="{TemplateBinding ButtonSpacing}"
-							/>
+							>
+								<!--
+									The Fluent button draws its border from its own ButtonBorderBrush keys, which are transparent in every state, so under high
+									contrast the buttons have no outline against the box. These entries give them the outline of the box in every state. They sit
+									in the resources of the panel that holds the buttons, because the resources of a style reach every button of the application
+									and those of a control theme reach none of these, so no other button changes. A resource dictionary cannot hold a dynamic
+									reference, so the entries repeat the value of MessageBoxContentBorderBrush in the high-contrast variant.
+								-->
+								<StackPanel.Resources>
+									<ResourceDictionary>
+										<ResourceDictionary.ThemeDictionaries>
+											<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+												<SolidColorBrush x:Key="ButtonBorderBrush" Color="#FFFFFF" />
+												<SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#FFFFFF" />
+												<SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#FFFFFF" />
+												<SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#FFFFFF" />
+											</ResourceDictionary>
+										</ResourceDictionary.ThemeDictionaries>
+									</ResourceDictionary>
+								</StackPanel.Resources>
+							</StackPanel>
 						</Border>
 					</StackPanel>
 				</Border>

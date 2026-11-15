@@ -2,7 +2,6 @@
 <Styles
 	xmlns="https://github.com/avaloniaui"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:local="using:Nickelony.Toolkit.MessageBox.Avalonia"
 >
 	<Styles.Resources>
 		<ResourceDictionary>
@@ -12,14 +11,4 @@
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>
-
-	<!--
-		The buttons of a box keep the Fluent look, whose border is a faint tint that high contrast does not show against the box, so the
-		high-contrast variant, which the control reports as a pseudo-class, gives them the outline of the box. A control theme may not hold a
-		descendant selector, which is why this style lives beside the merged files.
-	-->
-	<Style Selector="local|MessageBoxContent:high-contrast Button.nickelony-message-box-button">
-		<Setter Property="BorderBrush" Value="{DynamicResource MessageBoxContentBorderBrush}" />
-		<Setter Property="BorderThickness" Value="1" />
-	</Style>
 </Styles>

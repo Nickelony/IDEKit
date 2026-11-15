@@ -388,22 +388,8 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		base.OnAttachedToVisualTree(e);
-
 		MissingTemplateReporter.ReportIfMissing(this, MessageBoxResourceKeys.ThemeUri);
-		ActualThemeVariantChanged += HandleThemeVariantChanged;
-		UpdateHighContrastPseudoClass();
 	}
-
-	/// <inheritdoc/>
-	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-	{
-		ActualThemeVariantChanged -= HandleThemeVariantChanged;
-		base.OnDetachedFromVisualTree(e);
-	}
-
-	private void HandleThemeVariantChanged(object? sender, EventArgs e) => UpdateHighContrastPseudoClass();
-
-	private void UpdateHighContrastPseudoClass() => PseudoClasses.Set(":high-contrast", ActualThemeVariant == ThemeVariantResolver.HighContrast);
 
 	private void HandleIconChanged()
 	{

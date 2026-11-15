@@ -310,20 +310,6 @@ and deletes layouts by name. The menu that lists them stays the host's.
 Done when a layout saved, switched and deleted by name restores in the WPF sample, a layout with an unknown id loads
 without it, a panel the layout lacks is recreated, and the minimum pane sizes hold after each load.
 
-### THEMING-6 - Tidy the high-contrast mechanisms of the message box buttons and the selection test
-**Value 35 · S · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
-
-A spot-check of the high-contrast fixes found loose ends. The Avalonia message box gives its buttons a border
-through a `:high-contrast` pseudo-class whose literal appears twice and is documented nowhere, and the border
-may not reach the hover, pressed and disabled states, because the Fluent button sets its presenter border from
-its own `ButtonBorderBrush*` keys there; a style on the box's button class with high-contrast entries for
-those keys would cover every state without the pseudo-class. The WPF test of the selection foreground compares
-against `SystemParameters.HighContrast`, so a normal desktop never evaluates the high-contrast trigger.
-
-Done when the Avalonia message box buttons keep a visible border in every
-state under a high-contrast theme (checked live by the owner switching the theme), and a test evaluates the
-trigger.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 
