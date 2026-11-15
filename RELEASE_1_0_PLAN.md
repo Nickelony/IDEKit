@@ -1009,8 +1009,8 @@ renamed or moved public member joins the break list of 10.4.
   an Opus review reads it before code.
 - [x] **9.12 (EDITOR-206)** Every go-to path records its jump in a navigation history that the host attaches
   once. Status: `dc5445bbe` (gate m79).
-- [ ] **9.13 (WS-68)** The watcher holds a change back until the changed file opens for reading, and reports a
-  file that stays locked.
+- [x] **9.13 (WS-68)** The watcher holds a change back until the changed file opens for reading, and reports a
+  file that stays locked. Status: `263c47a6d` (gate m79).
 - [ ] **9.14 (EDITOR-233)** Invisible and bidirectional control characters are marked, each kind behind its own
   option.
 - [ ] **9.15 (THEMING-8)** A Visual Studio Code theme imports into the editor and token colors, after 9.5 and
