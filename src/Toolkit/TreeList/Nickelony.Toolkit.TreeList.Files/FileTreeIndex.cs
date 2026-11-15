@@ -106,18 +106,18 @@ internal sealed class FileTreeIndex : IDisposable
 		}
 	}
 
-	/// <summary>Finds the names that hold a text, ignoring case.</summary>
-	/// <param name="text">The text.</param>
+	/// <summary>Finds the names that match a query.</summary>
+	/// <param name="query">The filter text and how a name matches it.</param>
 	/// <param name="limit">The most matches to return.</param>
 	/// <param name="cancellationToken">A token that can cancel the search.</param>
 	/// <returns>
-	/// The matches whose name starts with the text first, then the others, each in the order of the tree, and at most <paramref name="limit"/>
-	/// of them.
+	/// The best matches first, at most <paramref name="limit"/> of them: in the substring mode the names that start with the text come first,
+	/// and in the fuzzy mode the names that score highest do, with equal scores in the order of the tree.
 	/// </returns>
-	internal IReadOnlyList<FileTreeIndexMatch> Find(string text, int limit, CancellationToken cancellationToken)
+	internal IReadOnlyList<FileTreeIndexMatch> Find(TreeListFilterQuery query, int limit, CancellationToken cancellationToken)
 	{
-		List<FileTreeIndexMatch> starting = [];
-		List<FileTreeIndexMatch> holding = [];
+		TreeListFilterMatcher matcher = new(query);
+		List<(int Score, string Path, string FolderPath, IndexedFolder Folder, FileTreeEntry Entry)> found = [];
 
 		lock (_gate)
 		{
@@ -136,25 +136,24 @@ internal sealed class FileTreeIndex : IDisposable
 				pending.Push((current.Path, current.Folder, current.Next + 1));
 
 				FileTreeEntry entry = current.Folder.Entries[current.Next];
-				int at = entry.Name.IndexOf(text, StringComparison.OrdinalIgnoreCase);
+				int score = matcher.Score(entry.Name);
 
-				if (at >= 0)
-				{
-					List<FileTreeIndexMatch> kind = at == 0 ? starting : holding;
-
-					if (kind.Count < limit)
-						kind.Add(new FileTreeIndexMatch(entry.Path, entry.IsDirectory ? null : GetNestingParentPath(current.Path, current.Folder, entry.Name)));
-				}
+				if (score > 0)
+					found.Add((score, entry.Path, current.Path, current.Folder, entry));
 
 				if (entry.IsDirectory && _folders.TryGetValue(entry.Path, out IndexedFolder? inner))
 					pending.Push((entry.Path, inner, 0));
 			}
 		}
 
-		if (starting.Count < limit)
-			starting.AddRange(holding.Take(limit - starting.Count));
-
-		return starting;
+		// The sort is stable, so names of one score stay in the order of the tree.
+		return
+		[
+			.. found
+				.OrderByDescending(match => match.Score)
+				.Take(limit)
+				.Select(match => new FileTreeIndexMatch(match.Path, match.Entry.IsDirectory ? null : GetNestingParentPath(match.FolderPath, match.Folder, match.Entry.Name))),
+		];
 	}
 
 	/// <summary>Stops the first read.</summary>

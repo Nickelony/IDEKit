@@ -1,0 +1,178 @@
+namespace Nickelony.Toolkit.TreeList.Tests;
+
+[TestClass]
+public sealed class TreeListControllerDecorationTests
+{
+	private static readonly TreeListDecoration s_modified = new() { Kind = TreeListDecorationKind.Dimmed, Badge = "M", Tooltip = "Modified", PropagatesToAncestors = true };
+
+	private readonly FakeDecorationSource _source = new();
+	private readonly List<Exception> _faults = [];
+
+	private int _childReads;
+
+	private TreeListController<FakeNode, string> Create(FakeNode[] roots, Func<FakeNode, TreeListItemDescriptor>? describe = null, bool withDecorations = true)
+	{
+		DelegateTreeListSource<FakeNode, string> inner = new(
+			getKey: node => node.Name,
+			getRoots: () => roots,
+
+			getChildren: node =>
+			{
+				_childReads++;
+				return node.Children;
+			},
+
+			keyComparer: StringComparer.Ordinal
+		);
+
+		return new TreeListController<FakeNode, string>(
+			source: new FakeAncestorSource(inner, roots),
+			hooks: new TreeListControllerHooks<FakeNode> { DescribeItem = describe ?? (node => new TreeListItemDescriptor(node.Name)) },
+			decorations: withDecorations ? _source : null,
+			reportFault: _faults.Add
+		);
+	}
+
+	private static TreeListRow RowOf(TreeListController<FakeNode, string> controller, string label) =>
+		controller.GetRows(0, controller.RowCount).Single(row => row.Descriptor.Label == label);
+
+	private static FakeNode[] Tree() =>
+	[
+		TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c.txt"), TreeListTestHost.File("d.txt"))),
+		TreeListTestHost.File("z"),
+	];
+
+	[TestMethod]
+	public void ADecorationOfTheItem_ReachesTheRowWithNoSource()
+	{
+		using TreeListController<FakeNode, string> controller = Create(
+			Tree(),
+			node => new TreeListItemDescriptor(node.Name) { Decoration = node.Name == "z" ? TreeListDecoration.Dimmed : null },
+			withDecorations: false
+		);
+
+		Assert.AreEqual(TreeListDecoration.Dimmed, RowOf(controller, "z").Decoration);
+		Assert.IsNull(RowOf(controller, "a").Decoration);
+	}
+
+	[TestMethod]
+	public void TheDecorationOfTheSource_ReplacesTheOneOfTheItem()
+	{
+		_source.Set("z", new TreeListDecoration { Badge = "U", Tooltip = "Untracked" });
+
+		using TreeListController<FakeNode, string> controller = Create(
+			Tree(),
+			node => new TreeListItemDescriptor(node.Name) { Decoration = TreeListDecoration.Dimmed }
+		);
+
+		TreeListDecoration? decoration = RowOf(controller, "z").Decoration;
+
+		Assert.AreEqual(TreeListDecorationKind.None, decoration?.Kind);
+		Assert.AreEqual("U", decoration?.Badge);
+		Assert.AreEqual("Untracked", decoration?.Tooltip);
+		Assert.AreEqual(TreeListDecoration.Dimmed, RowOf(controller, "a").Decoration);
+	}
+
+	[TestMethod]
+	public void AChangeOfTheSource_RepaintsTheRowsAndReloadsNoFolder()
+	{
+		using TreeListController<FakeNode, string> controller = Create(Tree());
+
+		_ = controller.ExpandAsync("a");
+
+		int raised = 0;
+		int version = controller.Version;
+		int reads = _childReads;
+
+		controller.StateChanged += (_, _) => raised++;
+
+		Assert.IsNull(RowOf(controller, "a").Decoration);
+
+		_source.Set("a", TreeListDecoration.Dimmed);
+
+		Assert.AreEqual(1, raised);
+		Assert.IsGreaterThan(version, controller.Version);
+		Assert.AreEqual(reads, _childReads);
+		Assert.AreEqual(TreeListDecoration.Dimmed, RowOf(controller, "a").Decoration);
+
+		_source.Set("a", null);
+
+		Assert.IsNull(RowOf(controller, "a").Decoration);
+		Assert.IsEmpty(_faults);
+	}
+
+	[TestMethod]
+	public async Task APropagatingDecoration_GivesTheFoldersAboveItsKindButNotItsBadgeOrTooltip()
+	{
+		_source.Set("c.txt", s_modified);
+
+		using TreeListController<FakeNode, string> controller = Create(Tree());
+
+		await controller.ExpandAsync("a");
+		await controller.ExpandAsync("b");
+
+		TreeListDecoration? folder = RowOf(controller, "a").Decoration;
+
+		Assert.AreEqual(TreeListDecorationKind.Dimmed, folder?.Kind);
+		Assert.IsNull(folder?.Badge);
+		Assert.IsNull(folder?.Tooltip);
+		Assert.AreEqual(TreeListDecorationKind.Dimmed, RowOf(controller, "b").Decoration?.Kind);
+		Assert.AreEqual(s_modified, RowOf(controller, "c.txt").Decoration);
+		Assert.IsNull(RowOf(controller, "d.txt").Decoration);
+		Assert.IsNull(RowOf(controller, "z").Decoration);
+	}
+
+	[TestMethod]
+	public async Task ADecorationThatDoesNotPropagate_LeavesTheFoldersAlone()
+	{
+		_source.Set("c.txt", s_modified with { PropagatesToAncestors = false });
+
+		using TreeListController<FakeNode, string> controller = Create(Tree());
+
+		await controller.ExpandAsync("a");
+
+		Assert.IsNull(RowOf(controller, "a").Decoration);
+	}
+
+	[TestMethod]
+	public async Task AFolderWithADecorationOfItsOwn_KeepsItWhateverIsBelow()
+	{
+		_source.Set("c.txt", s_modified);
+
+		using TreeListController<FakeNode, string> controller = Create(
+			Tree(),
+			node => new TreeListItemDescriptor(node.Name) { Decoration = node.Name == "a" ? new TreeListDecoration { Badge = "own" } : null }
+		);
+
+		await controller.ExpandAsync("a");
+
+		Assert.AreEqual("own", RowOf(controller, "a").Decoration?.Badge);
+		Assert.AreEqual(TreeListDecorationKind.None, RowOf(controller, "a").Decoration?.Kind);
+	}
+
+	[TestMethod]
+	public void APropagationThatTheSourceDropped_NoLongerReachesTheFolders()
+	{
+		_source.Set("c.txt", s_modified);
+
+		using TreeListController<FakeNode, string> controller = Create(Tree());
+
+		Assert.AreEqual(TreeListDecorationKind.Dimmed, RowOf(controller, "a").Decoration?.Kind);
+
+		_source.Set("c.txt", null);
+
+		Assert.IsNull(RowOf(controller, "a").Decoration);
+	}
+
+	[TestMethod]
+	public void ADisposedController_LetsGoOfTheSource()
+	{
+		TreeListController<FakeNode, string> controller = Create(Tree());
+
+		Assert.AreEqual(1, _source.HandlerCount);
+
+		controller.Dispose();
+
+		Assert.AreEqual(0, _source.HandlerCount);
+	}
+}

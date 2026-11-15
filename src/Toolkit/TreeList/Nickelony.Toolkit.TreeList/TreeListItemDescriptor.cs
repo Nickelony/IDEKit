@@ -26,6 +26,12 @@ public sealed record TreeListItemDescriptor(string Label)
 	public bool IsReadOnly { get; init; }
 
 	/// <summary>
+	/// What the item adds to its row, such as the dimmed look of an entry that a filter marks,
+	/// or <see langword="null"/> for none; a decoration source replaces it for a key.
+	/// </summary>
+	public TreeListDecoration? Decoration { get; init; }
+
+	/// <summary>
 	/// Whether the item can hold other items even when it has none now, such as an empty folder. A container takes a drop inside it and selects
 	/// its whole name when it is renamed.
 	/// </summary>

@@ -24,6 +24,16 @@ public sealed class EnumValueStabilityTests
 	public void TreeListChangeKind_Member_KeepsItsValue(TreeListChangeKind member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
+	[DataRow(TreeListFilterMode.Substring, 0)]
+	[DataRow(TreeListFilterMode.Fuzzy, 1)]
+	public void TreeListFilterMode_Member_KeepsItsValue(TreeListFilterMode member, int value) => Assert.AreEqual(value, (int)member);
+
+	[TestMethod]
+	[DataRow(TreeListDecorationKind.None, 0)]
+	[DataRow(TreeListDecorationKind.Dimmed, 1)]
+	public void TreeListDecorationKind_Member_KeepsItsValue(TreeListDecorationKind member, int value) => Assert.AreEqual(value, (int)member);
+
+	[TestMethod]
 	[DataRow(TreeListEditKind.Rename, 0)]
 	[DataRow(TreeListEditKind.Create, 1)]
 	public void TreeListEditKind_Member_KeepsItsValue(TreeListEditKind member, int value) => Assert.AreEqual(value, (int)member);

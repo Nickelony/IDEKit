@@ -30,6 +30,7 @@ internal sealed class TreeListTestHost : IDisposable
 			},
 
 			editPolicy,
+			decorations: null,
 			options,
 			timeProvider: timeProvider,
 			reportFault: Faults.Add

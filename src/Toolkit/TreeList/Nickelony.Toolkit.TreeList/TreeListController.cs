@@ -33,11 +33,15 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private readonly TreeListSelectionTracker<TKey> _selection;
 	private readonly TreeListEditSession<TItem, TKey>? _edit;
 	private readonly TreeListTypeAheadBuffer _typeAhead;
+	private readonly ITreeListDecorationSource<TKey>? _decorationSource;
+	private readonly TreeListDecorationTracker<TKey>? _decorations;
 
 	private int _version;
 	private int _lastFocusIndex = -1;
 
 	private string? _filterText;
+	private TreeListFilterMode _filterMode;
+	private TreeListFilterMatcher? _filterMatcher;
 	private (bool HadFocus, TKey? Focus) _focusBeforeFilter;
 	private ValueTuple<TKey>? _focusOfFilter;
 	private FilteredRowList<TItem, TKey>? _filter;
@@ -54,6 +58,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <param name="source">The items to show.</param>
 	/// <param name="hooks">How the items look.</param>
 	/// <param name="editPolicy">The rules of the inline edit, or <see langword="null"/> for a tree that cannot rename or create.</param>
+	/// <param name="decorations">
+	/// Supplies the decorations of the rows by key, or <see langword="null"/> for a tree whose rows carry only the decorations of their items.
+	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="dispatcher">
 	/// The dispatcher of the UI thread, which a change that the source raises on another thread is handed to, or <see langword="null"/> to handle
@@ -69,6 +76,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		ITreeListSource<TItem, TKey> source,
 		TreeListControllerHooks<TItem> hooks,
 		ITreeListEditPolicy<TItem, TKey>? editPolicy = null,
+		ITreeListDecorationSource<TKey>? decorations = null,
 		TreeListControllerOptions? options = null,
 		IUiDispatcher? dispatcher = null,
 		TimeProvider? timeProvider = null,
@@ -86,6 +94,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_selection = new TreeListSelectionTracker<TKey>(source.KeyComparer);
 		_typeAhead = new TreeListTypeAheadBuffer(timeProvider ?? TimeProvider.System, _options.TypeAheadTimeout);
 
+		if (decorations is not null)
+		{
+			_decorationSource = decorations;
+			_decorations = new TreeListDecorationTracker<TKey>(decorations, source as ITreeListAncestorSource<TKey>, source.KeyComparer);
+		}
+
 		_nodes = new TreeListNodeTracker<TItem, TKey>(
 			source,
 			sort: hooks.SortComparison,
@@ -99,6 +113,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			_edit = new TreeListEditSession<TItem, TKey>(policy: editPolicy, nodes: _nodes, describe: hooks.DescribeItem, IndexOf);
 
 		_source.ItemsChanged += HandleSourceChanged;
+
+		if (_decorationSource is not null)
+			_decorationSource.DecorationsChanged += HandleDecorationsChanged;
+
 		_nodes.Reset();
 	}
 
@@ -131,6 +149,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <inheritdoc/>
 	public string? FilterText => _filterText;
+
+	/// <inheritdoc/>
+	public TreeListFilterMode FilterMode => _filterMode;
 
 	/// <inheritdoc/>
 	public TreeListSelectionMode SelectionMode => _options.SelectionMode;
@@ -658,6 +679,27 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (text == _filterText)
 			return;
 
+		ApplyFilter(text);
+	}
+
+	/// <inheritdoc/>
+	public void SetFilterMode(TreeListFilterMode mode)
+	{
+		if (!Enum.IsDefined(mode))
+			throw new ArgumentOutOfRangeException(nameof(mode), mode, "The mode must be a defined value.");
+
+		if (mode == _filterMode)
+			return;
+
+		_filterMode = mode;
+
+		// A mode that changes while no text filters has nothing to match yet, and the text that comes next reads the mode.
+		if (_filterText is { Length: > 0 } text)
+			ApplyFilter(text);
+	}
+
+	private void ApplyFilter(string text)
+	{
 		if (_filter is null && text.Length > 0)
 		{
 			_focusBeforeFilter = (_selection.HasFocus, _selection.Focus);
@@ -666,6 +708,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		_filterText = text;
 		_filter = text.Length == 0 ? null : _filter ?? new FilteredRowList<TItem, TKey>();
+		_filterMatcher = text.Length == 0 ? null : new TreeListFilterMatcher(new TreeListFilterQuery(text, _filterMode));
 		_isFilterStale = true;
 
 		CancelFilterSearch();
@@ -706,6 +749,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_focusOfFilter = null;
 		_filterText = null;
 		_filter = null;
+		_filterMatcher = null;
 		_isFilterStale = false;
 
 		CancelFilterSearch();
@@ -722,7 +766,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		CancellationTokenSource search = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
 
 		_filterSearch = search;
-		_ = SearchFilterAsync(finder, text, search.Token);
+		_ = SearchFilterAsync(finder, new TreeListFilterQuery(text, _filterMode), search.Token);
 	}
 
 	private void CancelFilterSearch()
@@ -736,11 +780,11 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		search.Dispose();
 	}
 
-	private async Task SearchFilterAsync(ITreeListFilterSource<TKey> finder, string text, CancellationToken cancellationToken)
+	private async Task SearchFilterAsync(ITreeListFilterSource<TKey> finder, TreeListFilterQuery query, CancellationToken cancellationToken)
 	{
 		try
 		{
-			IReadOnlyList<TreeListFilterMatch<TKey>> matches = await finder.FindMatchesAsync(text, cancellationToken).ConfigureAwait(true);
+			IReadOnlyList<TreeListFilterMatch<TKey>> matches = await finder.FindMatchesAsync(query, cancellationToken).ConfigureAwait(true);
 			await Task.WhenAll(matches.Select(match => LoadAncestorsAsync(match.AncestorKeys, cancellationToken))).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException)
@@ -790,6 +834,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_isDisposed = true;
 		_source.ItemsChanged -= HandleSourceChanged;
 
+		if (_decorationSource is not null)
+			_decorationSource.DecorationsChanged -= HandleDecorationsChanged;
+
 		_edit?.Cancel();
 
 		CancelFilterSearch();
@@ -805,12 +852,16 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		switch (node.Kind)
 		{
 			case TreeListRowKind.Item:
-				return new TreeListRow(index, Key: node.Key, Kind: TreeListRowKind.Item, Depth: node.Depth, Descriptor: _hooks.DescribeItem(node.Item))
+				TreeListItemDescriptor descriptor = _hooks.DescribeItem(node.Item);
+
+				return new TreeListRow(index, Key: node.Key, Kind: TreeListRowKind.Item, Depth: node.Depth, descriptor)
 				{
 					IsExpandable = IsExpandableInView(node),
 					IsExpanded = IsExpandedInView(node),
 					IsSelected = _selection.IsSelected(node.Key),
 					IsFocused = _selection.IsFocus(node.Key),
+					Decoration = _decorations is { } decorations ? decorations.Resolve(node.Key, descriptor.Decoration) : descriptor.Decoration,
+					MatchRanges = _filter is not null && Filter is { } filter ? filter.GetMatchRanges(index) : [],
 				};
 
 			case TreeListRowKind.Placeholder:
@@ -1125,6 +1176,30 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		ApplySourceChange(change);
 	}
 
+	// A decoration changes no row of the tree, so the controller only paints its rows again.
+	private void HandleDecorationsChanged(object? sender, EventArgs e)
+	{
+		if (_isDisposed)
+			return;
+
+		if (_dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+		{
+			dispatcher.Post(ApplyDecorationsChange);
+			return;
+		}
+
+		ApplyDecorationsChange();
+	}
+
+	private void ApplyDecorationsChange()
+	{
+		if (_isDisposed)
+			return;
+
+		_decorations?.Invalidate();
+		Publish();
+	}
+
 	private void ApplySourceChange(ItemsChangedEventArgs<TKey> change)
 	{
 		if (_isDisposed)
@@ -1193,8 +1268,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	{
 		get
 		{
-			if (_filter is { } filter && _filterText is { } text && _isFilterStale)
-				RebuildFilter(filter, text);
+			if (_filter is { } filter && _filterMatcher is { } matcher && _isFilterStale)
+				RebuildFilter(filter, matcher);
 
 			return _filter;
 		}
@@ -1211,13 +1286,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		Publish();
 	}
 
-	private void RebuildFilter(FilteredRowList<TItem, TKey> filter, string text)
+	private void RebuildFilter(FilteredRowList<TItem, TKey> filter, TreeListFilterMatcher matcher)
 	{
 		_isBuildingFilter = true;
 
 		try
 		{
-			filter.Build(_nodes, _hooks.DescribeItem, text);
+			filter.Build(_nodes, _hooks.DescribeItem, matcher);
 		}
 		finally
 		{

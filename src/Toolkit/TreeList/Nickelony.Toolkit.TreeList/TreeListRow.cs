@@ -22,4 +22,16 @@ public sealed record TreeListRow(int Index, object? Key, TreeListRowKind Kind, i
 
 	/// <summary>Whether the row holds the focus.</summary>
 	public bool IsFocused { get; init; }
+
+	/// <summary>
+	/// The decoration that the row shows, or <see langword="null"/> for none: the one of the decoration source, else the one of the item,
+	/// else the kind that a propagating decoration below the row gives it.
+	/// </summary>
+	public TreeListDecoration? Decoration { get; init; }
+
+	/// <summary>
+	/// The characters of <see cref="TreeListItemDescriptor.Label"/> that the filter matched, ascending, which the window draws bold;
+	/// empty while no text filters and for a row that stays only because a row below it matches.
+	/// </summary>
+	public IReadOnlyList<MatchRange> MatchRanges { get; init; } = [];
 }

@@ -186,24 +186,25 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		return ancestors;
 	}
 
-	/// <summary>Finds the files and folders whose name holds a text anywhere below the root folder, from an index of the whole folder.</summary>
-	/// <param name="text">The text, compared ignoring case.</param>
+	/// <summary>Finds the files and folders whose name matches a query anywhere below the root folder, from an index of the whole folder.</summary>
+	/// <param name="query">The text and how a name matches it.</param>
 	/// <param name="cancellationToken">A token that can cancel the search.</param>
 	/// <returns>
-	/// The matches with the folders above them, those whose name starts with the text first and then the others, each in the order
-	/// of the tree, at most <see cref="FileTreeSourceOptions.MaxFilterMatches"/> of them. An entry that the path filter or the ignore rules leave
-	/// out is not found.
+	/// The matches with the folders above them, the best first,
+	/// at most <see cref="FileTreeSourceOptions.MaxFilterMatches"/> of them: in the substring mode the names that start with the text come first,
+	/// and in the fuzzy mode the names that score highest do, with equal ranks in the order of the tree. An entry that the path filter or the ignore
+	/// rules leave out is not found.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The source was disposed.</exception>
 	/// <remarks>
 	/// The first call reads every folder below the root on a pool thread, which takes as long as a walk of the folder; later calls search
 	/// the index in memory. The reloads of folders keep the index current, and <see cref="Refresh"/> of the whole tree drops it. A search that finds
 	/// nothing returns an empty list.
 	/// </remarks>
-	public async ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(string text, CancellationToken cancellationToken)
+	public async ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(TreeListFilterQuery query, CancellationToken cancellationToken)
 	{
-		ArgumentNullException.ThrowIfNull(text);
+		ArgumentNullException.ThrowIfNull(query);
 
 		FileTreeIndex index = GetIndex();
 
@@ -218,14 +219,14 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 			throw;
 		}
 
-		return await Task.Run(() => FindMatches(index, text, cancellationToken), cancellationToken).ConfigureAwait(false);
+		return await Task.Run(() => FindMatches(index, query, cancellationToken), cancellationToken).ConfigureAwait(false);
 	}
 
-	private List<TreeListFilterMatch<string>> FindMatches(FileTreeIndex index, string text, CancellationToken cancellationToken)
+	private List<TreeListFilterMatch<string>> FindMatches(FileTreeIndex index, TreeListFilterQuery query, CancellationToken cancellationToken)
 	{
 		List<TreeListFilterMatch<string>> matches = [];
 
-		foreach (FileTreeIndexMatch match in index.Find(text, _options.MaxFilterMatches, cancellationToken))
+		foreach (FileTreeIndexMatch match in index.Find(query, _options.MaxFilterMatches, cancellationToken))
 		{
 			List<string> ancestors = GetFolderAncestorKeys(match.Path);
 

@@ -30,9 +30,14 @@ public interface ITreeListController
 
 	/// <summary>
 	/// The text of the filter box, or <see langword="null"/> while the box is closed. An empty text keeps every row; any other text keeps the rows
-	/// whose label contains it and the ancestors of those rows.
+	/// whose label matches it, by the <see cref="FilterMode"/>, and the ancestors of those rows.
 	/// </summary>
 	string? FilterText { get; }
+
+	/// <summary>
+	/// How the filter text matches the label of a row; <see cref="TreeListFilterMode.Substring"/> until <see cref="SetFilterMode"/> changes it.
+	/// </summary>
+	TreeListFilterMode FilterMode { get; }
 
 	/// <summary>Gets the rows of a window of the list.</summary>
 	/// <param name="start">The index of the first row.</param>
@@ -114,6 +119,15 @@ public interface ITreeListController
 	/// once the folders above them load.
 	/// </remarks>
 	void SetFilterText(string text);
+
+	/// <summary>Sets how the filter text matches the label of a row, which filters the rows again when a text is set.</summary>
+	/// <param name="mode">The mode.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="mode"/> is not a defined value.</exception>
+	/// <remarks>
+	/// The window draws the characters that matched in bold in either mode. A source that implements <see cref="ITreeListFilterSource{TKey}"/>
+	/// searches again with the new mode.
+	/// </remarks>
+	void SetFilterMode(TreeListFilterMode mode);
 
 	/// <summary>Closes the filter box and shows every row again, with the expand state and the selection from before the filter.</summary>
 	void ClearFilter();

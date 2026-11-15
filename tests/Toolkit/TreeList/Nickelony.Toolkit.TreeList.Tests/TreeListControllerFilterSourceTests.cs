@@ -31,6 +31,27 @@ public sealed class TreeListControllerFilterSourceTests
 		TestPolling.UntilAsync(() => Layout(controller).SequenceEqual(expected), TestPolling.DefaultTimeout, $"Expected [{string.Join(", ", expected)}] but saw [{string.Join(", ", Layout(controller))}].");
 
 	[TestMethod]
+	public async Task AModeChange_SearchesTheSourceAgainWithTheNewMode()
+	{
+		FakeIndexedTreeListSource source = CreateSource();
+		source.FindByWalking();
+
+		using TreeListController<FakeNode, string> controller = CreateController(source);
+
+		controller.SetFilterText("parser");
+
+		await TestPolling.UntilAsync(() => source.Queries.Count == 1, TestPolling.DefaultTimeout);
+
+		controller.SetFilterMode(TreeListFilterMode.Fuzzy);
+
+		await TestPolling.UntilAsync(() => source.Queries.Count == 2, TestPolling.DefaultTimeout);
+
+		Assert.AreEqual(new TreeListFilterQuery("parser", TreeListFilterMode.Substring), source.Queries[0]);
+		Assert.AreEqual(new TreeListFilterQuery("parser", TreeListFilterMode.Fuzzy), source.Queries[1]);
+		Assert.IsTrue(source.Searches[0].Token.IsCancellationRequested);
+	}
+
+	[TestMethod]
 	public async Task AFilterText_LoadsTheFoldersAboveAMatchThatWasNeverOpened_AndShowsIt()
 	{
 		FakeIndexedTreeListSource source = CreateSource();

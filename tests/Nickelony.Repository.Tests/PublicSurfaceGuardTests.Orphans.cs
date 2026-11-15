@@ -8,6 +8,11 @@ public sealed partial class PublicSurfaceGuardTests
 		"unconsumed public types",
 
 		(
+			"Toolkit.TreeList: ITreeListDecorationSource",
+			"scenario: A host with a version control status or the problems of a file decorates the rows of a file tree by path, with a color kind, a badge and a tooltip that repaint with no reload (TreeListGuide)."
+		),
+
+		(
 			"Lsp.Client: TcpLanguageServerTransport",
 			"scenario: A host reaches a server that listens on a port, or starts one on a port, through this transport instead of stdio (ClientGuide)."
 		),

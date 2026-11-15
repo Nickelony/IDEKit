@@ -28,8 +28,34 @@ public sealed class FileTreeIndexTests
 		return index;
 	}
 
-	private string[] Find(FileTreeIndex index, string text, int limit = 100) =>
-		[.. index.Find(text, limit, CancellationToken.None).Select(match => Path.GetRelativePath(_tree.Root, match.Path).Replace('\\', '/'))];
+	private string[] Find(FileTreeIndex index, string text, int limit = 100, TreeListFilterMode mode = TreeListFilterMode.Substring) =>
+		[.. index.Find(new TreeListFilterQuery(text, mode), limit, CancellationToken.None).Select(match => Path.GetRelativePath(_tree.Root, match.Path).Replace('\\', '/'))];
+
+	[TestMethod]
+	public async Task Find_InTheFuzzyMode_FindsTheNamesWhoseCharactersAppearInOrder()
+	{
+		_ = _tree.AddFile("src/FileTreeSource.cs");
+		_ = _tree.AddFile("src/FileTreeIndex.cs");
+		_ = _tree.AddFile("docs/readme.md");
+
+		using FileTreeIndex index = await CreateAsync();
+
+		CollectionAssert.AreEqual(new[] { "src/FileTreeSource.cs" }, Find(index, "ftsrc", mode: TreeListFilterMode.Fuzzy));
+		Assert.IsEmpty(Find(index, "ftsrc"));
+	}
+
+	[TestMethod]
+	public async Task Find_InTheFuzzyMode_ReturnsTheBestScoreFirstAndTheTreeOrderForEqualScores()
+	{
+		_ = _tree.AddFile("a-format.txt");
+		_ = _tree.AddFile("format.txt");
+		_ = _tree.AddFile("z/format.txt");
+
+		using FileTreeIndex index = await CreateAsync();
+
+		CollectionAssert.AreEqual(new[] { "z/format.txt", "format.txt", "a-format.txt" }, Find(index, text: "format", mode: TreeListFilterMode.Fuzzy));
+		CollectionAssert.AreEqual(new[] { "z/format.txt", "format.txt" }, Find(index, text: "format", limit: 2, mode: TreeListFilterMode.Fuzzy));
+	}
 
 	[TestMethod]
 	public async Task Find_FindsANameInEveryFolderBelowTheRoot()
@@ -113,8 +139,8 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync(s_nesting);
 
-		FileTreeIndexMatch nested = index.Find("razor.cs", 10, CancellationToken.None).Single();
-		FileTreeIndexMatch parent = index.Find("Counter.razor", 10, CancellationToken.None)[0];
+		FileTreeIndexMatch nested = index.Find(new TreeListFilterQuery("razor.cs", TreeListFilterMode.Substring), 10, CancellationToken.None).Single();
+		FileTreeIndexMatch parent = index.Find(new TreeListFilterQuery("Counter.razor", TreeListFilterMode.Substring), 10, CancellationToken.None)[0];
 
 		Assert.AreEqual(_tree.PathOf("pages/Counter.razor"), nested.NestingParentPath);
 		Assert.IsNull(parent.NestingParentPath);
@@ -128,7 +154,7 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		Assert.IsTrue(index.Find("razor", 10, CancellationToken.None).All(match => match.NestingParentPath is null));
+		Assert.IsTrue(index.Find(new TreeListFilterQuery("razor", TreeListFilterMode.Substring), 10, CancellationToken.None).All(match => match.NestingParentPath is null));
 	}
 
 	[TestMethod]
@@ -141,7 +167,7 @@ public sealed class FileTreeIndexTests
 
 		await canceled.CancelAsync();
 
-		_ = Assert.ThrowsExactly<OperationCanceledException>(() => index.Find("a", 10, canceled.Token));
+		_ = Assert.ThrowsExactly<OperationCanceledException>(() => index.Find(new TreeListFilterQuery("a", TreeListFilterMode.Substring), 10, canceled.Token));
 	}
 
 	[TestMethod]
@@ -152,7 +178,7 @@ public sealed class FileTreeIndexTests
 
 		await index.Ready;
 
-		Assert.IsEmpty(index.Find("a", 10, CancellationToken.None));
+		Assert.IsEmpty(index.Find(new TreeListFilterQuery("a", TreeListFilterMode.Substring), 10, CancellationToken.None));
 
 		index.Dispose();
 	}

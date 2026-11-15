@@ -395,7 +395,7 @@ Toolkit drag and drop packages:
   Toolkit.DragDrop.Avalonia             -> Toolkit.DragDrop, Toolkit.Theming.Avalonia, Avalonia
 
 Toolkit tree list packages:
-  Toolkit.TreeList                      -> Toolkit.AsyncCoordination, Toolkit.DragDrop
+  Toolkit.TreeList                      -> Toolkit.AsyncCoordination, Toolkit.DragDrop, Toolkit.FuzzyMatching
   Toolkit.TreeList.Files                -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.FileEnumeration, Toolkit.FileWatching, Toolkit.LocalPaths
   Toolkit.TreeList.Wpf                  -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.DragDrop.Wpf, Toolkit.Theming.Wpf (WPF)
   Toolkit.TreeList.Avalonia             -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.DragDrop.Avalonia, Toolkit.Theming.Avalonia, Avalonia

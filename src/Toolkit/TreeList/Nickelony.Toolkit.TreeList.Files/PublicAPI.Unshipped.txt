@@ -178,7 +178,6 @@ Nickelony.Toolkit.TreeList.Files.FileTreePolicy.Validate(Nickelony.Toolkit.TreeL
 Nickelony.Toolkit.TreeList.Files.FileTreeSource
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.Dispose() -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.FileTreeSource(string! rootFolderPath, Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem! fileSystem, Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? options = null, System.TimeProvider? timeProvider = null) -> void
-Nickelony.Toolkit.TreeList.Files.FileTreeSource.FindMatchesAsync(string! text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListFilterMatch<string!>!>!>
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.Follow(Nickelony.Toolkit.TreeList.Files.FileOperationService! service) -> System.IDisposable!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.GetAncestorKeys(string! key) -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.GetChildrenAsync(Nickelony.Toolkit.TreeList.Files.FileTreeItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileTreeItem!>!>
@@ -312,3 +311,4 @@ static Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.Default.get -> Nic
 static Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.operator !=(Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? left, Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? right) -> bool
 static Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.operator ==(Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? left, Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? right) -> bool
 static Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.Instance.get -> Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem!
+Nickelony.Toolkit.TreeList.Files.FileTreeSource.FindMatchesAsync(Nickelony.Toolkit.TreeList.TreeListFilterQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListFilterMatch<string!>!>!>

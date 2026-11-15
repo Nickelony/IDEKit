@@ -292,13 +292,13 @@ public sealed class SolutionViewSpikeTests
 		}
 
 		// Each project searches its own folder, and the matches carry the group and the project row above the folders of the project.
-		public async ValueTask<IReadOnlyList<TreeListFilterMatch<SolutionKey>>> FindMatchesAsync(string text, CancellationToken cancellationToken)
+		public async ValueTask<IReadOnlyList<TreeListFilterMatch<SolutionKey>>> FindMatchesAsync(TreeListFilterQuery query, CancellationToken cancellationToken)
 		{
 			List<TreeListFilterMatch<SolutionKey>> matches = [];
 
 			foreach ((string projectId, FileTreeSource project) in _projects.ToArray())
 			{
-				foreach (TreeListFilterMatch<string> match in await project.FindMatchesAsync(text, cancellationToken).ConfigureAwait(false))
+				foreach (TreeListFilterMatch<string> match in await project.FindMatchesAsync(query, cancellationToken).ConfigureAwait(false))
 				{
 					SolutionKey key = new(projectId, match.Key);
 					matches.Add(new TreeListFilterMatch<SolutionKey>(key, GetAncestorKeys(key)));

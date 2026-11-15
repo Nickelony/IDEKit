@@ -11,6 +11,8 @@ public sealed class FileTreeSourceFilterTests
 
 	private FileTreeSource CreateSource(FileTreeSourceOptions? options = null) => new(_tree.Root, _tree, options ?? s_flat);
 
+	private static TreeListFilterQuery Substring(string text) => new(text, TreeListFilterMode.Substring);
+
 	private string Relative(string path) => Path.GetRelativePath(_tree.Root, path).Replace('\\', '/');
 
 	[TestMethod]
@@ -21,7 +23,7 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource();
 
-		IReadOnlyList<TreeListFilterMatch<string>> matches = await source.FindMatchesAsync("target", CancellationToken.None);
+		IReadOnlyList<TreeListFilterMatch<string>> matches = await source.FindMatchesAsync(Substring("target"), CancellationToken.None);
 
 		TreeListFilterMatch<string> match = matches.Single();
 
@@ -36,7 +38,7 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource();
 
-		Assert.IsEmpty((await source.FindMatchesAsync("target", CancellationToken.None)).Single().AncestorKeys);
+		Assert.IsEmpty((await source.FindMatchesAsync(Substring("target"), CancellationToken.None)).Single().AncestorKeys);
 	}
 
 	[TestMethod]
@@ -48,7 +50,7 @@ public sealed class FileTreeSourceFilterTests
 
 		CollectionAssert.AreEqual(
 			new[] { source.RootFolderPath, _tree.PathOf("a") },
-			(await source.FindMatchesAsync("target", CancellationToken.None)).Single().AncestorKeys.ToArray()
+			(await source.FindMatchesAsync(Substring("target"), CancellationToken.None)).Single().AncestorKeys.ToArray()
 		);
 	}
 
@@ -62,7 +64,7 @@ public sealed class FileTreeSourceFilterTests
 
 		CollectionAssert.AreEqual(
 			new[] { "src/target.txt" },
-			(await source.FindMatchesAsync("target", CancellationToken.None)).Select(match => Relative(match.Key)).ToArray()
+			(await source.FindMatchesAsync(Substring("target"), CancellationToken.None)).Select(match => Relative(match.Key)).ToArray()
 		);
 	}
 
@@ -77,7 +79,7 @@ public sealed class FileTreeSourceFilterTests
 
 		CollectionAssert.AreEqual(
 			new[] { "x1.txt", "x2.txt" },
-			(await source.FindMatchesAsync("x", CancellationToken.None)).Select(match => Relative(match.Key)).ToArray()
+			(await source.FindMatchesAsync(Substring("x"), CancellationToken.None)).Select(match => Relative(match.Key)).ToArray()
 		);
 	}
 
@@ -96,11 +98,11 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource();
 
-		_ = await source.FindMatchesAsync("one", CancellationToken.None);
+		_ = await source.FindMatchesAsync(Substring("one"), CancellationToken.None);
 
 		int reads = _tree.ReadCount;
 
-		_ = await source.FindMatchesAsync("two", CancellationToken.None);
+		_ = await source.FindMatchesAsync(Substring("two"), CancellationToken.None);
 
 		Assert.AreEqual(reads, _tree.ReadCount);
 	}
@@ -130,13 +132,13 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource();
 
-		_ = await source.FindMatchesAsync("anything", CancellationToken.None);
+		_ = await source.FindMatchesAsync(Substring("anything"), CancellationToken.None);
 
 		_ = _tree.AddFile("src/fresh.txt");
 
 		source.NotifyFoldersChanged([_tree.PathOf("src")], [_tree.PathOf("src/fresh.txt")], []);
 
-		Assert.HasCount(1, await source.FindMatchesAsync("fresh", CancellationToken.None));
+		Assert.HasCount(1, await source.FindMatchesAsync(Substring("fresh"), CancellationToken.None));
 	}
 
 	[TestMethod]
@@ -146,13 +148,13 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource();
 
-		Assert.HasCount(1, await source.FindMatchesAsync("old", CancellationToken.None));
+		Assert.HasCount(1, await source.FindMatchesAsync(Substring("old"), CancellationToken.None));
 
 		_tree.Delete(file, onlyIfEmpty: false);
 
 		source.NotifyFoldersChanged([_tree.PathOf("src")], [], [file]);
 
-		Assert.IsEmpty(await source.FindMatchesAsync("old", CancellationToken.None));
+		Assert.IsEmpty(await source.FindMatchesAsync(Substring("old"), CancellationToken.None));
 	}
 
 	[TestMethod]
@@ -162,13 +164,13 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource();
 
-		_ = await source.FindMatchesAsync("anything", CancellationToken.None);
+		_ = await source.FindMatchesAsync(Substring("anything"), CancellationToken.None);
 
 		string file = _tree.AddFile("src/outside.txt");
 
 		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(file, FileChangeKind.Created)]), CancellationToken.None);
 
-		Assert.HasCount(1, await source.FindMatchesAsync("outside", CancellationToken.None));
+		Assert.HasCount(1, await source.FindMatchesAsync(Substring("outside"), CancellationToken.None));
 	}
 
 	[TestMethod]
@@ -178,13 +180,13 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource();
 
-		_ = await source.FindMatchesAsync("one", CancellationToken.None);
+		_ = await source.FindMatchesAsync(Substring("one"), CancellationToken.None);
 
 		_ = _tree.AddFile("src/two.txt");
 
 		source.Refresh();
 
-		Assert.HasCount(1, await source.FindMatchesAsync("two", CancellationToken.None));
+		Assert.HasCount(1, await source.FindMatchesAsync(Substring("two"), CancellationToken.None));
 	}
 
 	[TestMethod]
@@ -195,7 +197,7 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource(s_flat with { Nesting = s_nesting });
 
-		TreeListFilterMatch<string> match = (await source.FindMatchesAsync("razor.cs", CancellationToken.None)).Single();
+		TreeListFilterMatch<string> match = (await source.FindMatchesAsync(Substring("razor.cs"), CancellationToken.None)).Single();
 
 		CollectionAssert.AreEqual(new[] { _tree.PathOf("pages"), _tree.PathOf("pages/Counter.razor") }, match.AncestorKeys.ToArray());
 	}
@@ -210,7 +212,7 @@ public sealed class FileTreeSourceFilterTests
 
 		await canceled.CancelAsync();
 
-		_ = await Assert.ThrowsAsync<OperationCanceledException>(async () => await source.FindMatchesAsync("a", canceled.Token));
+		_ = await Assert.ThrowsAsync<OperationCanceledException>(async () => await source.FindMatchesAsync(Substring("a"), canceled.Token));
 	}
 
 	[TestMethod]
@@ -220,7 +222,7 @@ public sealed class FileTreeSourceFilterTests
 
 		source.Dispose();
 
-		_ = await Assert.ThrowsAsync<ObjectDisposedException>(async () => await source.FindMatchesAsync("a", CancellationToken.None));
+		_ = await Assert.ThrowsAsync<ObjectDisposedException>(async () => await source.FindMatchesAsync(Substring("a"), CancellationToken.None));
 	}
 
 	[TestMethod]

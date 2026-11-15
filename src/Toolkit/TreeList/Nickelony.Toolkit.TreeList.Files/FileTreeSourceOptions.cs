@@ -33,8 +33,8 @@ public sealed record FileTreeSourceOptions
 	public FileNestingPolicy? Nesting { get; init; }
 
 	/// <summary>
-	/// The most matches that a search for a filter text returns, because the controller loads the folders above each of them; the matches whose name
-	/// starts with the text come first.
+	/// The most matches that a search for a filter text returns, because the controller loads the folders above each of them; the best matches
+	/// come first.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	public int MaxFilterMatches

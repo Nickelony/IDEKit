@@ -74,15 +74,27 @@ thousand children costs one splice and no rebuild.
 - **Delete and drag carry the roots of the selection.** `GetSelectedRoots` leaves out an item whose ancestor is
   selected too.
 - **A filter keeps the rows that match and the rows above them.** `SetFilterText` keeps the items whose label
-  contains the text, ignoring case, and their ancestors, which show expanded. The filter is a view of the rows and
+  matches the text, and their ancestors, which show expanded. The filter is a view of the rows and
   reads no expand state, so `ClearFilter` shows the tree and the selection as they were. A focus that the filter
   moved to the first match goes back to the row it left, and a focus that the user moved to a row inside a collapsed
   folder opens the folders above it. Selected rows that the filter hides are not counted and not carried by a delete
   or a drag. The filter looks into the children that the
   source holds in memory and the folders that were opened. A source that lists on demand and implements
-  `ITreeListFilterSource` reaches the rest: the controller asks it for the matches each time the text changes and loads
-  the folders above each one without expanding them, so the rows appear as the loads finish. A new item clears the
-  filter, and `TreeListKeyKind.Filter` opens the box.
+  `ITreeListFilterSource` reaches the rest: the controller asks it for the matches each time the text or the mode
+  changes and loads the folders above each one without expanding them, so the rows appear as the loads finish. A new
+  item clears the filter, and `TreeListKeyKind.Filter` opens the box.
+- **The mode says how a label matches.** `SetFilterMode` takes `TreeListFilterMode.Substring`, the default, which keeps
+  a label that holds the text ignoring case, or `Fuzzy`, which keeps a label that holds the characters of the text in
+  order, as the quick open of an editor matches a name. A `TreeListFilterMatcher` is the one rule: the rows use it, a
+  source that ranks its names uses it with a `TreeListFilterQuery`, and `TreeListRow.MatchRanges` carries the characters
+  that matched, which a window draws bold. A row kept only for a match below it has no range.
+- **A decoration marks a row without changing the item.** A `TreeListDecoration` gives a row a kind, such as
+  `Dimmed`, a short badge and a tooltip, and says whether the folders above show its kind. The descriptor of an item
+  can carry one, and an `ITreeListDecorationSource<TKey>` that the controller takes supplies one for a key, so a
+  package that knows only paths decorates a file tree. The decoration of the source replaces the one of the item, and a
+  change of the source repaints the rows and reloads no folder. The
+  [file tree filtering design](FileTreeFilteringDesign.md#4-the-row-decoration) says how a version control source
+  plugs in.
 
 ## Editing
 
@@ -151,10 +163,11 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **The filter reaches the whole folder.** `FileTreeSource` implements `ITreeListFilterSource`, so a filter text finds a
   name in a folder that no row opened. The first search reads every folder below the root into an index, on a pool
   thread, and the reloads of folders, the tree's own and the watcher's, keep the index current; `Refresh` of the whole
-  tree drops it, and a tree that never filters never reads it. A search returns the matches whose name starts with the
-  text first and at most `FileTreeSourceOptions.MaxFilterMatches` of them, because the controller loads the folders above
-  each match. The path filter and the ignore rules apply to the index as they do to the rows, and a match that is a nested
-  file comes with its parent file.
+  tree drops it, and a tree that never filters never reads it. A search returns the best matches, at most
+  `FileTreeSourceOptions.MaxFilterMatches` of them because the controller loads the folders above each match: the names
+  that start with the text first in the substring mode, and the highest scores first in the fuzzy mode. The path filter
+  and the ignore rules apply to the index as they do to the rows, and a match that is a nested file comes with its parent
+  file.
 - **A filter of the host decides what shows.** The [file tree filtering design](FileTreeFilteringDesign.md) decides
   how a host shows, dims or hides each entry, changes that while the tree is open, and searches the names fuzzily.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
