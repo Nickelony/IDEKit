@@ -21,6 +21,8 @@ namespace Nickelony.Samples;
 /// </summary>
 /// <remarks>
 /// The window passes every key press to <see cref="HandleKeyDown"/>, so the tabs can open and close without the bindings following them.
+/// Go Back and Go Forward also bind the places of the two bracket keys, which sit left and right of each other on every layout, so the pair
+/// stays under the same fingers where a layout types the brackets through AltGr.
 /// </remarks>
 internal sealed class SampleKeyBindings
 {
@@ -31,6 +33,7 @@ internal sealed class SampleKeyBindings
 	private readonly KeyTextParser _parser;
 	private readonly KeyBindingDispatcherChain _chain;
 	private readonly ModifierDoubleTapDetector _doubleTaps = new();
+	private readonly DeferredKeyLayoutSource _layout = new();
 
 	/// <param name="overridesStore">
 	/// The store that supplies the saved overrides and persists each change; a rejected file leaves the catalog defaults in force.
@@ -70,7 +73,13 @@ internal sealed class SampleKeyBindings
 			catalog: _catalog,
 			overridesStore,
 			initialOverrides: saved,
-			options: new KeyBindingServiceOptions { DisplayTextFormatter = _formatter, Dispatcher = dispatcher }
+
+			options: new KeyBindingServiceOptions
+			{
+				DisplayTextFormatter = _formatter,
+				Dispatcher = dispatcher,
+				LayoutSource = _layout,
+			}
 		);
 
 		// A tier consumes a stroke only for the commands that can run, which the dispatcher also asks for the first stroke of a chord. A command that
@@ -115,8 +124,19 @@ internal sealed class SampleKeyBindings
 	/// <param name="knownIds">The identifiers of the commands the sample can run.</param>
 	internal IReadOnlyList<string> FindUnknownCommands(IEnumerable<string> knownIds) => _catalog.FindUnknownCommands(knownIds);
 
-	/// <summary>Dispatches a stroke the way a key press in the window does.</summary>
-	internal KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke) => _chain.Dispatch(keyStroke, context: null);
+	/// <summary>Dispatches a key press the way a key press in the window does; a stroke converts to a press.</summary>
+	internal KeyStrokeDispatchOutcome Dispatch(KeyPress keyPress) => _chain.Dispatch(keyPress, context: null);
+
+	/// <summary>
+	/// Starts reading the keyboard layout through the key presses of a window, so the shortcut text names the key that a stroke by position
+	/// finds on the layout in use.
+	/// </summary>
+	/// <param name="window">The window that passes every key press to <see cref="HandleKeyDown"/>.</param>
+	/// <remarks>
+	/// The workbench creates the service before any window exists, so the service starts on US QWERTY and takes the layout of the window
+	/// from here. The result stops the reading.
+	/// </remarks>
+	internal IDisposable ObserveLayoutOf(FocusScope window) => _layout.Observe(new KeyLayoutSource(window));
 
 	/// <summary>Dispatches a key press of the window and reports whether a command took it.</summary>
 	internal bool HandleKeyDown(KeyEventArgs e)
@@ -174,8 +194,30 @@ internal sealed class SampleKeyBindings
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	internal IReadOnlyList<KeyChord> GetBindings(string commandId) => _service.GetBindings(commandId);
 
-	/// <summary>The display text of one stroke, such as a stroke the key bindings window recorded.</summary>
-	internal string GetDisplayText(KeyStroke keyStroke) => _formatter.GetDisplayText(keyStroke);
+	/// <summary>The display text of one stroke under the layout in use, such as a stroke the key bindings window recorded.</summary>
+	internal string GetDisplayText(KeyStroke keyStroke) => _formatter.GetDisplayText(keyStroke, _layout.Current);
+
+	/// <summary>Picks the stroke that a recorded press binds.</summary>
+	/// <param name="press">The press that the key bindings window recorded.</param>
+	/// <param name="byPosition">Whether the user asked to bind the place of the key, which a key with no place cannot do.</param>
+	internal static KeyStroke? SelectStroke(KeyPress press, bool byPosition) =>
+		byPosition ? press.PositionStroke ?? press.CharacterStroke : press.CharacterStroke;
+
+	/// <summary>Tells whether a binding of a command names the place of a key and not its character, which the key bindings window marks.</summary>
+	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
+	internal bool IsBoundByPosition(string commandId)
+	{
+		foreach (KeyChord chord in _service.GetBindings(commandId))
+		{
+			foreach (KeyStroke stroke in chord.Strokes)
+			{
+				if (stroke.Kind == KeyStrokeKind.Position)
+					return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>Binds a command to the typed shortcut, and describes what happened.</summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
@@ -297,8 +339,19 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.FindInFiles, primary.Stroke(KeyCode.F, KeyModifiers.Alt)),
 			Descriptor(SampleCommandIds.ReplaceAll),
 			Descriptor(SampleCommandIds.ReplaceInFiles),
-			Descriptor(SampleCommandIds.GoBack, new KeyStroke(KeyCode.Left, KeyModifiers.Alt)),
-			Descriptor(SampleCommandIds.GoForward, new KeyStroke(KeyCode.Right, KeyModifiers.Alt)),
+
+			Descriptor(
+				SampleCommandIds.GoBack,
+				new KeyStroke(KeyCode.Left, KeyModifiers.Alt),
+				new KeyStroke(KeyCode.LeftBracket, KeyModifiers.Alt, KeyStrokeKind.Position)
+			),
+
+			Descriptor(
+				SampleCommandIds.GoForward,
+				new KeyStroke(KeyCode.Right, KeyModifiers.Alt),
+				new KeyStroke(KeyCode.RightBracket, KeyModifiers.Alt, KeyStrokeKind.Position)
+			),
+
 			Descriptor(SampleCommandIds.GoToLastEdit, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.Q))),
 			Descriptor(SampleCommandIds.GoToNextEdit),
 			Descriptor(SampleCommandIds.QuickOpen, primary.Stroke(KeyCode.P)),
@@ -351,5 +404,26 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.StartAgentBridge),
 			Descriptor(SampleCommandIds.StopAgentBridge),
 		];
+	}
+
+	// The service takes its layout source when it is created, and the window that the source observes is created later.
+	private sealed class DeferredKeyLayoutSource : IKeyLayoutSource
+	{
+		private volatile KeyLayoutSource? _source;
+
+		public KeyLayout Current => _source?.Current ?? KeyLayout.UsQwerty;
+
+		public event EventHandler? Changed;
+
+		internal KeyLayoutSource Observe(KeyLayoutSource source)
+		{
+			source.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+			_source = source;
+
+			// The text that the service built so far names the keys of US QWERTY.
+			Changed?.Invoke(this, EventArgs.Empty);
+
+			return source;
+		}
 	}
 }

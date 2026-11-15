@@ -220,7 +220,9 @@ conversion code, and a host that dispatches events of its own calls `ToKeyPress`
   adapters read the layout of the UI thread from the operating system, and read it again when its handle
   changes. On macOS and Linux the Avalonia source learns the layout from the unmodified presses of its window:
   a place it has not seen answers `null`, so `Validate` and `GetLayoutCollisions` know only the places pressed
-  so far, and a label it learned reaches a menu at its next rebuild.
+  so far, and a label it learned reaches a menu at its next rebuild. The service takes its source when it is
+  created, so a host that creates the service before its window, as [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
+  does, passes a source of its own that forwards to the `KeyLayoutSource` once the window exists.
 
 ## Typed input
 
@@ -771,6 +773,10 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
   command that owns the chord (`ConflictingCommandId`) and the chord itself, so the editor can ask "take it from
   Undo?". A chord that no single command owns, such as a context-scoped claim that an always-active proposal
   collides with, names no owner.
+- A binding by position shows the key that the layout has at its place, so it reads like the same cap bound by
+  character. The editor reads `KeyStroke.Kind` and adds a mark of its own, such as the words "key position" that
+  [`SampleKeyBindingsWindow`](https://github.com/Nickelony/Toolkit/blob/main/samples/Nickelony.Samples.Wpf/SampleKeyBindingsWindow.cs)
+  appends.
 - `AddBindingAsync` and `RemoveBindingAsync` of `KeyBindingServiceExtensions`, extension methods of `IKeyBindingService`, add one chord to a command or
   remove one, so the editor needs no read-modify-write of its own. A chord the command already has, or lacks, is a
   `Succeeded` no-op. The two steps are not atomic, so a change between them is overwritten.

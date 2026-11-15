@@ -20,9 +20,16 @@ internal sealed class SampleKeyBindingsWindow : Window
 		ToolTip = "Press a shortcut",
 	};
 
+	private readonly CheckBox _byPosition = new()
+	{
+		Content = "Bind to the key position",
+		ToolTip = "Binds the key at this place on every layout, such as W of WASD, instead of the key that the layout calls W",
+		Margin = new Thickness(left: 0, top: 0, right: 0, bottom: 6),
+	};
+
 	private readonly TextBlock _result = new() { Opacity = 0.7, Margin = new Thickness(left: 0, top: 8, right: 0, bottom: 0) };
 
-	private KeyStroke? _recorded;
+	private KeyPress? _recorded;
 
 	/// <param name="workbench">The workbench whose commands and key bindings the window shows.</param>
 	internal SampleKeyBindingsWindow(SampleWorkbench workbench)
@@ -36,17 +43,19 @@ internal sealed class SampleKeyBindingsWindow : Window
 		ShowInTaskbar = false;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-		// The adapter turns the key event into a UI-framework-neutral stroke, which is what the key binding service stores.
+		// The adapter turns the key event into a UI-framework-neutral press, which holds the key and its place; the box below picks the reading.
 		_recorder.PreviewKeyDown += (_, e) =>
 		{
-			if (e.ToKeyStroke() is { } stroke)
+			if (e.ToKeyPress() is { } press)
 			{
-				_recorded = stroke;
-				_recorder.Text = workbench.Commands.KeyBindings.GetDisplayText(stroke);
+				_recorded = press;
+				ShowRecorded();
 			}
 
 			e.Handled = true;
 		};
+
+		_byPosition.Click += (_, _) => ShowRecorded();
 
 		var buttons = new WrapPanel { Margin = new Thickness(left: 0, top: 8, right: 0, bottom: 0) };
 
@@ -63,6 +72,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 			new TextBlock { Text = "New shortcut for the selected command", Margin = new Thickness(left: 0, top: 10, right: 0, bottom: 4) }
 		);
 
+		layout.Children.Add(_byPosition);
 		layout.Children.Add(_recorder);
 		layout.Children.Add(buttons);
 		layout.Children.Add(_result);
@@ -98,7 +108,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 
 		foreach (KeyBindingDescriptor descriptor in _workbench.Commands.KeyBindings.Descriptors)
 		{
-			var shortcut = new TextBlock { Text = _workbench.Commands.KeyBindings.GetDisplayText(descriptor.CommandId), Opacity = 0.7 };
+			var shortcut = new TextBlock { Text = DescribeShortcut(descriptor.CommandId), Opacity = 0.7 };
 
 			var row = new DockPanel
 			{
@@ -117,9 +127,24 @@ internal sealed class SampleKeyBindingsWindow : Window
 		_commands.SelectedIndex = selected;
 	}
 
+	private string DescribeShortcut(string commandId)
+	{
+		SampleKeyBindings keys = _workbench.Commands.KeyBindings;
+		return keys.IsBoundByPosition(commandId) ? $"{keys.GetDisplayText(commandId)} (key position)" : keys.GetDisplayText(commandId);
+	}
+
+	private void ShowRecorded()
+	{
+		if (_recorded is not { } press || SampleKeyBindings.SelectStroke(press, _byPosition.IsChecked == true) is not { } stroke)
+			return;
+
+		string text = _workbench.Commands.KeyBindings.GetDisplayText(stroke);
+		_recorder.Text = stroke.Kind == KeyStrokeKind.Position ? $"{text} (key position)" : text;
+	}
+
 	private async Task ApplyAsync(bool takeOver)
 	{
-		if (_recorded is not { } stroke)
+		if (_recorded is not { } press || SampleKeyBindings.SelectStroke(press, _byPosition.IsChecked == true) is not { } stroke)
 		{
 			Show("Press a shortcut in the box first");
 			return;

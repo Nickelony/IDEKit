@@ -4,7 +4,7 @@ A binding can name the **position** of a key instead of its character, so a spat
 stays under the same fingers on every keyboard layout. This note decides the shape of a stroke that names a
 position, its text form and document form, how a key press matches it, what counts as a conflict under the
 active layout, how each editor engine supplies the position, and what the key binding editor shows for it. It
-covers the model, the engines, the tests that simulate layouts, the build order, and the rejected alternatives.
+covers the model, the engines, the tests that simulate layouts, and the rejected alternatives.
 
 ## 1. Why
 
@@ -402,7 +402,8 @@ produced the key:
   system with a table.
 
 The adapters keep their filters: an AltGr press and a press that is a modifier alone yield no key press, and an
-IME or dead-key press yields the position-only press that section 2.2 describes.
+IME or dead-key press yields the position-only press that section 2.2 describes. A host that calls only
+`HandleKeyDown` compiles unchanged, because the adapter converts the event itself.
 
 ## 4. Adopting it in a host with per-layout sets
 
@@ -494,10 +495,3 @@ tests cover the dispatcher, the detector, the formatter and the codec in one pro
   stroke of a punctuation key names the key that the platform calls `Slash`, which on Windows is the `#` key of
   a German layout, and a positional stroke names the key at the US place. The label that section 2.7 shows names
   the cap the user presses. The symbol match is a third kind, which this note does not decide.
-
-## 7. Build order
-
-1. **The samples and the guide**: each sample binds a spatial pair by position and shows its label, and the
-   key bindings guide absorbs the rules of this note and links it.
-
-A host that calls only `HandleKeyDown` compiles unchanged, because the adapter converts the event itself.

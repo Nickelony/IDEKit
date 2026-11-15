@@ -162,31 +162,6 @@ Done when a dark and a light theme file of Visual Studio Code color the text, th
 selection, the find matches and the diagnostics in both sample heads, tests pin the include, the alpha, the
 defaults of each `type` and the error position, and the catalog lists the imported themes.
 
-### KEYS-37 - Bind a shortcut to the position of a key, not only to its character
-**Value 60 · L · design · Nickelony.Toolkit.KeyBindings**
-
-A chord binds to the key that a layout maps, so WASD navigation lands on Z, Q, S and D on an AZERTY keyboard.
-Tomb Editor detects QWERTY, QWERTZ and AZERTY by mapping scan codes through `MapVirtualKey`
-(`TombEditor/KeyboardLayout.cs`) and picks its default chords for the layout it finds. A stroke names its key
-either by character, the default, or by position, and a position is named by the `KeyCode` that US QWERTY puts
-there, as the `code` of a browser keyboard event does; Visual Studio Code writes such a binding `ctrl+[KeyW]`.
-A key press carries the key that the layout produced, when the platform reports one, and the position, from
-`PhysicalKey` on Avalonia and from the scan code under the active layout on WPF, so a dead key or a key with no
-`KeyCode` can still fire a binding by position. A character binding suits a shortcut named after a letter, as
-Ctrl+Z is on every layout; a position binding suits a spatial one, such as WASD, the number row or the console key.
-
-[`docs/KeyPositionDesign.md`](docs/KeyPositionDesign.md) settles the text form (`Ctrl+[W]`), the matching rule
-(one reading per press, settled per context tier, the character reading first), the conflict rule (`Ctrl+[Z]`
-and `Ctrl+Y` collide under QWERTZ only, so validation reads the active layout and a read-only collision query
-reports the rest), the schema version that makes an older reader refuse the document, and the text that the
-key binding editor shows for a position and for the punctuation key of a character stroke.
-
-Done when a WASD chord bound by position fires on the same keys under QWERTY, AZERTY and QWERTZ in tests that
-simulate each layout, a dead key and a key with no `KeyCode` fire a binding by position, the settings
-round-trip the text form and refuse a document of the earlier schema version, the detector reports a conflict
-that one layout causes, a character stroke of a punctuation key shows its layout label, and both samples bind a
-positional chord.
-
 ### V2-12 - Name the drag and drop packages so they hide no engine type
 **Value 40 · M · design · Nickelony.Toolkit.DragDrop**
 
@@ -551,7 +526,7 @@ stroke names the symbol that the press types, so `Ctrl+/` follows the layout tha
 `KeySymbol` or translated character is that symbol, whatever key and modifier produce it. The kind joins the text form, the document form and
 the conflict rule of [`docs/KeyPositionDesign.md`](docs/KeyPositionDesign.md), and the key binding editor can capture it.
 
-Depends on KEYS-37. Done when a binding by symbol fires on the layouts that type the symbol by different keys, tests simulate
+Done when a binding by symbol fires on the layouts that type the symbol by different keys, tests simulate
 such layouts, the settings round-trip the form and the sample binds one.
 
 ## Plan for 1.2

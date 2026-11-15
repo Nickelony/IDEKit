@@ -2,6 +2,7 @@ using System.IO;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.KeyBindings;
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -429,5 +430,56 @@ public sealed class SampleNavigationHistoryTests
 				Assert.IsFalse(workbench.Tabs.History.CanGoBack);
 			}
 		);
+	}
+
+	// The press has a place and no key, as the press of a dead key has, so only the binding by position can name it.
+	[TestMethod]
+	public async Task Back_AndForward_RunFromThePlacesOfTheBracketKeys()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+				PrepareScript(workbench, pane);
+
+				int usage = pane.Editor.CaretOffset;
+
+				await GoToDefinitionAsync(workbench, pane);
+
+				int definition = pane.Editor.CaretOffset;
+
+				await DispatchAsync(workbench, new KeyPress(key: null, position: KeyCode.LeftBracket, modifiers: KeyModifiers.Alt));
+				Assert.AreEqual(usage, pane.Editor.CaretOffset);
+
+				await DispatchAsync(workbench, new KeyPress(key: null, position: KeyCode.RightBracket, modifiers: KeyModifiers.Alt));
+				Assert.AreEqual(definition, pane.Editor.CaretOffset);
+			}
+		);
+	}
+
+	private static async Task DispatchAsync(SampleWorkbench workbench, KeyPress press)
+	{
+		var ran = new TaskCompletionSource<CommandRunResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		void Handle(object? sender, RanEventArgs e) => ran.TrySetResult(e.Result);
+
+		workbench.Commands.Runner.Ran += Handle;
+
+		try
+		{
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, workbench.Commands.KeyBindings.Dispatch(press));
+
+			CommandRunResult result = await ran.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+			Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
+		}
+		finally
+		{
+			workbench.Commands.Runner.Ran -= Handle;
+		}
 	}
 }

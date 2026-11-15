@@ -112,6 +112,7 @@ internal sealed class SampleWindow : Window
 	private IDisposable? _nativeMenuSubscription;
 
 	private IDisposable? _chordCancellation;
+	private IDisposable? _layoutObservation;
 
 	private IDisposable? _themeSubscription;
 	private TaskbarProgressHandle? _taskbarProgress;
@@ -238,6 +239,7 @@ internal sealed class SampleWindow : Window
 		_nativeMenuSubscription?.Dispose();
 		Workbench.Commands.KeyBindings.RepeatGate?.Dispose();
 		_chordCancellation?.Dispose();
+		_layoutObservation?.Dispose();
 		_themeSubscription?.Dispose();
 
 		base.OnClosed(e);
@@ -422,6 +424,9 @@ internal sealed class SampleWindow : Window
 		AddHandler(PointerPressedEvent, (_, e) => Workbench.Commands.KeyBindings.HandlePointerPressed(e), RoutingStrategies.Bubble);
 
 		_chordCancellation = Workbench.Commands.KeyBindings.CancelPendingChordsOnFocusLoss(this);
+
+		// The shortcut text names the keys of the layout in use, so it follows a switch of the keyboard layout.
+		_layoutObservation = Workbench.Commands.KeyBindings.ObserveLayoutOf(this);
 
 		// The side buttons of the mouse run Back and Forward anywhere in the window, as the buttons of a browser do.
 		AddHandler(PointerPressedEvent, (_, e) => e.Handled |= RunNavigationButton(e), RoutingStrategies.Tunnel);

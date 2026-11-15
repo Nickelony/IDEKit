@@ -110,6 +110,7 @@ internal sealed class SampleWindow : Window
 	private IDisposable? _chordCancellation;
 	private TaskbarProgressHandle? _taskbarProgress;
 	private TaskbarProgressSynchronizer? _taskbarProgressSynchronizer;
+	private IDisposable? _layoutObservation;
 
 	private bool _isClosing;
 	private bool _isClosed;
@@ -272,6 +273,7 @@ internal sealed class SampleWindow : Window
 		_taskbarProgressSynchronizer?.Dispose();
 		_taskbarProgress?.Dispose();
 		_chordCancellation?.Dispose();
+		_layoutObservation?.Dispose();
 
 		base.OnClosed(e);
 	}
@@ -410,6 +412,9 @@ internal sealed class SampleWindow : Window
 		MouseDown += (_, e) => Workbench.Commands.KeyBindings.HandleMouseDown(e);
 
 		_chordCancellation = Workbench.Commands.KeyBindings.CancelPendingChordsOnFocusLoss(this);
+
+		// The shortcut text names the keys of the layout in use, so it follows a switch of the input language.
+		_layoutObservation = Workbench.Commands.KeyBindings.ObserveLayoutOf(this);
 
 		// The side buttons of the mouse run Back and Forward anywhere in the window, as the buttons of a browser do.
 		PreviewMouseDown += (_, e) => e.Handled |= RunNavigationButton(e.ChangedButton);

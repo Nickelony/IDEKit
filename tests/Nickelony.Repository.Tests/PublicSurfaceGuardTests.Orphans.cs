@@ -93,6 +93,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.KeyBindings.Wpf: MouseButtonEventArgsExtensions",
+			"extension: A host that dispatches the mouse presses of its own converts each press to a gesture stroke with ToKeyStroke."
+		),
+
+		(
+			"Toolkit.KeyBindings.Avalonia: PointerPressedEventArgsExtensions",
+			"extension: A host that dispatches the pointer presses of its own converts each press to a gesture stroke with ToKeyStroke."
+		),
+
+		(
 			"Toolkit.KeyBindings.Avalonia: KeyChordRecorderExtensions",
 			"extension: An Avalonia shortcut editor calls Record on the key-down event of its capture box (KeyBindingsGuide)."
 		),
@@ -1123,11 +1133,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.KeyBindings.Avalonia: KeyLayoutSource",
-			"scenario: An Avalonia host passes it as the LayoutSource of KeyBindingServiceOptions, with the window that routes its key presses as the scope (KeyBindingsGuide)."
-		),
-
-		(
 			"Toolkit.KeyBindings.Wpf: KeyCodeConversion",
 			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do (KeyBindingsGuide)."
 		),
@@ -1140,11 +1145,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.KeyBindings.Wpf: KeyGestureDisplayTextFormatter",
 			"scenario: A WPF host whose menus show the text of WPF's own KeyGesture assigns it, so the two texts match (KeyBindingsGuide)."
-		),
-
-		(
-			"Toolkit.KeyBindings.Wpf: KeyLayoutSource",
-			"scenario: A WPF host passes it as the LayoutSource of KeyBindingServiceOptions, with the window that routes its key presses as the scope (KeyBindingsGuide)."
 		),
 
 		(
@@ -1182,11 +1182,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.KeyBindings: KeyBindingTier",
 			"scenario: A host that implements IKeyBindingResolver answers about the tier that each call names (KeyBindingsGuide)."
-		),
-
-		(
-			"Toolkit.KeyBindings: KeyStrokeKind",
-			"scenario: A host reads the kind of a stroke to tell a binding by position from a binding by character (KeyBindingsGuide)."
 		),
 
 		("Lsp.Client: ILanguageServerConnection", "scenario: A host with its own transport or connection uses the seam (ClientGuide)."),
