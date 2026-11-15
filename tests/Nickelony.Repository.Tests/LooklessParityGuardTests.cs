@@ -59,86 +59,6 @@ public sealed partial class LooklessParityGuardTests
 		)
 	);
 
-	// A key that only the WPF theme defines, keyed "{package}: {key}": Avalonia reaches the same part of the look another way.
-	private static readonly AllowList s_wpfOnlyKeys = new(
-		"WPF-only keys",
-
-		(
-			"Nickelony.CodeKit.Editor: EditorSurfaceStyle",
-			"The WPF style of the text editor, which the code that creates an editor applies by key because a style of this assembly never reaches an engine type; Avalonia selects the style class that EditorSurface.ApplyStyle adds."
-		),
-
-		(
-			"Nickelony.CodeKit.Editor: EditorSurfaceTextAreaStyle",
-			"The WPF style of the text area of an editor, applied by key like the style of the editor; Avalonia styles the text area through the same style class."
-		),
-
-		(
-			"Nickelony.CodeKit.Editor: EditorSurfaceTextViewStyle",
-			"The WPF style of the text view of an editor, applied by key like the style of the editor; Avalonia styles the text view through the same style class."
-		),
-
-		(
-			"Nickelony.Toolkit.TreeList: TreeListViewEditSelectionBrush",
-			"The WPF text boxes of the rename and filter inputs take their selection fill from the key; the Avalonia text box draws its own selection from the Fluent accent."
-		),
-
-		(
-			"Nickelony.CodeKit.Editor: EditorSurfaceSelectionForeground",
-			"The WPF Classic dictionary recolors the selected text with the system highlight text color, and Light and Dark keep the colors of the syntax; the Avalonia binding keeps them in every variant."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipBackground",
-			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipForeground",
-			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipBorderBrush",
-			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipBorderThickness",
-			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipPadding",
-			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterTooltipStyle",
-			"AvaloniaEdit builds no completion tooltip, so the binding has no tooltip to style."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: CodeActionPresenterMenuStyle",
-			"The WPF style of the code-action menu, which the presenter applies by key because a style of this assembly never reaches a platform type; Avalonia selects the style class that the presenter adds to the menu."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: BreadcrumbBarSegmentStyle",
-			"The WPF style of a segment of the breadcrumb bar, which the bar applies by key because a style of this assembly never reaches a platform type; Avalonia selects the style class that the bar adds to the segment."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: BreadcrumbBarMenuStyle",
-			"The WPF style of the list of the sibling symbols of a segment, applied by key like the style of a segment; Avalonia selects the style class that the bar adds to the list."
-		),
-
-		(
-			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterWindowStyle",
-			"The WPF style of the frame of the completion window, which the popup applies by key because a style of this assembly never reaches an engine type; Avalonia selects the style class that the completion presenter adds to the completion list."
-		)
-	);
-
 	[TestMethod]
 	public void EveryLooklessPackageHasAnAvaloniaTwinAndAKeyHolder()
 	{
@@ -164,6 +84,7 @@ public sealed partial class LooklessParityGuardTests
 		foreach (LooklessPackage package in Packages().Where(package => package.Holder is not null))
 		{
 			Dictionary<string, string> declared = KeysOf(package.Holder!);
+			HashSet<string> wpfOnly = WpfOnlyKeysOf(package.Holder!);
 
 			Dictionary<string, KeyDefinitions> wpf = WpfDefinitions(package);
 			Dictionary<string, KeyDefinitions> avalonia = AvaloniaDefinitions(package);
@@ -180,12 +101,12 @@ public sealed partial class LooklessParityGuardTests
 					continue;
 				}
 
-				if (s_wpfOnlyKeys.Allows(entry))
+				if (wpfOnly.Contains(key))
 				{
-					CheckEngine(package, engine: "WPF", key, definitions: wpf, variants: [], violations);
+					CheckEngine(package, engine: "WPF", key, definitions: wpf, variants: s_wpfVariants, violations);
 
 					if (avalonia.ContainsKey(key))
-						violations.Add($"{entry}: the key is listed as WPF-only and the Avalonia theme files define it.");
+						violations.Add($"{entry}: the holder declares the key for WPF only and the Avalonia theme files define it.");
 
 					continue;
 				}
@@ -213,7 +134,6 @@ public sealed partial class LooklessParityGuardTests
 		}
 
 		violations.AddRange(s_undefinedKeys.UnmatchedMessages(Guard));
-		violations.AddRange(s_wpfOnlyKeys.UnmatchedMessages(Guard));
 
 		Assert.IsEmpty(violations, Report("Keys", violations));
 	}
@@ -485,6 +405,42 @@ public sealed partial class LooklessParityGuardTests
 			keys[match.Groups["key"].Value] = match.Groups["owner"].Value;
 
 		Assert.IsNotEmpty(keys, $"The holder {holder} declares no key in the form 'Create(typeof(Owner), nameof(Key))'.");
+
+		return keys;
+	}
+
+	// The keys that only the WPF compile of the holder declares: the properties in the '#else' branch of an '#if AVALONIA' block, so an Avalonia
+	// holder never carries a key that nothing defines or reads.
+	private static HashSet<string> WpfOnlyKeysOf(string holder)
+	{
+		HashSet<string> keys = new(StringComparer.Ordinal);
+
+		bool inAvaloniaConditional = false;
+		bool inWpfBranch = false;
+
+		foreach (string line in File.ReadLines(holder))
+		{
+			string trimmed = line.TrimStart();
+
+			if (trimmed.StartsWith("#if AVALONIA", StringComparison.Ordinal))
+			{
+				inAvaloniaConditional = true;
+				inWpfBranch = false;
+			}
+			else if (inAvaloniaConditional && trimmed.StartsWith("#else", StringComparison.Ordinal))
+			{
+				inWpfBranch = true;
+			}
+			else if (trimmed.StartsWith("#endif", StringComparison.Ordinal))
+			{
+				inAvaloniaConditional = false;
+				inWpfBranch = false;
+			}
+			else if (inWpfBranch && s_declaredKey.Match(line) is { Success: true } declaration)
+			{
+				keys.Add(declaration.Groups["key"].Value);
+			}
+		}
 
 		return keys;
 	}

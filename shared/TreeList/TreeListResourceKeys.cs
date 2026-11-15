@@ -42,9 +42,6 @@ public static class TreeListResourceKeys
 	/// <summary>The outline of the rename box while its name has a warning.</summary>
 	public static ResourceKey TreeListViewEditBorderBrushWarning { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBorderBrushWarning));
 
-	/// <summary>The fill of the selected text of the rename box and the filter box, a translucent tint so that the text color reads on it.</summary>
-	public static ResourceKey TreeListViewEditSelectionBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditSelectionBrush));
-
 	/// <summary>The text and the outline of the message below the rename box while its name has an error.</summary>
 	public static ResourceKey TreeListViewEditMessageForegroundError { get; } =
 		Create(typeof(TreeListView), nameof(TreeListViewEditMessageForegroundError));
@@ -89,6 +86,12 @@ public static class TreeListResourceKeys
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.TreeList.Avalonia/Themes/Generic.axaml");
 #else
+	/// <summary>
+	/// The fill of the selected text of the rename box and the filter box, a translucent tint so that the text color reads on it; the Avalonia text
+	/// box draws its own selection from the Fluent accent, so only WPF has this key.
+	/// </summary>
+	public static ResourceKey TreeListViewEditSelectionBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditSelectionBrush));
+
 	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
 	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Light.xaml");
 

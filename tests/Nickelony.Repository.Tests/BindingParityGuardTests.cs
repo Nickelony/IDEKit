@@ -158,6 +158,7 @@ public sealed class BindingParityGuardTests
 		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceStyle.get", "WPF applies a keyed style to the editor, and Avalonia selects the style class that EditorSurface.ApplyStyle adds."),
 		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextAreaStyle.get", "WPF applies a keyed style to the text area, and Avalonia selects the same style class."),
 		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextViewStyle.get", "WPF applies a keyed style to the text view, and Avalonia selects the same style class."),
+		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceSelectionForeground.get", "Only the WPF Classic dictionary recolors the selected text, and the Avalonia binding keeps the syntax colors in every variant."),
 		("Editor: Avalonia only: EditorResourceKeys.EditorSurfaceStyleClass.get", "Avalonia selects a style class that the code creating the editor adds, and WPF applies keyed styles."),
 		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),

@@ -460,17 +460,6 @@ key. Each rename is cheap before publication and breaks a host theme after it.
 
 Done when every key follows one word per concept and the state last, and a guard rejects the forms above.
 
-### THEMING-7 - Keep the WPF-only selection keys out of the Avalonia holders
-**Value 25 · S · design · Nickelony.CodeKit.Editor.Avalonia**
-
-`EditorSurfaceSelectionForeground` and `TreeListViewEditSelectionBrush` are WPF keys, but the shared holders
-also list them in `EditorResourceKeys` of the Avalonia editor binding and `TreeListResourceKeys` of the Avalonia
-tree list, where nothing defines or reads them. Allow-list rows of `LooklessParityGuardTests` keep them, against
-the rule that public surface nothing produces is deleted, and deleting a public key breaks a host theme that
-names it.
-
-Done when the keys exist only in WPF and their allow-list rows are gone.
-
 ### REPO-10 - Adopt the 120-column documentation width
 **Value 20 · S · docs · Repository**
 

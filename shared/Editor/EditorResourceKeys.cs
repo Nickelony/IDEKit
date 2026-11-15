@@ -75,9 +75,6 @@ public static class EditorResourceKeys
 	/// <summary>The fill of the selected text.</summary>
 	public static ResourceKey EditorSurfaceSelectionBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionBrush));
 
-	/// <summary>The color of the selected text while Windows runs a high-contrast theme; outside it the text keeps the syntax colors.</summary>
-	public static ResourceKey EditorSurfaceSelectionForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionForeground));
-
 	/// <summary>The background of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
 	public static ResourceKey EditorSurfaceCurrentLineBackground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBackground));
 
@@ -295,6 +292,12 @@ public static class EditorResourceKeys
 	/// of its own, because it also starts the followers that keep the keys that a style cannot hold, and overrides this key to change the style.
 	/// </summary>
 	public static ResourceKey EditorSurfaceStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceStyle));
+
+	/// <summary>
+	/// The color of the selected text while Windows runs a high-contrast theme; outside it the text keeps the syntax colors.
+	/// Avalonia keeps the syntax colors under a tint in every variant, so only WPF has this key.
+	/// </summary>
+	public static ResourceKey EditorSurfaceSelectionForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionForeground));
 
 	/// <summary>The style of the text area of the editor, a <c>Style</c> whose target type is the text area of the engine.</summary>
 	public static ResourceKey EditorSurfaceTextAreaStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceTextAreaStyle));

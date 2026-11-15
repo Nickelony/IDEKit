@@ -166,11 +166,10 @@ diverge.
   `[TemplatePart]`, whose shape differs per engine and which nothing enforces.
 - **Theme files are not shared.** XAML and AXAML differ in triggers, selectors and key forms, so each engine
   writes its own, and the same guard compares their key sets.
-- **An engine-only key or part is a row of the guard's allow-list, with its reason.** WPF has its own completion
-  popup frame and a completion tooltip (`CompletionPopup`, `CompletionTooltipPresenter`), and Avalonia styles
-  AvaloniaEdit's completion window and `CompletionTipContentControl` instead. The guard fails any other key or
-  part that one engine lacks, as [CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)
-  asks of an exception.
+- **An engine-only key stands in the branch of its engine.** WPF has its own completion popup frame and a
+  completion tooltip (`CompletionPopup`, `CompletionTooltipPresenter`), and Avalonia styles AvaloniaEdit's
+  completion window and `CompletionTipContentControl` instead, so the key holder declares the tooltip keys in the
+  WPF branch of its `#if AVALONIA` block. The guard fails any other key or part that one engine lacks.
 - **Behavior touches a part only after `AttachParts`.** A presenter that opens a popup calls `ApplyTemplate` on its
   control once the popup shows it, because an Avalonia control gets its template on attach, and it skips the behavior of a
   part that the template lacks.
@@ -298,7 +297,9 @@ Each package that holds a lookless control declares one static class, `{Package}
 - **XAML refers to a key with `x:Static`**, so a theme file and the code share one declaration, and a WPF host
   never builds a `ComponentResourceKey` by hand.
 - **The parity guard reads the holder as the one declaration of the key set**, as it reads the part constants.
-  A key that only one engine defines, such as the WPF styles of the text editor, is a row of its allow-list.
+  A key that only one engine defines, such as the WPF styles of the text editor, stands in the WPF branch of the
+  holder (the `#else` of its `#if AVALONIA` block), so the Avalonia holder never declares a key that nothing
+  defines, and the guard fails a key of that branch that an Avalonia theme file defines.
 - **The namespace-cycle guard does not count the imports of a holder.** The holder names the owner type of each
   key and each owner reads its keys through the holder, so in a package with a namespace for each feature it is a
   registry and no dependency.
@@ -662,9 +663,9 @@ A helper pair in `tests/TestSupport` gives a shared test one call shape, as the 
 - **A default test** reads one Light and one Dark value from the realized template.
 - **An override test** sets one key and asserts that the part changed, without touching the template.
 - **The parity guard** compares the part constants with the templates of each engine, the state properties
-  with the triggers and the pseudo-classes, and the key sets of each engine and each variant, with the
-  allow-list of section 4.2 for the pieces one engine lacks. It also compares each color fallback in code with
-  its Light entry.
+  with the triggers and the pseudo-classes, and the key sets of each engine and each variant, with the WPF
+  branch of the key holder (section 4.2) for the keys that one engine lacks. It also compares each color
+  fallback in code with its Light entry.
 - **A missing include warns once.** A realize test of an Avalonia control without its include asserts one
   warning for each control type.
 - **Behavior tests keep their bodies.** They reach the elements through the control's part accessors instead

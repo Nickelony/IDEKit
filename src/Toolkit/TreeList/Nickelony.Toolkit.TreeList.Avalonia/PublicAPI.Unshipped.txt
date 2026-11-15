@@ -43,7 +43,6 @@ static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEdit
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditBorderBrush.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditBorderBrushError.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditBorderBrushWarning.get -> string!
-static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditSelectionBrush.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditForeground.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditMessageForegroundError.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewEditMessageForegroundWarning.get -> string!
