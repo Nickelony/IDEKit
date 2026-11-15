@@ -1007,7 +1007,7 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.7 (V2-7)** `ThemeCatalog<T>` and `ThemeCatalogHooks` move to an engine-neutral
   `Nickelony.Toolkit.Theming` in the folder of its `.Wpf` and `.Avalonia` halves. Status: `4411a8fe7` (gate
   m79).
-- [ ] **9.9 (UNDO-1)** The undo and redo history as a complete package. The design note comes first, and the
+- [x] **9.9 (UNDO-1)** The undo and redo history as a complete package. The design note comes first, and the
   owner reads it before any code; then `Nickelony.Toolkit.Undo`, the editor adapters and the `.Commands`
   bridge, in that order, with the tree list and the workspace edit history moved onto it. The largest item of
   the phase: a lane of its own, split into commits by the note. Status: the note `80219af7b` was reviewed and
@@ -1015,7 +1015,9 @@ renamed or moved public member joins the break list of 10.4.
   may adjust before 1.0. The code `d8ee01c52`, `feb711135`, `c30a38eac`, `08068dea1`, `b7619ce75` (gate m83);
   a Fable review (temp/release-1-0/review-undo-fable.md) rated it 7/10, not ready, with three High and five
   Medium findings in the editor recorder and workspace edits, which a fix lane settles before the item is
-  ticked.
+  ticked. Status: design note 80219af7b; steps d8ee01c52, feb711135 to b7619ce75; Fable review fixes 13acf79dc
+  to 5af071e95 (gate m84); follow-up fixes 8c810e00f to c191ab9b5 (gate m85); Opus re-check READY 9/10
+  (temp/release-1-0/review-undo-followup.md); its Lows run in lane JJ.
 - [x] **9.10 (EDITOR-110)** The Avalonia binding shows completion in a popup it owns, ported from the WPF
   binding with its Markdown tooltip, and the hooks typed to AvaloniaEdit's completion window go. Status:
   `2b64aa59e` (gate m80).
