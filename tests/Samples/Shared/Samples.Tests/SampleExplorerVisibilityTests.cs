@@ -94,6 +94,38 @@ public sealed class SampleExplorerVisibilityTests
 	}
 
 	[TestMethod]
+	public async Task FuzzyFilter_TypedOneCharacterAtATime_KeepsTheFileThatHoldsThemInOrder()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SampleExplorer explorer = workbench.Explorer;
+
+				string readme = Path.Combine(directory.Path, SampleFiles.ReadmeFileName);
+
+				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(readme) >= 0, "The explorer did not list the file.");
+
+				workbench.Commands.RunCommand(SampleCommandIds.ToggleFuzzyFilter);
+				explorer.Controller.BeginFilter();
+
+				foreach (string text in new[] { "r", "rd", "rdm" })
+				{
+					explorer.Controller.SetFilterText(text);
+					await Task.Delay(300);
+				}
+
+				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(readme) >= 0, "The fuzzy filter did not keep the file.");
+
+				Assert.IsGreaterThan(0, explorer.Controller.RowCount);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task FuzzyFilter_KeepsTheRowsWhoseNameHoldsTheCharactersInOrder_AndMarksThem()
 	{
 		using var directory = new TemporaryDirectory("sample-");

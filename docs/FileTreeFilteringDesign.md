@@ -75,7 +75,7 @@ filter.Invalidate();                    // the tree reloads in place, and the fi
 The `FileTreeSource` of the tree reacts on the thread that called, in this order:
 
 1. It drops the index of the filter on type, because the index holds the entries of the old answers.
-2. It reads the top level again when it has no root item, which raises a reset.
+2. It raises a reset, after it reads the top level again when it has no root item.
 3. It raises an invalidation for each folder it listed since the last change, shallowest first, and forgets the
    list; the folders that the controller expands read again through `GetChildrenAsync` and enter the list anew.
 

@@ -404,8 +404,8 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.Theming.Avalonia`. The tree list views take them, and so does a host with another control.
   The [drag-and-drop design](DragDropDesign.md) owns the rules.
 - The rows, the selection, the keyboard, the inline edit, the zones of a drop and the undo history of a tree or a list
-  are in `Nickelony.Toolkit.TreeList`, which references no UI framework and takes the async coordination and the drag
-  and drop core.
+  are in `Nickelony.Toolkit.TreeList`, which references no UI framework and takes the async coordination, the drag
+  and drop core and the fuzzy matching of the filter on type, whose matched ranges a row carries.
   `Nickelony.Toolkit.TreeList.Files` adds the file source and the file operations over the file enumeration, the file watching and the local-path rules,
   and a document store joins an operation through a participant contract, so the package takes no `CodeKit` package.
   `Nickelony.CodeKit.Documents.Views.TreeList` is the home of the join for a host with a document store: a file system
