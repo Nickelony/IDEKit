@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <para>
 /// A history keeps the text its document had when the last view closed. A document that opens again with other text,
 /// because the file changed meanwhile, ends the history with a barrier that says so. At most one recorder at a time owns the recording of a history,
-/// so a document with several views is recorded once, by the view that claimed it first.
+/// so a document with several views is recorded once, by the view whose recorder joined first.
 /// </para>
 /// </remarks>
 public sealed class DocumentHistoryTracker : IDisposable
@@ -29,7 +29,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly Action<Exception>? _reportFault;
 	private readonly object _syncRoot = new();
 	private readonly Dictionary<UndoHistory, string> _lastTexts = [];
-	private readonly Dictionary<UndoHistory, object> _recorders = [];
+	private readonly Dictionary<UndoHistory, List<DocumentRecordingLease>> _recordings = [];
 	private readonly HashSet<UndoHistory> _known = [];
 
 	private bool _isDisposed;
@@ -63,9 +63,6 @@ public sealed class DocumentHistoryTracker : IDisposable
 		foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
 			_ = GetHistory(snapshot.DocumentUri);
 	}
-
-	/// <summary>Raised after a recorder gave up the recording of a history, so a recorder of another view can claim it.</summary>
-	public event EventHandler<RecordingReleasedEventArgs>? RecordingReleased;
 
 	/// <summary>The tracker that holds the histories of the documents and of the other contexts of the host.</summary>
 	public UndoTracker Tracker { get; }
@@ -134,47 +131,33 @@ public sealed class DocumentHistoryTracker : IDisposable
 		return await PublishAsync(history, cancellationToken).ConfigureAwait(false) is { } canceled ? canceled : await history.RedoAsync(cancellationToken).ConfigureAwait(false);
 	}
 
-	/// <summary>Claims the recording of a history for one recorder.</summary>
-	/// <param name="history">The history of a document.</param>
-	/// <param name="recorder">The recorder that wants to record into it.</param>
-	/// <returns><see langword="true"/> when the recorder owns the recording now or owned it already; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="history"/> or <paramref name="recorder"/> is <see langword="null"/>.</exception>
-	public bool TryClaimRecording(UndoHistory history, object recorder)
-	{
-		ArgumentNullException.ThrowIfNull(history);
-		ArgumentNullException.ThrowIfNull(recorder);
-
-		lock (_syncRoot)
-		{
-			if (_recorders.TryGetValue(history, out object? owner))
-				return ReferenceEquals(owner, recorder);
-
-			_recorders[history] = recorder;
-			return true;
-		}
-	}
-
-	/// <summary>Gives up the recording of a history that the recorder owns.</summary>
-	/// <param name="history">The history of a document.</param>
-	/// <param name="recorder">The recorder that owns the recording; any other recorder changes nothing.</param>
-	/// <param name="expectedText">
-	/// The text that the entries of the history left in the document, which the next recorder compares its view with.
+	/// <summary>Puts a recorder of an editor in the line of the recorders of a document.</summary>
+	/// <param name="documentUri">The URI of the document that the editor shows.</param>
+	/// <param name="granted">
+	/// Called with the text that the entries of the history left in the document when the recording comes to the recorder from another one.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="history"/> or <paramref name="recorder"/> is <see langword="null"/>.</exception>
-	public void ReleaseRecording(UndoHistory history, object recorder, string? expectedText = null)
+	/// <returns>The place in the line, which holds the recording when no other recorder does.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="granted"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+	/// <remarks>
+	/// At most one recorder at a time holds the recording of a history, so a document with several views is recorded once, by the view
+	/// whose recorder joined first. The recorders of the editor bindings call this, and a host does not.
+	/// </remarks>
+	public DocumentRecordingLease Join(DocumentUri documentUri, Action<string?> granted)
 	{
-		ArgumentNullException.ThrowIfNull(history);
-		ArgumentNullException.ThrowIfNull(recorder);
+		ArgumentNullException.ThrowIfNull(granted);
+
+		var recording = new DocumentRecordingLease(this, GetHistory(documentUri), granted);
 
 		lock (_syncRoot)
 		{
-			if (!_recorders.TryGetValue(history, out object? owner) || !ReferenceEquals(owner, recorder))
-				return;
+			if (!_recordings.TryGetValue(recording.History, out List<DocumentRecordingLease>? line))
+				_recordings[recording.History] = line = [];
 
-			_ = _recorders.Remove(history);
+			line.Add(recording);
 		}
 
-		RecordingReleased?.Invoke(this, new RecordingReleasedEventArgs(history, expectedText));
+		return recording;
 	}
 
 	/// <summary>Creates the entry that undoes and redoes a text change of a document by replacing its text through the store.</summary>
@@ -216,18 +199,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 		return published.Snapshot?.Content;
 	}
 
-	/// <summary>Replaces the text of a document through the store, so every view of it follows.</summary>
-	/// <param name="documentUri">The URI of the document.</param>
-	/// <param name="text">The new text.</param>
-	/// <param name="cancellationToken">A token that can cancel the replacement before it reaches the store.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
-	/// <exception cref="UndoRefusedException">The store does not track the document, or a view holds an edit that blocks the replacement.</exception>
-	/// <exception cref="OperationCanceledException">The token was canceled before the store changed the document.</exception>
-	public async ValueTask ReplaceTextAsync(DocumentUri documentUri, string text, CancellationToken cancellationToken = default)
+	// Replaces the text of a document through the store, so every view of it follows, and refuses when the store does not track it or a view blocks it.
+	internal async ValueTask ReplaceTextAsync(DocumentUri documentUri, string text, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(text);
-
 		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
 			throw new UndoRefusedException(UndoReadiness.Obsolete($"'{documentUri}' is not open in the store."));
 
@@ -242,18 +216,43 @@ public sealed class DocumentHistoryTracker : IDisposable
 		NoteText(documentUri, text);
 	}
 
-	/// <summary>
-	/// Tells whether a recorder owns the recording of a history, so the changes of its document reach the history through that recorder.
-	/// </summary>
-	/// <param name="history">The history of a document.</param>
-	/// <returns><see langword="true"/> when a recorder claimed the history; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="history"/> is <see langword="null"/>.</exception>
-	public bool IsRecorded(UndoHistory history)
+	// Whether a recorder holds the recording of a history, so the changes of its document reach the history through that recorder.
+	internal bool IsRecorded(UndoHistory history)
 	{
-		ArgumentNullException.ThrowIfNull(history);
+		lock (_syncRoot)
+			return _recordings.TryGetValue(history, out List<DocumentRecordingLease>? line) && line.Count > 0;
+	}
+
+	internal bool IsHolder(DocumentRecordingLease recording)
+	{
+		lock (_syncRoot)
+			return _recordings.TryGetValue(recording.History, out List<DocumentRecordingLease>? line) && line.Count > 0 && ReferenceEquals(line[0], recording);
+	}
+
+	// Takes a recorder out of the line of its document, and hands the recording to the next one when this recorder held it.
+	internal void Release(DocumentRecordingLease recording, string? expectedText)
+	{
+		DocumentRecordingLease? next = null;
 
 		lock (_syncRoot)
-			return _recorders.ContainsKey(history);
+		{
+			if (!_recordings.TryGetValue(recording.History, out List<DocumentRecordingLease>? line))
+				return;
+
+			int index = line.IndexOf(recording);
+
+			if (index < 0)
+				return;
+
+			line.RemoveAt(index);
+
+			if (line.Count == 0)
+				_ = _recordings.Remove(recording.History);
+			else if (index == 0)
+				next = line[0];
+		}
+
+		next?.Grant(expectedText);
 	}
 
 	/// <summary>The histories of the documents that lie at or below a folder.</summary>
@@ -406,7 +405,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		lock (_syncRoot)
 		{
 			_ = _lastTexts.Remove(history);
-			_ = _recorders.Remove(history);
+			_ = _recordings.Remove(history);
 			_ = _known.Remove(history);
 		}
 

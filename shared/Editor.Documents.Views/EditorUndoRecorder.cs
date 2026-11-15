@@ -31,9 +31,9 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// within <see cref="EditorUndoRecorderOptions.TypingMergeWindow"/>.
 /// </para>
 /// <para>
-/// A document with several views is recorded by one recorder, the one that claimed its history first, so the typing in another view
-/// is recorded when the store refreshes the recording view with it. The other recorders only route the gestures, and one of them claims
-/// the recording when the first recorder is disposed. An entry whose group the engine cannot play, because the stack was replaced or cleared,
+/// A document with several views is recorded by one recorder, the one that joined its line first, so the typing in another view
+/// is recorded when the store refreshes the recording view with it. The other recorders only route the gestures, and the next in line takes
+/// the recording over when the first recorder is disposed. An entry whose group the engine cannot play, because the stack was replaced or cleared,
 /// the recorder was disposed, or the group of an entry that left the history stands above it, degrades to a text entry that puts the text
 /// back through the store.
 /// </para>
@@ -46,6 +46,7 @@ public sealed class EditorUndoRecorder : IDisposable
 	private readonly TextEditor _editor;
 	private readonly EditorDocumentView _view;
 	private readonly DocumentHistoryTracker _histories;
+	private readonly DocumentRecordingLease _recording;
 	private readonly EditorUndoRecorderOptions _options;
 	private readonly TimeProvider _clock;
 	private readonly HashSet<EditorUndoMirrorEntry> _mirrors = [];
@@ -89,14 +90,13 @@ public sealed class EditorUndoRecorder : IDisposable
 		_options = options ?? EditorUndoRecorderOptions.Default;
 		_clock = _options.Clock ?? TimeProvider.System;
 
-		History = histories.GetHistory(view.DocumentUri ?? throw new InvalidOperationException("The view shows no document."));
-
+		_recording = histories.Join(view.DocumentUri ?? throw new InvalidOperationException("The view shows no document."), granted: StartRecording);
+		History = _recording.History;
 		RouteGestures();
 
 		_editor.DocumentChanged += HandleEditorDocumentChanged;
-		_histories.RecordingReleased += HandleRecordingReleased;
 
-		StartRecordingWhenFree();
+		StartRecording();
 	}
 
 	/// <summary>The history of the document of the view.</summary>
@@ -121,10 +121,9 @@ public sealed class EditorUndoRecorder : IDisposable
 		IsDisposed = true;
 
 		_editor.DocumentChanged -= HandleEditorDocumentChanged;
-		_histories.RecordingReleased -= HandleRecordingReleased;
 
 		StopRecording();
-		_histories.ReleaseRecording(History, this, expectedText: _headText?.Text);
+		_recording.Release(expectedText: _headText?.Text);
 	}
 
 	internal void NoteFlipped(EditorUndoStep marker)
@@ -234,9 +233,10 @@ public sealed class EditorUndoRecorder : IDisposable
 		return true;
 	}
 
-	private void StartRecordingWhenFree(string? expectedText = null)
+	// Starts recording when the tracker holds the recording for this recorder: at the start, or when the recorder that held it gave it up.
+	private void StartRecording(string? expectedText = null)
 	{
-		if (IsDisposed || IsRecording || !_histories.TryClaimRecording(History, this))
+		if (IsDisposed || IsRecording || !_recording.IsRecording)
 			return;
 
 		IsRecording = true;
@@ -483,12 +483,6 @@ public sealed class EditorUndoRecorder : IDisposable
 		// A new document with the text the history expects keeps the history through its text entries, and any other text ends it.
 		if (expected is not null && _document is { } document && !string.Equals(expected.Text, document.Text, StringComparison.Ordinal))
 			History.RecordBarrier("the editor showed another document");
-	}
-
-	private void HandleRecordingReleased(object? sender, RecordingReleasedEventArgs e)
-	{
-		if (ReferenceEquals(e.History, History))
-			StartRecordingWhenFree(e.ExpectedText);
 	}
 
 	private void BumpEpoch()

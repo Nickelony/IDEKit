@@ -302,31 +302,45 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
-	public async Task OneRecorderAtATime_OwnsTheRecordingOfAHistory()
+	public async Task OneRecorderAtATime_HoldsTheRecordingOfADocumentAndTheNextInLineTakesItOver()
 	{
 		await using var host = new CoordinatorTestHost();
 		using var histories = new DocumentHistoryTracker(host.Coordinator);
 
-		UndoHistory history = histories.GetHistory(DocumentUri.FromLocalPath(host.DocumentPath));
+		DocumentUri uri = DocumentUri.FromLocalPath(host.DocumentPath);
+		List<string> grants = [];
 
-		object first = new();
-		object second = new();
+		DocumentRecordingLease first = histories.Join(uri, text => grants.Add($"first {text}"));
+		DocumentRecordingLease second = histories.Join(uri, text => grants.Add($"second {text}"));
+		DocumentRecordingLease third = histories.Join(uri, text => grants.Add($"third {text}"));
 
-		int released = 0;
+		Assert.AreSame(first.History, histories.GetHistory(uri));
+		Assert.AreSame(first.History, third.History);
 
-		histories.RecordingReleased += (object? _, RecordingReleasedEventArgs _) => released++;
+		Assert.IsTrue(first.IsRecording);
+		Assert.IsFalse(second.IsRecording);
+		Assert.IsFalse(third.IsRecording);
+		Assert.IsTrue(histories.IsRecorded(first.History));
 
-		Assert.IsTrue(histories.TryClaimRecording(history, first));
-		Assert.IsTrue(histories.TryClaimRecording(history, first));
-		Assert.IsFalse(histories.TryClaimRecording(history, second));
+		second.Release("left the line");
 
-		histories.ReleaseRecording(history, second);
+		Assert.IsEmpty(grants, "A recorder that waits gives nothing to anyone when it leaves.");
+		Assert.IsTrue(first.IsRecording);
 
-		Assert.AreEqual(0, released);
+		first.Release("the text of the first");
 
-		histories.ReleaseRecording(history, first);
+		CollectionAssert.AreEqual(new[] { "third the text of the first" }, grants);
 
-		Assert.AreEqual(1, released);
-		Assert.IsTrue(histories.TryClaimRecording(history, second));
+		Assert.IsTrue(third.IsRecording);
+		Assert.IsFalse(first.IsRecording);
+
+		first.Release("again");
+
+		Assert.HasCount(1, grants);
+
+		third.Dispose();
+
+		Assert.IsFalse(histories.IsRecorded(third.History));
+		Assert.IsFalse(third.IsRecording);
 	}
 }

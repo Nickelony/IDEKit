@@ -456,8 +456,8 @@ publishes what the views hold back, then calls `UndoAsync` of the history, and r
 ### 3.4 Views of one document
 
 A document can have several views. The samples give each split view its own `TextDocument`, so each view has its
-own engine stack, and the store keeps their texts in step. A history is recorded by one recorder, the one that
-claimed it first, and the other recorders only route the gesture:
+own engine stack, and the store keeps their texts in step. A history is recorded by one recorder, the one that joined
+the line of the document first, and the other recorders only route the gesture:
 
 - **The recording view sees every change.** Typing in another view reaches the store when that view publishes it, and
   the store refreshes the recording view with it, so the recorder records it as an update like any other, in the
@@ -468,15 +468,21 @@ claimed it first, and the other recorders only route the gesture:
   stale peer. A gesture in a view that does not record first publishes what the views hold back, so its typing is the
   newest entry when the undo starts.
 - **The recording moves when its view closes.** The history is released with the text that its entries left, and the recorder
-  of another view claims it with an engine stack that holds none of the earlier groups, so the earlier entries are text
+  of the next view in line takes it with an engine stack that holds none of the earlier groups, so the earlier entries are text
   entries. A view that holds typing that it had not published yet shows a different text than the one released, and the
-  engine groups of that typing carry no marker, so the claim records the difference as one text entry.
+  engine groups of that typing carry no marker, so the hand-over records the difference as one text entry.
 
 A view that opens after an edit starts with an empty engine stack, so the earlier entries of the history are text
 entries. A view that closes ends the engine groups of its document, so every mirror entry becomes a text entry,
 and the entries that touch only this history are then dropped when the last view closes, because typing history belongs
 to the open document, as it does in the editors a user compares with. The spanning entries stay as text entries,
 because they are the only way to take a rename back.
+
+The tracker hands the recording over through one contract object. A recorder calls `DocumentHistoryTracker.Join` and
+holds the `DocumentRecordingLease` it gets back: `IsRecording` says whether it records, and `Release` gives the recording to
+the next in line together with the text its entries left. The contract is public because the recorders live in the engine
+bindings, which read no internals of the package that holds the tracker. The other members that a recorder calls, such as
+the text entry and the publication of the views, serve a host as well.
 
 ### 3.5 A change that the store makes
 
