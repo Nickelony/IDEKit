@@ -184,7 +184,7 @@ oldest entries beyond a budget that the entries estimate, and it keeps the newes
   spanning entry takes the lanes of its histories in the order of their creation.
 - **A record from outside waits for a run in flight on its history** and applies when the run ends. A record
   made in the async flow of the run belongs to the running entry and adds no step, and
-  `UndoTracker.RunningEntry` names that entry.
+  `UndoTracker.RunningEntry` names that entry. Once the run ended, no flow sees it, not even one that the run forked.
 - **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches
   the UI marshals.
 

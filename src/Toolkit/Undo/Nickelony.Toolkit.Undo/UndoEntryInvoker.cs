@@ -56,6 +56,7 @@ internal static class UndoEntryInvoker
 		await dispatcher
 			.InvokeAsync(() =>
 			{
+				UndoRunner? before = tracker.RawRun;
 				tracker.MarkRun(run);
 
 				try
@@ -65,6 +66,11 @@ internal static class UndoEntryInvoker
 				catch (Exception exception)
 				{
 					thrown = ExceptionDispatchInfo.Capture(exception);
+				}
+				finally
+				{
+					// The flow of the operation keeps the marker it captured at its first await, and the thread of the dispatcher goes back to what it had.
+					tracker.MarkRun(before);
 				}
 			})
 			.ConfigureAwait(true);

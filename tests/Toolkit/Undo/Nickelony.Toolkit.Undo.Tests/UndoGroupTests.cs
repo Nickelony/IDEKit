@@ -336,14 +336,29 @@ public sealed class UndoGroupTests
 	}
 
 	[TestMethod]
-	public async Task RunningEntry_IsTheEntryThatTheRunMoves()
+	public async Task RunningEntry_IsTheEntryThatTheRunMovesWhileItRunsAndNullInEveryFlowAfterwards()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("document");
+
+		TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		IUndoEntry? seen = null;
+		Task<IUndoEntry?>? forked = null;
 
 		RecordingUndoEntry entry = new("playback");
-		entry.OnUndo = () => seen = tracker.RunningEntry;
+
+		entry.OnUndo = () =>
+		{
+			seen = tracker.RunningEntry;
+
+			forked = Task.Run(
+				async () =>
+				{
+					await gate.Task;
+					return tracker.RunningEntry;
+				}
+			);
+		};
 
 		history.Record(entry);
 
@@ -353,6 +368,10 @@ public sealed class UndoGroupTests
 
 		Assert.AreSame(entry, seen);
 		Assert.IsNull(tracker.RunningEntry);
+
+		gate.SetResult();
+
+		Assert.IsNull(await forked!, "A flow that the run forked and that outlived it is no longer the run.");
 	}
 
 	[TestMethod]

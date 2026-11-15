@@ -20,8 +20,12 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 	private UndoHistory[] _busy = [];
 	private UndoNode? _node;
 	private IUndoEntry? _currentEntry;
+	private bool _isEnded;
 
 	internal IUndoEntry? CurrentEntry => Volatile.Read(ref _currentEntry);
+
+	/// <summary>Whether the run ended, after which a flow that inherited its marker no longer belongs to it.</summary>
+	internal bool IsEnded => Volatile.Read(ref _isEnded);
 
 	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
 
@@ -289,20 +293,27 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 
 	private static UndoResult Canceled(UndoNode? node) => new(UndoOutcome.Canceled, node?.Description, "The operation was canceled.");
 
-	/// <summary>Frees the histories, applies the records that waited and releases the lanes.</summary>
+	/// <summary>Ends the run, frees the histories, applies the records that waited and releases the lanes.</summary>
 	private void End()
 	{
-		lock (tracker.Gate)
+		Volatile.Write(ref _isEnded, true);
+
+		try
 		{
-			foreach (UndoHistory busy in _busy)
-				busy.RunCount--;
+			lock (tracker.Gate)
+			{
+				foreach (UndoHistory busy in _busy)
+					busy.RunCount--;
 
-			_busy = [];
+				_busy = [];
 
-			tracker.FlushDeferredLocked(changes);
+				tracker.FlushDeferredLocked(changes);
+			}
 		}
-
-		ReleaseLanes();
+		finally
+		{
+			ReleaseLanes();
+		}
 	}
 
 	private void ReleaseLanes()

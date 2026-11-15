@@ -335,7 +335,9 @@ as many entries as the user picked. `NextUndoDescription` and `NextRedoDescripti
 - **A group made by the run binds to the run.** The run marks its async flow with the entry it moves. An entry or
   a group that a recorder creates in that flow, such as the engine group that a replacement into an editor
   pushes, belongs to the running entry and is no step of its own, so the playback of an adapter records no new
-  step. `UndoTracker.RunningEntry` names the entry that the run moves, so a recorder can ask before it records.
+  step. `UndoTracker.RunningEntry` names the entry that the run moves, so a recorder can ask before it records. The
+  marker belongs to the run and not to the flow: a flow that the run forked and that outlives it, and the thread of
+  a dispatcher that the run called, see no running entry once the run ended, and their records are steps again.
 - **`Changed` is raised on the thread that changed the lists, outside the lock.** A handler that touches the UI
   marshals, and the command set coalesces the notifications it forwards (section 4).
 

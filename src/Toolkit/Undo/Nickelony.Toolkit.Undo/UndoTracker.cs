@@ -78,14 +78,15 @@ public sealed class UndoTracker
 
 	/// <summary>The entry that the undo or redo of the calling async flow moves, or <see langword="null"/> outside such a flow.</summary>
 	/// <remarks>
-	/// A recorder that sees a change while a run is in flight asks it, because a change that the run makes belongs to the running entry
-	/// and is no step of its own. For a group, it is the child that is running.
+	/// A recorder that sees a change while a run is in flight asks it, because a change that the run makes belongs to the running
+	/// entry and is no step of its own. For a group, it is the child that is running. A flow that the run forked answers <see langword="null"/>
+	/// once the run ended.
 	/// </remarks>
-	public IUndoEntry? RunningEntry => _currentRun.Value?.CurrentEntry;
+	public IUndoEntry? RunningEntry => ActiveRun?.CurrentEntry;
 
 	internal object Gate { get; } = new();
 
-	internal UndoRunner? CurrentRun => _currentRun.Value;
+	internal UndoRunner? CurrentRun => ActiveRun;
 
 	/// <summary>Creates the history of one context.</summary>
 	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>
@@ -232,7 +233,7 @@ public sealed class UndoTracker
 			if (OpenAmbientLocked() is { } open)
 				return open.Join();
 
-			UndoGroup group = new(this, description, isBoundToRun: _currentRun.Value is not null);
+			UndoGroup group = new(this, description, isBoundToRun: ActiveRun is not null);
 
 			_collecting.Add(group);
 			_ambientGroup.Value = group;
@@ -263,7 +264,7 @@ public sealed class UndoTracker
 		if (distinct.Any(history => history.Tracker != this))
 			throw new ArgumentException("A history belongs to another tracker.", nameof(histories));
 
-		if (_currentRun.Value is not null)
+		if (ActiveRun is not null)
 		{
 			DisposeEntry(entry, distinct[0].Options.Dispatcher);
 			return;
@@ -277,7 +278,7 @@ public sealed class UndoTracker
 		if (group is not null && group.Tracker != this)
 			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
 
-		if (_currentRun.Value is not null)
+		if (ActiveRun is not null)
 		{
 			DisposeEntry(entry, history.Options.Dispatcher);
 			return;
@@ -354,11 +355,16 @@ public sealed class UndoTracker
 			}
 
 			_deferred.RemoveAt(index);
-			operation.Apply(changes);
+
+			// A change that faults belongs to the entry that caused it, so the others still apply and the run that flushes ends normally.
+			_ = CallbackContainment.TryRun(() => operation.Apply(changes), ReportFault);
 		}
 	}
 
 	internal long NextRevisionLocked() => ++_revision;
+
+	/// <summary>The marker of the run of this async flow, which a flow forked inside the run keeps after the run ended.</summary>
+	internal UndoRunner? RawRun => _currentRun.Value;
 
 	internal void MarkRun(UndoRunner? run) => _currentRun.Value = run;
 
@@ -426,6 +432,9 @@ public sealed class UndoTracker
 		_histories[key] = history;
 		return history;
 	}
+
+	/// <summary>The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.</summary>
+	private UndoRunner? ActiveRun => _currentRun.Value is { IsEnded: false } run ? run : null;
 
 	private UndoGroup? OpenAmbientLocked() => _ambientGroup.Value is { IsClosed: false } open && open.Tracker == this ? open : null;
 
