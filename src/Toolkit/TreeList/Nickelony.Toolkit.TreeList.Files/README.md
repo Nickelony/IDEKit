@@ -17,7 +17,6 @@ dotnet add package Nickelony.Toolkit.TreeList.Files --prerelease
 One folder, one service for its operations, and a controller over both:
 
 ```csharp
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
@@ -28,12 +27,11 @@ var policy = new FileTreePolicy(service, source);
 
 using IDisposable follow = source.Follow(service);
 
-// Created on the UI thread: the source raises its changes on a pool thread, and the dispatcher brings them back.
+// Created on the UI thread: the source raises its changes on a pool thread, and the controller brings them back to the creating thread.
 var controller = new TreeListController<FileTreeItem, string>(
     source,
     new TreeListControllerHooks<FileTreeItem> { DescribeItem = item => item.Describe() },
-    policy,
-    dispatcher: new SynchronizationContextDispatcher());
+    policy);
 
 source.StartWatching();
 
@@ -53,7 +51,7 @@ await service.History.UndoAsync();
 - **A file can nest under another file.** Set `FileTreeSourceOptions.Nesting` to `FileNestingPolicy.Default`, and `Counter.razor.cs` is a child row of `Counter.razor`. Pass the same policy to `FileOperationService`, and a rename of the parent renames the nested files with it.
 - **A drag that moves can ask first.** Set `FileTreePolicy.ConfirmMove` to a callback that shows the question; `false` cancels the drop and changes nothing, and a copy never asks.
 - **The watcher is optional.** The tree reloads the folders of its own operations at once, remembers them for a moment so the watcher's echo reloads nothing, and reloads the folders the watcher reports.
-- **A window passes its dispatcher to the controller.** An operation finishes on a pool thread, so the reload it raises reaches the controller from there, and the dispatcher brings it back to the UI thread.
+- **A window creates the controller on its UI thread.** An operation finishes on a pool thread, so the reload it raises reaches the controller from there, and the controller brings it back to the thread that created it. A host without a UI thread passes a dispatcher instead.
 
 The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the file operations, the drop rules and the compact folders.
 

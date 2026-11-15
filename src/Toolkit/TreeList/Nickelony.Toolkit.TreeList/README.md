@@ -17,15 +17,20 @@ dotnet add package Nickelony.Toolkit.TreeList --prerelease
 A source supplies the items, and the controller flattens the expanded ones into rows:
 
 ```csharp
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.TreeList;
 
 Item[] roots = [new("src", [new("main.cs", [])]), new("README.md", [])];
 
 var source = new DelegateTreeListSource<Item, string>(item => item.Name, () => roots, item => item.Children);
 
+// A console application has no UI thread, so it passes a dispatcher; a window omits it.
+using var dispatcher = new DedicatedThreadDispatcher();
+
 using var controller = new TreeListController<Item, string>(
     source,
-    new TreeListControllerHooks<Item> { DescribeItem = item => new TreeListItemDescriptor(item.Name) });
+    new TreeListControllerHooks<Item> { DescribeItem = item => new TreeListItemDescriptor(item.Name) },
+    dispatcher: dispatcher);
 
 await controller.ExpandAsync("src");
 
@@ -44,7 +49,7 @@ A window asks for the rows of its viewport when `StateChanged` is raised and rep
 - **A `DragHub` is an instance a host shares among the trees that exchange items.** No static state decides who can drop on whom.
 - **A drop returns exactly one effect** to the operating system, because the system applies its own modifier rules to a set of several.
 - **A filter on type matches by substring or fuzzily, and a source can decorate rows.** `SetFilterMode` makes the filter match the characters of the text in order, as a quick open does, and the rows carry the matched ranges; `ITreeListDecorationSource` supplies a kind, a badge and a tooltip by key, and repaints without a reload. The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns both.
-- **The controller belongs to the thread that created it.** A source may load children on another thread, and the answer comes back through the captured synchronization context.
+- **The controller belongs to the thread that created it.** A source may raise a change on another thread, and the controller applies it on the creating thread through its synchronization context, which the constructor requires unless it receives a dispatcher.
 
 The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns the source contract, the drag-and-drop model and how the file operations undo.
 

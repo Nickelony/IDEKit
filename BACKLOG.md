@@ -183,27 +183,6 @@ Done when:
 - Each run, page and readme that the reports list past an aim has been read, and each one left past its aim
   holds only facts that its signature and its guide do not carry.
 
-### TREELIST-18 - Handle a source change of a tree list controller on its creating thread by default
-**Value 45 · S · design · Nickelony.Toolkit.TreeList**
-
-`TreeListController` takes an optional `IUiDispatcher` and leaves it `null`. With none, `HandleSourceChanged` and
-`HandleDecorationsChanged` apply a change on the thread that raised it, and `FileTreeSource.Follow` raises on whichever
-pool thread the file service finished on, so a host that omits the dispatcher mutates the controller from several
-threads, as the test hosts of the tree list did without one. The constructor captures no thread or synchronization
-context, so a controller made off the UI thread is bound to none: each `await` of its loads resumes on the context of
-the thread that called the async member, and a source change runs on the source's thread. The remarks of the class say
-that loads "arrive back on the creating thread through the captured synchronization context", which no code
-guarantees. `QuickPickController` shows the alternative: it builds a `SynchronizationContextDispatcher` from the
-creating thread and throws when that thread has no single-threaded context.
-
-Decide before publication, because a default that captures the creating thread changes a published constructor. Either
-default to that dispatcher (an explicit `dispatcher` argument still wins) or require the argument, and reword the
-remarks to say what each path does.
-
-Done when a controller built without a dispatcher either handles every source change on its creating thread or refuses
-to be built, a test pins the choice with a source that raises on a pool thread, and the remarks and
-`docs/TreeListGuide.md` state the same rule.
-
 ### UNDO-11 - Make Edit > Undo of the sample follow the focus into the file explorer
 **Value 45 · S · feature · Nickelony.Samples**
 

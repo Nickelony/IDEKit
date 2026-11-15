@@ -9,15 +9,20 @@ operations undo.
 ## Example
 
 ```csharp
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.TreeList;
 
 Item[] roots = [new("src", [new("main.cs", [])]), new("README.md", [])];
 
 var source = new DelegateTreeListSource<Item, string>(item => item.Name, () => roots, item => item.Children);
 
+// A console application has no UI thread, so it passes a dispatcher; a window omits it.
+using var dispatcher = new DedicatedThreadDispatcher();
+
 using var controller = new TreeListController<Item, string>(
     source,
-    new TreeListControllerHooks<Item> { DescribeItem = item => new TreeListItemDescriptor(item.Name) });
+    new TreeListControllerHooks<Item> { DescribeItem = item => new TreeListItemDescriptor(item.Name) },
+    dispatcher: dispatcher);
 
 await controller.ExpandAsync("src");
 
@@ -47,8 +52,10 @@ the data and the controller never changes it.
   items below follows too. The controller keeps the state of every key that survives a reload and moves a focus whose
   item vanished to the nearest row.
 - **A change from another thread is handed over.** A source may raise a change on any thread, such as the pool thread
-  that finished a file operation. The controller applies it on the thread of the `IUiDispatcher` it was given, so a
-  window passes its dispatcher, and without one the change is applied on the thread that raised it.
+  that finished a file operation. The controller applies it on the thread that owns it: the thread of the
+  `IUiDispatcher` it was given, or, without one, the creating thread, whose single-threaded synchronization context the
+  constructor takes and whose lack of one it reports with an `InvalidOperationException`. A host without a UI thread,
+  such as a console application, passes a `DedicatedThreadDispatcher`.
 - **A late answer is dropped.** A load that a newer reload superseded changes no row.
 
 `DelegateTreeListSource<TItem, TKey>` is a source over delegates for data in memory. The host reports each change of

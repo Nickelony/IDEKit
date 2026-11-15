@@ -12,8 +12,13 @@ namespace Nickelony.Toolkit.TreeList;
 /// <para>
 /// The controller draws nothing. An adapter reads <see cref="GetRows"/> for its viewport when <see cref="StateChanged"/> is raised and reports
 /// the input of the user through <see cref="ITreeListController"/>. It belongs to the thread that created it: an adapter's controller lives
-/// on the UI thread, and the children of a node load through the source on a thread of the source's choice and arrive back on the creating thread
-/// through the captured synchronization context.
+/// on the UI thread, and a change that the source raises on another thread is posted back to that thread.
+/// </para>
+/// <para>
+/// Without a dispatcher argument the constructor takes the single-threaded
+/// synchronization context of the creating thread, and throws when that thread has none. A host without a UI thread, such as a console application,
+/// passes a <see cref="DedicatedThreadDispatcher"/> instead. The children of a node load through the source on a thread of the source's choice,
+/// and the continuation of each load resumes on the context of the thread that called the async member.
 /// </para>
 /// <para>
 /// A change of the source keeps the expand state, the selection and the focus of every key that survives, and moves a focus whose item vanished
@@ -26,7 +31,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private readonly ITreeListSource<TItem, TKey> _source;
 	private readonly TreeListControllerHooks<TItem> _hooks;
 	private readonly TreeListControllerOptions _options;
-	private readonly IUiDispatcher? _dispatcher;
+	private readonly IUiDispatcher _dispatcher;
 	private readonly Action<Exception>? _reportFault;
 	private readonly CancellationTokenSource _lifetime = new();
 	private readonly TreeListNodeTracker<TItem, TKey> _nodes;
@@ -63,8 +68,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="dispatcher">
-	/// The dispatcher of the UI thread, which a change that the source raises on another thread is handed to, or <see langword="null"/> to handle
-	/// the change on the thread that raised it.
+	/// The dispatcher of the thread that owns the controller, which a change that the source raises on another thread
+	/// is posted to, or <see langword="null"/> for a dispatcher over the synchronization context of the creating thread.
 	/// </param>
 	/// <param name="timeProvider">The clock of the type-ahead pause, or <see langword="null"/> for the system clock.</param>
 	/// <param name="reportFault">
@@ -72,6 +77,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// and must not throw. A <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="hooks"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// <paramref name="dispatcher"/> is <see langword="null"/> and the creating thread has no single-threaded synchronization context.
+	/// </exception>
 	public TreeListController(
 		ITreeListSource<TItem, TKey> source,
 		TreeListControllerHooks<TItem> hooks,
@@ -89,7 +97,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_source = source;
 		_hooks = hooks;
 		_options = options ?? TreeListControllerOptions.Default;
-		_dispatcher = dispatcher;
+		_dispatcher = dispatcher ?? CreateDispatcher();
 		_reportFault = reportFault;
 		_selection = new TreeListSelectionTracker<TKey>(source.KeyComparer);
 		_typeAhead = new TreeListTypeAheadBuffer(timeProvider ?? TimeProvider.System, _options.TypeAheadTimeout);
@@ -1162,14 +1170,32 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		}
 	}
 
+	private static SynchronizationContextDispatcher CreateDispatcher()
+	{
+		try
+		{
+			return new SynchronizationContextDispatcher();
+		}
+		catch (InvalidOperationException exception)
+		{
+			throw new InvalidOperationException(
+				"A tree list controller belongs to the thread that creates it, and that thread needs a single-threaded synchronization context. "
+					+ "Create the controller on the UI thread of the host, pass a dispatcher, or install a pump of your own on the thread first; the base "
+					+ "SynchronizationContext type posts to the thread pool and does not qualify.",
+
+				exception
+			);
+		}
+	}
+
 	private void HandleSourceChanged(object? sender, ItemsChangedEventArgs<TKey> change)
 	{
 		if (_isDisposed)
 			return;
 
-		if (_dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+		if (!_dispatcher.CheckAccess())
 		{
-			dispatcher.Post(() => ApplySourceChange(change));
+			_dispatcher.Post(() => ApplySourceChange(change));
 			return;
 		}
 
@@ -1182,9 +1208,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (_isDisposed)
 			return;
 
-		if (_dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+		if (!_dispatcher.CheckAccess())
 		{
-			dispatcher.Post(ApplyDecorationsChange);
+			_dispatcher.Post(ApplyDecorationsChange);
 			return;
 		}
 
