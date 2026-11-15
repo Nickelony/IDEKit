@@ -1055,7 +1055,10 @@ renamed or moved public member joins the break list of 10.4.
   Code, Rider and Visual Studio for the editor and the language features, and the established library of each
   Toolkit area, from their documented behavior and source, and marks each area below standard, standard or
   better (D23). A "below" is a finding; a "better" is recorded for the readme of its package. The fixes follow
-  the severity rule of D23.
+  the severity rule of D23. Each category and each region gets a score out of 10 beside its verdict, as
+  REVIEWING.md says, and two cross-cutting reviewers serve 9.1 and 9.4: one for the structure across the
+  families (layering, references, placement between projects and folders, namespaces, directories that mix
+  concerns) and one for the names.
 - [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
 - [ ] **9.3** Phase gate.
 - [ ] **9.4 new** A public API skeleton sweep (owner decisions of 2026-11-13 and D23). An Opus reviewer per
@@ -1070,10 +1073,10 @@ renamed or moved public member joins the break list of 10.4.
   separation of concerns against the churn, and the owner picks which land before 1.0. It runs beside the
   reviewers of 9.1, once phases 3 to 7 are merged, and its accepted findings join the fix plan of 9.1, before
   the documentation pass of phase 10. Done when each finding is accepted, rejected with a reason, or answered
-  by the owner, and the accepted ones are merged with their baselines and docs. A cross-cutting Opus reviewer
-  checks the consistency across the families: one word per concept in the names of projects, namespaces, types
-  and members, one pattern for the engine halves, and the vocabulary guard and CONVENTIONS against the names
-  in use. Findings follow the severity rule of D23.
+  by the owner, and the accepted ones are merged with their baselines and docs. The names reviewer of the
+  cross-cutting pair of 9.1 checks the consistency across the families: one word per concept in the names of
+  projects, namespaces, types and members, one pattern for the engine halves, and the vocabulary guard and
+  CONVENTIONS against the names in use. Findings follow the severity rule of D23.
 
 ### Phase 10 - Documentation and release
 

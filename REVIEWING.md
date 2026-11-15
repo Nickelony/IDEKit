@@ -1,7 +1,7 @@
 # Reviewing
 
-How a review of this repository runs and reports: each category gets a verdict, backed by the rules it cites, and
-no score.
+How a review of this repository runs and reports: each category gets a verdict, backed by the rules it cites, and a
+health check adds a score.
 
 ## Verdicts
 
@@ -15,6 +15,23 @@ A rule is a rule of [CONVENTIONS.md](CONVENTIONS.md) cited by its id, a document
 or a rule of the [architecture guide](docs/ArchitectureGuide.md) cited by its section. A Critical or High finding is
 always **Needs work**, and an Edge finding never is. A finding that cites no rule and names no defect is a suggestion,
 however strongly the reviewer holds it.
+
+## Scores
+
+A health check reads a whole family or region, and gives each category and the region a score out of 10 beside the
+verdict. A score judges the region against the best products and libraries of its kind, not by the count of its
+findings, so two Medium findings in a sound region do not take it from 9 to 7. Each score carries one sentence that
+says why.
+
+| Score | When |
+| --- | --- |
+| **10** | Nothing is worth changing. |
+| **9** | Exemplary: the findings are Low. |
+| **8** | Solid: a few Medium findings and no structural debt. |
+| **7** | It works, but it carries structural debt that the next change pays for. |
+| **6 and below** | A part needs rework before it can grow. |
+
+A verdict decides whether a release ships; a score does not.
 
 ## Severity
 
@@ -86,14 +103,20 @@ The questions look past single rules:
 A release review ends with a bar to clear, not with a review that finds nothing.
 
 - A finding of **Medium** or above holds the release. A **Low** or **Edge** finding, a broken rule among them, goes to
-  `BACKLOG.md` and leaves its category at **Ship and file**.
+  `BACKLOG.md` and leaves its category at **Ship and file**, unless it is hygiene that the fix plan settles cheaply,
+  such as a misleading name or a false comment.
+- A rename or a move lands only when its gain is objective, such as a name that misleads, one concept with two words,
+  or a type in a namespace that does not hold its kind. A finding that rests on taste, which another careful reviewer
+  could reverse, is rejected with its reason.
 - After the findings that hold it are fixed, a follow-up review reads only the diff of those fixes, and checks that each
   fix is right and breaks nothing. A finding in code the fixes did not touch is filed.
 - The release ships when the follow-up review finds nothing that holds it.
 
 ## The report
 
-- Each category gets its verdict and at most five findings, most severe first.
-- A finding names its severity, its rule id or its defect, the file and line, how it was checked, and the fix.
+- Each category gets its verdict, and a health check its score, with at most five findings, most severe first. A
+  health check lists its other findings in an appendix in the same form.
+- A finding names its severity, its rule id or its defect, the file and line, how it was checked, and the fix. A
+  structural finding also names its churn: the files, the public API baselines, the docs and the breaks of a host.
 - Suggestions go in a separate list, ready for `BACKLOG.md` with a proposed value score and size, and the answers
   to the questions follow it.
