@@ -74,7 +74,7 @@ socket queues the connection, so a ninth relay there may wait for a session inst
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 
 ### UNDO-1 - One undo and redo history for an IDE, an editor and any application
-**Value 80 · XL · design · Nickelony.Toolkit.UndoHistory (a new package) and a new .Commands bridge**
+**Value 80 · XL · design · Nickelony.Toolkit.Undo (a new group with a .Commands bridge)**
 
 Several undo models live side by side and none serves the others, and three of them are public:
 
@@ -83,38 +83,42 @@ Several undo models live side by side and none serves the others, and three of t
   `History`.
 - **`WorkspaceEditHistory`** of `Nickelony.CodeKit.Documents.Views` takes back a workspace edit across every file
   it changed as one step opened with `BeginStep`, refuses an undo once a file changed since, and has no redo.
-- **`CommandRunnerOptions.UndoScopeFactory`** lets a command open one undo scope of the host.
+- **`CommandRunnerOptions.UndoScopeFactory`** lets a command open one undo step of the host.
 - **Each editor document** keeps the undo stack of its engine.
 
 Tomb Editor's `UndoManager` groups several changes into one step, skips an entry whose objects are gone through
 a validity check, and builds the redo entry while the undo runs. Replacing a public model after publication
 breaks a compiled host, so the history lands before publication and the public models move onto it in the same
-change. A leaf package holds one history for all of them:
+change. An engine-free package holds one set of histories for all of them:
 
 - **Entries** undo and redo synchronously or asynchronously, carry a description for an "Undo Rename" menu item,
   report whether they are still valid, and can merge with the entry before them, so a slider drag or a run of
   typing is one step.
-- **Groups** collect the entries of one user action into one step, opened as a scope that a nested action joins.
-- **Scopes** keep one history per context, such as a document, a tree or a level, and a global entry spans
-  scopes, as a workspace edit spans documents; the host decides which scope the focus selects.
+- **Groups** collect the entries of one user action into one step, opened as an ambient group that a nested action
+  joins.
+- **Histories** keep one undo list and one redo list per context, such as a document, a tree or a level, and a
+  spanning entry sits on the lists of several histories, as a workspace edit spans documents; the host decides
+  which history the focus selects.
 - **Engine stacks** stay where they are: an adapter per editor engine records a document's text changes as
-  entries of its scope instead of replacing the engine's undo.
-- **The saved point** marks the step that matches the file on disk, so a host reads whether a scope has unsaved
-  changes from the history.
+  entries of its history instead of replacing the engine's undo.
+- **The saved point** marks the step that matches the file on disk, so a host reads whether a history has unsaved
+  changes from it.
 - **Failures** of an undo or a redo reach the host and set a barrier, because later entries would apply to a
   state that is gone.
-- **A bridge to the command runner**, `Nickelony.Toolkit.UndoHistory.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
-  is for the quick pick, registers the undo and redo commands, enables them from the history of the active scope,
-  titles them with the description of the next entry, supplies the undo scope of a command run, and records a
-  command that returns its inverse as an entry. The history itself references no command package, so an
-  application without the command runner uses it as the tree list does.
+- **A bridge to the command runner**, `Nickelony.Toolkit.Undo.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
+  is for the quick pick, registers the undo and redo commands, enables them from the active history, titles them
+  with the description of the next entry, supplies the undo group of a command run through
+  `CommandRunnerOptions.UndoGroupFactory`, which is the renamed `UndoScopeFactory`, and records a command that
+  returns its inverse as an entry. The undo package references no command package, so an application without the
+  command runner uses it as the tree list does.
 
-[`docs/UndoHistoryDesign.md`](docs/UndoHistoryDesign.md) settles the scope model, the editor adapters and the
-place of each existing model, and the owner reads it before any code.
+[`docs/UndoHistoryDesign.md`](docs/UndoHistoryDesign.md) settles the model of histories and spanning entries, the
+editor adapters and the place of each existing model, and the owner reads it before any code.
 
-Done when the history has tests over groups, merges, scopes, barriers, the saved point and concurrent async
-entries, the tree list and the workspace edit history record their steps in it, a rename across files undoes and
-redoes as one step in both sample heads, and the bridge titles the undo and redo commands from the history.
+Done when the package has tests over groups, merges, histories, spanning entries, barriers, the saved point and
+concurrent async entries, the tree list and the workspace edits record their steps in it, a rename across files
+undoes and redoes as one step in both sample heads, and the bridge titles the undo and redo commands from the
+active history.
 
 ### COLOR-1 - A lookless color picker with swatches, fields and a compact popup
 **Value 80 · L · feature · Nickelony.Toolkit.ColorPicker (a new group with .Wpf and .Avalonia)**
