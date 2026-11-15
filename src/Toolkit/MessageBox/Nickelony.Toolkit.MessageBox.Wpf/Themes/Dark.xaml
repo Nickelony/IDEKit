@@ -16,7 +16,7 @@
 
 	<!-- MessageBoxOverlay -->
 	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayBackground}" Color="#99000000" />
-	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayChromeBackground}" Color="#333337" />
-	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayChromeBorderBrush}" Color="#555555" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayFrameBackground}" Color="#333337" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayFrameBorderBrush}" Color="#555555" />
 	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground}" Color="#D4D4D4" />
 </ResourceDictionary>

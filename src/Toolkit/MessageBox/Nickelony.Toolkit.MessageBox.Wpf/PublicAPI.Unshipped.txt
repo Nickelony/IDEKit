@@ -126,8 +126,8 @@ static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContent
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayChromeBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayChromeBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayFrameBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxOverlayFrameBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.DefaultOptions.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.DefaultOptions.set -> void
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.Show(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options = null) -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome

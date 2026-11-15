@@ -366,7 +366,7 @@ Application.Current.Resources[EditorResourceKeys.DiagnosticsRendererErrorBrush] 
   host assigned, or the value of the key. Assigning `null` returns to the key.
 - **A renderer does not redraw when a brush or pen that the host assigned changes.** The host invalidates the view as above.
 - **A margin of a host passes its own key to the constructor of `LineStatusIconMarginBase`,** and takes
-  `LineStatusIconMarginBaseIconBrush` when it passes none.
+  `LineStatusIconMarginIconBrush` when it passes none.
 - **`CodeActionMargin` is in the language-features binding.** Its key is `CodeActionMarginIconBrush` of
   `LanguageFeaturesResourceKeys`.
 

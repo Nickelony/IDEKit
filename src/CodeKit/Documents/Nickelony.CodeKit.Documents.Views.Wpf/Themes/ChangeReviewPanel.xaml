@@ -65,8 +65,8 @@
 											</Border>
 											<ControlTemplate.Triggers>
 												<Trigger Property="IsSelected" Value="True">
-													<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelListItemBackgroundSelected}}" />
-													<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelListItemForegroundSelected}}" />
+													<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected}}" />
+													<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected}}" />
 												</Trigger>
 											</ControlTemplate.Triggers>
 										</ControlTemplate>

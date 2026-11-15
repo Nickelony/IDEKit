@@ -126,7 +126,7 @@ public sealed partial class LooklessParityGuardTests
 
 			string ownerPrefixViolation = string.Join(
 				", ",
-				declared.Where(pair => !pair.Key.StartsWith(pair.Value, StringComparison.Ordinal)).Select(pair => pair.Key)
+				declared.Where(pair => !pair.Key.StartsWith(OwnerPrefix(pair.Value), StringComparison.Ordinal)).Select(pair => pair.Key)
 			);
 
 			if (ownerPrefixViolation.Length > 0)

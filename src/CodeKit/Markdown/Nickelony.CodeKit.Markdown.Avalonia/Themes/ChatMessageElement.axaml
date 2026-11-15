@@ -29,10 +29,10 @@
 		</Setter>
 
 		<Style Selector="^:user /template/ Border#Frame">
-			<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewMessageBackgroundUser}" />
+			<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewUserMessageBackground}" />
 		</Style>
 		<Style Selector="^:system /template/ Border#Frame">
-			<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewMessageBackgroundSystem}" />
+			<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewSystemMessageBackground}" />
 		</Style>
 	</ControlTheme>
 </ResourceDictionary>

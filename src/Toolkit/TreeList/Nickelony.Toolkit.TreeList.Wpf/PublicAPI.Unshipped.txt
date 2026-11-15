@@ -38,7 +38,7 @@ static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBor
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBorderThickness.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementForegroundSelected.get -> System.Windows.ComponentResourceKey!
-static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementSecondaryForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementMutedForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewBorderThickness.get -> System.Windows.ComponentResourceKey!

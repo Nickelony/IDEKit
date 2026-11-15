@@ -440,7 +440,7 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarPadding.get -
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarSummaryForegroundProblem.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarToggleBackgroundChecked.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarToggleForegroundChecked.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererCurrentMatchBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererMatchBrushCurrent.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindMatchRendererMatchBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelConflictLineBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelResolvedLineBrush.get -> string!
@@ -473,8 +473,8 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelBackground.
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelSplitterBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelSplitterBackground.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelTitleBackground.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelTitleForeground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelCaptionBackground.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelCaptionForeground.get -> string!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.LayoutProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.Diff.DiffLayoutMode>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.BaseTitleProperty -> Avalonia.StyledProperty<string!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentTitleProperty -> Avalonia.StyledProperty<string!>!
@@ -501,7 +501,7 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.IndentationGuideRend
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.IndentationGuideRendererBrushActive.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.IndentationGuideRendererThickness.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.IndentationGuideRendererThicknessActive.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.LineStatusIconMarginBaseIconBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.LineStatusIconMarginIconBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.OverviewRulerBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.OverviewRulerCaretBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.OverviewRulerErrorBrush.get -> string!

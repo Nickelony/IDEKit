@@ -2,15 +2,15 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
-			<SolidColorBrush x:Key="LineStatusIconMarginBaseIconBrush" Color="#808080" />
+			<SolidColorBrush x:Key="LineStatusIconMarginIconBrush" Color="#808080" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
-			<SolidColorBrush x:Key="LineStatusIconMarginBaseIconBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="LineStatusIconMarginIconBrush" Color="#A0A0A0" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
-			<SolidColorBrush x:Key="LineStatusIconMarginBaseIconBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="LineStatusIconMarginIconBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

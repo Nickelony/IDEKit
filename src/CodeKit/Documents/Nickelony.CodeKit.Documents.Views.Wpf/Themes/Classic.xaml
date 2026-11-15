@@ -18,6 +18,6 @@
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListItemBackgroundSelected}" Color="{x:Static SystemColors.HighlightColor}" />
-	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListItemForegroundSelected}" Color="{x:Static SystemColors.HighlightTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected}" Color="{x:Static SystemColors.HighlightTextColor}" />
 </ResourceDictionary>

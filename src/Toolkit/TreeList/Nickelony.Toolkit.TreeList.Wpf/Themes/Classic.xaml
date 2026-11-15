@@ -22,7 +22,7 @@
 
 	<!-- TreeListRowElement: a selected row without the focus keeps its text color, so its fill is that color at 0.45 over the window, which differs from both. -->
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementSecondaryForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementMutedForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}" Color="{x:Static SystemColors.HighlightColor}" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive}" Color="{x:Static SystemColors.WindowTextColor}" Opacity="0.45" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}" Color="{x:Static SystemColors.HighlightTextColor}" />

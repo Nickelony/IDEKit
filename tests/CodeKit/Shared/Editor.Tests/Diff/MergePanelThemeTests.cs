@@ -87,7 +87,7 @@ public sealed class MergePanelThemeTests
 		Brush foreground = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
 		var panel = new MergePanel();
 
-		panel.Resources[EditorResourceKeys.MergePanelTitleForeground] = foreground;
+		panel.Resources[EditorResourceKeys.MergePanelCaptionForeground] = foreground;
 
 		using (TestHost.Realize(panel))
 		{

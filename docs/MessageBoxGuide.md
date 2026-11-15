@@ -91,7 +91,7 @@ gives each preset button the keys it answers, and the box answers by those roles
 - **The overlay reports a dialog to automation.** Its name is the caption of the box.
 - **The overlay is a lookless control of its own.** `MessageBoxOverlay` holds the caption and the frame around the content.
   Its keys are `MessageBoxOverlayBackground` for the dimming layer, which is translucent so the owner stays readable, and
-  `MessageBoxOverlayChromeBackground`, `MessageBoxOverlayChromeBorderBrush` and `MessageBoxOverlayCaptionForeground`
+  `MessageBoxOverlayFrameBackground`, `MessageBoxOverlayFrameBorderBrush` and `MessageBoxOverlayCaptionForeground`
   for the frame and the caption. A host that needs another frame retemplates it as it retemplates the content.
 - **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
   `Topmost`, `ShowTitleBarIcon`, `OwnerHandle` and `WindowStyleOverrideKey`. The overlay centers itself in its owner.

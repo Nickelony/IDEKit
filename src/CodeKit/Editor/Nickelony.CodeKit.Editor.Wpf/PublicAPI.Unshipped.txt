@@ -443,7 +443,7 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarPadding.get -> Sys
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarSummaryForegroundProblem.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarToggleBackgroundChecked.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarToggleForegroundChecked.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererCurrentMatchBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererMatchBrushCurrent.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindMatchRendererMatchBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.LightThemeUri.get -> System.Uri!
 static Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutter.Apply(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions? options = null) -> System.IDisposable!
@@ -484,8 +484,8 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelBackground.get -
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiffPanelSplitterBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelSplitterBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelTitleBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelTitleForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelCaptionBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelCaptionForeground.get -> System.Windows.ComponentResourceKey!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.LayoutProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.BaseTitleProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentTitleProperty -> System.Windows.DependencyProperty!
@@ -512,7 +512,7 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.IndentationGuideRendererB
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.IndentationGuideRendererBrushActive.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.IndentationGuideRendererThickness.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.IndentationGuideRendererThicknessActive.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.LineStatusIconMarginBaseIconBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.LineStatusIconMarginIconBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerCaretBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.OverviewRulerErrorBrush.get -> System.Windows.ComponentResourceKey!

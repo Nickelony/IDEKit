@@ -17,6 +17,6 @@
 	<!-- ChatTranscriptView -->
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewMessageBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundUser}" Color="{x:Static SystemColors.WindowColor}" />
-	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundSystem}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewUserMessageBackground}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MarkdownResourceKeys.ChatTranscriptViewSystemMessageBackground}" Color="{x:Static SystemColors.WindowColor}" />
 </ResourceDictionary>

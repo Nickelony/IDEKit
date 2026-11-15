@@ -50,11 +50,11 @@ public abstract partial class LineStatusIconMarginBase
 	private double _hoverPreviewOpacity;
 
 	/// <summary>
-	/// Creates a margin whose icon takes the brush of the key <see cref="EditorResourceKeys.LineStatusIconMarginBaseIconBrush"/> until a brush
+	/// Creates a margin whose icon takes the brush of the key <see cref="EditorResourceKeys.LineStatusIconMarginIconBrush"/> until a brush
 	/// is assigned.
 	/// </summary>
 	protected LineStatusIconMarginBase()
-		: this(EditorResourceKeys.LineStatusIconMarginBaseIconBrush, s_fallbackIconBrush) { }
+		: this(EditorResourceKeys.LineStatusIconMarginIconBrush, s_fallbackIconBrush) { }
 
 	/// <summary>Creates a margin whose icon takes the brush of a key of its own until a brush is assigned.</summary>
 	/// <param name="iconBrushKey">

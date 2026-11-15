@@ -12,8 +12,8 @@
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="MergePanelBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="MergePanelSplitterBackground" Color="#E5E5E5" />
-			<SolidColorBrush x:Key="MergePanelTitleBackground" Color="#F3F3F3" />
-			<SolidColorBrush x:Key="MergePanelTitleForeground" Color="#616161" />
+			<SolidColorBrush x:Key="MergePanelCaptionBackground" Color="#F3F3F3" />
+			<SolidColorBrush x:Key="MergePanelCaptionForeground" Color="#616161" />
 			<SolidColorBrush x:Key="MergePanelConflictLineBrush" Color="#40D29922" />
 			<SolidColorBrush x:Key="MergePanelResolvedLineBrush" Color="#281F6FEB" />
 		</ResourceDictionary>
@@ -21,8 +21,8 @@
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="MergePanelBackground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="MergePanelSplitterBackground" Color="#3C3C3C" />
-			<SolidColorBrush x:Key="MergePanelTitleBackground" Color="#252526" />
-			<SolidColorBrush x:Key="MergePanelTitleForeground" Color="#CCCCCC" />
+			<SolidColorBrush x:Key="MergePanelCaptionBackground" Color="#252526" />
+			<SolidColorBrush x:Key="MergePanelCaptionForeground" Color="#CCCCCC" />
 			<SolidColorBrush x:Key="MergePanelConflictLineBrush" Color="#50D29922" />
 			<SolidColorBrush x:Key="MergePanelResolvedLineBrush" Color="#382F81F7" />
 		</ResourceDictionary>
@@ -30,8 +30,8 @@
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="MergePanelBackground" Color="#000000" />
 			<SolidColorBrush x:Key="MergePanelSplitterBackground" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="MergePanelTitleBackground" Color="#000000" />
-			<SolidColorBrush x:Key="MergePanelTitleForeground" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="MergePanelCaptionBackground" Color="#000000" />
+			<SolidColorBrush x:Key="MergePanelCaptionForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="MergePanelConflictLineBrush" Color="#66FF8000" />
 			<SolidColorBrush x:Key="MergePanelResolvedLineBrush" Color="#401AEBFF" />
 		</ResourceDictionary>
@@ -45,8 +45,8 @@
 					<Grid.Styles>
 						<Style Selector="TextBlock.title">
 							<Setter Property="Padding" Value="6,2,6,2" />
-							<Setter Property="Background" Value="{DynamicResource MergePanelTitleBackground}" />
-							<Setter Property="Foreground" Value="{DynamicResource MergePanelTitleForeground}" />
+							<Setter Property="Background" Value="{DynamicResource MergePanelCaptionBackground}" />
+							<Setter Property="Foreground" Value="{DynamicResource MergePanelCaptionForeground}" />
 						</Style>
 					</Grid.Styles>
 

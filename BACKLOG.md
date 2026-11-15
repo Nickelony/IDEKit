@@ -213,8 +213,6 @@ no counterpart is ignored and logged once for the file, and a malformed file fai
 error. TextMateSharp, which the TextMate binding references, reads theme files already; check whether its reader
 covers the include and the comments before writing one.
 
-Depends on THEMING-4, for the key names.
-
 Done when a dark and a light theme file of Visual Studio Code color the text, the tokens, the gutter, the
 selection, the find matches and the diagnostics in both sample heads, tests pin the include, the alpha, the
 defaults of each `type` and the error position, and the catalog lists the imported themes.
@@ -448,17 +446,6 @@ No local Windows run has been able to create a link; the hosted Windows runner m
 administrator.
 
 Done when a run that may create links passes those tests.
-
-### THEMING-4 - One property word and one state position in every resource key
-**Value 30 · M · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
-
-The key rule is `{Owner}{Element}{Property}{State}`, but the state is not always last
-(`FindMatchRendererCurrentMatchBrush`, `QuickPickBoxRowOpacityDimmed`), an enum value is a suffix in the chat
-keys and a prefix in the message box keys, one concept has several words (Secondary and Muted, Row and
-ListItem, Chrome, Frame and Window), and `LineStatusIconMarginBaseIconBrush` carries `Base` into a host-facing
-key. Each rename is cheap before publication and breaks a host theme after it.
-
-Done when every key follows one word per concept and the state last, and a guard rejects the forms above.
 
 ### REPO-10 - Adopt the 120-column documentation width
 **Value 20 · S · docs · Repository**

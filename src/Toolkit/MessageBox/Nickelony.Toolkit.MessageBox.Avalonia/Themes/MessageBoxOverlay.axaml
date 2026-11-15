@@ -6,22 +6,22 @@
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="MessageBoxOverlayBackground" Color="#59000000" />
-			<SolidColorBrush x:Key="MessageBoxOverlayChromeBackground" Color="#F0F0F0" />
-			<SolidColorBrush x:Key="MessageBoxOverlayChromeBorderBrush" Color="#A0A0A0" />
+			<SolidColorBrush x:Key="MessageBoxOverlayFrameBackground" Color="#F0F0F0" />
+			<SolidColorBrush x:Key="MessageBoxOverlayFrameBorderBrush" Color="#A0A0A0" />
 			<SolidColorBrush x:Key="MessageBoxOverlayCaptionForeground" Color="#1E1E1E" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="MessageBoxOverlayBackground" Color="#99000000" />
-			<SolidColorBrush x:Key="MessageBoxOverlayChromeBackground" Color="#333337" />
-			<SolidColorBrush x:Key="MessageBoxOverlayChromeBorderBrush" Color="#555555" />
+			<SolidColorBrush x:Key="MessageBoxOverlayFrameBackground" Color="#333337" />
+			<SolidColorBrush x:Key="MessageBoxOverlayFrameBorderBrush" Color="#555555" />
 			<SolidColorBrush x:Key="MessageBoxOverlayCaptionForeground" Color="#D4D4D4" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="MessageBoxOverlayBackground" Color="#CC000000" />
-			<SolidColorBrush x:Key="MessageBoxOverlayChromeBackground" Color="#000000" />
-			<SolidColorBrush x:Key="MessageBoxOverlayChromeBorderBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="MessageBoxOverlayFrameBackground" Color="#000000" />
+			<SolidColorBrush x:Key="MessageBoxOverlayFrameBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="MessageBoxOverlayCaptionForeground" Color="#FFFFFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
@@ -36,8 +36,8 @@
 					<Border
 						HorizontalAlignment="Center"
 						VerticalAlignment="Center"
-						Background="{DynamicResource MessageBoxOverlayChromeBackground}"
-						BorderBrush="{DynamicResource MessageBoxOverlayChromeBorderBrush}"
+						Background="{DynamicResource MessageBoxOverlayFrameBackground}"
+						BorderBrush="{DynamicResource MessageBoxOverlayFrameBorderBrush}"
 						BorderThickness="1"
 					>
 						<DockPanel>

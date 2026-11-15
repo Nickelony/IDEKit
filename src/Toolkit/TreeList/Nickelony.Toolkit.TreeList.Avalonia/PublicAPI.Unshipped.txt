@@ -35,7 +35,7 @@ static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowEleme
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementBorderThickness.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementForeground.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementForegroundSelected.get -> string!
-static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementSecondaryForeground.get -> string!
+static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementMutedForeground.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewBackground.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewBorderBrush.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListViewBorderThickness.get -> string!

@@ -32,7 +32,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// only the matches in the visible lines, so the cost follows the screen and not the document. It draws below the selection, so the selected
 /// current match shows through the selection brush. The matches are offsets of the text the controller holds, and a pass clamps them to the document,
 /// so a match list that lags behind an edit paints at most a stale highlight until the controller evaluates again. Both fills come from the keys
-/// <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/> and <see cref="EditorResourceKeys.FindMatchRendererCurrentMatchBrush"/>,
+/// <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/> and <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>,
 /// which the text view resolves, so a switch of the theme variant repaints the view. A brush that the host assigns outranks its key.
 /// The renderer is single-threaded, so call its members from the thread that owns the view.
 /// </remarks>
@@ -67,7 +67,7 @@ public sealed class FindMatchRenderer : IBackgroundRenderer
 		_textView = textView;
 
 		_matchSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.FindMatchRendererMatchBrush, s_fallbackMatchBrush);
-		_currentMatchSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.FindMatchRendererCurrentMatchBrush, s_fallbackCurrentMatchBrush);
+		_currentMatchSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.FindMatchRendererMatchBrushCurrent, s_fallbackCurrentMatchBrush);
 
 		controller.Changed += (_, _) => _textView.InvalidateLayer(Layer);
 		_matchSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
@@ -88,7 +88,7 @@ public sealed class FindMatchRenderer : IBackgroundRenderer
 
 	/// <summary>The brush that fills the current match instead of <see cref="MatchBrush"/>.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.FindMatchRendererCurrentMatchBrush"/>.
+	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]

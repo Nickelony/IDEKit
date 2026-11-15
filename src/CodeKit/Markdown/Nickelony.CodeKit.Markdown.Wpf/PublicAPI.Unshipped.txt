@@ -30,8 +30,8 @@ Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.MarkdownTheme.set -> void
 Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys
 override Nickelony.CodeKit.Markdown.Wpf.ChatTranscriptView.OnApplyTemplate() -> void
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewBackground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundSystem.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundUser.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewSystemMessageBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewUserMessageBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessageBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessageBorderThickness.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.ChatTranscriptViewMessageCornerRadius.get -> System.Windows.ComponentResourceKey!

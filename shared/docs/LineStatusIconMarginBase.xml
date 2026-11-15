@@ -22,7 +22,7 @@
 			<para>
 			  The properties are registered here so sibling margins share one implementation. While no brush is assigned, the icon takes the brush of a theme key
 			  that the margin resolves through itself, so a switch of the theme variant repaints it: a derived margin passes its own key to the constructor, and
-			  a margin that passes none takes <see cref="EditorResourceKeys.LineStatusIconMarginBaseIconBrush" />. The reserved width and the marker scale are inherited
+			  a margin that passes none takes <see cref="EditorResourceKeys.LineStatusIconMarginIconBrush" />. The reserved width and the marker scale are inherited
 			  from <see cref="LineStatusMarginBase" /> and follow the margin's font size.
 			</para>
 		</member>

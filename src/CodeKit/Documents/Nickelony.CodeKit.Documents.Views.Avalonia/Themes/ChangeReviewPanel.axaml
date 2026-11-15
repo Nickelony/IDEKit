@@ -21,8 +21,8 @@
 			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#C8C8C8" />
-			<SolidColorBrush x:Key="ChangeReviewPanelListItemBackgroundSelected" Color="#CCE4F7" />
-			<SolidColorBrush x:Key="ChangeReviewPanelListItemForegroundSelected" Color="#1E1E1E" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListRowBackgroundSelected" Color="#CCE4F7" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListRowForegroundSelected" Color="#1E1E1E" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
@@ -36,8 +36,8 @@
 			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#252526" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#454545" />
-			<SolidColorBrush x:Key="ChangeReviewPanelListItemBackgroundSelected" Color="#094771" />
-			<SolidColorBrush x:Key="ChangeReviewPanelListItemForegroundSelected" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListRowBackgroundSelected" Color="#094771" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListRowForegroundSelected" Color="#FFFFFF" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
@@ -51,8 +51,8 @@
 			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#000000" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="ChangeReviewPanelListItemBackgroundSelected" Color="#1AEBFF" />
-			<SolidColorBrush x:Key="ChangeReviewPanelListItemForegroundSelected" Color="#000000" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListRowBackgroundSelected" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ChangeReviewPanelListRowForegroundSelected" Color="#000000" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 
@@ -88,8 +88,8 @@
 							<Setter Property="BorderThickness" Value="1" />
 						</Style>
 						<Style Selector="ListBox.documents ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListItemBackgroundSelected}" />
-							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListItemForegroundSelected}" />
+							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListRowBackgroundSelected}" />
+							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListRowForegroundSelected}" />
 						</Style>
 					</Grid.Styles>
 

@@ -3,17 +3,17 @@
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="FindMatchRendererMatchBrush" Color="#60E2A52C" />
-			<SolidColorBrush x:Key="FindMatchRendererCurrentMatchBrush" Color="#B0F58220" />
+			<SolidColorBrush x:Key="FindMatchRendererMatchBrushCurrent" Color="#B0F58220" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="FindMatchRendererMatchBrush" Color="#66EA5C00" />
-			<SolidColorBrush x:Key="FindMatchRendererCurrentMatchBrush" Color="#B3EA5C00" />
+			<SolidColorBrush x:Key="FindMatchRendererMatchBrushCurrent" Color="#B3EA5C00" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="FindMatchRendererMatchBrush" Color="#661AEBFF" />
-			<SolidColorBrush x:Key="FindMatchRendererCurrentMatchBrush" Color="#CC1AEBFF" />
+			<SolidColorBrush x:Key="FindMatchRendererMatchBrushCurrent" Color="#CC1AEBFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

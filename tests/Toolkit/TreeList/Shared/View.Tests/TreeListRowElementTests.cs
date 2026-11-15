@@ -110,7 +110,7 @@ public sealed class TreeListRowElementTests
 	public void TheDarkTheme_GivesTheDarkValuesOfTheKeys()
 	{
 		AssertValue(TreeListResourceKeys.TreeListRowElementForeground, "Dark", Color.FromRgb(0xD4, 0xD4, 0xD4));
-		AssertValue(TreeListResourceKeys.TreeListRowElementSecondaryForeground, "Dark", Color.FromRgb(0x8C, 0x8C, 0x8C));
+		AssertValue(TreeListResourceKeys.TreeListRowElementMutedForeground, "Dark", Color.FromRgb(0x8C, 0x8C, 0x8C));
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelected, "Dark", Color.FromRgb(0x09, 0x4F, 0x8B));
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive, "Dark", Color.FromRgb(0x3A, 0x3D, 0x41));
 		AssertValue(TreeListResourceKeys.TreeListRowElementBorderBrushCurrent, "Dark", Color.FromRgb(0x00, 0x7F, 0xD4));
@@ -130,7 +130,7 @@ public sealed class TreeListRowElementTests
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive, "HighContrast", Color.FromRgb(0x66, 0x66, 0x66));
 #else
 		AssertValue(TreeListResourceKeys.TreeListRowElementForeground, "Classic", SystemColors.WindowTextColor);
-		AssertValue(TreeListResourceKeys.TreeListRowElementSecondaryForeground, "Classic", SystemColors.GrayTextColor);
+		AssertValue(TreeListResourceKeys.TreeListRowElementMutedForeground, "Classic", SystemColors.GrayTextColor);
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelected, "Classic", SystemColors.HighlightColor);
 		AssertValue(TreeListResourceKeys.TreeListRowElementForegroundSelected, "Classic", SystemColors.HighlightTextColor);
 		AssertValue(TreeListResourceKeys.TreeListViewBackground, "Classic", SystemColors.WindowColor);

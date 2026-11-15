@@ -113,8 +113,8 @@ static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxCo
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayBackground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayChromeBackground.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayChromeBorderBrush.get -> string!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayFrameBackground.get -> string!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayFrameBorderBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.ThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.DefaultOptions.get -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.DefaultOptions.set -> void

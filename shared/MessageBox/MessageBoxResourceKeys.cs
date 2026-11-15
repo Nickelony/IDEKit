@@ -73,12 +73,12 @@ public static class MessageBoxResourceKeys
 	public static ResourceKey MessageBoxOverlayBackground { get; } = Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayBackground));
 
 	/// <summary>The background of the frame and the caption of an overlay box.</summary>
-	public static ResourceKey MessageBoxOverlayChromeBackground { get; } =
-		Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayChromeBackground));
+	public static ResourceKey MessageBoxOverlayFrameBackground { get; } =
+		Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayFrameBackground));
 
 	/// <summary>The border brush of the frame of an overlay box.</summary>
-	public static ResourceKey MessageBoxOverlayChromeBorderBrush { get; } =
-		Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayChromeBorderBrush));
+	public static ResourceKey MessageBoxOverlayFrameBorderBrush { get; } =
+		Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayFrameBorderBrush));
 
 	/// <summary>The text color of the caption of an overlay box.</summary>
 	public static ResourceKey MessageBoxOverlayCaptionForeground { get; } =

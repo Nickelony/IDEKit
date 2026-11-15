@@ -6,7 +6,7 @@
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#1E1E1E" />
-			<SolidColorBrush x:Key="TreeListRowElementSecondaryForeground" Color="#767676" />
+			<SolidColorBrush x:Key="TreeListRowElementMutedForeground" Color="#767676" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#0078D4" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#E0E0E0" />
 			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#FFFFFF" />
@@ -15,7 +15,7 @@
 
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#D4D4D4" />
-			<SolidColorBrush x:Key="TreeListRowElementSecondaryForeground" Color="#8C8C8C" />
+			<SolidColorBrush x:Key="TreeListRowElementMutedForeground" Color="#8C8C8C" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#094F8B" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#3A3D41" />
 			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#FFFFFF" />
@@ -24,7 +24,7 @@
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="TreeListRowElementSecondaryForeground" Color="#3FF23F" />
+			<SolidColorBrush x:Key="TreeListRowElementMutedForeground" Color="#3FF23F" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#666666" />
 			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#000000" />
@@ -57,11 +57,11 @@
 		</Setter>
 
 		<Style Selector="^ /template/ TextBlock#PART_Expander">
-			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementSecondaryForeground}" />
+			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementMutedForeground}" />
 		</Style>
 
 		<Style Selector="^:muted">
-			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementSecondaryForeground}" />
+			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementMutedForeground}" />
 			<Setter Property="FontStyle" Value="Italic" />
 		</Style>
 

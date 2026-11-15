@@ -34,8 +34,8 @@ static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.ChangeRev
 static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.ChangeReviewPanelListBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.ChangeReviewPanelListBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.ChangeReviewPanelListForeground.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.ChangeReviewPanelListItemBackgroundSelected.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.ChangeReviewPanelListItemForegroundSelected.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.CodeKit.Documents.Views.Wpf.DocumentViewsResourceKeys.LightThemeUri.get -> System.Uri!
 static readonly Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.HasSeveralDocumentsProperty -> System.Windows.DependencyProperty!

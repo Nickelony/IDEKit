@@ -17,8 +17,8 @@
 						<Border
 							HorizontalAlignment="Center"
 							VerticalAlignment="Center"
-							Background="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxOverlayChromeBackground}}"
-							BorderBrush="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxOverlayChromeBorderBrush}}"
+							Background="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxOverlayFrameBackground}}"
+							BorderBrush="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxOverlayFrameBorderBrush}}"
 							BorderThickness="1"
 							SnapsToDevicePixels="True"
 						>

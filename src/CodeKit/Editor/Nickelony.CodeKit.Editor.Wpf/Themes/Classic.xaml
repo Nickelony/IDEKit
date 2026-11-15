@@ -41,7 +41,7 @@
 
 	<!-- FindMatchRenderer: the fills are translucent, so the text under them stays readable. -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindMatchRendererMatchBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.4" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindMatchRendererCurrentMatchBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.8" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FindMatchRendererMatchBrushCurrent}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.8" />
 
 	<!-- DiffPanel: an added line takes the highlight and a removed line the window text color, translucent at most as far as the text color still reads on the fill and the fill still differs from the window. -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelBackground}" Color="{x:Static SystemColors.WindowColor}" />
@@ -55,8 +55,8 @@
 	<!-- MergePanel -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelSplitterBackground}" Color="{x:Static SystemColors.ControlDarkColor}" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelTitleBackground}" Color="{x:Static SystemColors.ControlColor}" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelTitleForeground}" Color="{x:Static SystemColors.ControlTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelCaptionBackground}" Color="{x:Static SystemColors.ControlColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelCaptionForeground}" Color="{x:Static SystemColors.ControlTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelConflictLineBrush}" Color="{x:Static SystemColors.HotTrackColor}" Opacity="0.45" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.MergePanelResolvedLineBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.45" />
 
@@ -94,7 +94,7 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.ChangeMarkerMarginMarkerBrush}" Color="{x:Static SystemColors.HighlightColor}" />
 
 	<!-- LineStatusIconMarginBase -->
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.LineStatusIconMarginBaseIconBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.LineStatusIconMarginIconBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
 
 	<!-- FoldingChevronMargin -->
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.FoldingChevronMarginBrush}" Color="{x:Static SystemColors.GrayTextColor}" />

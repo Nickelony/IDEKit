@@ -19,7 +19,7 @@
 
 	<!-- MessageBoxOverlay -->
 	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayBackground}" Color="{x:Static SystemColors.WindowColor}" Opacity="0.7" />
-	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayChromeBackground}" Color="{x:Static SystemColors.WindowColor}" />
-	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayChromeBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayFrameBackground}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayFrameBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
 	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 </ResourceDictionary>

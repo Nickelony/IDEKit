@@ -49,11 +49,11 @@ public sealed partial class LooklessParityGuardTests
 		{
 			if (!declared.Contains(key))
 				violations.Add($"The row of {key} names a key that no holder declares.");
-			else if (!key.StartsWith(surface, StringComparison.Ordinal))
+			else if (!key.StartsWith(OwnerPrefix(surface), StringComparison.Ordinal))
 				violations.Add($"The row of {key} names the surface {surface}, which the key does not start with.");
 		}
 
-		foreach (string key in declared.Where(key => !listed.Contains(key) && surfaces.Any(surface => key.StartsWith(surface, StringComparison.Ordinal))).Order(StringComparer.Ordinal))
+		foreach (string key in declared.Where(key => !listed.Contains(key) && surfaces.Any(surface => key.StartsWith(OwnerPrefix(surface), StringComparison.Ordinal))).Order(StringComparer.Ordinal))
 			violations.Add($"The key {key} belongs to a surface of the table and has no row.");
 
 		Assert.IsEmpty(violations, "The key table of the ThemingGuide leaves the holders:" + Environment.NewLine + string.Join(Environment.NewLine, violations));

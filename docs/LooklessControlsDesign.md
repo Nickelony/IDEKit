@@ -243,18 +243,37 @@ engine reflects it:
 One key is one string in both engines, built as `{Owner}{Element}{Property}{State}` in Pascal case with no
 separator:
 
-- `{Owner}` is the name of the public type that owns the value. It is the control whose template or render
+- `{Owner}` is the name of the public type that owns the value, without a trailing `Base`, so the keys of
+  `LineStatusIconMarginBase` start with `LineStatusIconMargin`. It is the control whose template or render
   pass reads the value, or, for a value several types read, the one type that holds the value's home, such as
   `DiffPanel` for the tints of the diff. An internal control names the public control that creates it, so the
   message elements of the chat transcript use `ChatTranscriptView`.
 - `{Element}` is an optional name for the part, item or mark that the value styles, such as `Input`, `Row` or
-  `Error`.
-- `{Property}` is the property the value sets: `Background`, `Foreground`, `BorderBrush`, `BorderThickness`,
-  `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness`, `Radius` or `Geometry`.
-- `{State}` is an optional state name in Pascal case.
+  `Error`. A kind that a control draws side by side, such as a severity, an icon kind or a message role, is
+  part of the element and stands before the property, as in `OverviewRulerErrorBrush` and
+  `ChatTranscriptViewUserMessageBackground`.
+- `{Property}` is the property the value sets, named as the engine names it, and one of `Background`,
+  `Foreground`, `BorderBrush`, `BorderThickness`, `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness`,
+  `Radius`, `Geometry`, `MaxWidth` or `Style`.
+- `{State}` is an optional condition that a part is in at one time, and it is always the last word: `Hover`,
+  `Pressed`, `Selected`, `Checked`, `Active`, `Inactive`, `Current`, `Disabled`, `Dimmed`, `Problem`, `Error` or
+  `Warning`. A key may carry two, as `TreeListRowElementBackgroundSelectedInactive` does. `Error` and `Warning`
+  are a state after the property, as in `TreeListViewEditBorderBrushError`, and a kind before it, and the
+  element `CurrentLine` is no state.
 
 Examples: `QuickPickBoxBackground`, `QuickPickBoxRowBackgroundSelected`, `TreeListRowElementBackgroundSelected`,
-`OverviewRulerErrorBrush`, `DiffPanelAddedLineBrush`.
+`OverviewRulerErrorBrush`, `DiffPanelAddedLineBrush`, `FindMatchRendererMatchBrushCurrent`.
+
+One word names one concept in every key. A type name is no key word, so `FeaturePopupChrome` still owns keys
+that start with it. `LooklessParityGuardTests` reads the property words, the state words and this table from
+this section.
+
+| Use | Instead of |
+| --- | --- |
+| `Muted` | `Secondary` |
+| `Row` | `ListItem` |
+| `Frame` | `Chrome` |
+| `Caption` | `Title` |
 
 - **WPF wraps the string in `ComponentResourceKey(typeof({Owner}), id)`.** A plain string is not reachable,
   and the type tells WPF which assembly's theme dictionary holds the key. One key has one owner type, because
@@ -626,7 +645,7 @@ A box has one content and two ways to show it. `MessageBoxPresentationMode` has 
   so. The overlay centers itself in the owner and uses the owner rule of the window: the given owner, the
   active window, then the main window or the single view.
 - **The overlay has keys of its own.** `MessageBoxOverlayBackground` is the dimming brush, the standard
-  `Background` of the overlay, and `MessageBoxOverlayChromeBackground`, `MessageBoxOverlayChromeBorderBrush` and
+  `Background` of the overlay, and `MessageBoxOverlayFrameBackground`, `MessageBoxOverlayFrameBorderBrush` and
   `MessageBoxOverlayCaptionForeground` style the frame and the caption. Every variant defines them,
   HighContrast included, and the dimming brush is translucent so the owner stays readable behind the box.
 - **Focus stays inside the box.** The overlay swallows pointer input over the owner, cycles Tab within the

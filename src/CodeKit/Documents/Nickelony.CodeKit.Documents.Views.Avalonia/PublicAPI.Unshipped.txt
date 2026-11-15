@@ -33,8 +33,8 @@ static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.Chan
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListBackground.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListBorderBrush.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListForeground.get -> string!
-static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListItemBackgroundSelected.get -> string!
-static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListItemForegroundSelected.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ThemeUri.get -> System.Uri!
 static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.HasSeveralDocumentsProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel!, bool>!
 static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.StatusTextProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel!, string!>!

@@ -191,7 +191,7 @@ every color key below, so a host overrides one by name as [Change a few keys](#c
 | `BracketPairColorizer` | `BracketPairColorizerMatchBrush` | The background of the bracket at the caret and its partner |
 | `BookmarkMargin` | `BookmarkMarginIconBrush` | The fill of the bookmark icon |
 | `ChangeMarkerMargin` | `ChangeMarkerMarginMarkerBrush` | The fill of the bar that marks a changed line |
-| `LineStatusIconMarginBase` | `LineStatusIconMarginBaseIconBrush` | The fill of the icon of a line-status margin that has no key of its own |
+| `LineStatusIconMarginBase` | `LineStatusIconMarginIconBrush` | The fill of the icon of a line-status margin that has no key of its own |
 | `FoldingChevronMargin` | `FoldingChevronMarginBrush` | The color of the fold chevrons |
 | `FoldingChevronMargin` | `FoldingChevronMarginThickness` | The thickness of the stroke of the fold chevrons, in device-independent pixels |
 | `DocumentHighlightRenderer` | `DocumentHighlightRendererTextBrush` | The fill of an occurrence of the symbol at the caret that is plain text, or whose use is not known |

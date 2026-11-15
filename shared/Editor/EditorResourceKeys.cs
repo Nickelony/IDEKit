@@ -147,7 +147,7 @@ public static class EditorResourceKeys
 	public static ResourceKey FindMatchRendererMatchBrush { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererMatchBrush));
 
 	/// <summary>The fill of the current find match.</summary>
-	public static ResourceKey FindMatchRendererCurrentMatchBrush { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererCurrentMatchBrush));
+	public static ResourceKey FindMatchRendererMatchBrushCurrent { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererMatchBrushCurrent));
 
 	/// <summary>The background of the diff panel, which shows around its editors.</summary>
 	public static ResourceKey DiffPanelBackground { get; } = Create(typeof(DiffPanel), nameof(DiffPanelBackground));
@@ -179,10 +179,10 @@ public static class EditorResourceKeys
 	public static ResourceKey MergePanelSplitterBackground { get; } = Create(typeof(MergePanel), nameof(MergePanelSplitterBackground));
 
 	/// <summary>The background of the caption above an editor of a merge.</summary>
-	public static ResourceKey MergePanelTitleBackground { get; } = Create(typeof(MergePanel), nameof(MergePanelTitleBackground));
+	public static ResourceKey MergePanelCaptionBackground { get; } = Create(typeof(MergePanel), nameof(MergePanelCaptionBackground));
 
 	/// <summary>The color of the text of the caption above an editor of a merge.</summary>
-	public static ResourceKey MergePanelTitleForeground { get; } = Create(typeof(MergePanel), nameof(MergePanelTitleForeground));
+	public static ResourceKey MergePanelCaptionForeground { get; } = Create(typeof(MergePanel), nameof(MergePanelCaptionForeground));
 
 	/// <summary>The background of the lines of a conflict that a merge has no decision for.</summary>
 	public static ResourceKey MergePanelConflictLineBrush { get; } = Create(typeof(MergePanel), nameof(MergePanelConflictLineBrush));
@@ -272,7 +272,7 @@ public static class EditorResourceKeys
 	public static ResourceKey ChangeMarkerMarginMarkerBrush { get; } = Create(typeof(ChangeMarkerMargin), nameof(ChangeMarkerMarginMarkerBrush));
 
 	/// <summary>The fill of the icon of a line-status margin that has no key of its own.</summary>
-	public static ResourceKey LineStatusIconMarginBaseIconBrush { get; } = Create(typeof(LineStatusIconMarginBase), nameof(LineStatusIconMarginBaseIconBrush));
+	public static ResourceKey LineStatusIconMarginIconBrush { get; } = Create(typeof(LineStatusIconMarginBase), nameof(LineStatusIconMarginIconBrush));
 
 	/// <summary>The color of the fold chevrons.</summary>
 	public static ResourceKey FoldingChevronMarginBrush { get; } = Create(typeof(FoldingChevronMargin), nameof(FoldingChevronMarginBrush));
@@ -312,11 +312,14 @@ public static class EditorResourceKeys
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIA
 
-	// A key starts with the name of its owner, so the owner of a key can be read from the key itself.
+	// A key starts with the name of its owner, so the owner of a key can be read from the key itself. A base type lends the key its name without
+	// the suffix Base, so a host never meets the name of a base class in a key.
 	private static ResourceKey Create(Type owner, string id)
 	{
-		if (!id.StartsWith(owner.Name, StringComparison.Ordinal))
-			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{owner.Name}'.", nameof(id));
+		string prefix = owner.Name.EndsWith("Base", StringComparison.Ordinal) ? owner.Name[..^"Base".Length] : owner.Name;
+
+		if (!id.StartsWith(prefix, StringComparison.Ordinal))
+			throw new ArgumentException($"The key '{id}' does not start with the name of its owner '{prefix}'.", nameof(id));
 
 #if AVALONIA
 		return id;

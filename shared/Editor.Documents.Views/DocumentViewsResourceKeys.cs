@@ -52,10 +52,10 @@ public static class DocumentViewsResourceKeys
 	public static ResourceKey ChangeReviewPanelListBorderBrush { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListBorderBrush));
 
 	/// <summary>The background of the selected document of the list.</summary>
-	public static ResourceKey ChangeReviewPanelListItemBackgroundSelected { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListItemBackgroundSelected));
+	public static ResourceKey ChangeReviewPanelListRowBackgroundSelected { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowBackgroundSelected));
 
 	/// <summary>The color of the text of the selected document of the list.</summary>
-	public static ResourceKey ChangeReviewPanelListItemForegroundSelected { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListItemForegroundSelected));
+	public static ResourceKey ChangeReviewPanelListRowForegroundSelected { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowForegroundSelected));
 
 #if AVALONIA
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>

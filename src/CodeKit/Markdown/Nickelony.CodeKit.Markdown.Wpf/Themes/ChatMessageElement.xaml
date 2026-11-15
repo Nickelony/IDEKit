@@ -32,10 +32,10 @@
 					</Border>
 					<ControlTemplate.Triggers>
 						<Trigger Property="Role" Value="User">
-							<Setter TargetName="Frame" Property="Background" Value="{DynamicResource {x:Static local:MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundUser}}" />
+							<Setter TargetName="Frame" Property="Background" Value="{DynamicResource {x:Static local:MarkdownResourceKeys.ChatTranscriptViewUserMessageBackground}}" />
 						</Trigger>
 						<Trigger Property="Role" Value="System">
-							<Setter TargetName="Frame" Property="Background" Value="{DynamicResource {x:Static local:MarkdownResourceKeys.ChatTranscriptViewMessageBackgroundSystem}}" />
+							<Setter TargetName="Frame" Property="Background" Value="{DynamicResource {x:Static local:MarkdownResourceKeys.ChatTranscriptViewSystemMessageBackground}}" />
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
