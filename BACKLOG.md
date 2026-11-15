@@ -139,8 +139,6 @@ files at once shows the tree listing them.
 ### REPO-37 - Run the documentation pass over the comments and pages
 **Value 45 · XL · docs · Repository**
 
-Depends on: REPO-10, so each block wraps once at its final width.
-
 AGENTS.md "Documentation" and `docs/DocStyleGuide.md` state the rules, and the tree does not follow them yet.
 `DocumentationReportTests` lists the runs past a length aim, counted in words, and the text that still says
 "a person" for "the user". `SummaryReportTests` lists the summaries that repeat the name of their member and
@@ -206,16 +204,6 @@ No local Windows run has been able to create a link; the hosted Windows runner m
 administrator.
 
 Done when a run that may create links passes those tests.
-
-### REPO-10 - Adopt the 120-column documentation width
-**Value 20 · S · docs · Repository**
-
-Stanza's own `.editorconfig` sets `stanza_doc_max_line_length = 120`. This tree leaves that key unset, so
-documentation comments wrap at `stanza_max_line_length`. Adopting 120 rewraps most doc comments, so make the
-change on its own, apart from any wording change.
-
-Done when `.editorconfig` sets `stanza_doc_max_line_length`, and a `./format.ps1` run after the change alters
-no documentation comment.
 
 ## Plan for 1.1
 
