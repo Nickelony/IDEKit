@@ -398,6 +398,31 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.ColorSpaces: ColorChannel",
+			"scenario: A host names the channel that a slider of its own edits, and reads or writes it on a color with GetChannel and WithChannel (ColorPickerDesign)."
+		),
+
+		(
+			"Toolkit.ColorSpaces: ColorPalette",
+			"scenario: A host supplies the palettes that a picker shows and keeps the custom slots of a user (ColorPickerDesign)."
+		),
+
+		(
+			"Toolkit.ColorSpaces: HslColor",
+			"scenario: A host writes or reads a color as hue, saturation and lightness, as a style sheet does (ColorPickerDesign)."
+		),
+
+		(
+			"Toolkit.ColorSpaces: HsvColor",
+			"scenario: A host edits a color as hue, saturation and value with a control of its own (ColorPickerDesign)."
+		),
+
+		(
+			"Toolkit.ColorSpaces: RgbColor",
+			"scenario: A host converts a color with channels above 1 between the picker and the colors of its renderer (ColorPickerDesign)."
+		),
+
+		(
 			"Toolkit.MessageBox.Wpf: MessageBoxOverlay",
 			"scenario: A WPF host retemplates the frame and the caption of the overlay that shows a box inside its owner window (MessageBoxGuide)."
 		),

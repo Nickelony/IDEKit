@@ -174,6 +174,12 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
+				"The color model that a color picker edits: a component of a color, named as color editors name it, and a list of color slots, named as painting programs name theirs.",
+				"Channel",
+				"Palette"
+			),
+
+			.. Nouns(
 				"The parts of a message box, named as the Windows message box names them: the window, its buttons and icon, the texts of the buttons, and the keys a button answers.",
 				"Button",
 				"Buttons",

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Dependency-free color value for any caller: eight-bit alpha, red, green and blue channels with hexadecimal parsing, luma and blending, independent of any UI toolkit.</Description>
-		<PackageTags>color;argb;hex;blending;nickelony</PackageTags>
+		<Description>Dependency-free colors for any caller: an eight-bit ARGB value with hexadecimal parsing and formatting, luma and blending, the RGB, HSV and HSL models with an alpha channel, hue that survives a gray and an intensity split for high-dynamic-range colors, and palettes of color slots, independent of any UI toolkit.</Description>
+		<PackageTags>color;argb;rgb;hsv;hsl;hex;blending;palette;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 </Project>

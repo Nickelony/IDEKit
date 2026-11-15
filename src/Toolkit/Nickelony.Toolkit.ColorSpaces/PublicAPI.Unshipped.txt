@@ -13,13 +13,98 @@ Nickelony.Toolkit.ColorSpaces.ArgbColor.G.init -> void
 Nickelony.Toolkit.ColorSpaces.ArgbColor.GetLuma() -> double
 Nickelony.Toolkit.ColorSpaces.ArgbColor.R.get -> byte
 Nickelony.Toolkit.ColorSpaces.ArgbColor.R.init -> void
+Nickelony.Toolkit.ColorSpaces.ArgbColor.ToHex(bool includeAlpha = true) -> string!
+Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorSpaces.ColorChannel.Alpha = 6 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorSpaces.ColorChannel.Blue = 5 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorSpaces.ColorChannel.Green = 4 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorSpaces.ColorChannel.Hue = 0 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorSpaces.ColorChannel.Red = 3 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorSpaces.ColorChannel.Saturation = 1 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorSpaces.ColorChannel.Value = 2 -> Nickelony.Toolkit.ColorSpaces.ColorChannel
+Nickelony.Toolkit.ColorSpaces.ColorPalette
+Nickelony.Toolkit.ColorSpaces.ColorPalette.Changed -> System.EventHandler?
+Nickelony.Toolkit.ColorSpaces.ColorPalette.ColorPalette(string! name, System.Collections.Generic.IEnumerable<Nickelony.Toolkit.ColorSpaces.ArgbColor?>! slots, bool isEditable = false) -> void
+Nickelony.Toolkit.ColorSpaces.ColorPalette.IsEditable.get -> bool
+Nickelony.Toolkit.ColorSpaces.ColorPalette.Name.get -> string!
+Nickelony.Toolkit.ColorSpaces.ColorPalette.Replace(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.ColorSpaces.ArgbColor?>! slots) -> void
+Nickelony.Toolkit.ColorSpaces.ColorPalette.SetSlot(int index, Nickelony.Toolkit.ColorSpaces.ArgbColor? color) -> void
+Nickelony.Toolkit.ColorSpaces.ColorPalette.Slots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorSpaces.ArgbColor?>!
+Nickelony.Toolkit.ColorSpaces.HslColor
+Nickelony.Toolkit.ColorSpaces.HslColor.Alpha.get -> double
+Nickelony.Toolkit.ColorSpaces.HslColor.Alpha.init -> void
+Nickelony.Toolkit.ColorSpaces.HslColor.Deconstruct(out double Hue, out double Saturation, out double Lightness, out double Alpha) -> void
+Nickelony.Toolkit.ColorSpaces.HslColor.Equals(Nickelony.Toolkit.ColorSpaces.HslColor other) -> bool
+Nickelony.Toolkit.ColorSpaces.HslColor.HslColor() -> void
+Nickelony.Toolkit.ColorSpaces.HslColor.HslColor(double Hue, double Saturation, double Lightness, double Alpha = 1) -> void
+Nickelony.Toolkit.ColorSpaces.HslColor.Hue.get -> double
+Nickelony.Toolkit.ColorSpaces.HslColor.Hue.init -> void
+Nickelony.Toolkit.ColorSpaces.HslColor.Lightness.get -> double
+Nickelony.Toolkit.ColorSpaces.HslColor.Lightness.init -> void
+Nickelony.Toolkit.ColorSpaces.HslColor.Saturation.get -> double
+Nickelony.Toolkit.ColorSpaces.HslColor.Saturation.init -> void
+Nickelony.Toolkit.ColorSpaces.HslColor.ToHsv() -> Nickelony.Toolkit.ColorSpaces.HsvColor
+Nickelony.Toolkit.ColorSpaces.HslColor.ToRgb() -> Nickelony.Toolkit.ColorSpaces.RgbColor
+Nickelony.Toolkit.ColorSpaces.HsvColor
+Nickelony.Toolkit.ColorSpaces.HsvColor.Alpha.get -> double
+Nickelony.Toolkit.ColorSpaces.HsvColor.Alpha.init -> void
+Nickelony.Toolkit.ColorSpaces.HsvColor.Deconstruct(out double Hue, out double Saturation, out double Value, out double Alpha) -> void
+Nickelony.Toolkit.ColorSpaces.HsvColor.Equals(Nickelony.Toolkit.ColorSpaces.HsvColor other) -> bool
+Nickelony.Toolkit.ColorSpaces.HsvColor.GetChannel(Nickelony.Toolkit.ColorSpaces.ColorChannel channel) -> double
+Nickelony.Toolkit.ColorSpaces.HsvColor.HsvColor() -> void
+Nickelony.Toolkit.ColorSpaces.HsvColor.HsvColor(double Hue, double Saturation, double Value, double Alpha = 1) -> void
+Nickelony.Toolkit.ColorSpaces.HsvColor.Hue.get -> double
+Nickelony.Toolkit.ColorSpaces.HsvColor.Hue.init -> void
+Nickelony.Toolkit.ColorSpaces.HsvColor.Saturation.get -> double
+Nickelony.Toolkit.ColorSpaces.HsvColor.Saturation.init -> void
+Nickelony.Toolkit.ColorSpaces.HsvColor.ToHsl() -> Nickelony.Toolkit.ColorSpaces.HslColor
+Nickelony.Toolkit.ColorSpaces.HsvColor.ToRgb() -> Nickelony.Toolkit.ColorSpaces.RgbColor
+Nickelony.Toolkit.ColorSpaces.HsvColor.Value.get -> double
+Nickelony.Toolkit.ColorSpaces.HsvColor.Value.init -> void
+Nickelony.Toolkit.ColorSpaces.HsvColor.WithChannel(Nickelony.Toolkit.ColorSpaces.ColorChannel channel, double position) -> Nickelony.Toolkit.ColorSpaces.HsvColor
+Nickelony.Toolkit.ColorSpaces.RgbColor
+Nickelony.Toolkit.ColorSpaces.RgbColor.Alpha.get -> double
+Nickelony.Toolkit.ColorSpaces.RgbColor.Alpha.init -> void
+Nickelony.Toolkit.ColorSpaces.RgbColor.Blue.get -> double
+Nickelony.Toolkit.ColorSpaces.RgbColor.Blue.init -> void
+Nickelony.Toolkit.ColorSpaces.RgbColor.Deconstruct(out double Red, out double Green, out double Blue, out double Alpha) -> void
+Nickelony.Toolkit.ColorSpaces.RgbColor.Equals(Nickelony.Toolkit.ColorSpaces.RgbColor other) -> bool
+Nickelony.Toolkit.ColorSpaces.RgbColor.Green.get -> double
+Nickelony.Toolkit.ColorSpaces.RgbColor.Green.init -> void
+Nickelony.Toolkit.ColorSpaces.RgbColor.Red.get -> double
+Nickelony.Toolkit.ColorSpaces.RgbColor.Red.init -> void
+Nickelony.Toolkit.ColorSpaces.RgbColor.RgbColor() -> void
+Nickelony.Toolkit.ColorSpaces.RgbColor.RgbColor(double Red, double Green, double Blue, double Alpha = 1) -> void
+Nickelony.Toolkit.ColorSpaces.RgbColor.SplitIntensity(out double intensity) -> Nickelony.Toolkit.ColorSpaces.RgbColor
+Nickelony.Toolkit.ColorSpaces.RgbColor.ToArgb() -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+Nickelony.Toolkit.ColorSpaces.RgbColor.ToHsl(double achromaticHue = 0) -> Nickelony.Toolkit.ColorSpaces.HslColor
+Nickelony.Toolkit.ColorSpaces.RgbColor.ToHsv(double achromaticHue = 0) -> Nickelony.Toolkit.ColorSpaces.HsvColor
+Nickelony.Toolkit.ColorSpaces.RgbColor.WithIntensity(double intensity) -> Nickelony.Toolkit.ColorSpaces.RgbColor
 override Nickelony.Toolkit.ColorSpaces.ArgbColor.GetHashCode() -> int
+override Nickelony.Toolkit.ColorSpaces.HslColor.GetHashCode() -> int
+override Nickelony.Toolkit.ColorSpaces.HsvColor.GetHashCode() -> int
+override Nickelony.Toolkit.ColorSpaces.RgbColor.GetHashCode() -> int
 static Nickelony.Toolkit.ColorSpaces.ArgbColor.Black.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 static Nickelony.Toolkit.ColorSpaces.ArgbColor.Blend(Nickelony.Toolkit.ColorSpaces.ArgbColor first, Nickelony.Toolkit.ColorSpaces.ArgbColor second, double ratio) -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 static Nickelony.Toolkit.ColorSpaces.ArgbColor.FromRgb(byte r, byte g, byte b) -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 static Nickelony.Toolkit.ColorSpaces.ArgbColor.TryParse(string? text, out Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> bool
+static Nickelony.Toolkit.ColorSpaces.ArgbColor.TryParse(string? text, out Nickelony.Toolkit.ColorSpaces.ArgbColor color, out bool hasAlpha) -> bool
 static Nickelony.Toolkit.ColorSpaces.ArgbColor.White.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 static Nickelony.Toolkit.ColorSpaces.ArgbColor.operator !=(Nickelony.Toolkit.ColorSpaces.ArgbColor left, Nickelony.Toolkit.ColorSpaces.ArgbColor right) -> bool
 static Nickelony.Toolkit.ColorSpaces.ArgbColor.operator ==(Nickelony.Toolkit.ColorSpaces.ArgbColor left, Nickelony.Toolkit.ColorSpaces.ArgbColor right) -> bool
+static Nickelony.Toolkit.ColorSpaces.HslColor.operator !=(Nickelony.Toolkit.ColorSpaces.HslColor left, Nickelony.Toolkit.ColorSpaces.HslColor right) -> bool
+static Nickelony.Toolkit.ColorSpaces.HslColor.operator ==(Nickelony.Toolkit.ColorSpaces.HslColor left, Nickelony.Toolkit.ColorSpaces.HslColor right) -> bool
+static Nickelony.Toolkit.ColorSpaces.HsvColor.NormalizeHue(double hue) -> double
+static Nickelony.Toolkit.ColorSpaces.HsvColor.operator !=(Nickelony.Toolkit.ColorSpaces.HsvColor left, Nickelony.Toolkit.ColorSpaces.HsvColor right) -> bool
+static Nickelony.Toolkit.ColorSpaces.HsvColor.operator ==(Nickelony.Toolkit.ColorSpaces.HsvColor left, Nickelony.Toolkit.ColorSpaces.HsvColor right) -> bool
+static Nickelony.Toolkit.ColorSpaces.RgbColor.FromArgb(Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> Nickelony.Toolkit.ColorSpaces.RgbColor
+static Nickelony.Toolkit.ColorSpaces.RgbColor.operator !=(Nickelony.Toolkit.ColorSpaces.RgbColor left, Nickelony.Toolkit.ColorSpaces.RgbColor right) -> bool
+static Nickelony.Toolkit.ColorSpaces.RgbColor.operator ==(Nickelony.Toolkit.ColorSpaces.RgbColor left, Nickelony.Toolkit.ColorSpaces.RgbColor right) -> bool
 ~override Nickelony.Toolkit.ColorSpaces.ArgbColor.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.ColorSpaces.ArgbColor.ToString() -> string
+~override Nickelony.Toolkit.ColorSpaces.HslColor.Equals(object obj) -> bool
+~override Nickelony.Toolkit.ColorSpaces.HslColor.ToString() -> string
+~override Nickelony.Toolkit.ColorSpaces.HsvColor.Equals(object obj) -> bool
+~override Nickelony.Toolkit.ColorSpaces.HsvColor.ToString() -> string
+~override Nickelony.Toolkit.ColorSpaces.RgbColor.Equals(object obj) -> bool
+~override Nickelony.Toolkit.ColorSpaces.RgbColor.ToString() -> string

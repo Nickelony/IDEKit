@@ -344,6 +344,7 @@ public sealed class TypeNameGuardTests
 		("TextDocumentSaveReason", "The LSP names this enumeration, and the model keeps the specification name."),
 		("TraceValue", "The LSP names this enumeration, and the model keeps the specification name."),
 		("JobObjectInformationClass", "The Win32 name of the P/Invoke enumeration."),
+		("ColorChannel", "Names the property the value sets: the component of a color that a slider edits."),
 		("KeyBindingTier", "Names the group of claims that a resolver answers about, the claims of the active context or the always-active ones."),
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),
 		("LanguageServerFeatureProviderState", "A State word of the table: the condition of one owner."),

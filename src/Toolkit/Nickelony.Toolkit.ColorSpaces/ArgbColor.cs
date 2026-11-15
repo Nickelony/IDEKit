@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.ColorSpaces;
 
 /// <summary>Describes a color as 8-bit alpha, red, green, and blue channels, independent of any UI toolkit.</summary>
@@ -27,9 +29,20 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 	/// doubles each digit. Color names, <c>rgb(...)</c> functions, and other toolkit notations are not accepted, so a host that wants one parses
 	/// it itself.
 	/// </remarks>
-	public static bool TryParse(string? text, out ArgbColor color)
+	public static bool TryParse(string? text, out ArgbColor color) => TryParse(text, out color, out _);
+
+	/// <summary>Tries to parse a color written as hexadecimal digits after <c>#</c>, and reports whether the text carries an alpha channel.</summary>
+	/// <param name="text">The text to parse; see <see cref="TryParse(string?, out ArgbColor)"/> for the accepted forms.</param>
+	/// <param name="color">The parsed color, or the default value when the text is not a hexadecimal color.</param>
+	/// <param name="hasAlpha">
+	/// <see langword="true"/> for <c>#ARGB</c> and <c>#AARRGGBB</c>, and <see langword="false"/> for the forms without alpha, whose color is opaque,
+	/// so an editor that keeps the alpha of the color it edits can tell a typed alpha from an omitted one.
+	/// </param>
+	/// <returns><see langword="true"/> when the text is a hexadecimal color; otherwise, <see langword="false"/>.</returns>
+	public static bool TryParse(string? text, out ArgbColor color, out bool hasAlpha)
 	{
 		color = default;
+		hasAlpha = false;
 
 		if (text is null)
 			return false;
@@ -41,7 +54,7 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 
 		digits = digits[1..];
 
-		return digits.Length switch
+		bool parsed = digits.Length switch
 		{
 			3 => TryReadNibbles(digits, hasAlpha: false, shortForm: true, out color),
 			4 => TryReadNibbles(digits, hasAlpha: true, shortForm: true, out color),
@@ -49,6 +62,10 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 			8 => TryReadNibbles(digits, hasAlpha: true, shortForm: false, out color),
 			_ => false,
 		};
+
+		hasAlpha = parsed && digits.Length is 4 or 8;
+
+		return parsed;
 	}
 
 	private static bool TryReadNibbles(ReadOnlySpan<char> digits, bool hasAlpha, bool shortForm, out ArgbColor color)
@@ -93,6 +110,20 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 			>= 'A' and <= 'F' => character - 'A' + 10,
 			_ => -1,
 		};
+	}
+
+	/// <summary>
+	/// Writes the color as hexadecimal digits after <c>#</c>, in the form that <see cref="TryParse(string?, out ArgbColor)"/> reads back.
+	/// </summary>
+	/// <param name="includeAlpha">
+	/// <see langword="true"/> for <c>#AARRGGBB</c>, and <see langword="false"/> for <c>#RRGGBB</c> without the alpha channel.
+	/// </param>
+	/// <returns>The text, with upper-case digits.</returns>
+	public string ToHex(bool includeAlpha = true)
+	{
+		return includeAlpha
+			? string.Create(CultureInfo.InvariantCulture, $"#{A:X2}{R:X2}{G:X2}{B:X2}")
+			: string.Create(CultureInfo.InvariantCulture, $"#{R:X2}{G:X2}{B:X2}");
 	}
 
 	/// <summary>Returns the luma of the color as the weighted average of its gamma-compressed channels (Rec. 601).</summary>
