@@ -1024,8 +1024,9 @@ renamed or moved public member joins the break list of 10.4.
   `27d058f04` (gate m79).
 - [x] **9.19 (WINDOW-1)** Taskbar progress on Windows; macOS and Linux are WINDOW-2. Status: `f2f445ffb` (gate
   m79).
-- [ ] **9.20 (WS-67)** The walkers skip an entry with a link target instead of every reparse point, so a synced
-  folder lists in every process.
+- [x] **9.20 (WS-67)** The walkers skip an entry with a link target instead of every reparse point, so a
+  synced folder lists in every process. Status: `13a1df017` (gate m79); the synced-folder tests passed against
+  the owner OneDrive test folder.
 - [ ] **9.21 (MSGBOX-3)** A text prompt and a host content slot in the message box, on both engines.
 - [ ] **9.22 (COLOR-1)** The lookless color picker: the model, the parts and the compact popup, after 9.6; the
   hue ring, the eyedropper and the dialog are COLOR-3.
