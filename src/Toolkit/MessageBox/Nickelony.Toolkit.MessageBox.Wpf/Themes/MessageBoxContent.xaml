@@ -27,6 +27,9 @@
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:MessageBoxContent}">
+					<ControlTemplate.Resources>
+						<BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+					</ControlTemplate.Resources>
 					<Border
 						Padding="{TemplateBinding Padding}"
 						Background="{TemplateBinding Background}"
@@ -54,9 +57,23 @@
 									<Path x:Name="PART_IconGlyph" Stretch="Uniform" Visibility="Collapsed" />
 									<Image x:Name="PART_IconPicture" Visibility="Collapsed" />
 								</Grid>
-								<Border HorizontalAlignment="{TemplateBinding HorizontalMessageAlignment}" VerticalAlignment="{TemplateBinding VerticalMessageAlignment}">
+								<spaced:SpacedStackPanel
+									HorizontalAlignment="{TemplateBinding HorizontalMessageAlignment}"
+									VerticalAlignment="{TemplateBinding VerticalMessageAlignment}"
+									Spacing="{TemplateBinding MessageToInputSpacing}"
+								>
 									<ContentPresenter x:Name="PART_Message" />
-								</Border>
+									<StackPanel Visibility="{TemplateBinding HasInput, Converter={StaticResource BooleanToVisibility}}">
+										<ContentPresenter x:Name="PART_Input" MinWidth="{TemplateBinding MinInputWidth}" />
+										<TextBlock
+											x:Name="PART_InputMessage"
+											Margin="0,4,0,0"
+											Foreground="{DynamicResource {x:Static local:MessageBoxResourceKeys.MessageBoxContentInputErrorForeground}}"
+											TextWrapping="Wrap"
+											Visibility="Collapsed"
+										/>
+									</StackPanel>
+								</spaced:SpacedStackPanel>
 							</spaced:SpacedStackPanel>
 							<Border Padding="{TemplateBinding ButtonsPanelPadding}" Background="{TemplateBinding ButtonsPanelBackground}">
 								<spaced:SpacedStackPanel
@@ -90,5 +107,11 @@
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
+		<Style.Triggers>
+			<!-- The icon of a box with an input sits at the top, beside the message, and not beside the middle of the message and the input together. -->
+			<Trigger Property="HasInput" Value="True">
+				<Setter Property="VerticalIconAlignment" Value="Top" />
+			</Trigger>
+		</Style.Triggers>
 	</Style>
 </ResourceDictionary>

@@ -5,8 +5,8 @@ box, the host's own buttons, and the keys each button answers. `Nickelony.Toolki
 `Nickelony.Toolkit.MessageBox.Avalonia` show it from one shared source, so both answer the same way. A box has one
 lookless content control, `MessageBoxContent`, and two ways to show it: in a window of its own, or as an overlay inside
 the window of its owner. This guide owns what a box answers and how a host customizes it. A message box asks one
-question and returns one answer, so it is not a dialog service: a window with fields, a progress bar or a file picker is
-the host's own.
+question and returns one answer. It can carry one line of text or a small form of the host below its message, but it is
+not a dialog service: a window with several panes, a progress bar or a file picker is the host's own.
 
 ## Example
 
@@ -100,6 +100,82 @@ gives each preset button the keys it answers, and the box answers by those roles
   `Topmost`, `ShowTitleBarIcon`, `OwnerHandle` and `WindowStyleOverrideKey`. The overlay centers itself in its owner.
 - **The sound of a WPF box plays in both presentations.**
 
+## Ask for text
+
+`MessageBoxWindow.PromptAsync` asks for one line of text. It shows a text field below the message, an OK button and a
+Cancel button, and answers a `MessageBoxPromptResult`:
+
+```csharp
+MessageBoxPromptResult result = await MessageBoxWindow.PromptAsync(
+    owner: this,
+    message: "Name of the new file:",
+    caption: "New file",
+    icon: MessageBoxIcon.Question,
+    prompt: new MessageBoxPromptOptions
+    {
+        InitialValue = "Notes.txt",
+        Placeholder = "File name",
+        Validate = name => name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ? "A file name cannot contain \\ / : * ? \" < > or |." : null,
+    });
+
+if (result.Text is { } fileName)
+    Create(fileName);
+```
+
+- **The answer carries the text or a cancellation.** `Outcome` is `OK` and `Text` is the text of the field when the person
+  accepts. Escape, the Cancel button and the close button of the window answer `Cancel` with `Text` set to `null`.
+- **`InitialValue` is selected when the box opens**, so typing replaces it. The field takes the focus in both presentations.
+- **`Placeholder` shows while the field is empty.** An Avalonia box uses the placeholder text of its text box. A WPF box lays a text
+  block over the field, which reads the key `MessageBoxContentInputPlaceholderForeground`.
+- **`Validate` refuses a text.** It returns `null` for a text it accepts, and otherwise the message that shows below the
+  field in the color of `MessageBoxContentInputErrorForeground`. While it refuses, the OK button is disabled and Enter
+  answers nothing. An empty string refuses the text and shows no message, which keeps an empty field quiet. The check runs
+  on the UI thread after each change of the text.
+- **The prompt belongs to one call.** `MessageBoxPromptOptions` is an argument and not part of `DefaultOptions`, because the
+  text, the hint and the check differ for every question. The labels, the presentation and the other options of the box apply
+  to a prompt as to any other box, and `Labels.OK` names the accept button.
+- **WPF blocks with `Prompt`**, which takes the same arguments and shows a modal window, as `Show` does for `ShowAsync`.
+
+## Put a form of your own in the box
+
+A host that needs more than one line, such as a sign-in form of two fields, passes its own control as the `input` of
+`ShowAsync`. The box does not know the fields: the host builds them, checks them and reads them.
+
+```csharp
+var userName = new TextBox();
+var password = new PasswordBox();
+var form = CreateSignInForm(userName, password);
+
+MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+    owner: this,
+    message: "Sign in to the server.",
+    caption: "Sign in",
+    buttons: MessageBoxButtons.OKCancel,
+    icon: MessageBoxIcon.Information,
+    defaultButton: MessageBoxDefaultButton.Button1,
+    input: new MessageBoxInput(form, validate: () => userName.Text.Length == 0 ? "Enter a user name." : null));
+
+if (answer == MessageBoxOutcome.OK)
+    SignIn(userName.Text, password.Password);
+```
+
+- **The box lays the control out below the message** and keeps its icon, buttons, theme, Enter and Escape, in a window and
+  in an overlay. The icon sits at the top of the message while the box has an input.
+- **`Validate` gates the accept button.** The accept button is the button with the default role. While the check returns a
+  message, the message shows below the control, the accept button is disabled and Enter answers nothing. `null` accepts,
+  and an empty string refuses with no message. A button without the default role, such as Cancel, answers as always, and a
+  box whose buttons give none the default role gates nothing.
+- **The box checks again when the control changes.** It runs the check when it opens and when a text, password, selection or
+  toggle change bubbles up from the control. `MessageBoxInput.Revalidate` runs it after a change that the host makes in
+  code, and the accept button runs it once more before it answers.
+- **The line of the message is reserved**, so the box keeps its size as the message comes and goes, and a long message wraps
+  at the least width of the input instead of widening the box.
+- **Focus starts in the first field.** The first control of the input that takes the focus gets it when the box opens, and
+  a text box selects its text. In an overlay, Enter in a text box that accepts Return inserts the line break.
+- **The input is a call argument.** A control has one parent, so a `MessageBoxInput` belongs to one box at a time, and the
+  options record, which every box that reads it shares, holds none. The box lets go of the control when it answers, so the
+  host reads its fields then and can show the same input in a later box, such as a sign-in form after a refused password.
+
 ## Set the options once
 
 `MessageBoxWindow.DefaultOptions` holds the options that every box without options of its own reads. A host assigns it
@@ -149,8 +225,9 @@ colors and the glyphs, in Light, Dark and high contrast. A host changes the look
 
 - **A key.** `MessageBoxResourceKeys` declares the keys of the theme, such as `MessageBoxContentBackground`,
   `MessageBoxContentButtonsPanelBackground`, `MessageBoxContentQuestionIconGeometry` and `MessageBoxContentQuestionIconBrush`,
-  and `MessageBoxOverlayBackground` for the dimming layer of the overlay. A host sets a key in the resources of the
-  application, of the window or of a dictionary of its own.
+  `MessageBoxContentInputErrorForeground` for the message of the check of an input, and `MessageBoxOverlayBackground` for
+  the dimming layer of the overlay. A host sets a key in the resources of the application, of the window or of a
+  dictionary of its own.
 - **A style of the buttons.** The theme leaves `MessageBoxResourceKeys.MessageBoxContentButtonStyle` undefined. A WPF
   host defines a `Style` for `Button` under it, and an Avalonia host writes a style for the class
   `MessageBoxContentButtonStyleClass`, so the buttons of a message box look apart from the other buttons of the host. The key of one
@@ -178,13 +255,15 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 ```
 
 The properties of `MessageBoxContent` are the sizes (`MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`,
-`MinButtonHeight`, `MaxTextWidth`), the spacings (`IconToMessageSpacing`, `ButtonSpacing`,
-`MessagePanelToButtonsPanelSpacing`), the paddings (`Padding`, `MessagePanelPadding`, `ButtonsPanelPadding`), the
+`MinButtonHeight`, `MaxTextWidth`, `MinInputWidth`), the spacings (`IconToMessageSpacing`, `ButtonSpacing`,
+`MessagePanelToButtonsPanelSpacing`, `MessageToInputSpacing`), the paddings (`Padding`, `MessagePanelPadding`, `ButtonsPanelPadding`), the
 orientations (`DialogContentOrientation`, `MessagePanelOrientation`, `ButtonsPanelOrientation`), the alignments of the
 message panel, the buttons, the icon and the message (`Horizontal...Alignment` and `Vertical...Alignment`), the alignment of
 the content of a button (`HorizontalButtonContentAlignment`, `VerticalButtonContentAlignment`), `ButtonsPanelBackground`
 and the standard `Background`, `Foreground`, `BorderBrush`, `BorderThickness` and `CornerRadius`. The default of each is the
 one its toolkit has always had: a WPF box is compact with system icons, and an Avalonia box has wider buttons.
+`HasInput` is a state and no setting: a WPF style triggers on it and an Avalonia theme selects `:has-input`, as the
+default theme does to put the icon at the top.
 
 A host that needs another structure retemplates: WPF sets `Template` of the content, and Avalonia sets `Theme` to a
 `ControlTheme` that declares its own template. The remarks of `MessageBoxContent` list the parts that the default
@@ -297,8 +376,8 @@ MessageBoxOutcome result = MessageBoxWindow.Show(
 
 ## What stays out
 
-- The package ships no file picker, input box, progress window or any other dialog. A window that asks more than one
-  question is the host's.
+- The package ships no file picker, progress window or any other dialog, and its form is a control of the host. A
+  window that asks several questions or needs commands of its own is the host's.
 - `Nickelony.Toolkit.MessageBox` has no UI dependency, so a host can map and test its answers without a window.
 - A style or a theme is never passed to one call, because it would replace the whole look and needs a type of one engine;
   `ConfigureContent` sets the property that differs.

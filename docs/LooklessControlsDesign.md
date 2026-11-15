@@ -620,6 +620,9 @@ The options record keeps what a box says and does. The look moves to the content
   message box has not.
 - **A style or a theme cannot be passed for one call.** A per-call style or theme replaces the whole look and
   needs an engine-specific type, while the hook sets one property.
+- **The control of a host is an argument of the call and no option.** A control has one parent and the options
+  record is shared by every box that reads it, so a `MessageBoxInput` is passed to `ShowAsync`, and the content shows
+  it in `PART_Input` and reflects it as the state `HasInput`. `ConfigureContent` still holds no content of the host.
 
 ### 10.2 Presentation
 

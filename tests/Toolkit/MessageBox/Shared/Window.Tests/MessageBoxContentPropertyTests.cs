@@ -64,7 +64,7 @@ public sealed class MessageBoxContentPropertyTests
 		string[] properties = typeof(MessageBoxContent)
 			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
 			.Select(property => property.Name)
-			.Where(name => name is not "Icon" and not "CornerRadius")
+			.Where(name => name is not "Icon" and not "CornerRadius" and not "HasInput")
 			.Order(StringComparer.Ordinal)
 			.ToArray();
 
@@ -87,6 +87,8 @@ public sealed class MessageBoxContentPropertyTests
 			Assert.Throws<ArgumentException>(() => content.IconToMessageSpacing = value);
 			Assert.Throws<ArgumentException>(() => content.ButtonSpacing = value);
 			Assert.Throws<ArgumentException>(() => content.MessagePanelToButtonsPanelSpacing = value);
+			Assert.Throws<ArgumentException>(() => content.MinInputWidth = value);
+			Assert.Throws<ArgumentException>(() => content.MessageToInputSpacing = value);
 		}
 	}
 
@@ -153,13 +155,17 @@ public sealed class MessageBoxContentPropertyTests
 		Assert.AreEqual(new Thickness(12), content.ButtonsPanelPadding);
 		Assert.AreEqual(MessageBoxIcon.None, content.Icon);
 		Assert.IsNull(content.IconImage);
+		Assert.AreEqual(12.0, content.MessageToInputSpacing);
+		Assert.IsFalse(content.HasInput);
 
 #if AVALONIA
+		Assert.AreEqual(320.0, content.MinInputWidth);
 		Assert.AreEqual(100.0, content.MinButtonWidth);
 		Assert.AreEqual(0.0, content.MinButtonHeight);
 		Assert.AreEqual(16.0, content.IconToMessageSpacing);
 		Assert.AreEqual(8.0, content.ButtonSpacing);
 #else
+		Assert.AreEqual(280.0, content.MinInputWidth);
 		Assert.AreEqual(75.0, content.MinButtonWidth);
 		Assert.AreEqual(23.0, content.MinButtonHeight);
 		Assert.AreEqual(12.0, content.IconToMessageSpacing);
@@ -181,6 +187,8 @@ public sealed class MessageBoxContentPropertyTests
 			Row(nameof(MessageBoxContent.IconToMessageSpacing), c => c.IconToMessageSpacing = 7, c => Assert.AreEqual(7.0, SpacingOf(ParentOf(c.IconHostPart!)))),
 			Row(nameof(MessageBoxContent.ButtonSpacing), c => c.ButtonSpacing = 9, c => Assert.AreEqual(9.0, SpacingOf(c.ButtonsPart!))),
 			Row(nameof(MessageBoxContent.MessagePanelToButtonsPanelSpacing), c => c.MessagePanelToButtonsPanelSpacing = 11, c => Assert.AreEqual(11.0, SpacingOf(ParentOf(ParentOf(c.IconHostPart!))))),
+			Row(nameof(MessageBoxContent.MinInputWidth), c => c.MinInputWidth = 123, c => { Assert.AreEqual(123.0, c.InputPart!.MinWidth); Assert.AreEqual(123.0, c.InputMessagePart!.MaxWidth); }),
+			Row(nameof(MessageBoxContent.MessageToInputSpacing), c => c.MessageToInputSpacing = 5, c => Assert.AreEqual(5.0, SpacingOf(ParentOf(c.MessagePart!)))),
 			Row(nameof(MessageBoxContent.MessagePanelPadding), c => c.MessagePanelPadding = new Thickness(left: 1, top: 2, right: 3, bottom: 4), c => Assert.AreEqual(new Thickness(left: 1, top: 2, right: 3, bottom: 4), ParentOf(c.IconHostPart!).Margin)),
 			Row(nameof(MessageBoxContent.ButtonsPanelPadding), c => c.ButtonsPanelPadding = new Thickness(left: 5, top: 6, right: 7, bottom: 8), c => Assert.AreEqual(new Thickness(left: 5, top: 6, right: 7, bottom: 8), ((Border)ParentOf(c.ButtonsPart!)).Padding)),
 			Row(nameof(MessageBoxContent.ButtonsPanelBackground), c => c.ButtonsPanelBackground = new SolidColorBrush(Colors.Magenta), c => Assert.AreEqual(Colors.Magenta, ColorOf(((Border)ParentOf(c.ButtonsPart!)).Background))),

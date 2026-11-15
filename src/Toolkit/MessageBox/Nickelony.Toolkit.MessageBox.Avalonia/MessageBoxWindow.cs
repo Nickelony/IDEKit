@@ -30,6 +30,7 @@ public sealed partial class MessageBoxWindow
 		content.CloseHost = Close;
 
 		Closed += (_, _) => content.Dismiss();
+		Opened += (_, _) => _ = content.FocusInput();
 	}
 
 	private static bool IsShown(Window window) => window.IsVisible;

@@ -215,24 +215,6 @@ round-trip the text form and refuse a document of the earlier schema version, th
 that one layout causes, a character stroke of a punctuation key shows its layout label, and both samples bind a
 positional chord.
 
-### MSGBOX-3 - A text prompt and a host content slot in the message box
-**Value 60 · M · feature · Nickelony.Toolkit.MessageBox**
-
-The message box asks a question with buttons only, so a host that needs one line of text, such as a name for a
-new item, builds a window of its own: Tomb Editor keeps an `InputBox` in TombLib.WPF. `ConfigureContent` styles
-the layout of the box and holds no content of the host. Two additions share one result shape:
-
-- **A text prompt** has an initial value, a placeholder, and a validation callback whose message shows below the
-  field and keeps the accept button disabled, and its result carries the text or a cancellation.
-- **A content slot** takes a control of the host and a validation function. The box lays the control out below
-  the message and keeps the icon, the buttons, the theme, Enter and Escape, and the disabled accept button until
-  the content validates, so a login form is host content in the slot and not a feature of the box.
-
-Both work on both engines under the same options and theme keys as the other message boxes.
-
-Done when the prompt returns the entered text, rejects text the callback refuses with its message, and cancels on
-Escape, and a host content of two fields validates and returns in both sample heads.
-
 ### DOCKING-1 - Restore a saved AvalonDock layout robustly, and keep named layouts
 **Value 45 · M · feature · Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf**
 

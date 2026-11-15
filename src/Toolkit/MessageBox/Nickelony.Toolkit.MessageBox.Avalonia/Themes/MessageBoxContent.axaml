@@ -13,6 +13,7 @@
 			<SolidColorBrush x:Key="MessageBoxContentErrorIconBrush" Color="#FF4040" />
 			<SolidColorBrush x:Key="MessageBoxContentWarningIconBrush" Color="#FF8040" />
 			<SolidColorBrush x:Key="MessageBoxContentInformationIconBrush" Color="#4080FF" />
+			<SolidColorBrush x:Key="MessageBoxContentInputErrorForeground" Color="#C42B1C" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
@@ -24,6 +25,7 @@
 			<SolidColorBrush x:Key="MessageBoxContentErrorIconBrush" Color="#F48771" />
 			<SolidColorBrush x:Key="MessageBoxContentWarningIconBrush" Color="#CCA700" />
 			<SolidColorBrush x:Key="MessageBoxContentInformationIconBrush" Color="#75BEFF" />
+			<SolidColorBrush x:Key="MessageBoxContentInputErrorForeground" Color="#F48771" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
@@ -35,6 +37,7 @@
 			<SolidColorBrush x:Key="MessageBoxContentErrorIconBrush" Color="#FFFF00" />
 			<SolidColorBrush x:Key="MessageBoxContentWarningIconBrush" Color="#FFFF00" />
 			<SolidColorBrush x:Key="MessageBoxContentInformationIconBrush" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="MessageBoxContentInputErrorForeground" Color="#FFFF00" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 
@@ -81,9 +84,23 @@
 								<Path Name="PART_IconGlyph" Stretch="Uniform" IsVisible="False" />
 								<Image Name="PART_IconPicture" IsVisible="False" />
 							</Grid>
-							<Border HorizontalAlignment="{TemplateBinding HorizontalMessageAlignment}" VerticalAlignment="{TemplateBinding VerticalMessageAlignment}">
+							<StackPanel
+								HorizontalAlignment="{TemplateBinding HorizontalMessageAlignment}"
+								VerticalAlignment="{TemplateBinding VerticalMessageAlignment}"
+								Spacing="{TemplateBinding MessageToInputSpacing}"
+							>
 								<ContentPresenter Name="PART_Message" />
-							</Border>
+								<StackPanel IsVisible="{TemplateBinding HasInput}">
+									<ContentPresenter Name="PART_Input" MinWidth="{TemplateBinding MinInputWidth}" />
+									<TextBlock
+										Name="PART_InputMessage"
+										Margin="0,4,0,0"
+										Foreground="{DynamicResource MessageBoxContentInputErrorForeground}"
+										IsVisible="False"
+										TextWrapping="Wrap"
+									/>
+								</StackPanel>
+							</StackPanel>
 						</StackPanel>
 						<Border Padding="{TemplateBinding ButtonsPanelPadding}" Background="{TemplateBinding ButtonsPanelBackground}">
 							<StackPanel
@@ -118,6 +135,11 @@
 				</Border>
 			</ControlTemplate>
 		</Setter>
+
+		<!-- The icon of a box with an input sits at the top, beside the message, and not beside the middle of the message and the input together. -->
+		<Style Selector="^:has-input">
+			<Setter Property="VerticalIconAlignment" Value="Top" />
+		</Style>
 
 		<Style Selector="^:question /template/ Path#PART_IconGlyph">
 			<Setter Property="Data" Value="{DynamicResource MessageBoxContentQuestionIconGeometry}" />

@@ -73,15 +73,45 @@ Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
 Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Automatic = 0 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
 Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Overlay = 2 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
 Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode.Window = 1 -> Nickelony.Toolkit.MessageBox.MessageBoxPresentationMode
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions!
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Equals(Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? other) -> bool
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.InitialValue.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.InitialValue.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.MessageBoxPromptOptions() -> void
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Placeholder.get -> string?
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Placeholder.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Validate.get -> System.Func<string!, string?>?
+Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Validate.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.Deconstruct(out Nickelony.Toolkit.MessageBox.MessageBoxOutcome Outcome, out string? Text) -> void
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.Equals(Nickelony.Toolkit.MessageBox.MessageBoxPromptResult other) -> bool
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.MessageBoxPromptResult() -> void
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.MessageBoxPromptResult(Nickelony.Toolkit.MessageBox.MessageBoxOutcome Outcome, string? Text) -> void
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.Outcome.get -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.Outcome.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.Text.get -> string?
+Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.Text.init -> void
 override Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.GetHashCode() -> int
 override Nickelony.Toolkit.MessageBox.MessageBoxLabels.Equals(object? obj) -> bool
 override Nickelony.Toolkit.MessageBox.MessageBoxLabels.GetHashCode() -> int
 override Nickelony.Toolkit.MessageBox.MessageBoxLabels.ToString() -> string!
+override Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.GetHashCode() -> int
+override Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.ToString() -> string!
+override Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.GetHashCode() -> int
 static Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> left, Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> right) -> bool
 static Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> left, Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> right) -> bool
 static Nickelony.Toolkit.MessageBox.MessageBoxButtonFactory.Create(Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.MessageBoxLabels? labels = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>>!
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.Default.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxLabels? left, Nickelony.Toolkit.MessageBox.MessageBoxLabels? right) -> bool
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxLabels? left, Nickelony.Toolkit.MessageBox.MessageBoxLabels? right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Default.get -> Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions!
+static Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? left, Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? left, Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxPromptResult left, Nickelony.Toolkit.MessageBox.MessageBoxPromptResult right) -> bool
+static Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxPromptResult left, Nickelony.Toolkit.MessageBox.MessageBoxPromptResult right) -> bool
 ~override Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.ToString() -> string
+~override Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.Equals(object obj) -> bool
+~override Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.ToString() -> string

@@ -22,16 +22,20 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>The icon, the message and the buttons of a message box, as a lookless control that both presentations of the box show.</summary>
+/// <summary>
+/// The icon, the message, an input of the host and the buttons of a message box, as a lookless control that both presentations of the box show.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The default template names these parts: <c>PART_IconHost</c> (a panel), <c>PART_IconGlyph</c> (a path), <c>PART_IconPicture</c> (an image),
-/// <c>PART_Message</c> (a content presenter) and <c>PART_Buttons</c> (a panel). A template that lacks a part leaves
-/// its behavior off, and one that lacks <c>PART_Buttons</c> also logs one warning for the type, because a box with no buttons cannot answer.
+/// The default template names these parts: <c>PART_IconHost</c> (a panel), <c>PART_IconGlyph</c> (a path),
+/// <c>PART_IconPicture</c> (an image), <c>PART_Message</c> (a content presenter), <c>PART_Input</c> (a content presenter for the input of the host),
+/// <c>PART_InputMessage</c> (a text block for the message of the check of the input) and <c>PART_Buttons</c> (a panel). A template that lacks a part
+/// leaves its behavior off, and one that lacks <c>PART_Buttons</c> also logs one warning for the type, because a box with no buttons cannot answer.
 /// </para>
 /// <para>
-/// The icon kind is a state: WPF templates trigger on <see cref="Icon"/>, and Avalonia themes select
-/// the pseudo-classes <c>:question</c>, <c>:error</c>, <c>:warning</c> and <c>:information</c>.
+/// The icon kind is a state: WPF templates trigger on <see cref="Icon"/>,
+/// and Avalonia themes select the pseudo-classes <c>:question</c>, <c>:error</c>, <c>:warning</c> and <c>:information</c>.
+/// <see cref="HasInput"/> is a state too, which WPF styles trigger on and Avalonia themes select as <c>:has-input</c>.
 /// </para>
 /// <para>
 /// A look is a key of <see cref="MessageBoxResourceKeys"/> or a property of this control, and a host sets either one for every box, or for one box
@@ -44,7 +48,12 @@ public sealed partial class MessageBoxContent
 	internal const string IconGlyphPartName = "PART_IconGlyph";
 	internal const string IconPicturePartName = "PART_IconPicture";
 	internal const string MessagePartName = "PART_Message";
+	internal const string InputPartName = "PART_Input";
+	internal const string InputMessagePartName = "PART_InputMessage";
 	internal const string ButtonsPartName = "PART_Buttons";
+
+	// A no-break space keeps the line of the message of the check while the message is empty, so the box does not grow when a message appears.
+	private const string EmptyMessage = "\u00A0";
 
 	private readonly List<Button> _buttons = [];
 
@@ -52,7 +61,13 @@ public sealed partial class MessageBoxContent
 	private PathShape? _iconGlyph;
 	private Image? _iconPicture;
 	private ContentPresenter? _messagePresenter;
+	private TextBlock? _inputMessage;
+	private ContentPresenter? _inputPresenter;
 	private Panel? _buttonsPanel;
+
+	private MessageBoxInput? _input;
+	private Action? _stopListeningToInput;
+	private string? _inputProblem;
 
 	private Func<bool>? _cancel;
 	private Action? _dismiss;
@@ -71,7 +86,17 @@ public sealed partial class MessageBoxContent
 
 	internal ContentPresenter? MessagePart => _messagePresenter;
 
+	internal ContentPresenter? InputPart => _inputPresenter;
+
+	internal TextBlock? InputMessagePart => _inputMessage;
+
 	internal Panel? ButtonsPart => _buttonsPanel;
+
+	/// <summary>
+	/// What the check of the input answered last: <see langword="null"/> when the input is acceptable, and otherwise its message, which is empty
+	/// for a silent refusal.
+	/// </summary>
+	internal string? InputProblem => _inputProblem;
 
 	/// <summary>The button with the default role, or <see langword="null"/> when no button has it.</summary>
 	internal Button? DefaultButton => _defaultButton;
@@ -102,7 +127,14 @@ public sealed partial class MessageBoxContent
 			MessageBoxButton<TOutcome> captured = definition;
 			Button button = CreateButton(captured.Content, captured.Roles, captured.StyleKey);
 
-			button.Click += (_, _) => Answer(captured.Outcome, closeHost: true);
+			button.Click += (_, _) =>
+			{
+				// A text box tells the box about a change after the change, so the default button asks the check again before it answers.
+				if (ReferenceEquals(button, _defaultButton) && !AcceptsInput())
+					return;
+
+				Answer(captured.Outcome, closeHost: true);
+			};
 
 			if (captured.Roles.HasFlag(MessageBoxButtonRoles.Default))
 				_defaultButton ??= button;
@@ -123,6 +155,7 @@ public sealed partial class MessageBoxContent
 		_dismiss = () => Answer(cancel ?? default, closeHost: false);
 
 		AddButtonsToPanel();
+		Revalidate();
 
 		void Answer(TOutcome outcome, bool closeHost)
 		{
@@ -135,7 +168,52 @@ public sealed partial class MessageBoxContent
 
 			if (closeHost)
 				CloseHost?.Invoke();
+
+			// The control of the host leaves the box with its answer, so the host can show the same control in a box again.
+			SetInput(null);
 		}
+	}
+
+	/// <summary>Shows the input of the host below the message in place of the one that was there, and checks it.</summary>
+	/// <param name="input">The input, or <see langword="null"/> to show none.</param>
+	internal void SetInput(MessageBoxInput? input)
+	{
+		_stopListeningToInput?.Invoke();
+		_stopListeningToInput = null;
+
+		_input?.Attach(revalidate: null);
+		_input = input;
+
+		SetHasInput(input is not null);
+
+		if (input is not null)
+		{
+			input.Attach(Revalidate);
+			_stopListeningToInput = ListenToChanges(input.Control, Revalidate);
+		}
+
+		UpdateInput();
+		Revalidate();
+	}
+
+	/// <summary>
+	/// Runs the check of the input, then disables the default button and shows the message of the check while the input is refused.
+	/// </summary>
+	internal void Revalidate()
+	{
+		_inputProblem = _input?.Validate?.Invoke();
+
+		if (_defaultButton is not null)
+			_defaultButton.IsEnabled = _inputProblem is null;
+
+		UpdateInputMessage();
+	}
+
+	/// <summary>Runs the check of the input and reports whether the input is acceptable.</summary>
+	internal bool AcceptsInput()
+	{
+		Revalidate();
+		return _inputProblem is null;
 	}
 
 	/// <summary>Answers the outcome of the button with the cancel role, which is how Escape answers.</summary>
@@ -169,14 +247,25 @@ public sealed partial class MessageBoxContent
 #endif // AVALONIA
 	}
 
-	private void AttachParts(Element? iconHost, PathShape? iconGlyph, Image? iconPicture, ContentPresenter? messagePresenter, Panel? buttonsPanel)
+	private void AttachParts(
+		Element? iconHost,
+		PathShape? iconGlyph,
+		Image? iconPicture,
+		ContentPresenter? messagePresenter,
+		ContentPresenter? inputPresenter,
+		TextBlock? inputMessage,
+		Panel? buttonsPanel
+	)
 	{
 		DetachButtons();
+		DetachInput();
 
 		_iconHost = iconHost;
 		_iconGlyph = iconGlyph;
 		_iconPicture = iconPicture;
 		_messagePresenter = messagePresenter;
+		_inputPresenter = inputPresenter;
+		_inputMessage = inputMessage;
 		_buttonsPanel = buttonsPanel;
 
 		if (buttonsPanel is null)
@@ -184,11 +273,20 @@ public sealed partial class MessageBoxContent
 
 		UpdateIcon();
 		UpdateMessage();
+		UpdateInput();
+		UpdateInputMessage();
 		AddButtonsToPanel();
 	}
 
 	// The buttons belong to this control and not to a template, so a template that is applied again takes them from the panel of the old one.
 	private void DetachButtons() => _buttonsPanel?.Children.Clear();
+
+	// The control of the host belongs to this control as well, so the presenter of the old template lets go of it before a new one takes it.
+	private void DetachInput()
+	{
+		if (_inputPresenter is not null)
+			_inputPresenter.Content = null;
+	}
 
 	private void AddButtonsToPanel()
 	{
@@ -232,6 +330,25 @@ public sealed partial class MessageBoxContent
 					MaxWidth = MaxTextWidth,
 				}
 				: Message;
+	}
+
+	private void UpdateInput()
+	{
+		if (_inputPresenter is not null)
+			_inputPresenter.Content = _input?.Control;
+	}
+
+	// The message of the check keeps its line while the input has a check, so the box keeps its size as the message comes and goes. A message is
+	// never wider than the least width of the input, so a long message wraps and never widens the box.
+	private void UpdateInputMessage()
+	{
+		if (_inputMessage is null)
+			return;
+
+		SetShown(_inputMessage, _input?.Validate is not null);
+
+		_inputMessage.Text = string.IsNullOrEmpty(_inputProblem) ? EmptyMessage : _inputProblem;
+		_inputMessage.MaxWidth = MinInputWidth > 0.0 ? MinInputWidth : double.PositiveInfinity;
 	}
 
 	private void UpdateButtons()

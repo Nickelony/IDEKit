@@ -10,6 +10,7 @@ Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.ButtonsPanelPadding.get 
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.ButtonsPanelPadding.set -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.DialogContentOrientation.get -> Avalonia.Layout.Orientation
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.DialogContentOrientation.set -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.HasInput.get -> bool
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.HorizontalButtonContentAlignment.get -> Avalonia.Layout.HorizontalAlignment
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.HorizontalButtonContentAlignment.set -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.HorizontalButtonsPanelAlignment.get -> Avalonia.Layout.HorizontalAlignment
@@ -41,10 +42,14 @@ Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessagePanelPadding.get 
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessagePanelPadding.set -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessagePanelToButtonsPanelSpacing.get -> double
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessagePanelToButtonsPanelSpacing.set -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessageToInputSpacing.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessageToInputSpacing.set -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinButtonHeight.get -> double
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinButtonHeight.set -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinButtonWidth.get -> double
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinButtonWidth.set -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinInputWidth.get -> double
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinInputWidth.set -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalButtonContentAlignment.get -> Avalonia.Layout.VerticalAlignment
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalButtonContentAlignment.set -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalButtonsPanelAlignment.get -> Avalonia.Layout.VerticalAlignment
@@ -55,12 +60,17 @@ Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalMessageAlignment
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalMessageAlignment.set -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalMessagePanelAlignment.get -> Avalonia.Layout.VerticalAlignment
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalMessagePanelAlignment.set -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput.Control.get -> Avalonia.Controls.Control!
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput.MessageBoxInput(Avalonia.Controls.Control! control, System.Func<string?>? validate = null) -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput.Revalidate() -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput.Validate.get -> System.Func<string?>?
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.Caption.get -> string?
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.Caption.set -> void
-Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.HasCaption.get -> bool
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.Content.get -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent?
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.Content.set -> void
+Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.HasCaption.get -> bool
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.MessageBoxOverlay() -> void
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys
 Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow
@@ -100,13 +110,13 @@ override Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.ToString(
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentBackground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentBorderBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentButtonStyleClass.get -> string!
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxWindowStyleClass.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentButtonsPanelBackground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentErrorIconBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentForeground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInformationIconBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInformationIconGeometry.get -> string!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentInputErrorForeground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxContentWarningIconBrush.get -> string!
@@ -115,12 +125,15 @@ static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOv
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayCaptionForeground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayFrameBackground.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxOverlayFrameBorderBrush.get -> string!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.MessageBoxWindowStyleClass.get -> string!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxResourceKeys.ThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.DefaultOptions.get -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.DefaultOptions.set -> void
-static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync(Avalonia.Controls.TopLevel? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.PromptAsync(Avalonia.Controls.TopLevel? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? prompt = null, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxPromptResult>!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync(Avalonia.Controls.TopLevel? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? options = null, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput? input = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync<TOutcome>(Avalonia.Controls.TopLevel? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons) -> System.Threading.Tasks.Task<TOutcome>!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync<TOutcome>(Avalonia.Controls.TopLevel? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? options) -> System.Threading.Tasks.Task<TOutcome>!
+static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindow.ShowAsync<TOutcome>(Avalonia.Controls.TopLevel? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? options, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxInput? input) -> System.Threading.Tasks.Task<TOutcome>!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.Default.get -> Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions!
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.operator !=(Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? right) -> bool
 static Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions.operator ==(Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxWindowOptions? right) -> bool
@@ -129,6 +142,7 @@ static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.ButtonsP
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.ButtonsPanelOrientationProperty -> Avalonia.StyledProperty<Avalonia.Layout.Orientation>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.ButtonsPanelPaddingProperty -> Avalonia.StyledProperty<Avalonia.Thickness>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.DialogContentOrientationProperty -> Avalonia.StyledProperty<Avalonia.Layout.Orientation>!
+static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.HasInputProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent!, bool>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.HorizontalButtonContentAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.HorizontalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.HorizontalButtonsPanelAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.HorizontalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.HorizontalIconAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.HorizontalAlignment>!
@@ -144,13 +158,15 @@ static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessageP
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessagePanelPaddingProperty -> Avalonia.StyledProperty<Avalonia.Thickness>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessagePanelToButtonsPanelSpacingProperty -> Avalonia.StyledProperty<double>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessageProperty -> Avalonia.StyledProperty<object?>!
+static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MessageToInputSpacingProperty -> Avalonia.StyledProperty<double>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinButtonHeightProperty -> Avalonia.StyledProperty<double>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinButtonWidthProperty -> Avalonia.StyledProperty<double>!
+static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.MinInputWidthProperty -> Avalonia.StyledProperty<double>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalButtonContentAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.VerticalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalButtonsPanelAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.VerticalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalIconAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.VerticalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalMessageAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.VerticalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent.VerticalMessagePanelAlignmentProperty -> Avalonia.StyledProperty<Avalonia.Layout.VerticalAlignment>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.CaptionProperty -> Avalonia.StyledProperty<string?>!
-static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.HasCaptionProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay!, bool>!
 static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.ContentProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxContent?>!
+static readonly Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay.HasCaptionProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.MessageBox.Avalonia.MessageBoxOverlay!, bool>!

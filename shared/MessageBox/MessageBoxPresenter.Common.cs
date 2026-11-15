@@ -31,22 +31,85 @@ internal static partial class MessageBoxPresenter
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
 		MessageBoxWindowOptions options,
 		bool isModal,
+		MessageBoxInput? input,
 		out MessageBoxContent content
 	)
 		where TOutcome : struct
 	{
-		content = CreateContent(message, icon, options);
-		var completion = new TaskCompletionSource<TOutcome>(TaskCreationOptions.RunContinuationsAsynchronously);
-		content.SetButtons(buttons, outcome => completion.TrySetResult(outcome));
+		return PresentAsync(owner, message, caption, icon, buttons, options, isModal, input, answer: outcome => outcome, out content);
+	}
+
+	/// <summary>
+	/// Builds the content and shows it like the other overload, and completes with what <c>answer</c> makes of the outcome. The answer runs on the UI
+	/// thread at the moment the box answers, so it can read the controls of the box before they are released.
+	/// </summary>
+	internal static Task<TResult> PresentAsync<TOutcome, TResult>(
+		MessageBoxOwner? owner,
+		object message,
+		string? caption,
+		MessageBoxIcon icon,
+		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxWindowOptions options,
+		bool isModal,
+		MessageBoxInput? input,
+		Func<TOutcome, TResult> answer,
+		out MessageBoxContent content
+	)
+		where TOutcome : struct
+	{
+		content = CreateContent(message, icon, options, input);
+		var completion = new TaskCompletionSource<TResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		content.SetButtons(buttons, outcome => completion.TrySetResult(answer(outcome)));
 		Show(owner, content, caption, icon, options, isModal);
 
 		return completion.Task;
 	}
 
-	/// <summary>Creates the content with the message and the icon, lets the options configure it, and gives it the image of its icon.</summary>
-	internal static MessageBoxContent CreateContent(object message, MessageBoxIcon icon, MessageBoxWindowOptions options)
+	/// <summary>
+	/// Shows a text prompt: the field below the message, and the OK and Cancel buttons of the labels. It completes with the text of the field
+	/// when the OK button answers, which it reads on the UI thread at that moment.
+	/// </summary>
+	internal static Task<MessageBoxPromptResult> PresentPromptAsync(
+		MessageBoxOwner? owner,
+		object message,
+		string? caption,
+		MessageBoxIcon icon,
+		MessageBoxPromptOptions prompt,
+		MessageBoxWindowOptions options,
+		bool isModal,
+		out MessageBoxContent content
+	)
+	{
+		var field = new MessageBoxPromptInput(prompt);
+
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
+			MessageBoxButtons.OKCancel,
+			MessageBoxDefaultButton.Button1,
+			labels: options.Labels
+		);
+
+		return PresentAsync(
+			owner,
+			message,
+			caption,
+			icon,
+			buttons,
+			options,
+			isModal,
+			input: field.Input,
+			answer: outcome => new MessageBoxPromptResult(outcome, outcome == MessageBoxOutcome.OK ? field.Text : null),
+			out content
+		);
+	}
+
+	/// <summary>
+	/// Creates the content with the message, the icon and the input, lets the options configure it, and gives it the image of its icon.
+	/// </summary>
+	internal static MessageBoxContent CreateContent(object message, MessageBoxIcon icon, MessageBoxWindowOptions options, MessageBoxInput? input = null)
 	{
 		var content = new MessageBoxContent { Message = message, Icon = icon };
+
+		content.SetInput(input);
 
 		options.ConfigureContent?.Invoke(content);
 

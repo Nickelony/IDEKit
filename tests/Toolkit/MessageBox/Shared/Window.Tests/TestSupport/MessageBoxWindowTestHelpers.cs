@@ -119,16 +119,17 @@ internal static class MessageBoxWindowTestHelpers
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
 		out MessageBoxContent content,
 		string? caption = "Unsaved changes",
-		MessageBoxIcon icon = MessageBoxIcon.Question
+		MessageBoxIcon icon = MessageBoxIcon.Question,
+		MessageBoxInput? input = null
 	)
 		where TOutcome : struct
 	{
 #if AVALONIA
-		return MessageBoxPresenter.PresentAsync(owner, message: "Save the changes?", caption, icon, buttons, options: Quiet(options), isModal: false, out content);
+		return MessageBoxPresenter.PresentAsync(owner, message: "Save the changes?", caption, icon, buttons, options: Quiet(options), isModal: false, input, out content);
 #else
 		try
 		{
-			return MessageBoxPresenter.PresentAsync(owner, message: "Save the changes?", caption, icon, buttons, options: Quiet(options), isModal: false, out content);
+			return MessageBoxPresenter.PresentAsync(owner, message: "Save the changes?", caption, icon, buttons, options: Quiet(options), isModal: false, input, out content);
 		}
 		catch (Win32Exception exception)
 		{
@@ -136,6 +137,62 @@ internal static class MessageBoxWindowTestHelpers
 			Assert.Inconclusive($"The WPF window test requires an interactive window station: {exception.Message}");
 			throw;
 		}
+#endif // AVALONIA
+	}
+
+	/// <summary>Shows a text prompt through the presenter as the call of a host does, without blocking, and returns the task of its answer.</summary>
+	/// <param name="content">The content that the box shows, which a test reads and clicks.</param>
+	internal static Task<MessageBoxPromptResult> PresentPromptAsync(
+		Window? owner,
+		MessageBoxWindowOptions options,
+		MessageBoxPromptOptions prompt,
+		out MessageBoxContent content
+	)
+	{
+#if AVALONIA
+		return MessageBoxPresenter.PresentPromptAsync(owner, message: "Name of the new file:", caption: "New file", icon: MessageBoxIcon.None, prompt, options: Quiet(options), isModal: false, out content);
+#else
+		try
+		{
+			return MessageBoxPresenter.PresentPromptAsync(owner, message: "Name of the new file:", caption: "New file", icon: MessageBoxIcon.None, prompt, options: Quiet(options), isModal: false, out content);
+		}
+		catch (Win32Exception exception)
+		{
+			// A session without an interactive window station cannot show any window, which is the environment and not the code.
+			Assert.Inconclusive($"The WPF window test requires an interactive window station: {exception.Message}");
+			throw;
+		}
+#endif // AVALONIA
+	}
+
+	/// <summary>Returns the element that has the focus in the window, which is the logical focus in WPF because a test window is not always active.</summary>
+	internal static object? FocusedElementOf(Window window)
+	{
+#if AVALONIA
+		return window.FocusManager?.GetFocusedElement();
+#else
+		return FocusManager.GetFocusedElement(window);
+#endif // AVALONIA
+	}
+
+	/// <summary>Sets the text of a text box and lets the box that watches the text hear the change, which Avalonia raises after the call.</summary>
+	internal static void SetText(TextBox box, string text)
+	{
+		box.Text = text;
+
+#if AVALONIA
+		Dispatcher.UIThread.RunJobs();
+#endif // AVALONIA
+	}
+
+	/// <summary>Finds the first descendant of a type below an element of the box, which a test reads without knowing its template.</summary>
+	internal static T? Descendant<T>(Element root)
+		where T : Element
+	{
+#if AVALONIA
+		return root.GetVisualDescendants().OfType<T>().FirstOrDefault();
+#else
+		return Nickelony.Testing.WpfToolkitTestHost.FindVisualDescendants<T>(root).FirstOrDefault();
 #endif // AVALONIA
 	}
 

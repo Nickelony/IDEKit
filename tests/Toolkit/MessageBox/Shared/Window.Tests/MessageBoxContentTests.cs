@@ -48,6 +48,8 @@ public sealed class MessageBoxContentTests
 		Assert.IsNotNull(content.IconGlyphPart);
 		Assert.IsNotNull(content.IconPicturePart);
 		Assert.IsNotNull(content.MessagePart);
+		Assert.IsNotNull(content.InputPart);
+		Assert.IsNotNull(content.InputMessagePart);
 		Assert.IsNotNull(content.ButtonsPart);
 	}
 

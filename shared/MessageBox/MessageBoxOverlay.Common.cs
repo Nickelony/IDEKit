@@ -32,10 +32,12 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// </remarks>
 public sealed partial class MessageBoxOverlay
 {
-	/// <summary>Moves the keyboard focus to the default button of the box, or to its first button when none is the default.</summary>
+	/// <summary>
+	/// Moves the keyboard focus to the input of the box, or else to its default button, or to its first button when none is the default.
+	/// </summary>
 	internal void FocusContent()
 	{
-		if (Content is not { } content)
+		if (Content is not { } content || content.FocusInput())
 			return;
 
 		(content.DefaultButton ?? (content.Buttons.Count > 0 ? content.Buttons[0] : null))?.Focus();
@@ -90,8 +92,9 @@ public sealed partial class MessageBoxOverlay
 	/// <param name="key">The key that was pressed.</param>
 	/// <param name="focused">The element that has the keyboard focus.</param>
 	/// <remarks>
-	/// Escape answers by the cancel role, and Enter clicks the focused button, or the default one. Any other key is left to the focused element
-	/// before the overlay reaches it, so a key never leaves the box for the owner window.
+	/// Escape answers by the cancel role, and Enter clicks the focused button, or the default one while it is enabled, and a text box
+	/// that accepts Return keeps its Enter. Any other key is left to the focused element before the overlay reaches it, so a key never leaves the box
+	/// for the owner window.
 	/// </remarks>
 	private bool HandleKey(Key key, object? focused)
 	{
@@ -105,12 +108,20 @@ public sealed partial class MessageBoxOverlay
 				return true;
 
 			case Key.Enter:
+				if (focused is TextBox { AcceptsReturn: true })
+					return false;
+
 				Button? target = content.Buttons.FirstOrDefault(button => ReferenceEquals(button, focused)) ?? content.DefaultButton;
 
 				if (target is null)
 					return false;
 
-				MessageBoxContent.Click(target);
+				// The check runs again first, because a text box tells the box about a change after the change.
+				if (ReferenceEquals(target, content.DefaultButton))
+					content.Revalidate();
+
+				if (target.IsEnabled)
+					MessageBoxContent.Click(target);
 
 				return true;
 

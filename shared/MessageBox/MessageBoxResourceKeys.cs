@@ -69,6 +69,10 @@ public static class MessageBoxResourceKeys
 	public static ResourceKey MessageBoxContentInformationIconBrush { get; } =
 		Create(typeof(MessageBoxContent), nameof(MessageBoxContentInformationIconBrush));
 
+	/// <summary>The text color of the message that the check of an input shows below it, such as the message of a refused prompt text.</summary>
+	public static ResourceKey MessageBoxContentInputErrorForeground { get; } =
+		Create(typeof(MessageBoxContent), nameof(MessageBoxContentInputErrorForeground));
+
 	/// <summary>The brush that dims the owner window behind an overlay box; it is translucent so the owner stays readable.</summary>
 	public static ResourceKey MessageBoxOverlayBackground { get; } = Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayBackground));
 
@@ -96,6 +100,12 @@ public static class MessageBoxResourceKeys
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.MessageBox.Avalonia/Themes/Generic.axaml");
 #else
+	/// <summary>
+	/// The text color of the hint that the text field of a prompt shows while it is empty; the Avalonia text box draws its own hint.
+	/// </summary>
+	public static ResourceKey MessageBoxContentInputPlaceholderForeground { get; } =
+		Create(typeof(MessageBoxContent), nameof(MessageBoxContentInputPlaceholderForeground));
+
 	/// <summary>
 	/// The style of every button of a message box, which a host defines to style these buttons apart from its other buttons; the theme defines none.
 	/// </summary>

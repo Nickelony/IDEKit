@@ -13,6 +13,8 @@
 	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentErrorIconBrush}" Color="#FF4040" />
 	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentWarningIconBrush}" Color="#FF8040" />
 	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentInformationIconBrush}" Color="#4080FF" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentInputErrorForeground}" Color="#C42B1C" />
+	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxContentInputPlaceholderForeground}" Color="#767676" />
 
 	<!-- MessageBoxOverlay -->
 	<SolidColorBrush x:Key="{x:Static local:MessageBoxResourceKeys.MessageBoxOverlayBackground}" Color="#59000000" />

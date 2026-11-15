@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
 using PathShape = System.Windows.Shapes.Path;
@@ -40,6 +41,22 @@ public sealed partial class MessageBoxContent : Control
 
 	/// <summary>Identifies the <see cref="ButtonSpacing"/> dependency property.</summary>
 	public static readonly DependencyProperty ButtonSpacingProperty = Register(nameof(ButtonSpacing), 6.0, IsFiniteNonNegative);
+
+	/// <summary>Identifies the <see cref="MinInputWidth"/> dependency property.</summary>
+	public static readonly DependencyProperty MinInputWidthProperty = Register(name: nameof(MinInputWidth), defaultValue: 280.0, validate: IsFiniteNonNegative, changed: HandleInputChanged);
+
+	/// <summary>Identifies the <see cref="MessageToInputSpacing"/> dependency property.</summary>
+	public static readonly DependencyProperty MessageToInputSpacingProperty = Register(nameof(MessageToInputSpacing), 12.0, IsFiniteNonNegative);
+
+	private static readonly DependencyPropertyKey s_hasInputKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(HasInput),
+		propertyType: typeof(bool),
+		ownerType: typeof(MessageBoxContent),
+		typeMetadata: new FrameworkPropertyMetadata(false)
+	);
+
+	/// <summary>Identifies the <see cref="HasInput"/> dependency property.</summary>
+	public static readonly DependencyProperty HasInputProperty = s_hasInputKey.DependencyProperty;
 
 	/// <summary>Identifies the <see cref="MessagePanelToButtonsPanelSpacing"/> dependency property.</summary>
 	public static readonly DependencyProperty MessagePanelToButtonsPanelSpacingProperty = Register(
@@ -196,6 +213,25 @@ public sealed partial class MessageBoxContent : Control
 	{
 		get => (double)GetValue(MaxTextWidthProperty);
 		set => SetValue(MaxTextWidthProperty, value);
+	}
+
+	/// <summary>Whether the box shows an input of the host below its message, so a style gives such a box another look.</summary>
+	public bool HasInput => (bool)GetValue(HasInputProperty);
+
+	/// <summary>The least width of the input, which a message of the check never exceeds either; defaults to <c>280</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
+	public double MinInputWidth
+	{
+		get => (double)GetValue(MinInputWidthProperty);
+		set => SetValue(MinInputWidthProperty, value);
+	}
+
+	/// <summary>The space between the message and the input; defaults to <c>12</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
+	public double MessageToInputSpacing
+	{
+		get => (double)GetValue(MessageToInputSpacingProperty);
+		set => SetValue(MessageToInputSpacingProperty, value);
 	}
 
 	/// <summary>The space between the icon and the message; defaults to <c>12</c>.</summary>
@@ -359,6 +395,8 @@ public sealed partial class MessageBoxContent : Control
 			iconGlyph: GetTemplateChild(IconGlyphPartName) as PathShape,
 			iconPicture: GetTemplateChild(IconPicturePartName) as Image,
 			messagePresenter: GetTemplateChild(MessagePartName) as ContentPresenter,
+			inputPresenter: GetTemplateChild(InputPartName) as ContentPresenter,
+			inputMessage: GetTemplateChild(InputMessagePartName) as TextBlock,
 			buttonsPanel: GetTemplateChild(ButtonsPartName) as Panel
 		);
 	}
@@ -381,6 +419,9 @@ public sealed partial class MessageBoxContent : Control
 
 	private static void HandleMessageChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) =>
 		((MessageBoxContent)sender).UpdateMessage();
+
+	private static void HandleInputChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) =>
+		((MessageBoxContent)sender).UpdateInputMessage();
 
 	private static void HandleIconChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) => ((MessageBoxContent)sender).UpdateIcon();
 
@@ -406,6 +447,68 @@ public sealed partial class MessageBoxContent : Control
 		Resolve();
 
 		button.Loaded += (_, _) => Resolve();
+	}
+
+	private void SetHasInput(bool hasInput) => SetValue(s_hasInputKey, hasInput);
+
+	/// <summary>Moves the focus to the first control of the input that takes it, and selects the text of a text box.</summary>
+	/// <returns><see langword="false"/> when the box has no input or none of its controls takes the focus.</returns>
+	internal bool FocusInput()
+	{
+		if (_input is null || FindFocusable(_input.Control) is not { } target)
+			return false;
+
+		// A window that is not active keeps the logical focus on the control and takes the keyboard focus when it activates.
+		_ = target.Focus();
+
+		(target as TextBox)?.SelectAll();
+
+		return true;
+	}
+
+	private static UIElement? FindFocusable(DependencyObject root)
+	{
+		if (root is UIElement { Focusable: true, IsEnabled: true, IsVisible: true } element && root is not Control { IsTabStop: false })
+			return element;
+
+		int count = VisualTreeHelper.GetChildrenCount(root);
+
+		for (int index = 0; index < count; index++)
+		{
+			if (FindFocusable(VisualTreeHelper.GetChild(root, index)) is { } found)
+				return found;
+		}
+
+		return null;
+	}
+
+	// A change of text, password, selection or toggle bubbles up from the control of the host, whichever control raised it, and a handler that asks
+	// for handled events too still hears a change that a control inside the control of the host already handled.
+	private static Action ListenToChanges(FrameworkElement control, Action changed)
+	{
+		var routed = new RoutedEventHandler((_, _) => changed());
+		var text = new TextChangedEventHandler((_, _) => changed());
+		var selection = new SelectionChangedEventHandler((_, _) => changed());
+		var value = new RoutedPropertyChangedEventHandler<double>((_, _) => changed());
+
+		control.AddHandler(TextBoxBase.TextChangedEvent, text, handledEventsToo: true);
+		control.AddHandler(PasswordBox.PasswordChangedEvent, routed, handledEventsToo: true);
+		control.AddHandler(Selector.SelectionChangedEvent, selection, handledEventsToo: true);
+		control.AddHandler(ToggleButton.CheckedEvent, routed, handledEventsToo: true);
+		control.AddHandler(ToggleButton.UncheckedEvent, routed, handledEventsToo: true);
+		control.AddHandler(ToggleButton.IndeterminateEvent, routed, handledEventsToo: true);
+		control.AddHandler(RangeBase.ValueChangedEvent, value, handledEventsToo: true);
+
+		return () =>
+		{
+			control.RemoveHandler(TextBoxBase.TextChangedEvent, text);
+			control.RemoveHandler(PasswordBox.PasswordChangedEvent, routed);
+			control.RemoveHandler(Selector.SelectionChangedEvent, selection);
+			control.RemoveHandler(ToggleButton.CheckedEvent, routed);
+			control.RemoveHandler(ToggleButton.UncheckedEvent, routed);
+			control.RemoveHandler(ToggleButton.IndeterminateEvent, routed);
+			control.RemoveHandler(RangeBase.ValueChangedEvent, value);
+		};
 	}
 
 	/// <summary>Raises the click of a button the way a press would.</summary>

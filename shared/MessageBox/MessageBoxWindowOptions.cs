@@ -85,7 +85,7 @@ public sealed record MessageBoxWindowOptions
 	/// defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// The hook runs on the UI thread of the call, in both presentations, once the content holds the message and the icon
+	/// The hook runs on the UI thread of the call, in both presentations, once the content holds the message, the icon and the input,
 	/// and before it holds the buttons. A property it sets wins over the theme, and an exception it throws reaches the caller of the call that shows
 	/// the box.
 	/// </remarks>

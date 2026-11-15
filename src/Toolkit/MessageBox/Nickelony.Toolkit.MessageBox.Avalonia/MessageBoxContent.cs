@@ -2,9 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Nickelony.Toolkit.Theming.Avalonia;
 using PathShape = Avalonia.Controls.Shapes.Path;
 
@@ -45,6 +47,18 @@ public sealed partial class MessageBoxContent : TemplatedControl
 
 	/// <summary>Identifies the <see cref="ButtonSpacing"/> styled property.</summary>
 	public static readonly StyledProperty<double> ButtonSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(ButtonSpacing), 8.0, validate: IsFiniteNonNegative);
+
+	/// <summary>Identifies the <see cref="MinInputWidth"/> styled property.</summary>
+	public static readonly StyledProperty<double> MinInputWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MinInputWidth), 320.0, validate: IsFiniteNonNegative);
+
+	/// <summary>Identifies the <see cref="MessageToInputSpacing"/> styled property.</summary>
+	public static readonly StyledProperty<double> MessageToInputSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MessageToInputSpacing), 12.0, validate: IsFiniteNonNegative);
+
+	/// <summary>Identifies the <see cref="HasInput"/> direct property.</summary>
+	public static readonly DirectProperty<MessageBoxContent, bool> HasInputProperty = AvaloniaProperty.RegisterDirect<MessageBoxContent, bool>(
+		nameof(HasInput),
+		content => content.HasInput
+	);
 
 	/// <summary>Identifies the <see cref="MessagePanelToButtonsPanelSpacing"/> styled property.</summary>
 	public static readonly StyledProperty<double> MessagePanelToButtonsPanelSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
@@ -143,8 +157,11 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		validate: IsDefined
 	);
 
+	private bool _hasInput;
+
 	static MessageBoxContent()
 	{
+		MinInputWidthProperty.Changed.AddClassHandler<MessageBoxContent>((content, _) => content.UpdateInputMessage());
 		MessageProperty.Changed.AddClassHandler<MessageBoxContent>((content, _) => content.UpdateMessage());
 		MaxTextWidthProperty.Changed.AddClassHandler<MessageBoxContent>((content, _) => content.UpdateMessage());
 		IconProperty.Changed.AddClassHandler<MessageBoxContent>((content, _) => content.HandleIconChanged());
@@ -215,6 +232,25 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	{
 		get => GetValue(MaxTextWidthProperty);
 		set => SetValue(MaxTextWidthProperty, value);
+	}
+
+	/// <summary>Whether the box shows an input of the host below its message, so a style gives such a box another look.</summary>
+	public bool HasInput => _hasInput;
+
+	/// <summary>The least width of the input, which a message of the check never exceeds either; defaults to <c>320</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
+	public double MinInputWidth
+	{
+		get => GetValue(MinInputWidthProperty);
+		set => SetValue(MinInputWidthProperty, value);
+	}
+
+	/// <summary>The space between the message and the input; defaults to <c>12</c>.</summary>
+	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
+	public double MessageToInputSpacing
+	{
+		get => GetValue(MessageToInputSpacingProperty);
+		set => SetValue(MessageToInputSpacingProperty, value);
 	}
 
 	/// <summary>The space between the icon and the message; defaults to <c>16</c>.</summary>
@@ -378,6 +414,8 @@ public sealed partial class MessageBoxContent : TemplatedControl
 			iconGlyph: e.NameScope.Find<PathShape>(IconGlyphPartName),
 			iconPicture: e.NameScope.Find<Image>(IconPicturePartName),
 			messagePresenter: e.NameScope.Find<ContentPresenter>(MessagePartName),
+			inputPresenter: e.NameScope.Find<ContentPresenter>(InputPartName),
+			inputMessage: e.NameScope.Find<TextBlock>(InputMessagePartName),
 			buttonsPanel: e.NameScope.Find<Panel>(ButtonsPartName)
 		);
 
@@ -389,6 +427,60 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	{
 		base.OnAttachedToVisualTree(e);
 		MissingTemplateReporter.ReportIfMissing(this, MessageBoxResourceKeys.ThemeUri);
+	}
+
+	private void SetHasInput(bool hasInput)
+	{
+		SetAndRaise(HasInputProperty, ref _hasInput, hasInput);
+		PseudoClasses.Set(":has-input", hasInput);
+	}
+
+	/// <summary>Moves the focus to the first control of the input that takes it, and selects the text of a text box.</summary>
+	/// <returns><see langword="false"/> when the box has no input or none of its controls takes the focus.</returns>
+	internal bool FocusInput()
+	{
+		if (_input is null || FindFocusable(_input.Control) is not { } target)
+			return false;
+
+		_ = target.Focus(NavigationMethod.Tab);
+
+		(target as TextBox)?.SelectAll();
+
+		return true;
+	}
+
+	private static InputElement? FindFocusable(Visual root)
+	{
+		if (root is InputElement { Focusable: true, IsTabStop: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true } element)
+			return element;
+
+		foreach (Visual child in root.GetVisualChildren())
+		{
+			if (FindFocusable(child) is { } found)
+				return found;
+		}
+
+		return null;
+	}
+
+	// A change of text, selection or toggle bubbles up from the control of the host, whichever control raised it, and a handler that asks for
+	// handled events too still hears a change that a control inside the control of the host already handled.
+	private static Action ListenToChanges(Control control, Action changed)
+	{
+		EventHandler<TextChangedEventArgs> text = (_, _) => changed();
+		EventHandler<SelectionChangedEventArgs> selection = (_, _) => changed();
+		EventHandler<RoutedEventArgs> toggle = (_, _) => changed();
+
+		control.AddHandler(routedEvent: TextBox.TextChangedEvent, handler: text, routes: RoutingStrategies.Bubble, handledEventsToo: true);
+		control.AddHandler(routedEvent: SelectingItemsControl.SelectionChangedEvent, handler: selection, routes: RoutingStrategies.Bubble, handledEventsToo: true);
+		control.AddHandler(routedEvent: ToggleButton.IsCheckedChangedEvent, handler: toggle, routes: RoutingStrategies.Bubble, handledEventsToo: true);
+
+		return () =>
+		{
+			control.RemoveHandler(TextBox.TextChangedEvent, text);
+			control.RemoveHandler(SelectingItemsControl.SelectionChangedEvent, selection);
+			control.RemoveHandler(ToggleButton.IsCheckedChangedEvent, toggle);
+		};
 	}
 
 	private void HandleIconChanged()
