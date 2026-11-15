@@ -52,15 +52,6 @@ public sealed class EnumValueStabilityTests
 	public void TreeListEditOutcome_Member_KeepsItsValue(TreeListEditOutcome member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
-	[DataRow(UndoOutcome.Unknown, 0)]
-	[DataRow(UndoOutcome.Applied, 1)]
-	[DataRow(UndoOutcome.NothingToApply, 2)]
-	[DataRow(UndoOutcome.Refused, 3)]
-	[DataRow(UndoOutcome.Failed, 4)]
-	[DataRow(UndoOutcome.Canceled, 5)]
-	public void UndoOutcome_Member_KeepsItsValue(UndoOutcome member, int value) => Assert.AreEqual(value, (int)member);
-
-	[TestMethod]
 	[DataRow(TreeListKeyKind.Up, 0)]
 	[DataRow(TreeListKeyKind.Down, 1)]
 	[DataRow(TreeListKeyKind.PageUp, 2)]
@@ -98,7 +89,6 @@ public sealed class EnumValueStabilityTests
 		Assert.AreEqual(2, Enum.GetValues<TreeListEditSeverity>().Length);
 		Assert.AreEqual(5, Enum.GetValues<TreeListEditOutcome>().Length);
 		Assert.AreEqual(3, Enum.GetValues<NameSelectionMode>().Length);
-		Assert.AreEqual(6, Enum.GetValues<UndoOutcome>().Length);
 		Assert.AreEqual(19, Enum.GetValues<TreeListKeyKind>().Length);
 		Assert.AreEqual(3, Enum.GetValues<TreeListClipboardKind>().Length);
 	}

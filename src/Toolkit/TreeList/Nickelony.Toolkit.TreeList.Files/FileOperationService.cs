@@ -7,10 +7,11 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// <remarks>
 /// <para>
 /// The methods run their file work on pool threads and may raise <see cref="FoldersChanged"/> on one, so a host
-/// that updates a window from the event marshals to its UI thread; a <see cref="TreeListController{TItem, TKey}"/> given
-/// a dispatcher does it for its source. An operation that cannot be undone, such as a permanent delete or a move that replaces an item,
-/// empties the undo history, because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/> deletes
-/// into the trash instead, and that delete undoes.
+/// that updates a window from the event marshals to its UI thread; a <see cref="TreeListController{TItem, TKey}"/> given a dispatcher
+/// does it for its source. An operation that cannot be undone, such as a permanent delete or a move that replaces an item, records a barrier
+/// in the undo history, because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/> deletes
+/// into the trash instead, and that delete undoes. The entry of an operation joins the group that is open in the calling flow, so an operation
+/// that a command runs is part of the step of that command.
 /// </para>
 /// </remarks>
 public sealed class FileOperationService
@@ -25,7 +26,7 @@ public sealed class FileOperationService
 	/// <param name="namePolicy">The naming rules, or <see langword="null"/> for the rules of the current platform.</param>
 	/// <param name="participants">The participants that follow each step, or <see langword="null"/> for none.</param>
 	/// <param name="conflictResolver">Settles the conflicts of a move or a copy, or <see langword="null"/> to keep both items.</param>
-	/// <param name="history">The undo history to record in, or <see langword="null"/> for a new one.</param>
+	/// <param name="history">The undo history to record in, or <see langword="null"/> for the history of a tracker that the service creates.</param>
 	/// <param name="trash">
 	/// Receives the items that <see cref="DeleteAsync"/> removes, so the delete can be undone, or <see langword="null"/> to delete for good.
 	/// </param>
@@ -51,7 +52,7 @@ public sealed class FileOperationService
 		_trash = trash;
 
 		Planner = new FileOperationPlanner(fileSystem, namePolicy, nesting);
-		History = history ?? new UndoHistory();
+		History = history ?? new UndoTracker().CreateHistory(this);
 	}
 
 	/// <summary>Raised after an operation, an undo or a redo changed the content of folders.</summary>
@@ -156,7 +157,7 @@ public sealed class FileOperationService
 
 		if (inverse is null || copies is null)
 		{
-			History.RecordBarrier();
+			History.RecordBarrier(plan.Label);
 			return;
 		}
 

@@ -15,6 +15,7 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.Samples;
 
@@ -88,6 +89,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		Reloader = new SampleFileReloader(documents: _store, hooks: ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath, logger);
 		Reloader.FilesChanged += (_, _) => _runOnUiThread(() => FilesChanged?.Invoke(this, EventArgs.Empty));
 	}
+
+	/// <summary>Keeps the undo history of each context of the workbench, so the operations of the explorer and the edits of the documents undo in order.</summary>
+	internal UndoTracker UndoTracker { get; } = new();
 
 	/// <summary>Applies the workspace edits and takes the newest back across the files it changed.</summary>
 	internal WorkspaceEditHistory EditHistory { get; }

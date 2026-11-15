@@ -778,9 +778,6 @@ the rest of the note stays as the rationale.
 
 | Model | After the change |
 | --- | --- |
-| `UndoHistory`, `IUndoEntry`, `UndoOutcome` and `UndoResult` of `Nickelony.Toolkit.TreeList` | Deleted. `Nickelony.Toolkit.Undo` holds their successors with the shape of section 2, `UndoHistory` as the history of one context. `TreeList` drops "undo" from its description. |
-| `FileOperationService.History` and its `history` argument | Keep their names and take the new `UndoHistory`. A service built without one creates its own tracker and history. |
-| `FileOperationUndoEntry` | Implements the entry contract, answers `Blocked` or `Obsolete` as section 2.1 says, maps run outcomes as section 6.1 says, and records the barriers it lists. |
 | `WorkspaceEditHistory`, `WorkspaceEditHistoryOptions`, `WorkspaceEditUndoResult` and its outcome | Deleted. `WorkspaceEditApplier` records the groups of section 6.2, and `OpenedDocuments` of the undo result has no replacement because the entry releases what it opened. |
 | The refusal check of the undo runner | Becomes the check of the store entry (section 6.2). |
 | `CommandRunnerOptions.UndoScopeFactory` | Stays as the seam and is renamed `UndoGroupFactory`. |
@@ -792,9 +789,6 @@ The change lands in commits that each build and pass. Each commit updates the `P
 the guides, readmes and guard rows that its change makes wrong, and the vocabulary rows it needs, so no step is
 left to a later commit that only writes documentation.
 
-2. **The tree list** onto the history, with `FileOperationUndoEntry` on the entry contract, the old types
-   deleted, the explorer of both samples undoing through the history, and `TreeListGuide` and the two readmes
-   rewritten.
 3. **The editor adapters** for both engines and the document histories of `Documents.Views`, with the typing
    merge, the gesture routing and the store tracking rules, the sample tabs recording and undoing through the
    history in both heads, and the editor and document-view guides and `shared/README.md` updated.

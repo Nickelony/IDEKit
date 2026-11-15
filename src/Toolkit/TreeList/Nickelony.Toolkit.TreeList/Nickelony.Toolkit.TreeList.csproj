@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>UI-framework-neutral model of a tree or list of any items: expand state, selection, keyboard navigation, inline editing, drag-and-drop decisions across trees, windows and the operating system, and undo.</Description>
+		<Description>UI-framework-neutral model of a tree or list of any items: expand state, selection, keyboard navigation, inline editing, drag-and-drop decisions across trees, windows and the operating system.</Description>
 		<PackageTags>tree;list;treeview;drag-and-drop;selection;nickelony</PackageTags>
 	</PropertyGroup>
 

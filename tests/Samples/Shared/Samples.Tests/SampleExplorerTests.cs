@@ -3,6 +3,7 @@ using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.DragAndDrop.Adapters;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
+using Nickelony.Toolkit.Undo;
 
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -70,7 +71,7 @@ public sealed class SampleExplorerTests
 
 					Assert.IsFalse(File.Exists(readme));
 					Assert.IsFalse(Directory.Exists(lib));
-					Assert.AreEqual(2, workbench.Explorer.Service.History.UndoCount);
+					Assert.AreEqual(2, workbench.Explorer.Service.History.UndoDescriptions.Count);
 
 					Assert.AreEqual(UndoOutcome.Applied, (await workbench.Explorer.Service.History.UndoAsync()).Outcome);
 					Assert.AreEqual(utilText, File.ReadAllText(util));
@@ -107,7 +108,7 @@ public sealed class SampleExplorerTests
 
 				Assert.IsTrue(File.Exists(readme));
 				Assert.Contains(open => open == pane, workbench.Tabs.Panes);
-				Assert.AreEqual(0, workbench.Explorer.Service.History.UndoCount);
+				Assert.AreEqual(0, workbench.Explorer.Service.History.UndoDescriptions.Count);
 
 				StringAssert.Contains(workbench.StatusBar.Message, "has unsaved changes");
 			}

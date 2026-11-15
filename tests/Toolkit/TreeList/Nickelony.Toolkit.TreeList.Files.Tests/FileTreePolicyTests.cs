@@ -212,7 +212,7 @@ public sealed class FileTreePolicyTests
 
 		Assert.AreEqual(TreeListEditOutcome.Committed, outcome);
 		await host.WaitForRowsAsync("b.txt", "c.txt");
-		Assert.AreEqual(1, host.Service.History.UndoCount);
+		Assert.AreEqual(1, host.Service.History.UndoDescriptions.Count);
 	}
 
 	[TestMethod]

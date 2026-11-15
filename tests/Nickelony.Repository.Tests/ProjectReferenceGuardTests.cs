@@ -163,7 +163,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.TreeList", ["Toolkit.AsyncCoordination", "Toolkit.DragAndDrop", "Toolkit.FuzzyMatching"]),
 		("Toolkit.DragAndDrop.{Engine}", ["Toolkit.DragAndDrop", "Toolkit.Theming.Avalonia"]),
 		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList", "Toolkit.FuzzyMatching", "Toolkit.DragAndDrop", "Toolkit.DragAndDrop.{Engine}", "Toolkit.Theming.{Engine}"]),
-		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.DragAndDrop", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths"]),
+		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.DragAndDrop", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths", "Toolkit.Undo"]),
 		("Toolkit.Theming", []),
 		("Toolkit.Theming.{Engine}", []),
 		("Toolkit.Undo", ["Toolkit.AsyncCoordination"]),

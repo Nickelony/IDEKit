@@ -5,6 +5,7 @@ using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.Samples;
 
@@ -17,6 +18,9 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleExplorer : IDisposable
 {
+	/// <summary>The key of the undo history of the tree in the tracker of the workbench.</summary>
+	internal const string HistoryKey = "explorer";
+
 	// The default rules and one of the sample's own: a Lua test file nests under its module.
 	private static readonly FileNestingPolicy s_nesting = new([.. FileNestingPolicy.DefaultRules, new FileNestingRule("*.lua", ["${capture}.test.lua"])]);
 
@@ -32,6 +36,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// <param name="fileSystem">The disk the tree reads and the operations change.</param>
 	/// <param name="participants">Follow each step of an operation in the rest of the workbench.</param>
 	/// <param name="trash">Receives the deleted entries, so a delete can be undone.</param>
+	/// <param name="history">Records the operations of the tree, so they undo and redo in the order the workbench made them.</param>
 	/// <param name="hub">Holds the drag that starts in this tree for the other trees of the window.</param>
 	/// <param name="dispatcher">Brings the reload that an operation raises on a pool thread back to the UI thread.</param>
 	/// <param name="reportFault">Receives the fault of a callback that the tree contains.</param>
@@ -41,6 +46,7 @@ internal sealed class SampleExplorer : IDisposable
 		IWritableFileTreeFileSystem fileSystem,
 		IReadOnlyList<IFileOperationParticipant> participants,
 		IFileTrash trash,
+		UndoHistory history,
 		DragHub hub,
 		IUiDispatcher dispatcher,
 		Action<Exception> reportFault
@@ -58,7 +64,7 @@ internal sealed class SampleExplorer : IDisposable
 		);
 
 		// The sample folder may be copied to another system, so a name has to be valid on all of them.
-		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver, trash: trash, nesting: s_nesting);
+		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver, history, trash, nesting: s_nesting);
 		_follow = Source.Follow(Service);
 
 		Source.WatcherFailed += HandleWatcherFailed;
@@ -246,7 +252,7 @@ internal sealed class SampleExplorer : IDisposable
 	private void HandleWatcherFailed(object? sender, WatcherFailedEventArgs e) => _reportFault(e.Error);
 
 	private static string Describe(string verb, UndoResult result) =>
-		result.Outcome == UndoOutcome.Applied ? $"{verb}: {result.Label}" : $"{verb}: {result.Message ?? "nothing to do"}";
+		result.Outcome == UndoOutcome.Applied ? $"{verb}: {result.Description}" : $"{verb}: {result.Message ?? "nothing to do"}";
 
 	public void Dispose()
 	{

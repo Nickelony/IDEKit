@@ -1302,20 +1302,13 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Toolkit.Undo: IUndoEntry", "scenario: A host records a change that no pair of delegates describes, such as a rename across files, as an entry of a class of its own (UndoGuide)."),
-		("Toolkit.Undo: UndoReadiness", "scenario: An entry tells the history whether it can run now, must wait for a condition or can never run again (UndoGuide)."),
 		("Toolkit.Undo: UndoReadinessKind", "scenario: A host reads which of the three answers an entry gave when it shows why an undo was refused (UndoGuide)."),
-		("Toolkit.Undo: UndoRefusedException", "scenario: An entry that finds its precondition missing before its first change refuses with this exception, so the run ends as a refusal and no barrier (UndoGuide)."),
-		("Toolkit.Undo: UndoHistory", "scenario: A host keeps the undo and redo of a document, a tree or a level in one history, shows its next description in a menu and marks its saved point (UndoGuide)."),
-		("Toolkit.Undo: UndoTracker", "scenario: A host holds the histories of all its contexts in one tracker, opens the groups of its user actions and tells it which history has the focus (UndoGuide)."),
 		("Toolkit.Undo: UndoGroup", "scenario: A host disposes the group that it opened for one user action, so every change of that action is one step (UndoGuide)."),
 		("Toolkit.Undo: UndoCaptureRequest", "scenario: A host describes how to read, apply and check the state that a change replaces, instead of writing an entry class for it (UndoGuide)."),
 		("Toolkit.Undo: UndoCaptureHandle", "scenario: A host commits the capture of a change when the change succeeded and disposes it when the change failed (UndoGuide)."),
 		("Toolkit.Undo: UndoEntryFactory", "scenario: A host records a change from two delegates, or from one when the change has no way back (UndoGuide)."),
 		("Toolkit.Undo: UndoHistoryOptions", "scenario: A host sets the depth, the byte budget and the dispatcher of one history (UndoGuide)."),
 		("Toolkit.Undo: UndoTrackerOptions", "scenario: A host that keys its histories by document passes the identity comparer of its document store (UndoGuide)."),
-		("Toolkit.Undo: UndoOutcome", "scenario: A host reads how an undo or a redo ended, so it tells a refusal from a failure (UndoGuide)."),
-		("Toolkit.Undo: UndoResult", "scenario: A host shows the message of a refusal and the entries that block a spanning step (UndoGuide)."),
 		("Toolkit.Undo: RunCompletedEventArgs", "scenario: A host handler of the RunCompleted event reports a refused undo that no command run reports (UndoGuide).")
 	);
 }

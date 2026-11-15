@@ -14,6 +14,7 @@
 		<ProjectReference Include="..\..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
+		<ProjectReference Include="..\..\Undo\Nickelony.Toolkit.Undo\Nickelony.Toolkit.Undo.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
 	</ItemGroup>
 

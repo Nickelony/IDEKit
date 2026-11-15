@@ -76,13 +76,10 @@ Done when the `linux` job passes on a push and the guide states what a ninth rel
 ### UNDO-1 - One undo and redo history for an IDE, an editor and any application
 **Value 80 · XL · design · Nickelony.Toolkit.Undo (a new group with a .Commands bridge)**
 
-`Nickelony.Toolkit.Undo` holds the history that serves every context (the [undo guide](docs/UndoGuide.md)), and three
-public models and the engine stacks still stand beside it. Replacing a public model after publication breaks a
-compiled host, so each public model moves onto the history before publication:
+`Nickelony.Toolkit.Undo` holds the history that serves every context (the [undo guide](docs/UndoGuide.md)), and public
+models and the engine stacks still stand beside it. Replacing a public model after publication breaks a compiled
+host, so each public model moves onto the history before publication:
 
-- **`UndoHistory`** of `Nickelony.Toolkit.TreeList` is engine-free and thread-safe, keeps a maximum depth and
-  empties both lists at a barrier; `FileOperationService` takes one in its constructor and returns it from
-  `History`.
 - **`WorkspaceEditHistory`** of `Nickelony.CodeKit.Documents.Views` takes back a workspace edit across every file
   it changed as one step opened with `BeginStep`, refuses an undo once a file changed since, and has no redo.
 - **`CommandRunnerOptions.UndoScopeFactory`** lets a command open one undo step of the host.
@@ -92,8 +89,7 @@ compiled host, so each public model moves onto the history before publication:
 The open work follows [`docs/UndoHistoryDesign.md`](docs/UndoHistoryDesign.md), which settles the editor adapters, the
 place of each existing model and the bridge:
 
-- **The tree list and the workspace edits record their steps** as entries and groups of the history, with the old
-  types deleted.
+- **The workspace edits record their steps** as groups of the history, with the old types deleted.
 - **The editor adapters** record the typing of each engine, the replacements of the store and the groups of a
   workspace edit as entries of the history of a document.
 - **A bridge to the command runner**, `Nickelony.Toolkit.Undo.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
@@ -103,7 +99,7 @@ place of each existing model and the bridge:
   returns its inverse as an entry. The undo package references no command package, so an application without the
   command runner uses it as the tree list does.
 
-Done when the tree list and the workspace edits record their steps in the history, a rename across files undoes and
+Done when the workspace edits record their steps in the history, a rename across files undoes and
 redoes as one step in both sample heads, and the bridge titles the undo and redo commands from the active history.
 
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS

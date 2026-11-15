@@ -83,11 +83,6 @@ Nickelony.Toolkit.TreeList.ITreeListSource<TItem, TKey>.HasChildren(TItem item) 
 Nickelony.Toolkit.TreeList.ITreeListSource<TItem, TKey>.ItemsChanged -> System.EventHandler<Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>!>?
 Nickelony.Toolkit.TreeList.ITreeListSource<TItem, TKey>.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<TKey>!
 Nickelony.Toolkit.TreeList.ITreeListSource<TItem, TKey>.TryGetChildren(TItem item, out System.Collections.Generic.IReadOnlyList<TItem>! children) -> bool
-Nickelony.Toolkit.TreeList.IUndoEntry
-Nickelony.Toolkit.TreeList.IUndoEntry.CanUndo(out string? reason) -> bool
-Nickelony.Toolkit.TreeList.IUndoEntry.Label.get -> string!
-Nickelony.Toolkit.TreeList.IUndoEntry.RedoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Nickelony.Toolkit.TreeList.IUndoEntry.UndoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.TreeList.ItemsActivatedEventArgs<TKey>
 Nickelony.Toolkit.TreeList.ItemsActivatedEventArgs<TKey>.ItemsActivatedEventArgs(System.Collections.Generic.IReadOnlyList<TKey>! keys) -> void
 Nickelony.Toolkit.TreeList.ItemsActivatedEventArgs<TKey>.Keys.get -> System.Collections.Generic.IReadOnlyList<TKey>!
@@ -364,38 +359,6 @@ Nickelony.Toolkit.TreeList.TreeListSelectionMode
 Nickelony.Toolkit.TreeList.TreeListSelectionMode.Extended = 2 -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
 Nickelony.Toolkit.TreeList.TreeListSelectionMode.None = 0 -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
 Nickelony.Toolkit.TreeList.TreeListSelectionMode.SingleItem = 1 -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
-Nickelony.Toolkit.TreeList.UndoHistory
-Nickelony.Toolkit.TreeList.UndoHistory.CanUndo(out string? reason) -> bool
-Nickelony.Toolkit.TreeList.UndoHistory.Changed -> System.EventHandler?
-Nickelony.Toolkit.TreeList.UndoHistory.Clear() -> void
-Nickelony.Toolkit.TreeList.UndoHistory.MaxDepth.get -> int
-Nickelony.Toolkit.TreeList.UndoHistory.NextRedoLabel.get -> string?
-Nickelony.Toolkit.TreeList.UndoHistory.NextUndoLabel.get -> string?
-Nickelony.Toolkit.TreeList.UndoHistory.Record(Nickelony.Toolkit.TreeList.IUndoEntry! entry) -> void
-Nickelony.Toolkit.TreeList.UndoHistory.RecordBarrier() -> void
-Nickelony.Toolkit.TreeList.UndoHistory.RedoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.UndoResult!>!
-Nickelony.Toolkit.TreeList.UndoHistory.RedoCount.get -> int
-Nickelony.Toolkit.TreeList.UndoHistory.UndoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.UndoResult!>!
-Nickelony.Toolkit.TreeList.UndoHistory.UndoCount.get -> int
-Nickelony.Toolkit.TreeList.UndoHistory.UndoHistory(int maxDepth = 100) -> void
-Nickelony.Toolkit.TreeList.UndoOutcome
-Nickelony.Toolkit.TreeList.UndoOutcome.Applied = 1 -> Nickelony.Toolkit.TreeList.UndoOutcome
-Nickelony.Toolkit.TreeList.UndoOutcome.Canceled = 5 -> Nickelony.Toolkit.TreeList.UndoOutcome
-Nickelony.Toolkit.TreeList.UndoOutcome.Failed = 4 -> Nickelony.Toolkit.TreeList.UndoOutcome
-Nickelony.Toolkit.TreeList.UndoOutcome.NothingToApply = 2 -> Nickelony.Toolkit.TreeList.UndoOutcome
-Nickelony.Toolkit.TreeList.UndoOutcome.Refused = 3 -> Nickelony.Toolkit.TreeList.UndoOutcome
-Nickelony.Toolkit.TreeList.UndoOutcome.Unknown = 0 -> Nickelony.Toolkit.TreeList.UndoOutcome
-Nickelony.Toolkit.TreeList.UndoResult
-Nickelony.Toolkit.TreeList.UndoResult.<Clone>$() -> Nickelony.Toolkit.TreeList.UndoResult!
-Nickelony.Toolkit.TreeList.UndoResult.Deconstruct(out Nickelony.Toolkit.TreeList.UndoOutcome Outcome, out string? Label, out string? Message) -> void
-Nickelony.Toolkit.TreeList.UndoResult.Equals(Nickelony.Toolkit.TreeList.UndoResult? other) -> bool
-Nickelony.Toolkit.TreeList.UndoResult.Label.get -> string?
-Nickelony.Toolkit.TreeList.UndoResult.Label.init -> void
-Nickelony.Toolkit.TreeList.UndoResult.Message.get -> string?
-Nickelony.Toolkit.TreeList.UndoResult.Message.init -> void
-Nickelony.Toolkit.TreeList.UndoResult.Outcome.get -> Nickelony.Toolkit.TreeList.UndoOutcome
-Nickelony.Toolkit.TreeList.UndoResult.Outcome.init -> void
-Nickelony.Toolkit.TreeList.UndoResult.UndoResult(Nickelony.Toolkit.TreeList.UndoOutcome Outcome, string? Label, string? Message) -> void
 override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.ToString() -> string!
@@ -430,9 +393,6 @@ override Nickelony.Toolkit.TreeList.TreeListRow.ToString() -> string!
 override Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>.ToString() -> string!
-override Nickelony.Toolkit.TreeList.UndoResult.Equals(object? obj) -> bool
-override Nickelony.Toolkit.TreeList.UndoResult.GetHashCode() -> int
-override Nickelony.Toolkit.TreeList.UndoResult.ToString() -> string!
 static Nickelony.Toolkit.TreeList.FileClipboardSnapshot.operator !=(Nickelony.Toolkit.TreeList.FileClipboardSnapshot? left, Nickelony.Toolkit.TreeList.FileClipboardSnapshot? right) -> bool
 static Nickelony.Toolkit.TreeList.FileClipboardSnapshot.operator ==(Nickelony.Toolkit.TreeList.FileClipboardSnapshot? left, Nickelony.Toolkit.TreeList.FileClipboardSnapshot? right) -> bool
 static Nickelony.Toolkit.TreeList.NameSelectionRange.operator !=(Nickelony.Toolkit.TreeList.NameSelectionRange left, Nickelony.Toolkit.TreeList.NameSelectionRange right) -> bool
@@ -463,8 +423,6 @@ static Nickelony.Toolkit.TreeList.TreeListRow.operator !=(Nickelony.Toolkit.Tree
 static Nickelony.Toolkit.TreeList.TreeListRow.operator ==(Nickelony.Toolkit.TreeList.TreeListRow? left, Nickelony.Toolkit.TreeList.TreeListRow? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>.operator !=(Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>? left, Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>.operator ==(Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>? left, Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>? right) -> bool
-static Nickelony.Toolkit.TreeList.UndoResult.operator !=(Nickelony.Toolkit.TreeList.UndoResult? left, Nickelony.Toolkit.TreeList.UndoResult? right) -> bool
-static Nickelony.Toolkit.TreeList.UndoResult.operator ==(Nickelony.Toolkit.TreeList.UndoResult? left, Nickelony.Toolkit.TreeList.UndoResult? right) -> bool
 ~override Nickelony.Toolkit.TreeList.NameSelectionRange.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.TreeList.NameSelectionRange.ToString() -> string
 Nickelony.Toolkit.TreeList.TreeListFilterMode.Substring = 0 -> Nickelony.Toolkit.TreeList.TreeListFilterMode

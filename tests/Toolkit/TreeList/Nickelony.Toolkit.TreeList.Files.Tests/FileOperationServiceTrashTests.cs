@@ -26,7 +26,7 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreEqual(0, Remaining().Length);
-		Assert.AreEqual(1, service.History.UndoCount);
+		Assert.AreEqual(1, service.History.UndoDescriptions.Count);
 
 		UndoResult undo = await service.History.UndoAsync();
 
@@ -68,7 +68,7 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.IsTrue(result.Succeeded);
 		CollectionAssert.AreEqual(new[] { "x.txt" }, _tree.Paths().ToArray());
-		Assert.AreEqual(0, service.History.UndoCount);
+		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 	}
 
 	[TestMethod]
@@ -82,7 +82,7 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.IsTrue(result.Succeeded);
 		CollectionAssert.AreEqual(new[] { "x.txt" }, _tree.Paths().ToArray());
-		Assert.AreEqual(0, service.History.UndoCount);
+		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 	}
 
 	[TestMethod]
@@ -94,12 +94,12 @@ public sealed class FileOperationServiceTrashTests
 		_ = await service.DeleteAsync([file], CancellationToken.None);
 		_ = _tree.AddFile("a.txt", length: 9);
 
-		Assert.IsFalse(service.History.CanUndo(out string? reason));
-		StringAssert.Contains(reason, "already exists");
-
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		StringAssert.Contains(undo.Message, "already exists");
+		Assert.IsTrue(service.History.CanUndo);
+
 		Assert.AreEqual(9, _tree.GetFileLength(file));
 	}
 
@@ -112,8 +112,11 @@ public sealed class FileOperationServiceTrashTests
 		_ = await service.DeleteAsync([file], CancellationToken.None);
 		_tree.Delete(_tree.PathOf(".trash"), onlyIfEmpty: false);
 
-		Assert.IsFalse(service.History.CanUndo(out string? reason));
-		StringAssert.Contains(reason, "gone from the trash");
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		StringAssert.Contains(undo.Message, "gone from the trash");
+		Assert.IsFalse(service.History.CanUndo);
 	}
 
 	[TestMethod]
@@ -126,8 +129,11 @@ public sealed class FileOperationServiceTrashTests
 		_ = await service.DeleteAsync([file], CancellationToken.None);
 		_tree.Delete(_tree.PathOf("src"), onlyIfEmpty: false);
 
-		Assert.IsFalse(service.History.CanUndo(out string? reason));
-		StringAssert.Contains(reason, "src");
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		StringAssert.Contains(undo.Message, "src");
+		Assert.IsTrue(service.History.CanUndo);
 	}
 
 	[TestMethod]
@@ -164,7 +170,7 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
 		CollectionAssert.AreEqual(new[] { "a.txt" }, Remaining());
-		Assert.AreEqual(0, service.History.UndoCount);
+		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 	}
 
 	[TestMethod]

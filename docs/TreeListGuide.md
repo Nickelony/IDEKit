@@ -2,9 +2,9 @@
 
 `Nickelony.Toolkit.TreeList` models a tree or a list of items of any type: the rows that the expanded items flatten
 into, the expand state, the selection, the keyboard, the inline rename, and the decisions of drag and drop between
-trees, windows and the operating system, with undo. It draws nothing and references no UI framework, so a window
-package shows it and a test drives it. This guide owns the source contract, the controller, the drag-and-drop model
-and the undo history.
+trees, windows and the operating system. It draws nothing and references no UI framework, so a window package shows
+it and a test drives it. This guide owns the source contract, the controller, the drag-and-drop model and how the file
+operations undo.
 
 ## Example
 
@@ -221,10 +221,11 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   code for each system to restore an item, so the package leaves it to a host that implements `IFileTrash` over it. A
   participant sees a trashed delete as a `Delete` step with `ToTrash` set, and its undo as a `Restore` step.
 - **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move, a copy and a delete
-  into the trash. A permanent delete and a move that overwrites empty the history instead, because an undo of an older
-  entry would act on a state that is gone. The undo of a copy deletes the copy, so the service refuses it, and drops the
-  entry, once a file of the copy was edited or a file was added to it. The undo of a trashed delete is refused, and the
-  entry dropped, once the trash lost the item or the name or the folder above it is taken or gone.
+  into the trash as an entry of its `UndoHistory`. A permanent delete and a move that overwrites record a barrier
+  instead, because an undo of an older entry would act on a state that is gone. The undo of a copy deletes the copy, so
+  the entry blocks it once a file of the copy was edited or a file was added to it. The undo of a trashed delete is
+  blocked while the name or the folder above it is taken or gone, and obsolete, so the history drops the entry, once the
+  trash lost the item.
 
 A drop on the tree follows the zones of a sorted tree: a folder takes the items, a file passes them to its folder, and
 empty space means the root. A drag inside the tree moves, files from the system copy, and Control turns a move into a copy.
@@ -285,10 +286,13 @@ types that copy items between them.
 
 ## Undo
 
-`UndoHistory` keeps the operations that the user can undo and redo, newest first. An operation is an `IUndoEntry`
-with a label, a check whether it can be undone now, and the two directions. Recording clears the redo list, and the
-history drops its oldest entries beyond `MaxDepth`. An operation that cannot be reverted calls `RecordBarrier`, which
-empties both lists, because an undo of an older entry would act on a state that is gone.
+`FileOperationService.History` is an `UndoHistory` of [`Nickelony.Toolkit.Undo`](UndoGuide.md), the one history type
+of the toolkit. A host passes the history of its tracker to the service, so the operations of the tree undo in the
+order of the typing and the commands around them, and a service built without one creates its own. The service
+records each operation in the group that is open in the calling flow, so an operation that a command runs is a part
+of the step of that command.
 
-The [undo history design](UndoHistoryDesign.md) decides one set of histories, with groups and spanning entries,
-for the tree list, the workspace edits and the command runner.
+An undo or a redo of an operation ends in one of three ways that the [undo guide](UndoGuide.md#barriers-and-failures)
+describes: a run that was canceled before its first step is `Canceled`, one whose first step was refused or failed is
+`Refused` and keeps the entry, and one that stopped after a step is `Failed` and sets a barrier, because the disk was
+changed halfway. The [undo history design](UndoHistoryDesign.md) records the reasons.

@@ -235,7 +235,7 @@ public sealed class FileClipboardServiceTests
 
 		Assert.IsTrue(result?.Succeeded);
 		Assert.IsNotNull(_clipboard.Content);
-		Assert.AreEqual(0, host.Service.History.UndoCount);
+		Assert.AreEqual(0, host.Service.History.UndoDescriptions.Count);
 	}
 
 	[TestMethod]

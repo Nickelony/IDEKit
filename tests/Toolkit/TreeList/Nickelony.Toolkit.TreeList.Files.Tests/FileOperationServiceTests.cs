@@ -56,7 +56,9 @@ public sealed class FileOperationServiceTests
 
 		UndoResult undo = await service.History.UndoAsync();
 
-		Assert.AreEqual(UndoOutcome.Failed, undo.Outcome);
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.IsTrue(service.History.CanUndo);
+
 		CollectionAssert.AreEqual(new[] { "note.txt" }, _tree.Paths().ToArray());
 	}
 
@@ -95,7 +97,7 @@ public sealed class FileOperationServiceTests
 
 		_ = await service.RenameAsync(file, "A.txt", CancellationToken.None);
 
-		Assert.IsTrue(service.History.CanUndo(out string? reason), reason);
+		Assert.IsTrue(service.History.CanUndo);
 
 		UndoResult undo = await service.History.UndoAsync();
 
@@ -117,8 +119,11 @@ public sealed class FileOperationServiceTests
 		_ = await service.RenameAsync(file, "A.txt", CancellationToken.None);
 		_tree.Delete(_tree.PathOf("A.txt"), onlyIfEmpty: false);
 
-		Assert.IsFalse(service.History.CanUndo(out string? reason));
-		Assert.AreEqual("\"A.txt\" is gone.", reason);
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.AreEqual("\"A.txt\" is gone.", undo.Message);
+		Assert.IsFalse(service.History.CanUndo);
 	}
 
 	[TestMethod]
@@ -130,8 +135,11 @@ public sealed class FileOperationServiceTests
 		_ = await service.RenameAsync(file, "b.txt", CancellationToken.None);
 		_ = _tree.AddFile("a.txt");
 
-		Assert.IsFalse(service.History.CanUndo(out string? reason));
-		Assert.AreEqual("\"a.txt\" already exists.", reason);
+		UndoResult undo = await service.History.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.AreEqual("\"a.txt\" already exists.", undo.Message);
+		Assert.IsTrue(service.History.CanUndo);
 	}
 
 	[TestMethod]
@@ -292,7 +300,7 @@ public sealed class FileOperationServiceTests
 		FileOperationResult result = await service.TransferAsync(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreEqual(0, service.History.UndoCount);
+		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 	}
 
 	[TestMethod]
@@ -330,7 +338,7 @@ public sealed class FileOperationServiceTests
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.IsFalse(_tree.Paths().Any(path => path.StartsWith("src", StringComparison.Ordinal)));
-		Assert.AreEqual(0, service.History.UndoCount);
+		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 	}
 
 	[TestMethod]
@@ -342,7 +350,7 @@ public sealed class FileOperationServiceTests
 		FileOperationResult result = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
-		Assert.AreEqual(0, service.History.UndoCount);
+		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 		Assert.IsEmpty(_changes);
 	}
 
@@ -384,7 +392,7 @@ public sealed class FileOperationServiceTests
 
 		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
 		Assert.AreEqual("store is closed", result.Message);
-		Assert.AreEqual(1, service.History.UndoCount);
+		Assert.AreEqual(1, service.History.UndoDescriptions.Count);
 		Assert.HasCount(1, _changes);
 
 		CollectionAssert.AreEqual(new[] { "b.txt" }, _tree.Paths().ToArray());

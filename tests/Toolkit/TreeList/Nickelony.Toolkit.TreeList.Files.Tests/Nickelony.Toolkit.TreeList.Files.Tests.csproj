@@ -39,5 +39,6 @@
 		<Using Include="Nickelony.Toolkit.FileWatching" />
 		<Using Include="Nickelony.Toolkit.LocalPaths" />
 		<Using Include="Nickelony.Toolkit.TreeList" />
+		<Using Include="Nickelony.Toolkit.Undo" />
 	</ItemGroup>
 </Project>

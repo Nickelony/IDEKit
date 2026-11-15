@@ -71,7 +71,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 			Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
 			CollectionAssert.AreEqual(new[] { "a.txt", "target" }, host.Tree.Paths().ToArray());
 
-			Assert.AreEqual(0, host.Service.History.UndoCount);
+			Assert.AreEqual(0, host.Service.History.UndoDescriptions.Count);
 			Assert.HasCount(1, _questions);
 		}
 	}
