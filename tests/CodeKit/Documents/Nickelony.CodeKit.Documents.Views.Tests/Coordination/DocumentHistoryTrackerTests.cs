@@ -393,4 +393,57 @@ public sealed class DocumentHistoryTrackerTests
 		Assert.IsFalse(histories.IsRecorded(third.History));
 		Assert.IsFalse(third.IsRecording);
 	}
+
+	[TestMethod]
+	public async Task TheGrantOfTheRecording_RunsOnTheThreadThatReleasesTheLine()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentUri uri = DocumentUri.FromLocalPath(host.DocumentPath);
+		int grantThread = -1;
+
+		DocumentRecordingLease first = histories.Join(uri, _ => { });
+		DocumentRecordingLease second = histories.Join(uri, _ => grantThread = Environment.CurrentManagedThreadId);
+
+		int releaseThread = -1;
+
+		var releasing = new Thread(
+			() =>
+			{
+				releaseThread = Environment.CurrentManagedThreadId;
+				first.Release("text");
+			}
+		);
+
+		releasing.Start();
+		releasing.Join();
+
+		Assert.AreEqual(releaseThread, grantThread);
+		Assert.AreNotEqual(Environment.CurrentManagedThreadId, grantThread);
+		Assert.IsTrue(second.IsRecording);
+	}
+
+	[TestMethod]
+	public async Task TheGrantOfTheRecording_ThatThrows_IsReportedAndDoesNotEscapeTheRelease()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		List<Exception> faults = [];
+
+		using var histories = new DocumentHistoryTracker(host.Coordinator, reportFault: faults.Add);
+
+		DocumentUri uri = DocumentUri.FromLocalPath(host.DocumentPath);
+		InvalidOperationException failure = new("the recorder failed to start");
+
+		DocumentRecordingLease first = histories.Join(uri, _ => { });
+		DocumentRecordingLease second = histories.Join(uri, _ => throw failure);
+
+		first.Release("text");
+
+		Assert.AreSame(failure, Assert.ContainsSingle(faults));
+		Assert.IsTrue(second.IsRecording, "The line moved on although the grant failed.");
+
+		second.Dispose();
+	}
 }

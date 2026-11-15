@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 
@@ -36,7 +37,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views the histories follow.</param>
 	/// <param name="historyOptions">The options of each history that is created, or <see langword="null"/> for the defaults.</param>
-	/// <param name="reportFault">Receives the exception of an entry whose disposal or merge threw, or <see langword="null"/> to ignore it.</param>
+	/// <param name="reportFault">
+	/// Receives the exception of an entry whose disposal or merge threw, or of a recorder that threw as the recording
+	/// came to it, or <see langword="null"/> to ignore it.
+	/// </param>
 	/// <param name="openOptions">
 	/// The options that open a file again when an entry undoes the text of a document that the store does not track,
 	/// or <see langword="null"/> for <see cref="DocumentOpenOptions.Default"/>.
@@ -134,7 +138,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <summary>Puts a recorder of an editor in the line of the recorders of a document.</summary>
 	/// <param name="documentUri">The URI of the document that the editor shows.</param>
 	/// <param name="granted">
-	/// Called with the text that the entries of the history left in the document when the recording comes to the recorder from another one.
+	/// Called with the text that the entries of the history left in the document when the recording comes
+	/// to the recorder from another one, on the thread that calls <see cref="DocumentRecordingLease.Release"/> and outside the lock of the tracker;
+	/// an exception that it throws is reported to the fault callback of the tracker and never reaches that call.
 	/// </param>
 	/// <returns>The place in the line, which holds the recording when no other recorder does.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="granted"/> is <see langword="null"/>.</exception>
@@ -256,7 +262,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 				next = line[0];
 		}
 
-		next?.Grant(expectedText);
+		if (next is not null)
+			_ = CallbackContainment.TryRun(() => next.Grant(expectedText), exception => _reportFault?.Invoke(exception));
 	}
 
 	/// <summary>The histories of the documents that lie at or below a folder.</summary>
