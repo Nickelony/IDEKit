@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 public sealed class CompletionPopupTests
 {
 	[TestMethod]
-	public void Show_OpensAnOverlayPopupAgainstTheTextAreaAtTheLineOfTheStart()
+	public void Show_OpensAPopupAgainstTheTextAreaAtTheLineOfTheStart()
 	{
 		using ShownPopup shown = Show(text: "first\nsecond", startOffset: 8, endOffset: 12);
 
@@ -26,7 +26,7 @@ public sealed class CompletionPopupTests
 		Assert.IsTrue(shown.Popup.IsOpen);
 		Assert.AreSame(shown.Editor.TextArea, popup.PlacementTarget);
 		Assert.AreEqual(PlacementMode.BottomEdgeAlignedLeft, popup.Placement);
-		Assert.IsTrue(popup.ShouldUseOverlayLayer, "The tooltip of the list needs the overlay layer of the window to sit beside the list.");
+		Assert.IsFalse(popup.ShouldUseOverlayLayer, "The popup leaves the overlay layer to the platform, so that it can leave the window of the editor.");
 		Assert.IsFalse(popup.IsLightDismissEnabled, "The popup must stay open until the presenter closes it, whatever the user clicks.");
 		Assert.AreSame(shown.Popup.CompletionList, popup.Child);
 

@@ -80,8 +80,8 @@ Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
   `...PresentationOptions` record of its feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as
   `CompletionPresenterWindowBackground`, which a host overrides in the resources of its application; the
   [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists them.
-- The completion list is a `CompletionPopup`, a popup in the overlay layer of the editor's window that never takes the
-  keyboard focus from the editor, and `ConfigureWindow` hands it to the host. Its tooltip renders a Markdown
+- The completion list is a `CompletionPopup`, a popup that never takes the keyboard focus from the editor and
+  can leave the editor's window, and `ConfigureWindow` hands it to the host. Its tooltip renders a Markdown
   documentation through the `BuildMarkdownContent` hook. The
   [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup)
   lists its keys and the rules that close it.

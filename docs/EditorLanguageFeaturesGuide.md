@@ -558,7 +558,7 @@ the view. The two bindings differ where the engines do:
 
 | | WPF | Avalonia |
 | --- | --- | --- |
-| Host | A `Popup` window of its own, which the popup places itself against the work area of the monitor that holds the line, so a window on a second monitor, at any scaling, is placed against its own monitor | A `Popup` in the overlay layer of the editor's window, which the engine flips and slides inside the window, so the popup never leaves the window |
+| Host | A `Popup` window of its own, which the popup places itself against the work area of the monitor that holds the line, so a window on a second monitor, at any scaling, is placed against its own monitor | A `Popup` that Avalonia shows as a window of its own, which flips and slides inside the work area of the screen, so the popup can leave the editor's window. Where the platform has only overlays, such as a single-view lifetime, the popup sits in the overlay layer of the editor's window and never leaves it |
 | Font | The system message font, so a host that wants the editor's font sets it in `ConfigureWindow` | The font of the application, which a host sets in `ConfigureWindow` the same way |
 | Window moves | The popup places itself again, and checks its line again when the window resizes | The popup moves with its window, and checks its line again when the window resizes |
 
@@ -821,8 +821,9 @@ The `CompletionPopup` creates the tooltip that shows the documentation of the se
 `Tooltip`. The popup styles the tooltip by key on WPF and by a style class on Avalonia, and the presenter is its only
 writer: it places the tooltip, shows a description when the selection changes, and replaces it with the resolved
 documentation when the debounce settles. The tooltip closes with the popup. On Avalonia the tooltip is a `ToolTip`
-control in a popup of its own, in the overlay layer of the editor's window beside the list. When the window has no
-room on that side of the list, the engine places the tooltip on the other side.
+control in a popup of its own, placed against the list: a window of its own, nested in the popup window of the
+list, or an overlay popup where the list sits in the overlay layer. When there is no room on that side of the list,
+the engine places the tooltip on the other side.
 
 ## Semantic tokens
 

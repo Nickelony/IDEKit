@@ -31,11 +31,9 @@ public sealed partial class CompletionPopup
 		// The list draws the frame of the popup, so the style class of the theme goes on it.
 		CompletionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass);
 
+		// Neither popup asks for the overlay layer: each is a window of its own where the platform has popup windows, so it can leave the window
+		// of the editor, and an overlay popup where the platform has only overlays, such as a single view.
 		Popup = PopupSeam.CreatePopup(textArea, CompletionList);
-
-		// A popup window that hosts a popup clips it to its own bounds, so the list and its tooltip share the overlay layer of the editor's window,
-		// where the tooltip sits beside the list.
-		Popup.ShouldUseOverlayLayer = true;
 
 		// The list builds its list box once the popup holds it in the logical tree.
 		ListBox listBox = CompletionList.ListBox;
@@ -65,12 +63,8 @@ public sealed partial class CompletionPopup
 		Tooltip = new ToolTip();
 		Tooltip.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyleClass);
 
-		_tooltipPopup = new Popup
-		{
-			IsLightDismissEnabled = false,
-			ShouldUseOverlayLayer = true,
-			Child = Tooltip,
-		};
+		// The tooltip is a popup placed against the list, so that the popup window of the list hosts it as a nested window of its own.
+		_tooltipPopup = new Popup { IsLightDismissEnabled = false, Child = Tooltip };
 
 		// A popup outside the logical tree takes no control themes, so the tooltip hangs below the list like the list hangs below the text area.
 		((ISetLogicalParent)_tooltipPopup).SetParent(CompletionList);
