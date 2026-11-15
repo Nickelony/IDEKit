@@ -38,7 +38,7 @@ instead of nothing.
 ## The content model
 
 `Nickelony.CodeKit.Markdown` is public API, so a host can render Markdown into its own toolkit instead of the
-two bindings' controls. `MarkdownDocumentModelBuilder.Build` parses the text into a `MarkdownDocumentModel`: a
+bindings' controls. `MarkdownDocumentModelBuilder.Build` parses the text into a `MarkdownDocumentModel`: a
 list of `MarkdownBlock` records, each holding `MarkdownInline` records where it carries text. The model types
 sit in `Nickelony.CodeKit.Markdown.Model` and the render plan in `Nickelony.CodeKit.Markdown.Planning`, while the
 theme, the options and the pipeline stay in `Nickelony.CodeKit.Markdown`. The API reference lists the record
@@ -89,7 +89,7 @@ break and the list that hold a document's footnotes.
 
 The model carries no brush, font size, or layout value, so the host's renderer resolves those from its own
 theme. A link's `OpenableUri` is set only when its scheme is in `supportedSchemes`. The measurements the
-bindings share, such as list indentation and table padding, are decided by `MarkdownRenderPlanner`, which both
+bindings share, such as list indentation and table padding, are decided by `MarkdownRenderPlanner`, which the
 bindings read, and the plan it returns carries the resulting values.
 
 ## Code blocks
@@ -172,7 +172,7 @@ as its logical parent. A host that shows the content in a popup of its own does 
 ## Theme and options
 
 `MarkdownRenderTheme` and `MarkdownRenderOptions` are types of `Nickelony.CodeKit.Markdown`, so one theme and
-one options value serve both bindings and a host that targets both builds them once.
+one options value serve every binding and a host that targets both builds them once.
 
 `MarkdownRenderTheme` controls font families, sizes, colors, flow direction, and block spacing. Numeric
 values are validated on assignment, font sizes must not exceed the largest value the renderer accepts, blend
@@ -231,7 +231,7 @@ table cells suppress the vertical spacing of their content and tight lists rende
 Other layout values (list indentation, quote padding and bar, table padding and borders, corner radii) are
 fixed and are not theme properties.
 
-Every table cell draws its border on all four sides, because a WPF `Table` cannot collapse borders and both
+Every table cell draws its border on all four sides, because a WPF `Table` cannot collapse borders and the
 bindings render one layout plan, so an interior grid line reads twice as thick as an outer edge.
 
 ## Streaming transcript
@@ -376,10 +376,10 @@ scroller.
 The Avalonia binding has no lines-per-notch setting, so it scrolls the viewer by a fixed pixel step per notch. A
 wheel the viewer cannot consume goes to the nearest ancestor `ScrollViewer` that can still scroll.
 
-In both bindings the distance follows the size of the wheel event, so a precision-touchpad event of half a notch
+In every binding the distance follows the size of the wheel event, so a precision-touchpad event of half a notch
 scrolls half as far as a full notch.
 
-In both bindings a viewer whose scrolling is disabled forwards every wheel event. Set
+In every binding a viewer whose scrolling is disabled forwards every wheel event. Set
 `AllowWheelChaining = false` to attach no wheel handlers and keep the engine's default wheel consumption
 instead.
 
@@ -390,7 +390,7 @@ of the whole content.
 
 A block that fails while it is rendered, such as a code block whose highlighting installer throws, shows its
 `SourceText` as plain text, and the blocks around it and the blocks that contain it stay rendered. Both
-`CreateContent` and `CreateContentTree` do this in both bindings, because each emitter passes every block through
+`CreateContent` and `CreateContentTree` do this in every binding, because each emitter passes every block through
 `MarkdownBlockFallback.Emit`; a host emitter of its own calls it the same way. A block with no
 `SourceText` cannot show anything, so its failure falls to the block that contains it and, from the outermost
 block, to the plain-text rendering of the whole content.

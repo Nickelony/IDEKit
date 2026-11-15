@@ -58,7 +58,7 @@ The dependency direction is fixed:
 
 This guide uses these nouns in a precise sense:
 
-- **binding** - the [architecture guide](ArchitectureGuide.md#binding) defines it; the two bindings are
+- **binding** - the [architecture guide](ArchitectureGuide.md#binding) defines it; the bindings are
   `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` with their feature layers.
 - **adapter**, **bridge** - not synonyms for a binding; each names a type that adapts a neutral
   contract to an engine API (the `TextEditorAdapter` adapter, the
@@ -237,7 +237,7 @@ live in `Nickelony.CodeKit.LanguageFeatures.Controllers`.
 ## 4. Intentional per-binding pieces
 
 These pieces belong to the binding packages rather than `Text`/`Editor`/`LanguageFeatures`: the toolkit-adjacent surface a
-binding owns. A piece identical modulo the engine namespace is single-sourced into both bindings, and the
+binding owns. A piece identical modulo the engine namespace is single-sourced into every binding, and the
 [editor sharing guide](EditorSharingGuide.md) lists the files that stay forked. Port the shape, not the code:
 
 - **Framework-typed hooks** carry toolkit values (`ContextMenu`, windows) - they are the host's own editor
@@ -277,8 +277,8 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **An options record that names no engine type is a `LanguageFeatures.Controllers` type instead.** A controller
   options record holds request timing and trigger policy, such as a debounce delay, the pointer rest delay or the
   trigger rule.
-- **A controller options record serves both bindings.** `HoverPointerOptions` (`Controllers.Hover`) is read by the
-  binding's pointer source, so a host that targets both bindings names one type; `CompletionControllerOptions`
+- **A controller options record serves every binding.** `HoverPointerOptions` (`Controllers.Hover`) is read by the
+  binding's pointer source, so a host that targets every binding names one type; `CompletionControllerOptions`
   (`Controllers.Completion`) is another.
 - **Window and menu options are plain numbers and flags.** `CompletionWindowOptions` and `CodeActionMenuOptions`
   hold geometry as plain numbers and flags, and the binding applies them with its own toolkit.
@@ -296,7 +296,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **Shared engine-free helpers are not binding types.** One that several packages need is public API of the
   lowest package they reference, as lever A of the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
   sets out.
-- **The completion popup and its tooltip exist in both bindings.** Each binding hosts the list of its engine in a
+- **The completion popup and its tooltip exist in every binding.** Each binding hosts the list of its engine in a
   `CompletionPopup` that it owns, with the tooltip pipeline, the options and the hooks that go with it, so a Markdown
   documentation renders in both. The [language-features guide](EditorLanguageFeaturesGuide.md#the-completion-popup)
   describes them.

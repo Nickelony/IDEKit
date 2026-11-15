@@ -592,7 +592,7 @@ the type differs from the route below.
 - **Markdown nodes.** The `MarkdownBlock` and `MarkdownInline` records of the content model and the
   `MarkdownBlockPlan` and `MarkdownInlinePlan` records of the render plan are open families, so a new node type is
   additive and a host `switch` over one keeps a default branch.
-- **Markdown emitters.** The emitters of the two bindings throw on an unknown plan node, because the planner and the
+- **Markdown emitters.** The emitters of the bindings throw on an unknown plan node, because the planner and the
   emitters ship at one version, so a node type arrives with its case.
 - **Bridge tools and text.** An MCP client lists the tools of the agent bridge at run time, so a new tool is
   additive. An answer's text may change in a minor release, while the first word of an error is stable, as the

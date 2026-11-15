@@ -17,7 +17,7 @@ namespace Nickelony.Repository.Tests;
 /// A drawn surface passes a key and a fallback to <c>ThemeResourceSource</c>, <c>ThemePenSource</c>,
 /// <c>ThemedTextRunStyle</c> or the constructor of <c>LineStatusIconMarginBase</c>. The fallback is a static field named <c>s_fallback...</c>
 /// of the same file, written as an <c>ArgbColor</c> or an engine <c>Color</c>, which the guard reads as text and compares with the Light entry
-/// of the key in both engines. A key that no theme defines is skipped. The guard reads the files below <c>shared</c> and the theme folder of the
+/// of the key in every engine. A key that no theme defines is skipped. The guard reads the files below <c>shared</c> and the theme folder of the
 /// Avalonia editor package, where the scroll bar follower lives.
 /// </remarks>
 public sealed partial class LooklessParityGuardTests

@@ -134,7 +134,7 @@ internal abstract class AvaloniaToolkitTestHost
 
 	/// <summary>
 	/// Translates a point from one element's coordinate space into another's, unwrapping the nullable result Avalonia returns so a shared test uses
-	/// one non-nullable call shape for both bindings.
+	/// one non-nullable call shape for every binding.
 	/// </summary>
 	public static Point TranslatePointTo(Visual source, Point point, Visual relativeTo)
 	{

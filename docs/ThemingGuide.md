@@ -98,7 +98,7 @@ start with `EditorSurface`. WPF applies three keyed styles (`EditorResourceKeys.
 `EditorSurfaceTextAreaStyle` and `EditorSurfaceTextViewStyle`), and Avalonia adds the style class
 `EditorResourceKeys.EditorSurfaceStyleClass`. A host that creates an editor of its own calls `EditorSurface.ApplyStyle(editor)`
 and never applies the styles or the class by hand, because the call also starts the followers that keep the current-line outline
-(both engines) and the scroll bars (Avalonia) in step with the keys. An editor that never asks keeps the look of the engine. The style also sets what the keys cannot hold: the selection gets no foreground and no border of its own, so the
+(every engine) and the scroll bars (Avalonia) in step with the keys. An editor that never asks keeps the look of the engine. The style also sets what the keys cannot hold: the selection gets no foreground and no border of its own, so the
 selected text keeps its syntax colors, and the lines get the height ratio 1.35.
 
 A style cannot build the pen of the current-line border, because a pen needs two keys that follow a variant. `ApplyStyle`
@@ -141,7 +141,7 @@ that a host assigns to the surface outranks the key, and assigning `null` return
 thickness, and a pen whose thickness the geometry fixes, such as a squiggle, has the brush key alone.
 
 The source holds a fallback, so a host that never included an Avalonia theme still sees the surface. The fallback repeats the
-Light value of its key, and `LooklessParityGuardTests` compares each fallback in code with the Light entry of both engines.
+Light value of its key, and `LooklessParityGuardTests` compares each fallback in code with the Light entry of every engine.
 
 ### The keys of the editor look and the drawn surfaces
 
@@ -296,7 +296,7 @@ replaced, so disposing it returns the editors to the theme variant. A name in th
 ### The keys that an import writes
 
 `LooklessParityGuardTests` keeps the first two columns in step with the reader and with the theme files, and
-compares the Dark and Light colors of each key that the reader uses with the entries of both engines.
+compares the Dark and Light colors of each key that the reader uses with the entries of every engine.
 
 | Key of the file | Theme resource key | Alpha |
 | --- | --- | --- |

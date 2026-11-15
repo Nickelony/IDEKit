@@ -40,7 +40,7 @@ internal static class TextMateRunStyleTestHelpers
 	/// <returns>The foreground color in uppercase <c>#AARRGGBB</c> form.</returns>
 	/// <remarks>
 	/// The toolkit's own color <c>ToString</c> is not used: one binding spells the value as hex while the other substitutes a known color name,
-	/// so the helper formats the channels itself and the shared expectations read the same in both bindings.
+	/// so the helper formats the channels itself and the shared expectations read the same in every binding.
 	/// </remarks>
 	internal static string GetForegroundColor(TextRunStyle style)
 	{

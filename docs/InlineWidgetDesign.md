@@ -3,7 +3,7 @@
 An **inline widget** is a control that an editor places between two lines of its text: the peek of a
 definition, a chat prompt, a rename box or the detail of an error, as the view zones of Visual Studio Code do.
 This note decides how one engine-free model and one host per editor engine give any control that place in WPF
-and in Avalonia. It covers what the two engines allow, the model, the host, the generators that reserve
+and in Avalonia. It covers what the engines allow, the model, the host, the generators that reserve
 vertical space today, the rules the work in flight must keep so the host fits later, and the rejected
 alternatives.
 
@@ -45,7 +45,7 @@ claim that rests on the engine source and no output says "by the source", and a 
 
 | Engine | Fact | The rule that rests on it |
 | --- | --- | --- |
-| Both | A visual line takes the height of its text line, and a zero-length inline object whose element is zero wide, `H + one line` tall and carries a baseline offset of `H + the text's baseline` makes the line `H` taller. The text sits on the baseline, so the space is above it. The line below moved by `H` plus one line height, exactly in WPF. A spacer at the start of line 1 pushed the text of line 1 down in both engines, and a spacer on the empty last line reserved space below the text in WPF (the last line in Avalonia is unmeasured). | A spacer reserves a slot (section 4.2). The host reads every position from the engine's height tree (section 4.3). |
+| Both | A visual line takes the height of its text line, and a zero-length inline object whose element is zero wide, `H + one line` tall and carries a baseline offset of `H + the text's baseline` makes the line `H` taller. The text sits on the baseline, so the space is above it. The line below moved by `H` plus one line height, exactly in WPF. A spacer at the start of line 1 pushed the text of line 1 down in every engine, and a spacer on the empty last line reserved space below the text in WPF (the last line in Avalonia is unmeasured). | A spacer reserves a slot (section 4.2). The host reads every position from the engine's height tree (section 4.3). |
 | Avalonia | A line that held a spacer was 3.4 px taller than `H + one line` with a font that has a line gap. The text formatter adds the font's line gap to the height of an inline object and half of it to its baseline, and `DefaultLineHeight` and `DefaultBaseline` already hold the gap, so the gap counts twice (by the source of the formatter's line metrics). Layout rounding then rounds the spacer's desired height up to whole pixels. With a line gap of 2.39 px the excess was 3.38 px; subtracting the gap from the spacer's height and half of it from its baseline offset left 0.38 px; turning layout rounding off on the spacer instead left 2.39 px; both together left 0 px. A font with no line gap left 0.40 px, the rounding alone. | In Avalonia a spacer's height is `H + lh - g`, its baseline offset is `H + baseline - g/2`, and it opts out of layout rounding, where `g` is the line gap of the editor's typeface (section 4.2). |
 | Both | Reservers on the same side of the text do not add: a 60 px spacer above the text and a one-row element above the text on one line gave the height of the taller. An element above the text and a spacer below it add: 60 px below plus one row above gave the sum, because a line takes its largest ascent and its largest descent. The second generator's element is constructed too, since the engine asks every generator at a zero-length element's offset. | One owner reserves each side of a line (section 4.2). |
 | Both | The text view measures an inline object with an infinite size (by the source). | A widget cannot take its width from its spacer, so it sits in a layer that measures it at the view width (section 4.3). |
@@ -98,7 +98,7 @@ A slot's height is a policy and never a stored pixel count, so a change of the e
 - **`Content(minimum, maximum)`** is the content's desired height measured at the view's width with no height
   limit, then clamped. The layer measures the content, and a change of its desired height invalidates the
   slot's spacers (section 4.2). A widget that grew from 40 to 90 px moved the next line down by 50 px in the
-  spike, in both engines.
+  spike, in every engine.
 
 ### 3.3 Anchors and order
 
@@ -151,7 +151,7 @@ host.FocusText();
 `Add` returns an `IDisposable` that removes the widget, because a `...Handle` is a value that refers to one
 running operation and a widget is not one. A host that needs to find a widget again resizes or replaces it by
 the slot's key. A `Control` content is shown as it is, and any other object is shown through the content
-template of the chrome or a data template, which is what a `ContentControl` does in both engines, so an
+template of the chrome or a data template, which is what a `ContentControl` does in every engine, so an
 engine-free controller can hand over a view model and a binding supplies the template.
 
 ### 4.2 Reserving the height
@@ -238,13 +238,13 @@ look in a real window; they say nothing of 500 widgets.
 
 ### 4.5 Focus and input
 
-Keyboard focus in a widget works in both engines once the editor stops answering for it, so a small amount of
+Keyboard focus in a widget works in every engine once the editor stops answering for it, so a small amount of
 behavior lives in `InlineWidgetChrome`.
 
 | Engine | The chrome does | Because |
 | --- | --- | --- |
 | Both | Swaps `TextArea.ActiveInputHandler` for an empty handler while the focus is inside any widget, and restores the handler it replaced when the focus leaves. | Every key binding, command binding and mouse selection handler of the text area belongs to that one handler, so one swap removes them all with no list to keep. |
-| Both | Cycles its tab navigation. | The text area sets its tab navigation to none, so `Tab` would leave the widget; with the cycle it moves between the widget's own controls. Measured with the swap in both engines, and in Avalonia without it. |
+| Both | Cycles its tab navigation. | The text area sets its tab navigation to none, so `Tab` would leave the widget; with the cycle it moves between the widget's own controls. Measured with the swap in every engine, and in Avalonia without it. |
 | Both | Handles `Escape` by returning the focus to the text area and marking the key handled. | A widget must be left by the keyboard, and `FocusText()` is the same call for a host. |
 | Both | Handles a pointer press that no control of the widget handled and puts the focus on the chrome. | Otherwise the text area takes the focus and the caret (measured in Avalonia, where the handled press alone sufficed). |
 | Avalonia | Marks `GotFocus` handled. | `TextEditor` redirects it to the text area (section 2). |
@@ -269,7 +269,7 @@ Two other mechanisms were measured and rejected:
   chords handled passed the probes and swallows the chords that the window binds, and a filter over the text
   area's gestures missed `Down`.
 
-The swap is the smallest mechanism that passed every probe in both engines, and one rule is easier to keep in
+The swap is the smallest mechanism that passed every probe in each engine, and one rule is easier to keep in
 step with the engines than a filter for each.
 
 The scroll wheel needs nothing in Avalonia: it bubbles from a widget through the text view to the editor's
@@ -421,7 +421,7 @@ these.
   which is why the generators stay until the host exists.
 - **The adorner layer over the text view.** Rejected, and it is the strongest alternative on input: the text
   area's input never reaches it, so none of the guards of section 4.5 is needed, and `Tab` moved between the
-  widget's controls (both engines, no guard). Two things decide against it. The wheel over a widget did not
+  widget's controls (every engine, no guard). Two things decide against it. The wheel over a widget did not
   scroll the editor in Avalonia, so that engine needs a forwarder, and by construction the adorner layer draws
   over the sticky strip and the caret instead of between them. The resource and theme-scope result is weaker
   evidence: a widget in the Avalonia adorner layer did not see a resource set on the editor or a scope around

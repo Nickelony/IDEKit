@@ -55,7 +55,7 @@ internal sealed class SampleKeyBindings
 		_overridesStore = overridesStore;
 		PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
-		// WPF's gesture converter names the punctuation keys (OemPeriod), so both heads render the platform's labels instead.
+		// WPF's gesture converter names the punctuation keys (OemPeriod), so the sample heads render the platform's labels instead.
 		KeyDisplayProfile profile = KeyDisplayProfile.ForCurrentPlatform;
 
 		_formatter = new DesktopKeyDisplayTextFormatter(profile);

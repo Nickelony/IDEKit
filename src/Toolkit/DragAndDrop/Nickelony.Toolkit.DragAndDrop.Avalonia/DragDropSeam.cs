@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 /// <remarks>
 /// <para>
 /// The Avalonia drag starts from the pressed event of the pointer and is awaited, and a drop carries typed data formats instead of names.
-/// The two engine packages declare the same members, so the shared source reads one set of names.
+/// The engine packages declare the same members, so the shared source reads one set of names.
 /// </para>
 /// <para>
 /// This file is the one place of the package that names the Avalonia <c>DragDrop</c> class, whose drag events, <c>AllowDrop</c> and drag call

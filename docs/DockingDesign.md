@@ -85,7 +85,7 @@ directions, and no serializer of a library ever stores an editor tab.
 - **One saved format.** The serializers differ per library and per version: AvalonDock 5.x moves its XML
   serializer into a package and Dock's own failed to read its Avalonia model. Restoring a document that is
   gone is a callback in one and a manual cleanup in the other. The layout saves one document that reads the
-  same in both engines.
+  same in every engine.
 - **The view can change.** The tab strips of the samples, a library and a docking view of our own draw the
   same layout, so a host moves from one to another without touching its tab rules.
 
@@ -684,7 +684,7 @@ The build runs in this order:
 - **A docking family of our own.** Rejected: floating windows, drop overlays, auto-hide and themes are long
   work that both libraries already do and maintain. The layout above is the part a view of our own needs
   anyway, so such a view would be one more adapter over the same layout.
-- **One adapter over the AvalonDock API for both engines**, through `Dock.Avalonia.AvalonDock`. Rejected: it
+- **One adapter over the AvalonDock API for every engine**, through `Dock.Avalonia.AvalonDock`. Rejected: it
   saves the Dock adapter but ties Avalonia to a compatibility layer whose documentation defers full parity and
   whose floating events differ from the original, adds a dependency, and gives a host two docking namespaces
   on Avalonia.

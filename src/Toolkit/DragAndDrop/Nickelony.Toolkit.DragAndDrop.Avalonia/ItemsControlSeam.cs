@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The two engine packages declare the same members, so the shared source reads one set of names. Avalonia numbers the containers of a control
+/// The engine packages declare the same members, so the shared source reads one set of names. Avalonia numbers the containers of a control
 /// by the items it shows, and a recycled container that a virtualizing panel keeps is hidden and has no index.
 /// </para>
 /// <para>

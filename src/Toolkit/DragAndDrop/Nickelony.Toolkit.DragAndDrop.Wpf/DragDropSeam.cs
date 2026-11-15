@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// <summary>Gives the shared drag and drop source its WPF calls: the drag of the operating system, the drop events and the preview window.</summary>
 /// <remarks>
 /// <para>
-/// The WPF drag is a modal loop that returns the final effect, and a target reads the data object of a drop directly. The two engine packages declare
+/// The WPF drag is a modal loop that returns the final effect, and a target reads the data object of a drop directly. The engine packages declare
 /// the same members, so the shared source reads one set of names.
 /// </para>
 /// <para>

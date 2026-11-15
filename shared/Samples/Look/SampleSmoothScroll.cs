@@ -18,7 +18,7 @@ namespace Nickelony.Samples;
 
 /// <summary>Scrolls one editor by the mouse wheel in an eased glide to the new position instead of in a jump.</summary>
 /// <remarks>
-/// Both engines scroll by a whole step on each wheel notch. The glide takes the wheel event before the engine, adds the step to the position it
+/// The engines scroll by a whole step on each wheel notch. The glide takes the wheel event before the engine, adds the step to the position it
 /// is gliding to, so that quick notches add up, and moves the scroll position of the editor a little on each frame.
 /// </remarks>
 internal sealed class SampleSmoothScroll : IDisposable

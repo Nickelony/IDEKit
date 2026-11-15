@@ -27,7 +27,7 @@ internal static class ProductSyntax
 
 	/// <summary>
 	/// Every source file of every sample application under that application's own symbols, which includes the source below <c>shared/Samples</c>
-	/// that both heads compile. A file that both heads compile appears once for each.
+	/// that the sample heads compile. A file that the sample heads compile appears once for each.
 	/// </summary>
 	internal static IEnumerable<ProductFile> SampleFiles()
 	{

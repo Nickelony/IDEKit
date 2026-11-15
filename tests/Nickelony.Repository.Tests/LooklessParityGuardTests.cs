@@ -326,7 +326,7 @@ public sealed partial class LooklessParityGuardTests
 		Assert.IsEmpty(violations, Report("Theme files", violations));
 	}
 
-	// The Avalonia project of a WPF project: its sibling folder, because both halves sit in the folder of their feature or group.
+	// The Avalonia project of a WPF project: its sibling folder, because each half sits in the folder of its feature or group.
 	private static string AvaloniaTwin(string wpfProject)
 	{
 		string name = Path.GetFileName(wpfProject)[..^".Wpf".Length] + ".Avalonia";

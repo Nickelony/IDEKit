@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// </summary>
 /// <remarks>
 /// The scan codes are those of set 1, which every keyboard reports for the same place whatever its layout, so the table reads a place off a press
-/// and lists the places that a layout has to answer for. Avalonia has no <c>KeyInterop</c>, so the table of virtual keys serves both adapters.
+/// and lists the places that a layout has to answer for. Avalonia has no <c>KeyInterop</c>, so the table of virtual keys serves the adapters.
 /// </remarks>
 internal static class WindowsKeyTable
 {

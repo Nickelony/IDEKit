@@ -146,7 +146,7 @@ The table lists the controls and what makes each look. Each new control name is 
 - **A window stays a `Window`.** The platform owns the title bar, the decoration and the owner and modal
   rules, and a template cannot change them. The look of a window is the lookless control it shows as its
   content.
-- **A property that the base class lacks gets the same name in both engines.** Avalonia's `TemplatedControl`
+- **A property that the base class lacks gets the same name in every engine.** Avalonia's `TemplatedControl`
   has `CornerRadius` and WPF's `Control` has not, so the WPF control adds it with
   `Border.CornerRadiusProperty.AddOwner`.
 - **Standard properties carry the look.** The default theme sets `Background`, `Foreground`, `BorderBrush`,
@@ -165,7 +165,7 @@ diverge.
 
 | Half | Where | Holds |
 | --- | --- | --- |
-| `X.Common.cs` | The shared home of the control, compiled into the project of each engine | The part-name constants, `AttachParts` and `DetachParts`, and the behavior, written against types that both engines name alike (`TextBox`, `ListBox`, `ScrollBar`, `Button`, `ProgressBar`) |
+| `X.Common.cs` | The shared home of the control, compiled into the project of each engine | The part-name constants, `AttachParts` and `DetachParts`, and the behavior, written against types that the engines name alike (`TextBox`, `ListBox`, `ScrollBar`, `Button`, `ProgressBar`) |
 | `X.cs` | Each engine project | The base class, the property registration (`DependencyProperty` or `StyledProperty<T>`), the state wiring and the `OnApplyTemplate` override that finds the parts and calls `AttachParts` |
 
 - **A part is declared once.** The constant in `X.Common.cs` is the declaration, and a `Repository` guard
@@ -212,7 +212,7 @@ is the worked case:
 
 ### 5.1 Template parts
 
-A part is named `PART_` followed by its role in Pascal case, with the same name in both engines: `PART_Input`,
+A part is named `PART_` followed by its role in Pascal case, with the same name in every engine: `PART_Input`,
 `PART_List`, `PART_BusyBar`. The constant is `{Role}PartName`. The default template names a type for each
 part, and a host's template may use any type that derives from it, so a host can swap a `TextBox` for its own.
 The role never ends in a type word such as `Button` or `Box`, because that word names the default type and not the
@@ -246,7 +246,7 @@ engine reflects it:
 
 ### 5.3 Resource keys
 
-One key is one string in both engines, built as `{Owner}{Element}{Property}{State}` in Pascal case with no
+One key is one string in every engine, built as `{Owner}{Element}{Property}{State}` in Pascal case with no
 separator:
 
 - `{Owner}` is the name of the public type that owns the value, without a trailing `Base`, so the keys of
@@ -292,7 +292,7 @@ this section.
 - **A key whose value is the same in every variant is defined once, in the file of its control.** A glyph
   geometry is shape and no color, so repeating its path data in three variants and two engines would give one
   value six homes. The guard accepts a key in all the variants of an engine or once in the file of a control,
-  and wants both engines to choose the same form.
+  and wants every engine to choose the same form.
 - **A key that a host defines is declared and left undefined.** The style of the message box buttons
   (`MessageBoxContentButtonStyle`) is the case: the theme leaves the buttons to the style of the button type,
   and the guard lists the key with its reason. Avalonia names the same hook as a style class, `{Key}Class`.
@@ -314,7 +314,7 @@ this section.
 ### 5.4 Key holders
 
 Each package that holds a lookless control declares one static class, `{Package}ResourceKeys`, such as
-`QuickPickResourceKeys`, from one shared source that both engines compile.
+`QuickPickResourceKeys`, from one shared source that every engine compiles.
 
 - **Its static read-only properties are the keys** (C20 of
   [CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)). Each is named exactly as
@@ -392,9 +392,9 @@ Nickelony.Toolkit.QuickPick.Avalonia/Themes/
 
 ### 6.2 Variants
 
-- **Light and Dark are fixed palettes, the same in both engines.** Dark carries the dark values of the
+- **Light and Dark are fixed palettes, the same in every engine.** Dark carries the dark values of the
   tree-list record and values chosen to match for the other controls, so one pair of variants means one look.
-- **HighContrast follows the system in both engines.** A fixed palette alone would take the system's colors
+- **HighContrast follows the system in every engine.** A fixed palette alone would take the system's colors
   away from the users who need them.
 - **WPF selects Light and Dark by dictionary.** `Generic.xaml` merges `Light.xaml` as the default. A host
   merges `Dark.xaml` into `Application.Resources` for Dark and replaces it with `Light.xaml`, or removes it, to
@@ -492,7 +492,7 @@ drawn object that is not an element (a renderer, a colorizer, a generator).
 `Nickelony.Toolkit.Theming.Avalonia`. They are a group of two packages with no neutral package, because every
 member names an engine type.
 
-- **Consumers in both families need it.** The editor bindings read the source for their drawn surfaces. The
+- **Consumers in more than one family need it.** The editor bindings read the source for their drawn surfaces. The
   Toolkit controls need the check for a missing Avalonia template and the one `HighContrast` variant. A `Toolkit`
   package references no `CodeKit` package, so a home in `Nickelony.CodeKit.Editor.{Engine}` would serve the
   editor only. The Avalonia drag-and-drop package takes the leaf for that check and the variant, and neither
@@ -505,7 +505,7 @@ member names an engine type.
   one home, the package of its owner type (section 6.1).
 - **The editor bindings reference the leaf.** The language-feature, document-view and Markdown bindings reach
   the source through that reference.
-- **The leaf is a new type's first home and no split.** No existing type moves, and consumers in both families
+- **The leaf is a new type's first home and no split.** No existing type moves, and consumers in more than one family
   exist already.
 
 ## 8. Content that follows a variant
@@ -595,10 +595,10 @@ The options record keeps what a box says and does. The look moves to the content
 | `Labels`, `CustomIcon`, the four icon overrides | The path-icon geometries and brushes, as `MessageBoxContent...IconGeometry` and `...IconBrush` keys |
 | `UsePathIcons`, `PlaysSound`, `SoundOverride`, `OwnerHandle` (WPF) | `MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` |
 | `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `Presentation` | The spacings, the paddings, the orientations and the alignments |
-| `WindowStyleOverrideKey` | `ButtonsPanelBackground`, which exists in both engines once the look is a template |
+| `WindowStyleOverrideKey` | `ButtonsPanelBackground`, which exists in every engine once the look is a template |
 | A `ConfigureContent` hook that receives the content before the box shows | |
 
-- **A setting that one engine's record had alone becomes a property or key of the content in both engines.**
+- **A setting that one engine's record had alone becomes a property or key of the content in every engine.**
   The WPF-only `MessagePanelPadding`, `ButtonsPanelPadding` and `ButtonsPanelBackground`, and the
   Avalonia-only `MessagePanelToButtonsPanelSpacing`, `HorizontalButtonContentAlignment` and
   `VerticalButtonContentAlignment`, move to the content, and the defaults differ in the theme of each engine.

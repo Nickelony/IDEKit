@@ -10,7 +10,7 @@ committed one, the compact and the expanded layout, the popup and its anchor, an
 A host that needs a color picker finds one that brings its own look:
 
 - **A picker of a control library looks like that library.** The WPF pickers of the large control suites and the
-  `ColorView` of Avalonia are restyled through the theme of their own library, and none serves both engines from one
+  `ColorView` of Avalonia are restyled through the theme of their own library, and none serves every engine from one
   API.
 - **A picker that keeps its look in code cannot follow a host.** The color dialogs of the operating systems and the
   pickers that paint their own chrome ignore a dark variant, a high-contrast theme and the keys of the host.
@@ -174,7 +174,7 @@ the button and the track of the alpha slider all draw it.
 
 ## 8. Rejected alternatives
 
-- **A picker of the engine's control library.** It imposes its look, and the two engines would need two APIs.
+- **A picker of the engine's control library.** It imposes its look, and every engine would need its own API.
 - **One hue ring and one square in a single control.** The ring is a second layout of the same model, so it can come
   later as a part without a change to this one.
 - **Commit on release of a drag.** A realtime dialog needs the live events, and a host that wants one change per
@@ -184,7 +184,7 @@ the button and the track of the alpha slider all draw it.
 - **The picker owns its popup in the template.** A host could then not anchor it to a rectangle, so the popup is a
   presenter that places a picker, as the quick pick places its box.
 - **A neutral package for the palette and the state.** The model is color math and a list of colors, so it stays in
-  the color package, and the state of the picker is internal to the two engine packages.
+  the color package, and the state of the picker is internal to the engine packages.
 
 ## 9. Not covered
 

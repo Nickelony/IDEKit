@@ -141,7 +141,7 @@ internal sealed class DragDropAttacher : IDisposable
 
 			index = bounds.Index;
 
-			// Both engines change the selection on the press, so a press on a selected row of a selection would lose the other rows. The release applies
+			// The engines change the selection on the press, so a press on a selected row of a selection would lose the other rows. The release applies
 			// it as the control would have, unless a drag started first.
 			isDeferred = !input.Modifiers.HasFlag(InputModifiers.Shift) && _layout.IsSelected(index) && _layout.GetSelectedItems().Count > 1;
 		}

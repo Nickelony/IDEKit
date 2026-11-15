@@ -15,8 +15,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The two engine packages declare the same members, so the shared source reads one set of names. WPF numbers the containers of a control
-/// by its view, so the index of a container is the index of the item in <c>Items</c>, which differs from the index in a filtered source list.
+/// The engine packages declare the same members, so the shared source reads one set of names. WPF numbers the containers of a control by its view,
+/// so the index of a container is the index of the item in <c>Items</c>, which differs from the index in a filtered source list.
 /// </para>
 /// <para>
 /// This file never names the WPF <c>DragDrop</c> class, which <c>DragDropSeam</c> owns.

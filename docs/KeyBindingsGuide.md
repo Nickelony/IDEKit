@@ -216,7 +216,7 @@ conversion code, and a host that dispatches events of its own calls `ToKeyPress`
   position names it. An IME press dispatches only while a modifier other than Shift is held, because an
   unmodified key during a composition belongs to the IME.
 - **`KeyLayoutSource` supplies the layout.** Create one on the UI thread over the window that routes the key
-  presses, pass it as `KeyBindingServiceOptions.LayoutSource` and dispose it with the window. On Windows both
+  presses, pass it as `KeyBindingServiceOptions.LayoutSource` and dispose it with the window. On Windows the
   adapters read the layout of the UI thread from the operating system, and read it again when its handle
   changes. On macOS and Linux the Avalonia source learns the layout from the unmodified presses of its window:
   a place it has not seen answers `null`, so `Validate` and `GetLayoutCollisions` know only the places pressed
@@ -704,7 +704,7 @@ private void HandleCaptureKeyDown(object sender, KeyEventArgs e)
 private Task<KeyBindingOutcome> CommitAsync(string commandId) => _service.ApplyAsync(commandId, [_recorder.Draft]);
 ```
 
-`Record(KeyEventArgs)` of `KeyChordRecorderExtensions`, which both adapters ship, reads the press and the held
+`Record(KeyEventArgs)` of `KeyChordRecorderExtensions`, which the adapters ship, reads the press and the held
 modifiers of the event and marks the event handled, so no key types into the box. The WPF overload also reads
 the auto-repeat flag of the event, and the Avalonia overload takes an optional `KeyRepeatGate` because
 Avalonia reports none. The recorder itself takes a `KeyPress`, the modifiers and the repeat flag as values, so

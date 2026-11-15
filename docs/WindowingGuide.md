@@ -8,7 +8,7 @@ request for attention and of the progress. `Nickelony.Toolkit.Windowing.Wpf` and
 apply them to a `Window`.
 
 The core package references no UI framework and no other package. A toolkit needs a UI framework to read the bounds
-of its window, to list its screens and to give a native handle, so the two adapters are packages of their own and a
+of its window, to list its screens and to give a native handle, so the adapters are packages of their own and a
 host takes the one for its toolkit.
 
 ## Example
@@ -69,7 +69,7 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 - **A WPF host declares per-monitor DPI awareness.** Its application manifest does, and the pixels then match the
   monitors. Another process reads and writes the scaled coordinates of Windows consistently, so the window still stays
   on a monitor.
-- **A fit before `Show` needs a manual start location.** Both adapters set the position and the size without showing
+- **A fit before `Show` needs a manual start location.** The adapters set the position and the size without showing
   the window, and a start location other than `Manual` would center the window afterwards.
 - **An Avalonia window that is not shown has no frame yet.** The size it gets is the size of the client area, and the
   next `GetBounds` reads the frame.

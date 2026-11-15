@@ -119,5 +119,5 @@ memory, finds the clipped label and the hard-coded string by switching to it. Th
 
 `Nickelony.Toolkit.Localization.Wpf` and `Nickelony.Toolkit.Localization.Avalonia` hold the `LocalizeExtension`
 markup extension. It binds one way to the indexer of `Localizer.Default`, or of the localizer in its `Source`
-property, and it adds no converter. A host sets `Localizer.Default` once before the XAML loads. The two adapters
+property, and it adds no converter. A host sets `Localizer.Default` once before the XAML loads. The adapters
 compile one source from `shared/Localization/`.

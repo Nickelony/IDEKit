@@ -34,7 +34,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// because Avalonia passes the typeface as a <c>Typeface?</c> value. The two <see langword="null"/>-typeface scenarios are compiled
 /// for WPF only, because Avalonia's <c>Typeface</c> is a value type that its overloads take by value without a <see langword="null"/> check.
 /// The <c>FontWeights</c>/<c>FontStyles</c>/<c>FontStretches</c> aliases map the named font values onto Avalonia's
-/// <c>FontWeight</c>/<c>FontStyle</c>/<c>FontStretch</c> enums, so the assertions read the same in both bindings.
+/// <c>FontWeight</c>/<c>FontStyle</c>/<c>FontStretch</c> enums, so the assertions read the same in every binding.
 /// </remarks>
 public abstract class TextRunStyleApplierTestsBase
 {

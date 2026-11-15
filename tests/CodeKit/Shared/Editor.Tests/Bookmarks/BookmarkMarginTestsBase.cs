@@ -28,7 +28,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// <remarks>
 /// A binding supplies the engine-specific operations through the hooks below: reading the margin's arranged width and capturing
 /// the bounds of a marker drawn into a throwaway drawing. The property-registration scenarios (the default width and the brush and geometry defaults)
-/// and the whole-surface hit-test scenario stay in each binding's own suite, because the two engines expose their metadata and hit-test APIs
+/// and the whole-surface hit-test scenario stay in each binding's own suite, because the engines expose their metadata and hit-test APIs
 /// in different shapes.
 /// </remarks>
 public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBase

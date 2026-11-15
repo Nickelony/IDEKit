@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
 #endif
 
-/// <summary>Pins the tables of the Windows keyboard and the read of a layout through the calls of the keyboard, which both adapters share.</summary>
+/// <summary>Pins the tables of the Windows keyboard and the read of a layout through the calls of the keyboard, which the adapters share.</summary>
 /// <remarks>
 /// <c>[TestClass]</c> is deliberate: the suite reads tables and touches no event pipeline of the toolkit.
 /// </remarks>

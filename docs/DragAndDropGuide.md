@@ -35,7 +35,7 @@ takes `ListDropPolicy<T>`, which accepts every item that is a `T`.
 
 ## The behavior
 
-`DragDropBehavior` holds the attached properties. The same names exist in both engines.
+`DragDropBehavior` holds the attached properties. The same names exist in every engine.
 
 | Property | Meaning |
 | --- | --- |
@@ -55,7 +55,7 @@ whose policy supplies the items, and a target whose request carries the pointer 
 
 ### What the handler does
 
-- **A press on a selected item of a selection waits.** Both engines change the selection on the press, so the
+- **A press on a selected item of a selection waits.** The engines change the selection on the press, so the
   handler keeps the press from the control until the release, which then selects that item alone, or toggles it with
   the Control key. A drag started in between carries the whole selection, in the order the control shows it.
 - **A press on a scroll bar, a text box, a slider, a combo box, a button or a menu starts nothing,** and a source

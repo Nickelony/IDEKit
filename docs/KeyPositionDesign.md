@@ -345,7 +345,7 @@ layout gives to a place the user has not pressed, which each engine solves in it
 - **The layout source depends on the platform.** Avalonia has no call that lists a layout.
 - **On Windows the source asks the operating system.** Avalonia has no `KeyInterop` and no
   `InputLanguageManager`, so a table of virtual keys to `KeyCode` lives in `shared/KeyBindings/` beside the
-  key table, and the same source file builds a layout in both adapters. The Avalonia source finds a change by
+  key table, and the same source file builds a layout in every adapter. The Avalonia source finds a change by
   comparing the handle of the layout of the UI thread on each read of `Current` and on each key press of the
   scope that it observes.
 - **On macOS and Linux the source learns the layout.** It records the pair of position and key from each press

@@ -52,7 +52,7 @@ drag loop and the leave of Avalonia on Windows in a process that drove its own w
 | WPF | A `DataObject` is name-keyed and holds objects, and only strings, file lists and serializable values cross a process. | The drag carries a descriptor string, the file list and the text (section 9). |
 | Avalonia | `DragDrop.AllowDrop` inherits down the tree: set on a parent it reads `True` on a list and on its rows, and `False` again when the parent resets it. | A target sets it once, and the events still arrive from the rows (section 6.5). |
 | Avalonia | `HeadlessWindowExtensions.DragDrop` raises `DragEnter`, `DragOver` and `Drop` through the real drag device. `DragEventArgs.DragEffects` holds the allowed effects on entry, and a handler replaces it with the effect. | An Avalonia test drives the real events with no seam (section 12). |
-| Avalonia | Moving from one row to the next raises `DragLeave` and then `DragEnter` on the list, and on the headless platform the leave carries the new position. Moving outside the list raises a leave, and moving back in an enter. On Windows the target is an OLE drop target (`OleDropTarget` of `Avalonia.Win32`), the mechanism that gives WPF its stale leave position. Measured there with real input: a move from one row to the next raised a leave and an over in the same millisecond, and the leave carried the new position inside the list; a move out of the list raised a leave at the position outside it; Escape raised a leave at the origin of the window, 45 ms before the drag call completed with `None`. | The leave rule of WPF holds in both engines, because a hand-over arrives as a leave and an over in one callback and Escape gives a leave at no meaningful position, so a leave position decides nothing (section 6.5). |
+| Avalonia | Moving from one row to the next raises `DragLeave` and then `DragEnter` on the list, and on the headless platform the leave carries the new position. Moving outside the list raises a leave, and moving back in an enter. On Windows the target is an OLE drop target (`OleDropTarget` of `Avalonia.Win32`), the mechanism that gives WPF its stale leave position. Measured there with real input: a move from one row to the next raised a leave and an over in the same millisecond, and the leave carried the new position inside the list; a move out of the list raised a leave at the position outside it; Escape raised a leave at the origin of the window, 45 ms before the drag call completed with `None`. | The leave rule of WPF holds in every engine, because a hand-over arrives as a leave and an over in one callback and Escape gives a leave at no meaningful position, so a leave position decides nothing (section 6.5). |
 | Avalonia | A press on a selected row of a `ListBox` with five rows selected leaves one selected at once. A tunnel handler that marks the press handled keeps five. | The same deferred press as WPF (section 6.2). |
 | Avalonia | `DragDrop.DoDragDropAsync(pressedEventArgs, data, effects)` releases the pointer capture of the press. In the in-process source the task stays incomplete until pointer events arrive, and then raises enter, over, leave and drop on the targets and completes with the effect. On Windows the source is `OleDragSource` of `Avalonia.Win32` over the OLE `DoDragDrop`, and its loop pumps the dispatcher: with the pointer still for 1.5 s, a 50 ms `DispatcherTimer` ticked 24 times, a Normal-priority post from a worker thread ran 25 times and a Normal-priority `InvokeAsync` completed 24 times. | The adapter keeps the press event for the threshold, and the drag is awaited (section 5). Auto-scroll, hover expansion and the answer of a deferred decision run in the loop of Avalonia on Windows as in WPF (section 5.4). |
 | Avalonia | A `TemplatedControl` added to the `AdornerLayer` of the window with `SetAdornedElement` gets the layer as its logical parent and its template, is arranged at the bounds of the adorned element, and keeps its template across a theme variant switch. | The insertion line is a templated control in the adorner layer (section 8.2). |
@@ -253,7 +253,7 @@ The adapter returns exactly one effect flag to the system, because the system ap
 
 ### 5.3 The drop and the work behind it
 
-- **The effect is decided before the drop.** The `Drop` callback of both engines returns the effect to the system
+- **The effect is decided before the drop.** The `Drop` callback of every engine returns the effect to the system
   at once. The coordinator returns the effect of the last decision, and starts the policy's `DropAsync` after the
   callback returned, so a policy that raises a dialog does not do it inside the system's loop.
 - **A result ends the session.** `DragSession.Completion` completes with the `TransferResult`, possibly seconds
@@ -283,7 +283,7 @@ thread and may continue elsewhere; `ListDropPolicy` changes its collections on t
 
 ## 6. The attached behavior
 
-`DragDropBehavior` is a static class with the same properties in both engines, written once in the shared source.
+`DragDropBehavior` is a static class with the same properties in every engine, written once in the shared source.
 
 | Property | Type | Meaning |
 | --- | --- | --- |
@@ -327,7 +327,7 @@ target item.
 
 - **A press on a selected row of a multi-selection waits.** The handler marks the press handled in the preview
   (WPF) or tunnel (Avalonia) phase when the row is selected, several rows are selected and Shift is not held,
-  because both engines change the selection on the press (section 2). Control waits too: it is the copy key, and an
+  because the engines change the selection on the press (section 2). Control waits too: it is the copy key, and an
   extended list toggles the pressed row off at the press, so a Control-drag of a selection would lose the row the
   pointer is on. The release that started no drag then applies the press as the engine would have: a plain press
   selects that row alone, and a Control press toggles it. The threshold starts the drag of all the selected items.
@@ -401,7 +401,7 @@ source is outside the hub:
    the indicator.
 
 The check runs inside the pumped loop while the button is held, and after `DoDragDrop` returns when Escape ends the
-drag. A drop ends the hover too. Both engines follow the rule: Avalonia on Windows uses the same OLE target and hands
+drag. A drop ends the hover too. The engines follow the rule: Avalonia on Windows uses the same OLE target and hands
 over from one row to the next as a leave and an over in one callback, and its leave on Escape carries the origin of the window.
 The tree list is one surface that raises one leave when the pointer leaves it, so its leave ends the hover at once.
 
@@ -479,7 +479,7 @@ The look is the one the lookless note decides: templated controls whose keys bel
 
 ### 8.2 The indicator host
 
-An items control shows the line, the highlight and the hint in the `AdornerLayer` of its window, in both engines.
+An items control shows the line, the highlight and the hint in the `AdornerLayer` of its window, in every engine.
 The adorner holds the line, the highlight and the hint and arranges them from the item bounds in the target,
 and it clips to the bounds of the target so that an item scrolled half out of view does not show a line outside
 the control. It is created when a drag enters the target, removed on leave or drop, and invisible to hit tests.
@@ -609,7 +609,7 @@ path, and has no Avalonia, async or cross-process story.
 | `DefaultDragHandler`, `DefaultDropHandler` | Changed to `ListDragSourcePolicy` and `ListDropPolicy`. | The same job without reflection, and testable without a window. |
 | `DropInfo` | Dropped; a `DropRequest` and a `DropDecision` replace it (table below). | A policy needs the payload, the place and the effect; the rest was visual-tree access. |
 | `DragInfo`, `DragInfoBuilder`, `DropInfoBuilder` | Dropped. | `DragSourceRequest` and `DropRequest` are built by the engine; a host that wants other items implements `IDragSourcePolicy.GetItems`. |
-| Multi-select drag with the deferred press | Taken, including the Control press. | Both engines change the selection on the press (section 2), and Control is the copy key. |
+| Multi-select drag with the deferred press | Taken, including the Control press. | The engines change the selection on the press (section 2), and Control is the copy key. |
 | The ignore list of controls and the nested sources | Taken as a rule, not a property. | A press on a scroll bar, text box, button and the like starts nothing; the nearest source takes the press. |
 | Threshold properties per control | Taken as `DragOptions`. | The default is the system metric. |
 | Right-button drag | Dropped. | That button opens the context menu. |
@@ -641,7 +641,7 @@ path, and has no Avalonia, async or cross-process story.
 | `DragCancelled`, the exception hook | Changed to `HandleDragCompleted` with a canceled outcome and a `reportFault` hook. | Every ending reaches the source, and a policy fault reaches the host. |
 | Statics for the drag in progress | Dropped. | `DragHub` is an instance. |
 | Reflection into private WPF members | Dropped. | Nothing in the design reads one. |
-| WPF only | Both engines from one shared source. | Avalonia has an equal need and no maintained library. |
+| WPF only | Every engine from one shared source. | Avalonia has an equal need and no maintained library. |
 | Async and cross-process payloads | Added. | `Defer`, `DropAsync`, the descriptor and the foreign payload. |
 
 How the members of `DropInfo` map:

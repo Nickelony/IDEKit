@@ -10,7 +10,7 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The two halves of an engine seam declare the same internal member names, so shared code that calls one half compiles
+/// Each engine half of a seam declares the same internal member names, so shared code that calls one half compiles
 /// against the other. The comparison reads member names, not signatures, which differ by the toolkit types.
 /// </summary>
 [TestClass]
@@ -22,7 +22,7 @@ public sealed class EngineParityGuardTests
 	// The symbol that selects the Avalonia branch of a seam.
 	private const string AvaloniaSymbol = "AVALONIA";
 
-	// The seams of each family: its name and the folders of the WPF half and of the Avalonia half. A CodeKit feature holds both halves side by
+	// The seams of each family: its name and the folders of the WPF half and of the Avalonia half. A CodeKit feature holds each half side by
 	// side, so each WPF project of CodeKit pairs with the Avalonia project of the same name, where either half holds a seam.
 	private static readonly (string Family, string WpfRoot, string AvaloniaRoot)[] s_families =
 	[

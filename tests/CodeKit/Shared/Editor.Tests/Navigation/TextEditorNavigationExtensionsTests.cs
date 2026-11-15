@@ -282,7 +282,7 @@ public sealed class TextEditorNavigationExtensionsTests
 
 		// Selecting invalidates the view's visual lines; a render pass restores them before the
 		// click position is mapped. The shared bitmap helper pumps the render-priority work and
-		// renders the element in both bindings.
+		// renders the element in every binding.
 		_ = TestBitmapRendering.PumpAndRender(editor);
 
 		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(line => line.FirstDocumentLine.LineNumber == 2);

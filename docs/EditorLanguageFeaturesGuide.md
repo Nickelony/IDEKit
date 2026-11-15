@@ -554,7 +554,7 @@ its `CompletionList` carries the font, the item template and the other list sett
 
 The popup sits below the line that holds the start of the replaced text, with its left edge at that start, and above
 the line when it does not fit below. It places itself again when the editor scrolls, and closes when the line leaves
-the view. The two bindings differ where the engines do:
+the view. The bindings differ where the engines do:
 
 | | WPF | Avalonia |
 | --- | --- | --- |
@@ -569,7 +569,7 @@ While the popup is open, the text area offers each preview key press to its list
 - Every other key, typed characters and Backspace included, reaches the editor, and the caret it moves filters the
   list by the text between the start of the range and the caret.
 
-A click on an item selects it and a double click inserts it, in both bindings. Setting
+A click on an item selects it and a double click inserts it, in every binding. Setting
 `CompletionPresentationOptions.AcceptOnSingleClick` makes a single click insert it instead.
 
 The commit characters of the selected item insert it as the character is typed, through the policy that

@@ -15,7 +15,7 @@ using Element = System.Windows.FrameworkElement;
 namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 
 #endif // AVALONIA
-/// <summary>Reads the values that the theme of the drag and drop package gives a control, in the one call shape that both engines share.</summary>
+/// <summary>Reads the values that the theme of the drag and drop package gives a control, in the one call shape that the engines share.</summary>
 internal static class DragDropLookTestHelpers
 {
 	/// <summary>Reads the color of a solid brush.</summary>

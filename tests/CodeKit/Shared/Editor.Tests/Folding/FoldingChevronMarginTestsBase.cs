@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// <remarks>
 /// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass into a throwaway drawing,
 /// counting the chevrons that drawing holds, and pressing the margin at a row. The property registrations stay in each binding's own suite,
-/// because the two engines expose their metadata in different shapes.
+/// because the engines expose their metadata in different shapes.
 /// </remarks>
 public abstract class FoldingChevronMarginTestsBase
 {

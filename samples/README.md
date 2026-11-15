@@ -130,7 +130,7 @@ A right-click in an editor offers the language commands of the menus.
 | Reloading a file that changed on disk | Change `sample.lua` in another editor | [`Documents/SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) | `FileWatchSupervisor`, `FileReloadCoordinator`, `DocumentViewReloadHooksFactory` |
 
 A split opens the same document in a new editor group, a preview opens beside its editor, and the groups are drawn from `EditorLayout`,
-so an edit shows in every view of a document at once. The sample remembers the open tabs and the pinned ones. Both heads also remember their groups, their floating windows and their panels in `dock-layout.json` of the state folder.
+so an edit shows in every view of a document at once. The sample remembers the open tabs and the pinned ones. The sample heads also remember their groups, their floating windows and their panels in `dock-layout.json` of the state folder.
 
 The Lua and Roslyn profiles list the `file` scheme only, so a language server hears of an untitled document when a save
 as gives it a file, and not before.
@@ -336,6 +336,6 @@ passes to its provider:
 ## Tests
 
 [`tests/Samples`](https://github.com/Nickelony/Toolkit/tree/main/tests/Samples) opens each head's main window
-and drives the features through it. Both suites compile one shared test tree, so a feature has one test for both
-heads; the Avalonia suite runs headless, and the WPF suite needs a desktop session for the tests that show a window.
+and drives the features through it. Both suites compile one shared test tree, so a feature has one test for each
+sample head; the Avalonia suite runs headless, and the WPF suite needs a desktop session for the tests that show a window.
 A project keeps only the tests of its own toolkit.

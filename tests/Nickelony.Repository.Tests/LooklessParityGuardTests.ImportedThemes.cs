@@ -10,7 +10,7 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// The color theme import maps the keys of a Visual Studio Code theme file to keys of the editor holder, and the colors that it uses for a key
-/// that a file leaves out are the Dark and Light values of the theme files, so the table of the reader, the holder, both engines and the theming
+/// that a file leaves out are the Dark and Light values of the theme files, so the table of the reader, the holder, the engines and the theming
 /// guide stay one list.
 /// </summary>
 /// <remarks>

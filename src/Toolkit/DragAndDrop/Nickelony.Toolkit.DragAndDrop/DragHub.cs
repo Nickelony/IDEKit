@@ -29,7 +29,7 @@ public sealed class DragHub
 	public event EventHandler? Changed;
 
 	/// <summary>
-	/// The name of the data format under which a drag stores its descriptor text, which both engine packages register with their toolkit
+	/// The name of the data format under which a drag stores its descriptor text, which the engine packages register with their toolkit
 	/// and which a target outside these packages reads with <see cref="ReadPayload"/>.
 	/// </summary>
 	public static string DescriptorFormatName { get; } = "nickelony-drag";

@@ -53,7 +53,7 @@ foreach (MarkdownBlock block in model.Blocks)
   `Code` holds the source text.
 - `MarkdownRenderTheme` holds fonts, sizes, colors, and layout limits as plain values, and
   `MarkdownRenderOptions` holds the interaction switches, the hyperlink openers, and the logger. Neither
-  names a toolkit type, so a host that targets both bindings builds each once.
+  names a toolkit type, so a host that targets every binding builds each once.
 
 - `ChatTranscript` models a conversation whose answer streams in chunks, and `StreamedMarkdown` splits the
   streamed text into blocks so a view renders a closed block once and only the last block again.

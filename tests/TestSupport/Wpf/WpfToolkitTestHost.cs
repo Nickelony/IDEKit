@@ -132,7 +132,7 @@ internal abstract class WpfToolkitTestHost
 
 	/// <summary>
 	/// Translates a point from one element's coordinate space into another's. Avalonia returns a nullable point, so this helper gives a shared test
-	/// one non-nullable call shape for both bindings.
+	/// one non-nullable call shape for every binding.
 	/// </summary>
 	public static Point TranslatePointTo(UIElement source, Point point, UIElement relativeTo)
 	{

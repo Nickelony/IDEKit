@@ -403,7 +403,7 @@ outranks the style, so a host that wants the height of the engine sets `0`.
   that has no name (a composite the host built) or a base address keeps its own height.
 - **Avalonia** sets `LineHeightFactor` of the options of the editor while the ratio is set, and puts the factor back that the
   options held when the ratio is cleared.
-- **Both engines** follow a later change of the font family or the font size, which a host makes when its settings change.
+- **Every engine** follows a later change of the font family or the font size, which a host makes when its settings change.
 
 ## Indentation
 

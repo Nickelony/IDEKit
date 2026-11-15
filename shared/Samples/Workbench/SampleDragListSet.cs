@@ -16,7 +16,7 @@ namespace Nickelony.Samples;
 /// through the hooks of <see cref="ListDropOptions"/>, which call <see cref="ObservableCollection{T}.Move"/> so a reorder raises one change.
 /// </para>
 /// <para>
-/// The policies are the same objects for both heads, which set them on a list box with the attached properties.
+/// The policies are the same objects for the sample heads, which set them on a list box with the attached properties.
 /// </para>
 /// </remarks>
 internal sealed class SampleDragListSet

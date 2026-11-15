@@ -348,7 +348,7 @@ rename across files can refuse while the user has typed after it.
 
 ### 3.1 What the adapter relies on
 
-Decompiling the engines that the repository pins shows the following, and the adapter tests run on both engines,
+Decompiling the engines that the repository pins shows the following, and the adapter tests run on every engine,
 so a difference fails there:
 
 - **A top-level undo group is one outermost document update**, from `UpdateStarted` to `UpdateFinished`. A call of

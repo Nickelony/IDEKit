@@ -234,7 +234,7 @@ additive, so it breaks nothing by waiting, and the test explorer and the debug p
 The family is large enough for a design note first, as the docking adapters had, that settles the packages,
 the reuse of the Lsp transport and the views over the tree list.
 
-Done when a sample starts a session against a real debug adapter in both heads, stops at a breakpoint set in
+Done when a sample starts a session against a real debug adapter in each sample head, stops at a breakpoint set in
 the margin, shows the call stack and the variables of the stopped frame, steps, and ends the session cleanly.
 
 ### COLOR-3 - A hue ring, a screen eyedropper and a dialog for the color picker
@@ -255,7 +255,7 @@ the engine, which treat an identifier as one word. A caret handler per engine mo
 and deletes by hump when the host enables it, with the boundaries that `IdentifierOperations.FindWordParts` reports
 and the case conversions of `LineEditPlanner` already use.
 
-Done when the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
+Done when the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in every binding.
 
 ### THEMING-9 - Map the workbench colors of a Visual Studio Code theme
 **Value 55 · M · feature · Nickelony.CodeKit.Themes**
@@ -279,7 +279,7 @@ the Unicode confusables list. A letter common in a locale that the host names is
 found that without that rule every Cyrillic string of a Russian program is marked.
 
 Done when the kind marks a confusable letter in an identifier, leaves a host's locale letters alone, and draws in
-both bindings.
+every binding.
 
 ### WS-69 - Leave online-only files alone in a search of many files
 **Value 45 · S · platform · Nickelony.Toolkit.FileSearch**
@@ -317,7 +317,7 @@ for each project over one service and gives each the drop request of its own tar
 hold the new path of a moved item, the project of the drop target receives it. The type of this entry replaces
 those tests.
 
-Done when the samples show the repository's `Nickelony.slnx` as a solution tree in both heads, and a structure
+Done when the samples show the repository's `Nickelony.slnx` as a solution tree in each sample head, and a structure
 that a host builds without a solution file, with two projects in named groups, in the same view.
 
 ### INTEL-55 - Pin that a document shows its diagnostics when it opens
@@ -364,7 +364,7 @@ through results share one position. A lookless control per engine over `TreeList
 highlighted, and opens a location on Enter or a click. The search results pane of the scripting studio of Tomb
 Editor is a hand-written tree of sources and items with no next or previous result.
 
-Done when the sample shows its references and its search results in the control in both bindings, next and previous result move through the
+Done when the sample shows its references and its search results in the control in every binding, next and previous result move through the
 entries across files and wrap, and the current entry stays when the list refreshes with the same location.
 
 ### PROVIDER-72 - List a document that is tracked only for a request
@@ -455,7 +455,7 @@ model is fixed, because the view takes the height of a visual line from its cont
 the view lay its line out again. Peek and the inline prompt of a model, which [IDEAS.md](IDEAS.md) describes, are the first consumers, and the work decides whether
 `ReviewBlockGenerator` and `CodeLensGenerator` move onto the host or stay.
 
-Done when the sample opens a zone that holds a text box below a line in both bindings, the zone keeps its line through edits above it, scrolls
+Done when the sample opens a zone that holds a text box below a line in every binding, the zone keeps its line through edits above it, scrolls
 with it and grows when its content grows, a key moves the keyboard into the zone and Escape returns it to the line, the zone adds no line to
 the document, and the guide states whether the two generators moved onto the host.
 
@@ -503,7 +503,7 @@ that decides whether an edit that needs confirmation applies, and the preview is
 confirmation opens it, and an edit that does not applies at once. The control is lookless per engine, over the tree list and the diff panel
 that exist.
 
-Done when a rename of the sample that changes several files opens the preview in both bindings, unchecking an edit or a file leaves its text
+Done when a rename of the sample that changes several files opens the preview in every binding, unchecking an edit or a file leaves its text
 unchanged after Apply while the rest applies, a created or renamed file shows as a row, and Cancel changes nothing.
 
 ### EDITOR-225 - Fold by kind, fold documentation, keep the fold state and preview a collapsed fold
@@ -515,7 +515,7 @@ imports) when a file opens, keep the collapsed folds of a file across sessions t
 and show the lines a collapsed fold hides in a hover over its placeholder. Passenger does each of these in
 `CodeEditor.Folding.cs`.
 
-Done when each is a command or an option in both bindings, a file reopened in a new session shows the folds it
+Done when each is a command or an option in every binding, a file reopened in a new session shows the folds it
 closed with, and the hover over a collapsed fold shows its hidden lines.
 
 ### EDITOR-230 - Draw the selection and the line highlights around an inserted row instead of covering them
@@ -537,7 +537,7 @@ Depends on: lands with or before EDITOR-208, which inserts rows the same way.
 
 Done when a selection that spans a line with a lens row has its border and rounded corners around the text
 rows only, a squiggle on the line above a lens row is drawn whole, an indent guide shows in the row, and the
-code lens generator paints no backdrop, in both bindings.
+code lens generator paints no backdrop, in every binding.
 
 ### EDITOR-231 - Answer the auto-closing scope from the TextMate tokens
 **Value 55 · M · feature · Nickelony.CodeKit.TextMate.Wpf/Avalonia**
@@ -557,7 +557,7 @@ start, and a host that loads a grammar passes it as `GetScopeAt`, with the probe
 language without one.
 
 Done when, with a grammar loaded, an apostrophe typed after a C# character literal or inside an interpolated
-string follows the grammar's scopes in both bindings, the Lua sample uses the token source, and a language
+string follows the grammar's scopes in every binding, the Lua sample uses the token source, and a language
 without a grammar keeps the probe.
 
 ### COLOR-2 - A color picker popup for document colors
@@ -600,7 +600,7 @@ A renderer of this repository can start its range at the far side of a hint that
 column past the hint, and the selection of a double click can carry the same columns.
 
 Done when a test selects the word that follows a hint and draws a find match and a document highlight for it, and in the rendered bitmap each
-fill starts at the word and not at the hint, on both engines.
+fill starts at the word and not at the hint, on every engine.
 
 ### EDITOR-229 - User snippets and surround with
 **Value 50 · M · feature · Nickelony.CodeKit.LanguageFeatures**
@@ -610,7 +610,7 @@ snippets that have prefixes in the shape of the snippet files of Visual Studio C
 completion, and a surround-with command wraps the selection through `$TM_SELECTED_TEXT`. Postfix templates
 stay out, because they are specific to a language.
 
-Done when a snippet file of the sample offers its prefixes in completion in both bindings, and surround with
+Done when a snippet file of the sample offers its prefixes in completion in every binding, and surround with
 wraps the selection and leaves the caret at the first stop.
 
 ### EDITOR-207 - Offer the choices of a snippet placeholder
@@ -621,7 +621,7 @@ others, because `SnippetPlaceholder.Choices` reaches no popup. Visual Studio Cod
 choices when Tab lands on the stop, and the pick replaces the stop's text and its mirrors. The completion popup of
 the bindings could list them, so the work follows the lookless restyle of that popup.
 
-Done when Tab onto a choice stop in the sample lists its choices in both bindings, a pick replaces the stop and its
+Done when Tab onto a choice stop in the sample lists its choices in every binding, a pick replaces the stop and its
 mirrors in one undo step, and Escape keeps the first choice.
 
 ## Plan for 1.3
@@ -683,7 +683,7 @@ counts per severity and moves to the next problem on a click, and a host-fed ann
 text and opens a hover of its own. A TextMate time budget per line colors a line past it plainly, if a
 measurement shows TextMateSharp does not bound a long line already.
 
-Done when both bindings show the counts and jump through the problems, an annotation a host adds after a line
+Done when the bindings show the counts and jump through the problems, an annotation a host adds after a line
 shows its hover, and a line past the TextMate budget keeps the editor responsive.
 
 ### THEMING-5 - Read the selected editor text in high contrast whatever colored it
@@ -695,8 +695,8 @@ keeps its own color above the selection foreground and reads poorly on the fill.
 draws its high-contrast selection as a 40 percent tint with the syntax colors, so keywords under it read
 poorly too. Both were seen under the Night Sky theme in the live check of the samples.
 
-Done when, under a high-contrast theme, every selected token reads at 4.5:1 against the selection fill in both
-bindings, and outside high contrast the selection keeps the syntax colors.
+Done when, under a high-contrast theme, every selected token reads at 4.5:1 against the selection fill in every
+binding, and outside high contrast the selection keeps the syntax colors.
 
 ### PATH-2 - Order file names as the file managers do
 **Value 45 · S · feature · Nickelony.Toolkit.LocalPaths**
@@ -717,8 +717,8 @@ Rendered Markdown follows a link whose scheme the options allow and shows a plac
 resolves against the folder of the document, and an image loads through a host resolver, the open folder by
 default, instead of the placeholder.
 
-Done when the sample's README preview follows a heading link and a relative link and shows an image in both
-bindings, and a resolver that refuses an image leaves the placeholder.
+Done when the sample's README preview follows a heading link and a relative link and shows an image in every
+binding, and a resolver that refuses an image leaves the placeholder.
 
 ### EDITOR-228 - Resolve simple conflicts by word and join changes across the panes of a diff
 **Value 40 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -728,7 +728,7 @@ with no visual link. Word-level resolution takes a conflict whose sides change d
 (Passenger `ThreeWayMerge.ResolveSimply`); bands join each change across the panes; the side editors of the
 merge view scroll level; find works inside a diff; and a command jumps from a change to the source file.
 
-Done when a conflict whose sides change different words resolves with one command in both bindings, the bands
+Done when a conflict whose sides change different words resolves with one command in every binding, the bands
 follow the panes as they scroll, and jump to source opens the file at the change.
 
 ### THEMING-2 - Key the look values that code still holds, and add hover and focus keys
@@ -744,7 +744,7 @@ merges and removes the Dark dictionaries of each package by hand; a helper that 
 `SystemParameters.HighContrast` for every referenced package would do it once.
 
 Done when each value above reads a key with entries in every variant, the new hover, pressed and focus keys
-exist in both engines, and a WPF sample switches into and out of high contrast through the helper.
+exist in every engine, and a WPF sample switches into and out of high contrast through the helper.
 
 ### CONTROLS-2 - A floating toolbox over a native viewport
 **Value 40 · M · feature · a new WPF package**
@@ -1189,7 +1189,7 @@ horizontal scroll extent, and the part beyond the viewport stays out of reach un
 editor that far. The extent follows the width of the visual line, so a wider tint cannot reach it. The shapes are to wrap a long
 row over several row heights, or to give the line a width that the block alone accounts for.
 
-Done when a row that is wider than the viewport has its whole text reachable, covered by a test on both engines.
+Done when a row that is wider than the viewport has its whole text reachable, covered by a test on every engine.
 
 ### PROC-1 - Descendant lifetime binding on POSIX
 **Value 20 · L · platform · trigger-gated · Nickelony.Toolkit.Subprocess**

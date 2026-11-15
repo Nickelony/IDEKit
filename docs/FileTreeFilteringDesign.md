@@ -235,7 +235,7 @@ where the filter still shows them.
 | A color key for the matched run | The quick pick draws bold without one, and a second look for the same idea would need its own variants. |
 | Highlighting in the fuzzy mode only | The substring mode matches one range, and one path for both has no case to special-case. |
 | A filter mode in `TreeListControllerOptions` | The mode changes while the tree is open, so it is a state of the controller, as the text is. |
-| A flag on the descriptor for each feature (`IsDimmed`, `IsModified`, `IsError`) | Each kind would add a member to the descriptor, the row, the element and both engines. One value and one source serve every kind. |
+| A flag on the descriptor for each feature (`IsDimmed`, `IsModified`, `IsError`) | Each kind would add a member to the descriptor, the row, the element and every engine. One value and one source serve every kind. |
 | A free color in the decoration | A theme could not restyle it, and high contrast could not replace it. A kind is named, and each theme gives it a color. |
 | A string tone resolved to a theme key at run time | The parity guard reads a fixed set of keys, and a key that no variant defines resolves to nothing without a message. |
 | Decorations stored on the items | A status that changes would reload folders to repaint a row. A source keyed by the key of the tree repaints only. |

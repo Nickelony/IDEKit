@@ -15,7 +15,7 @@ guide](EditorBindingGuide.md), and the [architecture guide](ArchitectureGuide.md
 | Lever | Mechanism | Use when |
 |---|---|---|
 | **A. Move down a tier** | The type exists once, in a neutral package | The type uses no engine type at all |
-| **B. Share the source** | One file under `shared/Editor/`, linked into both bindings, with an `#if` header that selects the namespace and the engine `using` | The body is identical modulo the engine namespace |
+| **B. Share the source** | One file under `shared/Editor/`, linked into every binding, with an `#if` header that selects the namespace and the engine `using` | The body is identical modulo the engine namespace |
 | **C. Share the doc text** | `<inheritdoc/>` on a contract member, or an `<include>` fragment for prose that cannot move with code | The code must stay per-binding but its prose repeats |
 
 Prefer A, then B, then C. Lever A removes the duplicate type entirely; lever B removes the duplicate
@@ -43,7 +43,7 @@ Lever A extends to shared helpers:
 - An `internal` helper that belongs to one editor feature takes that feature's binding namespace through an
   `#if` header (`MarkedLineWalker` in `...LineStatus`).
 - A **public** type takes its feature's binding namespace through an `#if` header, so the type compiled
-  into both bindings does not collide (`CS0433`) for a consumer that references both; `HoverControllerFactory` in
+  into every binding does not collide (`CS0433`) for a consumer that references both; `HoverControllerFactory` in
   `...Hover` is the worked example.
 
 Placement rules a new binding follows:
@@ -59,7 +59,7 @@ Placement rules a new binding follows:
 - The theme carries a neutral `MarkdownFlowDirection`, and the one engine-typed callback, the code-block
   highlighting installer, is an argument of the renderer entry points.
 - The render planner and the plan nodes it builds are public API of that package as well, because the emitters of
-  both bindings read them; the block-layout metrics stay internal to the package, so a visual tweak is not a
+  the bindings read them; the block-layout metrics stay internal to the package, so a visual tweak is not a
   contract.
 - `RangeReplacementRequest` names no engine type, yet it stays shared source under `shared/Editor/` as an internal
   type of each binding, because only shared binding code reads it.
@@ -129,7 +129,7 @@ The toolkit adapters use the same header and the same symbol. An adapter project
 `<AdapterEngine>Wpf</AdapterEngine>` or `<AdapterEngine>Avalonia</AdapterEngine>` once, and
 `Directory.Build.targets` defines `AVALONIA` for an Avalonia project, so a new adapter group needs no define
 of its own. Each project links its home with one wildcard `<Compile>` item, and the WPF project compiles the
-`#else` branch. A project states one of the two engine properties, never both, so the one symbol means the
+`#else` branch. A project states one of the engine properties, never more than one, so the one symbol means the
 same engine in every file it compiles. None of the adapter projects states an editor engine, because they
 reference no editor.
 
@@ -146,12 +146,12 @@ The header is one of several mechanisms. Take the first of these that fits, in t
    holds the engine `using`, the aliases and the file-scoped namespace.
 2. One or two isolated differences: a body `#if`. A site is at most 8 lines, and a file holds at most 15 lines
    of body `#if` in all; `StructureReportTests` lists the files past 15.
-3. The engine code needs no private state of the shared type, has the same members in both engines, is called
+3. The engine code needs no private state of the shared type, has the same members in every engine, is called
    only from shared code, and either subscribes to an event or delegate whose type differs per engine or serves
    a divergence at three or more sites: a seam, `{Feature}Seam`.
 4. The engine code needs the shared type's private state: a partial half, an own file in each binding
    project, never under `shared/`.
-5. Some members read the same in both engines, in a type whose other members diverge: a shared partial half,
+5. Some members read the same in every engine, in a type whose other members diverge: a shared partial half,
    `X.Common.cs` under `shared/`, beside the engine half that each binding keeps as `X.cs` in its project.
 6. Several test assemblies of one engine need a helper: a twin pair in a `TestSupport` folder (`X.Wpf.cs` and
    `X.Avalonia.cs`), which each test project links by name. A helper that more than one family needs has its twins
@@ -168,7 +168,7 @@ Rules for a shared file:
 - A pure **type-name** difference is absorbed by a conditional alias in the same header, so the body
   reads one name in both builds: `using Brush = Avalonia.Media.IBrush;` in the `#if` branch and
   `using Brush = System.Windows.Media.Brush;` in the `#else` branch.
-- The header is the single place that states the mapping; a type whose name is already the same in both engines
+- The header is the single place that states the mapping; a type whose name is already the same in every engine
   keeps its plain `using`.
 - In the body, name an engine type through the header's `using` or alias, never qualified from the engine
   root, because the product namespaces `Nickelony.CodeKit.Editor.Avalonia` and `Nickelony.Toolkit.KeyBindings.Avalonia`
@@ -227,17 +227,17 @@ Rules for a shared file:
 Rules:
 
 - **Never** cref from one binding into the other (`Nickelony.CodeKit.Editor.Wpf...` from AvaloniaEdit, or the
-  reverse). Only `Text`/`Editor`/`LanguageFeatures` members are valid `cref` targets from both bindings.
+  reverse). Only `Text`/`Editor`/`LanguageFeatures` members are valid `cref` targets from every binding.
 - `<inheritdoc/>` first, then a per-binding `<remarks>` for the divergence - the existing convention.
 - Measured behavior (Roslyn): `<inheritdoc/>` satisfies CS1591 but is emitted into the
   XML **verbatim** as `<inheritdoc />`; documentation tools and the IDE expand it, the compiler does
-  not. A single edit to the contract therefore changes both bindings' *rendered* docs, but not the
+  not. A single edit to the contract therefore changes every binding's *rendered* docs, but not the
   literal XML text of the binding that inherits.
 - `<include file=... path=.../>` **is** expanded by the compiler: the fragment text lands in the emitted
   XML of every package that includes it, and the path is relative to the including file.
 - Put the fragments under `shared/docs/`, one file per mirrored type, one `<member name="...">` per doc
   block, and reference a block with `path="doc/members/member[@name='...']/*"`. A shared block has one copy.
-- Name the members so the intent reads: `X.Class` is a class `<summary>` (with its `<remarks>` when both
+- Name the members so the intent reads: `X.Class` is a class `<summary>` (with its `<remarks>` when the
   bindings share the whole thing), `X` is a normal member's block, and `X.Remarks` holds the shared `<para>`
   children when one binding appends its own paragraph.
 - When only some of a member's paragraphs are shared, because the rest are engine-only or reference a
@@ -277,7 +277,7 @@ causes:
   APIs differ beyond their type names.
 - Their `*Property` fields are a `DependencyProperty` on WPF and a `StyledProperty<T>` on Avalonia, so the
   declaration site, its invalidation metadata, and the figure geometry all differ. Whatever reads the same in
-  both engines sits in a shared partial half, `X.Common.cs`, in the margin's folder under `shared/Editor/`.
+  every engine sits in a shared partial half, `X.Common.cs`, in the margin's folder under `shared/Editor/`.
 - The icon geometry of `BookmarkMargin` and `CodeActionMargin` also stays in each binding's half and does not
   go through `StreamGeometrySeam`, because that seam draws the open polylines of the renderers and of
   `FoldingChevronMargin`, while the icons fill and close their figures.
@@ -382,8 +382,8 @@ A shared test names no engine in prose or in a test name: write "the editor beha
 the bodies differ only where the engines do. A genuine API difference stays as a localized `#if` region
 until the file reaches the bound of section 2, step 2, and then it moves into a per-binding helper.
 
-Where only a helper's *call shape* differs between the engines, the helper exposes one call shape in both
-bindings, so the shared call site needs no `#if`. Give a helper for a new shared body the same treatment
+Where only a helper's *call shape* differs between the engines, the helper exposes one call shape in every
+binding, so the shared call site needs no `#if`. Give a helper for a new shared body the same treatment
 rather than adding a region at each call:
 
 - `TestHost.TranslatePointTo` unwraps the nullable result of Avalonia's `TranslatePoint`, so
@@ -391,7 +391,7 @@ rather than adding a region at each call:
 - `EditingTestHelpers.CreateTextArgs` builds each engine's text-input arguments, and the shared editing
   tests name that one call.
 - `CreateBackspaceArgs(hostWindow, modifiers)` and `CreateKeyArgs(hostWindow, key)` take the same arguments
-  in both bindings, so the WPF `PresentationSource` and `FakeKeyboardDevice` plumbing stays inside the
+  in every binding, so the WPF `PresentationSource` and `FakeKeyboardDevice` plumbing stays inside the
   helper.
 - `AvaloniaTestHost.PumpDispatcher` takes a nullable dispatcher and falls back to `Dispatcher.UIThread`,
   because an element's dispatcher is nullable on Avalonia, so a shared test passes an element's dispatcher
@@ -401,7 +401,7 @@ rather than adding a region at each call:
 - `CompletionWindowTestHelpers` and `CodeActionTestHelpers` are declared in the `TestSupport/` folder of each
   binding test project under one type name and one member set. A setup, an assertion or an event that the
   engines spell differently lives there once, and the shared test calls it without an `#if`.
-- `TestThreads.CaptureFailure` runs an action on a dedicated thread in both bindings, because `Task.Run`
+- `TestThreads.CaptureFailure` runs an action on a dedicated thread in every binding, because `Task.Run`
   can run inline on the headless Avalonia dispatcher thread, which leaves a thread-affinity check unexercised.
 
 The presenter tests of the quick-pick windows share their body the same way, under
@@ -558,8 +558,8 @@ The optional-integration packages follow the same levers, with new shared trees:
 - `Nickelony.CodeKit.Markdown.Tests/` runs the UI-framework-neutral tests (the model mapping, the block-text
   normalization, the render planner and its layout, and the theme and options) once in the neutral project.
 - `tests/CodeKit/Shared/Editor.Markdown.Tests/` holds the tests of the toolkit-typed render helpers,
-  and the viewer-level renderer, global-highlighting, and code-block-editor scenarios; both binding
-  suites compile it.
+  and the viewer-level renderer, global-highlighting, and code-block-editor scenarios; every binding
+  suite compiles it.
 - The same folder holds `MarkdownRendererTestsBase`, the shared abstract base of section 5.2 for
   the rendered-content scenarios: the content, theme, code-block, highlighting, hyperlink, and wheel-routing
   scenarios that both content models share are declared once.
