@@ -260,7 +260,7 @@ separator:
   `ChatTranscriptViewUserMessageBackground`.
 - `{Property}` is the property the value sets, named as the engine names it, and one of `Background`,
   `Foreground`, `BorderBrush`, `BorderThickness`, `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness`,
-  `Radius`, `Geometry`, `MaxWidth` or `Style`.
+  `Radius`, `Geometry`, `MaxWidth`, `Size` or `Style`.
 - `{State}` is an optional condition that a part is in at one time, and it is always the last word: `Hover`,
   `Pressed`, `Selected`, `Checked`, `Active`, `Inactive`, `Current`, `Disabled`, `Dimmed`, `Problem`, `Error` or
   `Warning`. A key may carry two, as `TreeListRowElementBackgroundSelectedInactive` does. `Error` and `Warning`
@@ -300,10 +300,10 @@ this section.
   pattern that the look does not change in code. The current-line pen of the editor is
   `EditorSurfaceCurrentLineOutlineBrush` and `EditorSurfaceCurrentLineOutlineThickness`.
 - **The last word of a key fixes its type.** `BorderThickness`, `Padding` and `Margin` are a `Thickness`,
-  `CornerRadius` is a `CornerRadius`, and a bare `Thickness` or `Radius` is a `double`, such as the thickness
-  of a pen or the radius of the selection. A host that writes another type gets the fallback with no message,
-  so a guard checks the type of every key in every theme file, and a summary of a key that is no brush
-  states its type.
+  `CornerRadius` is a `CornerRadius`, and a bare `Thickness`, `Radius` or `Size` is a `double`, such as the
+  thickness of a pen, the radius of the selection or the edge of a checkerboard cell. A host that writes another
+  type gets the fallback with no message, so a guard checks the type of every key in every theme file, and a
+  summary of a key that is no brush states its type.
 - **An indexed look is a fixed set of keys.** The bracket-pair colorizer cycles its colors by depth, so it
   reads `BracketPairColorizerDepth1Brush` to `BracketPairColorizerDepth{N}Brush`, with N stated once on the
   colorizer. Its `PairBrushes` property stays as the local override for another count.

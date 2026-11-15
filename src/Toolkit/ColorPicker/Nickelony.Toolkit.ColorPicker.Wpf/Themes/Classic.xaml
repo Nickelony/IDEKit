@@ -36,6 +36,8 @@
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrushError}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerCheckerboardBrush}" Color="{x:Static SystemColors.WindowColor}" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerCheckerboardAlternateBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
 
 	<!-- ColorPickerButton -->
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBackground}" Color="{x:Static SystemColors.WindowColor}" />

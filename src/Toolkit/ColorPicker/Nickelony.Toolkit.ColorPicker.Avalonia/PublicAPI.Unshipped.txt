@@ -131,6 +131,9 @@ static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPicke
 static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover.get -> string!
 static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerButtonBorderBrushPressed.get -> string!
 static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerCaptionForeground.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerCheckerboardAlternateBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerCheckerboardBrush.get -> string!
+static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerCheckerboardSize.get -> string!
 static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerFieldBackground.get -> string!
 static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerFieldBorderBrush.get -> string!
 static Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerResourceKeys.ColorPickerFieldBorderBrushError.get -> string!

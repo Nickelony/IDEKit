@@ -136,6 +136,24 @@ and borders of the picker, the fields and the error border of a field that does 
 button. Each variant defines each key. Light and Dark are fixed palettes. HighContrast reads the system colors in
 WPF and a fixed palette in Avalonia, as every package of the lookless design does.
 
+### 7.1 The checkerboard behind a color with alpha
+
+A color that can be translucent is drawn over a checkerboard, so a person sees the alpha instead of the background
+of the picker through it. The swatches of the grids, the previews of the opening and the live color, the swatch of
+the button and the track of the alpha slider all draw it.
+
+- **The theme describes the pattern.** Two brush keys give the colors of the two kinds of cell, and a `double`
+  key gives the edge of one cell in device-independent pixels. The colors differ for each variant, and the cell size is
+  the same in every variant, so it is defined once, with the picker.
+- **Code draws the pattern, because a part paints one brush.** A template cannot size a tile from a key, and a color
+  over a pattern cannot be two backgrounds of one element. A translucent color is therefore one tiled drawing of
+  the two cells with the color over them, and an opaque color stays a solid brush. The alpha track is one drawing of
+  the pattern with the gradient over it, which needs the size of the track, so the slider paints again when the
+  track is resized.
+- **A control follows its keys.** Each control that paints a possibly translucent color reads these keys through
+  its own element, so an override in the resources of a host or a switch of the variant paints the surfaces again.
+  A key that a host sets to a brush that is no solid color reads as the Light value.
+
 ## 8. Rejected alternatives
 
 - **A picker of the engine's control library.** It imposes its look, and the two engines would need two APIs.
@@ -152,6 +170,4 @@ WPF and a fixed palette in Avalonia, as every package of the lookless design doe
 
 ## 9. Not covered
 
-A hue ring, a screen eyedropper and a dialog that shows the old and the new color side by side are separate work. The
-default theme does not draw a transparency pattern behind a color with alpha; the swatch shows over the background of
-the picker.
+A hue ring, a screen eyedropper and a dialog that shows the old and the new color side by side are separate work.

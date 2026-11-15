@@ -510,7 +510,7 @@ public sealed partial class LooklessParityGuardTests
 	// A variant key is a literal name, or the x:Static of the variant that the theming package declares.
 	private static string VariantName(string key) => key.StartsWith('{') ? Regex.Match(key, @"\.(?<name>\w+)\}$").Groups["name"].Value : key;
 
-	// The type that the last word of a key promises, or null when the word promises none: a Thickness, a CornerRadius, or the Double of a pen size.
+	// The type that the last word of a key promises, or null when the word promises none: a Thickness, a CornerRadius, or the Double of a pen size or a cell size.
 	private static string? StructTypeOfName(string key)
 	{
 		if (key.EndsWith("BorderThickness", StringComparison.Ordinal) || key.EndsWith("Padding", StringComparison.Ordinal) || key.EndsWith("Margin", StringComparison.Ordinal))
@@ -519,7 +519,7 @@ public sealed partial class LooklessParityGuardTests
 		if (key.EndsWith("CornerRadius", StringComparison.Ordinal))
 			return "CornerRadius";
 
-		return key.EndsWith("Thickness", StringComparison.Ordinal) || key.EndsWith("Radius", StringComparison.Ordinal) ? "Double" : null;
+		return key.EndsWith("Thickness", StringComparison.Ordinal) || key.EndsWith("Radius", StringComparison.Ordinal) || key.EndsWith("Size", StringComparison.Ordinal) ? "Double" : null;
 	}
 
 	// Every key that a theme file of either engine defines, with the file and the local name of the element type that holds it.

@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Nickelony.Toolkit.Theming.Avalonia;
+using Brush = Avalonia.Media.IBrush;
 using Element = Avalonia.Controls.Control;
 
 namespace Nickelony.Toolkit.ColorPicker.Avalonia;
@@ -15,6 +16,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Nickelony.Toolkit.Theming.Wpf;
+using Brush = System.Windows.Media.Brush;
 using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.ColorPicker.Wpf;
@@ -46,6 +48,7 @@ public sealed partial class ColorSlider
 
 	private Panel? _track;
 	private Element? _thumb;
+	private CheckerboardSource? _checkerboard;
 
 	private IDisposable? _pointerTracking;
 	private IDisposable? _sizeTracking;
@@ -82,7 +85,7 @@ public sealed partial class ColorSlider
 		if (track is not null)
 		{
 			_pointerTracking = ColorPickerSeam.TrackPointer(element: track, pressed: BeginDrag, moved: DragTo, ended: EndDrag);
-			_sizeTracking = ColorPickerSeam.TrackSize(track, UpdateThumb);
+			_sizeTracking = ColorPickerSeam.TrackSize(track, HandleTrackResized);
 		}
 
 		UpdateTrack();
@@ -103,14 +106,37 @@ public sealed partial class ColorSlider
 		UpdateThumb();
 	}
 
+	// The alpha track draws its gradient over the checkerboard, which needs the size of the track, so it paints again when the track is resized.
+	private void HandleTrackResized()
+	{
+		UpdateThumb();
+
+		if (Channel == ColorChannel.Alpha)
+			UpdateTrack();
+	}
+
 	// The track shows what the channel does to the color: the rainbow for the hue, and a gradient between the two ends of any other channel while
-	// the others stay as they are.
+	// the others stay as they are. The alpha gradient runs from transparent, so it is drawn over the checkerboard of the theme.
 	private void UpdateTrack()
 	{
 		if (_track is null)
 			return;
 
-		_track.Background = ColorPickerSeam.CreateGradient(GradientStops());
+		Brush gradient = ColorPickerSeam.CreateGradient(GradientStops());
+		(double width, double height) = ColorPickerSeam.GetSize(_track);
+
+		_track.Background = Channel == ColorChannel.Alpha && width > 0.0 && height > 0.0 ? GetCheckerboard().PaintOver(gradient, width, height) : gradient;
+	}
+
+	private CheckerboardSource GetCheckerboard()
+	{
+		if (_checkerboard is null)
+		{
+			_checkerboard = new CheckerboardSource(this);
+			_checkerboard.Changed += (_, _) => UpdateTrack();
+		}
+
+		return _checkerboard;
 	}
 
 	private IReadOnlyList<(double Offset, ArgbColor Color)> GradientStops()

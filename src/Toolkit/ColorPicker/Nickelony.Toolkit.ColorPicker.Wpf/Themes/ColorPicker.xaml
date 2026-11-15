@@ -1,14 +1,18 @@
 <!--
 	The default style and template of ColorPicker. The compact layout shows the swatch of the opening color and of the live one, the hex field, the
 	toggle that expands the picker, the swatches and the buttons. The expanded layout adds the square, the sliders and the numeric fields. The fields take
-	their colors from the keys through one implicit style, which is based on the style of a text box that the host or the theme gives.
+	their colors from the keys through one implicit style, which is based on the style of a text box that the host or the theme gives. The cell size of the
+	checkerboard is the same in every variant and so lives here and not in the variant files.
 -->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:colorspaces="clr-namespace:Nickelony.Toolkit.ColorSpaces;assembly=Nickelony.Toolkit.ColorSpaces"
 	xmlns:local="clr-namespace:Nickelony.Toolkit.ColorPicker.Wpf"
+	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
+	<sys:Double x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerCheckerboardSize}">8</sys:Double>
+
 	<Style TargetType="{x:Type local:ColorPicker}">
 		<Style.Resources>
 			<Style BasedOn="{StaticResource {x:Type TextBox}}" TargetType="{x:Type TextBox}">

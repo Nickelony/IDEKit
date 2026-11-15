@@ -24,7 +24,7 @@ public sealed partial class LooklessParityGuardTests
 {
 	private static readonly Regex s_fallbackSite = new(@"(?:new ThemeResourceSource<\w+>|new ThemePenSource|new ThemedTextRunStyle|: base)\(", RegexOptions.Compiled);
 
-	private static readonly Regex s_numberKey = new(@"(Thickness|Opacity|Radius)(Active)?$", RegexOptions.Compiled);
+	private static readonly Regex s_numberKey = new(@"(Thickness|Opacity|Radius|Size)(Active)?$", RegexOptions.Compiled);
 
 	private static readonly Regex s_keyArgument = new(@"^\w*ResourceKeys\.(?<key>\w+)$", RegexOptions.Compiled);
 

@@ -13,8 +13,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 /// <summary>The resource keys of the color picker theme, and the addresses of the theme files.</summary>
 /// <remarks>
-/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it. Every key is a brush.
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia,
+/// and each property is named exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
+/// one without spelling it. Every key is a brush except <see cref="ColorPickerCheckerboardSize"/>, which is a <see cref="double"/>.
 /// </remarks>
 public static class ColorPickerResourceKeys
 {
@@ -88,7 +89,18 @@ public static class ColorPickerResourceKeys
 	/// <summary>The border of a field whose text is no value of its channel.</summary>
 	public static ResourceKey ColorPickerFieldBorderBrushError { get; } = Create(typeof(ColorPicker), nameof(ColorPickerFieldBorderBrushError));
 
-	/// <summary>The fill behind the color that the swatch button shows, which a color with alpha shows through.</summary>
+	/// <summary>The color of the first cell of the checkerboard that every color with alpha is drawn over, at the top left of each tile.</summary>
+	public static ResourceKey ColorPickerCheckerboardBrush { get; } = Create(typeof(ColorPicker), nameof(ColorPickerCheckerboardBrush));
+
+	/// <summary>The color of the cells next to the first one in the checkerboard that every color with alpha is drawn over.</summary>
+	public static ResourceKey ColorPickerCheckerboardAlternateBrush { get; } = Create(typeof(ColorPicker), nameof(ColorPickerCheckerboardAlternateBrush));
+
+	/// <summary>
+	/// The edge of one cell of the checkerboard in device-independent pixels; a <see cref="double"/> that is the same in every variant.
+	/// </summary>
+	public static ResourceKey ColorPickerCheckerboardSize { get; } = Create(typeof(ColorPicker), nameof(ColorPickerCheckerboardSize));
+
+	/// <summary>The fill of the swatch button around its swatch.</summary>
 	public static ResourceKey ColorPickerButtonBackground { get; } = Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBackground));
 
 	/// <summary>The border of the swatch button.</summary>

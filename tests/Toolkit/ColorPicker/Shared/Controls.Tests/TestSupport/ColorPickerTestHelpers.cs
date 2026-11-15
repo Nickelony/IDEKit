@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 using Element = Avalonia.Controls.Control;
 using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
@@ -75,17 +76,98 @@ internal static class ColorPickerTestHelpers
 		return new ArgbColor(A: color.A, R: color.R, G: color.G, B: color.B);
 	}
 
-	/// <summary>Reads the stops of a linear gradient brush as offsets and 8-bit colors.</summary>
+	/// <summary>Reads the stops of a linear gradient brush as offsets and 8-bit colors, also when the gradient is drawn over a checkerboard.</summary>
 	/// <param name="brush">The brush.</param>
 	internal static IReadOnlyList<(double Offset, ArgbColor Color)> StopsOf(Brush? brush)
 	{
 #if AVALONIA
-		var gradient = (IGradientBrush)brush!;
+		var gradient = (IGradientBrush)DrawnBrushesOf(brush).First(drawn => drawn is IGradientBrush);
 #else
-		var gradient = (GradientBrush)brush!;
+		var gradient = (GradientBrush)DrawnBrushesOf(brush).First(drawn => drawn is GradientBrush);
 #endif // AVALONIA
 
 		return [.. gradient.GradientStops.Select(stop => (stop.Offset, new ArgbColor(A: stop.Color.A, R: stop.Color.R, G: stop.Color.G, B: stop.Color.B)))];
+	}
+
+	/// <summary>
+	/// Lists the brushes that a brush paints with, in the order they are drawn: the brush itself when it draws nothing, and otherwise the brushes of
+	/// each drawing of its tile, where a brush that is a tile of its own stands in place of the brushes it draws.
+	/// </summary>
+	/// <param name="brush">The brush.</param>
+	internal static IReadOnlyList<Brush> DrawnBrushesOf(Brush? brush)
+	{
+		List<Brush> drawn = [];
+
+		Collect(brush, drawn);
+
+		return drawn;
+
+		static void Collect(Brush? brush, List<Brush> into)
+		{
+			if (brush is null)
+				return;
+
+			if (brush is not DrawingBrush { Drawing: { } drawing })
+			{
+				into.Add(brush);
+				return;
+			}
+
+			CollectDrawing(drawing, into);
+		}
+
+		static void CollectDrawing(Drawing drawing, List<Brush> into)
+		{
+			switch (drawing)
+			{
+				case DrawingGroup group:
+					foreach (Drawing child in group.Children)
+						CollectDrawing(child, into);
+
+					break;
+
+				case GeometryDrawing { Brush: { } painted }:
+					Collect(painted, into);
+					break;
+			}
+		}
+	}
+
+	/// <summary>Lists the solid colors that a brush paints with, in the order they are drawn, so the last one is the color over the checkerboard.</summary>
+	/// <param name="brush">The brush.</param>
+	internal static IReadOnlyList<ArgbColor> DrawnColorsOf(Brush? brush)
+	{
+#if AVALONIA
+		return [.. DrawnBrushesOf(brush).Where(drawn => drawn is ISolidColorBrush).Select(ColorOf)];
+#else
+		return [.. DrawnBrushesOf(brush).Where(drawn => drawn is SolidColorBrush).Select(ColorOf)];
+#endif // AVALONIA
+	}
+
+	/// <summary>Reads the edge of the tile that a brush repeats, which is two cells of a checkerboard.</summary>
+	/// <param name="brush">The brush, which is a tiled drawing.</param>
+	internal static double TileSizeOf(Brush? brush)
+	{
+#if AVALONIA
+		return ((DrawingBrush)brush!).DestinationRect.Rect.Width;
+#else
+		return ((DrawingBrush)brush!).Viewport.Width;
+#endif // AVALONIA
+	}
+
+	/// <summary>Reads the value of a key under high contrast: the fixed palette in Avalonia and the system colors of the Classic dictionary in WPF.</summary>
+	/// <param name="control">A control that resolves the theme.</param>
+	/// <param name="key">The key of <see cref="ColorPickerResourceKeys"/>.</param>
+	internal static object? HighContrastValueOf(Element control, object key)
+	{
+#if AVALONIA
+		_ = control.TryFindResource(key, ThemeVariantResolver.HighContrast, out object? value);
+		return value;
+#else
+		var classic = new ResourceDictionary { Source = new Uri("pack://application:,,,/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/Classic.xaml") };
+
+		return classic[key];
+#endif // AVALONIA
 	}
 
 	/// <summary>Reads a resource through a control, which resolves the theme variant that the control shows.</summary>

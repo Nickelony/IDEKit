@@ -81,6 +81,8 @@ public sealed partial class ColorPicker
 	private Border? _current;
 	private Border? _opening;
 
+	private CheckerboardSource? _checkerboard;
+
 	private Button? _accept;
 	private Button? _cancel;
 
@@ -509,13 +511,25 @@ public sealed partial class ColorPicker
 		ColorPickerSeam.SetInvalid(field, false);
 	}
 
+	// A translucent color shows through the checkerboard of the theme, so the swatches of the live and the committed color show the alpha.
 	private void RefreshPreview()
 	{
 		if (_current is not null)
-			_current.Background = ColorPickerSeam.CreateBrush(LiveColor);
+			_current.Background = GetCheckerboard().Paint(LiveColor);
 
 		if (_opening is not null)
-			_opening.Background = ColorPickerSeam.CreateBrush(Color);
+			_opening.Background = GetCheckerboard().Paint(Color);
+	}
+
+	private CheckerboardSource GetCheckerboard()
+	{
+		if (_checkerboard is null)
+		{
+			_checkerboard = new CheckerboardSource(this);
+			_checkerboard.Changed += (_, _) => RefreshPreview();
+		}
+
+		return _checkerboard;
 	}
 
 	private void PushRecent(ArgbColor color)

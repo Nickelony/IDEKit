@@ -34,6 +34,73 @@ internal static class ColorPickerSeam
 		);
 	}
 
+	/// <summary>Reads the color of a solid brush.</summary>
+	/// <param name="brush">The brush.</param>
+	/// <returns>The color, or <see langword="null"/> when the brush is no solid color brush.</returns>
+	internal static ArgbColor? ReadColor(IBrush? brush) =>
+		brush is ISolidColorBrush { Color: var color } ? new ArgbColor(A: color.A, R: color.R, G: color.G, B: color.B) : null;
+
+	/// <summary>Creates the brush that tiles a checkerboard of two colors, with a color drawn over it when one is given.</summary>
+	/// <param name="first">The color of the cells at the top left and the bottom right of a tile.</param>
+	/// <param name="second">The color of the other two cells of a tile.</param>
+	/// <param name="cellSize">The edge of one cell.</param>
+	/// <param name="over">The color to draw over the tiles, or <see langword="null"/> for the checkerboard alone.</param>
+	internal static IBrush CreateCheckerboard(ArgbColor first, ArgbColor second, double cellSize, ArgbColor? over)
+	{
+		double tile = cellSize * 2.0;
+		var bounds = new Rect(x: 0.0, y: 0.0, width: tile, height: tile);
+
+		var drawing = new DrawingGroup();
+
+		drawing.Children.Add(new GeometryDrawing { Brush = CreateBrush(first), Geometry = new RectangleGeometry(bounds) });
+
+		drawing.Children.Add(
+			new GeometryDrawing
+			{
+				Brush = CreateBrush(second),
+
+				Geometry = new GeometryGroup
+				{
+					Children =
+					[
+						new RectangleGeometry(new Rect(x: cellSize, y: 0.0, width: cellSize, height: cellSize)),
+						new RectangleGeometry(new Rect(x: 0.0, y: cellSize, width: cellSize, height: cellSize)),
+					],
+				},
+			}
+		);
+
+		if (over is { } color)
+			drawing.Children.Add(new GeometryDrawing { Brush = CreateBrush(color), Geometry = new RectangleGeometry(bounds) });
+
+		return new DrawingBrush(drawing)
+		{
+			TileMode = TileMode.Tile,
+			Stretch = Stretch.None,
+			SourceRect = new RelativeRect(bounds, RelativeUnit.Absolute),
+			DestinationRect = new RelativeRect(bounds, RelativeUnit.Absolute),
+		};
+	}
+
+	/// <summary>Creates the brush that paints another brush over a checkerboard, for a surface of a known size.</summary>
+	/// <param name="paint">The brush that may be translucent.</param>
+	/// <param name="first">The color of the first cell of the checkerboard.</param>
+	/// <param name="second">The color of the second cell.</param>
+	/// <param name="cellSize">The edge of one cell.</param>
+	/// <param name="width">The width of the surface.</param>
+	/// <param name="height">The height of the surface.</param>
+	internal static IBrush CreateOverCheckerboard(IBrush paint, ArgbColor first, ArgbColor second, double cellSize, double width, double height)
+	{
+		var bounds = new Rect(x: 0.0, y: 0.0, width, height);
+
+		var drawing = new DrawingGroup();
+
+		drawing.Children.Add(new GeometryDrawing { Brush = CreateCheckerboard(first, second, cellSize, over: null), Geometry = new RectangleGeometry(bounds) });
+		drawing.Children.Add(new GeometryDrawing { Brush = paint, Geometry = new RectangleGeometry(bounds) });
+
+		return new DrawingBrush(drawing) { Stretch = Stretch.Fill };
+	}
+
 	/// <summary>Reads the size that an element was laid out at.</summary>
 	/// <param name="element">The element.</param>
 	internal static (double Width, double Height) GetSize(Control element) => (element.Bounds.Width, element.Bounds.Height);

@@ -17,7 +17,7 @@
 					Height="20"
 					Margin="1"
 					AutomationProperties.Name="{Binding Name, Mode=OneTime}"
-					Background="{Binding Brush, Mode=OneTime}"
+					Background="{Binding Brush}"
 					BorderBrush="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrush}}"
 					BorderThickness="1"
 					ToolTip="{Binding Name, Mode=OneTime}"

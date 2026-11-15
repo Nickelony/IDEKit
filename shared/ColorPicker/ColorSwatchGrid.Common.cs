@@ -34,11 +34,31 @@ public sealed partial class ColorSwatchGrid
 {
 	internal const string ItemsPartName = "PART_Items";
 
+	private CheckerboardSource? _checkerboard;
+
 	private ItemsControl? _items;
 	private ColorPalette? _observedPalette;
 	private ColorSwatchModel[] _models = [];
 	private int _cursor;
 	private bool _hasFocus;
+
+	private CheckerboardSource GetCheckerboard()
+	{
+		if (_checkerboard is null)
+		{
+			_checkerboard = new CheckerboardSource(this);
+			_checkerboard.Changed += HandleCheckerboardChanged;
+		}
+
+		return _checkerboard;
+	}
+
+	// The swatches that hold a color with alpha show the checkerboard that the theme gave.
+	private void HandleCheckerboardChanged(object? sender, EventArgs e)
+	{
+		foreach (ColorSwatchModel model in _models)
+			model.Repaint(GetCheckerboard());
+	}
 
 	/// <summary>The items control that shows the swatches, or <see langword="null"/> while the template lacks it.</summary>
 	internal ItemsControl? ItemsPart => _items;
@@ -73,7 +93,7 @@ public sealed partial class ColorSwatchGrid
 	{
 		IReadOnlyList<ArgbColor?> slots = _observedPalette?.Slots ?? [];
 
-		_models = [.. slots.Select((color, index) => new ColorSwatchModel(index, color))];
+		_models = [.. slots.Select((color, index) => new ColorSwatchModel(index, color, GetCheckerboard()))];
 		_cursor = _models.Length == 0 ? 0 : Math.Clamp(_cursor, 0, _models.Length - 1);
 
 		UpdateStates();

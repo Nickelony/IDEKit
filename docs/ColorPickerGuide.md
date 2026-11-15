@@ -116,10 +116,12 @@ mark it.
 ## The look
 
 The keys of `ColorPickerResourceKeys` give each part its borders, thumb, focus and swatch states, and the picker its
-background, text, fields and error border. WPF and Avalonia ship Light, Dark and high-contrast values for each key, as
-[the theming guide](ThemingGuide.md) describes. The fields are text boxes, and the buttons and the expander are the
-buttons of the engine, so the style of a host for those types applies to them. `ColorPickerLabels` holds the texts of the
-default template for a host that translates them:
+background, text, fields and error border. A color with alpha shows over a checkerboard in the swatches, the previews,
+the button and the alpha track: `ColorPickerCheckerboardBrush` and `ColorPickerCheckerboardAlternateBrush` set its
+two colors, and the `double` key `ColorPickerCheckerboardSize` sets the edge of a cell. WPF and Avalonia ship Light,
+Dark and high-contrast values for each key, as [the theming guide](ThemingGuide.md) describes. The fields are text
+boxes, and the buttons and the expander are the buttons of the engine, so the style of a host for those types applies
+to them. `ColorPickerLabels` holds the texts of the default template for a host that translates them:
 
 ```csharp
 picker.Labels = ColorPickerLabels.Default with { Accept = "Anwenden", Cancel = "Abbrechen", Recent = "Zuletzt" };

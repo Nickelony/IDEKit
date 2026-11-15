@@ -36,6 +36,7 @@ public sealed partial class ColorPickerButton
 	private const long ReopenGuardMilliseconds = 250;
 
 	private Border? _swatch;
+	private CheckerboardSource? _checkerboard;
 	private ColorPickerPopup? _popup;
 	private long? _closedAt;
 
@@ -108,6 +109,17 @@ public sealed partial class ColorPickerButton
 	private void UpdateSwatch()
 	{
 		if (_swatch is not null)
-			_swatch.Background = ColorPickerSeam.CreateBrush(Color);
+			_swatch.Background = GetCheckerboard().Paint(Color);
+	}
+
+	private CheckerboardSource GetCheckerboard()
+	{
+		if (_checkerboard is null)
+		{
+			_checkerboard = new CheckerboardSource(this);
+			_checkerboard.Changed += (_, _) => UpdateSwatch();
+		}
+
+		return _checkerboard;
 	}
 }
