@@ -1,0 +1,42 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of DropHighlight, the keys that are the same in every variant, and the control theme of the
+	control: a bordered fill.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.DragAndDrop.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DropHighlightBackground" Color="#330078D4" />
+			<SolidColorBrush x:Key="DropHighlightBorderBrush" Color="#0078D4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DropHighlightBackground" Color="#40007FD4" />
+			<SolidColorBrush x:Key="DropHighlightBorderBrush" Color="#007FD4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DropHighlightBackground" Color="#66FFFF00" />
+			<SolidColorBrush x:Key="DropHighlightBorderBrush" Color="#FFFF00" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<Thickness x:Key="DropHighlightBorderThickness">1</Thickness>
+	<CornerRadius x:Key="DropHighlightCornerRadius">0</CornerRadius>
+
+	<ControlTheme x:Key="{x:Type local:DropHighlight}" TargetType="local:DropHighlight">
+		<Setter Property="Background" Value="{DynamicResource DropHighlightBackground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource DropHighlightBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource DropHighlightBorderThickness}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource DropHighlightCornerRadius}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+					CornerRadius="{TemplateBinding CornerRadius}"
+				/>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

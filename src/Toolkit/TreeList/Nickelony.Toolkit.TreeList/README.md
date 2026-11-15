@@ -40,7 +40,7 @@ A window asks for the rows of its viewport when `StateChanged` is raised and rep
 ## Remarks
 
 - **Keys, not indexes, identify an item.** A key is unique in the tree and stable across reloads, and a `Replaced` change moves the state of a renamed item to its new key.
-- **A tree that accepts drops names its rules in a policy.** `IDropPolicy` of `Nickelony.Toolkit.DragDrop` decides and carries out a drop, so a tree of one item type can take the items of another, and the target reports the keys to select.
+- **A tree that accepts drops names its rules in a policy.** `IDropPolicy` of `Nickelony.Toolkit.DragAndDrop` decides and carries out a drop, so a tree of one item type can take the items of another, and the target reports the keys to select.
 - **A `DragHub` is an instance a host shares among the trees that exchange items.** No static state decides who can drop on whom.
 - **A drop returns exactly one effect** to the operating system, because the system applies its own modifier rules to a set of several.
 - **A filter on type matches by substring or fuzzily, and a source can decorate rows.** `SetFilterMode` makes the filter match the characters of the text in order, as a quick open does, and the rows carry the matched ranges; `ITreeListDecorationSource` supplies a kind, a badge and a tooltip by key, and repaints without a reload. The [tree list guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md) owns both.

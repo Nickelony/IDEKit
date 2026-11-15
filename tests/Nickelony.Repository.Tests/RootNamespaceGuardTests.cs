@@ -218,37 +218,37 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
-			"Nickelony.Toolkit.DragDrop.Drag*",
+			"Nickelony.Toolkit.DragAndDrop.Drag*",
 			"The host-facing surface: the hub, the session, the payload, the options and the source policy that a host composes, while the coordinators and the facts an adapter reads sit in the Adapters namespace."
 		),
 
 		(
-			"Nickelony.Toolkit.DragDrop.Drop*",
+			"Nickelony.Toolkit.DragAndDrop.Drop*",
 			"The host-facing surface: the request, decision, position and result that a policy exchanges with a target, while the coordinators and the facts an adapter reads sit in the Adapters namespace."
 		),
 
 		(
-			"Nickelony.Toolkit.DragDrop.Transfer*",
+			"Nickelony.Toolkit.DragAndDrop.Transfer*",
 			"The host-facing surface: the effects and the outcome of a drop, which every policy returns and every adapter hands to the system."
 		),
 
 		(
-			"Nickelony.Toolkit.DragDrop.InputModifiers",
+			"Nickelony.Toolkit.DragAndDrop.InputModifiers",
 			"The keys held during a press or a drag, which a policy reads and a tree list takes for its selection, so the package owns the one enum."
 		),
 
 		(
-			"Nickelony.Toolkit.DragDrop.List*",
+			"Nickelony.Toolkit.DragAndDrop.List*",
 			"The host-facing surface: the built-in policies of an items control and their options, which a host sets on a list box or a tree view."
 		),
 
 		(
-			"Nickelony.Toolkit.DragDrop.IDragSourcePolicy",
+			"Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy",
 			"The source policy a host implements once; the coordinators of the Adapters namespace reach a control through it."
 		),
 
 		(
-			"Nickelony.Toolkit.DragDrop.IDropPolicy",
+			"Nickelony.Toolkit.DragAndDrop.IDropPolicy",
 			"The target policy a host implements once; the coordinators of the Adapters namespace reach a control through it."
 		)
 	);

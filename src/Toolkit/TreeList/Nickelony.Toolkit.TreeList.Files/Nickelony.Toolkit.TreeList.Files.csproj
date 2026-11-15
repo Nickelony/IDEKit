@@ -10,7 +10,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\DragDrop\Nickelony.Toolkit.DragDrop\Nickelony.Toolkit.DragDrop.csproj" />
+		<ProjectReference Include="..\..\DragAndDrop\Nickelony.Toolkit.DragAndDrop\Nickelony.Toolkit.DragAndDrop.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />

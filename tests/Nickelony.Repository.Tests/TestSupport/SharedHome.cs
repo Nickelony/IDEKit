@@ -30,7 +30,7 @@ internal enum SharedHomeKind
 	TreeList,
 
 	/// <summary>A drag and drop adapter namespace, chosen by the AVALONIA symbol.</summary>
-	DragDrop,
+	DragAndDrop,
 
 	/// <summary>A sample-head namespace, chosen by the AVALONIA symbol.</summary>
 	Sample,

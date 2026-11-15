@@ -524,7 +524,7 @@ content follows a variant switch with no render, because the frame follows it at
 
 Drag and drop for any control shares one look between the tree list and every control that takes a drop. The
 insertion line, the drop highlight and the drag preview are elements and never drawn surfaces, so they need
-nothing from the editor packages. The [drag and drop note](DragDropDesign.md) owns the model, the controls and
+nothing from the editor packages. The [drag and drop note](DragAndDropDesign.md) owns the model, the controls and
 their keys.
 
 - **The insertion line and the drop highlight are a templated control in an adorner.** A templated control

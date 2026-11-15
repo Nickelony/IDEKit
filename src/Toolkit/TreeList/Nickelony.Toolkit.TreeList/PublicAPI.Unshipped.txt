@@ -34,23 +34,23 @@ Nickelony.Toolkit.TreeList.ITreeListAncestorSource<TKey>.GetAncestorKeys(TKey ke
 Nickelony.Toolkit.TreeList.ITreeListController
 Nickelony.Toolkit.TreeList.ITreeListController.ActivateRow(int rowIndex) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.BeginFilter() -> void
-Nickelony.Toolkit.TreeList.ITreeListController.BeginPress(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> bool
+Nickelony.Toolkit.TreeList.ITreeListController.BeginPress(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> bool
 Nickelony.Toolkit.TreeList.ITreeListController.BeginRename() -> bool
 Nickelony.Toolkit.TreeList.ITreeListController.CancelEdit() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.CancelPress() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.ClearFilter() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.ClearSelection() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.CommitEditAsync(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TreeListEditOutcome>!
-Nickelony.Toolkit.TreeList.ITreeListController.CompletePress(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> void
+Nickelony.Toolkit.TreeList.ITreeListController.CompletePress(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.CycleEditSelection() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.Edit.get -> Nickelony.Toolkit.TreeList.TreeListEditState?
 Nickelony.Toolkit.TreeList.ITreeListController.FilterText.get -> string?
 Nickelony.Toolkit.TreeList.ITreeListController.FocusIndex.get -> int
 Nickelony.Toolkit.TreeList.ITreeListController.GetRows(int start, int count) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRow!>!
-Nickelony.Toolkit.TreeList.ITreeListController.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragDrop.InputModifiers modifiers, int pageSize) -> bool
+Nickelony.Toolkit.TreeList.ITreeListController.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, int pageSize) -> bool
 Nickelony.Toolkit.TreeList.ITreeListController.HandleTextInput(string! text) -> bool
 Nickelony.Toolkit.TreeList.ITreeListController.RowCount.get -> int
-Nickelony.Toolkit.TreeList.ITreeListController.SelectRow(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> void
+Nickelony.Toolkit.TreeList.ITreeListController.SelectRow(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.SelectedCount.get -> int
 Nickelony.Toolkit.TreeList.ITreeListController.SelectionMode.get -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
 Nickelony.Toolkit.TreeList.ITreeListController.SetEditText(string! text) -> void
@@ -59,15 +59,15 @@ Nickelony.Toolkit.TreeList.ITreeListController.StateChanged -> System.EventHandl
 Nickelony.Toolkit.TreeList.ITreeListController.ToggleRow(int rowIndex) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.Version.get -> int
 Nickelony.Toolkit.TreeList.ITreeListDragCoordinator
-Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleDragFinished(Nickelony.Toolkit.DragDrop.TransferEffects effect) -> void
+Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleDragFinished(Nickelony.Toolkit.DragAndDrop.TransferEffects effect) -> void
 Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleDragLeave() -> void
-Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleDragOver(Nickelony.Toolkit.DragDrop.DragPayload! payload, Nickelony.Toolkit.DragDrop.Adapters.DropHit hit, Nickelony.Toolkit.DragDrop.InputModifiers modifiers, Nickelony.Toolkit.DragDrop.TransferEffects allowedEffects, double pointerY, double viewportHeight) -> Nickelony.Toolkit.DragDrop.TransferEffects
-Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleDrop(Nickelony.Toolkit.DragDrop.DragPayload! payload, Nickelony.Toolkit.DragDrop.Adapters.DropHit hit, Nickelony.Toolkit.DragDrop.InputModifiers modifiers, Nickelony.Toolkit.DragDrop.TransferEffects allowedEffects, double pointerY = 0) -> Nickelony.Toolkit.DragDrop.DropResult!
-Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandlePress(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> void
-Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleRelease(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> void
-Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.Hub.get -> Nickelony.Toolkit.DragDrop.DragHub!
-Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.StartDrag() -> Nickelony.Toolkit.DragDrop.Adapters.SystemDragRequest?
-Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.State.get -> Nickelony.Toolkit.DragDrop.Adapters.DropState!
+Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleDragOver(Nickelony.Toolkit.DragAndDrop.DragPayload! payload, Nickelony.Toolkit.DragAndDrop.Adapters.DropHit hit, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, Nickelony.Toolkit.DragAndDrop.TransferEffects allowedEffects, double pointerY, double viewportHeight) -> Nickelony.Toolkit.DragAndDrop.TransferEffects
+Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleDrop(Nickelony.Toolkit.DragAndDrop.DragPayload! payload, Nickelony.Toolkit.DragAndDrop.Adapters.DropHit hit, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, Nickelony.Toolkit.DragAndDrop.TransferEffects allowedEffects, double pointerY = 0) -> Nickelony.Toolkit.DragAndDrop.DropResult!
+Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandlePress(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
+Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.HandleRelease(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
+Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.Hub.get -> Nickelony.Toolkit.DragAndDrop.DragHub!
+Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.StartDrag() -> Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest?
+Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.State.get -> Nickelony.Toolkit.DragAndDrop.Adapters.DropState!
 Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.StateChanged -> System.EventHandler?
 Nickelony.Toolkit.TreeList.ITreeListDragCoordinator.Tick() -> void
 Nickelony.Toolkit.TreeList.ITreeListEditPolicy<TItem, TKey>
@@ -121,7 +121,7 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ActivateRow(int rowIn
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginCreateAsync(TKey parentKey, bool isContainer) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginCreateInRootAsync(bool isContainer) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginFilter() -> void
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginPress(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> bool
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginPress(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginRename() -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CancelEdit() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CancelPress() -> void
@@ -130,7 +130,7 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ClearSelection() -> v
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ClipboardRequested -> System.EventHandler<Nickelony.Toolkit.TreeList.ClipboardRequestedEventArgs<TKey>!>?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Collapse(TKey key) -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CommitEditAsync(string! text, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.TreeListEditOutcome>!
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CompletePress(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> void
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CompletePress(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CycleEditSelection() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.DeleteRequested -> System.EventHandler<Nickelony.Toolkit.TreeList.DeleteRequestedEventArgs<TKey>!>?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Dispose() -> void
@@ -144,13 +144,13 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetRowSnapshot(int in
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetRows(int start, int count) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRow!>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetSelectedRoots() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>!>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetSelectedRows() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>!>!
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragDrop.InputModifiers modifiers, int pageSize) -> bool
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, int pageSize) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleTextInput(string! text) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ItemsActivated -> System.EventHandler<Nickelony.Toolkit.TreeList.ItemsActivatedEventArgs<TKey>!>?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RevealAsync(System.Collections.Generic.IReadOnlyList<TKey>! ancestorPath, TKey key) -> System.Threading.Tasks.Task<int>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RowCount.get -> int
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectKeys(System.Collections.Generic.IEnumerable<TKey>! keys) -> void
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectRow(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> void
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectRow(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectedCount.get -> int
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectedKeys.get -> System.Collections.Generic.IReadOnlyList<TKey>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectionMode.get -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
@@ -179,25 +179,25 @@ Nickelony.Toolkit.TreeList.TreeListControllerOptions.TypeAheadTimeout.get -> Sys
 Nickelony.Toolkit.TreeList.TreeListControllerOptions.TypeAheadTimeout.init -> void
 Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>
 Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.Dispose() -> void
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleDragFinished(Nickelony.Toolkit.DragDrop.TransferEffects effect) -> void
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleDragFinished(Nickelony.Toolkit.DragAndDrop.TransferEffects effect) -> void
 Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleDragLeave() -> void
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleDragOver(Nickelony.Toolkit.DragDrop.DragPayload! payload, Nickelony.Toolkit.DragDrop.Adapters.DropHit hit, Nickelony.Toolkit.DragDrop.InputModifiers modifiers, Nickelony.Toolkit.DragDrop.TransferEffects allowedEffects, double pointerY, double viewportHeight) -> Nickelony.Toolkit.DragDrop.TransferEffects
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleDrop(Nickelony.Toolkit.DragDrop.DragPayload! payload, Nickelony.Toolkit.DragDrop.Adapters.DropHit hit, Nickelony.Toolkit.DragDrop.InputModifiers modifiers, Nickelony.Toolkit.DragDrop.TransferEffects allowedEffects, double pointerY = 0) -> Nickelony.Toolkit.DragDrop.DropResult!
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandlePress(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> void
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleRelease(int rowIndex, Nickelony.Toolkit.DragDrop.InputModifiers modifiers) -> void
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.Hub.get -> Nickelony.Toolkit.DragDrop.DragHub!
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.StartDrag() -> Nickelony.Toolkit.DragDrop.Adapters.SystemDragRequest?
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.State.get -> Nickelony.Toolkit.DragDrop.Adapters.DropState!
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleDragOver(Nickelony.Toolkit.DragAndDrop.DragPayload! payload, Nickelony.Toolkit.DragAndDrop.Adapters.DropHit hit, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, Nickelony.Toolkit.DragAndDrop.TransferEffects allowedEffects, double pointerY, double viewportHeight) -> Nickelony.Toolkit.DragAndDrop.TransferEffects
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleDrop(Nickelony.Toolkit.DragAndDrop.DragPayload! payload, Nickelony.Toolkit.DragAndDrop.Adapters.DropHit hit, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, Nickelony.Toolkit.DragAndDrop.TransferEffects allowedEffects, double pointerY = 0) -> Nickelony.Toolkit.DragAndDrop.DropResult!
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandlePress(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.HandleRelease(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.Hub.get -> Nickelony.Toolkit.DragAndDrop.DragHub!
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.StartDrag() -> Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest?
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.State.get -> Nickelony.Toolkit.DragAndDrop.Adapters.DropState!
 Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.StateChanged -> System.EventHandler?
 Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.Tick() -> void
-Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.TreeListDragCoordinator(Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>! controller, Nickelony.Toolkit.DragDrop.DragHub! hub, Nickelony.Toolkit.DragDrop.IDragSourcePolicy? sourcePolicy = null, Nickelony.Toolkit.DragDrop.IDropPolicy? dropPolicy = null, Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions? options = null, System.TimeProvider? timeProvider = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.Toolkit.TreeList.TreeListDragCoordinator<TItem, TKey>.TreeListDragCoordinator(Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>! controller, Nickelony.Toolkit.DragAndDrop.DragHub! hub, Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy? sourcePolicy = null, Nickelony.Toolkit.DragAndDrop.IDropPolicy? dropPolicy = null, Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions? options = null, System.TimeProvider? timeProvider = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions
 Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.<Clone>$() -> Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions!
-Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.Drag.get -> Nickelony.Toolkit.DragDrop.DragOptions!
+Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.Drag.get -> Nickelony.Toolkit.DragAndDrop.DragOptions!
 Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.Drag.init -> void
 Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.Equals(Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions? other) -> bool
 Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.TreeListDragCoordinatorOptions() -> void
-Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.ZonePolicy.get -> Nickelony.Toolkit.DragDrop.DropZonePolicy
+Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.ZonePolicy.get -> Nickelony.Toolkit.DragAndDrop.DropZonePolicy
 Nickelony.Toolkit.TreeList.TreeListDragCoordinatorOptions.ZonePolicy.init -> void
 Nickelony.Toolkit.TreeList.TreeListEditIssue
 Nickelony.Toolkit.TreeList.TreeListEditIssue.<Clone>$() -> Nickelony.Toolkit.TreeList.TreeListEditIssue!

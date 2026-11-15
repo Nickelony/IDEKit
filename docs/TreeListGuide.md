@@ -112,8 +112,8 @@ An `ITreeListEditPolicy<TItem, TKey>` makes a tree editable. `BeginRename` opens
 
 ## Drag and drop
 
-The policy, the hub, the effects and the coordinators that a tree list drags with belong to `Nickelony.Toolkit.DragDrop`,
-and the [drag and drop guide](DragDropGuide.md) owns them: a tree list and a list box exchange items when one hub
+The policy, the hub, the effects and the coordinators that a tree list drags with belong to `Nickelony.Toolkit.DragAndDrop`,
+and the [drag and drop guide](DragAndDropGuide.md) owns them: a tree list and a list box exchange items when one hub
 reaches both. A `TreeListDragCoordinator<TItem, TKey>` builds the coordinators for one tree over its controller and its
 zones, and the window package of a toolkit feeds it with the pointer. The tree list keeps what only a tree has.
 
@@ -246,7 +246,7 @@ shared source, so both answer the same way. The view is a lookless control that 
   a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the
   pointer. Their keys are `DragDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,
   and the same look serves any other control that takes a drop. An Avalonia host includes the theme of
-  `Nickelony.Toolkit.DragDrop.Avalonia` beside the one of the list.
+  `Nickelony.Toolkit.DragAndDrop.Avalonia` beside the one of the list.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
 - **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and
@@ -277,7 +277,7 @@ shared source, so both answer the same way. The view is a lookless control that 
 - **The view hands the drag to the engine package.** It asks the coordinator for the drag request, starts the drag of the
   system and reads each drop with `SystemDrag`, shows the preview with `DragPreviewPresenter`, and calls `Tick` from a
   frame timer while a drag is over it, which expands a hovered folder and scrolls near the edges. The
-  [drag and drop guide](DragDropGuide.md#the-system-drag-and-the-preview) owns the calls and the preview.
+  [drag and drop guide](DragAndDropGuide.md#the-system-drag-and-the-preview) owns the calls and the preview.
 
 The WPF and Avalonia [samples](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) show the explorer
 over a real folder, with nested creation, inline rename, undo and a conflict question, and two lists of different item

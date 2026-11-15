@@ -237,8 +237,8 @@ variant by the rule above. The WPF head merges the Dark dictionary of the packag
 `NICKELONY_SAMPLE_HIGH_CONTRAST` merges the Classic dictionary, which reads the system colors in force, so the keys show
 without switching Windows into high contrast. The drop line, the drop highlight, the text beside the pointer and the drag
 preview are the lookless controls of the drag and drop package, and they follow the same rules: the Avalonia head includes
-the theme of `Nickelony.Toolkit.DragDrop.Avalonia` once and selects the variant with the list, and the WPF head merges the
-Dark or the Classic dictionary of `Nickelony.Toolkit.DragDrop.Wpf`. The preview window reads its keys from the explorer when
+the theme of `Nickelony.Toolkit.DragAndDrop.Avalonia` once and selects the variant with the list, and the WPF head merges the
+Dark or the Classic dictionary of `Nickelony.Toolkit.DragAndDrop.Wpf`. The preview window reads its keys from the explorer when
 a drag starts, so a switch reaches the next drag.
 
 ## The panel theme
@@ -266,7 +266,7 @@ list that a policy of the host guards, and the **Nested lists** tab shows a `Tre
 - **The build steps stay in their phase.** The policy of the list refuses a drop beside a step of another phase and shows
   why beside the pointer, and Alt+Up and Alt+Down move the selected steps through the same policy.
 
-The [drag and drop guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DragDropGuide.md) owns the behavior and the
+The [drag and drop guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DragAndDropGuide.md) owns the behavior and the
 policies.
 
 ## Language servers

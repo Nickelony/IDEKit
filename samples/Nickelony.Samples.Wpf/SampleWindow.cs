@@ -26,8 +26,8 @@ using Nickelony.CodeKit.Markdown.Wpf;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
-using Nickelony.Toolkit.DragDrop;
-using Nickelony.Toolkit.DragDrop.Wpf;
+using Nickelony.Toolkit.DragAndDrop;
+using Nickelony.Toolkit.DragAndDrop.Wpf;
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
 using Nickelony.Toolkit.QuickPick.Wpf;
@@ -557,7 +557,7 @@ internal sealed class SampleWindow : Window
 
 		ResourceDictionary classic = _dragDropClassic ??= new ResourceDictionary
 		{
-			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.DragDrop.Wpf;component/Themes/Classic.xaml"),
+			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.DragAndDrop.Wpf;component/Themes/Classic.xaml"),
 		};
 
 		application.Resources.MergedDictionaries.Remove(dark);

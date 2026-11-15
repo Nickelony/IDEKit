@@ -24,7 +24,7 @@ Each folder below is one home. A file that differs by editor engine or UI toolki
 | `Editor.Markdown/` | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` |
 | `Editor.TextMate/` | `Nickelony.CodeKit.TextMate.Wpf`, `Nickelony.CodeKit.TextMate.Avalonia` |
 | `MessageBox/` | `Nickelony.Toolkit.MessageBox.Wpf`, `Nickelony.Toolkit.MessageBox.Avalonia` |
-| `DragDrop/` | `Nickelony.Toolkit.DragDrop.Wpf`, `Nickelony.Toolkit.DragDrop.Avalonia` |
+| `DragAndDrop/` | `Nickelony.Toolkit.DragAndDrop.Wpf`, `Nickelony.Toolkit.DragAndDrop.Avalonia` |
 | `TreeList/` | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` |
 | `Localization/` | `Nickelony.Toolkit.Localization.Wpf`, `Nickelony.Toolkit.Localization.Avalonia` |
 | `KeyBindings/` | `Nickelony.Toolkit.KeyBindings.Wpf`, `Nickelony.Toolkit.KeyBindings.Avalonia` |

@@ -49,7 +49,7 @@
     - name: Tree list
       href: TreeListGuide.md
     - name: Drag and drop
-      href: DragDropGuide.md
+      href: DragAndDropGuide.md
     - name: Localization
       href: LocalizationGuide.md
     - name: Undo and redo
@@ -109,7 +109,7 @@
     - name: Lookless controls
       href: LooklessControlsDesign.md
     - name: Drag and drop
-      href: DragDropDesign.md
+      href: DragAndDropDesign.md
     - name: Inline widgets
       href: InlineWidgetDesign.md
     - name: Docking design

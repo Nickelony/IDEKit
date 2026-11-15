@@ -1,0 +1,242 @@
+#if AVALONIA
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
+using Avalonia.Media;
+using Avalonia.Styling;
+using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
+
+namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
+
+#else
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using TestHost = Nickelony.Testing.WpfToolkitTestHost;
+
+namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
+
+#endif // AVALONIA
+
+/// <summary>
+/// Covers how the drag preview asks the system where the pointer is, what it follows when the system does not say, and how it takes its look
+/// from the source of the drag.
+/// </summary>
+[STATestClass]
+#if !AVALONIA
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+public sealed class DragPreviewPresenterTests
+{
+	private static readonly DragPreviewModel s_model = new(["a.cs", "b.cs", "c.cs"], "3 items");
+
+	private sealed class ScriptedReader(bool answers)
+	{
+		public int Calls { get; private set; }
+
+		public bool Read(object handle, out double screenX, out double screenY)
+		{
+			Calls++;
+
+			screenX = 120.0;
+			screenY = 80.0;
+
+			return answers;
+		}
+	}
+
+	[TestMethod]
+	public void AShownPreview_AsksTheSystemWhereThePointerIsOnEveryMove_UntilItIsClosed()
+	{
+		ScriptedReader reader = new(answers: true);
+		DragPreviewPresenter preview = new(reader.Read);
+
+		preview.Show(owner: new Border(), model: s_model);
+
+		Assert.IsNotNull(preview.Handle);
+		Assert.AreEqual(1, reader.Calls, "Showing the preview places it once.");
+
+		preview.Move();
+		preview.Move();
+
+		Assert.AreEqual(3, reader.Calls);
+
+		preview.Close();
+		preview.Move();
+
+		Assert.IsNull(preview.Handle);
+		Assert.IsNull(preview.Preview);
+		Assert.AreEqual(3, reader.Calls, "A closed preview reads nothing.");
+	}
+
+	[TestMethod]
+	public void APreviewWhoseSystemReportsNoPosition_SurvivesAMoveBeforeAnyPositionWasSeen()
+	{
+		ScriptedReader reader = new(answers: false);
+		DragPreviewPresenter preview = new(reader.Read);
+
+		preview.Show(owner: new Border(), model: s_model);
+		preview.Move();
+		preview.HandleSeen(40.0, 30.0);
+		preview.Close();
+
+		Assert.AreEqual(3, reader.Calls);
+		Assert.IsNull(preview.Handle);
+	}
+
+	[TestMethod]
+	public void AShownPreview_ClosesTheEarlierOne()
+	{
+		ScriptedReader reader = new(answers: true);
+		DragPreviewPresenter preview = new(reader.Read);
+
+		preview.Show(owner: new Border(), model: s_model);
+		object first = preview.Handle!;
+
+		preview.Show(owner: new Border(), model: new DragPreviewModel([], "second"));
+
+		Assert.AreNotSame(first, preview.Handle);
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void AShownPreview_DrawsTheModelInOneControl_WhoseTemplateIsAppliedOnceHoweverOftenThePointerMoves()
+	{
+		ScriptedReader reader = new(answers: true);
+		DragPreviewPresenter preview = new(reader.Read);
+
+		preview.Show(owner: new Border(), model: s_model);
+
+		DragPreview control = preview.Preview!;
+
+		Assert.AreSame(s_model, control.Content);
+
+		for (int move = 0; move < 30; move++)
+			preview.Move();
+
+		DragDropLookTestHelpers.ApplyTemplate(control);
+
+		Assert.AreEqual(1, control.TemplateApplyCount, "The preview is created once for a drag, and the pointer moving only moves it.");
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void AShownPreview_TakesTheValueOfEachKeyFromTheSource_SoAnOverrideOnAnAncestorReachesIt()
+	{
+		StackPanel ancestor = new();
+		Border source = new();
+
+		ancestor.Children.Add(source);
+		ancestor.Resources[DragDropResourceKeys.DragPreviewBackground] = new SolidColorBrush(Colors.Magenta);
+
+		using IDisposable scope = TestHost.ShowInHostWindow(ancestor);
+
+		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
+		{
+			x = 0.0;
+			y = 0.0;
+
+			return true;
+		});
+
+		preview.Show(owner: source, model: s_model);
+
+		DragPreview control = preview.Preview!;
+
+		Assert.AreEqual(Colors.Magenta, DragDropLookTestHelpers.ColorOf(control.Background), "A separate window does not inherit from the ancestor, so the presenter copies the value.");
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(control.Foreground), "A key that only the theme defines is found through the source too.");
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void AShownPreview_DrawsItsModelWithTheTemplateOfTheHost()
+	{
+#if AVALONIA
+		FuncDataTemplate<DragPreviewModel> template = new((model, _) => new TextBlock { Text = model!.Label });
+#else
+		DataTemplate template = new() { DataType = typeof(DragPreviewModel) };
+#endif // AVALONIA
+
+		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
+		{
+			x = 0.0;
+			y = 0.0;
+
+			return true;
+		});
+
+		preview.Show(owner: new Border(), model: s_model, contentTemplate: template);
+
+		Assert.AreSame(template, preview.Preview!.ContentTemplate);
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void AShownPreview_OfASourceOutsideAnyTree_ReadsTheKeysOfTheTheme()
+	{
+		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
+		{
+			x = 0.0;
+			y = 0.0;
+
+			return true;
+		});
+
+		preview.Show(owner: new Border(), model: s_model);
+
+		DragPreview control = preview.Preview!;
+
+		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x2D, g: 0x2D, b: 0x30), DragDropLookTestHelpers.ColorOf(control.Background));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(control.Foreground));
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void AShownPreview_TakesTheValuesOfTheVariantThatTheSourceShows()
+	{
+		Border source = new();
+
+#if AVALONIA
+		ThemeVariantScope ancestor = new() { RequestedThemeVariant = ThemeVariant.Dark, Child = source };
+#else
+		StackPanel ancestor = new();
+
+		ancestor.Children.Add(source);
+		ancestor.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DragDropResourceKeys.DarkThemeUri });
+#endif // AVALONIA
+
+		using IDisposable scope = TestHost.ShowInHostWindow(ancestor);
+
+		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
+		{
+			x = 0.0;
+			y = 0.0;
+
+			return true;
+		});
+
+		preview.Show(owner: source, model: s_model);
+
+		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x3C, g: 0x3C, b: 0x3C), DragDropLookTestHelpers.ColorOf(preview.Preview!.Background));
+
+#if AVALONIA
+		Assert.AreEqual(ThemeVariant.Dark, ((Window)preview.Handle!).RequestedThemeVariant, "A variant scope above the source does not reach a separate window, so the window takes the variant.");
+#endif // AVALONIA
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void Show_RejectsMissingArguments()
+	{
+		DragPreviewPresenter preview = new();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => preview.Show(owner: null!, model: s_model));
+		Assert.ThrowsExactly<ArgumentNullException>(() => preview.Show(owner: new Border(), model: null!));
+	}
+}

@@ -38,9 +38,9 @@
 		<Using Include="Nickelony.Testing.AvaloniaTestClassAttribute" Alias="TestClassAttribute" />
 		<Using Include="Nickelony.Testing.AvaloniaTestClassAttribute" Alias="STATestClassAttribute" />
 		<Using Include="Nickelony.Testing" />
-		<Using Include="Nickelony.Toolkit.DragDrop" />
-		<Using Include="Nickelony.Toolkit.DragDrop.Adapters" />
-		<Using Include="Nickelony.Toolkit.DragDrop.Avalonia" />
+		<Using Include="Nickelony.Toolkit.DragAndDrop" />
+		<Using Include="Nickelony.Toolkit.DragAndDrop.Adapters" />
+		<Using Include="Nickelony.Toolkit.DragAndDrop.Avalonia" />
 		<Using Include="Nickelony.Toolkit.TreeList" />
 		<!-- The family test application carries the theme of the package, so the plain one of the shared support folder is not linked. -->
 		<Using Include="Nickelony.Toolkit.TreeList.Avalonia.Tests" />

@@ -438,12 +438,12 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.DragDrop.Wpf: DragPreview",
+			"Toolkit.DragAndDrop.Wpf: DragPreview",
 			"scenario: A WPF host restyles the preview that follows the pointer with a style or a template of the control, which the presenter creates (ThemingGuide)."
 		),
 
 		(
-			"Toolkit.DragDrop.Avalonia: DragPreview",
+			"Toolkit.DragAndDrop.Avalonia: DragPreview",
 			"scenario: An Avalonia host restyles the preview that follows the pointer with a style or a control theme of the control, which the presenter creates (ThemingGuide)."
 		),
 

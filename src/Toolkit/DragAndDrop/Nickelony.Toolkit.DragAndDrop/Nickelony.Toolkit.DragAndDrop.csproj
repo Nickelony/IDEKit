@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral core of drag and drop for any control: the session and payload of a drag, a hub that connects sources and targets, the coordinators that decide an effect and run a drop, and the policies that move or copy the items of a list.</Description>
+		<PackageTags>drag-and-drop;dnd;reorder;list;nickelony</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.DragAndDrop.Tests" />
+	</ItemGroup>
+</Project>

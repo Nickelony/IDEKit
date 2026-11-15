@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.IO;
-using Nickelony.Toolkit.DragDrop;
+using Nickelony.Toolkit.DragAndDrop;
 
 namespace Nickelony.Samples;
 

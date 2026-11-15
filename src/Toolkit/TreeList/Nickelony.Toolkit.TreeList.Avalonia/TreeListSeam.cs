@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 /// <summary>Gives the shared tree list view its Avalonia calls: the input events, the scroll bar, the rename box and the clipboard.</summary>
 /// <remarks>
-/// The drag of the operating system, the reading of a drop and the preview belong to <c>Nickelony.Toolkit.DragDrop.Avalonia</c>. The two toolkit
+/// The drag of the operating system, the reading of a drop and the preview belong to <c>Nickelony.Toolkit.DragAndDrop.Avalonia</c>. The two toolkit
 /// packages declare the same members, so the shared view reads one set of names.
 /// </remarks>
 internal static class TreeListSeam

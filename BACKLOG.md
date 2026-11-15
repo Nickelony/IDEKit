@@ -162,16 +162,6 @@ Done when a dark and a light theme file of Visual Studio Code color the text, th
 selection, the find matches and the diagnostics in both sample heads, tests pin the include, the alpha, the
 defaults of each `type` and the error position, and the catalog lists the imported themes.
 
-### V2-12 - Name the drag and drop packages so they hide no engine type
-**Value 40 · M · design · Nickelony.Toolkit.DragDrop**
-
-The namespace `Nickelony.Toolkit.DragDrop` hides the `DragDrop` class of WPF and Avalonia in every file under
-`Nickelony.Toolkit`, so each such file aliases the class, a rule AGENTS.md carries. `Nickelony.Toolkit.DragAndDrop`
-hides nothing and says the same, and the packages, namespaces, folders, guides and the alias rule follow it.
-
-Done when no package, namespace or folder carries the old name, the alias rule of AGENTS.md is gone, and the
-build and the guards pass.
-
 ### V2-13 - Name the color package for what it holds
 **Value 35 · S · design · Nickelony.Toolkit.Colors**
 

@@ -62,7 +62,7 @@ command and a runnable example.
   shows drop overlays, read the [docking guide](DockingGuide.md).
 - To show a tree or a list of any items with selection, inline rename and drag and drop between trees, read the
   [tree list guide](TreeListGuide.md). Drag and drop for any other control, a list box that reorders its items by drag included, is in the
-  [drag and drop guide](DragDropGuide.md).
+  [drag and drop guide](DragAndDropGuide.md).
 - To localize the strings of an application, with fallback languages, plural forms and a check that every key resolves,
   read the [localization guide](LocalizationGuide.md).
 - To undo and redo the actions of an application in the order they were made, with one history per document, tree or

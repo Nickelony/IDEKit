@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Specialized;
-using Nickelony.Toolkit.DragDrop;
-using Nickelony.Toolkit.DragDrop.Adapters;
+using Nickelony.Toolkit.DragAndDrop;
+using Nickelony.Toolkit.DragAndDrop.Adapters;
 
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;

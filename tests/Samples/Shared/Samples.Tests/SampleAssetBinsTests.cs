@@ -1,6 +1,6 @@
 using System.IO;
-using Nickelony.Toolkit.DragDrop;
-using Nickelony.Toolkit.DragDrop.Adapters;
+using Nickelony.Toolkit.DragAndDrop;
+using Nickelony.Toolkit.DragAndDrop.Adapters;
 using Nickelony.Toolkit.TreeList;
 
 #if AVALONIA

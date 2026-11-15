@@ -11,7 +11,7 @@ using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia;
 using Nickelony.CodeKit.Markdown.Avalonia;
-using Nickelony.Toolkit.DragDrop.Avalonia;
+using Nickelony.Toolkit.DragAndDrop.Avalonia;
 using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.QuickPick.Avalonia;
 using Nickelony.Toolkit.TreeList.Avalonia;

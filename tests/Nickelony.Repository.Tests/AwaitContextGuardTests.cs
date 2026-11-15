@@ -34,8 +34,8 @@ public sealed partial class AwaitContextGuardTests
 		("Nickelony.CodeKit.Markdown.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
 		("Nickelony.CodeKit.TextMate.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
 		("Nickelony.CodeKit.Editor.Commands", "The handlers show a document and move its editor after the await of the host, so they resume on the thread of the editors."),
-		("Nickelony.Toolkit.DragDrop.Avalonia", "The drag awaits the storage provider and the drag of the system, and the preview and the drop events touch Avalonia elements after the await."),
-		("Nickelony.Toolkit.DragDrop.Wpf", "The preview and the drop events touch WPF elements, and the drag is a modal call that returns on the thread of the element."),
+		("Nickelony.Toolkit.DragAndDrop.Avalonia", "The drag awaits the storage provider and the drag of the system, and the preview and the drop events touch Avalonia elements after the await."),
+		("Nickelony.Toolkit.DragAndDrop.Wpf", "The preview and the drop events touch WPF elements, and the drag is a modal call that returns on the thread of the element."),
 		("Nickelony.Toolkit.KeyBindings.Avalonia", "The adapter handles input on the thread of the Avalonia element."),
 		("Nickelony.Toolkit.KeyBindings.Wpf", "The adapter handles input on the thread of the WPF element."),
 		("Nickelony.Toolkit.QuickPick.Avalonia", "The window touches Avalonia elements after an await."),
@@ -56,7 +56,7 @@ public sealed partial class AwaitContextGuardTests
 		),
 
 		(
-			"Nickelony.Toolkit.DragDrop",
+			"Nickelony.Toolkit.DragAndDrop",
 			"The coordinators resume on the thread of their target after a deferred answer, the expansion of a node or the work of a drop, and the hub, the session and the policies do not."
 		),
 
@@ -72,7 +72,7 @@ public sealed partial class AwaitContextGuardTests
 		"awaits that state no ConfigureAwait",
 
 		(
-			"src/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop/Adapters/DropTargetCoordinator.cs: DropTargetCoordinator.RunDropAsync",
+			"src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop/Adapters/DropTargetCoordinator.cs: DropTargetCoordinator.RunDropAsync",
 			"Task.Yield returns an awaiter that has no ConfigureAwait, and the yield resumes through the captured context, so the work of a drop starts after the drop callback of the system returned."
 		)
 	);

@@ -49,7 +49,7 @@
 		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Mcp\Nickelony.Toolkit.Commands.Mcp.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Surface\Nickelony.Toolkit.Commands.Surface.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Surface.Avalonia\Nickelony.Toolkit.Commands.Surface.Avalonia.csproj" />
-		<ProjectReference Include="..\..\src\Toolkit\DragDrop\Nickelony.Toolkit.DragDrop\Nickelony.Toolkit.DragDrop.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\DragAndDrop\Nickelony.Toolkit.DragAndDrop\Nickelony.Toolkit.DragAndDrop.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Files\Nickelony.Toolkit.TreeList.Files.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Avalonia\Nickelony.Toolkit.TreeList.Avalonia.csproj" />

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>WPF calls for the UI-framework-neutral Nickelony.Toolkit.DragAndDrop core: the drag of the system, the reading of a drop and the preview window that follows the pointer, also over other windows and applications.</Description>
+		<PackageTags>wpf;drag-and-drop;dnd;nickelony</PackageTags>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.DragAndDrop\Nickelony.Toolkit.DragAndDrop.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The calls are one source with the Avalonia package; the AVALONIA define of that project picks the Avalonia branch (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\DragAndDrop\**\*.cs" LinkBase="." />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.DragAndDrop.Wpf.Tests" />
+	</ItemGroup>
+</Project>

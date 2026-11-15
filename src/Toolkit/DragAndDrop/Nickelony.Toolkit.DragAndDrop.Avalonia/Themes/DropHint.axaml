@@ -1,0 +1,39 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of DropHint, the keys that are the same in every variant, and the control theme of the
+	control: a frame around the text. The look is the same in every state of the effect.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.DragAndDrop.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DropHintBackground" Color="#F02D2D30" />
+			<SolidColorBrush x:Key="DropHintForeground" Color="#FFFFFF" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DropHintBackground" Color="#F03C3C3C" />
+			<SolidColorBrush x:Key="DropHintForeground" Color="#FFFFFF" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DropHintBackground" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="DropHintForeground" Color="#000000" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<Thickness x:Key="DropHintPadding">6,2,6,2</Thickness>
+	<CornerRadius x:Key="DropHintCornerRadius">0</CornerRadius>
+
+	<ControlTheme x:Key="{x:Type local:DropHint}" TargetType="local:DropHint">
+		<Setter Property="Background" Value="{DynamicResource DropHintBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource DropHintForeground}" />
+		<Setter Property="Padding" Value="{DynamicResource DropHintPadding}" />
+		<Setter Property="CornerRadius" Value="{DynamicResource DropHintCornerRadius}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+					<TextBlock Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Text}" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

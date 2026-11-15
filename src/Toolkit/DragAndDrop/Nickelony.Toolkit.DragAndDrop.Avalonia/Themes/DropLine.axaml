@@ -1,0 +1,31 @@
+<!--
+	The Light, Dark and HighContrast values of the keys of DropLine, the key that is the same in every variant, and the control theme of the control:
+	a bar of the height of its thickness.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.DragAndDrop.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="DropLineBackground" Color="#0078D4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<SolidColorBrush x:Key="DropLineBackground" Color="#007FD4" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
+			<SolidColorBrush x:Key="DropLineBackground" Color="#FFFF00" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<x:Double x:Key="DropLineThickness">2</x:Double>
+
+	<ControlTheme x:Key="{x:Type local:DropLine}" TargetType="local:DropLine">
+		<Setter Property="Background" Value="{DynamicResource DropLineBackground}" />
+		<Setter Property="Thickness" Value="{DynamicResource DropLineThickness}" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Height="{TemplateBinding Thickness}" Background="{TemplateBinding Background}" />
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

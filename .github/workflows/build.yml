@@ -107,7 +107,7 @@ jobs:
           dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
           dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
           dotnet build tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Tests
-          dotnet build tests/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Tests
+          dotnet build tests/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Tests
           dotnet build tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Tests
           dotnet build tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files.Tests
           dotnet build tests/Toolkit/Settings/Nickelony.Toolkit.Settings.Tests
@@ -324,9 +324,9 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Tests --no-build --filter "$TEST_FILTER"
 
-      - name: Test DragDrop
+      - name: Test DragAndDrop
         if: success() || failure()
-        run: dotnet test tests/Toolkit/DragDrop/Nickelony.Toolkit.DragDrop.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test TreeList
         if: success() || failure()

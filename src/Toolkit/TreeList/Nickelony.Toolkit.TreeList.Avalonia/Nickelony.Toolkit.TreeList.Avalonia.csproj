@@ -12,8 +12,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\DragDrop\Nickelony.Toolkit.DragDrop\Nickelony.Toolkit.DragDrop.csproj" />
-		<ProjectReference Include="..\..\DragDrop\Nickelony.Toolkit.DragDrop.Avalonia\Nickelony.Toolkit.DragDrop.Avalonia.csproj" />
+		<ProjectReference Include="..\..\DragAndDrop\Nickelony.Toolkit.DragAndDrop\Nickelony.Toolkit.DragAndDrop.csproj" />
+		<ProjectReference Include="..\..\DragAndDrop\Nickelony.Toolkit.DragAndDrop.Avalonia\Nickelony.Toolkit.DragAndDrop.Avalonia.csproj" />
 		<ProjectReference Include="..\..\Nickelony.Toolkit.FuzzyMatching\Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
 		<ProjectReference Include="..\..\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />

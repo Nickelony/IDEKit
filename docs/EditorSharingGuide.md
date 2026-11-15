@@ -137,7 +137,7 @@ A home under `shared/` may share only part of a type:
 
 - **MessageBox and TreeList.** The shared half of each control sits under `shared/`; each package keeps the toolkit
   half of each type in its own file and the theme files of the controls in its `Themes` folder.
-- **DragDrop.** Each package keeps its seam, which is the one file that names the `DragDrop` class of its engine,
+- **DragAndDrop.** Each package keeps its seam, which is the one file that names the `DragDrop` class of its engine,
   and its interop for the cursor and the preview window.
 
 The header is one of several mechanisms. Take the first of these that fits, in this order:
