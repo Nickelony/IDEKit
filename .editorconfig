@@ -282,6 +282,10 @@ dotnet_diagnostic.MSTEST0083.severity = none
 # Disabled because the fix also enables unsafe code, a change to the project's compilation options.
 dotnet_diagnostic.SYSLIB1054.severity = none
 
+# Disabled because the fix of a `ComImport` interface also enables unsafe code, a change to the project's compilation options that
+# the format run cannot apply.
+dotnet_diagnostic.SYSLIB1096.severity = none
+
 # Keep this equal to `printWidth` in `.csharpierrc.json`. Documentation comments wrap at their own, narrower width.
 stanza_max_line_length = 150
 stanza_doc_max_line_length = 120
