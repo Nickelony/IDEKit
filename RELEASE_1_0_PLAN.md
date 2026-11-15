@@ -1037,7 +1037,8 @@ renamed or moved public member joins the break list of 10.4.
   9.17.
 - [ ] **9.22 (COLOR-1)** The lookless color picker: the model, the parts and the compact popup, after 9.6; the
   hue ring, the eyedropper and the dialog are COLOR-3.
-- [ ] **9.23 (DOCKING-1)** The robust restore and the named layouts, with the AvalonDock half of 6.33.
+- [x] **9.23 (DOCKING-1)** The robust restore and the named layouts, with the AvalonDock half of 6.33. Status:
+  `af853facb` (gate m80).
 - [x] **9.24 (TREELIST-14)** The spike that proves the solution view of TREELIST-13 can come later without a
   break. Status: `061916e5a` (gate m79).
 - [ ] **9.25 (TREELIST-15)** What a file tree shows, a filter change while it is open, a fuzzy filter on type,
