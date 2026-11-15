@@ -517,6 +517,19 @@ internal sealed partial class SampleCommands : IDisposable
 			);
 	}
 
+	// A command of the Transform menu: it applies one transform of the selected text or lines, as one undo step, and answers the changed document.
+	private SampleCommand Transform(string id, string caption, LineEditKind kind, string unchanged, string description, bool beginsGroup = false)
+	{
+		return Command<DocumentArguments, ChangedDocument>(
+			id,
+			caption,
+			menu: "_Transform",
+			run: arguments => _edits.EditLinesAsync(arguments, kind, unchanged),
+			description,
+			beginsGroup
+		);
+	}
+
 	private SampleCommand Command(
 		string id,
 		string caption,
@@ -987,12 +1000,103 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Cuts the text from the caret to the end of its line to the clipboard as one undo step, or the line break when the caret is at the end of the line, and answers the document after the change."
 			),
 
-			Command<DocumentArguments, ChangedDocument>(
+			Transform(
 				id: SampleCommandIds.ToggleCase,
-				caption: "Toggle c_ase",
-				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.ToggleCase, "There is no letter to change"),
+				caption: "To_ggle case",
+				kind: LineEditKind.ToggleCase,
+				unchanged: "There is no letter to change",
 				description: "Turns the selected text, or the word at the caret, into upper case, or into lower case when it is upper case already, as one undo step, and answers the document after the change."
+			),
+
+			Transform(
+				id: SampleCommandIds.ConvertToTitleCase,
+				caption: "Convert to t_itle case",
+				kind: LineEditKind.ConvertToTitleCase,
+				unchanged: "There is no text to turn into title case",
+				description: "Converts the selected text, or the word at the caret, to Title Case, with a capital on each word and a space between the words, as one undo step, and answers the document after the change. Underscores, hyphens and whitespace separate words, and so do the humps of camel case.",
+				beginsGroup: true
+			),
+
+			Transform(
+				id: SampleCommandIds.ConvertToCamelCase,
+				caption: "Convert to _camel case",
+				kind: LineEditKind.ConvertToCamelCase,
+				unchanged: "There is no text to turn into camel case",
+				description: "Converts the selected text, or the word at the caret, to camelCase: the words are joined and each but the first starts with a capital, as one undo step, and answers the document after the change."
+			),
+
+			Transform(
+				id: SampleCommandIds.ConvertToSnakeCase,
+				caption: "Convert to s_nake case",
+				kind: LineEditKind.ConvertToSnakeCase,
+				unchanged: "There is no text to turn into snake case",
+				description: "Converts the selected text, or the word at the caret, to snake_case: the words are in lower case and joined with underscores, as one undo step, and answers the document after the change."
+			),
+
+			Transform(
+				id: SampleCommandIds.ConvertToKebabCase,
+				caption: "Convert to _kebab case",
+				kind: LineEditKind.ConvertToKebabCase,
+				unchanged: "There is no text to turn into kebab case",
+				description: "Converts the selected text, or the word at the caret, to kebab-case: the words are in lower case and joined with hyphens, as one undo step, and answers the document after the change."
+			),
+
+			Transform(
+				id: SampleCommandIds.SortLinesAscending,
+				caption: "_Sort lines ascending",
+				kind: LineEditKind.SortLinesAscending,
+				unchanged: "There are no two lines to sort, or they are in order already",
+				description: "Sorts the lines of the selection in code point order, as one undo step, and answers the document after the change. A collapsed fold counts as one line, sorted by its first line.",
+				beginsGroup: true
+			),
+
+			Transform(
+				id: SampleCommandIds.SortLinesDescending,
+				caption: "Sort lines _descending",
+				kind: LineEditKind.SortLinesDescending,
+				unchanged: "There are no two lines to sort, or they are in order already",
+				description: "Sorts the lines of the selection in descending code point order, as one undo step, and answers the document after the change. A collapsed fold counts as one line, sorted by its first line."
+			),
+
+			Transform(
+				id: SampleCommandIds.ReverseLines,
+				caption: "_Reverse lines",
+				kind: LineEditKind.ReverseLines,
+				unchanged: "There are no two different lines to reverse",
+				description: "Reverses the order of the lines of the selection, as one undo step, and answers the document after the change. A collapsed fold counts as one line."
+			),
+
+			Transform(
+				id: SampleCommandIds.RemoveDuplicateLines,
+				caption: "Remove d_uplicate lines",
+				kind: LineEditKind.RemoveDuplicateLines,
+				unchanged: "No line of the selection repeats an earlier one",
+				description: "Removes every line of the selection whose text an earlier selected line already has, as one undo step, and answers the document after the change. A collapsed fold counts as one line."
+			),
+
+			Transform(
+				id: SampleCommandIds.TrimLineWhitespace,
+				caption: "_Trim trailing whitespace of lines",
+				kind: LineEditKind.TrimTrailingWhitespace,
+				unchanged: "No selected line ends in whitespace",
+				description: "Removes the spaces and tabs at the end of the lines of the selection, or of the caret line, as one undo step, and answers the document after the change. Prefer edit.trimWhitespace for the whole document."
+			),
+
+			Transform(
+				id: SampleCommandIds.SwapCharacters,
+				caption: "Swap c_haracters",
+				kind: LineEditKind.SwapCharacters,
+				unchanged: "There are no two characters to swap here",
+				description: "Swaps the characters before and after the caret, or the last two characters of the line when the caret is at its end, as one undo step, and answers the document after the change. The selection plays no part.",
+				beginsGroup: true
+			),
+
+			Transform(
+				id: SampleCommandIds.SwapWords,
+				caption: "Swap _words",
+				kind: LineEditKind.SwapWords,
+				unchanged: "There are no two words to swap on this line",
+				description: "Swaps the word at the caret with the next word of the line, or the last two words when no word follows, as one undo step, and answers the document after the change. The selection plays no part."
 			),
 
 			WithChecked(

@@ -281,6 +281,7 @@ static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.MaxDiffLineC
 static Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.Create(System.Func<char, bool>! isPartCharacter, System.Func<char, bool>? isStartCharacter = null) -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.Default.get -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.FindTokenSpan(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! policy, Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode mode = Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.Containing) -> Nickelony.CodeKit.Text.TextRange?
+static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.FindWordParts(string! text) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.GetWordEndingAt(string! text, int offset) -> string!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.GetWordEndingAt(string! text, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! policy) -> string!
 static Nickelony.CodeKit.Text.LineTerminatorDetector.Detect(string! text) -> Nickelony.CodeKit.Text.LineTerminatorStyle

@@ -109,6 +109,71 @@ public static class IdentifierOperations
 		return FindNearest(snapshot, clampedOffset, policy);
 	}
 
+	/// <summary>Splits a text into its words at hump and separator boundaries.</summary>
+	/// <param name="text">The text to split, such as an identifier or a phrase.</param>
+	/// <returns>The range of each word in <paramref name="text"/>, in order, or an empty list when the text holds no letter or digit.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A word is a run of letters and digits; every other character, such as an underscore, a hyphen or a space,
+	/// separates words and belongs to none. A run splits before an upper case letter that follows a lower case letter or a digit, and before the last
+	/// capital of a run of capitals that a lower case letter follows. The rule reads UTF-16 code units, so a letter outside the Basic Multilingual
+	/// Plane separates words.
+	/// </remarks>
+	/// <example>
+	/// <code>
+	/// IdentifierOperations.FindWordParts("HTMLParser");  // "HTML", "Parser"
+	/// IdentifierOperations.FindWordParts("foo2Bar_baz"); // "foo2", "Bar", "baz"
+	/// </code>
+	/// </example>
+	public static IReadOnlyList<TextRange> FindWordParts(string text)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+
+		List<TextRange> parts = [];
+		int start = -1;
+
+		for (int index = 0; index < text.Length; index++)
+		{
+			if (!char.IsLetterOrDigit(text[index]))
+			{
+				if (start >= 0)
+					parts.Add(TextRange.FromBounds(start, index));
+
+				start = -1;
+				continue;
+			}
+
+			if (start < 0)
+			{
+				start = index;
+			}
+			else if (BeginsHump(text, index))
+			{
+				parts.Add(TextRange.FromBounds(start, index));
+				start = index;
+			}
+		}
+
+		if (start >= 0)
+			parts.Add(TextRange.FromBounds(start, text.Length));
+
+		return parts;
+	}
+
+	// An upper case letter starts a word after a lower case letter or a digit, and inside a run of capitals before the capital that begins a lower case word.
+	private static bool BeginsHump(string text, int index)
+	{
+		if (!char.IsUpper(text[index]))
+			return false;
+
+		char previous = text[index - 1];
+
+		if (char.IsLower(previous) || char.IsDigit(previous))
+			return true;
+
+		return char.IsUpper(previous) && index + 1 < text.Length && char.IsLower(text[index + 1]);
+	}
+
 	private static TextRange? FindContaining(ITextSnapshot snapshot, int clampedOffset, IdentifierCharacterPolicy policy, bool prefersPreceding)
 	{
 		Func<char, bool> isPartCharacter = policy.PartCharacterPredicate;

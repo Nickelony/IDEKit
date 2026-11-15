@@ -69,7 +69,18 @@ public sealed class EnumValueStabilityTests
 			(LineEditKind.InsertLineBelow, 6),
 			(LineEditKind.InsertLineAbove, 7),
 			(LineEditKind.DeleteToLineEnd, 8),
-			(LineEditKind.ToggleCase, 9)
+			(LineEditKind.ToggleCase, 9),
+			(LineEditKind.SortLinesAscending, 10),
+			(LineEditKind.SortLinesDescending, 11),
+			(LineEditKind.ReverseLines, 12),
+			(LineEditKind.RemoveDuplicateLines, 13),
+			(LineEditKind.TrimTrailingWhitespace, 14),
+			(LineEditKind.ConvertToTitleCase, 15),
+			(LineEditKind.ConvertToCamelCase, 16),
+			(LineEditKind.ConvertToSnakeCase, 17),
+			(LineEditKind.ConvertToKebabCase, 18),
+			(LineEditKind.SwapCharacters, 19),
+			(LineEditKind.SwapWords, 20)
 		);
 	}
 

@@ -149,22 +149,6 @@ Done when the model round-trips every space with tests, the compact picker and e
 under the light, dark and high-contrast themes, keyboard alone can set every value, and the popup opens anchored
 to a rectangle.
 
-### EDITOR-214 - Line and case transforms of the selected text
-**Value 78 · M · feature · Nickelony.CodeKit.Editor**
-
-`LineEditPlanner` plans the line commands of `LineEditKind`, which turn the selected text, or the word at the caret,
-into upper or lower case with `ToggleCase`, and the remarks of `LineEditKind` already expect more, such as sorting
-lines. No editor feature does the other transforms of the selected text: sort the lines ascending or descending,
-reverse them, remove duplicate lines, trim trailing whitespace, convert to title case, camelCase, snake_case or
-kebab-case, and swap two characters or two words, which Sublime Text, Rider, Visual Studio Code and Notepad++ offer.
-Each transform is an engine-free planner in `Nickelony.CodeKit.Editor` that returns `TextEdit` values over a
-selection, so both bindings and the agent commands share it. The case conversions split an identifier at hump and
-separator boundaries with one rule that the hump movement of EDITOR-232 reuses. The scripting studio of Tomb Editor
-implements its trim-whitespace and tab-conversion commands in an editor base class of its own.
-
-Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, and a
-command per transform runs in both bindings as one undo step.
-
 ### EDITOR-110 - Show Avalonia completion in a popup the binding owns
 **Value 75 · L · design · Nickelony.CodeKit.LanguageFeatures.Avalonia**
 
@@ -500,9 +484,9 @@ where a platform offers none.
 **Value 60 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
 Movement by hump (`fooBarBaz` stops after `foo` and after `Bar`) is separate from the Ctrl+Left and Ctrl+Right of
-the engine, because `IdentifierOperations` knows the characters of an identifier but not its hump boundaries. A
-caret handler per engine moves, extends the selection and deletes by hump when the host enables it, with the
-boundary rule that the case conversions of EDITOR-214 use.
+the engine, which treat an identifier as one word. A caret handler per engine moves, extends the selection
+and deletes by hump when the host enables it, with the boundaries that `IdentifierOperations.FindWordParts` reports
+and the case conversions of `LineEditPlanner` already use.
 
 Done when the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
 

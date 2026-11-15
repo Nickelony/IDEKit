@@ -4,14 +4,15 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.LineEditing;
 
-/// <summary>Plans the line commands that <see cref="LineEditKind"/> names, such as duplicating, moving, joining and inserting lines.</summary>
+/// <summary>Plans the commands that <see cref="LineEditKind"/> names, such as moving, joining and sorting lines and converting case.</summary>
 /// <remarks>
 /// <para>
-/// The planner is stateless and engine-free: a binding captures its document into a snapshot, calls <see cref="TryPlan"/>,
-/// prepares the edits against the snapshot and applies them as one undo step. The commands that work on lines act on the lines the selection touches:
-/// a non-empty selection that ends at the start of a line excludes that line, and a collapsed selection acts on the caret's line.
-/// <see cref="LineEditKind.DeleteToLineEnd"/> acts from the caret, and <see cref="LineEditKind.ToggleCase"/> acts on the selected text,
-/// or on the word at the caret when nothing is selected.
+/// The planner is stateless and engine-free:
+/// a binding captures its document into a snapshot, calls <see cref="TryPlan"/>, prepares the edits against the snapshot
+/// and applies them as one undo step. The commands that work on lines act on the lines the selection touches: a non-empty selection that ends
+/// at the start of a line excludes that line, and a collapsed selection acts on the caret's line. <see cref="LineEditKind.DeleteToLineEnd"/>,
+/// <see cref="LineEditKind.SwapCharacters"/> and <see cref="LineEditKind.SwapWords"/> act from the caret, and the case commands act
+/// on the selected text, or on the word at the caret when nothing is selected.
 /// </para>
 /// <para>
 /// A copy takes the terminator of the block's last line,
@@ -64,6 +65,19 @@ public static class LineEditPlanner
 			LineEditKind.InsertLineAbove => context.InsertLineAbove(),
 			LineEditKind.DeleteToLineEnd => context.DeleteToLineEnd(),
 			LineEditKind.ToggleCase => context.ToggleCase(),
+			LineEditKind.SortLinesAscending => context.SortLines(descending: false),
+			LineEditKind.SortLinesDescending => context.SortLines(descending: true),
+			LineEditKind.ReverseLines => context.ReverseLines(),
+			LineEditKind.RemoveDuplicateLines => context.RemoveDuplicateLines(),
+			LineEditKind.TrimTrailingWhitespace => context.TrimTrailingWhitespace(),
+
+			LineEditKind.ConvertToTitleCase
+			or LineEditKind.ConvertToCamelCase
+			or LineEditKind.ConvertToSnakeCase
+			or LineEditKind.ConvertToKebabCase => context.ConvertCase(request.Kind),
+
+			LineEditKind.SwapCharacters => context.SwapCharacters(),
+			LineEditKind.SwapWords => context.SwapWords(),
 			_ => throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command has no plan."),
 		};
 
@@ -71,6 +85,8 @@ public static class LineEditPlanner
 
 		return planned is not null;
 	}
+
+	internal static EditorSelection CaretAt(int offset) => new(offset, new TextRange(offset, 0));
 
 	private sealed class PlanContext
 	{
@@ -333,7 +349,7 @@ public static class LineEditPlanner
 			TextRange range = _selection.Selection;
 
 			if (range.Length == 0)
-				range = FindWordAt(range.Offset);
+				range = CaretWordProbe.FindWordAt(_snapshot, range.Offset);
 
 			if (range.Length == 0)
 				return null;
@@ -349,23 +365,42 @@ public static class LineEditPlanner
 			return new LineEditPlan([new TextIncrementalEdit(range, toggled)], _selection);
 		}
 
-		private TextRange FindWordAt(int offset)
+		internal LineEditPlan? SortLines(bool descending) => LineBlockPlanner.Sort(_snapshot, FindUnits(), descending);
+
+		internal LineEditPlan? ReverseLines() => LineBlockPlanner.Reverse(_snapshot, FindUnits());
+
+		internal LineEditPlan? RemoveDuplicateLines() => LineBlockPlanner.RemoveDuplicates(_snapshot, FindUnits());
+
+		internal LineEditPlan? TrimTrailingWhitespace() =>
+			LineBlockPlanner.TrimTrailingWhitespace(snapshot: _snapshot, firstLine: _firstLine, lastLine: _lastLine, selection: _selection);
+
+		internal LineEditPlan? ConvertCase(LineEditKind kind) => CaseConversionPlanner.Plan(_snapshot, _selection, kind);
+
+		internal LineEditPlan? SwapCharacters() => TranspositionPlanner.SwapCharacters(_snapshot, _selection.CaretOffset);
+
+		internal LineEditPlan? SwapWords() => TranspositionPlanner.SwapWords(_snapshot, _selection.CaretOffset);
+
+		// A unit is a line, or the lines of a collapsed fold, so a command that orders lines moves a fold whole.
+		private List<(int First, int Last)> FindUnits()
 		{
-			int start = offset;
-			int end = offset;
+			var units = new List<(int First, int Last)>();
 
-			while (start > 0 && IsWordCharacter(_snapshot.GetCharAt(start - 1)))
-				start--;
+			for (int line = _firstLine; line <= _lastLine; line++)
+			{
+				int last = line;
 
-			while (end < _snapshot.TextLength && IsWordCharacter(_snapshot.GetCharAt(end)))
-				end++;
+				foreach ((int foldFirst, int foldLast) in _folds)
+				{
+					if (foldFirst == line && foldLast > last)
+						last = foldLast;
+				}
 
-			return TextRange.FromBounds(start, end);
+				units.Add((line, last));
+				line = last;
+			}
+
+			return units;
 		}
-
-		private static bool IsWordCharacter(char character) => char.IsLetterOrDigit(character) || character == '_';
-
-		private static EditorSelection CaretAt(int offset) => new(offset, new TextRange(offset, 0));
 
 		// The indentation of a line that starts below or above a block: the policy answers as for a line that a line break creates after the
 		// previous line, and without a policy or after a Keep the line takes the indentation of the line it starts beside.

@@ -526,8 +526,8 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 
 ## Line commands
 
-`ApplyLineEdit` duplicates, moves, joins, deletes or starts the lines of the editor's selection, deletes to the end of a
-line, or toggles case:
+`ApplyLineEdit` duplicates, moves, joins, deletes, starts, sorts, reverses, deduplicates or trims the lines of the editor's
+selection, deletes to the end of a line, converts case, or swaps characters and words:
 
 ```csharp
 codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
@@ -549,7 +549,11 @@ codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
 - `DeleteToLineEnd` removes the text from the caret to the end of the line, or the line break at the end of a line,
   and `ToggleCase` turns the selected text, or the word at the caret, into upper case, or into lower case when it is
   upper case already. The samples bind Ctrl+Shift+Delete and Ctrl+Shift+U, and cut the text to the clipboard first.
-- `LineEditKind` can grow, so a host `switch` over it keeps a default branch, and a new line command arrives as a new
+- The transforms run the same way. `SortLinesAscending`, `SortLinesDescending`, `ReverseLines`, `RemoveDuplicateLines`
+  and `TrimTrailingWhitespace` act on the lines the selection touches. `ConvertToTitleCase`, `ConvertToCamelCase`,
+  `ConvertToSnakeCase` and `ConvertToKebabCase` act on the selected text, or on the word at the caret. `SwapCharacters`
+  and `SwapWords` act from the caret. The samples list them in the Transform menu.
+- `LineEditKind` can grow, so a host `switch` over it keeps a default branch, and a new command arrives as a new
   member:
 
 ```csharp

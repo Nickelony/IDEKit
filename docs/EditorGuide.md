@@ -389,15 +389,17 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
 
 ## Line commands
 
-`LineEditPlanner.TryPlan` plans the line commands of `LineEditKind` over a snapshot, the selection and the collapsed
-fold ranges, and returns a `LineEditPlan`: the edits with the caret and the selection to apply after them. The commands
-duplicate, move, join, delete and start lines, delete to the end of a line, and toggle case.
+`LineEditPlanner.TryPlan` plans the commands of `LineEditKind` over a snapshot, the selection and the
+collapsed fold ranges, and returns a `LineEditPlan`: the edits with the caret and the selection to apply after
+them. The commands duplicate, move, join, delete, start, sort, reverse, deduplicate and trim lines, delete to
+the end of a line, convert case, and swap characters and words.
 
-- **A command acts on the lines the selection touches.** A selection that ends at the start of a line leaves that
-  line out, and a collapsed selection acts on the caret's line. `DeleteToLineEnd` and `ToggleCase` are the two that
-  do not act on lines.
-- **A collapsed fold counts as one line.** `LineEditRequest.FoldedRanges` names the folds; a block that reaches
-  into one takes the whole fold, and a move steps over a whole fold.
+- **A command acts on the lines the selection touches.** A selection that ends at the start of a line leaves
+  that line out, and a collapsed selection acts on the caret's line. `DeleteToLineEnd`, the swaps and the case
+  commands do not act on lines.
+- **A collapsed fold counts as one line.** `LineEditRequest.FoldedRanges` names the folds; a block that
+  reaches into one takes the whole fold, a move steps over a whole fold, and a sort, a reversal and a
+  deduplication handle a fold as one unit.
 - **A move keeps the block's text in place.** The planner deletes the stepped-over line and inserts it on the other
   side, so the block keeps its own anchors, and a text that ends without a terminator still does.
 - **A copy takes the terminator of the block's last line**, otherwise the nearest earlier one, otherwise
@@ -413,11 +415,34 @@ duplicate, move, join, delete and start lines, delete to the end of a line, and 
   starts the line below. Without them, or after a `Keep`, the new line copies the indentation of the line beside it.
 - **`DeleteToLineEnd` acts from the caret.** It removes the text up to the end of the line, or the line break when
   the caret is at the end of the line, so the next line joins it, and the selection plays no part.
+- **A sort or a reversal moves the text of the lines and leaves the terminators where they are.** A text
+  without a final terminator stays without one, and a mixed text keeps the terminator that follows each
+  position. `SortLinesAscending` and `SortLinesDescending` compare lines in code point order, so a capital
+  sorts before a lower case letter, and equal lines keep their order. The selection becomes the lines the
+  command acted on.
+- **`RemoveDuplicateLines` keeps the first of each line.** It compares the whole line with its whitespace and
+  removes each repeat with its terminator; a run of repeats that ends the text takes the terminator before it,
+  so no empty last line remains.
+- **`TrimTrailingWhitespace` removes the spaces and tabs that end each line.** Other Unicode whitespace stays,
+  as it does for `TrimTrailingWhitespaceFormatter`, and a caret inside the removed whitespace moves to the new
+  end of its line.
 - **`ToggleCase` acts on the selected text, or on the word at the caret.** A word is letters, digits and
   underscores. The text becomes upper case, or lower case when it is upper case already.
-- **A command that changes nothing reports `false`.** That covers a move above the first line or below the last, a
-  join on the last line, a delete in an empty text, a delete to the end of the text, and a toggle of text with no
-  letter.
+- **`ConvertToTitleCase`, `ConvertToCamelCase`, `ConvertToSnakeCase` and `ConvertToKebabCase` act on the same
+  text.** They split a phrase into the words that `IdentifierOperations.FindWordParts` reports, set the case
+  of each word and join the words in the style of the command, so `HTMLParser` becomes `html_parser` and
+  `my var` becomes `myVar`. A phrase is letters and digits that underscores, hyphens, spaces and tabs may
+  join, each line of a selection converts on its own, and every other character stays and ends the phrase.
+  Underscores and hyphens that start or end a phrase stay, and a caret in a word stays among the same letters.
+- **`SwapCharacters` and `SwapWords` act from the caret.** `SwapCharacters` swaps the characters before and
+  after the caret, or the last two characters of the line when the caret ends it, and a surrogate pair counts
+  as one character. `SwapWords` swaps the word at the caret, or the word before it, with the next word of the
+  line, or the last two words when no word follows. Both put the caret after the pair and ignore the
+  selection.
+- **A command that changes nothing reports `false`.** That covers a move above the first line or below the
+  last, a join on the last line, a delete in an empty text, a delete to the end of the text, a toggle or a
+  conversion of text that has no letter to change, a sort of lines that are in order, a deduplication with no
+  repeat, a trim with no trailing whitespace, and a swap with no pair.
 - **The set of commands can grow.** `LineEditKind` is open to new members, so a host that switches over it keeps a
   default branch, and `TryPlan` plans every member that the release defines.
 

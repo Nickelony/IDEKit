@@ -40,6 +40,17 @@ internal static class SampleCommandIds
 	internal const string InsertLineAbove = "edit.insertLineAbove";
 	internal const string CutToLineEnd = "edit.cutToLineEnd";
 	internal const string ToggleCase = "edit.toggleCase";
+	internal const string SortLinesAscending = "edit.sortLinesAscending";
+	internal const string SortLinesDescending = "edit.sortLinesDescending";
+	internal const string ReverseLines = "edit.reverseLines";
+	internal const string RemoveDuplicateLines = "edit.removeDuplicateLines";
+	internal const string TrimLineWhitespace = "edit.trimLineWhitespace";
+	internal const string ConvertToTitleCase = "edit.convertToTitleCase";
+	internal const string ConvertToCamelCase = "edit.convertToCamelCase";
+	internal const string ConvertToSnakeCase = "edit.convertToSnakeCase";
+	internal const string ConvertToKebabCase = "edit.convertToKebabCase";
+	internal const string SwapCharacters = "edit.swapCharacters";
+	internal const string SwapWords = "edit.swapWords";
 	internal const string TogglePasteReindent = "edit.togglePasteReindent";
 	internal const string Format = "edit.format";
 	internal const string FormatSelection = "edit.formatSelection";

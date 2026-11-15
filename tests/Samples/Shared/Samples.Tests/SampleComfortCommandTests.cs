@@ -8,8 +8,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the editing comforts of the Edit, Navigate and View menus: new lines, toggle case, cut to the end of a line, the matching bracket and the
-/// zoom, run through the command runner with no window open.
+/// Covers the editing comforts of the Edit, Transform, Navigate and View menus: new lines, text transforms, cut to the end of a line, the matching
+/// bracket and the zoom, run through the command runner with no window open.
 /// </summary>
 [STATestClass]
 public sealed class SampleComfortCommandTests
@@ -96,6 +96,49 @@ public sealed class SampleComfortCommandTests
 
 				Read<ChangedDocument>(await RunAsync(workbench, SampleCommandIds.ToggleCase, pane));
 				Assert.AreEqual("local value = 1", pane.Editor.Text);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task Transforms_ChangeTheTextAsOneUndoStepEach()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				(string Id, string Text, int Start, int Length, string Expected)[] cases =
+				[
+					(SampleCommandIds.SortLinesAscending, "b\na\nc", 0, 5, "a\nb\nc"),
+					(SampleCommandIds.SortLinesDescending, "b\na\nc", 0, 5, "c\nb\na"),
+					(SampleCommandIds.ReverseLines, "a\nb\nc", 0, 5, "c\nb\na"),
+					(SampleCommandIds.RemoveDuplicateLines, "a\nb\na", 0, 5, "a\nb"),
+					(SampleCommandIds.TrimLineWhitespace, "a \nb\t", 0, 5, "a\nb"),
+					(SampleCommandIds.ConvertToTitleCase, "foo_bar", 0, 7, "Foo Bar"),
+					(SampleCommandIds.ConvertToCamelCase, "foo_bar", 0, 7, "fooBar"),
+					(SampleCommandIds.ConvertToSnakeCase, "fooBar", 0, 6, "foo_bar"),
+					(SampleCommandIds.ConvertToKebabCase, "fooBar", 0, 6, "foo-bar"),
+					(SampleCommandIds.SwapCharacters, "abcd", 2, 0, "acbd"),
+					(SampleCommandIds.SwapWords, "foo bar", 3, 0, "bar foo"),
+				];
+
+				foreach ((string id, string text, int start, int length, string expected) in cases)
+				{
+					pane.Editor.Text = text;
+					pane.Editor.Document.UndoStack.ClearAll();
+					pane.Editor.Select(start, length);
+
+					Read<ChangedDocument>(await RunAsync(workbench, id, pane));
+					Assert.AreEqual(expected, pane.Editor.Text, id);
+
+					pane.Editor.Document.UndoStack.Undo();
+					Assert.AreEqual(text, pane.Editor.Text, id);
+				}
 			}
 		);
 	}

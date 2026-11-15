@@ -1674,10 +1674,21 @@ Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Snapshot.get -> Nickel
 Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.Snapshot.init -> void
 Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.TabSize.get -> int
 Nickelony.CodeKit.Editor.Indentation.PasteReindentRequest.TabSize.init -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.ConvertToCamelCase = 16 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.ConvertToKebabCase = 18 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.ConvertToSnakeCase = 17 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.ConvertToTitleCase = 15 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
 Nickelony.CodeKit.Editor.LineEditing.LineEditKind.DeleteToLineEnd = 8 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
 Nickelony.CodeKit.Editor.LineEditing.LineEditKind.InsertLineAbove = 7 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
 Nickelony.CodeKit.Editor.LineEditing.LineEditKind.InsertLineBelow = 6 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.RemoveDuplicateLines = 13 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.ReverseLines = 12 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.SortLinesAscending = 10 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.SortLinesDescending = 11 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.SwapCharacters = 19 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.SwapWords = 20 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
 Nickelony.CodeKit.Editor.LineEditing.LineEditKind.ToggleCase = 9 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
+Nickelony.CodeKit.Editor.LineEditing.LineEditKind.TrimTrailingWhitespace = 14 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.IndentationPolicy.get -> Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy?
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.IndentationPolicy.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.IndentationUnit.get -> string?

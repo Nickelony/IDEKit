@@ -259,6 +259,59 @@ public sealed class CodeEditorLineEditingExtensionsTests
 		Assert.AreEqual(5, editor.SelectionLength);
 	}
 
+	[TestMethod]
+	[DataRow(LineEditKind.SortLinesAscending, "b\na\nc", 0, 5, "a\nb\nc", 0, 5)]
+	[DataRow(LineEditKind.SortLinesDescending, "b\na\nc", 0, 5, "c\nb\na", 0, 5)]
+	[DataRow(LineEditKind.ReverseLines, "a\nb\nc", 0, 5, "c\nb\na", 0, 5)]
+	[DataRow(LineEditKind.RemoveDuplicateLines, "a\nb\na", 0, 5, "a\nb", 0, 3)]
+	[DataRow(LineEditKind.TrimTrailingWhitespace, "a \nb\t", 0, 5, "a\nb", 0, 3)]
+	[DataRow(LineEditKind.ConvertToTitleCase, "foo_bar", 0, 7, "Foo Bar", 0, 7)]
+	[DataRow(LineEditKind.ConvertToCamelCase, "foo_bar", 0, 7, "fooBar", 0, 6)]
+	[DataRow(LineEditKind.ConvertToSnakeCase, "fooBar", 0, 6, "foo_bar", 0, 7)]
+	[DataRow(LineEditKind.ConvertToKebabCase, "fooBar", 0, 6, "foo-bar", 0, 7)]
+	[DataRow(LineEditKind.SwapCharacters, "abcd", 2, 0, "acbd", 3, 0)]
+	[DataRow(LineEditKind.SwapWords, "foo bar", 3, 0, "bar foo", 7, 0)]
+	public void ApplyLineEdit_ATransform_ChangesTheTextAndIsOneUndoStep(
+		LineEditKind kind,
+		string text,
+		int selectionStart,
+		int selectionLength,
+		string expected,
+		int expectedSelectionStart,
+		int expectedSelectionLength
+	)
+	{
+		TextEditor editor = CreateEditor(text, selectionStart, selectionLength);
+
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(kind);
+
+		Assert.IsTrue(changed);
+		Assert.AreEqual(expected, editor.Text);
+
+		// A command that leaves no selection leaves the caret, so the caret stands in for the start of the selection.
+		int actualStart = expectedSelectionLength == 0 ? editor.CaretOffset : editor.SelectionStart;
+
+		Assert.AreEqual(expectedSelectionStart, actualStart);
+		Assert.AreEqual(expectedSelectionLength, editor.SelectionLength);
+
+		editor.Document.UndoStack.Undo();
+
+		Assert.AreEqual(text, editor.Text);
+		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+	}
+
+	[TestMethod]
+	public void ApplyLineEdit_ATransformThatChangesNothing_LeavesTheDocumentAndTheUndoStackUntouched()
+	{
+		TextEditor editor = CreateEditor("a\nb\nc", caret: 0, selectionLength: 5);
+
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.SortLinesAscending);
+
+		Assert.IsFalse(changed);
+		Assert.AreEqual("a\nb\nc", editor.Text);
+		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+	}
+
 	private sealed class IndentingPolicy : IIndentationPolicy
 	{
 		public EnterAction GetEnterAction(in IndentationRequest request) => EnterAction.Indent;
