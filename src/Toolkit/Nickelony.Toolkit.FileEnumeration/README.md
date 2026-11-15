@@ -41,7 +41,7 @@ foreach (string file in FileTreeWalker.List(root, root, filter, fileSystem, gitI
 - **Folders.** A folder that matches is skipped with everything below it, and `ExcludesPath` tests each folder of a path.
 - **Selecting.** `Matches` reads the same globs as a selection: it tells whether one path is chosen by a glob itself, without looking at the folders above it.
 - **Case.** The `LocalPathComparisonPolicy` decides whether casing matters, and the walk uses the same policy to place an entry below the root.
-- **Links.** The walk includes hidden files and skips every entry that carries the reparse-point attribute, such as a symbolic link or a junction.
+- **Links.** The walk includes hidden files and skips every link: an entry with a link target, such as a symbolic link or a junction. A cloud-sync placeholder, such as a file that OneDrive keeps on demand, carries the reparse-point attribute without a link target, so the walk lists it, in a process whatever its placeholder compatibility mode, and opens none.
 - **The `.gitignore` files.** `GitIgnoreFilter` follows the pattern format of Git: anchoring, `**`, a trailing slash for folders, `!` to include again, and a deeper file overriding a shallower one. It always excludes an entry named `.git`, as Git does, and it does not read POSIX classes such as `[[:alpha:]]`. It caches what it read, so create one for each walk.
 - **A file system of your own.** `IFileTreeFileSystem` reads the folders, the attributes and the text of a file, so a host with a virtual or remote file system lists its own files with the same walk.
 

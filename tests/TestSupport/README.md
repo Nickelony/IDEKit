@@ -17,6 +17,7 @@ A suite that links the file uses its constants; a suite that does not writes the
 | `Performance` | Nothing extra. The test asserts an allocation or wall-clock budget, so it is an informative smoke check rather than a deterministic assertion. | deselected by each binding's `LanguageFeatures` suite; selected elsewhere |
 | `Integration` | A real external dependency (a child process, a file watcher, or a developer-supplied language server). | selected; a fast profile deselects it |
 | `InteractiveWindow` | An interactive window station (a desktop session) to show real WPF content in a window. | selected; a headless run deselects it explicitly |
+| `SyncedFolder` | A folder that a cloud-sync provider keeps on demand, which `NICKELONY_SYNCED_FOLDER` names, on Windows. The tests switch their process to the expose mode of the placeholder compatibility setting. | selected, and inconclusive without the folder; the build workflow deselects it |
 | `Repository` | Nothing extra. The tests check the repository's own files rather than product behavior, so their result describes the checkout. | selected |
 | `RepositoryReport` | Nothing extra. The tests print a measure of the repository and never fail, so a reviewer reads their output with detailed verbosity. | selected |
 
@@ -59,6 +60,24 @@ Some categories keep their own note next to their tests, because a decision appl
 - `TemporaryDirectory.CreateCaseSensitive` gives a directory that holds two names differing only in case. A test
   that uses it is inconclusive on a Windows without `fsutil` and on macOS, where the default volume ignores case.
 - The interactive-window-station category for hosted WPF tests is described below.
+- The `SyncedFolder` tests read a synced folder, as the next section describes.
+
+## Synced folder
+
+A folder that a cloud-sync provider such as OneDrive keeps on demand holds placeholders: a process in the default mode sees
+each one as an ordinary file, and a process in the expose mode, as Windows PowerShell runs, sees every file and folder with
+the reparse-point attribute. The walkers of the repository list the folder in both modes, which the `SyncedFolder` tests
+check in the expose mode. Each test enters `SyncedFolderTestHost`, which switches its process to that mode, restores the
+mode on disposal, and ends the test as inconclusive when the folder is missing.
+
+- Set `NICKELONY_SYNCED_FOLDER` to the folder, and run `dotnet test --filter TestCategory=SyncedFolder`. Without the
+  variable every test of the category is inconclusive and reads no folder.
+- A test reads metadata only. The host lists entries and attributes and opens no file, and a test that reads a folder
+  through a library picks a folder whose files the library never opens, because opening a file that the provider keeps
+  online only downloads it. `FindOnlineOnlyFolder` finds such a folder.
+- The folder needs one solution file at its top level, one project file in a folder of its own, and a folder whose files
+  are all online only. A test that lacks one of them is inconclusive.
+- The build workflow deselects the category, because a hosted runner has no such folder.
 
 ## Interactive window station (hosted WPF)
 

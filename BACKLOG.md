@@ -272,23 +272,6 @@ Both work on both engines under the same options and theme keys as the other mes
 Done when the prompt returns the entered text, rejects text the callback refuses with its message, and cancels on
 Escape, and a host content of two fields validates and returns in both sample heads.
 
-### WS-67 - List the cloud placeholders of a synced folder in every process
-**Value 55 · S · platform · Nickelony.Toolkit.FileWatching**
-
-Measured on OneDrive Files On-Demand: a .NET process runs by default in the disguise mode of the placeholder
-compatibility setting and sees the placeholders as plain files and folders, so the walkers list them. A process in
-the expose mode (`RtlSetProcessPlaceholderCompatibilityMode`, the mode Windows PowerShell runs in) sees every file
-and folder of the synced folder as a reparse point, and the code that skips `FileAttributes.ReparsePoint` lists
-none of them: `FileSnapshotWalker` and its `TryCreateEntry`, `FileListTracker`, `LocalFileTreeFileSystem` and the
-project-load builder of `Nickelony.Lsp.Roslyn`. A placeholder has no link target, while a symbolic link or a
-junction, which can loop or leave the root, has one, so the walkers skip an entry with a link target instead. An
-online-only file carries the recall-on-data-access attribute in both modes, and reading it downloads it, so a
-reader of many files leaves it alone unless the host asks.
-
-Done when tests that switch their process to the expose mode list a synced folder in the file list, the tree, the
-snapshot and the project load (in a test category that needs a synced folder), a symbolic link and a junction stay
-skipped, and `docs/FileWatchingGuide.md`, `docs/QuickPickGuide.md` and the remarks of the walkers state the rule.
-
 ### INTEL-53 - Name the document version that a pushed diagnostics set was computed for
 **Value 55 · M · correctness · Nickelony.CodeKit.LanguageFeatures.Controllers**
 

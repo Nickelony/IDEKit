@@ -23,7 +23,10 @@ public interface IFileTreeFileSystem
 	/// </remarks>
 	IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath);
 
-	/// <summary>Gets the attributes of a file or a folder, as <see cref="File.GetAttributes(string)"/> does.</summary>
+	/// <summary>
+	/// Gets the attributes of a file or a folder, as <see cref="File.GetAttributes(string)"/> does, except that the reparse-point attribute marks
+	/// a link only.
+	/// </summary>
 	/// <param name="path">The file or folder.</param>
 	/// <returns>The attributes; <see cref="FileAttributes.Directory"/> marks a folder and <see cref="FileAttributes.ReparsePoint"/> a link.</returns>
 	/// <exception cref="FileNotFoundException">The file does not exist.</exception>

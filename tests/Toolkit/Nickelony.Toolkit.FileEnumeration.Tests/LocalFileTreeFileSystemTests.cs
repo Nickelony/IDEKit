@@ -42,6 +42,42 @@ public sealed class LocalFileTreeFileSystemTests
 	}
 
 	[TestMethod]
+	public void ReadFolder_LeavesOutTheLinksAndKeepsTheFilesTheyNameAndTheFolders()
+	{
+		using var host = new FolderTestHost();
+
+		string file = host.Write("a.txt");
+		string target = host.Write("real/b.txt");
+
+		if (!TestLinks.TryCreateFolderLink(host.PathOf("folder-link"), Path.GetDirectoryName(target)!))
+			Assert.Inconclusive("The session may create neither a symbolic link nor a junction.");
+
+		// A link to a file needs a privilege that a session may lack, and the list then has nothing to leave out.
+		_ = TestLinks.TryCreateFileLink(host.PathOf("file-link.txt"), file);
+
+		Assert.AreSequenceEqual(
+			["a.txt", "real"],
+			LocalFileTreeFileSystem.Instance.ReadFolder(host.Root).Select(entry => entry.Name).Order(StringComparer.Ordinal)
+		);
+	}
+
+	[TestMethod]
+	public void GetAttributes_ReportsTheReparsePointOfALinkAndOfNothingElse()
+	{
+		using var host = new FolderTestHost();
+
+		string file = host.Write("a.txt");
+		string target = host.Write("real/b.txt");
+
+		if (!TestLinks.TryCreateFolderLink(host.PathOf("folder-link"), Path.GetDirectoryName(target)!))
+			Assert.Inconclusive("The session may create neither a symbolic link nor a junction.");
+
+		Assert.IsTrue(LocalFileTreeFileSystem.Instance.GetAttributes(host.PathOf("folder-link")).HasFlag(FileAttributes.ReparsePoint));
+		Assert.IsFalse(LocalFileTreeFileSystem.Instance.GetAttributes(host.PathOf("real")).HasFlag(FileAttributes.ReparsePoint));
+		Assert.IsFalse(LocalFileTreeFileSystem.Instance.GetAttributes(file).HasFlag(FileAttributes.ReparsePoint));
+	}
+
+	[TestMethod]
 	public void DirectoryExists_TellsAFolderFromAFileAndAMissingPath()
 	{
 		using var host = new FolderTestHost();

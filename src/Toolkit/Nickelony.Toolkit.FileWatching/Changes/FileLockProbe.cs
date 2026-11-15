@@ -9,13 +9,6 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </remarks>
 internal static class FileLockProbe
 {
-	// FILE_ATTRIBUTE_RECALL_ON_OPEN and FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, which the FileAttributes enum does not name: opening a file that
-	// carries either one downloads its content.
-	private const FileAttributes RecallOnOpen = (FileAttributes)0x00040000;
-	private const FileAttributes RecallOnDataAccess = (FileAttributes)0x00400000;
-
-	private const FileAttributes NotProbed = FileAttributes.Directory | FileAttributes.Offline | RecallOnOpen | RecallOnDataAccess;
-
 	/// <summary>Determines whether the file exists and is held without read sharing.</summary>
 	/// <param name="filePath">The path of the file to open for reading.</param>
 	/// <returns><see langword="true"/> when the open failed with a sharing or lock violation; otherwise, <see langword="false"/>.</returns>
@@ -31,7 +24,7 @@ internal static class FileLockProbe
 	{
 		try
 		{
-			if ((getAttributes(filePath) & NotProbed) != 0)
+			if (IsUnprobed(getAttributes(filePath)))
 				return false;
 
 			using var stream = new FileStream(
@@ -54,4 +47,8 @@ internal static class FileLockProbe
 			return false;
 		}
 	}
+
+	// A folder is no file to open, and a file that is online only is never opened, because opening it downloads it.
+	private static bool IsUnprobed(FileAttributes attributes) =>
+		(attributes & FileAttributes.Directory) != 0 || OnlineOnlyProbe.IsOnlineOnly(attributes);
 }

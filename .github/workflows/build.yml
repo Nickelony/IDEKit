@@ -30,10 +30,10 @@ jobs:
       - name: Build
         run: dotnet build .\Nickelony.slnx
 
-      # The filter leaves out the tiers that need an external dependency, an interactive desktop or a quiet machine
+      # The filter leaves out the tiers that need an external dependency, an interactive desktop, a synced folder or a quiet machine
       # (tests/TestSupport/README.md). The repository guards run.
       - name: Test
-        run: dotnet test .\Nickelony.slnx --no-build --filter "TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=Performance"
+        run: dotnet test .\Nickelony.slnx --no-build --filter "TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=SyncedFolder&TestCategory!=Performance"
 
   # The platform-neutral packages target net8.0 and run on Linux. This job builds and runs the test projects of every package that has no
   # editor-engine or Windows dependency, which includes the suites whose path, file-URI, file-system, pipe and process rules differ by
@@ -42,9 +42,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # The Windows job's filter: the tiers that need an external dependency, an interactive desktop or a quiet machine stay out
+      # The Windows job's filter: the tiers that need an external dependency, an interactive desktop, a synced folder or a quiet machine stay out
       # (tests/TestSupport/README.md).
-      TEST_FILTER: TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=Performance
+      TEST_FILTER: TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=SyncedFolder&TestCategory!=Performance
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 

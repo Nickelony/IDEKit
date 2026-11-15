@@ -251,9 +251,15 @@ decides which vanished paths count as deleted and the supervisor reads no file i
 A walk follows the watch specifications and applies these rules:
 
 - It includes hidden and system files, because the file-system watcher observes them.
-- It excludes every entry that carries the reparse-point attribute, such as a symbolic link or a junction, because
-  a link can loop or lead out of the root. On Windows the attribute can also mark a cloud-sync placeholder, such as
-  a file that OneDrive keeps on demand, and a deduplicated file, so the walk leaves those out too.
+- It excludes every link, an entry with a link target such as a symbolic link or a junction, because a link can loop or
+  lead out of the root. On Windows the reparse-point attribute also marks a cloud-sync placeholder, such as a file that
+  OneDrive keeps on demand, and a deduplicated file. Neither has a link target, so the walk includes them, and it does
+  so in every process: a process in the expose mode of the placeholder compatibility setting sees every file and
+  folder of a synced folder with the attribute, so a test of the attribute alone would list none. The
+  `FileSystemLinkProbe` of `Nickelony.Toolkit.LocalPaths` makes the test.
+- It never opens a file that the provider keeps online only, because opening it downloads it. Such a file gets an entry
+  from its length and last write time with the fingerprint zero, and the reuse of a held fingerprint keeps the entry
+  steady when the file is downloaded later.
 - It enumerates a wildcard filter with the runtime's simple matching. A literal filter that recurses enumerates
   every file and keeps the names that match, and a literal filter that does not recurse addresses one root-level
   file.

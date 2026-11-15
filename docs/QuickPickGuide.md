@@ -412,8 +412,9 @@ the casing of a glob.
     [open editors mode](#open-editors) lists it.
 - **The first query.** It starts one file watcher per root, then walks the roots on a pool thread, so the first
   list can take a moment and shows the busy state meanwhile. The walk lists hidden files, skips the folders and
-  files that `ExcludeGlobs` names, and skips every entry that carries the reparse-point attribute, such as a
-  symbolic link or a junction. The glob grammar and the walk are the `PathGlobFilter` and the `FileTreeWalker` of
+  files that `ExcludeGlobs` names, and skips every link, an entry with a link target such as a symbolic link or a
+  junction. A cloud-sync placeholder, such as a file that OneDrive keeps on demand, has no link target and is listed.
+  The glob grammar and the walk are the `PathGlobFilter` and the `FileTreeWalker` of
   `Nickelony.Toolkit.FileEnumeration`, which a host takes for a walk of its own.
 - **Kept current.** Afterwards a query never walks. A created, deleted or moved file or folder shows up when the
   watcher reports it, which takes the debounce delay of the [watcher](FileWatchingGuide.md#the-watcher). A report

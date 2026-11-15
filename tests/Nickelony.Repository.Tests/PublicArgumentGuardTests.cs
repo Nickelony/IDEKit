@@ -34,6 +34,7 @@ public sealed class PublicArgumentGuardTests
 		"DateOnly",
 		"DateTime",
 		"DateTimeOffset",
+		"FileAttributes",
 		"Guid",
 		"GridLength",
 		"ImmutableArray",

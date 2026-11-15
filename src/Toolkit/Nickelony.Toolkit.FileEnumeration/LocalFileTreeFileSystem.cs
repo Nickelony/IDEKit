@@ -5,8 +5,10 @@ namespace Nickelony.Toolkit.FileEnumeration;
 
 /// <summary>Reads the local disk for a walk and a file list.</summary>
 /// <remarks>
-/// A folder lists its hidden and system entries and leaves out every entry that carries the reparse-point attribute, such as a symbolic link
-/// or a junction. On Windows the attribute can also mark a cloud-sync placeholder or a deduplicated file, which the skip also excludes.
+/// A folder lists its hidden and system entries and leaves out every link: an entry with a link target, such as a symbolic link or a junction.
+/// On Windows the reparse-point attribute also marks a cloud-sync placeholder and a deduplicated file, which have no link target and are listed
+/// like any other entry, in a process whatever its placeholder compatibility mode. <see cref="GetAttributes"/> reports the attribute only for a link.
+/// Listing and reading attributes download nothing from a cloud provider.
 /// </remarks>
 public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
 {
@@ -14,7 +16,8 @@ public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
 	{
 		IgnoreInaccessible = true,
 		ReturnSpecialDirectories = false,
-		AttributesToSkip = FileAttributes.ReparsePoint,
+		// No attribute is skipped: the include predicate of ReadFolder leaves out the links, and a placeholder stays in.
+		AttributesToSkip = 0,
 	};
 
 	private LocalFileTreeFileSystem() { }
@@ -33,12 +36,21 @@ public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
 				folderPath,
 				static (ref FileSystemEntry entry) => new FileTreeEntry(entry.ToFullPath(), entry.FileName.ToString(), entry.IsDirectory),
 				s_options
-			),
+			)
+			{
+				ShouldIncludePredicate = static (ref FileSystemEntry entry) => !FileSystemLinkProbe.IsLink(ref entry),
+			},
 		];
 	}
 
 	/// <inheritdoc/>
-	public FileAttributes GetAttributes(string path) => File.GetAttributes(path);
+	public FileAttributes GetAttributes(string path)
+	{
+		FileAttributes attributes = File.GetAttributes(path);
+
+		// The attribute of an entry that is no link, such as a placeholder, is not reported, so a caller that tests it finds the links only.
+		return FileSystemLinkProbe.IsLink(path, attributes) ? attributes : attributes & ~FileAttributes.ReparsePoint;
+	}
 
 	/// <inheritdoc/>
 	public bool DirectoryExists(string path) => Directory.Exists(path);

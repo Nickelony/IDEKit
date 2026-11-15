@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using System.Text.Json.Nodes;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -8,8 +9,9 @@ namespace Nickelony.Lsp.Roslyn;
 /// <para>
 /// A root that holds exactly one <c>.sln</c> or <c>.slnx</c> file at its top level contributes
 /// a <c>solution/open</c> notification for it. The language's project files under the other roots go into one <c>project/open</c> notification.
-/// The walk skips the <c>bin</c>, <c>obj</c> and <c>node_modules</c> folders, hidden folders and folders whose name starts with a dot, and it visits
-/// the shallower folders first.
+/// The walk skips the <c>bin</c>, <c>obj</c> and <c>node_modules</c> folders, hidden folders, folders whose name starts with a dot and every link
+/// (an entry with a link target, such as a symbolic link or a junction), and it visits the shallower folders first. A folder of a cloud-sync provider
+/// is no link, so a synced workspace loads like any other.
 /// </para>
 /// <para>
 /// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> and <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> bound the walk,
@@ -28,7 +30,8 @@ internal static class ProjectLoadNotificationBuilder
 
 	private static readonly EnumerationOptions s_enumerationOptions = new()
 	{
-		AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint,
+		// The links are left out by the predicate of ListEntries, because the reparse-point attribute also marks a cloud-sync placeholder.
+		AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
 		IgnoreInaccessible = true,
 		RecurseSubdirectories = false,
 	};
@@ -107,7 +110,7 @@ internal static class ProjectLoadNotificationBuilder
 	{
 		string? found = null;
 
-		foreach (string filePath in Directory.EnumerateFiles(root, "*", s_enumerationOptions))
+		foreach (string filePath in ListEntries(root, directories: false))
 		{
 			if (!IsSolutionFile(filePath))
 				continue;
@@ -150,7 +153,7 @@ internal static class ProjectLoadNotificationBuilder
 
 			string directory = pending.Dequeue();
 
-			string[] files = [.. Directory.EnumerateFiles(directory, "*", s_enumerationOptions)];
+			string[] files = [.. ListEntries(directory, directories: false)];
 			Array.Sort(files, StringComparer.Ordinal);
 
 			foreach (string filePath in files)
@@ -162,7 +165,7 @@ internal static class ProjectLoadNotificationBuilder
 					projectFilePaths.Add(filePath);
 			}
 
-			string[] subdirectories = [.. Directory.EnumerateDirectories(directory, "*", s_enumerationOptions)];
+			string[] subdirectories = [.. ListEntries(directory, directories: true)];
 			Array.Sort(subdirectories, StringComparer.Ordinal);
 
 			foreach (string subdirectory in subdirectories)
@@ -176,6 +179,18 @@ internal static class ProjectLoadNotificationBuilder
 				pending.Enqueue(subdirectory);
 			}
 		}
+	}
+
+	/// <summary>Lists the files or the folders that a folder holds, without the hidden, the system and the link entries.</summary>
+	/// <param name="directory">The folder to list.</param>
+	/// <param name="directories"><see langword="true"/> to list the folders; <see langword="false"/> to list the files.</param>
+	/// <returns>The full paths of the entries, in no particular order.</returns>
+	private static FileSystemEnumerable<string> ListEntries(string directory, bool directories)
+	{
+		return new(directory, static (ref FileSystemEntry entry) => entry.ToFullPath(), s_enumerationOptions)
+		{
+			ShouldIncludePredicate = (ref FileSystemEntry entry) => entry.IsDirectory == directories && !FileSystemLinkProbe.IsLink(ref entry),
+		};
 	}
 
 	private static bool HasProjectFileExtension(string filePath, string[] projectFileExtensions)

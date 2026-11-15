@@ -329,6 +329,29 @@ public sealed class ProjectLoadNotificationBuilderTests
 		Assert.AreEqual(FileUriConversion.FromPath(solutionPath), ReadParameters(notification)["solution"]?.GetValue<string>());
 	}
 
+	[TestMethod]
+	public void Build_ForARootWithALinkToAFolder_OpensTheProjectsBehindItOnce()
+	{
+		using var root = new TemporaryDirectory("roslyn-link-");
+
+		string app = CreateFile(root.Path, "App", "App.csproj");
+
+		if (!TestLinks.TryCreateFolderLink(Path.Combine(root.Path, "Alias"), Path.GetDirectoryName(app)!))
+			Assert.Inconclusive("The session may create neither a symbolic link nor a junction.");
+
+		SessionStartNotification notification = Assert.ContainsSingle(
+			ProjectLoadNotificationBuilder.Build(
+				descriptors: [s_csharp],
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
+		);
+
+		Assert.AreEqual("project/open", notification.Method);
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(app)], ReadProjects(notification));
+	}
+
 	private static string CreateFile(string root, params string[] relativeParts)
 	{
 		string path = Path.Combine([root, .. relativeParts]);

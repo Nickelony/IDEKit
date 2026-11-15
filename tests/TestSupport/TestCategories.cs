@@ -25,6 +25,12 @@ internal static class TestCategories
 	public const string InteractiveWindow = "InteractiveWindow";
 
 	/// <summary>
+	/// Tests that read a folder that a cloud-sync provider keeps on demand, which the environment variable of <c>SyncedFolderTestHost</c> names.
+	/// They switch their process to the expose mode of the placeholder compatibility setting, so a run that has no such folder deselects them.
+	/// </summary>
+	public const string SyncedFolder = "SyncedFolder";
+
+	/// <summary>
 	/// Tests that assert a repository-wide rule over the tree rather than a product behavior, so their result describes the checkout.
 	/// </summary>
 	public const string Repository = "Repository";

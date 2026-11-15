@@ -7,11 +7,12 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
-/// The walk follows the watch specifications and includes hidden and system files because the file-system
-/// watcher observes them as well; every entry that carries the reparse-point attribute is excluded because a symbolic link or a junction
-/// can loop or lead out of the root. The exclusion goes by the attribute, so it also drops a cloud-sync placeholder or a deduplicated file,
-/// which Windows marks with it. Enumeration problems such as a directory that disappears mid-walk are contained and reported at debug level,
-/// so a walk does not throw for file-system races.
+/// The walk follows the watch specifications and includes hidden and system files because the file-system watcher observes them as well;
+/// every link is excluded because a symbolic link or a junction can loop or lead out of the root. A link is an entry with a link target,
+/// so a cloud-sync placeholder or a deduplicated file, which Windows marks with the reparse-point attribute and which has no link target,
+/// is walked like any other file; <see cref="FileSystemLinkProbe"/> tells the two apart. A file that a cloud provider keeps online only is listed
+/// from its metadata and never opened, so its fingerprint is zero and the walk downloads nothing. Enumeration problems such as a directory
+/// that disappears mid-walk are contained and reported at debug level, so a walk does not throw for file-system races.
 /// </remarks>
 internal sealed class FileSnapshotWalker
 {
@@ -24,13 +25,13 @@ internal sealed class FileSnapshotWalker
 	// Enumeration options for a literal (wildcard-free) filter that recurses: the filter is not a wildcard, so the
 	// walk enumerates every file and the specification's own matcher selects the copies. The options mirror the
 	// per-specification options so a recursive literal walk and a recursive wildcard walk skip the same
-	// inaccessible and reparse-point entries.
+	// inaccessible entries, and the same links through the predicates of EnumerateFiles.
 	private static readonly EnumerationOptions s_recursiveLiteralEnumerationOptions = new()
 	{
 		IgnoreInaccessible = true,
 		RecurseSubdirectories = true,
 		ReturnSpecialDirectories = false,
-		AttributesToSkip = FileAttributes.ReparsePoint,
+		AttributesToSkip = 0,
 	};
 
 	private readonly ILogger _logger;
@@ -73,9 +74,10 @@ internal sealed class FileSnapshotWalker
 				IgnoreInaccessible = true,
 				RecurseSubdirectories = specification.IncludeSubdirectories,
 				ReturnSpecialDirectories = false,
-				// Hidden and system files are captured because the file-system watcher observes them; reparse points
-				// are skipped so the walk cannot escape the root folder through symbolic links or junctions.
-				AttributesToSkip = FileAttributes.ReparsePoint,
+				// Hidden and system files are captured because the file-system watcher observes them. No attribute is skipped:
+				// the predicates of EnumerateFiles skip the links, so the walk cannot escape the root folder through symbolic
+				// links or junctions while a placeholder of a cloud-sync provider stays in.
+				AttributesToSkip = 0,
 			};
 		}
 	}
@@ -125,9 +127,9 @@ internal sealed class FileSnapshotWalker
 		{
 			FileAttributes attributes = File.GetAttributes(normalizedPath);
 
-			// Reparse points (symbolic links and junctions) are excluded from the tracked snapshot on every
-			// read path, matching the walk's AttributesToSkip filter, so a tracked entry agrees with a later full walk.
-			if ((attributes & FileAttributes.ReparsePoint) != 0)
+			// Links (symbolic links and junctions) are excluded from the tracked snapshot on every read path, matching the
+			// walk, so a tracked entry agrees with a later full walk. A placeholder of a cloud-sync provider has no link target, so it is tracked.
+			if (FileSystemLinkProbe.IsLink(normalizedPath, attributes))
 				return false;
 
 			if ((attributes & FileAttributes.Directory) != 0)
@@ -146,7 +148,10 @@ internal sealed class FileSnapshotWalker
 
 			var fileInfo = new FileInfo(normalizedPath);
 
-			entry = ReadFileEntry(normalizedPath, fileInfo.LastWriteTimeUtc.Ticks, fileInfo.Length);
+			entry =
+				OnlineOnlyProbe.IsOnlineOnly(attributes)
+					? new FileSnapshotEntry(IsDirectory: false, LastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks, Length: fileInfo.Length, ContentFingerprint: 0)
+					: ReadFileEntry(normalizedPath, fileInfo.LastWriteTimeUtc.Ticks, fileInfo.Length);
 
 			return true;
 		}
@@ -260,12 +265,23 @@ internal sealed class FileSnapshotWalker
 
 		return new FileSystemEnumerable<WalkedFile>(
 			_rootFolderPath,
-			static (ref FileSystemEntry entry) => new WalkedFile(entry.ToFullPath(), entry.Length, entry.LastWriteTimeUtc.UtcTicks),
+
+			static (ref FileSystemEntry entry) =>
+				new WalkedFile(
+					Path: entry.ToFullPath(),
+					Length: entry.Length,
+					LastWriteUtcTicks: entry.LastWriteTimeUtc.UtcTicks,
+					IsOnlineOnly: OnlineOnlyProbe.IsOnlineOnly(entry.Attributes)
+				),
+
 			enumerationOptions
 		)
 		{
 			ShouldIncludePredicate = (ref FileSystemEntry entry) =>
-				!entry.IsDirectory && FileSystemName.MatchesSimpleExpression(filter, entry.FileName, ignoreCase),
+				!entry.IsDirectory && FileSystemName.MatchesSimpleExpression(filter, entry.FileName, ignoreCase) && !FileSystemLinkProbe.IsLink(ref entry),
+
+			// A link to a folder is not entered, so the walk cannot loop or leave the root.
+			ShouldRecursePredicate = static (ref FileSystemEntry entry) => !FileSystemLinkProbe.IsLink(ref entry),
 		};
 	}
 
@@ -298,6 +314,7 @@ internal sealed class FileSnapshotWalker
 				normalizedPath,
 				lastWriteUtcTicks: file.LastWriteUtcTicks,
 				length: file.Length,
+				isOnlineOnly: file.IsOnlineOnly,
 				fingerprintCache
 			);
 		}
@@ -317,6 +334,7 @@ internal sealed class FileSnapshotWalker
 		string normalizedPath,
 		long lastWriteUtcTicks,
 		long length,
+		bool isOnlineOnly,
 		FingerprintCache? fingerprintCache
 	)
 	{
@@ -337,11 +355,15 @@ internal sealed class FileSnapshotWalker
 				return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: heldFingerprint);
 		}
 
+		// Opening a file that the provider keeps online only would download it, so the entry rests on its metadata alone.
+		if (isOnlineOnly)
+			return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: 0);
+
 		return ReadFileEntry(normalizedPath, lastWriteUtcTicks, length);
 	}
 
 	/// <summary>One file as the enumeration reports it, before its content fingerprint is read.</summary>
-	private readonly record struct WalkedFile(string Path, long Length, long LastWriteUtcTicks);
+	private readonly record struct WalkedFile(string Path, long Length, long LastWriteUtcTicks, bool IsOnlineOnly);
 
 	/// <summary>Opens one file and builds its snapshot entry with a compact content fingerprint.</summary>
 	/// <param name="normalizedPath">The normalized file path.</param>

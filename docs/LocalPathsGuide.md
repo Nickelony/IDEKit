@@ -3,8 +3,8 @@
 `Nickelony.Toolkit.LocalPaths` gives a local file-system path one spelling and one identity, so every part of an
 application agrees on which paths are the same file. It normalizes a path, compares two paths by a case rule the host
 chooses, tests whether a path lies below a folder, finds the casing of a path on disk, and converts a path to a `file:`
-URI and back. It also names a document that is not a file by URI. This guide owns the case policy, the identity rule,
-the URI rules and the document identity. The package references nothing, so a host with no editor takes it as it is.
+URI and back. It tells a link from the other entries of a folder, and it names a document that is not a file by URI. This
+guide owns the case policy, the identity rule, the link test, the URI rules and the document identity. The package references nothing, so a host with no editor takes it as it is.
 
 ## Example
 
@@ -91,6 +91,34 @@ string entry = LocalPathResolver.Uncached.ResolveEntry(Path.Combine(projectFolde
 - **`Uncached` sees every change and is safe to share.** `new LocalPathResolver()` lists each folder once and keeps the
   listing, so it never sees a file created after that, and it is not safe to share between threads. Use one for a
   phase that writes no file.
+
+## Links
+
+A walk over a folder skips a symbolic link or a junction, because a link can loop or lead out of the root, and it
+cannot test the reparse-point attribute alone. Windows sets that attribute on entries that read as ordinary files and
+folders and have no link target, such as a placeholder of a cloud-sync provider (OneDrive files on demand) and a
+deduplicated file, and a process in the expose mode of the placeholder compatibility setting sees every file and
+folder of a synced folder with it. `FileSystemLinkProbe` reads the link target of an entry that carries the attribute
+and nothing else, so a walk skips the links and lists the placeholders. Here `folder` is the folder to walk:
+
+```csharp
+using System.IO.Enumeration;
+using Nickelony.Toolkit.LocalPaths;
+
+var options = new EnumerationOptions { AttributesToSkip = 0, RecurseSubdirectories = true };
+
+IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref FileSystemEntry entry) => entry.ToFullPath(), options)
+{
+    ShouldIncludePredicate = static (ref FileSystemEntry entry) => !entry.IsDirectory && !FileSystemLinkProbe.IsLink(ref entry),
+    ShouldRecursePredicate = static (ref FileSystemEntry entry) => !FileSystemLinkProbe.IsLink(ref entry),
+};
+```
+
+- **An entry without the attribute costs no call.** The probe answers `false` from the attributes of the entry.
+- **Reading a link target never reads content.** It opens the entry itself, so a placeholder stays online only.
+- **A link target that cannot be read counts as a link.** A walk skips what it cannot show to be an ordinary entry.
+- **A path form takes the attributes the caller read.** `IsLink(path, attributes)` serves a caller that read them to
+  tell a folder from a file, so the probe reads none again.
 
 ## File URIs
 

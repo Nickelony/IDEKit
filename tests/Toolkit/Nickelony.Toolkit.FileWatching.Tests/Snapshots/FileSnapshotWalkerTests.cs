@@ -171,6 +171,42 @@ public sealed class FileSnapshotWalkerTests
 	}
 
 	[TestMethod]
+	[DataRow("*.txt")]
+	[DataRow("target.txt")]
+	public void Walk_DoesNotEnterAFolderLinkAndReadsTheFilesBehindItOnce(string filter)
+	{
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
+
+		string target = Path.Combine(folder.Path, "target");
+		Directory.CreateDirectory(target);
+
+		File.WriteAllText(Path.Combine(target, "target.txt"), "one");
+
+		if (!TestLinks.TryCreateFolderLink(Path.Combine(folder.Path, "link"), target))
+			Assert.Inconclusive("The session may create neither a symbolic link nor a junction.");
+
+		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification(filter, IncludeSubdirectories: true));
+
+		Assert.AreEqual(LocalPath.Normalize(Path.Combine(target, "target.txt")), Assert.ContainsSingle(walker.Walk(CancellationToken.None).Keys));
+	}
+
+	[TestMethod]
+	public void Walk_SkipsALinkToAFile()
+	{
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
+
+		string target = Path.Combine(folder.Path, "target.txt");
+		File.WriteAllText(target, "one");
+
+		if (!TestLinks.TryCreateFileLink(Path.Combine(folder.Path, "link.txt"), target))
+			Assert.Inconclusive("The session may not create a symbolic link.");
+
+		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: true));
+
+		Assert.AreEqual(LocalPath.Normalize(target), Assert.ContainsSingle(walker.Walk(CancellationToken.None).Keys));
+	}
+
+	[TestMethod]
 	public void TryCreateEntry_FingerprintsTheContentOfAFile()
 	{
 		using var folder = new TemporaryDirectory("SnapshotWalker_");

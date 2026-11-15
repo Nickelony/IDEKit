@@ -41,6 +41,7 @@ string uri = FileUriConversion.FromPath(@"C:\Maps\Level 1.map");                
 
 - **Identity.** What counts as the same file, and why a path must be fully qualified, is in the [identity rule](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#the-identity-rule).
 - **Comparison.** Compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`; the [case policy](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#the-case-policy) says why every component shares one.
+- **Links.** `FileSystemLinkProbe` tells a symbolic link or a junction from a cloud-sync placeholder, which carries the same reparse-point attribute and has no link target; the [link test](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#links) has the example.
 - **URIs.** Which `file:` URIs convert to a local path is in the [file URI rules](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#file-uris).
 - **Documents.** A `DocumentUri` names a file, an unsaved buffer or any other document, and a `DocumentIdentityPolicy` decides which spellings are one document and which volumes are case-sensitive; the [document identity rules](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#document-identity) have the example.
 
