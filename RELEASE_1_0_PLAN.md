@@ -66,6 +66,7 @@ and the executor writes the design into the guide that owns the topic.
 | D21 | THEMING-4, THEMING-7, V2-3, V2-7 and the whole of UNDO-1 land at the start of phase 9, before its review (owner decision of 2026-11-14). | Each changes a published member, so after 1.0 it waits for a major version: the key renames break host themes, COLOR-1 needs the neutral color type, and the undo history replaces two public undo models (the tree list's `UndoHistory` and `WorkspaceEditHistory`) and renames the command runner's `UndoScopeFactory` to `UndoGroupFactory`, which stays as the seam. |
 | D22 | EDITOR-110, KEYS-37, EDITOR-206, WS-68, EDITOR-233, THEMING-8, EDITOR-214, THEMING-6, INTEL-53, WINDOW-1, WS-67, MSGBOX-3, COLOR-1, DOCKING-1, TREELIST-14, TREELIST-15, V2-12 and V2-13 land in phase 9 before its review; CONTROLS-3 leaves the plan; AvalonDock 5.0.2 is allowed now, before it is two weeks old (owner decisions of 2026-11-15). | EDITOR-110 replaces a published hook typed to the completion window of AvaloniaEdit, KEYS-37 changes what a key stroke is, and TREELIST-14 proves that the solution view of TREELIST-13 can come later without a break. The others are what a host meets first: Tomb Editor waits on WS-68, WINDOW-1, MSGBOX-3, COLOR-1 and DOCKING-1, and a user of a modern editor expects the jump history, the transforms, the character marks and imported themes. TombIDE hides entries that the globs of the file tree cannot express (TREELIST-15), and the drag and drop and color packages take names that hide no engine type (V2-12, V2-13). `Nickelony.Toolkit.SpacedPanels.Wpf` keeps a name that says what it holds, and the input controls of CONTROLS-1 ship later as packages named for what a reader looks for. |
 | D23 | The regional reviewers of 9.1 also compare each area with the products and libraries that lead it, and 9.4 reads the public surface with a reviewer per family and a cross-cutting one; both act on High and Medium findings, on a Low only when it is cheap hygiene, and on a rename or move only when the gain is objective (owner decision of 2026-11-15). | The owner wants best-in-class implementations and a library set that a newcomer navigates at a glance. A comparison names where an area falls short of the documented behavior of the products that lead it, which is a finding, and where it does better, which the package readme can say. One reviewer cannot read the whole public surface closely, and consistency across the families needs a reader of its own. A finding that rests on taste, which another reviewer could reverse, is rejected with its reason; churn is accepted when the improvement is clear and objective, such as a name that misleads, one concept with two words, or a type in a namespace that does not hold its kind. |
+| D24 | The documentation guidelines of the proposal of 2026-11-15 are adopted: a summary on every public and protected member that states what its name does not, with `CS1591` enforced once phase 10 has written them; length aims in words per element instead of lines; the banned-phrase table as decided; typed lists and no inline emphasis in `///`; the serial comma; one summary opening per member kind; guides split by task. Haiku reworks the docs unless Sonnet objectively wins a blind pilot that Opus grades (owner decisions of 2026-11-15). | A NuGet reader sees only the signature, so each public member needs the fact the signature does not carry; an aim in lines changes its meaning when the width moves to 120 columns; several bans caught honest uses; DocFX drops the items of an untyped list; and the docs are many, so the cheaper model takes the pass unless the pilot shows it loses readability or facts. |
 
 ## 4. Phases
 
@@ -1082,9 +1083,16 @@ renamed or moved public member joins the break list of 10.4.
 
 ### Phase 10 - Documentation and release
 
-- [ ] **10.1 (REPO-37, REPO-10)** The `///` pass over every block past the length aim, at the 120-column
-  width.
-- [ ] **10.2** Every guide and readme read against the code once more.
+- [ ] **10.1 (REPO-37, REPO-10)** The documentation pass under D24. The 120-column width and an owner format
+  pass come first, so each block wraps once. Then a blind pilot: a Haiku agent and a Sonnet agent each rework
+  one region, and an Opus reviewer grades both on readability and on the facts kept; the winner reworks every
+  XML doc, inline comment and page by region from the report worklists, one package or page per commit,
+  splitting the large guides by task and giving every public and protected member its summary. A fact leaves a
+  member only for the guide that states it, wording and layout never share a commit, and `CS1591` is enforced
+  when the pass ends.
+- [ ] **10.2** Every doc that 10.1 changed is checked against the code by a Sonnet or Opus reviewer per family,
+  then one reader per region samples the pages and comments for awkward text, and every guide and readme is read
+  against the code once more.
 - [ ] **10.3** The owner's format pass over the whole tree.
 - [ ] **10.4** The tomb-gate4 migration from the break list.
 - [ ] **10.5 (REPO-14)** Repack the local feed and spot-check.
