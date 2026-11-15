@@ -201,10 +201,18 @@ public sealed class LatestRequestGate
 	/// <returns>
 	/// The outcome of the run:
 	/// <list type="bullet">
-	/// <item><see cref="RequestOutcome.Completed"/> when the result was applied;</item>
-	/// <item><see cref="RequestOutcome.RejectedByCurrentState"/> when <paramref name="canApply"/> rejected the result;</item>
-	/// <item><see cref="RequestOutcome.Canceled"/> when the caller token or <see cref="CancelPendingRequest()"/> canceled the work;</item>
-	/// <item><see cref="RequestOutcome.Superseded"/> when a newer request or <see cref="Invalidate()"/> replaced it.</item>
+	/// <item><description><see cref="RequestOutcome.Completed"/> when the result was applied.</description></item>
+	/// <item>
+	/// <description><see cref="RequestOutcome.RejectedByCurrentState"/> when <paramref name="canApply"/> rejected the result.</description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="RequestOutcome.Canceled"/> when the caller token or <see cref="CancelPendingRequest()"/> canceled the work.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description><see cref="RequestOutcome.Superseded"/> when a newer request or <see cref="Invalidate()"/> replaced it.</description>
+	/// </item>
 	/// </list>
 	/// </returns>
 	/// <exception cref="ArgumentNullException">

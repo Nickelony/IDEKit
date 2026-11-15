@@ -65,10 +65,10 @@ public sealed class HoverControllerHooks
 	/// <para>
 	/// Evaluations the controller discards do not invoke the callback and end without a display decision:
 	/// <list type="bullet">
-	/// <item>A result or a failure fallback that a newer evaluation, a cancellation, or an invalidation superseded.</item>
-	/// <item>A result or a failure fallback rejected by the pointer or context-version check.</item>
-	/// <item>An evaluation that concludes after disposal.</item>
-	/// <item>A failure raised before a hovered offset was resolved.</item>
+	/// <item><description>A result or a failure fallback that a newer evaluation, a cancellation, or an invalidation superseded.</description></item>
+	/// <item><description>A result or a failure fallback rejected by the pointer or context-version check.</description></item>
+	/// <item><description>An evaluation that concludes after disposal.</description></item>
+	/// <item><description>A failure raised before a hovered offset was resolved.</description></item>
 	/// </list>
 	/// </para>
 	/// <para>

@@ -12,14 +12,17 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <para>
 /// The lines keep their indentation relative to each other. Their common indentation is the smallest
 /// of the lines after the first one, and of the first one when it starts with whitespace, because a block copied from the middle of a line has lost
-/// the indentation of its first line. The block then takes the target indentation, which is:
+/// the indentation of its first line. The block then takes a target indentation that depends on the caret:
 /// </para>
 /// <list type="bullet">
-/// <item>the whitespace before the caret, when only whitespace precedes the caret on its line;</item>
-/// <item>the indentation of the line, when code precedes the caret;</item>
+/// <item><description>When only whitespace precedes the caret on its line, the target is that whitespace.</description></item>
+/// <item><description>When code precedes the caret, the target is the indentation of the line.</description></item>
 /// <item>
-/// at the start of a line, the indentation of the line that the block pushes down when the paste ends with a line break, otherwise the indentation
-/// that <see cref="PasteReindentRequest.IndentationPolicy"/> gives the line, otherwise the indentation of the line above.
+/// <description>
+/// At the start of a line, the target is the indentation of the line that the block
+/// pushes down when the paste ends with a line break; otherwise, the indentation that <see cref="PasteReindentRequest.IndentationPolicy"/>
+/// gives the line; otherwise, the indentation of the line above.
+/// </description>
 /// </item>
 /// </list>
 /// <para>
