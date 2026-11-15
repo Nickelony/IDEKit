@@ -1,13 +1,11 @@
-using Nickelony.Toolkit.FuzzyMatching;
-
-namespace Nickelony.Toolkit.QuickPick;
+namespace Nickelony.Toolkit.FuzzyMatching;
 
 /// <summary>Cuts the text of a row into the bold and plain runs that its highlight ranges mark, for a host that draws its own list.</summary>
 public static class HighlightSplitter
 {
 	/// <summary>Cuts a text into runs at the edges of the highlight ranges, each run marked bold or not.</summary>
 	/// <param name="text">The text to cut.</param>
-	/// <param name="highlights">The ranges to draw bold, ascending, such as <see cref="QuickPickItem.LabelHighlights"/>.</param>
+	/// <param name="highlights">The ranges to draw bold, ascending, such as the label highlights of a quick pick item.</param>
 	/// <returns>The runs in order, which together hold the whole text. An empty text has no run.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="highlights"/> is <see langword="null"/>.</exception>
 	/// <remarks>

@@ -421,8 +421,8 @@ Toolkit settings packages:
 
 Toolkit quick-pick packages:
   Toolkit.QuickPick                     -> Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Toolkit.LocalPaths (UI-framework-neutral)
-  Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.Theming.Wpf (WPF)
-  Toolkit.QuickPick.Avalonia            -> Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.Theming.Avalonia, Avalonia
+  Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Toolkit.Theming.Wpf (WPF)
+  Toolkit.QuickPick.Avalonia            -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Toolkit.Theming.Avalonia, Avalonia
   Toolkit.QuickPick.Files               -> Toolkit.FileEnumeration, Toolkit.FileWatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   Toolkit.QuickPick.Commands            -> Toolkit.Commands, Toolkit.QuickPick
 

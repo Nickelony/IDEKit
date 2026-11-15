@@ -155,7 +155,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.FuzzyMatching", []),
 		("Toolkit.Colors", []),
 		("Toolkit.QuickPick", ["Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.Theming.{Engine}"]),
+		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.DragDrop", []),

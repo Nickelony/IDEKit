@@ -663,8 +663,8 @@ presenter takes optional `QuickPickPresenterHooks`, and a host reaches the box t
   `QuickPickAcceptRequest.OpensToSide`, and Esc ends the session. A click on a row accepts it, with `OpensToSide` when Ctrl
   is held. On macOS the Avalonia presenter reads Cmd for both.
 - **The rows.** The matched characters of the label and of the description are bold. A host that draws its own list
-  reads `QuickPickRow.AccessibleName` for the text a screen reader announces and `HighlightSplitter.Split` for the
-  bold and plain runs of a text. The description, the detail, the trailing text, the separators and the empty row are
+  reads `QuickPickRow.AccessibleName` for the text a screen reader announces and `HighlightSplitter.Split` of
+  `Nickelony.Toolkit.FuzzyMatching` for the bold and plain runs of a text. The description, the detail, the trailing text, the separators and the empty row are
   drawn at reduced opacity, and a disabled item is dimmed as a whole.
 - **The hooks.** `ResolveIcon` maps the `IconKey` of an item to an image for the default row. A hook that throws
   leaves the row without an icon, and `ReportFault` receives the exception.

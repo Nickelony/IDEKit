@@ -89,3 +89,5 @@ Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Kind.get -> Nickelony.Toolkit.Fuz
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.FuzzyMatchExtent(Nickelony.Toolkit.FuzzyMatching.MatchRange label, Nickelony.Toolkit.FuzzyMatching.MatchRange description) -> void
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.FuzzyMatch(int score, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! labelRanges, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! descriptionRanges) -> void
 Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>.Compare(T? left, T? right) -> int
+Nickelony.Toolkit.FuzzyMatching.HighlightSplitter
+static Nickelony.Toolkit.FuzzyMatching.HighlightSplitter.Split(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! highlights) -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!

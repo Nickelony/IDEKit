@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.FuzzyMatching;
+
 #if AVALONIA
 using IconImage = Avalonia.Media.IImage;
 

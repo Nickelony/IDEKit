@@ -1,6 +1,4 @@
-using Nickelony.Toolkit.FuzzyMatching;
-
-namespace Nickelony.Toolkit.QuickPick.Tests;
+namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
 [TestClass]
 public sealed class HighlightSplitterTests
