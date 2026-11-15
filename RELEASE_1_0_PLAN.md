@@ -1061,17 +1061,18 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.26 (V2-12, V2-13)** `Nickelony.Toolkit.DragDrop` becomes `Nickelony.Toolkit.DragAndDrop` and
   `Nickelony.Toolkit.Colors` becomes `Nickelony.Toolkit.ColorSpaces`, after the lanes of 9.10, 9.14, 9.21 and
   9.23 merge and before 9.15 and 9.22 start. Status: `a1ab96558`, `0c5588fe5` (gate m81).
-- [ ] **9.27 (TREELIST-16, TREELIST-17, TREELIST-18)** The tree list: a UI Automation search of the Avalonia
-  explorer returns while the filter shows rows (a time-boxed investigation first), the filter box covers no row,
-  and the controller keeps the thread promise of its docs or the docs say what it does.
-- [ ] **9.28 (KEYS-49, COLOR-4)** Keyboard focus leaves a key capture box on Tab, and a screen reader names each
-  channel of the color picker.
+- [x] **9.27 (TREELIST-16, TREELIST-17, TREELIST-18)** The tree list: a UI Automation search of the Avalonia
+  explorer returns while the filter shows rows (a time-boxed investigation first), the filter box covers no
+  row, and the controller keeps the thread promise of its docs or the docs say what it does. Status:
+  9ab971c46, 6ae05ff80, d962ea0ac (gate m86); the Avalonia hang was our peer parents.
+- [x] **9.28 (KEYS-49, COLOR-4)** Keyboard focus leaves a key capture box on Tab, and a screen reader names
+  each channel of the color picker. Status: 7e277f810, 8de16409c (gate m86).
 - [ ] **9.29 (REPO-45, REPO-47, UNDO-11)** The samples start with the default layout when the remembered one
   cannot be read, Edit > Undo follows the focus into the explorer, and the scroll budget test judges against its
   own baseline.
-- [ ] **9.30 (INTEL-57)** One shape of a diagnostics set.
-- [ ] **9.31 (EDITOR-235)** A code lens draws at a scale of the editor font, 0.9 by default, and sits centered in
-  its row in every binding.
+- [x] **9.30 (INTEL-57)** One shape of a diagnostics set. Status: 28cddef8e, 713ee3af1 (gate m86).
+- [x] **9.31 (EDITOR-235)** A code lens draws at a scale of the editor font, 0.9 by default, and sits centered
+  in its row in every binding. Status: c07e7fcb0 (gate m86).
 - [ ] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
