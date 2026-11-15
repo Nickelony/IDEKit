@@ -2,7 +2,9 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
-/// <summary>Keeps the layouts that a host saved under a name, so a person saves the current arrangement, switches to another and deletes one by name.</summary>
+/// <summary>
+/// Keeps the layouts that a host saved under a name, so a person saves the current arrangement, switches to another and deletes one by name.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A layout is the editor area as the <see cref="EditorLayout"/> captured it plus the state of the panels as the adapter of the docking library
@@ -63,7 +65,6 @@ public sealed class DockingLayoutStore
 	public DockingNamedLayout? Find(string name)
 	{
 		ArgumentNullException.ThrowIfNull(name);
-
 		return IndexOf(name.Trim()) is >= 0 and var index ? _layouts[index] : null;
 	}
 
@@ -72,7 +73,9 @@ public sealed class DockingLayoutStore
 	/// <param name="editors">The editor area, as <see cref="EditorLayout.Capture"/> returned it.</param>
 	/// <param name="panels">The state of the panels, as the adapter of the library returned it.</param>
 	/// <returns>The saved layout, whose name keeps the case of <paramref name="name"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="name"/>, <paramref name="editors"/> or <paramref name="panels"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="name"/>, <paramref name="editors"/> or <paramref name="panels"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="name"/> holds no character other than white space.</exception>
 	public DockingNamedLayout Save(string name, EditorLayoutState editors, string panels)
 	{
@@ -132,7 +135,9 @@ public sealed class DockingLayoutStore
 	/// The layout for the host to apply: the one that has the name, or what was last saved for the default layout, which is <see langword="null"/>
 	/// when none was and the host then opens its defaults.
 	/// </param>
-	/// <returns><see langword="true"/> when the name is <see langword="null"/> or names a layout; otherwise, <see langword="false"/>, and nothing changes.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the name is <see langword="null"/> or names a layout; otherwise, <see langword="false"/>, and nothing changes.
+	/// </returns>
 	public bool TrySwitch(string? name, out DockingNamedLayout? layout)
 	{
 		if (name is null)
@@ -184,15 +189,19 @@ public sealed class DockingLayoutStore
 		return true;
 	}
 
-	/// <summary>Reads what the store holds as plain records, which a host saves with its own serializer and hands to the constructor at its next start.</summary>
+	/// <summary>
+	/// Reads what the store holds as plain records, which a host saves with its own serializer and hands to the constructor at its next start.
+	/// </summary>
 	/// <returns>The saved layouts, the default layout and the name of the layout in force.</returns>
-	public DockingLayoutStoreState Capture() =>
-		new()
+	public DockingLayoutStoreState Capture()
+	{
+		return new DockingLayoutStoreState
 		{
 			Layouts = [.. _layouts],
 			Default = _default,
 			ActiveName = _activeName,
 		};
+	}
 
 	private int IndexOf(string name) => _layouts.FindIndex(layout => string.Equals(layout.Name, name, StringComparison.OrdinalIgnoreCase));
 

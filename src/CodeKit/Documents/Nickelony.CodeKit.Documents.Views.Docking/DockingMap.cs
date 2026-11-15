@@ -95,7 +95,9 @@ public sealed class DockingMap
 		Bind(_areas, area, key);
 	}
 
-	/// <summary>Drops every pair, which an adapter does when its library replaced the whole arrangement and so none of the objects it knew is shown.</summary>
+	/// <summary>
+	/// Drops every pair, which an adapter does when its library replaced the whole arrangement and so none of the objects it knew is shown.
+	/// </summary>
 	/// <remarks>
 	/// The next reconcile then finds every group and floating area without a library object, and keeps each at its place in the layout instead of
 	/// reading the missing object as a close.

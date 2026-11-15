@@ -9,7 +9,9 @@ using AvalonDock.Serializer.Xml;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 
-/// <summary>Holds the panels of an application as anchorables around the editor area, and saves and restores them through the serializer of AvalonDock.</summary>
+/// <summary>
+/// Holds the panels of an application as anchorables around the editor area, and saves and restores them through the serializer of AvalonDock.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A panel stands on the edge its <see cref="DockedPanel.Side"/> names until a person moves it. The frame is a row of the left pane, the center and

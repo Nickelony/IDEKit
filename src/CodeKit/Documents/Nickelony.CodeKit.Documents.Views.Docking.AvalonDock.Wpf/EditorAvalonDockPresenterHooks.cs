@@ -6,7 +6,9 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// <summary>The host's answers that an <see cref="EditorAvalonDockPresenter"/> needs to show a tab as a document of AvalonDock.</summary>
 public sealed class EditorAvalonDockPresenterHooks
 {
-	/// <summary>Gives the text of the tab of a document, which the presenter reads again on <see cref="EditorAvalonDockPresenter.Refresh"/>.</summary>
+	/// <summary>
+	/// Gives the text of the tab of a document, which the presenter reads again on <see cref="EditorAvalonDockPresenter.Refresh"/>.
+	/// </summary>
 	public required Func<EditorTab, string> TitleOf { get; init; }
 
 	/// <summary>

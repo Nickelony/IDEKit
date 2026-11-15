@@ -45,7 +45,9 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	/// <summary>Tells the presenter about a window that the target made, so the host attaches what it keeps on its windows.</summary>
 	internal Action<LayoutFloatingWindowControl>? WindowCreated { get; set; }
 
-	/// <summary>Whether a call of <see cref="Realize"/> is running, which tells the handlers of the library events to let its own edits through.</summary>
+	/// <summary>
+	/// Whether a call of <see cref="Realize"/> is running, which tells the handlers of the library events to let its own edits through.
+	/// </summary>
 	internal bool IsRealizing { get; private set; }
 
 	/// <summary>The number of tabs that the target keeps a document for.</summary>
@@ -95,7 +97,9 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		}
 	}
 
-	/// <summary>Gives each document the title and the markers that the host answers now, which a change of a tab that the layout does not report needs.</summary>
+	/// <summary>
+	/// Gives each document the title and the markers that the host answers now, which a change of a tab that the layout does not report needs.
+	/// </summary>
 	internal void Refresh(IEnumerable<EditorTab> tabs, DockingMap map)
 	{
 		foreach (EditorTab tab in tabs)

@@ -168,7 +168,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// <returns><see langword="true"/> when the panel exists and is shown; otherwise, <see langword="false"/>.</returns>
 	public bool IsPanelVisible(string id) => _panels.IsVisible(id);
 
-	/// <summary>Reads where each panel stands, how much room it takes, whether it floats and whether it is shown, in the format of AvalonDock.</summary>
+	/// <summary>
+	/// Reads where each panel stands, how much room it takes, whether it floats and whether it is shown, in the format of AvalonDock.
+	/// </summary>
 	/// <returns>
 	/// The text that AvalonDock writes for its layout, which a host saves and hands to <see cref="RestorePanels"/> at its next start. It names the
 	/// document panes too, and a restore ignores them.
