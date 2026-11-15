@@ -497,6 +497,7 @@ public sealed class SolutionViewSpikeTests
 			Controller = new TreeListController<SolutionItem, SolutionKey>(
 				Source,
 				hooks: new TreeListControllerHooks<SolutionItem> { DescribeItem = item => item.Describe() },
+				dispatcher: new SynchronizationContextDispatcher(),
 				reportFault: Faults.Add
 			);
 
@@ -530,7 +531,7 @@ public sealed class SolutionViewSpikeTests
 		public string[] Labels() => [.. Controller.GetRows(0, Controller.RowCount).Select(row => row.Descriptor.Label)];
 
 		public Task WaitForRowsAsync(params string[] expected) =>
-			TestPolling.UntilAsync(() => Labels().SequenceEqual(expected), TestPolling.DefaultTimeout, $"Expected rows [{string.Join(", ", expected)}] but saw [{string.Join(", ", Labels())}].");
+			TestPolling.UntilOnCallerContextAsync(() => Labels().SequenceEqual(expected), TestPolling.DefaultTimeout, $"Expected rows [{string.Join(", ", expected)}] but saw [{string.Join(", ", Labels())}].");
 
 		// Presses a row, drags the selection and drops it on another row, the way a window does, and waits for the transfer.
 		public async Task<TransferResult> DropSelectionAsync(int row, int target)

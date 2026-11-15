@@ -29,14 +29,14 @@ public sealed class TreeListDragCoordinatorDeferredTests
 	);
 	}
 
-	// The answer resumes on a pool thread when the test has no synchronization context, so the test waits for what it shows.
-	private static void WaitFor(Func<bool> condition) =>
-		Assert.IsTrue(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(5.0)), "The expected state did not arrive.");
+	// The answer returns to the thread of the test through its synchronization context, so the wait yields that thread instead of blocking it.
+	private static Task WaitForAsync(Func<bool> condition) =>
+		TestPolling.UntilOnCallerContextAsync(condition, TestPolling.DefaultTimeout, "The expected state did not arrive.");
 
 	private static Task SettleAsync() => Task.Delay(150);
 
 	[TestMethod]
-	public void ADeferredDecision_RefusesTheDropAtFirst_AndShowsTheAnswerOnceItArrives()
+	public async Task ADeferredDecision_RefusesTheDropAtFirst_AndShowsTheAnswerOnceItArrives()
 	{
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
@@ -53,7 +53,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		Assert.AreEqual("Reading the folder", coordinator.State.Hint);
 
 		answer.SetResult(DropDecision.Accept(TransferEffects.Move) with { Hint = "Move into docs" });
-		WaitFor(() => coordinator.State.IsAccepted);
+		await WaitForAsync(() => coordinator.State.IsAccepted);
 
 		Assert.AreEqual(DropIndicatorKind.Item, coordinator.State.Indicator);
 		Assert.AreEqual(0, coordinator.State.IndicatorIndex);
@@ -62,7 +62,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 	}
 
 	[TestMethod]
-	public void ThePolicy_IsAskedOnceForAPositionHoweverLongThePointerRestsOnIt()
+	public async Task ThePolicy_IsAskedOnceForAPositionHoweverLongThePointerRestsOnIt()
 	{
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
@@ -80,7 +80,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		_ = Over(coordinator, row: 0);
 
 		answer.SetResult(DropDecision.Accept(TransferEffects.Move));
-		WaitFor(() => coordinator.State.IsAccepted);
+		await WaitForAsync(() => coordinator.State.IsAccepted);
 
 		_ = Over(coordinator, row: 0);
 
@@ -170,7 +170,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		_policy.DecideAnswer = _ => DropDecision.Defer(_ => Task.FromResult(DropDecision.Accept(TransferEffects.Copy)));
 
 		_ = Over(coordinator, row: 0);
-		WaitFor(() => coordinator.State.IsAccepted);
+		await WaitForAsync(() => coordinator.State.IsAccepted);
 
 		DropResult result = coordinator.HandleDrop(
 			payload: ExternalFiles(),
@@ -185,7 +185,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 	}
 
 	[TestMethod]
-	public void AnAnswerThatFails_IsShownAsARefusalAndReported()
+	public async Task AnAnswerThatFails_IsShownAsARefusalAndReported()
 	{
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
@@ -196,14 +196,14 @@ public sealed class TreeListDragCoordinatorDeferredTests
 
 		_ = Over(coordinator, row: 0);
 		answer.SetException(new IOException("The file is gone."));
-		WaitFor(() => coordinator.State.Hint == "The file is gone.");
+		await WaitForAsync(() => coordinator.State.Hint == "The file is gone.");
 
 		Assert.IsFalse(coordinator.State.IsAccepted);
 		Assert.HasCount(1, _faults);
 	}
 
 	[TestMethod]
-	public void AnAnswerThatDefersAgain_IsRefused()
+	public async Task AnAnswerThatDefersAgain_IsRefused()
 	{
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
@@ -211,13 +211,13 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		_policy.DecideAnswer = _ => DropDecision.Defer(_ => Task.FromResult(DropDecision.Defer(_ => new TaskCompletionSource<DropDecision>().Task)));
 
 		_ = Over(coordinator, row: 0);
-		WaitFor(() => coordinator.State.Hint is not null);
+		await WaitForAsync(() => coordinator.State.Hint is not null);
 
 		Assert.IsFalse(coordinator.State.IsAccepted);
 	}
 
 	[TestMethod]
-	public void AnAnswerWithAnEffectTheSourceDoesNotAllow_IsRefused()
+	public async Task AnAnswerWithAnEffectTheSourceDoesNotAllow_IsRefused()
 	{
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
@@ -225,7 +225,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 		_policy.DecideAnswer = _ => DropDecision.Defer(_ => Task.FromResult(DropDecision.Accept(TransferEffects.Link)));
 
 		_ = Over(coordinator, row: 0);
-		WaitFor(() => coordinator.State.Hint is not null);
+		await WaitForAsync(() => coordinator.State.Hint is not null);
 
 		Assert.IsFalse(coordinator.State.IsAccepted);
 	}

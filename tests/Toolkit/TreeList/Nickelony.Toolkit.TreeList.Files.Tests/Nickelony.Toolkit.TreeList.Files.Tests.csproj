@@ -16,7 +16,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\..\TestSupport\FakePumpedUiThread.cs" Link="TestSupport\FakePumpedUiThread.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
+		<Compile Include="..\..\..\TestSupport\OwnerThreadTestClassAttribute.cs" Link="TestSupport\OwnerThreadTestClassAttribute.cs" />
+		<Compile Include="..\..\..\TestSupport\OwnerThreadTestMethodAttribute.cs" Link="TestSupport\OwnerThreadTestMethodAttribute.cs" />
 		<Compile Include="..\..\..\TestSupport\RecordingFileWatcherFactory.cs" Link="TestSupport\RecordingFileWatcherFactory.cs" />
 		<Compile Include="..\..\..\TestSupport\StubFileWatcher.cs" Link="TestSupport\StubFileWatcher.cs" />
 		<Compile Include="..\..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
@@ -28,6 +31,8 @@
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Testing.OwnerThreadTestClassAttribute" Alias="TestClassAttribute" />
+		<Using Include="Nickelony.Toolkit.AsyncCoordination.Threading" />
 		<Using Include="Nickelony.Toolkit.DragAndDrop" />
 		<Using Include="Nickelony.Toolkit.DragAndDrop.Adapters" />
 		<Using Include="Nickelony.Toolkit.FileEnumeration" />

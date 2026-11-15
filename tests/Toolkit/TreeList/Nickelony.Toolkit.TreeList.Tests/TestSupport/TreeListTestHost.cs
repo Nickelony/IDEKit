@@ -32,7 +32,8 @@ internal sealed class TreeListTestHost : IDisposable
 			editPolicy,
 			decorations: null,
 			options,
-			timeProvider: timeProvider,
+			dispatcher: new SynchronizationContextDispatcher(),
+			timeProvider,
 			reportFault: Faults.Add
 		);
 

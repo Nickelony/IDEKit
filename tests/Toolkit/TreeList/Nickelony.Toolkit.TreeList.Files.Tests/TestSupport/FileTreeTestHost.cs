@@ -20,6 +20,7 @@ internal sealed class FileTreeTestHost : IDisposable
 			Source,
 			hooks: new TreeListControllerHooks<FileTreeItem> { DescribeItem = item => item.Describe() },
 			editPolicy: Policy,
+			dispatcher: new SynchronizationContextDispatcher(),
 			reportFault: Faults.Add
 		);
 
@@ -49,7 +50,7 @@ internal sealed class FileTreeTestHost : IDisposable
 		[.. Controller.GetRows(0, Controller.RowCount).Select(row => (row.Kind == TreeListRowKind.Placeholder ? "<new>" : row.Descriptor.Label))];
 
 	public Task WaitForRowsAsync(params string[] expected) =>
-		TestPolling.UntilAsync(() => Labels().SequenceEqual(expected), TestPolling.DefaultTimeout, $"Expected rows [{string.Join(", ", expected)}] but saw [{string.Join(", ", Labels())}].");
+		TestPolling.UntilOnCallerContextAsync(() => Labels().SequenceEqual(expected), TestPolling.DefaultTimeout, $"Expected rows [{string.Join(", ", expected)}] but saw [{string.Join(", ", Labels())}].");
 
 	public void Dispose()
 	{
