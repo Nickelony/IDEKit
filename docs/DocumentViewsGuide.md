@@ -850,8 +850,9 @@ UndoResult undone = await histories.UndoAsync(recorder.History);
   document is recorded when the store refreshes the recording view with it. The other recorders only route the gestures,
   and one of them takes the recording over when the first is disposed.
 - **An entry degrades to a text entry** that puts the text before or after back through the store, when the engine cannot
-  play its group: the editor replaced or cleared its stack, a replacement of the store pushed a group into it, or the
-  recorder was disposed. The check of such an entry is blocked once the text is not what the step left.
+  play its group: the editor replaced or cleared its stack, a replacement of the store pushed a group into it, the
+  recorder was disposed, or a step that left the history, such as one that a barrier of another file removed, sits
+  above the entry in the engine stack. The check of such an entry is blocked once the text is not what the step left.
 - **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine records a barrier
   that names it, and an editor that shows another document does the same unless the text matches.
 - **The history follows the document.** A rename moves it to the new URI, a commit marks its saved point, and the last

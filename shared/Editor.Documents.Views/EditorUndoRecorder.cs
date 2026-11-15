@@ -33,8 +33,9 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// <para>
 /// A document with several views is recorded by one recorder, the one that claimed its history first, so the typing in another view
 /// is recorded when the store refreshes the recording view with it. The other recorders only route the gestures, and one of them claims
-/// the recording when the first recorder is disposed. An entry whose group the engine cannot play, because the stack was replaced or cleared
-/// or the recorder was disposed, degrades to a text entry that puts the text back through the store.
+/// the recording when the first recorder is disposed. An entry whose group the engine cannot play, because the stack was replaced or cleared,
+/// the recorder was disposed, or the group of an entry that left the history stands above it, degrades to a text entry that puts the text
+/// back through the store.
 /// </para>
 /// <para>
 /// Call every member on the thread that owns the editor, and dispose the recorder when the view closes.
@@ -65,6 +66,8 @@ public sealed class EditorUndoRecorder : IDisposable
 	private bool _isForeign;
 
 	private int _epoch;
+	private long _sequence;
+	private EditorUndoMirrorEntry? _topOwner;
 
 	/// <param name="editor">The editor of the view.</param>
 	/// <param name="view">The view of the document that the editor shows, which is attached already.</param>
@@ -132,7 +135,14 @@ public sealed class EditorUndoRecorder : IDisposable
 
 	internal void Forget(EditorUndoMirrorEntry entry)
 	{
-		if (_mirrors.Remove(entry))
+		if (!_mirrors.Remove(entry))
+			return;
+
+		// A group that stays on the engine stack above the group of a live entry hides that entry from the engine, so the entries left degrade.
+		// The oldest group of the stack and a whole redo list leave nothing below them.
+		if (HasLiveMirrorBelow(entry))
+			BumpEpoch();
+		else
 			UpdateSizeLimit();
 	}
 
@@ -151,12 +161,24 @@ public sealed class EditorUndoRecorder : IDisposable
 	/// <summary>
 	/// Plays the engine groups of an entry back, so the engine restores the text, the caret and the selection, and waits for the store.
 	/// </summary>
-	internal async ValueTask PlayAsync(EditorUndoMirrorEntry entry, bool undo, CancellationToken cancellationToken)
+	/// <returns>
+	/// <see langword="true"/> when the engine played the groups, or the entry has none left to play; <see langword="false"/> when the engine stack
+	/// was out of step with the history, which the call put back and degraded the entries for, so the caller runs the text entry instead.
+	/// </returns>
+	/// <exception cref="UndoRefusedException">The editor changed since the check, or has no document.</exception>
+	internal async ValueTask<bool> PlayAsync(EditorUndoMirrorEntry entry, bool undo, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 
-		if (_document is null || _stack is null)
-			throw new UndoRefusedException(UndoReadiness.Obsolete("The editor has no document."));
+		// The check ran before the run took the entry, so the text may have changed in between.
+		UndoReadiness readiness = CheckPlayable();
+
+		if (readiness.Kind != UndoReadinessKind.Ready || _document is null || _stack is null)
+			throw new UndoRefusedException(readiness.Kind == UndoReadinessKind.Ready ? UndoReadiness.Obsolete("The editor has no document.") : readiness);
+
+		// An entry that shared its group with another entry finds the group played when the other one ran first.
+		if (!entry.NeedsPlayback(undo))
+			return true;
 
 		UndoStack stack = _stack;
 		int ran = 0;
@@ -175,25 +197,41 @@ public sealed class EditorUndoRecorder : IDisposable
 
 				ran++;
 			}
+
+			if (ran == 0 || entry.NeedsPlayback(undo) || _flipped.Exists(marker => !entry.Owns(marker)))
+			{
+				// The engine played a group of another entry or none, so the text may differ from what the history holds. Playing it back restores it.
+				for (int index = 0; index < ran; index++)
+				{
+					if (undo)
+						stack.Redo();
+					else
+						stack.Undo();
+				}
+
+				ran = -1;
+			}
 		}
 		finally
 		{
 			_isPlayback = false;
 		}
 
-		if (ran == 0)
-			throw new UndoRefusedException(UndoReadiness.Obsolete("The editor has no step to play back."));
-
 		_head = _document.Version;
 		_headText = _document.CreateSnapshot();
+		_topOwner = null;
 
-		if (entry.NeedsPlayback(undo) || _flipped.Exists(marker => !entry.Owns(marker)))
-			throw new InvalidOperationException("The undo stack of the editor does not match the history.");
+		if (ran < 0)
+		{
+			BumpEpoch();
+			return false;
+		}
 
 		_editor.TextArea.Caret.BringCaretToView();
 
 		// The views publish what the replay changed, so the store and every other view follow before the run completes.
 		_ = await _histories.ReadTextAsync(Uri, CancellationToken.None).ConfigureAwait(false);
+		return true;
 	}
 
 	private void StartRecordingWhenFree()
@@ -251,6 +289,7 @@ public sealed class EditorUndoRecorder : IDisposable
 		_stack = null;
 		_isUpdating = false;
 		_marker = null;
+		_topOwner = null;
 	}
 
 	private void HandleUpdateStarted(object? sender, EventArgs e)
@@ -269,7 +308,7 @@ public sealed class EditorUndoRecorder : IDisposable
 
 		_before = document.CreateSnapshot();
 		_isContinued = ReferenceEquals(stack.LastGroupDescriptor, UndoGroupDescriptor.Continuation);
-		_marker = new EditorUndoStep(this);
+		_marker = new EditorUndoStep(this, ++_sequence);
 
 		stack.PushOptional(_marker);
 		_isUpdating = true;
@@ -310,9 +349,18 @@ public sealed class EditorUndoRecorder : IDisposable
 		_marker = null;
 		_before = null;
 
-		// An update that changed no text leaves a group of optional operations, which the engine discards.
-		if (marker is null || before is null || _changes.Count == 0)
+		if (marker is null || before is null)
 			return;
+
+		// The group of a continued update is the engine group before it, so its marker belongs to the entry that owns that group.
+		EditorUndoMirrorEntry? owner = _isContinued ? FindLiveTopOwner() : null;
+
+		// An update that changed no text leaves a group of optional operations, which the engine discards, unless it continued a group.
+		if (_changes.Count == 0)
+		{
+			owner?.Adopt(marker);
+			return;
+		}
 
 		ITextSource after = document.CreateSnapshot();
 
@@ -327,11 +375,14 @@ public sealed class EditorUndoRecorder : IDisposable
 			return;
 		}
 
+		owner?.Adopt(marker);
+
 		var entry = new EditorUndoMirrorEntry(
 			recorder: this,
 			histories: _histories,
 			History,
-			marker,
+			marker: owner is null ? marker : null,
+			owner,
 			before,
 			after,
 			typing: FindTypingChange(),
@@ -341,9 +392,38 @@ public sealed class EditorUndoRecorder : IDisposable
 		);
 
 		_ = _mirrors.Add(entry);
+		_topOwner = owner ?? entry;
 
 		History.Record(entry);
 		UpdateSizeLimit();
+	}
+
+	/// <summary>Finds the entry that owns the newest group of the engine stack, when the history still holds it and the engine can play it.</summary>
+	private EditorUndoMirrorEntry? FindLiveTopOwner()
+	{
+		EditorUndoMirrorEntry? owner = _topOwner?.Resolve();
+		return owner is not null && _mirrors.Contains(owner) && owner.IsMirror ? owner : null;
+	}
+
+	/// <summary>Tells whether an entry that left the history had its group above the group of an entry that stays.</summary>
+	private bool HasLiveMirrorBelow(EditorUndoMirrorEntry entry)
+	{
+		if (!entry.TryGetSpan(out long oldest, out long newest))
+			return false;
+
+		bool onRedoStack = entry.IsOnRedoStack;
+
+		foreach (EditorUndoMirrorEntry other in _mirrors)
+		{
+			if (!other.IsMirror || !other.TryGetSpan(out long otherOldest, out long otherNewest) || other.IsOnRedoStack != onRedoStack)
+				continue;
+
+			// The undo stack holds the groups from the oldest, the redo stack from the entry that was undone first, which is the newest.
+			if (onRedoStack ? otherOldest > newest : otherNewest < oldest)
+				return true;
+		}
+
+		return false;
 	}
 
 	private EditorTypingChange? FindTypingChange()
@@ -409,6 +489,11 @@ public sealed class EditorUndoRecorder : IDisposable
 	private void BumpEpoch()
 	{
 		_ = Interlocked.Increment(ref _epoch);
+
+		// The entries of an earlier epoch are text entries now, so none of them counts toward the engine stack or waits to be forgotten.
+		_mirrors.Clear();
+		_topOwner = null;
+
 		UpdateSizeLimit();
 	}
 

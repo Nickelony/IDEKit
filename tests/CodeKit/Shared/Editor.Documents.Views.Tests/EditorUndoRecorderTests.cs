@@ -1,24 +1,14 @@
-using Nickelony.CodeKit.Documents;
-using Nickelony.CodeKit.Documents.FileSystem;
-using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Documents.Views.Coordination;
-using Nickelony.CodeKit.Text;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Undo;
 #if AVALONIA
-using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
-using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 
 #else
-using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Wpf.Tests;
 
@@ -35,8 +25,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task AnEdit_IsOneStepThatUndoesAndRedoesThroughTheEngine()
 	{
-		await using Rig rig = new("one two");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("one two");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Replace(0, 3, "uno");
 
@@ -54,8 +44,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task TwoUndosInARow_TakeBackTwoSteps()
 	{
-		await using Rig rig = new("abc");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("abc");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Replace(0, 1, "x");
 		pane.Editor.Document.Replace(2, 1, "y");
@@ -75,8 +65,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task TypedCharacters_WithinTheWindow_JoinIntoOneStep()
 	{
-		await using Rig rig = new("");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		TypeCharacters(pane, "abc", rig);
 
@@ -95,8 +85,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task TypedCharacters_AfterAPauseLongerThanTheWindow_StartANewStep()
 	{
-		await using Rig rig = new("");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		TypeCharacters(pane, "ab", rig);
 
@@ -114,8 +104,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task ACharacterAwayFromTheRun_StartsANewStep()
 	{
-		await using Rig rig = new("xxxx");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("xxxx");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Insert(0, "a");
 		pane.Editor.Document.Insert(3, "b");
@@ -126,8 +116,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task ABackspaceRun_JoinsIntoOneStep()
 	{
-		await using Rig rig = new("hello");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("hello");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Remove(4, 1);
 		pane.Editor.Document.Remove(3, 1);
@@ -144,8 +134,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task AMergeWindowOfZero_KeepsEveryCharacterAStep()
 	{
-		await using Rig rig = new("");
-		Rig.Pane pane = await rig.OpenAsync(new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.Zero });
+		await using EditorUndoTestHost rig = new("");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync(new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.Zero });
 
 		TypeCharacters(pane, "abc", rig);
 
@@ -155,8 +145,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task ASave_SealsTheRunOfTyping()
 	{
-		await using Rig rig = new("");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		TypeCharacters(pane, "ab", rig);
 		pane.History.MarkSaved();
@@ -173,8 +163,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task AnUpdateThatChangesNoText_RecordsNothing()
 	{
-		await using Rig rig = new("text");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("text");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.BeginUpdate();
 		pane.Editor.Document.EndUpdate();
@@ -185,8 +175,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task AContinuedGroup_JoinsTheStepBeforeIt()
 	{
-		await using Rig rig = new("");
-		Rig.Pane pane = await rig.OpenAsync(new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.Zero });
+		await using EditorUndoTestHost rig = new("");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync(new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.Zero });
 
 		pane.Editor.Document.Insert(0, "ab");
 
@@ -208,10 +198,10 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task AnUndoOfTheEditor_RestoresTheStoreAndEveryOtherView()
 	{
-		await using Rig rig = new("one");
+		await using EditorUndoTestHost rig = new("one");
 
-		Rig.Pane first = await rig.OpenAsync();
-		Rig.Pane second = await rig.OpenAsync(uri: first.Uri);
+		EditorUndoTestHost.Pane first = await rig.OpenAsync();
+		EditorUndoTestHost.Pane second = await rig.OpenAsync(uri: first.Uri);
 
 		Assert.IsTrue(first.Recorder.IsRecording);
 		Assert.IsFalse(second.Recorder.IsRecording);
@@ -232,10 +222,10 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task TypingInAnotherView_IsRecordedWhenTheStoreRefreshesTheRecordingView()
 	{
-		await using Rig rig = new("one");
+		await using EditorUndoTestHost rig = new("one");
 
-		Rig.Pane first = await rig.OpenAsync();
-		Rig.Pane second = await rig.OpenAsync(uri: first.Uri);
+		EditorUndoTestHost.Pane first = await rig.OpenAsync();
+		EditorUndoTestHost.Pane second = await rig.OpenAsync(uri: first.Uri);
 
 		second.Editor.Document.Replace(0, 3, "two");
 
@@ -251,10 +241,10 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task WhenTheRecordingViewIsDisposed_AnotherViewTakesTheRecordingOver()
 	{
-		await using Rig rig = new("one");
+		await using EditorUndoTestHost rig = new("one");
 
-		Rig.Pane first = await rig.OpenAsync();
-		Rig.Pane second = await rig.OpenAsync(uri: first.Uri);
+		EditorUndoTestHost.Pane first = await rig.OpenAsync();
+		EditorUndoTestHost.Pane second = await rig.OpenAsync(uri: first.Uri);
 
 		first.Recorder.Dispose();
 
@@ -268,8 +258,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task AnEntry_OfADisposedRecorder_UndoesThroughTheStore()
 	{
-		await using Rig rig = new("one");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("one");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Replace(0, 3, "two");
 
@@ -298,8 +288,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task AnUndoCalledOnTheEngineDirectly_RecordsABarrier()
 	{
-		await using Rig rig = new("abc");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("abc");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Replace(0, 1, "x");
 		pane.Editor.Document.UndoStack.Undo();
@@ -311,8 +301,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task AClearOfTheEngineStack_RecordsABarrier()
 	{
-		await using Rig rig = new("abc");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("abc");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Replace(0, 1, "x");
 		pane.Editor.Document.UndoStack.ClearAll();
@@ -324,8 +314,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task TheEngineGesture_UndoesThroughTheHistory()
 	{
-		await using Rig rig = new("one");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("one");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Replace(0, 3, "two");
 
@@ -339,8 +329,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task TheLastViewThatCloses_DropsTheTypingOfTheDocument()
 	{
-		await using Rig rig = new("one");
-		Rig.Pane pane = await rig.OpenAsync();
+		await using EditorUndoTestHost rig = new("one");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
 
 		pane.Editor.Document.Replace(0, 3, "two");
 
@@ -353,8 +343,8 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task TheEngineSizeLimit_FollowsTheEntriesOfTheHistory()
 	{
-		await using Rig rig = new("");
-		Rig.Pane pane = await rig.OpenAsync(new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.Zero });
+		await using EditorUndoTestHost rig = new("");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync(new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.Zero });
 
 		pane.Editor.Document.Insert(0, "a");
 		pane.Editor.Document.Insert(1, "b");
@@ -362,70 +352,12 @@ public sealed class EditorUndoRecorderTests
 		Assert.AreEqual(3, pane.Editor.Document.UndoStack.SizeLimit);
 	}
 
-	private static void TypeCharacters(Rig.Pane pane, string characters, Rig rig, int offset = 0)
+	private static void TypeCharacters(EditorUndoTestHost.Pane pane, string characters, EditorUndoTestHost rig, int offset = 0)
 	{
 		foreach (char character in characters)
 		{
 			pane.Editor.Document.Insert(offset++, character.ToString());
 			rig.Clock.Advance(TimeSpan.FromMilliseconds(100));
-		}
-	}
-
-	private sealed class Rig : IAsyncDisposable
-	{
-		private static readonly DocumentOpenOptions s_openOptions = new()
-		{
-			NoBomEncodings = [TextEncoding.Utf8],
-			NewFileFormat = new TextFileFormat(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.Lf),
-		};
-
-		private readonly DocumentStore _store = new(new LocalDocumentFileSystem());
-		private readonly DocumentUri _uri;
-		private readonly List<Pane> _panes = [];
-
-		internal Rig(string text)
-		{
-			Coordinator = new DocumentViewCoordinator(_store, UiDispatcher.FromCurrent());
-			Histories = new DocumentHistoryTracker(Coordinator);
-			Clock = new FakeTimeProvider();
-
-			_uri = _store.CreateUntitled(text, s_openOptions).Snapshot!.DocumentUri;
-		}
-
-		internal DocumentViewCoordinator Coordinator { get; }
-
-		internal DocumentHistoryTracker Histories { get; }
-
-		internal FakeTimeProvider Clock { get; }
-
-		internal async Task<Pane> OpenAsync(EditorUndoRecorderOptions? options = null, DocumentUri? uri = null)
-		{
-			var editor = new TextEditor();
-			var view = new EditorDocumentView($"view-{_panes.Count}", editor);
-
-			DocumentViewCoordinatorOpenResult attached = await Coordinator.AttachViewAsync(uri ?? _uri, view);
-
-			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome == DocumentViewCoordinatorOpenOutcome.AlreadyOpen ? DocumentViewCoordinatorOpenOutcome.Opened : attached.Outcome);
-
-			var recorder = new EditorUndoRecorder(editor, view, Histories, options: (options ?? EditorUndoRecorderOptions.Default) with { Clock = Clock });
-			var pane = new Pane(editor, view, recorder, Uri: _uri);
-
-			_panes.Add(pane);
-			return pane;
-		}
-
-		public async ValueTask DisposeAsync()
-		{
-			foreach (Pane pane in _panes)
-				pane.Recorder.Dispose();
-
-			Histories.Dispose();
-			await Coordinator.DisposeAsync();
-		}
-
-		internal sealed record Pane(TextEditor Editor, EditorDocumentView View, EditorUndoRecorder Recorder, DocumentUri Uri)
-		{
-			internal UndoHistory History => Recorder.History;
 		}
 	}
 }

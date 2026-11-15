@@ -393,15 +393,20 @@ into the engine for every update, and records one mirror entry for it.
   and the selection. The call returns before the view has published the new text to the store, so the entry awaits
   the publication and the refresh of the other views before it completes, and an agent that reads the document
   after the command sees the undone text. Its redo calls `Redo()` the same way.
-- **The markers tell what happened.** After a playback each marker says whether it flipped. An engine that played
-  no group, as it does after `SizeLimit` evicted the group, ends the run as a refusal that drops the entry, and an
-  engine that played groups the entry does not own ends it as a failure. A playback that the recorder did not start,
-  such as `UndoStack.Undo()` called by code of the host, cannot be mirrored, so the recorder records a barrier that
-  names it.
-- **A continued group is one entry.** The editing code calls `StartContinuedUndoGroup` with the descriptor
-  `UndoGroupDescriptor.Continuation` for a line terminator and for a paste reindent. The recorder reads
-  `UndoStack.LastGroupDescriptor` while the update runs, and the entry it records joins the entry before it
-  through `TryMerge`, so the engine group and the entry stay one to one.
+- **The markers tell what happened.** After a playback each marker says whether it flipped. A playback checks the
+  document first, because the text may have changed since the check of the run. An engine that played no group, as it
+  does after `SizeLimit` evicted the group, or a group that the entry does not own, such as one that code of the host
+  pushed, is played back at once, which restores the text. The recorder then degrades its entries, and the entry
+  that was running goes on as a text entry. A playback that the recorder did not start, such as `UndoStack.Undo()`
+  called by code of the host, cannot be mirrored, so the recorder records a barrier that names it.
+- **One engine group has one owner.** The editing code calls `StartContinuedUndoGroup` with the descriptor
+  `UndoGroupDescriptor.Continuation` for a line terminator and for a paste reindent, and the engine then puts the
+  marker of the next update into the group before it. The recorder reads `UndoStack.LastGroupDescriptor` while the
+  update runs and gives that marker to the entry that owns the newest group, so the entry it records joins that
+  entry through `TryMerge`. Where the history cannot merge them, because a group of a command, a save or a barrier
+  sealed the entry before, the continuation is an entry of its own that owns no marker and plays through its
+  owner. Whichever of the two runs first plays the shared group, and the other finds it played. A group that holds
+  both is one step, and two steps undo with the first press and do nothing visible with the second.
 - **A run of typing is one step.** The engine makes one update for each text input, so every keystroke would be an
   entry. A mirror entry absorbs the next entry in `TryMerge` when both are one character typed or deleted, the
   later one touches the end of the earlier one, and it arrives within `TypingMergeWindow`. The entry then owns several
@@ -415,7 +420,11 @@ into the engine for every update, and records one mirror entry for it.
   entries of the recorder own, so the groups of a dropped entry leave the engine with it. The one extra group is the
   update in flight, whose group closes before the recorder counts its marker.
 - **A mirror entry degrades to a text entry** when the engine cannot play its group: the stack was replaced or
-  cleared, a replacement of the store pushed a group into it, or the recorder was disposed. Each of these raises an epoch
+  cleared, a replacement of the store pushed a group into it, the recorder was disposed, or the group of an entry
+  that left the history lies above the group of one that stays. The last case is a barrier, an eviction or a redo
+  clear that took one step of a spanning group out of this history while an older entry remains below it, and the
+  engine cannot reach the older group without playing the group above it. The oldest group of the stack and a
+  whole redo list leave nothing below them, so they degrade nothing. Each of these raises an epoch
   number of the recorder, and an entry plays through the engine only while its epoch is the current one. A text entry
   replaces the document text through the store with its before snapshot for an undo and its after snapshot for a
   redo. It checks that the text is what the entry left and answers `Blocked` otherwise. It restores no caret.

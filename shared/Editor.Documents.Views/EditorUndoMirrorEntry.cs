@@ -23,30 +23,36 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// or the recorder was disposed, the entry degrades to a text entry that puts the text before or after back through the store.
 /// </para>
 /// <para>
-/// A run of typing and a group that the engine continued join into one entry, which then owns several markers. The merge runs under the lock
-/// of the tracker, so it reads its two entries and calls nothing else.
+/// One engine group has one owner. A run of typing and a group that the engine continued join into one entry, which then owns several markers.
+/// When the history cannot merge a continuation into the entry before it, the continuation is an entry of its own that owns no marker and delegates
+/// to the owner, so whichever of the two runs first plays the group and the other finds it played. The merge runs under the lock of the tracker,
+/// so it reads its two entries and calls nothing else.
 /// </para>
 /// </remarks>
 internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 {
-	private readonly List<EditorUndoStep> _markers = [];
+	private readonly object _gate = new();
 	private readonly DocumentHistoryTracker _histories;
 	private readonly UndoHistory _history;
 	private readonly ITextSource _before;
 	private readonly bool _continues;
 	private readonly int _epoch;
+	private readonly EditorUndoMirrorEntry? _owner;
 
+	private EditorUndoStep[] _markers;
 	private EditorUndoRecorder? _recorder;
 	private ITextSource _after;
 	private EditorTypingChange? _typing;
 	private long _lastTimestamp;
 	private IUndoEntry? _textEntry;
+	private EditorUndoMirrorEntry? _absorber;
 
 	internal EditorUndoMirrorEntry(
 		EditorUndoRecorder recorder,
 		DocumentHistoryTracker histories,
 		UndoHistory history,
-		EditorUndoStep marker,
+		EditorUndoStep? marker,
+		EditorUndoMirrorEntry? owner,
 		ITextSource before,
 		ITextSource after,
 		EditorTypingChange? typing,
@@ -64,21 +70,39 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		_continues = continues;
 		_lastTimestamp = timestamp;
 		_epoch = recorder.Epoch;
+		_owner = owner;
+		_markers = marker is null ? [] : [marker];
 
 		Dispatcher = dispatcher;
 		Description = typing is null ? "Edit" : "Typing";
-
-		_markers.Add(marker);
 	}
 
 	public string Description { get; }
 
 	public IUiDispatcher? Dispatcher { get; }
 
-	internal IReadOnlyList<EditorUndoStep> Markers => _markers;
+	/// <summary>The markers of the engine groups that this entry plays, which are none for an entry that delegates to its owner.</summary>
+	internal IReadOnlyList<EditorUndoStep> Markers
+	{
+		get
+		{
+			lock (_gate)
+				return _markers;
+		}
+	}
 
 	/// <summary>Whether the engine can still play the groups of this entry.</summary>
 	internal bool IsMirror => TryGetRecorder(out _);
+
+	/// <summary>Whether every marker of this entry was undone last, so its groups lie on the redo stack of the engine.</summary>
+	internal bool IsOnRedoStack
+	{
+		get
+		{
+			lock (_gate)
+				return _markers.Length > 0 && Array.TrueForAll(_markers, marker => marker.IsUndone);
+		}
+	}
 
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) =>
 		TryGetRecorder(out EditorUndoRecorder? recorder) ? new ValueTask<UndoReadiness>(recorder.CheckPlayable()) : TextEntry.CheckUndoAsync(cancellationToken);
@@ -86,11 +110,9 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) =>
 		TryGetRecorder(out EditorUndoRecorder? recorder) ? new ValueTask<UndoReadiness>(recorder.CheckPlayable()) : TextEntry.CheckRedoAsync(cancellationToken);
 
-	public ValueTask UndoAsync(CancellationToken cancellationToken) =>
-		TryGetRecorder(out EditorUndoRecorder? recorder) ? recorder.PlayAsync(this, undo: true, cancellationToken) : TextEntry.UndoAsync(cancellationToken);
+	public ValueTask UndoAsync(CancellationToken cancellationToken) => RunAsync(undo: true, cancellationToken);
 
-	public ValueTask RedoAsync(CancellationToken cancellationToken) =>
-		TryGetRecorder(out EditorUndoRecorder? recorder) ? recorder.PlayAsync(this, undo: false, cancellationToken) : TextEntry.RedoAsync(cancellationToken);
+	public ValueTask RedoAsync(CancellationToken cancellationToken) => RunAsync(undo: false, cancellationToken);
 
 	/// <summary>Absorbs the entry recorded next when the engine continued the group of this one, or the two are one run of typing.</summary>
 	public bool TryMerge(IUndoEntry newer)
@@ -98,30 +120,95 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		if (newer is not EditorUndoMirrorEntry next || !TryGetRecorder(out EditorUndoRecorder? recorder) || !next.TryGetRecorder(out EditorUndoRecorder? nextRecorder) || !ReferenceEquals(recorder, nextRecorder))
 			return false;
 
-		EditorTypingChange? joined =
-			_typing is { } run && next._typing is { } nextRun && run.Continues(nextRun) && recorder.IsWithinTypingWindow(_lastTimestamp, next._lastTimestamp)
-				? run.Join(nextRun)
-				: null;
+		lock (_gate)
+		{
+			EditorTypingChange? joined =
+				_typing is { } run && next._typing is { } nextRun && run.Continues(nextRun) && recorder.IsWithinTypingWindow(_lastTimestamp, next._lastTimestamp)
+					? run.Join(nextRun)
+					: null;
 
-		if (!next._continues && joined is null)
-			return false;
+			if (!next._continues && joined is null)
+				return false;
 
-		if (joined is { } typing)
-			_typing = typing;
+			if (joined is { } typing)
+				_typing = typing;
 
-		_markers.AddRange(next._markers);
-		next._markers.Clear();
+			lock (next._gate)
+			{
+				_markers = [.. _markers, .. next._markers];
+				next._markers = [];
+				next._absorber = this;
 
-		_after = next._after;
-		_lastTimestamp = next._lastTimestamp;
+				_after = next._after;
+				_lastTimestamp = next._lastTimestamp;
+			}
+		}
 
 		return true;
 	}
 
-	/// <summary>Whether a playback in the given direction still has a group of this entry to play.</summary>
-	internal bool NeedsPlayback(bool undo) => undo ? _markers.Exists(marker => !marker.IsUndone) : _markers.Exists(marker => marker.IsUndone);
+	/// <summary>Takes over the marker of an update that the engine continued into the group of this entry.</summary>
+	internal void Adopt(EditorUndoStep marker)
+	{
+		lock (_gate)
+			_markers = [.. _markers, marker];
+	}
 
-	internal bool Owns(EditorUndoStep marker) => _markers.Contains(marker);
+	/// <summary>Finds the entry that holds the groups of this one now: the entry that absorbed it, or this entry.</summary>
+	internal EditorUndoMirrorEntry Resolve()
+	{
+		EditorUndoMirrorEntry current = this;
+
+		while (true)
+		{
+			EditorUndoMirrorEntry? next;
+
+			lock (current._gate)
+				next = current._absorber;
+
+			if (next is null)
+				return current;
+
+			current = next;
+		}
+	}
+
+	/// <summary>Whether a playback in the given direction still has a group of this entry to play.</summary>
+	internal bool NeedsPlayback(bool undo)
+	{
+		lock (_gate)
+			return Array.Exists(_markers, marker => marker.IsUndone == !undo);
+	}
+
+	internal bool Owns(EditorUndoStep marker)
+	{
+		lock (_gate)
+			return Array.IndexOf(_markers, marker) >= 0;
+	}
+
+	/// <summary>Finds the sequence numbers of the oldest and the newest marker of this entry.</summary>
+	/// <returns><see langword="true"/> when the entry owns a marker; otherwise, <see langword="false"/>.</returns>
+	internal bool TryGetSpan(out long oldest, out long newest)
+	{
+		lock (_gate)
+		{
+			oldest = long.MaxValue;
+			newest = long.MinValue;
+
+			foreach (EditorUndoStep marker in _markers)
+			{
+				oldest = Math.Min(oldest, marker.Sequence);
+				newest = Math.Max(newest, marker.Sequence);
+			}
+
+			return _markers.Length > 0;
+		}
+	}
+
+	public void Dispose() => _recorder?.Forget(this);
+
+	private IUndoEntry TextEntry =>
+		_textEntry ??= _histories.CreateTextEntry(documentUri: (DocumentUri)_history.Key, Description, textBefore: _before.Text, textAfter: _after.Text);
 
 	/// <summary>
 	/// Finds the recorder when the engine can still play the groups of this entry: it lives and serves the stack the entry was recorded in.
@@ -132,8 +219,22 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		return recorder is { IsDisposed: false } && recorder.Epoch == _epoch;
 	}
 
-	public void Dispose() => _recorder?.Forget(this);
+	private async ValueTask RunAsync(bool undo, CancellationToken cancellationToken)
+	{
+		if (TryGetRecorder(out EditorUndoRecorder? recorder) && await recorder.PlayAsync(_owner?.Resolve() ?? this, undo, cancellationToken).ConfigureAwait(false))
+			return;
 
-	private IUndoEntry TextEntry =>
-		_textEntry ??= _histories.CreateTextEntry(documentUri: (DocumentUri)_history.Key, Description, textBefore: _before.Text, textAfter: _after.Text);
+		// The recorder found the engine stack out of step with the history and degraded the entries, so the text entry takes the run.
+		UndoReadiness readiness = undo
+			? await TextEntry.CheckUndoAsync(cancellationToken).ConfigureAwait(false)
+			: await TextEntry.CheckRedoAsync(cancellationToken).ConfigureAwait(false);
+
+		if (readiness.Kind != UndoReadinessKind.Ready)
+			throw new UndoRefusedException(readiness);
+
+		if (undo)
+			await TextEntry.UndoAsync(cancellationToken).ConfigureAwait(false);
+		else
+			await TextEntry.RedoAsync(cancellationToken).ConfigureAwait(false);
+	}
 }

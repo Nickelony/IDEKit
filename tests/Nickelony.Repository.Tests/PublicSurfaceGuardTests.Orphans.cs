@@ -1307,7 +1307,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Toolkit.Undo: UndoReadinessKind", "scenario: A host reads which of the three answers an entry gave when it shows why an undo was refused (UndoGuide)."),
 		("Toolkit.Undo: UndoCaptureRequest", "scenario: A host describes how to read, apply and check the state that a change replaces, instead of writing an entry class for it (UndoGuide)."),
 		("Toolkit.Undo.Commands: UndoCommandResult", "scenario: An agent or a script that runs the undo command reads from the answer how the undo ended and which step blocked it (UndoGuide)."),
 		("Toolkit.Undo.Commands: UndoableAnswer", "scenario: A host answers a command with its result and the entry that takes the change back, and the caller of the command sees the result alone (UndoGuide)."),
