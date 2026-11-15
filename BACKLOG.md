@@ -136,19 +136,6 @@ command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists 
 Done when a drive on Linux with the inotify limit set low shows the failure naming the setting, and a drive on macOS that writes a few hundred
 files at once shows the tree listing them.
 
-### TREELIST-16 - Make a UI Automation search of the Avalonia file explorer return while the filter shows rows
-**Value 55 · M · correctness · Nickelony.Toolkit.TreeList.Avalonia**
-
-A UI Automation `FindAll` on the file explorer of the Avalonia sample does not return while the filter box is open and
-its text keeps rows. The hang reproduces with the inline decorations of the rows disabled, so they are not the
-cause. `TreeListViewAutomationPeer.GetChildrenCore` lists the top-level rows, the scroll bar, the rename box and the
-open filter box, and the cause is not found yet: a children list that never settles, a row peer that reports a parent
-other than the list, and a recursion through the filter box are the candidates. A client that walks the tree, such as a
-screen reader or the agent bridge, waits on the call.
-
-Done when a search of the explorer from the list peer down returns with the filter open and showing rows, a headless
-test walks the peer tree to the leaves with a filter open, and the cause is stated in the remarks of the peer.
-
 ### REPO-37 - Run the documentation pass over the comments and pages
 **Value 45 · XL · docs · Repository**
 

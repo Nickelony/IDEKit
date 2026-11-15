@@ -83,6 +83,7 @@ public sealed partial class TreeListView : IDisposable
 
 	private int _lastFocusIndex = -1;
 	private int _lastBoundRowCount = -1;
+	private int _lastShownParts;
 
 	private List<TreeListRowElement> _topLevelRows = [];
 
@@ -308,14 +309,20 @@ public sealed partial class TreeListView : IDisposable
 
 		bool isTopLevelChanged = UpdateNesting(rows);
 
-		if (rows.Count != _lastBoundRowCount || isTopLevelChanged)
-		{
-			_lastBoundRowCount = rows.Count;
-			TreeListSeam.InvalidateAutomationChildren(this);
-		}
-
 		_rename?.Update(state: _controller.Edit, layout, offset: _offset);
 		_filter?.Update(text: _controller.FilterText, rowCount: _controller.RowCount, layout);
+
+		// The scroll bar and the boxes are children of the list for assistive technology only while they show, so a change of which of them show
+		// changes the children even when the rows stay the same.
+		int shownParts = (_maxOffset > 0.0 ? 1 : 0) | (_rename is { IsOpen: true } ? 2 : 0) | (_filter is { IsOpen: true } ? 4 : 0);
+
+		if (rows.Count != _lastBoundRowCount || isTopLevelChanged || shownParts != _lastShownParts)
+		{
+			_lastBoundRowCount = rows.Count;
+			_lastShownParts = shownParts;
+
+			TreeListSeam.InvalidateAutomationChildren(this);
+		}
 
 		UpdateDropOverlay(layout, height);
 	}
@@ -334,6 +341,7 @@ public sealed partial class TreeListView : IDisposable
 
 		_topLevelRows = [];
 		_lastBoundRowCount = -1;
+		_lastShownParts = 0;
 
 		_rename = null;
 		_filter = null;

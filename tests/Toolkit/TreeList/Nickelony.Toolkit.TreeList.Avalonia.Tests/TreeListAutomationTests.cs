@@ -247,4 +247,113 @@ public sealed class TreeListAutomationTests
 		CollectionAssert.Contains(changes, ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty);
 		CollectionAssert.Contains(changes, SelectionItemPatternIdentifiers.IsSelectedProperty);
 	}
+
+	// The next peer a client reaches from a peer: the sibling after it among the children of its parent, as the Windows provider of Avalonia navigates.
+	private static AutomationPeer? NextSibling(AutomationPeer peer)
+	{
+		IReadOnlyList<AutomationPeer> siblings = peer.GetParent()?.GetChildren() ?? [];
+		int index = -1;
+
+		for (int position = 0; position < siblings.Count; position++)
+		{
+			if (ReferenceEquals(siblings[position], peer))
+				index = position;
+		}
+
+		return index >= 0 && index + 1 < siblings.Count ? siblings[index + 1] : null;
+	}
+
+	// Walks the peers the way a client does, from the first child along the sibling links, and returns the peers it reached in order.
+	private static List<AutomationPeer> WalkLikeAClient(AutomationPeer list)
+	{
+		List<AutomationPeer> visited = [];
+
+		void Walk(AutomationPeer peer)
+		{
+			Assert.IsLessThan(200, visited.Count, "The walk does not end.");
+
+			visited.Add(peer);
+
+			IReadOnlyList<AutomationPeer> children = peer.GetChildren();
+
+			foreach (AutomationPeer child in children)
+				Assert.AreSame(peer, child.GetParent(), $"The parent of '{child.GetName()}' ({child.GetClassName()}) is not the peer that lists it.");
+
+			AutomationPeer? sibling = children.Count > 0 ? children[0] : null;
+
+			while (sibling is not null)
+			{
+				Walk(sibling);
+				sibling = NextSibling(sibling);
+			}
+		}
+
+		Walk(list);
+
+		Assert.AreEqual(visited.Count, visited.Distinct().Count(), "A peer is reached twice.");
+		return visited;
+	}
+
+	[TestMethod]
+	public void WalkingTheTree_WithTheFilterOpenShowingRowsAndAScrollBar_ReachesEveryPeerOnceAndEnds()
+	{
+		FakeViewNode[] files = [.. Enumerable.Range(0, 30).Select(index => new FakeViewNode($"file{index}"))];
+
+		using ViewTestHost host = new(files, height: 110.0);
+		using HostWindow window = Show(host, height: 110.0);
+
+		host.Controller.SetFilterText("file");
+		host.UpdateLayout();
+		host.View.Refresh();
+
+		List<AutomationPeer> visited = WalkLikeAClient(ControlAutomationPeer.CreatePeerForElement(host.View));
+
+		Assert.IsTrue(visited.Any(peer => peer.GetName() == "Filter"), "The open filter box is no part of the list.");
+		Assert.IsTrue(visited.Any(peer => peer.GetAutomationControlType() == AutomationControlType.ScrollBar), "The scroll bar is no part of the list.");
+		Assert.IsTrue(visited.Count(peer => peer is TreeListRowAutomationPeer) > 3);
+	}
+
+	[TestMethod]
+	public void TheFilterBox_JoinsAndLeavesTheChildrenOfTheList_WithoutAChangeOfTheRows()
+	{
+		using ViewTestHost host = new(Tree(), height: 220.0);
+		using HostWindow window = Show(host, height: 220.0);
+
+		AutomationPeer list = ControlAutomationPeer.CreatePeerForElement(host.View);
+
+		Assert.IsFalse(list.GetChildren().Any(child => child.GetName() == "Filter"));
+
+		host.Controller.BeginFilter();
+		host.UpdateLayout();
+		host.View.Refresh();
+
+		Assert.AreEqual(3, host.Controller.RowCount);
+		Assert.IsTrue(list.GetChildren().Any(child => child.GetName() == "Filter"));
+
+		host.Controller.ClearFilter();
+		host.UpdateLayout();
+		host.View.Refresh();
+
+		Assert.IsFalse(list.GetChildren().Any(child => child.GetName() == "Filter"));
+	}
+
+	[TestMethod]
+	public void WalkingTheTree_WithTheRenameBoxOpen_ReachesEveryPeerOnceAndEnds()
+	{
+		using ViewTestHost host = new(Tree(), height: 220.0);
+		using HostWindow window = Show(host, height: 220.0);
+
+		host.Press(0);
+		host.Release(0);
+
+		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Rename, Text: null, InputModifiers.None)));
+
+		host.UpdateLayout();
+		host.View.Refresh();
+
+		List<AutomationPeer> visited = WalkLikeAClient(ControlAutomationPeer.CreatePeerForElement(host.View));
+
+		Assert.IsTrue(visited.OfType<TreeListRowAutomationPeer>().Count() >= 3);
+		Assert.IsTrue(visited.Any(peer => peer.GetAutomationControlType() == AutomationControlType.Edit), "The open rename box is no part of the list.");
+	}
 }
