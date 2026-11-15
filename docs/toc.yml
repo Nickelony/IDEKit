@@ -98,6 +98,8 @@
       href: ProviderInternals.md
     - name: Key-binding context tokens
       href: KeyBindingContextDesign.md
+    - name: Key positions
+      href: KeyPositionDesign.md
     - name: Undo history
       href: UndoHistoryDesign.md
     - name: Lookless controls

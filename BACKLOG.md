@@ -231,9 +231,9 @@ Dispatch carries both the key that the layout produced and the position, from `P
 `MapVirtualKeyEx` under the active layout on WPF. A character binding suits a shortcut named after a letter, as
 Ctrl+Z is on every layout; a position binding suits a spatial one, such as WASD, the number row or the console key.
 
-A design note in `docs/` settles the text form, the matching rule, the conflict rule (`Ctrl+[KeyZ]` and `Ctrl+Y`
-collide under QWERTZ only, so the detector reads the active layout) and the character that the key binding editor
-shows for a position, and is reviewed before code.
+[`docs/KeyPositionDesign.md`](docs/KeyPositionDesign.md) settles the text form, the matching rule, the
+conflict rule (`Ctrl+[Z]` and `Ctrl+Y` collide under QWERTZ only, so the detector reads the active layout)
+and the character that the key binding editor shows for a position, and is reviewed before code.
 
 Done when a WASD chord bound by position fires on the same keys under QWERTY, AZERTY and QWERTZ in tests that
 simulate each layout, the settings round-trip the text form, the detector reports a conflict that one layout

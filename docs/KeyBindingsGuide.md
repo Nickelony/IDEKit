@@ -35,6 +35,9 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
 - A command is named by a string id. The id compares ordinally and is the value a persisted override stores, so
   it stays stable across releases.
 
+The [key position design](KeyPositionDesign.md) decides how a stroke names the position of a key instead of
+its character, so a spatial shortcut keeps its place on every keyboard layout.
+
 ## Mouse and modifier gestures
 
 A binding can name a press of a mouse button or the double tap of a modifier. Both are strokes of the key model, so they bind
