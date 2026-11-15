@@ -73,6 +73,20 @@ socket queues the connection, so a ninth relay there may wait for a session inst
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 
+### KEYS-49 - Let keyboard focus leave a key capture box
+**Value 65 · S · correctness · Nickelony.Toolkit.KeyBindings.Wpf/Avalonia**
+
+A "define keybinding" box marks every key-down handled so that no key types into it, and that includes Tab and
+Shift+Tab. `KeyChordRecorderExtensions.Record` of each engine sets `Handled` on every event, and the key bindings
+window of each sample head does the same in its tunnel handler, so a user of the keyboard or a screen reader who
+focuses the box cannot leave it except with the pointer. `KeyChordRecorder` records Tab as a stroke and discards the
+draft on Escape, which leaves no key to move on. Tab without a modifier, and Shift+Tab, pass on to the focus order
+unless the host asks to record them, and the sample windows leave them alone as well; a binding of plain Tab stays
+possible through that option.
+
+Done when Tab and Shift+Tab move the focus out of the capture box of the extension and of each sample window, a test
+pins the unhandled event for both keys, and a host option records Tab as a stroke.
+
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 
@@ -136,6 +150,31 @@ command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists 
 Done when a drive on Linux with the inotify limit set low shows the failure naming the setting, and a drive on macOS that writes a few hundred
 files at once shows the tree listing them.
 
+### TREELIST-16 - Make a UI Automation search of the Avalonia file explorer return while the filter shows rows
+**Value 55 · M · correctness · Nickelony.Toolkit.TreeList.Avalonia**
+
+A UI Automation `FindAll` on the file explorer of the Avalonia sample does not return while the filter box is open and
+its text keeps rows. The hang reproduces with the inline decorations of the rows disabled, so they are not the
+cause. `TreeListViewAutomationPeer.GetChildrenCore` lists the top-level rows, the scroll bar, the rename box and the
+open filter box, and the cause is not found yet: a children list that never settles, a row peer that reports a parent
+other than the list, and a recursion through the filter box are the candidates. A client that walks the tree, such as a
+screen reader or the agent bridge, waits on the call.
+
+Done when a search of the explorer from the list peer down returns with the filter open and showing rows, a headless
+test walks the peer tree to the leaves with a filter open, and the cause is stated in the remarks of the peer.
+
+### TREELIST-17 - Keep the filter box of the tree list from covering its first rows
+**Value 50 · S · correctness · Nickelony.Toolkit.TreeList**
+
+`TreeListFilterOverlay` places the filter box in the top right corner of the canvas, one row high and between 80 and
+220 units wide, on top of the rows. In a narrow list the box reaches nearly the full width, so it covers the first
+one or two rows and the list looks empty while it shows matches. The rows start under the box, or the box takes a
+band of its own above the first row while it is open, so no row hides behind it. The pointer test of the overlay
+(`Contains`) stays as it is.
+
+Done when the first row of a filtered list is visible and reachable with the pointer in a list as narrow as the file
+explorer of the samples, in each engine, covered by a layout test.
+
 ### REPO-37 - Run the documentation pass over the comments and pages
 **Value 45 · XL · docs · Repository**
 
@@ -178,6 +217,32 @@ remarks to say what each path does.
 Done when a controller built without a dispatcher either handles every source change on its creating thread or refuses
 to be built, a test pins the choice with a source that raises on a pool thread, and the remarks and
 `docs/TreeListGuide.md` state the same rule.
+
+### COLOR-4 - Name the alpha slider and the channel fields of the color picker for a screen reader
+**Value 45 · S · feature · Nickelony.Toolkit.ColorPicker**
+
+`ColorPickerLabels.Alpha` defaults to "A" and is both the caption above the alpha field and the automation name of
+the alpha slider in the template of each engine, so a screen reader announces the slider as "A". The red, green, blue
+and alpha text boxes carry no `AutomationProperties.Name` at all, so they take whatever the engine reads from the
+neighboring text. The compact captions fit the layout and are no names. The labels gain separate names for the
+screen reader, with "Alpha", "Red", "Green" and "Blue" as defaults, and the template sets them on the slider and on
+each field.
+
+Done when UI Automation reports "Alpha" for the slider and the field, and "Red", "Green" and "Blue" for their fields,
+in each engine, a test pins the names, and a host that replaces the labels translates them.
+
+### UNDO-11 - Make Edit > Undo of the sample follow the focus into the file explorer
+**Value 45 · S · feature · Nickelony.Samples**
+
+The sample sets `UndoTracker.ActiveHistory` only when its shown tab changes, so Edit > Undo and Redo act on the
+history of the document and do nothing while the file explorer has the focus, although Ctrl+Z in the explorer undoes
+the tree operation through the handler of the explorer. The comment at the assignment says the commands act on the
+history of the pane with the focus, which the code does not do. The explorer's history joins the tracker under its own
+key, and the focus of the explorer makes it the active history, as the focus of a tab makes the history of its
+document active.
+
+Done when Edit > Undo and Redo undo and redo a file operation after the focus moves to the explorer, return to the
+document after the focus moves back, and a test pins both, in each sample head.
 
 ### REPO-11 - Check the nuget.org links after publication
 **Value 40 · S · docs · Repository**
@@ -222,6 +287,18 @@ version can go: `GetDiagnosticsSnapshot` is the one read, the event arguments ha
 Done when each source answers one read, the event arguments have one constructor, `Subscribe` has one overload, the
 baselines list no form without a version, and the controller, the sample and the guides read the one shape.
 
+### REPO-47 - Start the samples with the default layout when the remembered one cannot be read
+**Value 40 · S · correctness · Nickelony.Samples**
+
+`SampleDockState.RestoreAsync` of each sample head reads the remembered layout. A file that is not valid, or whose
+version is not the current one, makes it stop writing and report "The remembered layout could not be read (unknown
+version); it stays as it is." The file is never replaced, so the message returns at every start and the layout of the
+session is never remembered. A layout is the sample's own and cheap to rebuild, so the sample starts with the default
+arrangement, replaces the file at the next change of the layout, and reports at most that the layout was reset.
+
+Done when a profile with a layout of another version or with damaged text starts with the default layout, remembers
+the next arrangement, and shows no error, covered by a test in each sample suite.
+
 ### WS-60 - Run the file-link tests of the document store and the atomic writer
 **Value 35 · S · test · Nickelony.CodeKit.Documents**
 
@@ -241,6 +318,20 @@ No local Windows run has been able to create a link; the hosted Windows runner m
 administrator.
 
 Done when a run that may create links passes those tests.
+
+### REPO-45 - Judge the scroll frame of the sample editor against its own baseline
+**Value 35 · S · test · Nickelony.Samples**
+
+`SampleEditorLookPerformanceTests.AFortyLineScrollFrame_StaysWithinItsBudget_WithAndWithoutTheModernLook` asserts that
+a frame stays under a fixed 50 ms. In a run of the whole solution it failed in the WPF sample suite at 59.2 ms and in
+the Avalonia sample suite at 50.7 ms, and each suite passes when run alone, so the test measures the load of the
+machine as well as the look. The remarks tell the reader to rerun a failing test alone, which leaves a red solution run
+that no change caused. The look is the subject, so the test compares the frame with the modern look against the frame
+with the classic look measured in the same run, and fails on a ratio that only a look that makes a frame cost a
+multiple reaches.
+
+Done when the assertion is a ratio of the two measurements, a run of the solution tests under load shows no failure
+of the test, and the remarks no longer tell the reader to rerun it.
 
 ### REPO-10 - Adopt the 120-column documentation width
 **Value 20 · S · docs · Repository**
@@ -440,20 +531,6 @@ by hand from a list of segments (caret position, selection length, zoom, syntax 
 Done when both samples draw their bar from the model, a click on the line and column item runs its command, the problem counts change with the
 diagnostics, and an item that a host adds or removes appears or goes without a restart.
 
-### KEYS-49 - Let keyboard focus leave a key capture box
-**Value 65 · S · correctness · Nickelony.Toolkit.KeyBindings.Wpf/Avalonia**
-
-A "define keybinding" box marks every key-down handled so that no key types into it, and that includes Tab and
-Shift+Tab. `KeyChordRecorderExtensions.Record` of each engine sets `Handled` on every event, and the key bindings
-window of each sample head does the same in its tunnel handler, so a user of the keyboard or a screen reader who
-focuses the box cannot leave it except with the pointer. `KeyChordRecorder` records Tab as a stroke and discards the
-draft on Escape, which leaves no key to move on. Tab without a modifier, and Shift+Tab, pass on to the focus order
-unless the host asks to record them, and the sample windows leave them alone as well; a binding of plain Tab stays
-possible through that option.
-
-Done when Tab and Shift+Tab move the focus out of the capture box of the extension and of each sample window, a test
-pins the unhandled event for both keys, and a host option records Tab as a stroke.
-
 ### EDITOR-218 - A named output channel model
 **Value 62 · L · feature · Nickelony.CodeKit.Editor**
 
@@ -468,56 +545,6 @@ builds a new `FlowDocument` from the whole log text on each update and colors a 
 
 Done when the sample shows a channel for the host and one for each language server session, a level filter hides the lines below it, the
 follow toggle pauses on a scroll up and resumes at the end, and a channel never holds more than its bound.
-
-### TREELIST-16 - Make a UI Automation search of the Avalonia file explorer return while the filter shows rows
-**Value 55 · M · correctness · Nickelony.Toolkit.TreeList.Avalonia**
-
-A UI Automation `FindAll` on the file explorer of the Avalonia sample does not return while the filter box is open and
-its text keeps rows. The hang reproduces with the inline decorations of the rows disabled, so they are not the
-cause. `TreeListViewAutomationPeer.GetChildrenCore` lists the top-level rows, the scroll bar, the rename box and the
-open filter box, and the cause is not found yet: a children list that never settles, a row peer that reports a parent
-other than the list, and a recursion through the filter box are the candidates. A client that walks the tree, such as a
-screen reader or the agent bridge, waits on the call.
-
-Done when a search of the explorer from the list peer down returns with the filter open and showing rows, a headless
-test walks the peer tree to the leaves with a filter open, and the cause is stated in the remarks of the peer.
-
-### TREELIST-17 - Keep the filter box of the tree list from covering its first rows
-**Value 50 · S · correctness · Nickelony.Toolkit.TreeList**
-
-`TreeListFilterOverlay` places the filter box in the top right corner of the canvas, one row high and between 80 and
-220 units wide, on top of the rows. In a narrow list the box reaches nearly the full width, so it covers the first
-one or two rows and the list looks empty while it shows matches. The rows start under the box, or the box takes a
-band of its own above the first row while it is open, so no row hides behind it. The pointer test of the overlay
-(`Contains`) stays as it is.
-
-Done when the first row of a filtered list is visible and reachable with the pointer in a list as narrow as the file
-explorer of the samples, in each engine, covered by a layout test.
-
-### COLOR-4 - Name the alpha slider and the channel fields of the color picker for a screen reader
-**Value 45 · S · feature · Nickelony.Toolkit.ColorPicker**
-
-`ColorPickerLabels.Alpha` defaults to "A" and is both the caption above the alpha field and the automation name of
-the alpha slider in the template of each engine, so a screen reader announces the slider as "A". The red, green, blue
-and alpha text boxes carry no `AutomationProperties.Name` at all, so they take whatever the engine reads from the
-neighboring text. The compact captions fit the layout and are no names. The labels gain separate names for the
-screen reader, with "Alpha", "Red", "Green" and "Blue" as defaults, and the template sets them on the slider and on
-each field.
-
-Done when UI Automation reports "Alpha" for the slider and the field, and "Red", "Green" and "Blue" for their fields,
-in each engine, a test pins the names, and a host that replaces the labels translates them.
-
-### REPO-47 - Start the samples with the default layout when the remembered one cannot be read
-**Value 40 · S · correctness · Nickelony.Samples**
-
-`SampleDockState.RestoreAsync` of each sample head reads the remembered layout. A file that is not valid, or whose
-version is not the current one, makes it stop writing and report "The remembered layout could not be read (unknown
-version); it stays as it is." The file is never replaced, so the message returns at every start and the layout of the
-session is never remembered. A layout is the sample's own and cheap to rebuild, so the sample starts with the default
-arrangement, replaces the file at the next change of the layout, and reports at most that the layout was reset.
-
-Done when a profile with a layout of another version or with damaged text starts with the default layout, remembers
-the next arrangement, and shows no error, covered by a test in each sample suite.
 
 ### KEYS-38 - Match a character stroke by the symbol that the press types
 **Value 45 · M · feature · Nickelony.Toolkit.KeyBindings**
@@ -551,19 +578,6 @@ flag for a step that left the history, and the command result and the status lin
 
 Done when each refusal sets the flag from what the history did, a test pins a blocked and an obsolete refusal, and
 the sample says that the step is gone.
-
-### UNDO-11 - Make Edit > Undo of the sample follow the focus into the file explorer
-**Value 45 · S · feature · Nickelony.Samples**
-
-The sample sets `UndoTracker.ActiveHistory` only when its shown tab changes, so Edit > Undo and Redo act on the
-history of the document and do nothing while the file explorer has the focus, although Ctrl+Z in the explorer undoes
-the tree operation through the handler of the explorer. The comment at the assignment says the commands act on the
-history of the pane with the focus, which the code does not do. The explorer's history joins the tracker under its own
-key, and the focus of the explorer makes it the active history, as the focus of a tab makes the history of its
-document active.
-
-Done when Edit > Undo and Redo undo and redo a file operation after the focus moves to the explorer, return to the
-document after the focus moves back, and a test pins both, in each sample head.
 
 ### UNDO-4 - Check a redo of a tree operation before it moves anything
 **Value 40 · S · design · Nickelony.Toolkit.TreeList.Files**
@@ -986,20 +1000,6 @@ line-height ratio that `EditorSurface` owns.
 
 Done when the state guard reads both directions, the Classic check reads every value kind, and the guide and
 readmes list every key and the high-contrast rule once.
-
-### REPO-45 - Judge the scroll frame of the sample editor against its own baseline
-**Value 35 · S · test · Nickelony.Samples**
-
-`SampleEditorLookPerformanceTests.AFortyLineScrollFrame_StaysWithinItsBudget_WithAndWithoutTheModernLook` asserts that
-a frame stays under a fixed 50 ms. In a run of the whole solution it failed in the WPF sample suite at 59.2 ms and in
-the Avalonia sample suite at 50.7 ms, and each suite passes when run alone, so the test measures the load of the
-machine as well as the look. The remarks tell the reader to rerun a failing test alone, which leaves a red solution run
-that no change caused. The look is the subject, so the test compares the frame with the modern look against the frame
-with the classic look measured in the same run, and fails on a ratio that only a look that makes a frame cost a
-multiple reaches.
-
-Done when the assertion is a ratio of the two measurements, a run of the solution tests under load shows no failure
-of the test, and the remarks no longer tell the reader to rerun it.
 
 ### REPO-46 - Show the close glyph of a document tab in the Light theme of the WPF sample
 **Value 30 · S · design · Nickelony.Samples.Wpf**
