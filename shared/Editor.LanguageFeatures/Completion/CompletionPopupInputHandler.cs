@@ -1,7 +1,16 @@
+#if AVALONIA
+using Avalonia.Input;
+using AvaloniaEdit.Editing;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
+#else
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+
+#endif // AVALONIA
 
 /// <summary>Sends the keys that drive an open completion popup to its list before the text area acts on them.</summary>
 /// <remarks>

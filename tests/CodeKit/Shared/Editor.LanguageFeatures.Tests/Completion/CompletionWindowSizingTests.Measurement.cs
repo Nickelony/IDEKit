@@ -3,7 +3,6 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;

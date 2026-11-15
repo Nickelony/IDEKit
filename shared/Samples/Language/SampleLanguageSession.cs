@@ -284,9 +284,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	{
 		_theme = theme;
 
-#if !AVALONIA
 		Completion?.ApplyTheme(theme);
-#endif
 		Hover?.ApplyTheme(theme);
 		SignatureHelp.ApplyTheme(theme);
 		SemanticTokens?.ApplyTheme(theme);

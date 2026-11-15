@@ -1,19 +1,17 @@
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text.Validation;
-#if !AVALONIA
-using System.Windows.Controls.Primitives;
-#endif
-
 #if AVALONIA
+using Avalonia.Controls;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
+using System.Windows.Controls.Primitives;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Groups the window options and the settings that configure a <see cref="CompletionPresenter"/>.</summary>
 /// <remarks>
@@ -33,11 +31,9 @@ public sealed record CompletionPresentationOptions
 	private readonly CompletionWindowOptions _windowOptions = CompletionWindowOptions.Default;
 
 	private readonly TimeSpan _commitResolveTimeout = TimeSpan.FromMilliseconds(250.0);
-#if !AVALONIA
 	private readonly TimeSpan _tooltipResolveDelay = TimeSpan.FromMilliseconds(120.0);
 
 	private readonly double _tooltipHorizontalOffset = 10.0;
-#endif
 
 	/// <summary>The presentation with the default window options and tooltip settings.</summary>
 	public static CompletionPresentationOptions Default { get; } = new();
@@ -50,13 +46,17 @@ public sealed record CompletionPresentationOptions
 		init => _windowOptions = value ?? throw new ArgumentNullException(nameof(WindowOptions));
 	}
 
-#if !AVALONIA
-	/// <summary>The side of the item list the tooltip is placed on; defaults to <see cref="PlacementMode.Right"/>.</summary>
+	/// <summary>The side of the item list the tooltip is placed on; defaults to the right of the list, aligned with its top.</summary>
 	/// <remarks>
 	/// The presenter anchors the tooltip to the item list, not to the completion window, and applies the placement unconditionally.
 	/// <see cref="CompletionPresenterHooks.ConfigureTooltip"/> runs after it and can override the value.
 	/// </remarks>
-	public PlacementMode TooltipPlacement { get; init; } = PlacementMode.Right;
+	public PlacementMode TooltipPlacement { get; init; } =
+#if AVALONIA
+		PlacementMode.RightEdgeAlignedTop;
+#else
+		PlacementMode.Right;
+#endif // AVALONIA
 
 	/// <summary>The horizontal offset between the item list and the tooltip, in device-independent pixels; defaults to 10.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite.</exception>
@@ -70,14 +70,13 @@ public sealed record CompletionPresentationOptions
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// The delay debounces the description resolve after each selection change, so moving through the list quickly resolves only the item
-	/// it stops on. AvaloniaEdit builds no tooltip pipeline, so the binding declares no such option there.
+	/// it stops on.
 	/// </remarks>
 	public TimeSpan TooltipResolveDelay
 	{
 		get => _tooltipResolveDelay;
 		init => _tooltipResolveDelay = NumericValidation.NonNegative(value, nameof(TooltipResolveDelay));
 	}
-#endif // !AVALONIA
 
 	/// <summary>Whether the engine narrows the list of the window against the typed word, <see langword="true"/> by default.</summary>
 	/// <remarks>

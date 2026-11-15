@@ -17,11 +17,9 @@ of its feature, such as `src/CodeKit/Editor/`, with its suites in the same folde
 Its engine-neutral files are shared with the WPF binding ([editor sharing guide](EditorSharingGuide.md)), and
 its engine divergences are the pieces section 4 marks as intentionally per-binding:
 
-- It shows completion in an Avalonia popup instead of a WPF window.
 - It has no freezables, and its margin properties are `StyledProperty<T>` fields instead of
   `DependencyProperty` fields.
 - It has no ambient pointer position, so its `TryMoveCaretToMousePosition` takes the `PointerEventArgs` that carries one.
-- It has no reflected completion tooltip.
 
 ## 1. The tier model and dependency direction
 
@@ -254,7 +252,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **Run styles stay engine-typed.** `TextRunStyle` carries brushes, typefaces and decoration collections,
   because a neutral run format would make the binding create an engine brush or typeface for every element on
   every paint pass.
-- **Presenters and window/popup mechanics** (`CompletionWindow*`, the tooltip pipeline,
+- **Presenters and window/popup mechanics** (`CompletionWindowPresenter`, `CompletionPopup`, the tooltip pipeline,
   `CodeActionPresenter` and its menu) are toolkit windowing, not language logic.
 - **Dispatcher adaptation** wraps one toolkit's dispatcher and thread-affinity rules behind the neutral
   `IUiDispatcher` interface: the public `UiDispatcher` of `Nickelony.Toolkit.AsyncCoordination.Wpf` and
@@ -298,13 +296,10 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **Shared engine-free helpers are not binding types.** One that several packages need is public API of the
   lowest package they reference, as lever A of the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
   sets out.
-- **The completion popup and its tooltip exist in the WPF binding only.** AvaloniaEdit's window shows its own
-  tooltip, so the Avalonia binding declares no tooltip options, no ConfigureTooltip, ResolveDescriptionAsync or
-  BuildMarkdownContent hook, and no `CompletionPopup`; the parity allow-list names each. The [language-features
-  guide](EditorLanguageFeaturesGuide.md#the-completion-popup) describes them.
-- **Markdown documentation shows as raw text in the Avalonia tooltip.** AvaloniaEdit shows an item's Description in
-  its own tooltip, so a Markdown documentation shows there as raw text until the engine exposes the tooltip to
-  render it.
+- **The completion popup and its tooltip exist in both bindings.** Each binding hosts the list of its engine in a
+  `CompletionPopup` that it owns, with the tooltip pipeline, the options and the hooks that go with it, so a Markdown
+  documentation renders in both. The [language-features guide](EditorLanguageFeaturesGuide.md#the-completion-popup)
+  describes them.
 
 ## 5. Sharing source and documentation between bindings
 

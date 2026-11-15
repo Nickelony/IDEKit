@@ -806,6 +806,11 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.Editor.Wpf: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
 
 		(
+			"CodeKit.LanguageFeatures.Avalonia: CompletionPopup",
+			"scenario: A host that styles the list or closes the popup that the ConfigureWindow hook hands over (EditorLanguageFeaturesGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Avalonia: IndicatorPressedEventArgs",
 			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesGuide)."
 		),

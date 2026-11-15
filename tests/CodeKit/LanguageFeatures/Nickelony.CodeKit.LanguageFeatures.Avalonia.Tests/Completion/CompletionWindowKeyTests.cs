@@ -81,10 +81,26 @@ public sealed class CompletionWindowKeyTests
 		Assert.AreEqual(2, opened.Editor.CaretOffset, "A closed window leaves Down to the editor, which moves its caret to the next line.");
 	}
 
-	private static Opened Open(params string[] itemTexts)
+	[TestMethod]
+	public void Down_InAListThatTheEngineDoesNotFilter_MovesTheSelectionThroughEveryItem()
+	{
+		// The list keeps the items that the kernel kept, so the engine never swaps its own filtered list in, and the list box has to be given the items.
+		using Opened opened = Open(["one", "oak", "oats"], new CompletionPresentationOptions { FiltersList = false });
+
+		Assert.AreEqual(3, opened.Window.CompletionList.ListBox.ItemCount);
+
+		opened.Press(Key.Down, PhysicalKey.ArrowDown);
+		opened.Press(Key.Down, PhysicalKey.ArrowDown);
+
+		Assert.AreEqual(2, opened.SelectedIndex);
+	}
+
+	private static Opened Open(params string[] itemTexts) => Open(itemTexts, presentation: null);
+
+	private static Opened Open(string[] itemTexts, CompletionPresentationOptions? presentation)
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("o\nb");
-		CompletionSession session = CreateController(editor);
+		CompletionSession session = CreateController(editor, presentation: presentation);
 
 		editor.TextArea.Focus();
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -93,19 +109,19 @@ public sealed class CompletionWindowKeyTests
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		CompletionWindow window = session.Completion.WindowPresenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+		CompletionPopup window = session.Completion.WindowPresenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 		return new Opened(editor, hostWindow, session, window);
 	}
 
 	/// <summary>A hosted editor with an open completion window, which disposes the session before the window that hosts it.</summary>
-	private sealed class Opened(TextEditor editor, HostWindow hostWindow, CompletionSession session, CompletionWindow window) : IDisposable
+	private sealed class Opened(TextEditor editor, HostWindow hostWindow, CompletionSession session, CompletionPopup window) : IDisposable
 	{
 		public TextEditor Editor { get; } = editor;
 
 		public CompletionSession Session { get; } = session;
 
-		public CompletionWindow Window { get; } = window;
+		public CompletionPopup Window { get; } = window;
 
 		public int SelectedIndex => Window.CompletionList.ListBox.SelectedIndex;
 

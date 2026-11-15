@@ -1,15 +1,27 @@
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using ICSharpCode.AvalonEdit.CodeCompletion;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+#if AVALONIA
+using Avalonia.Controls;
+using Avalonia.Media;
+using AvaloniaEdit.CodeCompletion;
+using TooltipContent = Avalonia.Controls.Control;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
+#else
+using ICSharpCode.AvalonEdit.CodeCompletion;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using TooltipContent = System.Windows.UIElement;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+
+#endif // AVALONIA
 
 /// <summary>
 /// Owns the completion tooltip pipeline: tooltip placement, the debounced description resolution, and the tooltip reporting that feeds the completion
@@ -57,14 +69,14 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	private readonly Action<object?, bool> _setTooltipState;
 	private readonly Func<ICompletionData, CancellationToken, Task<object?>>? _resolveDescriptionAsync;
 	private readonly Action<ToolTip>? _configureTooltip;
-	private readonly Func<string, UIElement?>? _buildMarkdownContent;
+	private readonly Func<string, TooltipContent?>? _buildMarkdownContent;
 	private readonly DispatcherDebouncer _updateDebouncer;
 	private readonly LatestRequestGate _updates = new();
 
 	private WindowSubscription? _subscription;
 
 	// The element the builder returned last and the Markdown it was built from: the selection change builds it and the debounced pass reuses it.
-	private (string Markdown, UIElement Element)? _builtMarkdown;
+	private (string Markdown, TooltipContent Element)? _builtMarkdown;
 
 	// The item and the description that the selection change showed, so the debounced pass that follows does not write the same description again.
 	private (ICompletionData Item, object Description)? _shown;
@@ -123,12 +135,9 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	/// </remarks>
 	internal void Attach(CompletionPopup completionWindow)
 	{
-		ListBox listBox = completionWindow.CompletionList.ListBox;
 		ToolTip tooltip = completionWindow.Tooltip;
 
-		tooltip.PlacementTarget = listBox;
-		tooltip.Placement = _placement;
-		tooltip.HorizontalOffset = _horizontalOffset;
+		completionWindow.PlaceTooltip(_placement, _horizontalOffset);
 
 		// The hook runs after the placement so a host can override the placement, the offsets, the padding and the colors.
 		_configureTooltip?.Invoke(tooltip);
@@ -141,7 +150,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		// ResolveDescriptionAsync and report the tooltip content through the completion presentation state. The handler is a named member so
 		// it can be detached when the popup closes, and the update it schedules re-checks that this popup is still the tracked one before
 		// it writes.
-		_subscription = new WindowSubscription(completionWindow, completionWindow.CompletionList, tooltip);
+		_subscription = new WindowSubscription(completionWindow, completionWindow.CompletionList);
 		completionWindow.CompletionList.SelectionChanged += HandleCompletionListSelectionChanged;
 	}
 
@@ -194,7 +203,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 			return;
 
 		ShowDescription(subscription);
-		ScheduleUpdate(subscription.Window, subscription.Tooltip);
+		ScheduleUpdate(subscription.Window);
 	}
 
 	// The description of the selected item shows before the debounced pass resolves it, so moving through the list does not wait for the delay.
@@ -208,12 +217,12 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 		if (DescriptionOf(item) is { } description)
 		{
-			ApplyContent(subscription.Tooltip, description);
+			ApplyContent(subscription.Window, description);
 			_shown = (item, description);
 		}
 		else
 		{
-			subscription.Tooltip.IsOpen = false;
+			subscription.Window.IsTooltipOpen = false;
 			_shown = null;
 		}
 	}
@@ -263,13 +272,13 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	// A selection change schedules one debounced update; starting a new update supersedes the previous one and cancels a
 	// resolver that is still running. The debouncer callback is synchronous, so it discards the returned task deliberately:
 	// UpdateAsync contains every failure, and the discarded task never faults.
-	private void ScheduleUpdate(CompletionPopup completionWindow, ToolTip tooltip)
+	private void ScheduleUpdate(CompletionPopup completionWindow)
 	{
 		RequestHandle update = _updates.Begin();
-		_updateDebouncer.Arm(() => _ = UpdateAsync(completionWindow, tooltip, update));
+		_updateDebouncer.Arm(() => _ = UpdateAsync(completionWindow, update));
 	}
 
-	private async Task UpdateAsync(CompletionPopup completionWindow, ToolTip tooltip, RequestHandle update)
+	private async Task UpdateAsync(CompletionPopup completionWindow, RequestHandle update)
 	{
 		try
 		{
@@ -287,7 +296,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 			if (listBox.SelectedItem is not ICompletionData item)
 			{
-				tooltip.IsOpen = false;
+				completionWindow.IsTooltipOpen = false;
 				_setTooltipState(null, false);
 
 				return;
@@ -298,11 +307,11 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 			if (description is not null)
 			{
 				if (_shown is not { } shown || !ReferenceEquals(shown.Item, item) || !ReferenceEquals(shown.Description, description))
-					ApplyContent(tooltip, description);
+					ApplyContent(completionWindow, description);
 			}
 			else
 			{
-				tooltip.IsOpen = false;
+				completionWindow.IsTooltipOpen = false;
 				_setTooltipState(null, false);
 			}
 
@@ -317,7 +326,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 				// Without a context (a manually pumped dispatcher, tooling, tests) it resumes on a thread-pool
 				// thread, so the tooltip-affine remainder is marshaled to the editor thread explicitly.
 				await _dispatcher
-					.InvokeAsync(() => ApplyResolvedDescription(completionWindow, tooltip, update, item, resolvedDescription))
+					.InvokeAsync(() => ApplyResolvedDescription(completionWindow, update, item, resolvedDescription))
 					.ConfigureAwait(true);
 			}
 		}
@@ -345,7 +354,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 						if (!_updates.IsCurrent(update) || !ReferenceEquals(_getActiveWindow(), completionWindow))
 							return;
 
-						tooltip.IsOpen = false;
+						completionWindow.IsTooltipOpen = false;
 						_setTooltipState(null, false);
 					})
 					.ConfigureAwait(true);
@@ -371,7 +380,6 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	// Runs on the editor thread so the tooltip access and the presentation-state callback stay thread-affine.
 	private void ApplyResolvedDescription(
 		CompletionPopup completionWindow,
-		ToolTip tooltip,
 		RequestHandle update,
 		ICompletionData item,
 		object? resolvedDescription
@@ -387,17 +395,19 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 		if (resolvedDescription is not null)
 		{
-			ApplyContent(tooltip, resolvedDescription);
+			ApplyContent(completionWindow, resolvedDescription);
 		}
 		else
 		{
-			tooltip.IsOpen = false;
+			completionWindow.IsTooltipOpen = false;
 			_setTooltipState(null, false);
 		}
 	}
 
-	private void ApplyContent(ToolTip tooltip, object content)
+	private void ApplyContent(CompletionPopup completionWindow, object content)
 	{
+		ToolTip tooltip = completionWindow.Tooltip;
+
 		// The editor's stock selection-changed handler (which renders strings in a wrapping TextBlock) and this
 		// debounced path, which additionally awaits the description resolver and updates the presentation state,
 		// write this tooltip; reproduce the stock wrapping so the rendering matches.
@@ -411,9 +421,9 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 		_setTooltipState(content, true);
 
-		if (!tooltip.IsOpen)
+		if (!completionWindow.IsTooltipOpen)
 		{
-			tooltip.IsOpen = true;
+			completionWindow.IsTooltipOpen = true;
 		}
 		else
 		{
@@ -425,7 +435,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	private static TextBlock CreateText(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap };
 
 	// The host's builder is host code that runs on the selection path, so its failure is logged and leaves the Markdown as plain text.
-	private UIElement? BuildMarkdown(string markdown)
+	private TooltipContent? BuildMarkdown(string markdown)
 	{
 		if (_buildMarkdownContent is null)
 			return null;
@@ -435,7 +445,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 		try
 		{
-			UIElement? element = _buildMarkdownContent(markdown);
+			TooltipContent? element = _buildMarkdownContent(markdown);
 			_builtMarkdown = element is null ? null : (markdown, element);
 
 			return element;
@@ -449,5 +459,5 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 	// The popup, completion list, and tooltip that Attach subscribed to; the list raises the selection
 	// changes that update and schedule updates for that tooltip.
-	private sealed record WindowSubscription(CompletionPopup Window, CompletionList List, ToolTip Tooltip);
+	private sealed record WindowSubscription(CompletionPopup Window, CompletionList List);
 }

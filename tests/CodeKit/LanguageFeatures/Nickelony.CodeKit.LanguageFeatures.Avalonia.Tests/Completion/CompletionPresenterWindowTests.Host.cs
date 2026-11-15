@@ -34,7 +34,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					// An Avalonia routed event always resets Source to the element it is raised on and bubbles
@@ -66,7 +66,7 @@ public sealed partial class CompletionPresenterWindowTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), CreateItem("second")], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					ListBox listBox = completionWindow.CompletionList.ListBox;
@@ -170,7 +170,7 @@ public sealed partial class CompletionPresenterWindowTests
 					// passed to AvaloniaEdit's filtering and rendering.
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample"), null!, CreateItem("second")], TextRange.FromBounds(0, 3)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					Assert.HasCount(2, completionWindow.CompletionList.CompletionData);

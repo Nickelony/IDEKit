@@ -80,10 +80,11 @@ Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
   `...PresentationOptions` record of its feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as
   `CompletionPresenterWindowBackground`, which a host overrides in the resources of its application; the
   [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists them.
-- This binding builds no completion tooltip pipeline, because AvaloniaEdit publishes no completion tooltip
-  member: it declares no `TooltipTheme` option, no `ConfigureTooltip`, `ResolveDescriptionAsync` or
-  `BuildMarkdownContent` hook. AvaloniaEdit shows an item's `Description` in its own tooltip, so a
-  Markdown documentation shows there as raw text.
+- The completion list is a `CompletionPopup`, a popup in the overlay layer of the editor's window that never takes the
+  keyboard focus from the editor, and `ConfigureWindow` hands it to the host. Its tooltip renders a Markdown
+  documentation through the `BuildMarkdownContent` hook. The
+  [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup)
+  lists its keys and the rules that close it.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature
   payload and would otherwise force the base package to reference `LanguageFeatures`.
 - `FoldingControllerFactory` folds a document in the folding margin of the editor: it installs the editor's own

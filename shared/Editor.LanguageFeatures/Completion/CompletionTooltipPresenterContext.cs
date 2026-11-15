@@ -1,6 +1,13 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+#if AVALONIA
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
+#else
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+
+#endif // AVALONIA
 
 /// <summary>Groups the accessors the tooltip presenter reads from its owning completion presenter.</summary>
 /// <param name="Dispatcher">The editor dispatcher the tooltip pipeline runs on.</param>

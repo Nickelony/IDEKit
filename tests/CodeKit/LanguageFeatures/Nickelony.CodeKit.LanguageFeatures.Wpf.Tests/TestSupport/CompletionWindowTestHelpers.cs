@@ -48,6 +48,11 @@ internal static class CompletionWindowTestHelpers
 		Assert.IsTrue(window.TextArea.IsKeyboardFocused);
 	}
 
+	/// <summary>Selects the item that matches the text, as the list does when the caret types it.</summary>
+	/// <param name="window">The completion window.</param>
+	/// <param name="text">The text of the item.</param>
+	internal static void SelectItem(CompletionPopup window, string text) => window.CompletionList.SelectItem(text);
+
 	/// <summary>Determines whether the completion window is shown.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <returns><see langword="true"/> when the popup is open.</returns>

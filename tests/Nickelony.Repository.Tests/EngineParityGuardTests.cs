@@ -33,7 +33,14 @@ public sealed class EngineParityGuardTests
 	];
 
 	// A member only one half declares, keyed "{pair}: {half} only: {member}", where the pair is the type name and the half is Wpf or Avalonia.
-	private static readonly AllowList s_differences = new("engine parity differences");
+	private static readonly AllowList s_differences = new(
+		"engine parity differences",
+
+		(
+			"PopupSeam: Avalonia only: OwningWindow",
+			"The Avalonia session subscribes to the window that hosts the popup chain of its text area, and WPF reads the window of a text area with Window.GetWindow."
+		)
+	);
 
 	[TestMethod]
 	public void EachSeamDeclaresTheMemberNamesOfItsTwin()

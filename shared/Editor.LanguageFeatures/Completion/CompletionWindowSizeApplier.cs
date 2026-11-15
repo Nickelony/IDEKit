@@ -2,7 +2,6 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIA
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 

@@ -28,7 +28,7 @@ public sealed partial class CompletionPresenterWindowTests
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 5)));
 
-					CompletionWindow completionWindow =
+					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					ListBox listBox = completionWindow.CompletionList.ListBox;

@@ -38,6 +38,11 @@
 			<param name="width">The content width, already clamped by the caller.</param>
 		</member>
 
+		<member name="RefreshItems">
+			<summary>Makes the list of the completion window show the items that its collection holds after a replacement.</summary>
+			<param name="window">The completion window whose list shows the items.</param>
+		</member>
+
 		<member name="CreateWindow">
 			<summary>Creates a completion window that carries the keyed look of the completion frame and the height cap.</summary>
 			<param name="textArea">The text area the window completes in.</param>

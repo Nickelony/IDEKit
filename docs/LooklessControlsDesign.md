@@ -107,7 +107,7 @@ The table lists the controls and what makes each look. Each new control name is 
 | Completion row | The item of a completion list. | Composite: a data template of the theme |
 | Text editor | `TextEditor` and `TextArea`, with their colors. | Hosted engine control: a keyed style of the Editor package |
 | Completion list, insight window, overload viewer | Controls of AvalonEdit and AvaloniaEdit. | Hosted engine control |
-| Completion tooltip (WPF), code-action menu, breadcrumb sibling list | A platform `ToolTip` and `ContextMenu` that presenters configure. | Hosted engine control |
+| Completion list and tooltip, code-action menu, breadcrumb sibling list | A platform `ToolTip` and `ContextMenu` that presenters configure. | Hosted engine control |
 | Menus and toolbars of a command catalog | The `Menu` and `ToolBar` controls that `CommandSurfaceEmitter` builds. | Hosted engine control: a host's styles reach them, and the emitter assigns no look |
 | `FindBar` | A `Border` with boxes and toggles. | Composite |
 | `BreadcrumbBar` | A stack of segments and separators. | Composite |
@@ -168,10 +168,9 @@ diverge.
   `[TemplatePart]`, whose shape differs per engine and which nothing enforces.
 - **Theme files are not shared.** XAML and AXAML differ in triggers, selectors and key forms, so each engine
   writes its own, and the same guard compares their key sets.
-- **An engine-only key stands in the branch of its engine.** WPF has its own completion popup frame and a
-  completion tooltip (`CompletionPopup`, `CompletionTooltipPresenter`), and Avalonia styles AvaloniaEdit's
-  completion window and `CompletionTipContentControl` instead, so the key holder declares the tooltip keys in the
-  WPF branch of its `#if AVALONIA` block. The guard fails any other key or part that one engine lacks.
+- **An engine-only key stands in the branch of its engine.** The key holder declares a key that one engine alone
+  reads in the branch of that engine, such as the keyed styles of WPF and the style classes of Avalonia. The guard
+  fails any other key or part that one engine lacks.
 - **Behavior touches a part only after `AttachParts`.** A presenter that opens a popup calls `ApplyTemplate` on its
   control once the popup shows it, because an Avalonia control gets its template on attach, and it skips the behavior of a
   part that the template lacks.

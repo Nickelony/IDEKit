@@ -21,10 +21,8 @@ internal sealed class SampleCompletion : IDisposable
 {
 	private readonly CompletionScopeTracker? _scopes;
 
-#if !AVALONIA
 	// The look of the Markdown in the completion tooltip, which a theme switch replaces.
 	private SampleTheme _theme;
-#endif
 
 	/// <param name="editor">The editor whose completion window the presenter shows.</param>
 	/// <param name="provider">Answers the completion requests, and names its trigger characters.</param>
@@ -32,7 +30,7 @@ internal sealed class SampleCompletion : IDisposable
 	/// <param name="codeSyntax">
 	/// Tells code from comments and strings, where a typed letter opens no window, or <see langword="null"/> to open it after any letter.
 	/// </param>
-	/// <param name="theme">The look of the Markdown in the completion tooltip, which only the WPF binding shows.</param>
+	/// <param name="theme">The look of the Markdown in the completion tooltip, which a theme switch replaces.</param>
 	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
 	internal SampleCompletion(
 		TextEditor editor,
@@ -43,21 +41,15 @@ internal sealed class SampleCompletion : IDisposable
 		ILogger? logger = null
 	)
 	{
-#if !AVALONIA
 		_theme = theme;
-#endif
 		_scopes = codeSyntax is { } syntax ? new CompletionScopeTracker(editor.Document, syntax) : null;
 
 		// A language server provider runs the command that its server attached to a committed item, after the commit applied the edits.
 		CompletionItemAdapterHooks? itemHooks =
 			provider is ICodeActionCommandRunner runner ? new CompletionItemAdapterHooks { RunCommandAsync = command => runner.TryRunAsync(command) } : null;
 
-#if AVALONIA
-		CompletionPresenterHooks hooks = new() { ItemAdapter = itemHooks };
-#else
 		// The documentation of a library function and of a server's item is Markdown, so the tooltip renders it as the hover does.
 		CompletionPresenterHooks hooks = new() { BuildMarkdownContent = markdown => SampleMarkdown.Render(markdown, _theme), ItemAdapter = itemHooks };
-#endif
 
 		Presenter = new CompletionPresenter(
 			textArea: editor.TextArea,
@@ -87,10 +79,8 @@ internal sealed class SampleCompletion : IDisposable
 	/// <summary>Asks the provider for items at the caret and shows the window when it answers any.</summary>
 	internal Task<bool> RequestAsync() => Controller.RequestAsync();
 
-#if !AVALONIA
 	/// <summary>Switches the look of the Markdown that the next tooltip renders; the window and the tooltip follow the theme variant themselves.</summary>
 	internal void ApplyTheme(SampleTheme theme) => _theme = theme;
-#endif
 
 	public void Dispose()
 	{

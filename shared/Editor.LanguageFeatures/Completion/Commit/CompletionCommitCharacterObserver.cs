@@ -4,7 +4,6 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Avalonia.Input;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 

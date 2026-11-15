@@ -2,48 +2,17 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
-using ICSharpCode.AvalonEdit.Document;
-using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
-/// <summary>
-/// Keeps a shown completion popup in step with its text area: it filters the list as the caret moves, follows the edits, and closes the popup.
-/// </summary>
-/// <remarks>
-/// <para>
-/// The session subscribes when the popup is shown and unsubscribes when it closes, and it closes the popup by the rules
-/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup">language-features guide</see>
-/// lists. A rule that reads the state of the window runs after the pending input, so a focus change that the user's own click causes settles first.
-/// </para>
-/// <para>
-/// The session is created and used on the thread of the text area.
-/// </para>
-/// </remarks>
-internal sealed class CompletionPopupSession : IDisposable
+internal sealed partial class CompletionPopupSession
 {
-	private readonly CompletionPopup _popup;
-	private readonly TextArea _textArea;
-	private readonly TextDocument? _document;
-	private readonly Window? _owner;
-	private readonly CompletionPopupInputHandler _inputHandler;
+	private Window? _owner;
 
-	private bool _isDisposed;
-
-	/// <param name="popup">The popup that the session serves.</param>
-	internal CompletionPopupSession(CompletionPopup popup)
+	private partial void SubscribeToEngine()
 	{
-		_popup = popup;
-		_textArea = popup.TextArea;
-		_document = _textArea.Document;
 		_owner = Window.GetWindow(_textArea);
-		_inputHandler = new CompletionPopupInputHandler(popup);
 
-		if (_document is not null)
-			_document.Changing += HandleDocumentChanging;
-
-		_textArea.Caret.PositionChanged += HandleCaretPositionChanged;
-		_textArea.DocumentChanged += HandleDocumentReplaced;
 		_textArea.LostKeyboardFocus += HandleLostKeyboardFocus;
 		_textArea.MouseWheel += HandleMouseWheel;
 		_textArea.Unloaded += HandleUnloaded;
@@ -56,23 +25,10 @@ internal sealed class CompletionPopupSession : IDisposable
 			_owner.SizeChanged += HandleOwnerResized;
 			_owner.StateChanged += HandleOwnerStateChanged;
 		}
-
-		_textArea.PushStackedInputHandler(_inputHandler);
 	}
 
-	/// <summary>Removes every subscription and the input handler; a second call does nothing.</summary>
-	public void Dispose()
+	private partial void UnsubscribeFromEngine()
 	{
-		if (_isDisposed)
-			return;
-
-		_isDisposed = true;
-
-		if (_document is not null)
-			_document.Changing -= HandleDocumentChanging;
-
-		_textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
-		_textArea.DocumentChanged -= HandleDocumentReplaced;
 		_textArea.LostKeyboardFocus -= HandleLostKeyboardFocus;
 		_textArea.MouseWheel -= HandleMouseWheel;
 		_textArea.Unloaded -= HandleUnloaded;
@@ -85,44 +41,9 @@ internal sealed class CompletionPopupSession : IDisposable
 			_owner.SizeChanged -= HandleOwnerResized;
 			_owner.StateChanged -= HandleOwnerStateChanged;
 		}
-
-		_textArea.PopStackedInputHandler(_inputHandler);
 	}
 
-	// The range follows the edits, and a removal that ends where the range starts, such as the backspace after the character that opened
-	// completion, ends the session.
-	private void HandleDocumentChanging(object? sender, DocumentChangeEventArgs e)
-	{
-		if (e.RemovalLength > 0 && e.Offset + e.RemovalLength == _popup.StartOffset)
-		{
-			_popup.Close();
-			return;
-		}
-
-		_popup.StartOffset = e.GetNewOffset(_popup.StartOffset, AnchorMovementType.BeforeInsertion);
-		_popup.EndOffset = e.GetNewOffset(_popup.EndOffset, AnchorMovementType.AfterInsertion);
-	}
-
-	// A caret inside the range filters the list by the text before it, and a caret that leaves the range ends the session.
-	private void HandleCaretPositionChanged(object? sender, EventArgs e)
-	{
-		int offset = _textArea.Caret.Offset;
-
-		if (offset < _popup.StartOffset || offset > _popup.EndOffset)
-		{
-			_popup.Close();
-			return;
-		}
-
-		string query =
-			offset == _popup.StartOffset || _textArea.Document is not TextDocument document
-				? string.Empty
-				: document.GetText(_popup.StartOffset, offset - _popup.StartOffset);
-
-		_popup.CompletionList.SelectItem(query);
-	}
-
-	private void HandleDocumentReplaced(object? sender, EventArgs e) => _popup.Close();
+	private bool IsTextAreaFocused() => (_owner is null || _owner.IsActive) && _textArea.IsKeyboardFocused;
 
 	private void HandleUnloaded(object sender, RoutedEventArgs e) => _popup.Close();
 
@@ -162,13 +83,4 @@ internal sealed class CompletionPopupSession : IDisposable
 	}
 
 	private void PostFocusCheck() => _ = _textArea.Dispatcher.InvokeAsync(CloseIfFocusLost, DispatcherPriority.Background);
-
-	// The text area counts as focused only while its window is the active one, because a window that lost the activation keeps the logical focus.
-	private void CloseIfFocusLost()
-	{
-		bool isTextAreaFocused = (_owner is null || _owner.IsActive) && _textArea.IsKeyboardFocused;
-
-		if (!isTextAreaFocused)
-			_popup.Close();
-	}
 }

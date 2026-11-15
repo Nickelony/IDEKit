@@ -1,11 +1,19 @@
+#if AVALONIA
+using Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
+#else
 using System.Windows;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
+#endif // AVALONIA
+
 /// <summary>Computes where a completion popup sits against the line that holds the start of the replaced text.</summary>
 /// <remarks>
-/// The functions work on plain geometry, so a test checks them without a screen. The popup placement callback converts the screen coordinates
-/// of the editor into the units of the work area, which are device pixels.
+/// The functions work on plain geometry, so a test checks them without a screen. The anchor holds the whole line, so a popup that the engine flips
+/// above it clears the line.
 /// </remarks>
 internal static class CompletionPopupPlacement
 {
@@ -30,6 +38,7 @@ internal static class CompletionPopupPlacement
 	internal static bool IsInView(Point lineTop, Point lineBottom, Rect visibleArea) =>
 		visibleArea.Contains(lineTop) || visibleArea.Contains(lineBottom);
 
+#if !AVALONIA
 	/// <summary>Chooses the top-left corner of a popup against an anchor, inside a work area.</summary>
 	/// <param name="anchor">The line that holds the start of the replaced text.</param>
 	/// <param name="popupSize">The size of the popup.</param>
@@ -56,4 +65,5 @@ internal static class CompletionPopupPlacement
 
 		return new Point(left, top);
 	}
+#endif // !AVALONIA
 }

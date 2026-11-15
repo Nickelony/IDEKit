@@ -153,20 +153,6 @@ Done when the model round-trips every space with tests, the compact picker and e
 under the light, dark and high-contrast themes, keyboard alone can set every value, and the popup opens anchored
 to a rectangle.
 
-### EDITOR-110 - Show Avalonia completion in a popup the binding owns
-**Value 75 · L · design · Nickelony.CodeKit.LanguageFeatures.Avalonia**
-
-The WPF binding shows completion in `CompletionPopup`, a popup it owns, with a tooltip that renders Markdown. The
-Avalonia binding builds AvaloniaEdit's `CompletionWindow`, whose own tooltip shows an item's `Description` as raw
-text and has no member to style, and `CompletionPresenterHooks.ConfigureWindow` hands a host that window, so a
-replacement after publication breaks a host. Port the popup, its session, placement and input handling to the
-Avalonia binding over its popup seam, shared where the code is identical, give it the tooltip pipeline, keys and
-options of the WPF binding, and delete the window hooks and their parity allow-list rows.
-
-Done when completion in the Avalonia sample shows in the popup with a rendered Markdown tooltip, the keys, commit
-characters and filter behave as in WPF under the existing tests, and the parity allow-list holds no completion
-row.
-
 ### THEMING-8 - Import the editor and token colors of a Visual Studio Code theme
 **Value 75 · M · feature · Nickelony.CodeKit.Themes (a new package)**
 
@@ -970,15 +956,13 @@ holds that text.
 
 The state guard of `LooklessParityGuardTests` reads the WPF triggers into Avalonia only, so an Avalonia
 pseudo-class with no WPF state (the `:move`, `:copy` and `:link` of the drop hint, which no theme selects)
-passes unchecked, and the Classic check reads only `Color` attributes. An allow-list row says AvaloniaEdit
-builds no completion tooltip, though AvaloniaEdit 12 shows the description in its own
-`CompletionTipContentControl` that no key styles (the gap itself is EDITOR-110). The key table of the theming
+passes unchecked, and the Classic check reads only `Color` attributes. The key table of the theming
 guide omits the find matches, the diff and merge tints and the diagnostic tag colorizer, and its guard checks
 only the surfaces it already lists; three readmes lack the high-contrast rule, and the guide repeats the 1.35
 line-height ratio that `EditorSurface` owns.
 
-Done when the state guard reads both directions, the Classic check reads every value kind, the allow-list
-reason is true, and the guide and readmes list every key and the high-contrast rule once.
+Done when the state guard reads both directions, the Classic check reads every value kind, and the guide and
+readmes list every key and the high-contrast rule once.
 
 ## Plan for 1.4
 

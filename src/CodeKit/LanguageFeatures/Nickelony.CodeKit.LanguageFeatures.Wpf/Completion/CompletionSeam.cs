@@ -56,6 +56,12 @@ internal static class CompletionSeam
 	/// </remarks>
 	internal static void SetContentWidth(CompletionPopup window, double width) => window.Frame.Width = width;
 
+	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='RefreshItems']/*"/>
+	/// <remarks>
+	/// The collection of the completion list is observable, so the list box reads the new items by itself and there is nothing to do.
+	/// </remarks>
+	internal static void RefreshItems(CompletionPopup window) => _ = window;
+
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
 	/// <remarks>
 	/// The popup draws its own frame and styles it by key when it is created, so the height cap is the one value that goes on the frame here.

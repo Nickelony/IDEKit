@@ -1,6 +1,7 @@
 <!--
 	The theme of the package: a host adds this file once to the styles of its application. It merges the file of each control and styles the completion
-	list of the engine and the code-action menu for the style classes that the presenters add, so a list or a menu of the host that never asks is left alone.
+	list of the engine, the completion tooltip and the code-action menu for the style classes that the presenters add, so a list, a tooltip or a menu of
+	the host that never asks is left alone.
 -->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ae="using:AvaloniaEdit.CodeCompletion">
 	<Styles.Resources>
@@ -28,6 +29,14 @@
 		<Setter Property="Foreground" Value="{DynamicResource CompletionPresenterWindowForeground}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource CompletionPresenterWindowBorderBrush}" />
 		<Setter Property="BorderThickness" Value="{DynamicResource CompletionPresenterWindowBorderThickness}" />
+	</Style>
+
+	<Style Selector="ToolTip.nickelony-completion-tooltip">
+		<Setter Property="Background" Value="{DynamicResource CompletionPresenterTooltipBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource CompletionPresenterTooltipForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource CompletionPresenterTooltipBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{DynamicResource CompletionPresenterTooltipBorderThickness}" />
+		<Setter Property="Padding" Value="{DynamicResource CompletionPresenterTooltipPadding}" />
 	</Style>
 
 	<Style Selector="Button.nickelony-breadcrumb-segment">

@@ -7,7 +7,6 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using PointerClickArgs = Avalonia.Input.PointerReleasedEventArgs;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
@@ -58,6 +57,8 @@ internal static class CompletionListSelection
 
 		foreach (ICompletionData item in items)
 			completionData.Add(item);
+
+		CompletionSeam.RefreshItems(completionWindow);
 	}
 
 	/// <summary>Selects the best match for the typed word and applies the provider's preselection.</summary>

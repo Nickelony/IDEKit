@@ -2,19 +2,12 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text.Validation;
 #if AVALONIA
-using Avalonia;
-using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
-using ClosedHandler = System.EventHandler<System.EventArgs>;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
-using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
-using System.Windows;
-using ClosedHandler = System.EventHandler;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
@@ -44,7 +37,7 @@ public sealed class CompletionWindowPresenter
 	private readonly TextArea _textArea;
 	private readonly Action<CompletionPopup> _showWindow;
 
-	private ClosedHandler? _closedHandler;
+	private EventHandler? _closedHandler;
 	private CompletionPopup? _createdWindow;
 
 	/// <param name="textArea">The text area completion windows are created for.</param>

@@ -190,8 +190,7 @@ Rules for a shared file:
 - A **public member that only one engine has** goes into a partial half of its type, as an own file in that
   binding.
 - A sealed options or hooks record cannot take a partial property before C# 13, so it declares the
-  member behind `#if !AVALONIA` in the shared file (`CompletionPresentationOptions.TooltipPlacement`,
-  `CompletionPresenterHooks.ConfigureTooltip`), and the binding parity allow-list names it with its reason.
+  member behind `#if !AVALONIA` in the shared file, and the binding parity allow-list names it with its reason.
 - Such a declaration-level block is outside the 15-line measure of step 2, which counts member bodies.
 - A **doc comment cannot be split** by a preprocessor directive: Roslyn reports `CS1587` ("XML comment is
   not placed on a valid language element") because the halves stop attaching to the member.
@@ -284,11 +283,11 @@ causes:
   `FoldingChevronMargin`, while the icons fill and close their figures.
 - The bulb of `CodeActionMargin` sits in the `LanguageFeatures` assembly, which cannot reach an internal seam of
   `Editor`, so a second seam would repeat the figure calls for one use.
-- **An engine window model** (`CompletionSeam`): the code *is* the difference - WPF builds its own `CompletionPopup`
-  over a toolkit `Popup`, while Avalonia shows the popup of AvaloniaEdit's own window. The shared code names the
-  window type `CompletionPopup` in both, through a header alias in the Avalonia branch.
-- **The tooltip pipeline is not shared at all**: the tooltip presenter lives in the WPF binding only, because
-  AvaloniaEdit's window shows its own tooltip.
+- **An engine window model** (`CompletionSeam`): the construction of the popup is the difference - each binding builds
+  its `CompletionPopup` over the `Popup` and the completion list of its engine, with the row template, the tooltip
+  host, the placement and the engine events that move and close it. The type, its session, its input handler, its
+  placement geometry and the tooltip pipeline are shared source, and the engine half of each partial type holds what
+  names an engine event or a popup member.
 
 The engine-typed **public** members that stay on purpose are the margin `*Property` fields, the diagnostics
 renderer, the Markdown facade, and the framework-typed host hooks; none can be re-shaped neutrally without losing the host-facing capability it

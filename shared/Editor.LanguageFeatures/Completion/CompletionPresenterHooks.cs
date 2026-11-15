@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIA
 using Avalonia.Controls;
 using AvaloniaEdit.CodeCompletion;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
+using TooltipContent = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
@@ -11,6 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using System.Windows;
 using System.Windows.Controls;
+using TooltipContent = System.Windows.UIElement;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
@@ -55,7 +56,6 @@ public sealed class CompletionPresenterHooks
 	/// </remarks>
 	public Action<CompletionPopup>? ConfigureWindow { get; init; }
 
-#if !AVALONIA
 	/// <summary>The hook that configures the completion tooltip after the presenter styles and places it.</summary>
 	/// <remarks>
 	/// The presenter applies the keyed tooltip style and the <see cref="CompletionPresentationOptions.TooltipPlacement"/>
@@ -65,7 +65,6 @@ public sealed class CompletionPresenterHooks
 	/// of the open, unless the request pipeline contains and logs it.
 	/// </remarks>
 	public Action<ToolTip>? ConfigureTooltip { get; init; }
-#endif
 
 	/// <summary>
 	/// The factory that maps provider items to completion data, or <see langword="null"/> for the package's
@@ -89,7 +88,6 @@ public sealed class CompletionPresenterHooks
 	/// </remarks>
 	public CompletionItemAdapterHooks? ItemAdapter { get; init; }
 
-#if !AVALONIA
 	/// <summary>The hook that resolves the selected item's description asynchronously.</summary>
 	/// <remarks>
 	/// <para>
@@ -122,8 +120,7 @@ public sealed class CompletionPresenterHooks
 	/// either way.
 	/// </para>
 	/// </remarks>
-	public Func<string, UIElement?>? BuildMarkdownContent { get; init; }
-#endif // !AVALONIA
+	public Func<string, TooltipContent?>? BuildMarkdownContent { get; init; }
 
 	/// <summary>The hook that supplies the display text and detail that decide which items size the window.</summary>
 	/// <remarks>

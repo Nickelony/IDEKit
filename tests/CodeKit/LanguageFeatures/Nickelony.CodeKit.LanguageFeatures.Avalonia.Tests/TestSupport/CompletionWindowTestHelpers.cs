@@ -21,51 +21,95 @@ internal static class CompletionWindowTestHelpers
 	/// <summary>Gets the element that draws the window frame, whose size, font and theme the controller sets.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <returns>The completion list of the popup.</returns>
-	internal static TemplatedControl GetFrameElement(CompletionWindow window) => window.CompletionList;
+	internal static TemplatedControl GetFrameElement(CompletionPopup window) => window.CompletionList;
+
+	/// <summary>Makes the owner window of the popup report itself active and gives the text area the keyboard focus.</summary>
+	/// <param name="window">The completion window.</param>
+	/// <remarks>
+	/// The popup closes when the text area loses the focus while its window is not active, and the headless platform keeps no real foreground,
+	/// so a test that waits for a pending frame holds the focus first.
+	/// </remarks>
+	internal static void HoldFocus(CompletionPopup window)
+	{
+		TestWindowActivation.Activate(TopLevel.GetTopLevel(window.TextArea) as Window ?? throw new InvalidOperationException("The text area has no window."));
+
+		Assert.IsTrue(window.TextArea.Focus());
+		Assert.IsTrue(window.TextArea.IsFocused);
+	}
+
+	/// <summary>Selects the item that matches the text at once.</summary>
+	/// <param name="window">The completion window.</param>
+	/// <param name="text">The text of the item.</param>
+	/// <remarks>
+	/// The list of AvaloniaEdit applies the selection of <c>SelectItem</c> after the call, so the helper sets the selection of the list box, which
+	/// raises the change when it is set, as the WPF list does.
+	/// </remarks>
+	internal static void SelectItem(CompletionPopup window, string text)
+	{
+		ICompletionData item =
+			window.CompletionList.CompletionData.FirstOrDefault(candidate => candidate.Text == text)
+			?? throw new InvalidOperationException($"The list holds no item with the text '{text}'.");
+
+		window.CompletionList.ListBox.SelectedItem = item;
+	}
 
 	/// <summary>Determines whether the completion window is shown.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <returns><see langword="true"/> when the popup is open.</returns>
-	internal static bool IsShown(CompletionWindow window) => window.IsOpen;
+	internal static bool IsShown(CompletionPopup window) => window.IsOpen;
 
 	/// <summary>Gets the foreground that the window gives its items.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <returns>The foreground of the completion list.</returns>
-	internal static object? GetForeground(CompletionWindow window) => window.CompletionList.Foreground;
+	internal static object? GetForeground(CompletionPopup window) => window.CompletionList.Foreground;
 
 	/// <summary>Sets the font size of the items of the window, as a host does in the window hook.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <param name="fontSize">The font size.</param>
-	internal static void SetFontSize(CompletionWindow window, double fontSize) => window.CompletionList.FontSize = fontSize;
+	internal static void SetFontSize(CompletionPopup window, double fontSize) => window.CompletionList.FontSize = fontSize;
 
 	/// <summary>Gets the font size of the items of the window.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <returns>The font size of the completion list.</returns>
-	internal static double GetFontSize(CompletionWindow window) => window.CompletionList.FontSize;
+	internal static double GetFontSize(CompletionPopup window) => window.CompletionList.FontSize;
 
 	/// <summary>Observes the closure of a window that was created but not shown yet.</summary>
 	/// <param name="window">The completion window to observe.</param>
 	/// <returns>A function that reports whether the window closed.</returns>
-	/// <remarks>
-	/// Closing a popup that was never opened does not raise its <c>Closed</c> event, so the closure is read from the open state instead.
-	/// </remarks>
-	internal static Func<bool> ObserveClosure(CompletionWindow window) => () => !window.IsOpen;
+	internal static Func<bool> ObserveClosure(CompletionPopup window)
+	{
+		bool closed = false;
+
+		window.Closed += (_, _) => closed = true;
+
+		return () => closed;
+	}
 
 	/// <summary>Creates the show action that makes the presenter's show fail, or <see langword="null"/> when the window fails by itself.</summary>
-	/// <returns>An action that throws.</returns>
-	/// <remarks>
-	/// The popup reopens after <c>Close</c> without throwing, so the failing show is forced through the presenter's injected show action
-	/// instead of a closed-and-reshown window.
-	/// </remarks>
-	internal static Action<CompletionWindow>? CreateFailingShow() => static _ => throw new InvalidOperationException("forced show failure");
+	/// <returns><see langword="null"/>, because a window that has already closed cannot be shown again.</returns>
+	internal static Action<CompletionPopup>? CreateFailingShow() => null;
 
 	/// <summary>Creates the window of the presenter so that the next <c>Show</c> fails.</summary>
 	/// <param name="presenter">The presenter that owns the window.</param>
-	internal static void ArrangeFailingShow(CompletionWindowPresenter presenter) => presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+	internal static void ArrangeFailingShow(CompletionWindowPresenter presenter)
+	{
+		// A window that has already been closed cannot be shown again, which models a failing show operation.
+		CompletionPopup window = presenter.Create(CompletionWindowOptions.Default.MaxHeight);
+		window.Show();
+		window.Close();
+	}
 
 	/// <summary>Releases what the failed show left behind.</summary>
 	/// <param name="presenter">The presenter that owns the window.</param>
-	internal static void ReleaseAfterFailingShow(CompletionWindowPresenter presenter) => presenter.Close();
+	/// <remarks>
+	/// The failed show closed its window already, so there is nothing to release.
+	/// </remarks>
+	[SuppressMessage(
+		"Style",
+		"IDE0060:Remove unused parameter",
+		Justification = "The window of a failed show is closed already, and shared tests call one signature."
+	)]
+	internal static void ReleaseAfterFailingShow(CompletionWindowPresenter presenter) { }
 
 	/// <summary>Asserts that the posted initial selection did not apply the provider's preselection.</summary>
 	/// <param name="presenter">The presenter that tracks the window.</param>
@@ -77,11 +121,11 @@ internal static class CompletionWindowTestHelpers
 	/// The helper asserts the divergence so an engine change that honors the preselection fails the test. The refresh path, where the synchronous
 	/// selection is still observable, is pinned by <c>CompletionPresenterWindowRefreshTests</c>.
 	/// </remarks>
-	internal static void AssertOpenPathPreselection(CompletionWindowPresenter presenter, CompletionWindow window, ICompletionData preselected)
+	internal static void AssertOpenPathPreselection(CompletionWindowPresenter presenter, CompletionPopup window, ICompletionData preselected)
 	{
 		Assert.IsNotNull(window);
 
-		window.UpdateLayout();
+		window.CompletionList.UpdateLayout();
 		DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
 
 		Assert.IsTrue(presenter.IsWindowOpen);
@@ -105,14 +149,14 @@ internal static class CompletionWindowTestHelpers
 	/// </remarks>
 	internal static void AssertPreselectedItemScrolledIntoView(
 		CompletionWindowPresenter presenter,
-		CompletionWindow window,
+		CompletionPopup window,
 		IReadOnlyList<ICompletionData> items,
 		int preselectedIndex
 	)
 	{
 		Assert.IsNotNull(window);
 
-		window.UpdateLayout();
+		window.CompletionList.UpdateLayout();
 		DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
 
 		Assert.IsTrue(presenter.IsWindowOpen);
@@ -130,7 +174,7 @@ internal static class CompletionWindowTestHelpers
 	/// <remarks>
 	/// AvaloniaEdit owns the swap away from the raw completion data internally, so the helper waits for the steady item count.
 	/// </remarks>
-	internal static void AwaitListSteadyState(CompletionWindow window, int expectedItemCount)
+	internal static void AwaitListSteadyState(CompletionPopup window, int expectedItemCount)
 	{
 		ListBox listBox = window.CompletionList.ListBox;
 
@@ -146,7 +190,7 @@ internal static class CompletionWindowTestHelpers
 	/// AvaloniaEdit filters the completion list lazily, so the list box is only populated once the posted initial selection applies the query.
 	/// A check of an empty list that ran earlier would observe an unpopulated list and close the window.
 	/// </remarks>
-	internal static void AwaitPopulatedList(CompletionWindow window) =>
+	internal static void AwaitPopulatedList(CompletionPopup window) =>
 		DispatcherTestHelpers.PumpUntil(() => window.CompletionList.ListBox.ItemCount > 0, priority: DispatcherPriority.ApplicationIdle);
 
 	/// <summary>Lets a selection that the engine applies after the call settle before the selection is read.</summary>
@@ -162,7 +206,7 @@ internal static class CompletionWindowTestHelpers
 	/// The headless host does not measure the popup, so the measured-height assertions have no deterministic counterpart; the height cap
 	/// is pinned instead.
 	/// </remarks>
-	internal static void AssertSizedToContent(CompletionWindow window, CompletionWindowOptions options) =>
+	internal static void AssertSizedToContent(CompletionPopup window, CompletionWindowOptions options) =>
 		Assert.AreEqual(options.MaxHeight, window.CompletionList.MaxHeight);
 
 	/// <summary>Asserts that a window of a tall item set grows towards the cap without exceeding it.</summary>
@@ -177,7 +221,7 @@ internal static class CompletionWindowTestHelpers
 		"IDE0060:Remove unused parameter",
 		Justification = "The Wpf twin compares both windows, so shared tests call one signature."
 	)]
-	internal static void AssertGrowsTowardsCap(CompletionWindow tallWindow, CompletionWindow smallWindow, CompletionWindowOptions options) =>
+	internal static void AssertGrowsTowardsCap(CompletionPopup tallWindow, CompletionPopup smallWindow, CompletionWindowOptions options) =>
 		Assert.AreEqual(options.MaxHeight, tallWindow.CompletionList.MaxHeight);
 
 	/// <summary>Gets the width that the list showing the window's items asks for.</summary>
@@ -186,7 +230,7 @@ internal static class CompletionWindowTestHelpers
 	/// <remarks>
 	/// The completion list carries the width that the presenter applied, so the helper clears it for the measurement and restores it afterwards.
 	/// </remarks>
-	internal static double GetNaturalWidth(CompletionWindow window)
+	internal static double GetNaturalWidth(CompletionPopup window)
 	{
 		CompletionList completionList = window.CompletionList;
 		double appliedWidth = completionList.Width;
@@ -204,14 +248,14 @@ internal static class CompletionWindowTestHelpers
 	/// <summary>Installs an item template whose element is as wide as the given width, whatever the item.</summary>
 	/// <param name="window">The completion window.</param>
 	/// <param name="width">The width of the template element.</param>
-	internal static void SetFixedWidthItemTemplate(CompletionWindow window, double width) =>
+	internal static void SetFixedWidthItemTemplate(CompletionPopup window, double width) =>
 		window.CompletionList.ListBox.ItemTemplate = new FuncDataTemplate<ICompletionData>((_, _) => new Border { Width = width, Height = 10.0 });
 
 	// Raises a left-button pointer release on the realized item container at the given index, exercising the
 	// controller's explicit click-selection handler through its public routed-event entry point. A test that
 	// needs to configure the container first (for example to attach a consuming handler) passes a callback.
 	internal static PointerReleasedEventArgs RaiseItemContainerPointerReleased(
-		CompletionWindow completionWindow,
+		CompletionPopup completionWindow,
 		int index,
 		Action<ListBoxItem>? configureContainer = null
 	)

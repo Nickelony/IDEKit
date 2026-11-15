@@ -150,10 +150,9 @@ the caret as a `CompletionEditorContext` and an `ICompletionPresenter` that show
 each typed character to `HandleCharacterTyped` and the replacement of its document to `HandleDocumentReplaced`.
 
 The completion list never takes the editor's keyboard focus, so typing goes on while it is open. The presenter
-installs explicit click selection on the list, so a click selects an item without moving the focus. On WPF the
+installs explicit click selection on the list, so a click selects an item without moving the focus. The
 list is a `CompletionPopup` that `ConfigureWindow` hands to the host, and [the completion popup](#the-completion-popup)
-describes how it keeps the focus in the editor. On Avalonia the window is a popup of AvaloniaEdit's own, hosted in
-the editor's window.
+describes how it keeps the focus in the editor.
 
 The presenter installs the commit-character input policy while it is alive. When the selected item's
 completion data declares commit characters (`ICompletionCommitCharacters`, which the default adapter
@@ -547,19 +546,22 @@ pointer source decides when the pointer rests, and the hover controller has no o
 
 ## The completion popup
 
-On WPF the completion list is shown in a `CompletionPopup`, a WPF `Popup` that stays open when the user clicks
-elsewhere. The rules below close it, each applied by the owner the table names. The popup refuses the keyboard focus,
-so the text area keeps it; a click on an item selects it, a double click inserts it, and the mouse wheel over the
-editor scrolls the list. `ConfigureWindow` hands the host the popup, and its `CompletionList` carries the font, the
-item template and the other list settings (`window.CompletionList.FontSize = editor.FontSize`). The list draws in the
-system message font, not in the font of the text area, so a host that wants the editor's font sets it there. A popup
-closes once and is never shown again.
+The completion list is shown in a `CompletionPopup`, a popup that stays open when the user clicks elsewhere. The
+rules below close it, each applied by the owner the table names. The popup refuses the keyboard focus, so the text
+area keeps it, and the mouse wheel over the editor scrolls the list. `ConfigureWindow` hands the host the popup, and
+its `CompletionList` carries the font, the item template and the other list settings
+(`window.CompletionList.FontSize = editor.FontSize`). A popup closes once and is never shown again.
 
-The popup sits below the line that holds the start of the replaced text, with its left edge at that start. It sits
-above the line when it does not fit below within the work area of the monitor that holds the line. It moves left
-when it would pass the right edge of that work area, so a window on a second monitor, at any scaling, is placed
-against its own monitor. The popup does not follow its window, so it places itself again when the window moves, and
-checks its line again when the window resizes.
+The popup sits below the line that holds the start of the replaced text, with its left edge at that start, and above
+the line when it does not fit below. It places itself again when the editor scrolls, and closes when the line leaves
+the view. The two bindings differ where the engines do:
+
+| | WPF | Avalonia |
+| --- | --- | --- |
+| Host | A `Popup` window of its own, which the popup places itself against the work area of the monitor that holds the line, so a window on a second monitor, at any scaling, is placed against its own monitor | A `Popup` in the overlay layer of the editor's window, which the engine flips and slides inside the window, so the popup never leaves the window |
+| Font | The system message font, so a host that wants the editor's font sets it in `ConfigureWindow` | The font of the application, which a host sets in `ConfigureWindow` the same way |
+| Window moves | The popup places itself again, and checks its line again when the window resizes | The popup moves with its window, and checks its line again when the window resizes |
+| A click on an item | Selects it, and a double click inserts it | Selects it, and inserts it when the `CompletionAcceptAction` of the editor's options asks for it, which a release of the pointer does by default |
 
 While the popup is open, the text area offers each preview key press to its list before any command binding runs:
 
@@ -611,7 +613,7 @@ template, a font or a border that the hook sets reaches the width, and a host th
 `MinWidth` and `MaxWidth` to it. On Avalonia the probe sits in the overlay layer of the editor's visual root
 for the duration of the measurement, because a list lays out its items only while it is attached.
 
-On WPF the presenter owns the tooltip of the popup (see [the completion tooltip](#the-completion-tooltip)). Its
+The presenter owns the tooltip of the popup (see [the completion tooltip](#the-completion-tooltip)). Its
 resolve debouncer is created at construction and each selection change arms it, so `ResolveDescriptionAsync`
 descriptions work even when nothing schedules a request. A selection change shows the description of the selected
 item at once, without waiting for the debounce. String descriptions render in a wrapping `TextBlock`, and null
@@ -813,14 +815,12 @@ one opens for the new range.
 
 ## The completion tooltip
 
-The WPF `CompletionPopup` creates the tooltip that shows the documentation of the selected item and exposes it as
-`Tooltip`. The popup styles the tooltip by key, and the presenter is its only writer: it places the tooltip, shows a
-description when the selection changes, and replaces it with the resolved documentation when the debounce settles.
-The tooltip closes with the popup.
-
-The Avalonia binding builds no tooltip pipeline, so it declares no tooltip keys, no tooltip options and no tooltip hooks. AvaloniaEdit's
-completion window shows an item's `Description` in its own tooltip, so a Markdown documentation shows there as raw
-text.
+The `CompletionPopup` creates the tooltip that shows the documentation of the selected item and exposes it as
+`Tooltip`. The popup styles the tooltip by key on WPF and by a style class on Avalonia, and the presenter is its only
+writer: it places the tooltip, shows a description when the selection changes, and replaces it with the resolved
+documentation when the debounce settles. The tooltip closes with the popup. On Avalonia the tooltip is a `ToolTip`
+control in a popup of its own, in the overlay layer of the editor's window beside the list. When the window has no
+room on that side of the list, the engine places the tooltip on the other side.
 
 ## Semantic tokens
 

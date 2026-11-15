@@ -1,29 +1,44 @@
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Markup;
+#if AVALONIA
+using Avalonia.Controls;
+using Avalonia.Threading;
+using AvaloniaEdit;
+using AvaloniaEdit.CodeCompletion;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
-using Nickelony.CodeKit.LanguageFeatures.Completion;
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
-using Nickelony.CodeKit.LanguageFeatures.Markup;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+
+#endif // AVALONIA
 
 /// <summary>
 /// Covers the tooltip presenter's lifecycle branches: the stale-window guards that keep an update or a late resolve from writing into a tooltip
 /// whose window is not the tracked one.
 /// </summary>
 [STATestClass]
+#if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
+#endif
 public sealed class CompletionTooltipPresenterTests
 {
 	[TestMethod]
 	public void RunUpdate_WhenTheActiveWindowIsNoLongerTracked_DoesNotWriteTheTooltip()
 	{
 		var logger = new RecordingLogger();
-		(ICSharpCode.AvalonEdit.TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor("sample");
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
@@ -46,7 +61,7 @@ public sealed class CompletionTooltipPresenterTests
 
 			presenter.Attach(completionWindow);
 
-			completionWindow.CompletionList.SelectItem("sample");
+			CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
 			Assert.IsTrue(presenter.IsUpdatePending, "Selecting an item must schedule the debounced tooltip update.");
 
 			// The selection change showed the description at once. The tracked window vanishes before the debounce runs, and the update must
@@ -66,7 +81,7 @@ public sealed class CompletionTooltipPresenterTests
 	public void SelectionChange_WhenTheWindowIsNotTheTrackedOne_BuildsNoMarkdown()
 	{
 		var logger = new RecordingLogger();
-		(ICSharpCode.AvalonEdit.TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor("sample");
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
@@ -104,7 +119,7 @@ public sealed class CompletionTooltipPresenterTests
 			presenter.Attach(completionWindow);
 
 			// The window opens its list before it is tracked, so a selection change then belongs to no tracked window's tooltip.
-			completionWindow.CompletionList.SelectItem("sample");
+			CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
 
 			Assert.IsEmpty(markdownInputs);
 
@@ -124,8 +139,8 @@ public sealed class CompletionTooltipPresenterTests
 	{
 		var logger = new RecordingLogger();
 
-		(ICSharpCode.AvalonEdit.TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor("sample");
-		(ICSharpCode.AvalonEdit.TextEditor replacementEditor, HostWindow replacementHostWindow) = WpfTestHost.ShowHostedEditor("sample");
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
+		(TextEditor replacementEditor, HostWindow replacementHostWindow) = TestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
@@ -155,7 +170,7 @@ public sealed class CompletionTooltipPresenterTests
 
 				presenter.Attach(completionWindow);
 
-				completionWindow.CompletionList.SelectItem("sample");
+				CompletionWindowTestHelpers.SelectItem(completionWindow, "sample");
 				DispatcherTestHelpers.PumpUntil(() => !presenter.IsUpdatePending);
 
 				// The null description already reported a hide decision, so the resolve is now in flight.
@@ -180,7 +195,7 @@ public sealed class CompletionTooltipPresenterTests
 	public void RunUpdate_ItemWithoutAResolveCallback_ResolvesNothingAndWritesTheTooltipOnce()
 	{
 		var logger = new RecordingLogger();
-		(ICSharpCode.AvalonEdit.TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor("sample");
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("sample");
 
 		using (hostWindow)
 		{
@@ -239,7 +254,7 @@ public sealed class CompletionTooltipPresenterTests
 	private static TimeSpan CreateFastDelay() => TimeSpan.FromMilliseconds(1.0);
 
 	private static CompletionTooltipPresenterContext CreateContext(
-		ICSharpCode.AvalonEdit.TextEditor editor,
+		TextEditor editor,
 		Func<CompletionPopup?> getActiveWindow,
 		List<(object? Content, bool Visible)> tooltipStates
 	)

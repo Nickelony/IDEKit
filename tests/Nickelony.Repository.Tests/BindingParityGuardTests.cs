@@ -107,59 +107,12 @@ public sealed class BindingParityGuardTests
 		("QuickPick: Wpf only: QuickPickResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
 		("QuickPick: Wpf only: QuickPickResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
 		("QuickPick: Avalonia only: QuickPickResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup", "Avalonia shows the popup of AvaloniaEdit's own window."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Close", "Avalonia shows the popup of AvaloniaEdit's own window."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Closed", "Avalonia shows the popup of AvaloniaEdit's own window."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup.CompletionList.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup.EndOffset.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup.IsOpen.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup.StartOffset.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup.TextArea.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
-		("LanguageFeatures: Wpf only: Completion.CompletionPopup.Tooltip.get", "Avalonia shows the popup of AvaloniaEdit's own window."),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.CancelTooltipUpdate",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip update to cancel."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresenterHooks.BuildMarkdownContent",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to fill with rendered Markdown."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresenterHooks.ConfigureTooltip",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to configure."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresenterHooks.ResolveDescriptionAsync",
-			"The tooltip pipeline is WPF only; the Avalonia binding shows no tooltip to fill."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresentationOptions.TooltipResolveDelay",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip update to delay."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresentationOptions.TooltipPlacement",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to place."
-		),
-
-		(
-			"LanguageFeatures: Wpf only: Completion.CompletionPresentationOptions.TooltipHorizontalOffset",
-			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to place."
-		),
-
 		("Editor: Wpf only: EditorResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
 		("Editor: Wpf only: EditorResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
 		("Editor: Avalonia only: EditorResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
-		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceStyle.get", "WPF applies a keyed style to the editor, and Avalonia selects the style class that EditorSurface.ApplyStyle adds."),
 		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextAreaStyle.get", "WPF applies a keyed style to the text area, and Avalonia selects the same style class."),
 		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextViewStyle.get", "WPF applies a keyed style to the text view, and Avalonia selects the same style class."),
 		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceSelectionForeground.get", "Only the WPF Classic dictionary recolors the selected text, and the Avalonia binding keeps the syntax colors in every variant."),
-		("Editor: Avalonia only: EditorResourceKeys.EditorSurfaceStyleClass.get", "Avalonia selects a style class that the code creating the editor adds, and WPF applies keyed styles."),
 		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
 		("Editor: Wpf only: FindReplace.FindBar.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
@@ -169,20 +122,6 @@ public sealed class BindingParityGuardTests
 		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
 		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
 		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipPadding.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle.get", "AvaloniaEdit builds no completion tooltip, so only the WPF theme has a key for it."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle.get", "WPF applies a keyed style to the frame of the completion window, and Avalonia selects the style class that the presenter adds."),
-		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass.get", "Avalonia selects a style class that the presenter adds to the completion list, and WPF applies a keyed style."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyle.get", "WPF applies a keyed style to the code-action menu, and Avalonia selects the style class that the presenter adds."),
-		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyleClass.get", "Avalonia selects a style class that the presenter adds to the menu, and WPF applies a keyed style."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyle.get", "WPF applies a keyed style to each segment, and Avalonia selects the style class that the bar adds."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyle.get", "WPF applies a keyed style to the list of the siblings, and Avalonia selects the style class that the bar adds."),
-		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.BreadcrumbBarSegmentStyleClass.get", "Avalonia selects a style class that the bar adds to each segment, and WPF applies a keyed style."),
-		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.BreadcrumbBarMenuStyleClass.get", "Avalonia selects a style class that the bar adds to the list of the siblings, and WPF applies a keyed style."),
 		("LanguageFeatures: Wpf only: Breadcrumbs.BreadcrumbBar.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
 		("LanguageFeatures: Wpf only: StickyScroll.StickyScrollStrip.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
 		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
@@ -231,17 +170,34 @@ public sealed class BindingParityGuardTests
 			HashSet<string> wpf = ApiNames(wpfPackage, wpfPackage, avaloniaPackage);
 			HashSet<string> avalonia = ApiNames(avaloniaPackage, wpfPackage, avaloniaPackage);
 
-			foreach (string name in wpf.Except(avalonia, StringComparer.Ordinal).Order(StringComparer.Ordinal))
-				Check(label, side: WpfSide, name, violations);
+			HashSet<string> wpfOnly = [.. wpf.Except(avalonia, StringComparer.Ordinal)];
+			HashSet<string> avaloniaOnly = [.. avalonia.Except(wpf, StringComparer.Ordinal)];
 
-			foreach (string name in avalonia.Except(wpf, StringComparer.Ordinal).Order(StringComparer.Ordinal))
-				Check(label, side: AvaloniaSide, name, violations);
+			foreach (string name in wpfOnly.Order(StringComparer.Ordinal))
+			{
+				if (!IsKeyedStyle(name, avaloniaOnly))
+					Check(label, side: WpfSide, name, violations);
+			}
+
+			foreach (string name in avaloniaOnly.Order(StringComparer.Ordinal))
+			{
+				if (!IsStyleClass(name, wpfOnly))
+					Check(label, side: AvaloniaSide, name, violations);
+			}
 		}
 
 		violations.AddRange(s_differences.UnmatchedMessages(Guard));
 
 		Assert.IsEmpty(violations, "The bindings declare different API names:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
+
+	// An engine control that a presenter or a host creates takes its look from a keyed style in WPF, `{Key}Style`, and from a style class in Avalonia,
+	// `{Key}StyleClass`, so the two names pair and neither is a difference.
+	private static bool IsKeyedStyle(string name, HashSet<string> avaloniaOnly) =>
+		name.EndsWith("Style.get", StringComparison.Ordinal) && avaloniaOnly.Contains(name[..^"Style.get".Length] + "StyleClass.get");
+
+	private static bool IsStyleClass(string name, HashSet<string> wpfOnly) =>
+		name.EndsWith("StyleClass.get", StringComparison.Ordinal) && wpfOnly.Contains(name[..^"StyleClass.get".Length] + "Style.get");
 
 	/// <summary>Accepts a name that the list holds, directly or through the type or namespace that contains it.</summary>
 	private static void Check(string label, string side, string name, List<string> violations)

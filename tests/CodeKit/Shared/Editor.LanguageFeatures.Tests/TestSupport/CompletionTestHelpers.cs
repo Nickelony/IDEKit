@@ -9,7 +9,6 @@ using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -46,14 +45,14 @@ internal static class CompletionTestHelpers
 	/// Creates the fixed test presentation with a one-millisecond tooltip delay and the given window options.
 	/// </summary>
 	/// <param name="windowOptions">The window options, or <see langword="null"/> for <see cref="CompletionWindowOptions.Default"/>.</param>
-	internal static CompletionPresentationOptions CreatePresentation(CompletionWindowOptions? windowOptions = null) =>
-		new()
+	internal static CompletionPresentationOptions CreatePresentation(CompletionWindowOptions? windowOptions = null)
+	{
+		return new()
 		{
 			WindowOptions = windowOptions ?? CompletionWindowOptions.Default,
-#if !AVALONIA
 			TooltipResolveDelay = TimeSpan.FromMilliseconds(1.0),
-#endif
 		};
+	}
 
 	/// <summary>Creates a window presenter bound to the editor's text area.</summary>
 	/// <param name="editor">The editor whose text area the presenter serves.</param>
@@ -193,10 +192,8 @@ internal static class CompletionTestHelpers
 	/// <param name="description">The item description, or <see langword="null"/> for none.</param>
 	internal static StubCompletionData CreateItem(string text, string? description = "A description that must wrap.") => new(text, description);
 
-#if !AVALONIA
 	/// <summary>Resolves the editor's completion tooltip of a window for tooltip-state assertions.</summary>
 	internal static ToolTip GetCompletionTooltip(CompletionPopup completionWindow) => completionWindow.Tooltip;
-#endif
 
 	/// <summary>
 	/// Pumps dispatcher frames until the controller's tooltip resolve timer has run, with a deadline so a broken timer cannot hang the test.

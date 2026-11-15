@@ -78,6 +78,21 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The thickness of the border of the frame of the completion window, as a <c>Thickness</c>.</summary>
 	public static ResourceKey CompletionPresenterWindowBorderThickness { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterWindowBorderThickness));
 
+	/// <summary>The background of the tooltip that shows the documentation of the selected completion item.</summary>
+	public static ResourceKey CompletionPresenterTooltipBackground { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBackground));
+
+	/// <summary>The color of the text in the completion tooltip that its content does not color itself.</summary>
+	public static ResourceKey CompletionPresenterTooltipForeground { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipForeground));
+
+	/// <summary>The border brush of the completion tooltip.</summary>
+	public static ResourceKey CompletionPresenterTooltipBorderBrush { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderBrush));
+
+	/// <summary>The thickness of the border of the completion tooltip, as a <c>Thickness</c>.</summary>
+	public static ResourceKey CompletionPresenterTooltipBorderThickness { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderThickness));
+
+	/// <summary>The space between the border of the completion tooltip and its content, as a <c>Thickness</c>.</summary>
+	public static ResourceKey CompletionPresenterTooltipPadding { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipPadding));
+
 	/// <summary>The background of the code-action menu.</summary>
 	public static ResourceKey CodeActionPresenterMenuBackground { get; } = Create(typeof(CodeActionPresenter), nameof(CodeActionPresenterMenuBackground));
 
@@ -161,6 +176,9 @@ public static class LanguageFeaturesResourceKeys
 	/// </summary>
 	public static string CompletionPresenterWindowStyleClass { get; } = "nickelony-completion-window";
 
+	/// <summary>The style class that the presenter adds to the completion tooltip, which the theme selects to give the tooltip its keys.</summary>
+	public static string CompletionPresenterTooltipStyleClass { get; } = "nickelony-completion-tooltip";
+
 	/// <summary>
 	/// The style class that the presenter adds to a code-action menu, which the theme selects to give the menu the keys of the menu.
 	/// </summary>
@@ -175,21 +193,6 @@ public static class LanguageFeaturesResourceKeys
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.LanguageFeatures.Avalonia/Themes/Generic.axaml");
 #else
-	/// <summary>The background of the tooltip that shows the documentation of the selected completion item.</summary>
-	public static ResourceKey CompletionPresenterTooltipBackground { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBackground));
-
-	/// <summary>The color of the text in the completion tooltip that its content does not color itself.</summary>
-	public static ResourceKey CompletionPresenterTooltipForeground { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipForeground));
-
-	/// <summary>The border brush of the completion tooltip.</summary>
-	public static ResourceKey CompletionPresenterTooltipBorderBrush { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderBrush));
-
-	/// <summary>The thickness of the border of the completion tooltip, as a <c>Thickness</c>.</summary>
-	public static ResourceKey CompletionPresenterTooltipBorderThickness { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBorderThickness));
-
-	/// <summary>The space between the border of the completion tooltip and its content, as a <c>Thickness</c>.</summary>
-	public static ResourceKey CompletionPresenterTooltipPadding { get; } = Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipPadding));
-
 	/// <summary>
 	/// The style of the frame of the completion window, which the presenter applies to the frame with <c>SetResourceReference</c> because a style
 	/// of this assembly never reaches an engine type.

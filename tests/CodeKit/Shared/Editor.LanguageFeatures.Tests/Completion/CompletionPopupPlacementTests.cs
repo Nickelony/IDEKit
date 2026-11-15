@@ -1,18 +1,31 @@
+#if AVALONIA
+using Avalonia;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+
+#else
 using System.Windows;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
+#endif // AVALONIA
+
 /// <summary>
-/// Covers where the completion popup sits against its line: the anchor, the visibility of the line, and the flip and shift against a work area.
+/// Covers where the completion popup sits against its line: the anchor, the visibility of the line, and, in WPF, the flip and shift against a work area.
 /// </summary>
 [TestClass]
 public sealed class CompletionPopupPlacementTests
 {
+#if !AVALONIA
 	private static readonly Rect s_workArea = Area(left: 0.0, top: 0.0, width: 1000.0, height: 800.0);
+#endif // !AVALONIA
 	private static readonly Rect s_visibleArea = Area(left: 0.0, top: 100.0, width: 400.0, height: 300.0);
 
+#if !AVALONIA
 	private static readonly Size s_popupSize = new(300.0, 200.0);
+#endif // !AVALONIA
 
 	[TestMethod]
 	public void GetAnchor_SpansTheWholeLineInTheCoordinatesOfTheTextView()
@@ -55,6 +68,7 @@ public sealed class CompletionPopupPlacementTests
 		Assert.IsFalse(IsInView(top: 520.0, bottom: 536.0));
 	}
 
+#if !AVALONIA
 	[TestMethod]
 	public void Place_FitsBelow_SitsBelowTheLineOnItsLeftEdge()
 	{
@@ -119,13 +133,19 @@ public sealed class CompletionPopupPlacementTests
 		Assert.AreEqual(new Point(-400.0, 116.0), shifted);
 	}
 
+#endif // !AVALONIA
+
 	private static bool IsInView(double top, double bottom) =>
 		CompletionPopupPlacement.IsInView(lineTop: new Point(5.0, top), lineBottom: new Point(5.0, bottom), visibleArea: s_visibleArea);
 
+#if !AVALONIA
 	private static Point Place(Rect anchor, Size popupSize, Rect workArea) => CompletionPopupPlacement.Place(anchor, popupSize, workArea);
+#endif // !AVALONIA
 
+#if !AVALONIA
 	// The line of a sixteen-unit height that holds the start of the replaced text.
 	private static Rect Line(double left, double top) => Area(left, top, width: 1.0, height: 16.0);
+#endif // !AVALONIA
 
 	private static Rect Area(double left, double top, double width, double height) => new(x: left, y: top, width, height);
 }

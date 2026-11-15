@@ -17,7 +17,6 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
-using CompletionPopup = AvaloniaEdit.CodeCompletion.CompletionWindow;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
@@ -60,7 +59,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// without effect.
 /// </para>
 /// </remarks>
-public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposable
+public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 {
 	private readonly TextArea _textArea;
 
@@ -80,6 +79,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 	private readonly CompletionWindowSizeApplier _sizeApplier;
 	private readonly CompletionCommitCharacterObserver _commitObserver;
+	private readonly CompletionTooltipPresenter _tooltipPresenter;
 
 	private IDisposable? _itemClickSubscription;
 
@@ -137,7 +137,21 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 		_sizeApplier = new CompletionWindowSizeApplier(textArea, getDisplayInfo: hooks?.GetDisplayInfo, options: _windowOptions);
 
-		InitializeTooltip(presentation, hooks, logger ?? NullLogger.Instance);
+		// The presenter creates its resolve debouncer on construction and arms it on the first selection,
+		// so debounced description updates work even when the host schedules no requests.
+		_tooltipPresenter = new CompletionTooltipPresenter(
+			context: new CompletionTooltipPresenterContext(
+				Dispatcher: _dispatcher,
+				GetActiveWindow: () => WindowPresenter.ActiveWindow,
+				SetTooltipState
+			),
+
+			placement: presentation.TooltipPlacement,
+			horizontalOffset: presentation.TooltipHorizontalOffset,
+			hooks,
+			resolveDelay: presentation.TooltipResolveDelay,
+			logger: logger ?? NullLogger.Instance
+		);
 
 		// The window presenter belongs to this presenter and raises the event for every shown window it closes,
 		// so this presenter observes window closures regardless of whether the host, the user, or a
@@ -160,6 +174,21 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	/// and the pending tooltip update.
 	/// </remarks>
 	public CompletionWindowPresenter WindowPresenter { get; }
+
+	/// <summary>Indicates whether a debounced tooltip update is waiting for its delay.</summary>
+	internal bool IsTooltipUpdatePending => _tooltipPresenter.IsUpdatePending;
+
+	/// <summary>Cancels any pending completion tooltip update.</summary>
+	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
+	public void CancelTooltipUpdate()
+	{
+		if (_isDisposed)
+			return;
+
+		_dispatcher.VerifyAccess();
+
+		_tooltipPresenter.CancelUpdate();
+	}
 
 	/// <summary>Dismisses the active completion window and hides any completion tooltip.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
@@ -185,7 +214,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		// WindowClosed once and the handler runs the shared cleanup, so the cleanup is not duplicated here.
 		if (WindowPresenter.ActiveWindow is CompletionPopup completionWindow)
 		{
-			CloseTooltip(completionWindow);
+			completionWindow.IsTooltipOpen = false;
 			WindowPresenter.Close();
 
 			return;
@@ -206,7 +235,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	private void CompleteDismissCleanup()
 	{
 		_controller?.CancelScheduledRequest();
-		CancelTooltipUpdateCore();
+		_tooltipPresenter.CancelUpdate();
 		DetachWindowHandlers();
 		SetWindowState(false);
 		SetTooltipState(null, false);
@@ -328,7 +357,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 		try
 		{
-			AttachTooltip(completionWindow);
+			_tooltipPresenter.Attach(completionWindow);
 			ConfigureItemClick(completionWindow);
 
 			completionWindow.StartOffset = startOffset;
@@ -362,8 +391,8 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		{
 			// The visible tooltip describes the earlier selection, so it is invalidated together with
 			// the item set; the selection change below re-arms the tooltip update for the new selection.
-			CancelTooltipUpdateCore();
-			CloseTooltip(completionWindow);
+			_tooltipPresenter.CancelUpdate();
+			completionWindow.IsTooltipOpen = false;
 
 			completionWindow.EndOffset = endOffset;
 			completionWindow.CompletionList.IsFiltering = _filtersList;
@@ -404,7 +433,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	{
 		_itemClickSubscription?.Dispose();
 		_itemClickSubscription = null;
-		DetachTooltip();
+		_tooltipPresenter.Detach();
 	}
 
 	/// <summary>
@@ -500,7 +529,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		_subscriptions = null;
 		_controller = null;
 
-		DisposeTooltip();
+		_tooltipPresenter.Dispose();
 	}
 
 	/// <summary>Wires the controller the factory created, replacing an earlier wiring, so the closures of the window reach it.</summary>
@@ -516,29 +545,6 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		_controller = controller;
 		_subscriptions = subscriptions;
 	}
-
-	/// <summary>Creates the tooltip pipeline for the text area, if the engine has one to style.</summary>
-	/// <param name="presentation">The presentation options that carry the tooltip settings.</param>
-	/// <param name="hooks">The host hooks that carry the tooltip hooks, or <see langword="null"/>.</param>
-	/// <param name="logger">The logger for failures of the pipeline.</param>
-	private partial void InitializeTooltip(CompletionPresentationOptions presentation, CompletionPresenterHooks? hooks, ILogger logger);
-
-	/// <summary>Styles and places the tooltip of a window the presenter created and wires the selection changes that update it.</summary>
-	/// <param name="completionWindow">The created window.</param>
-	private partial void AttachTooltip(CompletionPopup completionWindow);
-
-	/// <summary>Hides the tooltip of a window.</summary>
-	/// <param name="completionWindow">The window whose tooltip is hidden.</param>
-	private static partial void CloseTooltip(CompletionPopup completionWindow);
-
-	/// <summary>Cancels the pending tooltip update.</summary>
-	private partial void CancelTooltipUpdateCore();
-
-	/// <summary>Detaches the tooltip handlers from the closed window's list.</summary>
-	private partial void DetachTooltip();
-
-	/// <summary>Releases the tooltip pipeline.</summary>
-	private partial void DisposeTooltip();
 
 	private void SetWindowState(bool hasOpenWindow) => _isListVisible = hasOpenWindow;
 

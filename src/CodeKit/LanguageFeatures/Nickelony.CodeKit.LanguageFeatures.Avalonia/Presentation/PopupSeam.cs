@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 internal static class PopupSeam
 {
 	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
-	internal static Popup CreatePopup(TextArea textArea, FeaturePopupChrome frame)
+	internal static Popup CreatePopup(TextArea textArea, Control frame)
 	{
 		var popup = new Popup
 		{
@@ -106,7 +106,7 @@ internal static class PopupSeam
 
 	// The window whose activation counts for the text area: its own top level, or, for a text area inside a popup, the top level that hosts
 	// the popup, followed up the chain of nested popups.
-	private static WindowBase? OwningWindow(TextArea textArea)
+	internal static WindowBase? OwningWindow(TextArea textArea)
 	{
 		var topLevel = TopLevel.GetTopLevel(textArea);
 

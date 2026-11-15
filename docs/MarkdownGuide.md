@@ -10,7 +10,7 @@ is in the [editor binding guide](EditorBindingGuide.md), and the shared-source r
 [editor sharing guide](EditorSharingGuide.md). The hover tooltip of
 [`SampleHover`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Hover/SampleHover.cs) renders its content with the facade,
 and so does the completion tooltip of
-[`SampleCompletion`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Completion/SampleCompletion.cs) in the WPF binding, through
+[`SampleCompletion`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Completion/SampleCompletion.cs), through
 `CompletionPresenterHooks.BuildMarkdownContent`.
 
 ## What renders

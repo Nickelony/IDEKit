@@ -1,13 +1,9 @@
 using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
@@ -25,8 +21,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 /// box lays out its items only while it is attached to a visual root.
 /// </para>
 /// <para>
-/// A completion window is a <c>Popup</c> hosted inside the editor's window, so a click in the list cannot activate a separate top-level window
-/// and take focus from the editor; the completion list installs its own pointer-accept handling.
+/// The completion popup is a <c>Popup</c> that refuses the keyboard focus, so a click in the list leaves the focus in the editor; the completion list
+/// installs its own pointer-accept handling.
 /// </para>
 /// </remarks>
 internal static class CompletionSeam
@@ -78,56 +74,34 @@ internal static class CompletionSeam
 	/// <remarks>
 	/// The completion window is a popup that draws no chrome of its own, so the width is applied to its completion list.
 	/// </remarks>
-	internal static void SetContentWidth(CompletionWindow window, double width) => window.CompletionList.Width = width;
+	internal static void SetContentWidth(CompletionPopup window, double width) => window.CompletionList.Width = width;
+
+	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='RefreshItems']/*"/>
+	/// <remarks>
+	/// The collection of the completion list is a plain list that reports no change, and the list box counts its items
+	/// when it receives the collection, so it reads the new items only when it is given the collection again. Without it, the keys that move
+	/// the selection work from a stale count.
+	/// </remarks>
+	internal static void RefreshItems(CompletionPopup window)
+	{
+		CompletionListBox listBox = window.CompletionList.ListBox;
+
+		listBox.ItemsSource = null;
+		listBox.ItemsSource = window.CompletionList.CompletionData;
+	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
 	/// <remarks>
-	/// The window is a popup that draws no chrome of its own; the visible frame and the height cap belong to its completion list, so the style class
-	/// of the theme and the cap go there. The list also takes an item template that spans the row across the list, so the content of an item can sit
-	/// at the right edge.
+	/// The popup draws its frame on its completion list, so the height cap goes there; the style class of the theme, the item template
+	/// and the automation names are the popup's own.
 	/// </remarks>
-	internal static CompletionWindow CreateWindow(TextArea textArea, double maxHeight)
+	internal static CompletionPopup CreateWindow(TextArea textArea, double maxHeight)
 	{
-		var window = new CompletionWindow(textArea);
+		var popup = new CompletionPopup(textArea);
 
-		CompletionList completionList = window.CompletionList;
+		popup.CompletionList.MaxHeight = maxHeight;
 
-		completionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass);
-		completionList.MaxHeight = maxHeight;
-
-		// An item is announced by its label, which is the text of the data of the item, not by the type of the data.
-		AutomationProperties.SetName(completionList.ListBox, CompletionWindowPresenter.ListAutomationName);
-
-		completionList.ListBox.ContainerPrepared += static (sender, e) =>
-		{
-			if (sender is ListBox listBox && e.Index >= 0 && e.Index < listBox.ItemCount && listBox.Items[e.Index] is ICompletionData item)
-				AutomationProperties.SetName(e.Container, item.Text);
-		};
-
-		// The template of the list lays an item out in a horizontal stack, which gives the content its natural width. The row spans the list
-		// instead, so the description of an item sits at the right edge.
-		completionList.ListBox.ItemTemplate = new FuncDataTemplate<ICompletionData>(build: static (_, _) => CreateRow());
-
-		return window;
-	}
-
-	// The image column keeps its width whether or not an item has an image, so the labels of a list line up.
-	private static Grid CreateRow()
-	{
-		var image = new Image { Width = 16, Height = 16, Margin = new Thickness(left: 0, top: 0, right: 2, bottom: 0) };
-		var content = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
-
-		image.Bind(Image.SourceProperty, new Binding(nameof(ICompletionData.Image)));
-		content.Bind(ContentControl.ContentProperty, new Binding(nameof(ICompletionData.Content)));
-
-		var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
-
-		Grid.SetColumn(content, 1);
-
-		row.Children.Add(image);
-		row.Children.Add(content);
-
-		return row;
+		return popup;
 	}
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='MeasureRequiredWidth']/*"/>
@@ -142,7 +116,7 @@ internal static class CompletionSeam
 	/// A text area outside a visual tree has no overlay layer, and the measurement reports 0, so the caller's minimum width applies.
 	/// </para>
 	/// </remarks>
-	internal static double MeasureRequiredWidth(CompletionWindow window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
+	internal static double MeasureRequiredWidth(CompletionPopup window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
 	{
 		var overlayLayer = OverlayLayer.GetOverlayLayer(textArea);
 
