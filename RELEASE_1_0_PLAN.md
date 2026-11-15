@@ -1011,8 +1011,9 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.10 (EDITOR-110)** The Avalonia binding shows completion in a popup it owns, ported from the WPF
   binding with its Markdown tooltip, and the hooks typed to AvaloniaEdit's completion window go. Status:
   `2b64aa59e` (gate m80).
-- [ ] **9.11 (KEYS-37)** A stroke binds to a key position or to a key character. The design note comes first and
-  an Opus review reads it before code.
+- [x] **9.11 (KEYS-37)** A stroke binds to a key position or to a key character. The design note comes first
+  and an Opus review reads it before code. Status: the note `ee6e384bc`, revised `bec93b1d0` after an Opus
+  review; the code `4050a029d`, `ca97bf1ca`, `c0d3df2e0` (gate m81).
 - [x] **9.12 (EDITOR-206)** Every go-to path records its jump in a navigation history that the host attaches
   once. Status: `dc5445bbe` (gate m79).
 - [x] **9.13 (WS-68)** The watcher holds a change back until the changed file opens for reading, and reports a
