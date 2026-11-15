@@ -1016,8 +1016,8 @@ renamed or moved public member joins the break list of 10.4.
   once. Status: `dc5445bbe` (gate m79).
 - [x] **9.13 (WS-68)** The watcher holds a change back until the changed file opens for reading, and reports a
   file that stays locked. Status: `263c47a6d` (gate m79).
-- [ ] **9.14 (EDITOR-233)** Invisible and bidirectional control characters are marked, each kind behind its own
-  option.
+- [x] **9.14 (EDITOR-233)** Invisible and bidirectional control characters are marked, each kind behind its
+  own option. Status: `d8b54a04a` (gate m80).
 - [ ] **9.15 (THEMING-8)** A Visual Studio Code theme imports into the editor and token colors, after 9.5 and
   9.7.
 - [x] **9.16 (EDITOR-214)** The line and case transforms of the selected text; the hump movement is
