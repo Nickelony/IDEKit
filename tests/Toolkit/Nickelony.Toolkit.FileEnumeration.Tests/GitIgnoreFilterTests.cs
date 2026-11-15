@@ -236,7 +236,7 @@ public sealed class GitIgnoreFilterTests
 		{
 			string folder = $"pkg{index}";
 			string secret = $"secret{index}.txt";
-			string neighbour = $"secret{(index + 1) % folderCount}.txt";
+			string neighbor = $"secret{(index + 1) % folderCount}.txt";
 
 			tree.AddFile($"{folder}/.gitignore", $"{secret}\n");
 
@@ -244,7 +244,7 @@ public sealed class GitIgnoreFilterTests
 			queries.Add((tree.AddFile($"{folder}/{secret}"), IsDirectory: false, Expected: true));
 			queries.Add((tree.PathOf($"{folder}/nested"), IsDirectory: true, Expected: false));
 			queries.Add((tree.AddFile($"{folder}/nested/{secret}"), IsDirectory: false, Expected: true));
-			queries.Add((tree.AddFile($"{folder}/nested/{neighbour}"), IsDirectory: false, Expected: false));
+			queries.Add((tree.AddFile($"{folder}/nested/{neighbor}"), IsDirectory: false, Expected: false));
 			queries.Add((tree.AddFile($"{folder}/nested/scratch.tmp"), IsDirectory: false, Expected: true));
 		}
 
