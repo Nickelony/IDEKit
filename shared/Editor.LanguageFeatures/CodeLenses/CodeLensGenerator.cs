@@ -60,6 +60,10 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 	// horizontal scroll, and the width of the view is not known when it is built.
 	private const double RowBackgroundReach = 50_000.0;
 
+	// The row is never shorter than this multiple of the lens font size, as in Visual Studio Code, so an editor whose line height is tight against its
+	// font would not squeeze the lens row until its text touches the lines around it.
+	private const double MinimumRowToFontSizeRatio = 1.3;
+
 	private static readonly Brush s_fallbackForeground = new ArgbColor(A: 0xFF, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
 	private readonly TextView _textView;
@@ -194,12 +198,15 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 			yield return segment.Lens;
 	}
 
-	// The row is as tall as the scaled title needs and sits on the baseline of the text below it, so the lenses fill the band above the text and the
-	// text keeps its own line. The title is centered in the band by its measured height, which is not the editor's line height: the engine of
-	// Avalonia measures a text block shorter than the line of the editor, so a title placed at the top of the band sits high.
+	// The row is as tall as the scaled title needs, with the floor of MinimumRowToFontSizeRatio, and sits on the baseline of the text below it, so
+	// the lenses fill the band above the text and the text keeps its own line. The title is centered in the band by its measured height, which is not
+	// the editor's line height: the engine of Avalonia measures a text block shorter than the line of the editor, so a title placed at the top of the
+	// band sits high.
 	private Canvas CreateRow(IReadOnlyList<CodeLens> lenses)
 	{
 		double lineHeight = _textView.DefaultLineHeight;
+		double lensFontSize = TextElement.GetFontSize(_textView) * _fontScale;
+
 		TextRunStyle style = EffectiveStyle;
 
 		var panel = new StackPanel { Orientation = Orientation.Horizontal };
@@ -210,7 +217,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 			{
 				Text = lens.Title,
 				Foreground = style.Foreground,
-				FontSize = TextElement.GetFontSize(_textView) * _fontScale,
+				FontSize = lensFontSize,
 				FontWeight = TextElement.GetFontWeight(_textView),
 				FontStretch = TextElement.GetFontStretch(_textView),
 				Margin = new Thickness(left: 0.0, top: 0.0, right: 16.0, bottom: 0.0),
@@ -243,7 +250,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
 		double titleHeight = panel.DesiredSize.Height;
-		double rowHeight = Math.Max(titleHeight, lineHeight * _fontScale);
+		double rowHeight = Math.Max(titleHeight, Math.Max(lineHeight * _fontScale, lensFontSize * MinimumRowToFontSizeRatio));
 
 		// The gap that the engine adds to a line that holds an inline object is taken out, half of it above the row.
 		double halfGap = LineGapOf(_textView) / 2.0;

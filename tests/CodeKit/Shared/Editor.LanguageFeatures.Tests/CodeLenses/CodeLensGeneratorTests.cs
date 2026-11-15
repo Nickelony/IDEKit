@@ -40,6 +40,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif
 public sealed class CodeLensGeneratorTests
 {
+	// The floor of the row, as a multiple of the lens font size.
+	private const double MinimumRowToFontSizeRatio = 1.3;
+
 	private const string Source = "local function a() end\nlocal function b() end\nprint(a, b)";
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("lens-test.lua");
@@ -91,7 +94,7 @@ public sealed class CodeLensGeneratorTests
 
 	[TestMethod]
 	public void ALensLine_AtAScaleOfOne_IsExactlyOneRowTallerThanAPlainLine_AndItsTextStartsOneRowDown() =>
-		AssertTheRowAddsExactlyOneLineHeight(configureEditor: null);
+		AssertTheRowAddsTheRowOfTheRule(configureEditor: null);
 
 #if AVALONIA
 	[TestMethod]
@@ -104,7 +107,7 @@ public sealed class CodeLensGeneratorTests
 		if (glyphs.Metrics.LineGap <= 0)
 			Assert.Inconclusive("The system has no Consolas, which is the font with a line gap this test uses.");
 
-		AssertTheRowAddsExactlyOneLineHeight(created =>
+		AssertTheRowAddsTheRowOfTheRule(created =>
 		{
 			created.FontFamily = font;
 			created.FontSize = 14.0;
@@ -112,7 +115,8 @@ public sealed class CodeLensGeneratorTests
 	}
 #endif // AVALONIA
 
-	private static void AssertTheRowAddsExactlyOneLineHeight(Action<TextEditor>? configureEditor)
+	// The row at a scale of one is the taller of one editor line and the floor of 1.3 times the font size, so the line of the lens grows by that much.
+	private static void AssertTheRowAddsTheRowOfTheRule(Action<TextEditor>? configureEditor)
 	{
 		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(configureEditor, fontScale: 1.0);
 
@@ -123,10 +127,12 @@ public sealed class CodeLensGeneratorTests
 			generator.SetLenses([Lens(Source.IndexOf("local function b", StringComparison.Ordinal))]);
 
 			VisualLine line = VisualLineOf(editor, 2);
-			double textTop = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop) - line.VisualTop;
 
-			Assert.AreEqual(expected: plain * 2.0, actual: line.Height, delta: 0.5, message: "The row adds one line height, whatever gap the engine puts around a line.");
-			Assert.AreEqual(expected: plain, actual: textTop, delta: 0.5, message: "The text starts where the row ends.");
+			double textTop = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop) - line.VisualTop;
+			double band = Math.Max(plain, editor.FontSize * MinimumRowToFontSizeRatio);
+
+			Assert.AreEqual(expected: plain + band, actual: line.Height, delta: 0.5, message: "The row adds its own height to the line, whatever gap the engine puts around a line.");
+			Assert.AreEqual(expected: band, actual: textTop, delta: 0.5, message: "The text starts where the row ends.");
 		}
 	}
 
@@ -142,7 +148,7 @@ public sealed class CodeLensGeneratorTests
 			RowMeasurement row = MeasureTheRow(editor, generator);
 
 			Assert.AreEqual(expected: editor.FontSize * 0.9, actual: row.Title.FontSize, delta: 0.01, message: "The title is drawn at 90 percent of the editor font.");
-			Assert.AreEqual(expected: Math.Max(row.TitleHeight, row.PlainHeight * 0.9), actual: row.BandHeight, delta: 0.5, message: "The row is as tall as the scaled title needs.");
+			Assert.AreEqual(expected: ExpectedBandHeight(row, editor, scale: 0.9), actual: row.BandHeight, delta: 0.5, message: "The row is as tall as the scaled title, the scaled line, or the floor needs.");
 			Assert.IsLessThan(row.PlainHeight - 0.5, row.BandHeight, "The row is shorter than a line of the editor.");
 			Assert.AreEqual(expected: row.BandHeight + row.PlainHeight, actual: row.LineHeight, delta: 0.5, message: "The text keeps its own line below the row.");
 			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5, message: "The title sits on the vertical middle of its row.");
@@ -150,7 +156,7 @@ public sealed class CodeLensGeneratorTests
 	}
 
 	[TestMethod]
-	public void TheRow_AtAScaleOfOne_IsOneEditorLineTall_AndItsTitleIsCenteredInIt()
+	public void TheRow_AtAScaleOfOne_IsTheTallerOfOneEditorLineAndTheFloor_AndItsTitleIsCenteredInIt()
 	{
 		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(fontScale: 1.0);
 
@@ -159,7 +165,7 @@ public sealed class CodeLensGeneratorTests
 			RowMeasurement row = MeasureTheRow(editor, generator);
 
 			Assert.AreEqual(expected: editor.FontSize, actual: row.Title.FontSize, delta: 0.01);
-			Assert.AreEqual(expected: row.PlainHeight, actual: row.BandHeight, delta: 0.5, message: "The row is one editor line tall.");
+			Assert.AreEqual(expected: Math.Max(row.PlainHeight, editor.FontSize * MinimumRowToFontSizeRatio), actual: row.BandHeight, delta: 0.5, message: "The row is one editor line tall, or the floor when that is taller.");
 			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5, message: "The title sits on the vertical middle of its row, whatever height the engine measures its text at.");
 		}
 	}
@@ -178,10 +184,46 @@ public sealed class CodeLensGeneratorTests
 #else
 			Assert.AreEqual("Consolas", row.Title.FontFamily.Source);
 #endif
-			Assert.AreEqual(expected: Math.Max(row.TitleHeight, row.PlainHeight * 0.9), actual: row.BandHeight, delta: 0.5);
+			Assert.AreEqual(expected: ExpectedBandHeight(row, editor, scale: 0.9), actual: row.BandHeight, delta: 0.5);
 			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5);
 		}
 	}
+
+	[TestMethod]
+	[DataRow(0.9)]
+	[DataRow(1.0)]
+	public void TheRow_OfAnEditorWhoseLineSpacingIsBelowTheFloor_IsTheFloorTall_AndItsTitleIsCenteredInIt(double scale)
+	{
+		var font = new FontFamily("Lucida Console");
+
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(
+			created =>
+			{
+				created.FontFamily = font;
+				created.FontSize = 14.0;
+			},
+
+			fontScale: scale
+		);
+
+		using (window)
+		{
+			RowMeasurement row = MeasureTheRow(editor, generator);
+
+			if (row.PlainHeight >= editor.FontSize * MinimumRowToFontSizeRatio)
+				Assert.Inconclusive("The system has no Lucida Console, or its line spacing is not below 1.3, which is the editor this test needs.");
+
+			double floor = editor.FontSize * scale * MinimumRowToFontSizeRatio;
+
+			Assert.AreEqual(expected: floor, actual: row.BandHeight, delta: 0.5, message: "The floor decides the row, because the scaled line is shorter than it.");
+			Assert.IsGreaterThan(row.PlainHeight * scale + 0.5, row.BandHeight, "The row is taller than the editor's line spacing alone would make it.");
+			Assert.AreEqual(expected: row.BandHeight + row.PlainHeight, actual: row.LineHeight, delta: 0.5, message: "The text keeps its own line below the row.");
+			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5, message: "The title sits on the vertical middle of its row.");
+		}
+	}
+
+	private static double ExpectedBandHeight(RowMeasurement row, TextEditor editor, double scale) =>
+		Math.Max(row.TitleHeight, Math.Max(row.PlainHeight * scale, editor.FontSize * scale * MinimumRowToFontSizeRatio));
 
 	[TestMethod]
 	public void TheRow_GrowsAndShrinksWithTheScale_AndKeepsItsTitleCentered()

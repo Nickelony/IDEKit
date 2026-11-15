@@ -32,8 +32,8 @@ public sealed record CodeLensDisplayOptions
 	/// <summary>The size of the lens text as a multiple of the editor's font size; defaults to <c>0.9</c>.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is zero, negative, not finite, or above <c>2</c>.</exception>
 	/// <remarks>
-	/// The lens row is as tall as the scaled text needs and never shorter than the editor's line height times this scale, so <c>1.0</c> gives a row
-	/// of one editor line and a smaller scale gives a smaller row. The text is centered in its row.
+	/// The lens row is as tall as the scaled text needs and never shorter than the editor's line height times this scale or the line spacing floor
+	/// of Visual Studio Code applied to the scaled font size, so a smaller scale gives a smaller row. The text is centered in its row.
 	/// </remarks>
 	public double FontScale
 	{

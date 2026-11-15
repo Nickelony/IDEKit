@@ -315,11 +315,12 @@ style, as the rows of the sticky strip are (section 6).
 
 ### 5.2 Code lenses
 
-`CodeLensGenerator` builds one row of text lenses above a declaration, and is internal (section 6), so the host
-can take it over without a break. It joins the host as a slot of `Lines(scale)`, where the scale is
-`CodeLensDisplayOptions.FontScale` and a row is never shorter than the scaled title it holds, once the host
-scrolls with the text and the layer has been measured with one slot for each declaration of a large file, because
-the cost table says nothing of 500 slots and a lens row is text with a click, with no focus to keep.
+`CodeLensGenerator` builds one row of text lenses above a declaration, and is internal (section 6), so the
+host can take it over without a break. It joins the host as a slot of `Lines(scale)`, where the scale is
+`CodeLensDisplayOptions.FontScale` and a row is as tall as [the code lens
+guide](EditorLanguageFeaturesGuide.md#code-lenses) says, once the host scrolls with the text and the layer has
+been measured with one slot for each declaration of a large file, because the cost table says nothing of 500
+slots and a lens row is text with a click, with no focus to keep.
 
 A lens above a line that also holds a peek or a review block overlaps the ones on its side of the text,
 because reservers on one side take the taller height and not the sum (section 2). The code shows the same

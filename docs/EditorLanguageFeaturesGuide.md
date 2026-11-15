@@ -1153,8 +1153,9 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   at the text.
 - A lens is drawn smaller than the editor text, as Visual Studio Code draws it: `CodeLensDisplayOptions.FontScale` is the
   share of the editor font size and defaults to `0.9`, and `FontFamily` names another family, or leaves the editor's with
-  `null`. The row is as tall as the scaled text needs, and never shorter than the editor's line height times the scale. The
-  text is centered in the row by its measured height, so a scale of `1.0` gives a row of one editor line.
+  `null`. The row is as tall as the scaled text needs, and never shorter than the editor's line height times the scale or
+  1.3 times the scaled font size, which is the line spacing floor that Visual Studio Code uses, so an editor with a tight
+  line height does not squeeze the row. The text is centered in the row by its measured height.
 - A lens without text draws nothing until the provider resolves it, and the controller shows the list again as each lens
   gains its text. `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once.
 - A click on a lens that carries a command passes the command to the callback, which maps it to the host's command pipeline.
