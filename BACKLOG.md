@@ -503,7 +503,7 @@ A keystroke inside the linked ranges of a snippet or a linked rename edits sever
 recorder finds no single-character change and each keystroke is a step of its own, where plain typing is one step. The
 recorder joins the updates that insert or delete the same character at the same relative place of each linked range.
 
-Done when typing a word into a snippet placeholder with linked copies undoes in one step in both bindings.
+Done when typing a word into a snippet placeholder with linked copies undoes in one step in every binding.
 
 ### UNDO-9 - Drop or generate the API sketch of the undo design note
 **Value 25 · S · docs · Nickelony.Toolkit.Undo**
