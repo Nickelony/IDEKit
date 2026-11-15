@@ -64,7 +64,7 @@ and the executor writes the design into the guide that owns the topic.
 | D19 | The modern editor look of the samples becomes a library feature where it suits the library (6.35); an own text engine is not needed for it. | The owner judged the prototype a significant improvement, and the look study reproduced every difference from Visual Studio Code with properties, margins, a text-view layer and theme keys in both engines. |
 | D20 | The additive features leave 1.0 for the backlog: 2.12, 2.13, the open half of 2.7, 4.23, 4.26 to 4.28, 5.15, 6.31 and the measurements of phase 8; 4.24 and the caret and wheel of 6.35 become ideas; 6.22, 6.25 and 6.26 are ticked with their macOS and X11 runs in REPO-43. 4.29 and 4.30 stay. | Each moved item adds public surface in an additive form or fixes behavior without a break, so a minor release carries it; 1.0 keeps the breaking changes, the lookless work, the editing and language comforts a host meets every day, and the release work (owner decision of 2026-11-14). |
 | D21 | THEMING-4, THEMING-7, V2-3, V2-7 and the whole of UNDO-1 land at the start of phase 9, before its review (owner decision of 2026-11-14). | Each changes a published member, so after 1.0 it waits for a major version: the key renames break host themes, COLOR-1 needs the neutral color type, and the undo history replaces three public undo models (the tree list's `UndoHistory`, `WorkspaceEditHistory` and the command runner's `UndoScopeFactory`). |
-| D22 | EDITOR-110, KEYS-37, EDITOR-206, WS-68, EDITOR-233, THEMING-8, EDITOR-214, THEMING-6, INTEL-53, WINDOW-1, WS-67, MSGBOX-3, COLOR-1, DOCKING-1 and TREELIST-14 land in phase 9 before its review; CONTROLS-3 leaves the plan; AvalonDock 5.0.2 is allowed now, before it is two weeks old (owner decisions of 2026-11-15). | EDITOR-110 replaces a published hook typed to the completion window of AvaloniaEdit, KEYS-37 changes what a key stroke is, and TREELIST-14 proves that the solution view of TREELIST-13 can come later without a break. The others are what a host meets first: Tomb Editor waits on WS-68, WINDOW-1, MSGBOX-3, COLOR-1 and DOCKING-1, and a user of a modern editor expects the jump history, the transforms, the character marks and imported themes. `Nickelony.Toolkit.SpacedPanels.Wpf` keeps a name that says what it holds, and the input controls of CONTROLS-1 ship later as packages named for what a reader looks for. |
+| D22 | EDITOR-110, KEYS-37, EDITOR-206, WS-68, EDITOR-233, THEMING-8, EDITOR-214, THEMING-6, INTEL-53, WINDOW-1, WS-67, MSGBOX-3, COLOR-1, DOCKING-1, TREELIST-14, TREELIST-15, V2-12 and V2-13 land in phase 9 before its review; CONTROLS-3 leaves the plan; AvalonDock 5.0.2 is allowed now, before it is two weeks old (owner decisions of 2026-11-15). | EDITOR-110 replaces a published hook typed to the completion window of AvaloniaEdit, KEYS-37 changes what a key stroke is, and TREELIST-14 proves that the solution view of TREELIST-13 can come later without a break. The others are what a host meets first: Tomb Editor waits on WS-68, WINDOW-1, MSGBOX-3, COLOR-1 and DOCKING-1, and a user of a modern editor expects the jump history, the transforms, the character marks and imported themes. TombIDE hides entries that the globs of the file tree cannot express (TREELIST-15), and the drag and drop and color packages take names that hide no engine type (V2-12, V2-13). `Nickelony.Toolkit.SpacedPanels.Wpf` keeps a name that says what it holds, and the input controls of CONTROLS-1 ship later as packages named for what a reader looks for. |
 
 ## 4. Phases
 
@@ -988,7 +988,7 @@ gate.
 
 ### Phase 9 - The whole-codebase review
 
-Items 9.5 to 9.24 land first (D21, D22), so the review of 9.1 and the sweep of 9.4 read their result. Each
+Items 9.5 to 9.26 land first (D21, D22), so the review of 9.1 and the sweep of 9.4 read their result. Each
 renamed or moved public member joins the break list of 10.4.
 
 - [ ] **9.5 (THEMING-4, THEMING-7)** One word per concept and the state last in every resource key, with the
@@ -1026,6 +1026,11 @@ renamed or moved public member joins the break list of 10.4.
 - [ ] **9.23 (DOCKING-1)** The robust restore and the named layouts, with the AvalonDock half of 6.33.
 - [ ] **9.24 (TREELIST-14)** The spike that proves the solution view of TREELIST-13 can come later without a
   break.
+- [ ] **9.25 (TREELIST-15)** What a file tree shows, a filter change while it is open, a fuzzy filter on type,
+  and one filter for the tree and the quick pick's file list. The design note comes first.
+- [ ] **9.26 (V2-12, V2-13)** `Nickelony.Toolkit.DragDrop` becomes `Nickelony.Toolkit.DragAndDrop` and
+  `Nickelony.Toolkit.Colors` becomes `Nickelony.Toolkit.ColorSpaces`, after the lanes of 9.10, 9.14, 9.21 and
+  9.23 merge and before 9.15 and 9.22 start.
 - [ ] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up.
 - [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.

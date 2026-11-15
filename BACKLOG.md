@@ -280,6 +280,54 @@ and deletes layouts by name. The menu that lists them stays the host's.
 Done when a layout saved, switched and deleted by name restores in the WPF sample, a layout with an unknown id loads
 without it, a panel the layout lacks is recreated, and the minimum pane sizes hold after each load.
 
+### TREELIST-15 - Choose what a file tree shows, change it while the tree is open, and search it fuzzily
+**Value 72 · L · design · Nickelony.Toolkit.TreeList.Files**
+
+A file tree shows every entry but a reparse point, and a host narrows it only with the exclusion globs of
+`PathFilter` and the rules of `GitIgnore`, both fixed when the source is made. TombIDE's explorer shows only the
+files of its script language (`*.lua`, `*.txt`) and hides one folder by a part of its path, which exclusion globs
+cannot express; an IDE hides the files that are not part of a project, which only the host knows; and a "Show all
+files" switch needs a filter that changes while the tree keeps its expand state and selection. The filter on type
+matches a substring of the name, while the file list of the quick pick matches fuzzily through
+`Nickelony.Toolkit.FuzzyMatching`. A design note in `docs/` settles, before code:
+
+- **An entry filter of the host** decides from the path, the name, whether the entry is a folder and its
+  attributes, beside the globs and the ignore rules, so it covers an include-only filter, a folder hidden by name,
+  the hidden and system attributes and the members of a project.
+- **A change of the filters while the tree is open** reads the loaded folders again and keeps the expand state,
+  the selection and the focus of the items that stay.
+- **A dimmed state** shows an entry that a filter marks instead of hiding it, as Visual Studio Code shows an
+  ignored file.
+- **A fuzzy mode of the filter on type** ranks the matches through `Nickelony.Toolkit.FuzzyMatching` and returns
+  the matched ranges of each name, so a row highlights them; the substring mode stays the default.
+- **One filter for the tree and the file list** of the quick pick, so both show the same entries.
+
+The solution view of TREELIST-13 gives each project its own filter, so the spike test of the package gains a case
+that switches one project's filter while the tree is open.
+
+Done when the note is in `docs/`, the samples show a "Show all files" switch and the fuzzy filter in both heads, a
+test pins the expand state across a filter change, the include-only filter of TombIDE is a test, and the file list
+of the quick pick honors the entry filter.
+
+### V2-12 - Name the drag and drop packages so they hide no engine type
+**Value 40 · M · design · Nickelony.Toolkit.DragDrop**
+
+The namespace `Nickelony.Toolkit.DragDrop` hides the `DragDrop` class of WPF and Avalonia in every file under
+`Nickelony.Toolkit`, so each such file aliases the class, a rule AGENTS.md carries. `Nickelony.Toolkit.DragAndDrop`
+hides nothing and says the same, and the packages, namespaces, folders, guides and the alias rule follow it.
+
+Done when no package, namespace or folder carries the old name, the alias rule of AGENTS.md is gone, and the
+build and the guards pass.
+
+### V2-13 - Name the color package for what it holds
+**Value 35 · S · design · Nickelony.Toolkit.Colors**
+
+`Nickelony.Toolkit.Colors` reads as a set of named colors, as the `Colors` class of WPF and Avalonia is, and in a
+Toolkit file the namespace hides that class. The package holds a color value and, with COLOR-1, its conversions
+between RGB, HSV and HSL, hex parsing and the intensity split, so `Nickelony.Toolkit.ColorSpaces` names it.
+
+Done when no package, namespace or folder carries the old name and the build and the guards pass.
+
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 
@@ -478,6 +526,16 @@ Depends on EDITOR-233.
 
 Done when the kind marks a confusable letter in an identifier, leaves a host's locale letters alone, and draws in
 both bindings.
+
+### WS-69 - Leave online-only files alone in a search of many files
+**Value 45 · S · platform · Nickelony.Toolkit.FileSearch**
+
+`Nickelony.Toolkit.FileSearch` reads each file it searches, so a search over a synced folder downloads every
+online-only file of the folder. The walkers already recognize the recall-on-data-access attribute. A search skips
+such a file by default and reports how many it skipped, and an option lets the host read them.
+
+Done when a search over a synced folder in the synced-folder test category downloads nothing and reports the
+skipped files, and the option reads them.
 
 ### TREELIST-13 - A solution view: named groups of project folders in one tree
 **Value 72 · L · feature · Nickelony.Toolkit.TreeList.Files**
