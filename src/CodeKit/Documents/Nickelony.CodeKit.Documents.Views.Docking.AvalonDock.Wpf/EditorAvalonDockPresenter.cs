@@ -23,13 +23,13 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// <remarks>
 /// <para>
 /// The layout owns the editor area and the library is a view of it: a drag of a tab, a float, a dock back, a splitter drag and a close are proposals
-/// that the <see cref="DockingSynchronizer"/> turns into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab, the
-/// order of use and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window closes as one
-/// operation.
+/// that the <see cref="DockingSynchronizer"/> turns into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab,
+/// the order of use and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window closes
+/// as one operation.
 /// </para>
 /// <para>
-/// The presenter turns the document navigator of AvalonDock off, so Ctrl+Tab stays with the key bindings of the host. A reconcile waits while a
-/// floating window is dragged or a mouse button is held, because the move loop of the window system pumps the dispatcher while the library
+/// The presenter turns the document navigator of AvalonDock off, so Ctrl+Tab stays with the key bindings of the host. A reconcile waits
+/// while a floating window is dragged or a mouse button is held, because the move loop of the window system pumps the dispatcher while the library
 /// is half done. A presenter belongs to the UI thread.
 /// </para>
 /// </remarks>
@@ -88,8 +88,10 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_root = _manager.Layout;
 		_target = new AvalonDockEditorTarget(_manager, hooks);
 		_panels = new AvalonDockPanelLayout(_manager, _target.Area);
+
 		_target.WindowCreated = control => HandleWindowCreated(this, new LayoutFloatingWindowControlCreatedEventArgs(control));
-		_synchronizer = new DockingSynchronizer(layout, _target, dispatcher, logger);
+
+		_synchronizer = new DockingSynchronizer(layout, target: _target, dispatcher, logger);
 		_coalescer = new DockingCloseCoalescer(closer, dispatcher);
 		_gesturePoll = new DispatcherTimer(DispatcherPriority.Background) { Interval = GesturePoll };
 		_gesturePoll.Tick += HandleGesturePoll;
@@ -172,8 +174,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// Reads where each panel stands, how much room it takes, whether it floats and whether it is shown, in the format of AvalonDock.
 	/// </summary>
 	/// <returns>
-	/// The text that AvalonDock writes for its layout, which a host saves and hands to <see cref="RestorePanels"/> at its next start. It names the
-	/// document panes too, and a restore ignores them.
+	/// The text that AvalonDock writes for its layout, which a host saves and hands to <see cref="RestorePanels"/> at its next start.
+	/// It names the document panes too, and a restore ignores them.
 	/// </returns>
 	public string CapturePanels() => _panels.Capture();
 
@@ -182,9 +184,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// A panel that the application added is matched to the saved one by its id and keeps its content. A saved panel that the application does not offer
-	/// is dropped, a panel that the saved layout lacks is added at its own side, and the minimum sizes of the panels are set again. The tabs of the
-	/// editor area never come from the text: they stay as the layout has them.
+	/// A panel that the application added is matched to the saved one by its id and keeps its content. A saved panel that the application
+	/// does not offer is dropped, a panel that the saved layout lacks is added at its own side, and the minimum sizes of the panels
+	/// are set again. The tabs of the editor area never come from the text: they stay as the layout has them.
 	/// </para>
 	/// <para>
 	/// A text that AvalonDock cannot read throws, and the layout stays as it was.
@@ -243,7 +245,6 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		SubscribeRoot(_root);
 
 		_unsubscribe.Add(() => UnsubscribeRoot(_root));
-
 	}
 
 	private void SubscribeRoot(LayoutRoot root)
@@ -439,6 +440,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		host.LocationChanged += HandleBoundsChanged;
 		host.SizeChanged += (source, changed) => Request();
 		host.StateChanged += HandleBoundsChanged;
+
 		dragging.AddValueChanged(host, HandleDragging);
 
 		IDisposable? attachment = _hooks.AttachWindow?.Invoke(host);
@@ -451,6 +453,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			host.PreviewMouseRightButtonDown -= HandleTabRightPress;
 			host.LocationChanged -= HandleBoundsChanged;
 			host.StateChanged -= HandleBoundsChanged;
+
 			dragging.RemoveValueChanged(host, HandleDragging);
 
 			attachment?.Dispose();

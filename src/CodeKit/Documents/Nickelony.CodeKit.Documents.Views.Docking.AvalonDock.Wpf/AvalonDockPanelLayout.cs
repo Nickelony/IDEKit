@@ -14,10 +14,11 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A panel stands on the edge its <see cref="DockedPanel.Side"/> names until a person moves it. The frame is a row of the left pane, the center and
-/// the right pane, and the center is a column of the editor area and the bottom pane. AvalonDock owns the rest: a person floats, hides, auto-hides
-/// and resizes a panel, and the serializer keeps that. A restore reattaches the content of each panel by its id, drops what the application does not
-/// offer, recreates the panels that the saved layout lacks, and sets the minimum sizes again, because the application owns them.
+/// A panel stands on the edge its <see cref="DockedPanel.Side"/> names until a person moves it. The frame is a row
+/// of the left pane, the center and the right pane, and the center is a column of the editor area and the bottom pane.
+/// AvalonDock owns the rest: a person floats, hides, auto-hides and resizes a panel, and the serializer keeps that. A restore reattaches
+/// the content of each panel by its id, drops what the application does not offer, recreates the panels that the saved layout lacks,
+/// and sets the minimum sizes again, because the application owns them.
 /// </para>
 /// </remarks>
 internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutDocumentPaneGroup> area)
@@ -75,7 +76,6 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		try
 		{
 			using var reader = new StringReader(state);
-
 			serializer.Deserialize(reader);
 		}
 		finally
@@ -114,7 +114,8 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		e.Content = known.Content;
 	}
 
-	private LayoutAnchorable? Find(string id) => manager.Layout.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(anchorable => anchorable.ContentId == id);
+	private LayoutAnchorable? Find(string id) =>
+		manager.Layout.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(anchorable => anchorable.ContentId == id);
 
 	// Sets the minimum size of each docked pane from the panels it holds, so the minimums of the application hold after each load, whatever a saved
 	// layout carries.

@@ -17,11 +17,11 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// </remarks>
 internal static class DocumentTabHeader
 {
-	internal static readonly DependencyProperty IsPinnedProperty = DependencyProperty.RegisterAttached("IsPinned", typeof(bool), typeof(DocumentTabHeader), new PropertyMetadata(false));
+	internal static readonly DependencyProperty IsPinnedProperty = DependencyProperty.RegisterAttached(name: "IsPinned", propertyType: typeof(bool), ownerType: typeof(DocumentTabHeader), defaultMetadata: new PropertyMetadata(false));
 
-	internal static readonly DependencyProperty IsPreviewProperty = DependencyProperty.RegisterAttached("IsPreview", typeof(bool), typeof(DocumentTabHeader), new PropertyMetadata(false));
+	internal static readonly DependencyProperty IsPreviewProperty = DependencyProperty.RegisterAttached(name: "IsPreview", propertyType: typeof(bool), ownerType: typeof(DocumentTabHeader), defaultMetadata: new PropertyMetadata(false));
 
-	internal static readonly DependencyProperty IsModifiedProperty = DependencyProperty.RegisterAttached("IsModified", typeof(bool), typeof(DocumentTabHeader), new PropertyMetadata(false));
+	internal static readonly DependencyProperty IsModifiedProperty = DependencyProperty.RegisterAttached(name: "IsModified", propertyType: typeof(bool), ownerType: typeof(DocumentTabHeader), defaultMetadata: new PropertyMetadata(false));
 
 	internal static void Set(LayoutDocument document, bool isPinned, bool isPreview, bool isModified)
 	{
@@ -42,6 +42,7 @@ internal static class DocumentTabHeader
 		var title = new FrameworkElementFactory(typeof(TextBlock), "Title");
 
 		title.SetBinding(TextBlock.TextProperty, new Binding(nameof(LayoutDocument.Title)));
+
 		title.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
 		title.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 
@@ -54,15 +55,16 @@ internal static class DocumentTabHeader
 		var panel = new FrameworkElementFactory(typeof(StackPanel));
 
 		panel.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+
 		panel.AppendChild(pin);
 		panel.AppendChild(title);
 		panel.AppendChild(marker);
 
 		var template = new DataTemplate { VisualTree = panel };
 
-		template.Triggers.Add(CreateTrigger(IsPinnedProperty, "Pin", UIElement.VisibilityProperty, Visibility.Visible));
-		template.Triggers.Add(CreateTrigger(IsModifiedProperty, "Marker", UIElement.VisibilityProperty, Visibility.Visible));
-		template.Triggers.Add(CreateTrigger(IsPreviewProperty, "Title", TextBlock.FontStyleProperty, FontStyles.Italic));
+		template.Triggers.Add(CreateTrigger(source: IsPinnedProperty, targetName: "Pin", target: UIElement.VisibilityProperty, value: Visibility.Visible));
+		template.Triggers.Add(CreateTrigger(source: IsModifiedProperty, targetName: "Marker", target: UIElement.VisibilityProperty, value: Visibility.Visible));
+		template.Triggers.Add(CreateTrigger(source: IsPreviewProperty, targetName: "Title", target: TextBlock.FontStyleProperty, value: FontStyles.Italic));
 
 		template.Seal();
 

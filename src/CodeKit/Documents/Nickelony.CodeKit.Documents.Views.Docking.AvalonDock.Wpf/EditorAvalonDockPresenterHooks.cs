@@ -12,25 +12,23 @@ public sealed class EditorAvalonDockPresenterHooks
 	public required Func<EditorTab, string> TitleOf { get; init; }
 
 	/// <summary>
-	/// Gives the element that a tab shows, which the presenter asks for once, when it makes the document of the tab. The element stays the same
-	/// while the document moves between panes and windows, so an editor keeps its text and its caret.
+	/// Gives the element that a tab shows, which the presenter asks for once, when it makes the document of the tab. The element stays
+	/// the same while the document moves between panes and windows, so an editor keeps its text and its caret.
 	/// </summary>
 	public required Func<EditorTab, UIElement> ContentOf { get; init; }
 
-	/// <summary>
-	/// Tells whether the document of a tab has unsaved changes, which the tab header marks; <see langword="null"/> marks none.
-	/// </summary>
+	/// <summary>Tells whether the document of a tab has unsaved changes, which the tab header marks; <see langword="null"/> marks none.</summary>
 	public Func<EditorTab, bool>? IsModifiedOf { get; init; }
 
 	/// <summary>
-	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock. The presenter asks each time a person presses
-	/// the right button on a header, so a menu may fill itself when it opens with the commands that suit the tab as it is then.
+	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock. The presenter asks each time a person
+	/// presses the right button on a header, so a menu may fill itself when it opens with the commands that suit the tab as it is then.
 	/// </summary>
 	public Func<EditorTab, System.Windows.Controls.ContextMenu?>? ContextMenuOf { get; init; }
 
 	/// <summary>
-	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens. The presenter calls it on the UI
-	/// thread once for each window and disposes the handle it returns when the window closes or the presenter is disposed;
+	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens. The presenter calls
+	/// it on the UI thread once for each window and disposes the handle it returns when the window closes or the presenter is disposed;
 	/// <see langword="null"/> attaches nothing.
 	/// </summary>
 	public Func<Window, IDisposable?>? AttachWindow { get; init; }

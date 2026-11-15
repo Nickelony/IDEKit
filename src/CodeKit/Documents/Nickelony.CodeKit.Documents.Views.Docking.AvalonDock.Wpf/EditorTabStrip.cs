@@ -4,14 +4,13 @@ using AvalonDock.Controls;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 
-/// <summary>
-/// The panel of the tab strip of a document pane, which hides the tabs that do not fit and never reorders the tabs of the model.
-/// </summary>
+/// <summary>The panel of the tab strip of a document pane, which hides the tabs that do not fit and never reorders the tabs of the model.</summary>
 /// <remarks>
 /// <para>
-/// The panel of AvalonDock moves the selected tab of an overflowing strip to the front of the model, which fights the strip order that the editor
-/// layout owns, and loops against the pin border. This panel scrolls instead: it shows the first tab that fits and the tabs after it, and when the
-/// selected tab is among the ones that do not, it starts the run at the first tab from which the selected one fits.
+/// The panel of AvalonDock moves the selected tab of an overflowing strip to the front of the model, which fights the strip
+/// order that the editor layout owns, and loops against the pin border. This panel scrolls instead: it shows the first tab that fits
+/// and the tabs after it, and when the selected tab is among the ones that do not, it starts the run at the first tab from which the selected
+/// one fits.
 /// </para>
 /// </remarks>
 internal sealed class EditorTabStrip : DocumentPaneTabPanel
@@ -41,7 +40,7 @@ internal sealed class EditorTabStrip : DocumentPaneTabPanel
 			}
 
 			tab.Visibility = Visibility.Visible;
-			tab.Arrange(new Rect(offset, 0, tab.DesiredSize.Width, finalSize.Height));
+			tab.Arrange(new Rect(x: offset, y: 0, width: tab.DesiredSize.Width, height: finalSize.Height));
 
 			offset += width;
 		}

@@ -8,13 +8,14 @@ namespace Nickelony.Samples.Wpf;
 /// <summary>Remembers where the groups, the floating windows and the panels of the dock stand, and puts them back when the sample starts.</summary>
 /// <remarks>
 /// <para>
-/// The editor layout is saved as the <see cref="EditorLayoutState"/> that <see cref="EditorLayout.Capture"/> writes, and the panels as the text that
-/// AvalonDock writes for its own layout. The tabs themselves come from the state of the tabs, which opens each remembered file in one group, so a
-/// restore moves those tabs into the groups and windows of the saved state and arranges them.
+/// The editor layout is saved as the <see cref="EditorLayoutState"/> that <see cref="EditorLayout.Capture"/> writes, and the panels as the text
+/// that AvalonDock writes for its own layout. The tabs themselves come from the state of the tabs, which opens each remembered file in one group,
+/// so a restore moves those tabs into the groups and windows of the saved state and arranges them.
 /// </para>
 /// <para>
-/// A person saves the arrangement under a name, switches between the saved layouts and deletes one, and <see cref="Layouts"/> keeps them in the same
-/// file. A switch keeps what the person arranged in the layout that it leaves, and applies the other one the way a restore applies the saved state.
+/// A person saves the arrangement under a name, switches between the saved layouts and deletes one, and <see cref="Layouts"/> keeps
+/// them in the same file. A switch keeps what the person arranged in the layout that it leaves, and applies the other one the way a restore applies
+/// the saved state.
 /// </para>
 /// <para>
 /// Every member runs on the UI thread.
@@ -26,6 +27,7 @@ internal sealed class SampleDockState
 
 	private readonly SampleWorkbench _workbench;
 	private readonly EditorAvalonDockPresenter _dock;
+
 	private DockingLayoutStore _layouts = new();
 
 	private Task _pending = Task.CompletedTask;
@@ -102,7 +104,7 @@ internal sealed class SampleDockState
 		if (!_isRestored || !_mayWrite || _isStopped)
 			return;
 
-		var layout = new SampleDockLayout(SampleDockLayout.CurrentVersion, _workbench.Tabs.Layout.Capture(), _dock.CapturePanels(), _layouts.Capture());
+		var layout = new SampleDockLayout(Version: SampleDockLayout.CurrentVersion, Editors: _workbench.Tabs.Layout.Capture(), Panels: _dock.CapturePanels(), Layouts: _layouts.Capture());
 
 		_pending = WriteAsync(_pending, layout);
 	}
@@ -130,7 +132,9 @@ internal sealed class SampleDockState
 		Save();
 	}
 
-	/// <summary>Keeps what a person arranged in the layout in force, and applies another one: a saved layout by its name, or the default layout.</summary>
+	/// <summary>
+	/// Keeps what a person arranged in the layout in force, and applies another one: a saved layout by its name, or the default layout.
+	/// </summary>
 	/// <param name="name">The name of a saved layout, or <see langword="null"/> for the default layout.</param>
 	/// <returns><see langword="false"/> when no saved layout has the name, and the layout in force stays.</returns>
 	internal bool SwitchLayout(string? name)

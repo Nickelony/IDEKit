@@ -148,6 +148,7 @@ public sealed class DockingLayoutStoreTests
 		_ = store.Save("one", Editors("a"), "1");
 		store.SaveActive(Editors("b"), "2");
 		_ = store.TrySwitch(null, out _);
+
 		_ = store.Delete("one");
 		_ = store.Delete("one");
 

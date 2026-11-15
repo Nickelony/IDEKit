@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 
 /// <summary>A panel of the application, such as an explorer or a problems list, that AvalonDock hosts around the editor area.</summary>
 /// <remarks>
-/// A panel is no tab of the editor layout. AvalonDock owns its side, its size, whether it is shown, auto-hide and floating, and saves them, and the
-/// host keeps its own content control.
+/// A panel is no tab of the editor layout. AvalonDock owns its side, its size, whether it is shown, auto-hide and floating,
+/// and saves them, and the host keeps its own content control.
 /// </remarks>
 public sealed record DockedPanel
 {
@@ -22,8 +22,8 @@ public sealed record DockedPanel
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
 	/// <summary>
-	/// The width of a panel on the left or the right, or the height of a panel at the bottom, in device-independent pixels, until a person or a restored
-	/// layout changes it.
+	/// The width of a panel on the left or the right, or the height of a panel at the bottom, in device-independent pixels, until a person
+	/// or a restored layout changes it.
 	/// </summary>
 	public double Size { get; init; } = 250;
 

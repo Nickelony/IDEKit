@@ -18,12 +18,12 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The editor area is one <see cref="LayoutDocumentPaneGroup"/> in the center of the root panel, and each floating area is a
-/// <see cref="LayoutDocumentFloatingWindow"/> whose root group holds the root node of that area. A group of the editor layout is a
-/// <see cref="LayoutDocumentPane"/>, a split is a nested <see cref="LayoutDocumentPaneGroup"/> whose orientation is the split's, and a tab is a
-/// <see cref="LayoutDocument"/> that holds the view of the host. The target reuses the document and the pane of an element the library already has,
-/// so a view keeps its place and its state, and it edits the groups of the library in place, because a floating window follows its root group and
-/// not a replacement of it.
+/// The editor area is one <see cref="LayoutDocumentPaneGroup"/> in the center of the root panel,
+/// and each floating area is a <see cref="LayoutDocumentFloatingWindow"/> whose root group holds the root node of that area. A group of the editor
+/// layout is a <see cref="LayoutDocumentPane"/>, a split is a nested <see cref="LayoutDocumentPaneGroup"/> whose orientation is the split's,
+/// and a tab is a <see cref="LayoutDocument"/> that holds the view of the host. The target reuses the document and the pane of an element
+/// the library already has, so a view keeps its place and its state, and it edits the groups of the library in place, because a floating window
+/// follows its root group and not a replacement of it.
 /// </para>
 /// </remarks>
 internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalonDockPresenterHooks hooks) : IDockingTarget
@@ -84,11 +84,8 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		try
 		{
 			ForgetClosedTabs();
-
 			FillGroup(Area(), wanted.Main.Root, map);
-
 			RealizeWindows(wanted, map);
-
 			Focus(wanted, map);
 		}
 		finally
@@ -244,18 +241,19 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 				Width: (int)Math.Round(content.FloatingWidth * dpi.DpiScaleX),
 				Height: (int)Math.Round(content.FloatingHeight * dpi.DpiScaleY)
 			),
+
 			content.IsMaximized
 		);
 	}
 
-	internal LayoutFloatingWindowControl? ControlOf(LayoutFloatingWindow window) => manager.FloatingWindows.FirstOrDefault(control => ReferenceEquals(control.Model, window));
+	internal LayoutFloatingWindowControl? ControlOf(LayoutFloatingWindow window) =>
+		manager.FloatingWindows.FirstOrDefault(control => ReferenceEquals(control.Model, window));
 
 	// The pane of the editor area that has the focus, or null while a panel, a pane with no document or nothing has it. A pane with no document stands for
 	// an empty group, which no tab can activate.
 	private LayoutDocumentPane? FocusedPane()
 	{
 		LayoutContent? active = manager.Layout.ActiveContent;
-
 		return active is LayoutDocument { Parent: LayoutDocumentPane pane } && pane.Children.OfType<LayoutDocument>().Any() ? pane : null;
 	}
 
@@ -300,11 +298,13 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 				case LayoutDocumentPane builtPane:
 					builtPane.DockWidth = width;
 					builtPane.DockHeight = height;
+
 					break;
 
 				case LayoutDocumentPaneGroup builtGroup:
 					builtGroup.DockWidth = width;
 					builtGroup.DockHeight = height;
+
 					break;
 			}
 
@@ -404,8 +404,9 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		}
 	}
 
-	private LayoutDocument DocumentFor(EditorTab tab) =>
-		_documents.GetValue(
+	private LayoutDocument DocumentFor(EditorTab tab)
+	{
+		return _documents.GetValue(
 			tab,
 
 			key => new LayoutDocument
@@ -416,12 +417,12 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 				Content = hooks.ContentOf(key),
 			}
 		);
+	}
 
 	private void ShowState(LayoutDocument document, EditorTab tab)
 	{
 		document.Title = hooks.TitleOf(tab);
-
-		DocumentTabHeader.Set(document, tab.IsPinned, tab.IsPreview, hooks.IsModifiedOf?.Invoke(tab) ?? false);
+		DocumentTabHeader.Set(document, isPinned: tab.IsPinned, isPreview: tab.IsPreview, isModified: hooks.IsModifiedOf?.Invoke(tab) ?? false);
 	}
 
 	// Brings the windows of the library to the floating areas of the layout: a window that no area wants is emptied, which closes it, a window that an

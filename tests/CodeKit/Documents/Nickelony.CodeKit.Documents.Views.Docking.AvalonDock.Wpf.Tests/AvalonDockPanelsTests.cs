@@ -7,8 +7,9 @@ namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 [STATestClass]
 public sealed class AvalonDockPanelLayoutTests
 {
-	private static DockedPanel Panel(string id, DockedPanelSide side = DockedPanelSide.Left, double minWidth = 0, double minHeight = 0) =>
-		new()
+	private static DockedPanel Panel(string id, DockedPanelSide side = DockedPanelSide.Left, double minWidth = 0, double minHeight = 0)
+	{
+		return new()
 		{
 			Id = id,
 			Title = id,
@@ -17,6 +18,7 @@ public sealed class AvalonDockPanelLayoutTests
 			MinWidth = minWidth,
 			MinHeight = minHeight,
 		};
+	}
 
 	private static LayoutAnchorable AnchorableOf(AvalonDockTestHost scene, string id) =>
 		scene.Root.Descendents().OfType<LayoutAnchorable>().Single(anchorable => anchorable.ContentId == id);
@@ -31,6 +33,7 @@ public sealed class AvalonDockPanelLayoutTests
 
 		scene.Presenter.AddPanel(explorer);
 		scene.Presenter.AddPanel(output);
+
 		AvalonDockTestHost.Settle();
 
 		LayoutAnchorable left = AnchorableOf(scene, "explorer");
@@ -104,6 +107,7 @@ public sealed class AvalonDockPanelLayoutTests
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+
 		scene.Presenter.HidePanel("output");
 
 		string state = scene.Presenter.CapturePanels();
@@ -150,6 +154,7 @@ public sealed class AvalonDockPanelLayoutTests
 
 		other.Presenter.AddPanel(Panel("explorer"));
 		other.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+
 		other.Presenter.RestorePanels(state);
 		AvalonDockTestHost.Settle();
 

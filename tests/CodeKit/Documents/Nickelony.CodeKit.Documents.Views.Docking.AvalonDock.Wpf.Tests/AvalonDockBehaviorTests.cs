@@ -89,6 +89,7 @@ public sealed class AvalonDockBehaviorTests
 
 		scene.PaneOf("a").SelectedContentIndex = scene.PaneOf("a").IndexOf(scene.DocumentOf("a"));
 		scene.DocumentOf("a").IsActive = true;
+
 		AvalonDockTestHost.Settle();
 
 		Assert.AreSame(a, scene.Layout.ActiveTab);
@@ -186,6 +187,7 @@ public sealed class AvalonDockBehaviorTests
 
 		control.Left += 37;
 		control.Top += 21;
+
 		AvalonDockTestHost.Settle();
 
 		Assert.AreEqual(control.GetBounds(), area.Bounds, "The area takes the bounds of the window after a person moves it.");

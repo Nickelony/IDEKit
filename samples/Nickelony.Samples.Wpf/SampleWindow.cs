@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Diagnostics.CodeAnalysis;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -64,7 +63,9 @@ internal sealed class SampleWindow : Window
 
 	private readonly EditorAvalonDockPresenter _dock;
 	private readonly SampleDockState _dockState;
+
 	private MenuItem _layoutMenu = new();
+
 	private readonly TabControl _lists = new();
 	private readonly List<ListBox> _dragLists = [];
 	private readonly ChatTranscriptView _chat = new();
@@ -769,6 +770,7 @@ internal sealed class SampleWindow : Window
 			window.PreviewKeyDown -= HandleKeyDown;
 			window.PreviewKeyUp -= HandleKeyUp;
 			window.MouseDown -= HandleMouseDown;
+
 			cancellation.Dispose();
 		});
 	}
@@ -821,17 +823,18 @@ internal sealed class SampleWindow : Window
 	private ContextMenu? CreateTabMenu(EditorTab editorTab)
 	{
 		Workbench.Tabs.Layout.Activate(editorTab);
-
 		return CommandSurfaceEmitter.CreateContextMenu(Workbench.Commands.Surface, () => Workbench.Commands.TabContextMenu);
 	}
 
-	private static string TitleOf(EditorTab editorTab) =>
-		editorTab.Tag switch
+	private static string TitleOf(EditorTab editorTab)
+	{
+		return editorTab.Tag switch
 		{
 			SamplePane pane => pane.Title,
 			MarkdownPreviewView preview => preview.Title,
 			_ => "Preview",
 		};
+	}
 
 	private static bool IsModified(EditorTab editorTab) => editorTab.Tag is SamplePane pane && pane.View.IsDirty;
 
@@ -1331,13 +1334,9 @@ internal sealed class SampleWindow : Window
 	private void FillLayoutMenu(MenuItem menu)
 	{
 		DockingLayoutStore layouts = _dockState.Layouts;
-
 		menu.Items.Clear();
-
 		var defaults = new MenuItem { Header = "_Default layout", IsCheckable = true, IsChecked = layouts.ActiveName is null };
-
 		defaults.Click += (_, _) => _ = _dockState.SwitchLayout(name: null);
-
 		_ = menu.Items.Add(defaults);
 
 		if (layouts.Layouts.Count > 0)
@@ -1367,7 +1366,7 @@ internal sealed class SampleWindow : Window
 
 	private void SaveLayoutAs()
 	{
-		string? name = new SampleInputWindow("Save layout", "Name of the layout", "Save", initialText: _dockState.Layouts.ActiveName ?? string.Empty).Ask(this);
+		string? name = new SampleInputWindow(title: "Save layout", prompt: "Name of the layout", accept: "Save", initialText: _dockState.Layouts.ActiveName ?? string.Empty).Ask(this);
 
 		if (!string.IsNullOrWhiteSpace(name))
 			_dockState.SaveLayout(name);

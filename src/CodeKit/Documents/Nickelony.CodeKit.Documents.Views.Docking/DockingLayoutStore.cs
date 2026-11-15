@@ -7,10 +7,10 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A layout is the editor area as the <see cref="EditorLayout"/> captured it plus the state of the panels as the adapter of the docking library
-/// returned it, so a saved layout restores in any host of an adapter and never holds an object of the library. The store is bookkeeping: it finds
-/// a layout by name, remembers which one is in force and what the host last saved for the default layout, and the host applies the layout that
-/// <see cref="TrySwitch"/> returns. The menu that lists the names stays the host's.
+/// A layout is the editor area as the <see cref="EditorLayout"/> captured it plus the state of the panels as the adapter of the docking
+/// library returned it, so a saved layout restores in any host of an adapter and never holds an object of the library. The store is bookkeeping:
+/// it finds a layout by name, remembers which one is in force and what the host last saved for the default layout, and the host applies the layout
+/// that <see cref="TrySwitch"/> returns. The menu that lists the names stays the host's.
 /// </para>
 /// <para>
 /// A name is unique ignoring case, because a person who has two names that differ in case mistakes one for the other. A store belongs to the thread

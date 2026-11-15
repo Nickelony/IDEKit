@@ -44,6 +44,7 @@ public sealed class AvalonDockGestureTests
 
 		area.Children.Add(created);
 		created.Children.Add(scene.DocumentOf("b"));
+
 		AvalonDockTestHost.Settle();
 
 		Assert.AreEqual("[a] [b]", scene.ShowGroups());
@@ -71,6 +72,7 @@ public sealed class AvalonDockGestureTests
 
 		area.Children.Add(created);
 		created.Children.Add(scene.DocumentOf("b"));
+
 		AvalonDockTestHost.Settle();
 
 		Assert.AreSame(group, b.Group);
