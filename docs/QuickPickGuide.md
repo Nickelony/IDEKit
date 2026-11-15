@@ -440,6 +440,13 @@ the casing of a glob.
   one of them changes. The option is off by default, and `ExcludeGlobs` applies as well. The filter leaves out the
   `.git` folder, as Git does, without a glob. The `GitIgnoreFilter` of `Nickelony.Toolkit.FileEnumeration` reads the
   patterns, so a host takes it for a walk of its own.
+- **A filter of the host.** `FileQuickPickOptions.EntryFilter` takes a `FileTreeEntryFilter` of
+  `Nickelony.Toolkit.FileEnumeration`, which judges each entry by its path, name, kind and attributes after the globs and the
+  `.gitignore` files. The list holds the entries that the filter shows at full strength, so a dimmed entry stays out, and a
+  hidden or dimmed folder is not entered. The watcher reports and `FileTreeEntryFilter.Invalidate` follow the same rule:
+  a call of `Invalidate` walks the roots again and raises `FilesChanged`. A file tree that takes the same filter shows the
+  same entries; the [file tree filtering design](FileTreeFilteringDesign.md#6-one-filter-for-the-tree-and-the-file-list)
+  gives the reasons.
 - **The history of the host.** `FileQuickPickOptions.GetHistoryPaths` returns the files the host opened by other
   means, from the oldest to the newest. The recently opened group lists the accepted files first, then these files
   from the newest to the oldest, then the open documents, and it leaves out a path that no file or open document

@@ -32,7 +32,7 @@ Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem.ReadText(string! filePath)
 Nickelony.Toolkit.FileEnumeration.FileTreeEntry.FileTreeEntry(string! Path, string! Name, bool IsDirectory) -> void
 static Nickelony.Toolkit.FileEnumeration.LocalFileTreeFileSystem.Instance.get -> Nickelony.Toolkit.FileEnumeration.LocalFileTreeFileSystem!
 Nickelony.Toolkit.FileEnumeration.GitIgnoreFilter.GitIgnoreFilter(string! root, Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem! fileSystem, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> void
-static Nickelony.Toolkit.FileEnumeration.FileTreeWalker.List(string! directory, string! root, Nickelony.Toolkit.FileEnumeration.PathGlobFilter! filter, Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem! fileSystem, Nickelony.Toolkit.FileEnumeration.GitIgnoreFilter? gitIgnore, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IEnumerable<string!>!
+static Nickelony.Toolkit.FileEnumeration.FileTreeWalker.List(string! directory, string! root, Nickelony.Toolkit.FileEnumeration.PathGlobFilter! filter, Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem! fileSystem, Nickelony.Toolkit.FileEnumeration.GitIgnoreFilter? gitIgnore, Nickelony.Toolkit.FileEnumeration.FileTreeEntryFilter? entryFilter, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IEnumerable<string!>!
 Nickelony.Toolkit.FileEnumeration.LocalFileTreeFileSystem.ReadFolder(string! folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
 Nickelony.Toolkit.FileEnumeration.GitIgnoreFilter.Excludes(string! path, bool isDirectory) -> bool
 Nickelony.Toolkit.FileEnumeration.LocalFileTreeFileSystem.GetAttributes(string! path) -> System.IO.FileAttributes
@@ -41,3 +41,14 @@ Nickelony.Toolkit.FileEnumeration.LocalFileTreeFileSystem.ReadText(string! fileP
 Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem.GetPathOnDisk(string! folderPath, string! name) -> string!
 Nickelony.Toolkit.FileEnumeration.LocalFileTreeFileSystem.GetPathOnDisk(string! folderPath, string! name) -> string!
 static Nickelony.Toolkit.FileEnumeration.GitIgnoreFilter.FileName.get -> string!
+Nickelony.Toolkit.FileEnumeration.FileTreeEntry.Attributes.get -> System.IO.FileAttributes
+Nickelony.Toolkit.FileEnumeration.FileTreeEntry.Attributes.init -> void
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryFilter
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryFilter.Changed -> System.EventHandler?
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryFilter.FileTreeEntryFilter(System.Func<Nickelony.Toolkit.FileEnumeration.FileTreeEntry, string!, Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility>! decide) -> void
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryFilter.GetVisibility(Nickelony.Toolkit.FileEnumeration.FileTreeEntry entry, string! relativePath) -> Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryFilter.Invalidate() -> void
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility.Dimmed = 1 -> Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility.Hidden = 2 -> Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility
+Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility.Shown = 0 -> Nickelony.Toolkit.FileEnumeration.FileTreeEntryVisibility

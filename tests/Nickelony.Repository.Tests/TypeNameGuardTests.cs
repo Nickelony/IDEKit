@@ -334,6 +334,7 @@ public sealed class TypeNameGuardTests
 		("EditorTabCloseDecision", "A Decision word of the table: the host's answer to the question whether a tab with unsaved text may close."),
 		("EditorSplitOrientation", "Names the property the value sets: whether the children of a split stand side by side or one above the other, as the Orientation enums of WPF and Avalonia do."),
 		("FileChangeType", "The LSP names this enumeration, and the model keeps the specification name."),
+		("FileTreeEntryVisibility", "Names the property the value sets: whether a tree or a file list shows, dims or hides one entry."),
 		("InsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),
 		("MergeConflictState", "A State word of the table: where one conflict of a merge view stands, which is its condition and not a classification."),
 		("MergeResolution", "Names the action a merge view offers for a conflict, in the words of a merge editor: accept current, accept incoming, accept both, ignore."),

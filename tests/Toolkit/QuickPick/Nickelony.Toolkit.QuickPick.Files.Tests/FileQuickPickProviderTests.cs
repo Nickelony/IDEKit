@@ -263,7 +263,7 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, token) =>
+		host.Enumerator = (directory, root, filter, _, _, token) =>
 		{
 			started.Set();
 			release.Wait(s_wait, token);
@@ -830,7 +830,7 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("a.txt");
 
-		host.Enumerator = (directory, root, filter, _, token) =>
+		host.Enumerator = (directory, root, filter, _, _, token) =>
 		{
 			walkThread = Environment.CurrentManagedThreadId;
 			started.Set();

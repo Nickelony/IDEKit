@@ -202,11 +202,12 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 						logger: options.Logger
 					)),
 
-			enumerate: (directory, root, filter, gitIgnore, cancellationToken) =>
-				FileTreeWalker.List(directory, root, filter, fileSystem, gitIgnore, cancellationToken),
+			enumerate: (directory, root, filter, gitIgnore, entryFilter, cancellationToken) =>
+				FileTreeWalker.List(directory, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken),
 
 			fileSystem,
 			honorsGitIgnore: options.HonorGitIgnore,
+			entryFilter: options.EntryFilter,
 			pathComparison,
 			fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1),
 			timeProvider: TimeProvider.System,

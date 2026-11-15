@@ -60,6 +60,7 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The caller or the callee of an item of a call hierarchy, named as the LSP's call hierarchy names a call, and a request of the assistant of a chat to run a tool.", "Call"),
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 			.. Nouns("The faded text and the proposal of an inline completion, named as editors name them, which no table word names.", "Ghost", "Suggestion"),
+			.. Nouns("Whether a tree or a file list shows, dims or hides one entry, which no table word names.", "Visibility"),
 			.. Nouns(
 				"The answer to whether something can serve now: whether an entry of an undo history can run in one direction, which is ready, blocked or obsolete, and whether a source of symbols has loaded what its symbols come from, which no table word names.",
 				"Readiness"

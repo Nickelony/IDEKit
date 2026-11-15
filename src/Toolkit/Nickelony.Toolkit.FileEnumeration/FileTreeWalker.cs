@@ -23,9 +23,11 @@ public static class FileTreeWalker
 	/// <paramref name="directory"/>, <paramref name="root"/> or <paramref name="filter"/> is <see langword="null"/>.
 	/// </exception>
 	public static IEnumerable<string> List(string directory, string root, PathGlobFilter filter, CancellationToken cancellationToken) =>
-		List(directory, root, filter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, cancellationToken);
+		List(directory, root, filter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);
 
-	/// <summary>Lists the files below a folder of a file system, leaving out what the globs and the <c>.gitignore</c> files exclude.</summary>
+	/// <summary>
+	/// Lists the files below a folder of a file system, leaving out what the globs, the <c>.gitignore</c> files and the entry filter exclude.
+	/// </summary>
 	/// <param name="directory">The folder to list.</param>
 	/// <param name="root">The root folder that the filter measures paths from.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
@@ -33,13 +35,17 @@ public static class FileTreeWalker
 	/// <param name="gitIgnore">
 	/// Excludes the entries that the <c>.gitignore</c> files of the root name, or <see langword="null"/> to read none.
 	/// </param>
+	/// <param name="entryFilter">
+	/// Lists only the files that it shows at full strength and enters only the folders that it shows, or <see langword="null"/> to judge no entry.
+	/// </param>
 	/// <param name="cancellationToken">A token that stops the enumeration.</param>
 	/// <returns>The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="directory"/>, <paramref name="root"/>, <paramref name="filter"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A folder that a glob or the <c>.gitignore</c> files exclude is not entered, so a walk of a large ignored folder reads none of it.
+	/// A folder that a glob, the <c>.gitignore</c> files or the entry filter exclude is not entered, so a walk of a large ignored folder reads
+	/// none of it.
 	/// </remarks>
 	public static IEnumerable<string> List(
 		string directory,
@@ -47,6 +53,7 @@ public static class FileTreeWalker
 		PathGlobFilter filter,
 		IFileTreeFileSystem fileSystem,
 		GitIgnoreFilter? gitIgnore,
+		FileTreeEntryFilter? entryFilter,
 		CancellationToken cancellationToken
 	)
 	{
@@ -55,7 +62,7 @@ public static class FileTreeWalker
 		ArgumentNullException.ThrowIfNull(filter);
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
-		return ListCore(directory, root, filter, fileSystem, gitIgnore, cancellationToken);
+		return ListCore(directory, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken);
 	}
 
 	private static IEnumerable<string> ListCore(
@@ -64,6 +71,7 @@ public static class FileTreeWalker
 		PathGlobFilter filter,
 		IFileTreeFileSystem fileSystem,
 		GitIgnoreFilter? gitIgnore,
+		FileTreeEntryFilter? entryFilter,
 		CancellationToken cancellationToken
 	)
 	{
@@ -90,6 +98,9 @@ public static class FileTreeWalker
 				}
 
 				if (filter.Excludes(entry.Name, relativePath) || gitIgnore?.Excludes(entry.Path, entry.IsDirectory) == true)
+					continue;
+
+				if (entryFilter?.GetVisibility(entry, relativePath) is FileTreeEntryVisibility.Dimmed or FileTreeEntryVisibility.Hidden)
 					continue;
 
 				if (entry.IsDirectory)

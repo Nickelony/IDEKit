@@ -15,10 +15,34 @@ public sealed class LocalFileTreeFileSystemTests
 
 		IReadOnlyList<FileTreeEntry> entries = LocalFileTreeFileSystem.Instance.ReadFolder(host.Root);
 
-		Assert.AreSequenceEqual(
-			[new FileTreeEntry(file, "a.txt", IsDirectory: false), new FileTreeEntry(host.PathOf("sub"), "sub", IsDirectory: true)],
-			entries.OrderBy(entry => entry.Name, StringComparer.Ordinal)
-		);
+		FileTreeEntry[] ordered = [.. entries.OrderBy(entry => entry.Name, StringComparer.Ordinal)];
+
+		Assert.HasCount(2, ordered);
+		Assert.AreEqual((file, "a.txt", false), (ordered[0].Path, ordered[0].Name, ordered[0].IsDirectory));
+		Assert.AreEqual((host.PathOf("sub"), "sub", true), (ordered[1].Path, ordered[1].Name, ordered[1].IsDirectory));
+	}
+
+	[TestMethod]
+	public void ReadFolder_ReportsTheAttributesOfEachEntry_AndNeverTheReparsePoint()
+	{
+		using var host = new FolderTestHost();
+
+		// A name that starts with a dot is hidden on Unix, and a Windows entry needs the attribute.
+		string hiddenName = OperatingSystem.IsWindows() ? "secret.txt" : ".secret.txt";
+		string hidden = host.Write(hiddenName);
+
+		host.Write("plain.txt");
+		host.Write("sub/b.txt");
+
+		if (OperatingSystem.IsWindows())
+			File.SetAttributes(hidden, FileAttributes.Hidden);
+
+		Dictionary<string, FileAttributes> attributes = LocalFileTreeFileSystem.Instance.ReadFolder(host.Root).ToDictionary(entry => entry.Name, entry => entry.Attributes, StringComparer.Ordinal);
+
+		Assert.IsTrue(attributes[hiddenName].HasFlag(FileAttributes.Hidden));
+		Assert.IsFalse(attributes["plain.txt"].HasFlag(FileAttributes.Hidden));
+		Assert.IsTrue(attributes["sub"].HasFlag(FileAttributes.Directory));
+		Assert.IsTrue(attributes.Values.All(value => !value.HasFlag(FileAttributes.ReparsePoint)));
 	}
 
 	[TestMethod]

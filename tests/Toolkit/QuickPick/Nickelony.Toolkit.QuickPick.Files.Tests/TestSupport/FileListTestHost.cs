@@ -21,8 +21,8 @@ internal sealed class FileListTestHost : IDisposable
 	{
 		Root = Folder.Path;
 
-		Enumerator = (directory, root, filter, gitIgnore, cancellationToken) =>
-			FileTreeWalker.List(directory, root, filter, FileSystem, gitIgnore, cancellationToken);
+		Enumerator = (directory, root, filter, gitIgnore, entryFilter, cancellationToken) =>
+			FileTreeWalker.List(directory, root, filter, FileSystem, gitIgnore, entryFilter, cancellationToken);
 	}
 
 	public static LocalPathComparisonPolicy Comparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
@@ -52,6 +52,9 @@ internal sealed class FileListTestHost : IDisposable
 	/// <summary>Whether the trackers of the host read the .gitignore files.</summary>
 	public bool HonorsGitIgnore { get; set; }
 
+	/// <summary>The filter of the host that the trackers of the host judge each entry by, or <see langword="null"/> for none.</summary>
+	public FileTreeEntryFilter? EntryFilter { get; set; }
+
 	/// <summary>Gets the full path of a path below the folder, written with slashes.</summary>
 	public string PathOf(string relativePath) => System.IO.Path.GetFullPath(System.IO.Path.Combine(Root, relativePath));
 
@@ -79,9 +82,10 @@ internal sealed class FileListTestHost : IDisposable
 			filter: new PathGlobFilter(excludeGlobs ?? [], Comparison),
 			maxFileCount,
 			createWatcher: Watchers.Factory,
-			enumerate: (directory, root, filter, gitIgnore, cancellationToken) => Enumerator(directory, root, filter, gitIgnore, cancellationToken),
+			enumerate: (directory, root, filter, gitIgnore, entryFilter, cancellationToken) => Enumerator(directory, root, filter, gitIgnore, entryFilter, cancellationToken),
 			FileSystem,
 			HonorsGitIgnore,
+			EntryFilter,
 			pathComparison: Comparison,
 			fileGroup: fileGroup ?? FileGroup,
 			timeProvider: Clock,
@@ -110,6 +114,7 @@ internal sealed class FileListTestHost : IDisposable
 		options ??= new FileQuickPickOptions { ExcludeGlobs = excludeGlobs ?? [], MaxFileCount = maxFileCount };
 
 		HonorsGitIgnore = options.HonorGitIgnore;
+		EntryFilter = options.EntryFilter;
 
 		return new(
 			tracker: CreateTracker(

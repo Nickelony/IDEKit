@@ -85,7 +85,7 @@ public static class FileSearchOperations
 		var totals = new FileSearchProgress();
 		bool truncated = false;
 
-		foreach (string path in FileTreeWalker.List(directory: root, root, filter: excludes, fileSystem, gitIgnore, cancellationToken))
+		foreach (string path in FileTreeWalker.List(directory: root, root, filter: excludes, fileSystem, gitIgnore, entryFilter: null, cancellationToken))
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 

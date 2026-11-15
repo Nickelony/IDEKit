@@ -15,6 +15,8 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 	private readonly HashSet<string> _folders = new(StringComparer.Ordinal);
 	private readonly HashSet<string> _links = new(StringComparer.Ordinal);
 
+	private readonly Dictionary<string, FileAttributes> _attributes = new(StringComparer.Ordinal);
+
 	private readonly List<string> _readFolders = [];
 	private readonly List<string> _textReads = [];
 
@@ -80,6 +82,13 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 		return path;
 	}
 
+	/// <summary>Gives a file or a folder attributes, which the listing and <see cref="GetAttributes"/> report.</summary>
+	public void SetAttributes(string relativePath, FileAttributes attributes)
+	{
+		lock (_syncRoot)
+			_attributes[PathOf(relativePath)] = attributes;
+	}
+
 	/// <summary>Removes a file.</summary>
 	public void RemoveFile(string relativePath)
 	{
@@ -100,11 +109,11 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 			List<FileTreeEntry> entries = [];
 
 			entries.AddRange(
-				_files.Keys.Where(path => ParentOf(path) == folderPath).Select(path => new FileTreeEntry(path, Path.GetFileName(path), IsDirectory: false))
+				_files.Keys.Where(path => ParentOf(path) == folderPath).Select(path => new FileTreeEntry(path, Path.GetFileName(path), IsDirectory: false) { Attributes = _attributes.GetValueOrDefault(path) })
 			);
 
 			entries.AddRange(
-				_folders.Where(path => path != folderPath && ParentOf(path) == folderPath).Select(path => new FileTreeEntry(path, Path.GetFileName(path), IsDirectory: true))
+				_folders.Where(path => path != folderPath && ParentOf(path) == folderPath).Select(path => new FileTreeEntry(path, Path.GetFileName(path), IsDirectory: true) { Attributes = _attributes.GetValueOrDefault(path) })
 			);
 
 			return entries;
@@ -120,9 +129,14 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 				return FileAttributes.ReparsePoint;
 
 			if (_folders.Contains(path))
-				return FileAttributes.Directory;
+				return FileAttributes.Directory | _attributes.GetValueOrDefault(path);
 
-			return _files.ContainsKey(path) ? FileAttributes.Normal : throw new FileNotFoundException(path);
+			if (!_files.ContainsKey(path))
+				throw new FileNotFoundException(path);
+
+			FileAttributes set = _attributes.GetValueOrDefault(path);
+
+			return set == FileAttributes.None ? FileAttributes.Normal : set;
 		}
 	}
 

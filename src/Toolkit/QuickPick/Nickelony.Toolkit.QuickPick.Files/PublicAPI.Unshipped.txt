@@ -62,3 +62,5 @@ Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileSystem.get -> Nickelo
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileSystem.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.CreateWatcher.get -> Nickelony.Toolkit.FileWatching.FileWatcherFactory?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.CreateWatcher.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.EntryFilter.get -> Nickelony.Toolkit.FileEnumeration.FileTreeEntryFilter?
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.EntryFilter.init -> void

@@ -34,7 +34,10 @@ public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
 		[
 			.. new FileSystemEnumerable<FileTreeEntry>(
 				folderPath,
-				static (ref FileSystemEntry entry) => new FileTreeEntry(entry.ToFullPath(), entry.FileName.ToString(), entry.IsDirectory),
+
+				static (ref FileSystemEntry entry) =>
+					new FileTreeEntry(entry.ToFullPath(), entry.FileName.ToString(), entry.IsDirectory) { Attributes = entry.Attributes & ~FileAttributes.ReparsePoint },
+
 				s_options
 			)
 			{

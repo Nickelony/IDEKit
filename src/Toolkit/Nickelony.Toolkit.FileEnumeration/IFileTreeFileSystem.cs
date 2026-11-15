@@ -19,7 +19,7 @@ public interface IFileTreeFileSystem
 	/// <exception cref="UnauthorizedAccessException">The caller may not read the folder; the walk lists no file from it.</exception>
 	/// <remarks>
 	/// An implementation leaves out every entry that links elsewhere, such as a symbolic link or a junction, so a walk cannot leave its root or loop.
-	/// It includes hidden and system entries.
+	/// It includes hidden and system entries, and reports the attributes of each in <see cref="FileTreeEntry.Attributes"/> when it knows them.
 	/// </remarks>
 	IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath);
 

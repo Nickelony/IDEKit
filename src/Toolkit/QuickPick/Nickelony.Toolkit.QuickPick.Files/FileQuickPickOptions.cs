@@ -77,6 +77,18 @@ public sealed record FileQuickPickOptions
 	public bool HonorGitIgnore { get; init; }
 
 	/// <summary>
+	/// Judges each file and folder after the globs and the <c>.gitignore</c> files,
+	/// or <see langword="null"/> to judge none; defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// The list holds the files that the filter shows at full strength and enters only the folders that it shows, so a dimmed file,
+	/// which a tree shows marked, stays out, because a row of the quick pick is either listed and pickable or not listed. A host that gives
+	/// the filter of its file tree here gets the same entries in both, and a call of <see cref="FileTreeEntryFilter.Invalidate"/> walks the roots
+	/// again and raises <see cref="FileQuickPickProvider.FilesChanged"/>.
+	/// </remarks>
+	public FileTreeEntryFilter? EntryFilter { get; init; }
+
+	/// <summary>
 	/// Returns the paths of the files the host opened recently, from the oldest to the newest,
 	/// or <see langword="null"/> to list none; defaults to <see langword="null"/>.
 	/// </summary>

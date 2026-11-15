@@ -32,6 +32,7 @@ internal sealed class FileListTracker : IDisposable
 	private readonly FileEnumerator _enumerate;
 	private readonly IFileTreeFileSystem _fileSystem;
 	private readonly bool _honorsGitIgnore;
+	private readonly FileTreeEntryFilter? _entryFilter;
 	private readonly QuickPickGroup _fileGroup;
 	private readonly Action<Exception> _reportFault;
 	private readonly CancellationTokenSource _lifetime = new();
@@ -62,6 +63,7 @@ internal sealed class FileListTracker : IDisposable
 	/// <param name="enumerate">Enumerates the files below a folder.</param>
 	/// <param name="fileSystem">Answers what is at a path, which decides what a report of the watcher changes.</param>
 	/// <param name="honorsGitIgnore">Whether the <c>.gitignore</c> files of the roots keep files out of the list.</param>
+	/// <param name="entryFilter">Judges each entry after the globs and the <c>.gitignore</c> files, or <see langword="null"/> to judge none.</param>
 	/// <param name="pathComparison">The comparison that decides which paths are one file.</param>
 	/// <param name="fileGroup">The group of the items of the files.</param>
 	/// <param name="timeProvider">The clock that measures the retry interval of a watcher.</param>
@@ -75,6 +77,7 @@ internal sealed class FileListTracker : IDisposable
 		FileEnumerator enumerate,
 		IFileTreeFileSystem fileSystem,
 		bool honorsGitIgnore,
+		FileTreeEntryFilter? entryFilter,
 		LocalPathComparisonPolicy pathComparison,
 		QuickPickGroup fileGroup,
 		TimeProvider timeProvider,
@@ -89,6 +92,7 @@ internal sealed class FileListTracker : IDisposable
 		_enumerate = enumerate;
 		_fileSystem = fileSystem;
 		_honorsGitIgnore = honorsGitIgnore;
+		_entryFilter = entryFilter;
 		_fileGroup = fileGroup;
 		_reportFault = reportFault;
 		_lifetimeToken = _lifetime.Token;
@@ -106,6 +110,9 @@ internal sealed class FileListTracker : IDisposable
 
 		_items = new Dictionary<string, QuickPickItem>(pathComparison.Comparer);
 		_folders = new HashSet<string>(pathComparison.Comparer);
+
+		if (entryFilter is not null)
+			entryFilter.Changed += HandleEntryFilterChanged;
 	}
 
 	/// <summary>Raised on a pool thread after the list changed.</summary>
@@ -183,6 +190,9 @@ internal sealed class FileListTracker : IDisposable
 			_pending = null;
 			_snapshot = null;
 		}
+
+		if (_entryFilter is not null)
+			_entryFilter.Changed -= HandleEntryFilterChanged;
 
 		_lifetime.Cancel();
 
@@ -306,6 +316,25 @@ internal sealed class FileListTracker : IDisposable
 		_ = Task.Run(RescanAfterGitIgnoreChange);
 	}
 
+	// A change of the filter can show or hide files anywhere, so the roots are walked again; a walk that is running may have read the old answers, so it asks for one more.
+	private void HandleEntryFilterChanged(object? sender, EventArgs e)
+	{
+		lock (_stateLock)
+		{
+			// A tracker that listed nothing yet reads the filter in its first walk.
+			if (_isDisposed || _ready is null)
+				return;
+
+			if (_pending is not null)
+			{
+				_isRescanRequested = true;
+				return;
+			}
+		}
+
+		StartRescan();
+	}
+
 	private void RescanAfterGitIgnoreChange()
 	{
 		try
@@ -333,7 +362,7 @@ internal sealed class FileListTracker : IDisposable
 
 		try
 		{
-			foreach (string path in _enumerate(root, root, _filter, CreateGitIgnore(root), _lifetimeToken))
+			foreach (string path in _enumerate(root, root, _filter, CreateGitIgnore(root), _entryFilter, _lifetimeToken))
 			{
 				if (items.Count >= _maxFileCount)
 					return;
@@ -437,11 +466,14 @@ internal sealed class FileListTracker : IDisposable
 		bool changed = false;
 		GitIgnoreFilter?[] gitIgnores = new GitIgnoreFilter?[_roots.Length];
 
+		// A batch judges each folder above its paths once.
+		Dictionary<string, bool> shownFolders = new(PathComparison.Comparer);
+
 		foreach (string path in paths)
 		{
 			try
 			{
-				changed |= ReconcilePath(path, gitIgnores);
+				changed |= ReconcilePath(path, gitIgnores, shownFolders);
 			}
 			catch (Exception exception) when (exception is not OperationCanceledException)
 			{
@@ -454,7 +486,7 @@ internal sealed class FileListTracker : IDisposable
 	}
 
 	// Brings the list in line with what the file system holds at one path now.
-	private bool ReconcilePath(string path, GitIgnoreFilter?[] gitIgnores)
+	private bool ReconcilePath(string path, GitIgnoreFilter?[] gitIgnores, Dictionary<string, bool> shownFolders)
 	{
 		int index = IndexOfRoot(path);
 
@@ -498,9 +530,61 @@ internal sealed class FileListTracker : IDisposable
 		if (GitIgnoreOf(gitIgnores, index)?.Excludes(path, isDirectory) == true)
 			return Remove(path);
 
+		// A path that the filter of the host judges anything but shown leaves the list, as the walk would have left it out.
+		if (!IsShown(path, index, relativePath, attributes, shownFolders))
+			return Remove(path);
+
 		string actual = ToSpellingOnDisk(path);
 
 		return isDirectory ? AddTree(index, actual) : Add(index, actual);
+	}
+
+	// An entry is shown when the filter shows it and every folder above it up to the root, which the batch judges once each.
+	private bool IsShown(string path, int index, string relativePath, FileAttributes attributes, Dictionary<string, bool> shownFolders)
+	{
+		if (_entryFilter is not { } filter)
+			return true;
+
+		string root = _roots[index];
+		Stack<string> folders = new();
+
+		for (string? folder = Path.GetDirectoryName(path); folder is { } && IsBelow(root, folder); folder = Path.GetDirectoryName(folder))
+			folders.Push(folder);
+
+		while (folders.TryPop(out string? above))
+		{
+			if (!IsFolderShown(filter, folder: above, root, shownFolders))
+				return false;
+		}
+
+		var entry = new FileTreeEntry(path, Path.GetFileName(path), (attributes & FileAttributes.Directory) != 0) { Attributes = attributes };
+
+		return filter.GetVisibility(entry, relativePath) == FileTreeEntryVisibility.Shown;
+	}
+
+	private bool IsFolderShown(FileTreeEntryFilter filter, string folder, string root, Dictionary<string, bool> shownFolders)
+	{
+		if (shownFolders.TryGetValue(folder, out bool isShown))
+			return isShown;
+
+		FileAttributes attributes;
+
+		try
+		{
+			attributes = _fileSystem.GetAttributes(folder);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+		{
+			// A folder that cannot be read now decides nothing, and the path below it is judged by the entries it can read.
+			return true;
+		}
+
+		if (!LocalPath.TryGetRelativePathWithSlashes(normalizedPath: folder, normalizedDirectory: root, comparison: PathComparison, out string relativePath))
+			return true;
+
+		var entry = new FileTreeEntry(folder, Path.GetFileName(folder), IsDirectory: true) { Attributes = attributes };
+
+		return shownFolders[folder] = filter.GetVisibility(entry, relativePath) == FileTreeEntryVisibility.Shown;
 	}
 
 	// A report spells the path as the change named it, which after a rename that only changed the casing is the old spelling, so the name on disk wins.
@@ -526,7 +610,7 @@ internal sealed class FileListTracker : IDisposable
 
 		try
 		{
-			foreach (string path in _enumerate(folder, _roots[index], _filter, CreateGitIgnore(_roots[index]), _lifetimeToken))
+			foreach (string path in _enumerate(folder, _roots[index], _filter, CreateGitIgnore(_roots[index]), _entryFilter, _lifetimeToken))
 				added |= Add(index, path);
 		}
 		catch (OperationCanceledException)
