@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Nickelony.CodeKit.Documents.Views.Docking;
 using Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 using Nickelony.CodeKit.Documents.Views.Tabs;
@@ -23,7 +24,8 @@ namespace Nickelony.Samples.Wpf;
 /// </remarks>
 internal sealed class SampleDockState
 {
-	private const string FileName = "dock-layout.json";
+	/// <summary>The name of the file in the state folder that keeps the dock.</summary>
+	internal const string FileName = "dock-layout.json";
 
 	private readonly SampleWorkbench _workbench;
 	private readonly EditorAvalonDockPresenter _dock;
@@ -49,30 +51,40 @@ internal sealed class SampleDockState
 	/// <summary>The layouts that a person saved by name, which the Layout menu lists.</summary>
 	internal DockingLayoutStore Layouts => _layouts;
 
-	/// <summary>Reads the state and arranges the open tabs and the panels by it; a folder with no state keeps the dock as it starts.</summary>
+	/// <summary>Reads the state and arranges the open tabs and the panels by it.</summary>
+	/// <remarks>
+	/// <para>
+	/// A folder with no state, a file that holds another version, and a file whose text is damaged all keep the dock as it starts, and the next
+	/// save replaces the file, without a message: the arrangement is cheap to rebuild and the file holds nothing the sample can read back.
+	/// </para>
+	/// <para>
+	/// Two outcomes report to the status bar, because the person loses something. A file that could not be opened or read may be intact, so it stays as
+	/// it is and nothing is written over it. A saved arrangement that could not be applied is replaced at the next save, and the layouts that
+	/// the person saved by name are kept.
+	/// </para>
+	/// </remarks>
 	internal async Task RestoreAsync()
 	{
 		WorkspaceStateReadResult<SampleDockLayout> read = await _workbench.Files.State.ReadAsync(FileName, SampleDockSerialization.Default.SampleDockLayout);
 
 		if (read.Outcome == WorkspaceStateReadOutcome.Read && read.Value is { Version: SampleDockLayout.CurrentVersion } state)
 		{
+			_layouts = new DockingLayoutStore(state.Layouts);
+
 			try
 			{
 				SampleLayoutArranger.Arrange(_workbench.Tabs.Layout, state.Editors);
 				_dock.RestorePanels(state.Panels);
-
-				_layouts = new DockingLayoutStore(state.Layouts);
 			}
 			catch (Exception exception) when (exception is not OutOfMemoryException)
 			{
-				_mayWrite = false;
-				_workbench.StatusBar.Report($"The remembered layout could not be applied ({exception.Message}); it stays as it is.");
+				_workbench.StatusBar.Report($"The remembered layout could not be applied ({exception.Message}); the arrangement shown replaces it.");
 			}
 		}
-		else if (read.Outcome != WorkspaceStateReadOutcome.Missing)
+		else if (IsOpenFailure(read))
 		{
 			_mayWrite = false;
-			_workbench.StatusBar.Report($"The remembered layout could not be read ({read.Exception?.Message ?? "unknown version"}); it stays as it is.");
+			_workbench.StatusBar.Report($"The remembered layout could not be read ({read.Exception?.Message ?? "unknown reason"}); it stays as it is.");
 		}
 
 		// The default layout is the arrangement that the sample starts with until a person arranges it, so a switch back to it has a state to apply.
@@ -82,6 +94,18 @@ internal sealed class SampleDockState
 		_isRestored = true;
 
 		Save();
+	}
+
+	// A missing file, a file of another version and a file with damaged text are not failures to open it: the first holds no state and the others
+	// hold none that this version reads, so the default layout replaces them.
+	private static bool IsOpenFailure(WorkspaceStateReadResult<SampleDockLayout> read)
+	{
+		return read.Outcome switch
+		{
+			WorkspaceStateReadOutcome.Missing or WorkspaceStateReadOutcome.Read => false,
+			WorkspaceStateReadOutcome.Failed => read.Exception is not JsonException,
+			_ => true,
+		};
 	}
 
 	/// <summary>Writes the state a last time, stops writing it, and answers when the last write ended.</summary>

@@ -130,7 +130,7 @@ A right-click in an editor offers the language commands of the menus.
 | Reloading a file that changed on disk | Change `sample.lua` in another editor | [`Documents/SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) | `FileWatchSupervisor`, `FileReloadCoordinator`, `DocumentViewReloadHooksFactory` |
 
 A split opens the same document in a new editor group, a preview opens beside its editor, and the groups are drawn from `EditorLayout`,
-so an edit shows in every view of a document at once. The sample remembers the open tabs and the pinned ones. The sample heads also remember their groups, their floating windows and their panels in `dock-layout.json` of the state folder.
+so an edit shows in every view of a document at once. The sample remembers the open tabs and the pinned ones. The sample heads also remember their groups, their floating windows and their panels in `dock-layout.json` of the state folder; a file that holds another version or damaged text starts the default layout and is replaced at the next save.
 
 The Lua and Roslyn profiles list the `file` scheme only, so a language server hears of an untitled document when a save
 as gives it a file, and not before.

@@ -200,18 +200,6 @@ state take one `LocalPathComparisonPolicy` as well and need the same decision.
 Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
 only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
 
-### REPO-47 - Start the samples with the default layout when the remembered one cannot be read
-**Value 40 · S · correctness · Nickelony.Samples**
-
-`SampleDockState.RestoreAsync` of each sample head reads the remembered layout. A file that is not valid, or whose
-version is not the current one, makes it stop writing and report "The remembered layout could not be read (unknown
-version); it stays as it is." The file is never replaced, so the message returns at every start and the layout of the
-session is never remembered. A layout is the sample's own and cheap to rebuild, so the sample starts with the default
-arrangement, replaces the file at the next change of the layout, and reports at most that the layout was reset.
-
-Done when a profile with a layout of another version or with damaged text starts with the default layout, remembers
-the next arrangement, and shows no error, covered by a test in each sample suite.
-
 ### WS-60 - Run the file-link tests of the document store and the atomic writer
 **Value 35 · S · test · Nickelony.CodeKit.Documents**
 
