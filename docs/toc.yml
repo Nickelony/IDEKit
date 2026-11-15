@@ -104,6 +104,8 @@
       href: KeyPositionDesign.md
     - name: Undo history
       href: UndoHistoryDesign.md
+    - name: File tree filtering
+      href: FileTreeFilteringDesign.md
     - name: Lookless controls
       href: LooklessControlsDesign.md
     - name: Drag and drop

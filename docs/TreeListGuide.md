@@ -155,6 +155,8 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   text first and at most `FileTreeSourceOptions.MaxFilterMatches` of them, because the controller loads the folders above
   each match. The path filter and the ignore rules apply to the index as they do to the rows, and a match that is a nested
   file comes with its parent file.
+- **A filter of the host decides what shows.** The [file tree filtering design](FileTreeFilteringDesign.md) decides
+  how a host shows, dims or hides each entry, changes that while the tree is open, and searches the names fuzzily.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
   tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, one
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the
