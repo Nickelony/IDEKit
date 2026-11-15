@@ -27,6 +27,7 @@
 		<ProjectReference Include="..\..\src\CodeKit\Editor\Nickelony.CodeKit.Editor.Commands\Nickelony.CodeKit.Editor.Commands.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Editor\Nickelony.CodeKit.Editor.Tasks\Nickelony.CodeKit.Editor.Tasks.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.Tasks\Nickelony.Toolkit.Tasks.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Theming\Nickelony.Toolkit.Theming\Nickelony.Toolkit.Theming.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.FileSearch\Nickelony.Toolkit.FileSearch.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.WorkspaceState\Nickelony.Toolkit.WorkspaceState.csproj" />

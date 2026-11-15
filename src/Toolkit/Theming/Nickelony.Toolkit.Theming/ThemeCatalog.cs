@@ -1,7 +1,7 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Nickelony.CodeKit.Editor.Themes;
+namespace Nickelony.Toolkit.Theming;
 
 /// <summary>
 /// Resolves named themes from a preloaded collection, supporting name and alias lookups, a configured default selection, and deterministic ordering.

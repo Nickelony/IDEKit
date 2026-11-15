@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Editor.Themes;
+namespace Nickelony.Toolkit.Theming;
 
 /// <summary>The delegates through which a <see cref="ThemeCatalog{TTheme}"/> reads the names of a theme.</summary>
 /// <typeparam name="TTheme">The reference theme type carried by the catalog.</typeparam>

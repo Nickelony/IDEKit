@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Engine-neutral theming support for Nickelony.Toolkit: a catalog that resolves named themes of any type by name or alias, with a configured default and a deterministic order, for a host with or without a UI toolkit.</Description>
+		<PackageTags>theming;theme;catalog;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+</Project>

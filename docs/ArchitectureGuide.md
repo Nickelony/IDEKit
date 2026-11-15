@@ -81,10 +81,6 @@ language-feature contracts:
  CodeKit.Text (the text model, references only the TextDiff leaf)
 ```
 
-`CodeKit.Editor` is engine-free, so the theme catalog (`ThemeCatalog<TTheme>`, in `Nickelony.CodeKit.Editor.Themes`)
-lives there, and a host that loads its own themes takes it with no editor engine. The catalog is generic over the host's
-theme type.
-
 The neutral tier holds the packages above `Text` that name no editor engine and no language server.
 `LanguageFeatures` holds the feature contracts, their request and payload records, and the vocabularies they
 share. `LanguageFeatures.Controllers` holds the editor-side behavior that drives those contracts: the
@@ -380,12 +376,12 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia` are one source that both compile, because
   their images, sizes and brushes are toolkit types, so a window and an overlay answer by the same roles. The theme files
   stay per engine. The WPF package references `Nickelony.Toolkit.SpacedPanels.Wpf` for the gaps of its template, and each
-  package references the `Nickelony.Toolkit.Theming` leaf of its engine.
+  package references the theming leaf of its engine.
 - The window of a quick pick is the lookless `QuickPickBox` of `Nickelony.Toolkit.QuickPick.Wpf` and
   `Nickelony.Toolkit.QuickPick.Avalonia`. The key holder `QuickPickResourceKeys`, the `QuickPickRowModel` that a template of
   a row reads and the shared half of the box are one source that both compile, because their images and brushes are toolkit
   types, and the theme files stay per engine. `QuickPickRowKind` names what a row shows in `Nickelony.Toolkit.QuickPick`,
-  which references no UI framework. Each package references the `Nickelony.Toolkit.Theming` leaf of its engine.
+  which references no UI framework. Each package references the theming leaf of its engine.
 - The warning that a lookless Avalonia control logs when its theme is not included, the warning that a lookless control logs
   when its template lacks an essential part, the HighContrast theme variant, and the `ThemeResourceSource` that a drawn
   surface reads its theme resources through are in `Nickelony.Toolkit.Theming.Avalonia` and `Nickelony.Toolkit.Theming.Wpf`,
@@ -393,6 +389,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   controls of the `Toolkit` packages and of the editor bindings both need them and a `Toolkit` package references no `CodeKit`
   package. They ship no theme and no key, since a key has one home, the package of its owner type. The editor bindings
   reference the leaf of their engine.
+- The catalog that resolves named themes by name or alias, `ThemeCatalog<TTheme>`, is in `Nickelony.Toolkit.Theming`,
+  which references nothing and is generic over the theme type of the host. A host that loads its own themes takes it
+  with no editor and no UI framework.
 - The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia counterpart,
   because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
 - The session, the payload, the hub, the policies and the coordinators of a drag and drop, which any control can take part in,
@@ -415,7 +414,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Documents.Views` packages for that reason. The `TreeListView` and `TreeListRowElement` of `Nickelony.Toolkit.TreeList.Wpf`
   and `Nickelony.Toolkit.TreeList.Avalonia`, their key holder `TreeListResourceKeys` and the shared halves of the view, the
   row and the boxes are one source that both compile. The theme files stay per engine, and each package references
-  the `Nickelony.Toolkit.Theming` leaf of its engine.
+  the theming leaf of its engine.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes

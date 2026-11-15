@@ -1,0 +1,21 @@
+#nullable enable
+Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>
+Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.DefaultTheme.get -> TTheme!
+Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.GetTheme(string? nameOrAlias) -> TTheme!
+Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.ThemeCatalog(System.Collections.Generic.IEnumerable<TTheme!>! themes, string! defaultThemeName, Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme!> hooks) -> void
+Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.Themes.get -> System.Collections.Generic.IReadOnlyList<TTheme!>!
+Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.TryGetTheme(string? nameOrAlias, out TTheme? theme) -> bool
+Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>
+Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.Deconstruct(out System.Func<TTheme!, string!>! GetName, out System.Func<TTheme!, System.Collections.Generic.IReadOnlyList<string!>?>? GetAliases) -> void
+Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.GetAliases.get -> System.Func<TTheme!, System.Collections.Generic.IReadOnlyList<string!>?>?
+Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.GetAliases.init -> void
+Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.GetName.get -> System.Func<TTheme!, string!>!
+Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.GetName.init -> void
+Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.ThemeCatalogHooks() -> void
+Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.ThemeCatalogHooks(System.Func<TTheme!, string!>! GetName, System.Func<TTheme!, System.Collections.Generic.IReadOnlyList<string!>?>? GetAliases = null) -> void
+override Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.GetHashCode() -> int
+~Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.Equals(Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme> other) -> bool
+~override Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.Equals(object obj) -> bool
+~override Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.ToString() -> string
+~static Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.operator !=(Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme> left, Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme> right) -> bool
+~static Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme>.operator ==(Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme> left, Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme> right) -> bool

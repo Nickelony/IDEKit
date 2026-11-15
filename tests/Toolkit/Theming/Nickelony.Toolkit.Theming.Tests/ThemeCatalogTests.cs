@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Nickelony.CodeKit.Editor.Tests;
+namespace Nickelony.Toolkit.Theming.Tests;
 
 [TestClass]
 public sealed class ThemeCatalogTests

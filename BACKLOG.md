@@ -213,7 +213,7 @@ no counterpart is ignored and logged once for the file, and a malformed file fai
 error. TextMateSharp, which the TextMate binding references, reads theme files already; check whether its reader
 covers the include and the comments before writing one.
 
-Depends on THEMING-4, for the key names, and V2-7, for the catalog.
+Depends on THEMING-4, for the key names.
 
 Done when a dark and a light theme file of Visual Studio Code color the text, the tokens, the gutter, the
 selection, the find matches and the diagnostics in both sample heads, tests pin the include, the alpha, the
@@ -503,14 +503,6 @@ ListItem, Chrome, Frame and Window), and `LineStatusIconMarginBaseIconBrush` car
 key. Each rename is cheap before publication and breaks a host theme after it.
 
 Done when every key follows one word per concept and the state last, and a guard rejects the forms above.
-
-### V2-7 - A theme catalog without an editor
-**Value 25 · S · design · Nickelony.CodeKit.Editor**
-
-`ThemeCatalog<T>` and `ThemeCatalogHooks` name no editor type, yet they live in `CodeKit.Editor.Themes`. A
-host without an editor that wants named themes would need a Toolkit leaf, which moves a public type.
-
-Done when a host without an editor consumes the catalog from a Toolkit package.
 
 ### THEMING-7 - Keep the WPF-only selection keys out of the Avalonia holders
 **Value 25 · S · design · Nickelony.CodeKit.Editor.Avalonia**

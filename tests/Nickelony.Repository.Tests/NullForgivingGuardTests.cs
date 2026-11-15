@@ -70,7 +70,7 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Themes/ThemeCatalog.cs: ThemeCatalog.TryGetTheme: resolved!",
+			"src/Toolkit/Theming/Nickelony.Toolkit.Theming/ThemeCatalog.cs: ThemeCatalog.TryGetTheme: resolved!",
 			"The constructor skips null themes, so a lookup that succeeds resolves a non-null theme."
 		),
 
