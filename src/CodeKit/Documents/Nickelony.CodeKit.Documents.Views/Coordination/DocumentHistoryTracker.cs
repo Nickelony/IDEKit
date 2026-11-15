@@ -205,10 +205,14 @@ public sealed class DocumentHistoryTracker : IDisposable
 		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
 			throw new UndoRefusedException(UndoReadiness.Obsolete($"'{documentUri}' is not open in the store."));
 
+		// The token ends the call before the document changes. Once the store applied the text, a canceled token leaves the entry done.
+		cancellationToken.ThrowIfCancellationRequested();
+
 		var request = new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat);
 		var replaced = await _coordinator.ReplaceAsync(request, cancellationToken).ConfigureAwait(false);
 
-		cancellationToken.ThrowIfCancellationRequested();
+		if (replaced.StoreResult is { Outcome: DocumentMutationOutcome.Canceled })
+			throw new OperationCanceledException(cancellationToken);
 
 		if (replaced.StoreResult is not { Applied: true })
 			throw new UndoRefusedException(UndoReadiness.Blocked($"The text of '{snapshot.DisplayName}' could not be replaced: {replaced.StoreResult?.Outcome.ToString() ?? "a view blocks it"}."));

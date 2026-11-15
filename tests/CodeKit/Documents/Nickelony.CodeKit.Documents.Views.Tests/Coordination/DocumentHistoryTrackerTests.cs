@@ -213,6 +213,56 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
+	public async Task ATextEntry_WhoseTokenIsCanceledWhileTheStoreReplacesTheText_IsAppliedBecauseTheDocumentChanged()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetHistory(opened.DocumentUri);
+
+		_ = await host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat), TestContext.CancellationToken);
+
+		history.Record(histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Edit", textBefore: "initial", textAfter: "edited"));
+
+		using var canceling = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+
+		host.View.OnRefresh = canceling.Cancel;
+
+		UndoResult result = await histories.UndoAsync(history, canceling.Token);
+
+		Assert.IsTrue(canceling.IsCancellationRequested, "The token was canceled while the views followed the replacement.");
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
+		Assert.AreEqual("initial", await histories.ReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
+		Assert.IsTrue(history.CanRedo);
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task ATextEntry_WhoseTokenWasCanceledBeforeTheReplacement_IsCanceledAndLeavesTheText()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetHistory(opened.DocumentUri);
+
+		_ = await host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat), TestContext.CancellationToken);
+
+		history.Record(histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Edit", textBefore: "initial", textAfter: "edited"));
+
+		using var canceled = new CancellationTokenSource();
+
+		await canceled.CancelAsync();
+
+		UndoResult result = await histories.UndoAsync(history, canceled.Token);
+
+		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
+		Assert.AreEqual("edited", await histories.ReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
+		Assert.IsTrue(history.CanUndo);
+	}
+
+	[TestMethod]
 	public async Task ATextEntry_OfADocumentThatTheStoreDoesNotTrack_IsObsolete()
 	{
 		await using var host = new CoordinatorTestHost();
