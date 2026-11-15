@@ -343,19 +343,6 @@ and deletes layouts by name. The menu that lists them stays the host's.
 Done when a layout saved, switched and deleted by name restores in the WPF sample, a layout with an unknown id loads
 without it, a panel the layout lacks is recreated, and the minimum pane sizes hold after each load.
 
-### TREELIST-14 - Prove that a solution view can come later without a break
-**Value 40 · S · test · Nickelony.Toolkit.TreeList.Files**
-
-TREELIST-13 needs group and project nodes that are not folders, over project folders that are. The tree list core
-is generic over its item and its key, while `FileTreeSource` and `FileTreePolicy` are sealed and bound to one root
-folder, and `FileTreePolicy` decides a move over one source. A spike in the tests of the package builds a source of
-two projects over one `FileTreeSource` each, with a key that tells one file in two projects apart, moves a file
-between the projects, and keeps the expand state across a change of the structure, through the public members
-and the internals of the package.
-
-Done when the spike passes as a test with no change to a public member, or each change it needed lands before
-publication and TREELIST-13 names it.
-
 ### THEMING-6 - Tidy the high-contrast mechanisms of the message box buttons and the selection test
 **Value 35 · S · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
@@ -609,7 +596,13 @@ root; rename, move and drag work inside a project folder and between folders, an
 moves its host allows. A reader of `.sln` and `.slnx` files into that structure is a separate, optional
 package, so the tree list takes no solution-format dependency.
 
-Depends on TREELIST-14.
+`SolutionViewSpikeTests` builds this view from the public members of the package and fixes how it composes.
+The source keys a row by project and path, so one file in two projects has two rows. It follows the file
+operation service itself and tells each project source which folders changed, because a `FileTreeSource` that
+followed the service for each project would report every move wherever it went. It keeps one `FileTreePolicy`
+for each project over one service and gives each the drop request of its own target row. When several roots
+hold the new path of a moved item, the project of the drop target receives it. The type of this entry replaces
+those tests.
 
 Done when the samples show the repository's `Nickelony.slnx` as a solution tree in both heads, and a structure
 that a host builds without a solution file, with two projects in named groups, in the same view.
