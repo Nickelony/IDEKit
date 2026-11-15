@@ -11,7 +11,7 @@ public sealed class DiagnosticsUpdatedEventArgsTests
 {
 	[TestMethod]
 	public void Constructor_NullElement_ThrowsArgumentException() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("a.lua"), [null!]));
+		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("a.lua"), [null!], version: null));
 
 	[TestMethod]
 	public void Constructor_StoresDocumentUriAndCopiesDiagnostics()
@@ -21,7 +21,7 @@ public sealed class DiagnosticsUpdatedEventArgsTests
 			new Diagnostic(severity: DiagnosticSeverity.Warning, message: "message", range: TextRange.FromBounds(0, 1)),
 		];
 
-		var eventArgs = new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), diagnostics);
+		var eventArgs = new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), diagnostics, version: null);
 
 		Assert.AreEqual(TestDocumentUris.Of("doc.lua").ToString(), eventArgs.DocumentUri.ToString());
 
@@ -34,13 +34,13 @@ public sealed class DiagnosticsUpdatedEventArgsTests
 	[TestMethod]
 	public void Constructor_EmptyDiagnostics_AreAccepted()
 	{
-		var eventArgs = new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), []);
+		var eventArgs = new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), [], version: null);
 		Assert.IsEmpty(eventArgs.Diagnostics);
 	}
 
 	[TestMethod]
 	public void Constructor_WithoutAVersion_StatesNone() =>
-		Assert.IsNull(new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), []).Version);
+		Assert.IsNull(new DiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), [], version: null).Version);
 
 	[TestMethod]
 	public void Constructor_WithAVersion_CarriesIt() =>

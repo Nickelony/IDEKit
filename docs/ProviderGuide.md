@@ -224,7 +224,7 @@ and maps positions in and out plugs into the composite without a change to any p
 - **The mapping stays at the edge of the composite.** The composite sends each member the synchronization
   calls of its virtual document, rewrites a request to the member's document and position, and maps what comes
   back to the file: diagnostic ranges, locations, edits, completion replace ranges and semantic tokens, which
-  join by position. `GetDiagnostics` and `DiagnosticsUpdated` already answer for the file and not for a
+  join by position. `GetDiagnosticsSnapshot` and `DiagnosticsUpdated` already answer for the file and not for a
   member, so a host sees the diagnostics of the file whatever the members raise.
 - **The controllers see the same contract.** The composite stays the one provider of each feature, so no
   controller or binding changes.

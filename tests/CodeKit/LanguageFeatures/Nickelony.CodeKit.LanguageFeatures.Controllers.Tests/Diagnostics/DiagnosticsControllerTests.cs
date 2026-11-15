@@ -640,11 +640,13 @@ public sealed class DiagnosticsControllerTests
 
 		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
 
-		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) =>
-			Current.TryGetValue(documentUri, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [];
-
-		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) =>
-			new(GetDiagnostics(documentUri), Versions.TryGetValue(documentUri, out long version) ? version : null);
+		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+		{
+			return new DiagnosticsSnapshot(
+				Current.TryGetValue(documentUri, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [],
+				Versions.TryGetValue(documentUri, out long version) ? version : null
+			);
+		}
 
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version = null) =>
 			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version));

@@ -89,7 +89,7 @@ internal static class MirroredDocumentTrackerTestExtensions
 		string filePath
 	)
 	{
-		return tracker.GetDiagnostics(DocumentUri.FromLocalPath(filePath));
+		return tracker.GetDiagnosticsSnapshot(DocumentUri.FromLocalPath(filePath)).Diagnostics;
 	}
 
 	internal static IReadOnlyList<SemanticToken> GetSemanticTokens(this MirroredDocumentTracker tracker, string filePath) =>

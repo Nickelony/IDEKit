@@ -11,18 +11,6 @@ public sealed class DiagnosticsUpdatedEventArgs : EventArgs
 {
 	/// <param name="documentUri">The URI of the document the diagnostics belong to.</param>
 	/// <param name="diagnostics">The document's current diagnostics.</param>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/> or <paramref name="diagnostics"/> is <see langword="null"/>.
-	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="diagnostics"/> contains a <see langword="null"/> element.</exception>
-	/// <remarks>
-	/// The set states no <see cref="Version"/>, as the set of a producer that numbers no text does.
-	/// </remarks>
-	public DiagnosticsUpdatedEventArgs(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics)
-		: this(documentUri, diagnostics, version: null) { }
-
-	/// <param name="documentUri">The URI of the document the diagnostics belong to.</param>
-	/// <param name="diagnostics">The document's current diagnostics.</param>
 	/// <param name="version">
 	/// The version of the text the diagnostics were computed for, which is the number the host gave that text,
 	/// or <see langword="null"/> when the text has no number.

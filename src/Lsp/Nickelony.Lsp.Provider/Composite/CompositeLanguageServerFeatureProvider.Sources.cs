@@ -35,16 +35,6 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The diagnostics of the members that serve the document, in member order.
-	/// </remarks>
-	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
-	{
-		ArgumentNullException.ThrowIfNull(documentUri);
-		return [.. _set.Targets(documentUri, offers: null).SelectMany(member => member.GetDiagnostics(documentUri))];
-	}
-
-	/// <inheritdoc/>
-	/// <remarks>
 	/// The diagnostics of the members that serve the document, in member order. The version is the oldest one that the members state,
 	/// because a member that computed its set for older text makes the merged set describe that text too; it is <see langword="null"/> when a member
 	/// that holds diagnostics states none. A member that holds no diagnostics and states no version says nothing about the text.

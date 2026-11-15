@@ -166,10 +166,10 @@ public sealed class DiagnosticsContextSourceTests
 	{
 		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
-		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => [];
+		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) => DiagnosticsSnapshot.Empty;
 
 		internal void Raise(IReadOnlyList<Diagnostic> diagnostics) =>
-			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(s_uri, diagnostics));
+			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(s_uri, diagnostics, version: null));
 	}
 
 	/// <summary>Owns the dispatcher, the pushed source and the editor hooks one controller test drives.</summary>

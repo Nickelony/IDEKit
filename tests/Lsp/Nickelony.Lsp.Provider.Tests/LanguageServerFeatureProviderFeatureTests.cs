@@ -453,7 +453,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetDiagnostics(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetDiagnosticsSnapshot(null!).Diagnostics);
 		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetSemanticTokens(null!));
 	}
 }

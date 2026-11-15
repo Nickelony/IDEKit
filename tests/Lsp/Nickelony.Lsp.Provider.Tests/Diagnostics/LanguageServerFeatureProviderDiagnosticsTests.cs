@@ -50,7 +50,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		Assert.IsFalse(parameters.TryGetProperty("previousResultId", out _));
 
 		// The report flows through the same mapping and cache the push path uses.
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Count == 3, s_waitTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics.Count == 3, s_waitTimeout));
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => updates.Count == 1, s_waitTimeout));
 		Assert.AreEqual(3, updates[0]);
 	}
@@ -107,7 +107,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(1, updateCount);
-		Assert.HasCount(2, provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
+		Assert.HasCount(2, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics);
 	}
 
 	[TestMethod]
@@ -206,7 +206,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, client.GetSentMethodCount(DocumentDiagnosticMethod));
-		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
+		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics);
 	}
 
 	[TestMethod]
@@ -232,7 +232,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, updateCount);
-		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
+		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics);
 	}
 
 	[TestMethod]
@@ -276,8 +276,8 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_relatedFilePath)).Count == 4, s_waitTimeout));
-		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_relatedFilePath)).Diagnostics.Count == 4, s_waitTimeout));
+		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics);
 	}
 
 	[TestMethod]
@@ -316,7 +316,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Count == 1, s_waitTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics.Count == 1, s_waitTimeout));
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 

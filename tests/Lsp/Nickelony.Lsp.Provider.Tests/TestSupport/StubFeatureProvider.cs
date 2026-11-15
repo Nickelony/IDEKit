@@ -182,11 +182,8 @@ internal sealed class StubFeatureProvider
 	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetFoldingRangesAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<FoldingRange>?>(null));
 
-	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) =>
-		Run(nameof(GetDiagnostics), [documentUri], (IReadOnlyList<Diagnostic>)[]);
-
 	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) =>
-		Run(nameof(GetDiagnosticsSnapshot), [documentUri], new DiagnosticsSnapshot(GetDiagnostics(documentUri), version: null));
+		Run(nameof(GetDiagnosticsSnapshot), [documentUri], DiagnosticsSnapshot.Empty);
 
 	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri) =>
 		Run(nameof(GetSemanticTokens), [documentUri], SemanticTokensSnapshot.Empty);

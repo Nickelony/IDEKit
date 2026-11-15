@@ -119,9 +119,9 @@ public sealed class RoslynLanguageServerProfileFactoryDiagnosticMappingTests
 
 		// The pulled report flows through the same mapping as a pushed one.
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Count == 1, TestPolling.DefaultTimeout).ConfigureAwait(false)
+			await TestPolling.ForConditionAsync(() => provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics.Count == 1, TestPolling.DefaultTimeout).ConfigureAwait(false)
 		);
 
-		return provider.GetDiagnostics(TestDocumentUris.Of(filePath));
+		return provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics;
 	}
 }

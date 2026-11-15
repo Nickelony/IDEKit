@@ -36,27 +36,4 @@ public sealed class DiagnosticsSnapshotTests
 		Assert.IsEmpty(DiagnosticsSnapshot.Empty.Diagnostics);
 		Assert.IsNull(DiagnosticsSnapshot.Empty.Version);
 	}
-
-	[TestMethod]
-	public void GetDiagnosticsSnapshot_OfASourceThatDoesNotOverrideIt_ReadsTheDiagnosticsAndStatesNoVersion()
-	{
-		var diagnostic = new Diagnostic(severity: DiagnosticSeverity.Error, message: "broken", range: TextRange.FromBounds(2, 4));
-		IDiagnosticsSource source = new PlainSource([diagnostic]);
-
-		DiagnosticsSnapshot snapshot = source.GetDiagnosticsSnapshot(TestDocumentUris.Of("doc.lua"));
-
-		Assert.AreSame(diagnostic, Assert.ContainsSingle(snapshot.Diagnostics));
-		Assert.IsNull(snapshot.Version);
-	}
-
-	private sealed class PlainSource(IReadOnlyList<Diagnostic> diagnostics) : IDiagnosticsSource
-	{
-		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated
-		{
-			add { }
-			remove { }
-		}
-
-		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => diagnostics;
-	}
 }

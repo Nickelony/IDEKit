@@ -248,26 +248,12 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public void GetDiagnostics_JoinsTheDiagnosticsOfTheMembersInMemberOrder()
-	{
-		Diagnostic fromFirst = Warning("from the first");
-		Diagnostic fromSecond = Warning("from the second");
-
-		StubFeatureProvider first = Member().Return("GetDiagnostics", (IReadOnlyList<Diagnostic>)[fromFirst]);
-		StubFeatureProvider second = Member().Return("GetDiagnostics", (IReadOnlyList<Diagnostic>)[fromSecond]);
-
-		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
-
-		Assert.AreSequenceEqual([fromFirst, fromSecond], composite.GetDiagnostics(s_document));
-	}
-
-	[TestMethod]
 	public void DiagnosticsUpdated_CarriesTheDiagnosticsOfEveryMemberNotOnlyOfTheOneThatRaisedIt()
 	{
 		Diagnostic held = Warning("held by the first");
 		Diagnostic raised = Warning("raised by the second");
 
-		StubFeatureProvider first = Member().Return("GetDiagnostics", (IReadOnlyList<Diagnostic>)[held]);
+		StubFeatureProvider first = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([held], version: null));
 		StubFeatureProvider second = Member();
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
@@ -281,7 +267,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 			received.Add(eventArgs);
 		};
 
-		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [raised]));
+		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [raised], version: null));
 
 		DiagnosticsUpdatedEventArgs update = Assert.ContainsSingle(received);
 
@@ -316,7 +302,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		Diagnostic held = Warning("held by the first");
 		Diagnostic raised = Warning("raised by the second");
 
-		StubFeatureProvider first = Member().Return("GetDiagnostics", (IReadOnlyList<Diagnostic>)[held]);
+		StubFeatureProvider first = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([held], version: null));
 		StubFeatureProvider second = Member();
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);

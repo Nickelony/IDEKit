@@ -97,9 +97,6 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	}
 
 	/// <inheritdoc/>
-	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => GetDiagnosticsSnapshot(documentUri).Diagnostics;
-
-	/// <inheritdoc/>
 	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
 	{
 		if (_context.Disposal.IsDisposed)

@@ -44,9 +44,13 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.AreSequenceEqual([s_firstId, s_secondId], [.. host.Updates.Select(update => update.DocumentUri)], SequenceOrder.InAnyOrder);
 
-		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(s_firstId)]);
-		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(s_secondId)]);
-		Assert.IsEmpty(source.GetDiagnostics(TestDocumentUris.Of("unknown.script")));
+		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnosticsSnapshot(s_firstId).Diagnostics]);
+		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnosticsSnapshot(s_secondId).Diagnostics]);
+		Assert.IsEmpty(source.GetDiagnosticsSnapshot(TestDocumentUris.Of("unknown.script")).Diagnostics);
+
+		// An analysis of the project numbers no text, so no set states a version.
+		Assert.IsNull(source.GetDiagnosticsSnapshot(s_firstId).Version);
+		Assert.IsNull(source.GetDiagnosticsSnapshot(TestDocumentUris.Of("unknown.script")).Version);
 	}
 
 	[TestMethod]
@@ -87,8 +91,8 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.AreSequenceEqual([s_firstId, s_secondId], [.. host.Updates.Skip(2).Select(update => update.DocumentUri)], SequenceOrder.InAnyOrder);
 
-		Assert.AreSequenceEqual([s_firstChanged], [.. source.GetDiagnostics(s_firstId)]);
-		Assert.AreSequenceEqual([s_secondChanged], [.. source.GetDiagnostics(s_secondId)]);
+		Assert.AreSequenceEqual([s_firstChanged], [.. source.GetDiagnosticsSnapshot(s_firstId).Diagnostics]);
+		Assert.AreSequenceEqual([s_secondChanged], [.. source.GetDiagnosticsSnapshot(s_secondId).Diagnostics]);
 
 		// A document whose set is the same as before raises nothing.
 		host.RunAnalysis(source, Result((s_firstId, [s_firstChanged]), (s_secondId, [s_secondError])), expectedUpdates: 5);
@@ -113,8 +117,8 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.AreEqual(s_firstId.ToString(), host.Updates[2].DocumentUri.ToString());
 		Assert.IsEmpty(host.Updates[2].Diagnostics);
-		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
-		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(s_secondId)]);
+		Assert.IsEmpty(source.GetDiagnosticsSnapshot(s_firstId).Diagnostics);
+		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnosticsSnapshot(s_secondId).Diagnostics]);
 
 		// Listing the first document with no diagnostics, or listing a document that never had any, changes nothing.
 		host.RunAnalysis(source, Result((s_firstId, []), (s_secondId, [s_secondError]), (TestDocumentUris.Of("third.script"), [])), expectedUpdates: 3);
@@ -145,7 +149,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		PendingAnalysis newest = host.Analyzer.Runs[1];
 
 		Assert.IsEmpty(host.Updates);
-		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
+		Assert.IsEmpty(source.GetDiagnosticsSnapshot(s_firstId).Diagnostics);
 
 		newest.Complete(Result((s_firstId, [s_firstChanged])));
 		host.Dispatcher.PumpUntil(() => host.Updates.Count == 1);
@@ -186,7 +190,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.IsEmpty(host.Updates);
-		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
+		Assert.IsEmpty(source.GetDiagnosticsSnapshot(s_firstId).Diagnostics);
 	}
 
 	[TestMethod]
@@ -247,7 +251,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		host.Settle();
 
 		Assert.HasCount(1, host.Updates);
-		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
+		Assert.IsEmpty(source.GetDiagnosticsSnapshot(s_firstId).Diagnostics);
 		Assert.IsEmpty(host.Logger.Entries);
 
 		// Disposing again is harmless.
@@ -275,7 +279,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		analysis.Complete(Result((s_firstId, [s_firstChanged])));
 
 		Assert.IsTrue(disposal.Wait(TimeSpan.FromSeconds(5.0)));
-		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
+		Assert.IsEmpty(source.GetDiagnosticsSnapshot(s_firstId).Diagnostics);
 	}
 
 	[TestMethod]
@@ -285,7 +289,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		using ProjectDiagnosticsSource source = host.Create();
 
 		Assert.IsTrue(source.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5.0)));
-		Assert.IsEmpty(source.GetDiagnostics(s_firstId));
+		Assert.IsEmpty(source.GetDiagnosticsSnapshot(s_firstId).Diagnostics);
 	}
 
 	[TestMethod]
@@ -338,8 +342,8 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.AreEqual("ProjectDiagnosticsAnalysisFailed", entry.EventId.Name);
 		Assert.AreEqual("the compiler crashed", entry.ExceptionMessage);
 		Assert.HasCount(2, host.Updates);
-		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(s_firstId)]);
-		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(s_secondId)]);
+		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnosticsSnapshot(s_firstId).Diagnostics]);
+		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnosticsSnapshot(s_secondId).Diagnostics]);
 
 		// The next analysis that succeeds replaces the kept sets.
 		host.Analyzer.SetFailure(null);
@@ -379,7 +383,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.HasCount(1, host.Updates);
 		Assert.IsTrue(host.Logger.Entries.All(entry => entry.EventId.Id == 1052));
-		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(s_firstId)]);
+		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnosticsSnapshot(s_firstId).Diagnostics]);
 	}
 
 	[TestMethod]
@@ -477,7 +481,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.HasCount(2, host.Updates);
 		Assert.AreEqual(PathUri("Script.txt").ToString(), host.Updates[0].DocumentUri.ToString());
 		Assert.AreSequenceEqual([s_firstError, s_secondError], [.. host.Updates[0].Diagnostics]);
-		Assert.AreSequenceEqual([s_firstError, s_secondError], [.. source.GetDiagnostics(PathUri("script.txt"))]);
+		Assert.AreSequenceEqual([s_firstError, s_secondError], [.. source.GetDiagnosticsSnapshot(PathUri("script.txt")).Diagnostics]);
 	}
 
 	[TestMethod]
@@ -503,7 +507,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.IsTrue(host.Logger.Entries.All(entry => entry.EventId.Id == 1052 && entry.Level == LogLevel.Warning));
 		Assert.HasCount(1, host.Updates);
-		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(s_firstId)]);
+		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnosticsSnapshot(s_firstId).Diagnostics]);
 	}
 
 	[TestMethod]
@@ -609,7 +613,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void GetDiagnostics_MatchesTheDocumentUriThroughTheComparer()
+	public void GetDiagnosticsSnapshot_MatchesTheDocumentUriThroughTheComparer()
 	{
 		using var host = new Host();
 
@@ -624,13 +628,13 @@ public sealed class ProjectDiagnosticsSourceTests
 		ignoringCase.HandleProjectChanged();
 
 		host.Dispatcher.Advance(s_settleDelay);
-		host.Dispatcher.PumpUntil(() => caseSensitive.GetDiagnostics(first).Count == 1 && ignoringCase.GetDiagnostics(first).Count == 1);
+		host.Dispatcher.PumpUntil(() => caseSensitive.GetDiagnosticsSnapshot(first).Diagnostics.Count == 1 && ignoringCase.GetDiagnosticsSnapshot(first).Diagnostics.Count == 1);
 
 		DocumentUri upper = PathUri("FIRST.SCRIPT");
 
-		Assert.IsEmpty(caseSensitive.GetDiagnostics(upper));
-		Assert.HasCount(1, ignoringCase.GetDiagnostics(upper));
-		Assert.ThrowsExactly<ArgumentNullException>(() => caseSensitive.GetDiagnostics(null!));
+		Assert.IsEmpty(caseSensitive.GetDiagnosticsSnapshot(upper).Diagnostics);
+		Assert.HasCount(1, ignoringCase.GetDiagnosticsSnapshot(upper).Diagnostics);
+		Assert.ThrowsExactly<ArgumentNullException>(() => caseSensitive.GetDiagnosticsSnapshot(null!).Diagnostics);
 	}
 
 	[TestMethod]

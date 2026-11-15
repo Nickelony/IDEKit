@@ -173,7 +173,6 @@ Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsSnapshot.DiagnosticsSn
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsSnapshot.Version.get -> long?
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!
-Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs.DiagnosticsUpdatedEventArgs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>! diagnostics) -> void
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs.DiagnosticsUpdatedEventArgs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>! diagnostics, long? version) -> void
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs.Version.get -> long?
@@ -181,7 +180,6 @@ Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsProvider
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsProvider.GetDiagnosticsAsync(Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!>!
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource.DiagnosticsUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs!>?
-Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource.GetDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource.GetDiagnosticsSnapshot(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsSnapshot!
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.CodeLink.get -> System.Uri?
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.CodeLink.init -> void

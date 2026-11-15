@@ -375,9 +375,10 @@ public sealed class DiagnosticsControllerFactoryTests
 
 		internal int SubscriberCount => _updated?.GetInvocationList().Length ?? 0;
 
-		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => [];
+		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) => DiagnosticsSnapshot.Empty;
 
-		internal void Raise(params Diagnostic[] diagnostics) => _updated?.Invoke(this, new DiagnosticsUpdatedEventArgs(DocumentUri, diagnostics));
+		internal void Raise(params Diagnostic[] diagnostics) =>
+			_updated?.Invoke(this, new DiagnosticsUpdatedEventArgs(DocumentUri, diagnostics, version: null));
 	}
 
 	private sealed class StaticDiagnosticsSource(params Diagnostic[] diagnostics) : IDiagnosticsSource
@@ -388,6 +389,7 @@ public sealed class DiagnosticsControllerFactoryTests
 			remove { }
 		}
 
-		public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri) => documentUri == DocumentUri ? diagnostics : [];
+		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) =>
+			documentUri == DocumentUri ? new DiagnosticsSnapshot(diagnostics, version: null) : DiagnosticsSnapshot.Empty;
 	}
 }

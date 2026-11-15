@@ -286,20 +286,6 @@ state take one `LocalPathComparisonPolicy` as well and need the same decision.
 Done when a test with a case-sensitive volume below a case-insensitive default reports two changes for two files that differ
 only by case, and a watch specification matches a file name by the rule of the volume that holds the file.
 
-### INTEL-57 - Fold the two shapes of a diagnostics set into one
-**Value 40 · S · refactor · Nickelony.CodeKit.LanguageFeatures**
-
-The version of a diagnostics set landed beside the shape without one, so the surface holds each fact twice.
-`IDiagnosticsSource` has `GetDiagnostics` and the default member `GetDiagnosticsSnapshot`, and the language-server
-provider, its composite and its diagnostics source answer both. `DiagnosticsUpdatedEventArgs` has a constructor that
-states no version beside the one that does, and `DiagnosticsSourceExtensions.Subscribe` has an overload whose callback
-takes the diagnostics only beside the one that also takes the version. Nothing is published, so the forms without a
-version can go: `GetDiagnosticsSnapshot` is the one read, the event arguments have one constructor that takes a
-`long?` version (`null` for a producer that numbers no text), and `Subscribe` has one overload.
-
-Done when each source answers one read, the event arguments have one constructor, `Subscribe` has one overload, the
-baselines list no form without a version, and the controller, the sample and the guides read the one shape.
-
 ### REPO-47 - Start the samples with the default layout when the remembered one cannot be read
 **Value 40 · S · correctness · Nickelony.Samples**
 

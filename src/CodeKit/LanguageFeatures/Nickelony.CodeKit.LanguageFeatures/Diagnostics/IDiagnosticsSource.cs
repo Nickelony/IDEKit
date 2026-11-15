@@ -27,12 +27,6 @@ public interface IDiagnosticsSource
 	/// </remarks>
 	event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
-	/// <summary>Returns the current diagnostics for a document.</summary>
-	/// <param name="documentUri">The URI of the document.</param>
-	/// <returns>An owned immutable snapshot of the current diagnostics, or an empty list when the source holds none for the document.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
-	IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri);
-
 	/// <summary>Returns the current diagnostics for a document with the version of the text they were computed for.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>
@@ -40,8 +34,8 @@ public interface IDiagnosticsSource
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The diagnostics and the version are one read, so they always belong together. The default implementation reads <see cref="GetDiagnostics"/>
-	/// and states no version, which is right for a source whose producer numbers no text.
+	/// The diagnostics and the version are one read, so they always belong together. A source whose producer numbers no text states
+	/// a <see langword="null"/> version.
 	/// </remarks>
-	DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) => new(GetDiagnostics(documentUri), version: null);
+	DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri);
 }

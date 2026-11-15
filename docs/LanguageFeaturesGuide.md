@@ -646,12 +646,15 @@ a list. An editor of one document subscribes through the `Subscribe` extension o
 that document on the UI thread:
 
 ```csharp
-IDisposable subscription = source.Subscribe(documentUri, dispatcher, diagnostics => Underline(diagnostics), identity.Comparer);
+IDisposable subscription = source.Subscribe(documentUri, identity, dispatcher, (diagnostics, version) => Underline(diagnostics));
 ```
 
-The first delivery matters for a second editor of an open document, which would otherwise show nothing until the
-source publishes again. A [diagnostics
-controller](EditorLanguageFeaturesGuide.md#diagnostics) subscribes this way and pulls from a provider too.
+The version is the number the host gave the text that the diagnostics were computed for, or `null` when the producer
+numbers no text. `GetDiagnosticsSnapshot` returns a `DiagnosticsSnapshot`, which holds the diagnostics and that
+version from one read, and `DiagnosticsUpdatedEventArgs` carries the same pair. The first delivery matters for a
+second editor of an open document, which would otherwise show nothing until the source publishes again. A
+[diagnostics controller](EditorLanguageFeaturesGuide.md#diagnostics) subscribes this way and pulls from a provider
+too.
 
 A consumer depends on the one interface of the feature it uses, so it mocks that interface alone. The aggregate
 language-server provider implements every interface at once.

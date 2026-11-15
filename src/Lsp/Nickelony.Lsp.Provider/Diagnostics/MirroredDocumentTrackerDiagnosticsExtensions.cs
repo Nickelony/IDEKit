@@ -7,20 +7,6 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 {
 	private static readonly PayloadSlot<DiagnosticsPayloadCache> s_slot = new();
 
-	/// <summary>Returns the cached diagnostics for the specified document.</summary>
-	/// <param name="documents">The tracker of the documents.</param>
-	/// <param name="documentUri">The URI of the document.</param>
-	/// <returns>The cached diagnostics, ordered by start offset and then by severity, or an empty list when none are stored.</returns>
-	internal static IReadOnlyList<Diagnostic> GetDiagnostics(this MirroredDocumentTracker documents, DocumentUri documentUri)
-	{
-		return documents.ReadPayload<DiagnosticsPayloadCache, IReadOnlyList<Diagnostic>>(
-			documentUri,
-			slot: s_slot,
-			read: static cache => cache.GetProjection(),
-			fallbackValue: []
-		);
-	}
-
 	/// <summary>Returns the cached diagnostics with the host's version of the text they were computed for.</summary>
 	/// <param name="documents">The tracker of the documents.</param>
 	/// <param name="documentUri">The URI of the document.</param>

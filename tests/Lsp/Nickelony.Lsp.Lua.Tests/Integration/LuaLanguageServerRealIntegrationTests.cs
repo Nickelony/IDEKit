@@ -40,7 +40,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		using var script = new LiveScript("syntax.lua", InitialContent);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(script.Provider.GetDiagnostics(TestDocumentUris.Of(script.FilePath))),
+			action: () => Task.FromResult(script.Provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(script.FilePath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to publish an error for the syntax error in the opened document.",
@@ -300,7 +300,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			failureMessage: "Expected the save to make LuaLS diagnose the document that uses the global the saved document no longer defines.",
 
 			describeLastResult: _ =>
-				"Last diagnostic codes: " + string.Join(", ", provider.GetDiagnostics(TestDocumentUris.Of(usingPath)).Select(diagnostic => diagnostic.Code))
+				"Last diagnostic codes: " + string.Join(", ", provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(usingPath)).Diagnostics.Select(diagnostic => diagnostic.Code))
 		);
 	}
 
@@ -357,7 +357,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		using var script = new LiveScript("actions.lua", content);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(script.Provider.GetDiagnostics(TestDocumentUris.Of(script.FilePath))),
+			action: () => Task.FromResult(script.Provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(script.FilePath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == "unused-local"),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to report the unused local variable.",
@@ -690,7 +690,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 	}
 
 	private static bool HasUndefinedGlobal(LanguageServerFeatureProvider provider, string filePath) =>
-		provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Any(diagnostic => string.Equals(diagnostic.Code, "undefined-global", StringComparison.Ordinal));
+		provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics.Any(diagnostic => string.Equals(diagnostic.Code, "undefined-global", StringComparison.Ordinal));
 
 	private static async Task WaitForConditionAsync(Func<bool> predicate, TimeSpan timeout, string failureMessage)
 	{

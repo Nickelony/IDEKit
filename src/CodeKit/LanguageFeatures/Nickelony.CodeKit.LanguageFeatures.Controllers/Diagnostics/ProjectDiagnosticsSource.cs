@@ -23,12 +23,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// </para>
 /// <para>
 /// The identity policy of the host decides which URIs of the analysis result name one document: the source adds up their diagnostics
-/// under the first spelling, and <see cref="GetDiagnostics"/> finds a document by any spelling the policy treats as equal.
+/// under the first spelling, and <see cref="GetDiagnosticsSnapshot"/> finds a document by any spelling the policy treats as equal.
 /// </para>
 /// <para>
 /// A change that a subscriber reports during a raise takes effect from the next analysis,
 /// and the rest of the current raise still happens. Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
-/// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/> and the event subscription are safe from any thread.
+/// and <see cref="Dispose"/> from it. <see cref="GetDiagnosticsSnapshot"/> and the event subscription are safe from any thread.
 /// </para>
 /// </remarks>
 public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisposable, IAsyncDisposable
@@ -102,10 +102,16 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
 	/// <inheritdoc/>
-	public IReadOnlyList<Diagnostic> GetDiagnostics(DocumentUri documentUri)
+	/// <remarks>
+	/// The set states no version, because an analysis of the project numbers no text.
+	/// </remarks>
+	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		return _current.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? update) ? update.Diagnostics : [];
+
+		return _current.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? update)
+			? new DiagnosticsSnapshot(update.Diagnostics, update.Version)
+			: DiagnosticsSnapshot.Empty;
 	}
 
 	/// <summary>Reports a change of any document of the project, which supersedes the analysis in flight and restarts the settle delay.</summary>
@@ -261,14 +267,14 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 		foreach ((DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics) in result)
 		{
 			// The event arguments validate the list and own a copy of it, and a document with no diagnostics is absent from the snapshot.
-			var update = new DiagnosticsUpdatedEventArgs(documentUri, diagnostics);
+			var update = new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version: null);
 
 			if (update.Diagnostics.Count == 0)
 				continue;
 
 			// URIs that the comparer treats as equal name one document, so their diagnostics add up under the first spelling.
 			if (snapshot.TryGetValue(documentUri, out DiagnosticsUpdatedEventArgs? earlier))
-				update = new DiagnosticsUpdatedEventArgs(earlier.DocumentUri, [.. earlier.Diagnostics, .. update.Diagnostics]);
+				update = new DiagnosticsUpdatedEventArgs(earlier.DocumentUri, [.. earlier.Diagnostics, .. update.Diagnostics], version: null);
 
 			snapshot[documentUri] = update;
 		}
@@ -294,7 +300,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 		foreach (DocumentUri documentUri in previous.Keys)
 		{
 			if (!next.ContainsKey(documentUri))
-				changes.Add(new DiagnosticsUpdatedEventArgs(documentUri, []));
+				changes.Add(new DiagnosticsUpdatedEventArgs(documentUri, [], version: null));
 		}
 
 		_current = next;

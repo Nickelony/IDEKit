@@ -72,6 +72,6 @@ public sealed class LuaLanguageServerProfileFactoryDiagnosticMappingTests
 			)
 		);
 
-		return provider.GetDiagnostics(TestDocumentUris.Of(filePath));
+		return provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics;
 	}
 }
