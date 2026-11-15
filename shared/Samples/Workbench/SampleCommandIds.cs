@@ -108,6 +108,8 @@ internal static class SampleCommandIds
 	internal const string ToggleDocumentColors = "view.toggleDocumentColors";
 	internal const string ToggleLinkedEditing = "view.toggleLinkedEditing";
 	internal const string ToggleInlineValues = "view.toggleInlineValues";
+	internal const string ToggleShowAllFiles = "view.toggleShowAllFiles";
+	internal const string ToggleFuzzyFilter = "view.toggleFuzzyFilter";
 	internal const string CommandPalette = "view.commandPalette";
 	internal const string KeyBindings = "view.keyBindings";
 	internal const string MessageBoxInWindow = "view.messageBoxInWindow";

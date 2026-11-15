@@ -102,7 +102,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		_tabs = tabs;
 		_tabs.TabsChanged += HandleTabsChanged;
 
-		// The list leaves out what the .gitignore files of the folder name, offers the files whose tab was closed as recently opened, and logs what
+		// The list leaves out what the .gitignore files of the folder name and what the explorer hides or dims, offers the files whose tab was closed as recently opened, and logs what
 		// its file watchers report.
 		_files = new FileQuickPickProvider(
 			rootPaths: [root],
@@ -114,6 +114,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 			{
 				ExcludeGlobs = ["bin", "obj", ".git", SampleFiles.StateFolderName],
 				HonorGitIgnore = true,
+				EntryFilter = files.Visibility.Filter,
 				GetHistoryPaths = GetClosedPaths,
 				Logger = logger,
 			},

@@ -70,6 +70,7 @@ internal sealed partial class SampleCommands : IDisposable
 	private readonly SampleChat _chat;
 	private readonly SampleDocuments _documents;
 	private readonly SampleTasks _tasks;
+	private readonly SampleExplorer _explorer;
 
 	/// <param name="files">The files of the sample, which the key bindings and the palette store beside.</param>
 	/// <param name="logger">Receives the contained failures of the commands, the key bindings and the palette.</param>
@@ -109,7 +110,8 @@ internal sealed partial class SampleCommands : IDisposable
 		SampleEditorContext editorContext,
 		SampleChat chat,
 		SampleDocuments documents,
-		SampleTasks tasks
+		SampleTasks tasks,
+		SampleExplorer explorer
 	)
 	{
 		_files = files;
@@ -128,6 +130,7 @@ internal sealed partial class SampleCommands : IDisposable
 		_chat = chat;
 		_documents = documents;
 		_tasks = tasks;
+		_explorer = explorer;
 
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
@@ -346,6 +349,18 @@ internal sealed partial class SampleCommands : IDisposable
 
 	// Every run ends here, whichever surface started it: a key, a menu item, the palette or a window. The output panel is the log of the runs,
 	// and the status line carries the reason of a run that did not complete, so the menu and the palette need no error handling of their own.
+	private void ToggleShowAllFiles()
+	{
+		_files.Visibility.ShowsAllFiles = !_files.Visibility.ShowsAllFiles;
+		_statusBar.Report(_files.Visibility.ShowsAllFiles ? "The explorer shows all files" : "The explorer shows the files of the sample");
+	}
+
+	private void ToggleFuzzyFilter()
+	{
+		_explorer.ToggleFuzzyFilter();
+		_statusBar.Report(_explorer.UsesFuzzyFilter ? "The filter of the explorer is fuzzy" : "The filter of the explorer holds the text whole");
+	}
+
 	private void HandleCommandRan(RanEventArgs e)
 	{
 		CommandRunResult result = e.Result;
@@ -1557,6 +1572,32 @@ internal sealed partial class SampleCommands : IDisposable
 				),
 
 				() => _tabs.InlineCompletionsEnabled
+			),
+
+			WithChecked(
+				Command(
+					id: SampleCommandIds.ToggleShowAllFiles,
+					caption: "Show _all files",
+					menu: "_View",
+					run: ToggleShowAllFiles,
+					runsAnywhere: true,
+					description: "Shows the files that the sample does not own, such as a log, and the hidden entries, dimmed in the explorer, where they stay out otherwise. The file list of the quick open lists only the files that the sample owns either way."
+				),
+
+				() => _files.Visibility.ShowsAllFiles
+			),
+
+			WithChecked(
+				Command(
+					id: SampleCommandIds.ToggleFuzzyFilter,
+					caption: "Fuzzy _filter of the explorer",
+					menu: "_View",
+					run: ToggleFuzzyFilter,
+					runsAnywhere: true,
+					description: "Matches the text of the filter box of the explorer, which Control+F opens, as the quick open matches a name: the characters of the text appear in the name in order, and the matched characters show in bold. Off by default, which keeps the rows whose name holds the text."
+				),
+
+				() => _explorer.UsesFuzzyFilter
 			),
 
 			WithChecked(

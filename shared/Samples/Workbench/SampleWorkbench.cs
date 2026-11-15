@@ -88,6 +88,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Explorer = new SampleExplorer(
 			rootPath: files.Root,
+			visibility: files.Visibility,
 			fileSystem: new DocumentWritableFileTreeFileSystem(documents.Coordinator),
 			participants: [new DocumentFileOperationParticipant(documents.Coordinator, explorerHooks.Hooks)],
 			trash: new SampleExplorerTrash(documents),
@@ -130,7 +131,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			EditorContext,
 			Chat,
 			documents,
-			Tasks
+			Tasks,
+			Explorer
 		);
 
 		Tabs.CommandRunner = Commands.RunCommand;

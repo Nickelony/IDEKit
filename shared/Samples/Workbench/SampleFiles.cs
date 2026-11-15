@@ -276,6 +276,9 @@ internal sealed class SampleFiles
 
 	internal string Root { get; }
 
+	/// <summary>What the explorer and the file list show of the folder, which the "show all files" command switches.</summary>
+	internal SampleFileVisibility Visibility { get; } = new();
+
 	internal string LuaPath { get; }
 
 	internal string SettingsPath { get; }

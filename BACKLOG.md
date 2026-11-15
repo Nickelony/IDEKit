@@ -187,35 +187,6 @@ round-trip the text form and refuse a document of the earlier schema version, th
 that one layout causes, a character stroke of a punctuation key shows its layout label, and both samples bind a
 positional chord.
 
-### TREELIST-15 - Choose what a file tree shows, change it while the tree is open, and search it fuzzily
-**Value 72 · L · design · Nickelony.Toolkit.TreeList.Files**
-
-A file tree shows every entry but a reparse point, and a host narrows it only with the exclusion globs of
-`PathFilter` and the rules of `GitIgnore`, both fixed when the source is made. TombIDE's explorer shows only the
-files of its script language (`*.lua`, `*.txt`) and hides one folder by a part of its path, which exclusion globs
-cannot express; an IDE hides the files that are not part of a project, which only the host knows; and a "Show all
-files" switch needs a filter that changes while the tree keeps its expand state and selection. The filter on type
-matches a substring of the name, while the file list of the quick pick matches fuzzily through
-`Nickelony.Toolkit.FuzzyMatching`. A design note in `docs/` settles, before code:
-
-- **An entry filter of the host** decides from the path, the name, whether the entry is a folder and its
-  attributes, beside the globs and the ignore rules, so it covers an include-only filter, a folder hidden by name,
-  the hidden and system attributes and the members of a project.
-- **A change of the filters while the tree is open** reads the loaded folders again and keeps the expand state,
-  the selection and the focus of the items that stay.
-- **A dimmed state** shows an entry that a filter marks instead of hiding it, as Visual Studio Code shows an
-  ignored file.
-- **A fuzzy mode of the filter on type** ranks the matches through `Nickelony.Toolkit.FuzzyMatching` and returns
-  the matched ranges of each name, so a row highlights them; the substring mode stays the default.
-- **One filter for the tree and the file list** of the quick pick, so both show the same entries.
-
-The solution view of TREELIST-13 gives each project its own filter, so the spike test of the package gains a case
-that switches one project's filter while the tree is open.
-
-Done when the note is in `docs/`, the samples show a "Show all files" switch and the fuzzy filter in both heads, a
-test pins the expand state across a filter change, the include-only filter of TombIDE is a test, and the file list
-of the quick pick honors the entry filter.
-
 ### V2-12 - Name the drag and drop packages so they hide no engine type
 **Value 40 · M · design · Nickelony.Toolkit.DragDrop**
 

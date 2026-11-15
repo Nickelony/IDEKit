@@ -10,8 +10,9 @@ namespace Nickelony.Samples;
 
 /// <summary>The file tree of the sample folder: the source, the operations and the controller that the explorer of a window shows.</summary>
 /// <remarks>
-/// Hidden entries, whose names start with a dot, stay out of the tree, the way an editor hides its tool folders. A file that the nesting rules
-/// name, such as <c>Counter.razor.cs</c> or <c>util.test.lua</c>, is a child row of its source file. The tree reloads the folders that its own
+/// The filter of <see cref="SampleFileVisibility"/> keeps the hidden entries, whose names start with a dot, and the files of other kinds out of the
+/// tree, the way an editor hides its tool folders, or shows them dimmed. A file that the nesting rules name, such as <c>Counter.razor.cs</c> or
+/// <c>util.test.lua</c>, is a child row of its source file. The tree reloads the folders that its own
 /// operations change, and <see cref="Refresh"/> reloads every folder that is open after a change on disk.
 /// </remarks>
 internal sealed class SampleExplorer : IDisposable
@@ -27,6 +28,7 @@ internal sealed class SampleExplorer : IDisposable
 	private Action<int>? _pendingRevealed;
 
 	/// <param name="rootPath">The folder the tree shows.</param>
+	/// <param name="visibility">Decides which entries of the folder show, dim or stay out.</param>
 	/// <param name="fileSystem">The disk the tree reads and the operations change.</param>
 	/// <param name="participants">Follow each step of an operation in the rest of the workbench.</param>
 	/// <param name="trash">Receives the deleted entries, so a delete can be undone.</param>
@@ -35,6 +37,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// <param name="reportFault">Receives the fault of a callback that the tree contains.</param>
 	internal SampleExplorer(
 		string rootPath,
+		SampleFileVisibility visibility,
 		IWritableFileTreeFileSystem fileSystem,
 		IReadOnlyList<IFileOperationParticipant> participants,
 		IFileTrash trash,
@@ -51,7 +54,7 @@ internal sealed class SampleExplorer : IDisposable
 		Source = new FileTreeSource(
 			rootPath,
 			fileSystem,
-			new FileTreeSourceOptions { PathFilter = new PathGlobFilter([".*"], LocalPathComparisonPolicy.ForCurrentPlatform), Nesting = s_nesting }
+			new FileTreeSourceOptions { EntryFilter = visibility.Filter, Nesting = s_nesting }
 		);
 
 		// The sample folder may be copied to another system, so a name has to be valid on all of them.
@@ -67,7 +70,7 @@ internal sealed class SampleExplorer : IDisposable
 			hooks: new TreeListControllerHooks<FileTreeItem> { DescribeItem = item => item.Describe() },
 			editPolicy: policy,
 			options: TreeListControllerOptions.Default with { LoadingText = "Reading the folder...", ErrorText = "The folder could not be read" },
-			dispatcher,
+			dispatcher: dispatcher,
 			reportFault: reportFault
 		);
 
@@ -142,6 +145,12 @@ internal sealed class SampleExplorer : IDisposable
 
 		return request.SourcePaths.Count == 1 ? $"Move {first} to {folder}?" : $"Move {first} and {request.SourcePaths.Count - 1} more to {folder}?";
 	}
+
+	/// <summary>Whether the filter on type matches the characters of a text in order, as the quick open does, instead of holding the text whole.</summary>
+	internal bool UsesFuzzyFilter => Controller.FilterMode == TreeListFilterMode.Fuzzy;
+
+	/// <summary>Changes the filter on type from the substring match to the fuzzy match, or back.</summary>
+	internal void ToggleFuzzyFilter() => Controller.SetFilterMode(UsesFuzzyFilter ? TreeListFilterMode.Substring : TreeListFilterMode.Fuzzy);
 
 	/// <summary>Reloads every folder of the tree that is open from disk.</summary>
 	internal void Refresh() => Source.Refresh();
