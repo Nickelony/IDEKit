@@ -308,8 +308,11 @@ public sealed class UndoTracker
 		Submit([history], changes => RecordLocked(history, entry, changes));
 	}
 
-	internal bool TryAmend(UndoHistory history, IUndoEntry entry)
+	internal bool TryAmend(UndoHistory history, IUndoEntry entry, UndoGroup? group)
 	{
+		if (group is not null && group.Tracker != this)
+			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
+
 		// A change that a run of this flow makes belongs to the running entry, so it extends nothing.
 		if (ActiveRun is not null)
 			return false;
@@ -319,10 +322,13 @@ public sealed class UndoTracker
 		lock (Gate)
 		{
 			// An entry that an open group collected has no revision yet, so the change joins it when the group commits.
-			if (OpenAmbientLocked()?.Root is { IsClosed: false } open)
+			if ((group?.Root ?? OpenAmbientLocked()?.Root) is { IsClosed: false } open)
 			{
 				int newest = open.Children.FindLastIndex(child => child.Histories.Contains(history));
-				return newest >= 0 && ReferenceEquals(open.Children[newest].Entry, entry);
+
+				// A group that holds nothing of this history leaves its newest committed step as it is, and the group commits later with a newer revision.
+				if (newest >= 0)
+					return ReferenceEquals(open.Children[newest].Entry, entry);
 			}
 
 			if (history.IsRemoved || history.Options.MaxDepth == 0 || IsHeldLocked([history]) || !history.TryAmendNewestLocked(entry, changes))

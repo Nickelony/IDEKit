@@ -80,6 +80,109 @@ public sealed class UndoAmendTests
 	}
 
 	[TestMethod]
+	public async Task TryAmendNewest_WhileAnOpenGroupHoldsNothingOfTheHistory_ExtendsTheNewestStepAndTheGroupCommitsLater()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory history = tracker.CreateHistory("document");
+		UndoHistory other = tracker.CreateHistory("other");
+
+		RecordingUndoEntry newest = new("newest");
+
+		history.Record(newest);
+		history.MarkSaved();
+		history.Record(new RecordingUndoEntry("after the save"));
+
+		RecordingUndoEntry continued = new("continued");
+
+		history.Record(continued);
+
+		using (tracker.BeginGroup("Elsewhere"))
+		{
+			other.Record(new RecordingUndoEntry("child"));
+			Assert.IsTrue(history.TryAmendNewest(continued), "The open group holds no child for this history, so the committed step answers.");
+		}
+
+		CollectionAssert.AreEqual(new[] { "continued", "after the save", "newest" }, history.UndoDescriptions.ToArray());
+		CollectionAssert.AreEqual(new[] { "Elsewhere" }, other.UndoDescriptions.ToArray());
+
+		_ = await history.UndoAsync();
+
+		CollectionAssert.Contains(continued.Log, "undo continued");
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_WhileAnOpenGroupHoldsNothingOfTheHistory_StillDeclinesAtTheSavedPoint()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory history = tracker.CreateHistory("document");
+		UndoHistory other = tracker.CreateHistory("other");
+
+		RecordingUndoEntry newest = new("newest");
+
+		history.Record(newest);
+		history.MarkSaved();
+
+		using (tracker.BeginGroup("Elsewhere"))
+		{
+			other.Record(new RecordingUndoEntry("child"));
+			Assert.IsFalse(history.TryAmendNewest(newest));
+		}
+	}
+
+	[TestMethod]
+	public async Task TryAmendNewest_OfAnEntryOfAnExplicitGroup_AnswersTrueInAFlowThatDoesNotSeeTheGroup()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		RecordingUndoEntry first = new("first");
+		RecordingUndoEntry last = new("last");
+
+		using (UndoGroup group = tracker.BeginGroup("Paste"))
+		{
+			history.Record(first);
+			history.Record(last);
+
+			Assert.IsFalse(await AmendWithoutTheContextAsync(history, last, group: null), "The flow has no open group and finds no committed step.");
+			Assert.IsTrue(await AmendWithoutTheContextAsync(history, last, group));
+			Assert.IsFalse(await AmendWithoutTheContextAsync(history, first, group));
+		}
+
+		CollectionAssert.AreEqual(new[] { "Paste" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_ForAGroupOfAnotherTracker_Throws()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry entry = new("entry");
+
+		history.Record(entry);
+
+		using UndoGroup foreign = new UndoTracker().BeginGroup("Foreign");
+
+		_ = Assert.ThrowsExactly<ArgumentException>(() => history.TryAmendNewest(entry, foreign));
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_AfterTheExplicitGroupClosed_LooksAtTheNewestStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		RecordingUndoEntry only = new("only");
+		UndoGroup group;
+
+		using (group = tracker.BeginGroup("Paste"))
+			history.Record(only);
+
+		Assert.IsTrue(history.TryAmendNewest(only, group), "The closed group holds nothing and the committed group answers for its last child.");
+	}
+
+	[TestMethod]
 	public void TryAmendNewest_OfAnEntryThatIsNotTheNewest_AnswersFalseAndChangesNothing()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
@@ -177,6 +280,58 @@ public sealed class UndoAmendTests
 	}
 
 	[TestMethod]
+	public void TryAmendNewest_OnAHistoryWithNoDepth_AnswersFalse()
+	{
+		UndoHistory off = new UndoTracker().CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+
+		RecordingUndoEntry entry = new("entry");
+
+		off.Record(entry);
+
+		Assert.IsFalse(off.TryAmendNewest(entry));
+		Assert.IsFalse(off.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task TryAmendNewest_WhileARecordThatSpansTheHistoryWaitsForARun_AnswersFalse()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a");
+		UndoHistory b = tracker.CreateHistory("b");
+
+		GatedUndoEntry gated = new("gated");
+		RecordingUndoEntry newest = new("newest");
+
+		a.Record(gated);
+		b.Record(newest);
+
+		Task<UndoResult> undo = a.UndoAsync().AsTask();
+
+		await gated.UndoStarted;
+
+		// The run holds a alone, and the spanning record waits for it, so it holds b as well.
+		tracker.RecordSpanning(new RecordingUndoEntry("rename"), [a, b]);
+
+		Assert.IsFalse(b.TryAmendNewest(newest));
+
+		gated.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await undo).Outcome);
+		CollectionAssert.AreEqual(new[] { "rename", "newest" }, b.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
 	public void TryAmendNewest_ForAnEntryThatIsNull_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => new UndoTracker().CreateHistory("document").TryAmendNewest(null!));
+
+	private static Task<bool> AmendWithoutTheContextAsync(UndoHistory history, IUndoEntry entry, UndoGroup? group)
+	{
+		Task<bool> amending;
+
+		using (ExecutionContext.SuppressFlow())
+			amending = Task.Run(() => history.TryAmendNewest(entry, group));
+
+		return amending;
+	}
 }

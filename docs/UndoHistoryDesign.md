@@ -212,14 +212,23 @@ newest absorbed it, in which case nothing is pushed and the absorbed entry is di
 An editor adapter merges only a run of typing through this call, because the engine defines its own steps and the
 adapter joins them by its own rule (section 3.2).
 
-A change that continues the newest entry adds no step through `TryAmendNewest(entry)`: the recorder hands the change
-to the entry first, and the history then moves the revision of the newest step to the state after the change, as a
-merge does, and leaves the saved point where it was. The call succeeds when the newest step is the entry, or a
-group that holds this history alone and has the entry as its last child, or when a group that the calling flow
-still has open has the entry as its last child for this history, because the group commits the entry with the
-state after the change. It returns `false` and changes nothing when the history is at its saved point, because a
-save seals the newest entry, when the redo list holds an entry, when a run or a record that waits for a run holds the
-history, and when the newest step spans several histories or does not hold the entry.
+A change that continues the newest entry adds no step through `TryAmendNewest(entry, group)`: the recorder asks the
+history first and extends the entry only when the call returns `true`, because an entry that the history declined
+must stay as it was. The history then moves the revision of the newest step to the state after the change, as a
+merge does, and leaves the saved point where it was. `group` is the optional group of `Record`.
+
+A call made while an undo or a redo runs in the calling flow returns `false`, because the change belongs to the
+running entry. Otherwise, a group that is open for the calling flow, or the explicit `group`, and holds a child for
+this history answers before every other check: `true` when the entry is the last child for this history and `false`
+otherwise, because the group commits the entry with the state after the change. Without such a group, the call
+succeeds when the newest step is the entry, or a group that holds this history alone and has the entry as its last
+child. It returns `false` and changes nothing in these cases:
+
+- The history is at its saved point, because a save seals the newest entry.
+- The redo list holds an entry.
+- The history is removed, or its `MaxDepth` is zero.
+- A run, or a record that waits for a run, holds the history.
+- The newest step spans several histories or does not hold the entry.
 
 ### 2.6 Spanning entries
 
@@ -428,9 +437,11 @@ into the engine for every update, and records one mirror entry for it.
 - **A continuation that no step can take is a text entry.** The history declines when a save came between the two,
   because the saved text stays one undo away, and when a later step or a step that spans other histories stands
   above the owner. The engine cannot play a group in halves, so the owner degrades to a text entry with the
-  continuation, and each takes one press that restores its own text. A continuation whose owner left the history,
-  because of an eviction or because a barrier of another history removed the spanning step that held it, finds no
-  owner and is a text entry alone, so no step plays the group of an owner that is gone.
+  continuation, and each takes one press that restores its own text. The degrade is a new epoch of the recorder,
+  so every earlier entry of the recorder becomes a text entry too and loses the caret restore. A continuation
+  whose owner left the history, because of an eviction or because a barrier of another history removed the
+  spanning step that held it, finds no owner and is a text entry alone, so no step plays the group of an owner
+  that is gone and nothing degrades.
 - **A run of typing is one step.** The engine makes one update for each text input, so every keystroke would be an
   entry. A mirror entry absorbs the next entry in `TryMerge` when both are one character typed or deleted, the
   later one touches the end of the earlier one, and it arrives within `TypingMergeWindow`. The entry then owns several
@@ -711,7 +722,7 @@ public sealed class UndoHistory
     public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default);
     public void DiscardNewest(string description);
-    public bool TryAmendNewest(IUndoEntry entry);
+    public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null);
 }
 
 public interface IUndoEntry

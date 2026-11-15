@@ -240,28 +240,46 @@ public sealed class UndoHistory
 	/// <summary>Extends the newest entry over a change that continued it, so the change adds no step of its own.</summary>
 	/// <param name="entry">
 	/// The entry that the change continued: the newest entry of this history, the last child of the newest group that holds this history alone,
-	/// or the last child of the group that the calling flow has open.
+	/// or the last child of the group that the change is recorded into.
+	/// </param>
+	/// <param name="group">
+	/// The group that the change is recorded into, as for <see cref="Record"/>, or <see langword="null"/> for the group that the calling
+	/// flow has open. A closed group holds nothing, so the call then looks at the newest step of the history.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the revision of the newest entry moved to the state after the change; <see langword="false"/> when the history
-	/// left everything as it was and the caller records the change as an entry of its own.
+	/// <see langword="true"/> when the entry now covers the change; <see langword="false"/> when the history left everything as it was and the caller
+	/// records the change as an entry of its own.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="group"/> belongs to another tracker.</exception>
 	/// <remarks>
 	/// <para>
 	/// It is the amendment that <see cref="IUndoEntry.TryMerge"/> makes for a plain entry, for an entry that cannot merge because its group closed.
-	/// The caller changes the entry so that its undo and redo cover the change, and calls this after the change was made.
+	/// The caller extends the entry, so that its undo and redo cover the change, only when the call returns <see langword="true"/>, because an entry
+	/// that the history declined must stay as it was.
 	/// </para>
 	/// <para>
-	/// It declines when the history sits at its saved point, because the save sealed the newest entry and the saved state stays
-	/// one undo away; when the redo list holds an entry; when the history is removed or holds no depth; when a run or a record that waits for a run
-	/// holds the history; and when the newest entry spans several histories or is not <paramref name="entry"/>.
+	/// A call made while an undo or a redo runs in the calling flow returns <see langword="false"/>, because the change
+	/// belongs to the running entry. Otherwise, a group that is open and holds a child for this history answers before every other check:
+	/// <see langword="true"/> when the entry is the last child for this history and <see langword="false"/> otherwise, because the group
+	/// has no revision yet and commits the entry with the state after the change. Without such a group, the call declines in these cases:
 	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The history sits at its saved point, because the save sealed the newest entry and the saved state stays one undo away.
+	/// </description>
+	/// </item>
+	/// <item><description>The redo list holds an entry.</description></item>
+	/// <item><description>The history is removed, or its <see cref="UndoHistoryOptions.MaxDepth"/> is <c>0</c>.</description></item>
+	/// <item><description>A run holds the history, or a record that waits for a run does.</description></item>
+	/// <item><description>The newest entry spans several histories, or is not <paramref name="entry"/>.</description></item>
+	/// </list>
 	/// </remarks>
-	public bool TryAmendNewest(IUndoEntry entry)
+	public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null)
 	{
 		ArgumentNullException.ThrowIfNull(entry);
-		return _tracker.TryAmend(this, entry);
+		return _tracker.TryAmend(this, entry, group);
 	}
 
 	/// <summary>Reverts the newest entry, or the newest spanning entry across every history it sits on.</summary>
