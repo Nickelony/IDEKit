@@ -75,15 +75,25 @@ internal static partial class BannedPhrases
 	[GeneratedRegex(@"\bthe following rules\b", Options)]
 	private static partial Regex TheFollowingRules();
 
-	/// <summary>A census of a family that grows; "all three" of a type's fixed members passes.</summary>
-	[GeneratedRegex(@"\ball (?:two|three|four|five) (?:readmes?|packages?|products?|providers?|projects?)\b", Options)]
+	/// <summary>A census of a family that grows, where the noun names the family; "all three" of a type's fixed members passes.</summary>
+	[GeneratedRegex(
+		@"\ball (?:two|three|four|five) (?:readmes?|packages?|products?|providers?|projects?|bindings?|engines?|adapters?|heads?|halves?|families)\b",
+		Options
+	)]
 	private static partial Regex AllFamily();
 
-	[GeneratedRegex(@"\bboth (?:readmes?|packages?|products?|providers?|projects?)\b", Options)]
+	/// <summary>A census of a family that grows, where the noun names the family; "both keys" of a type's fixed pair passes.</summary>
+	[GeneratedRegex(
+		@"\bboth (?:readmes?|packages?|products?|providers?|projects?|bindings?|engines?|adapters?|heads?|halves?|families)\b",
+		Options
+	)]
 	private static partial Regex BothFamily();
 
-	/// <summary>A census of a family that grows; "the two keys" or "the three options" of a type pass.</summary>
-	[GeneratedRegex(@"\bthe (?:two|three|four|five) (?:rules?|packages?|products?|providers?|projects?|tiers?)\b", Options)]
+	/// <summary>A census of a family that grows, where the noun names the family; "the two keys" or "the three options" of a type pass.</summary>
+	[GeneratedRegex(
+		@"\bthe (?:two|three|four|five) (?:rules?|packages?|products?|providers?|projects?|tiers?|bindings?|engines?|adapters?|heads?|halves?|families)\b",
+		Options
+	)]
 	private static partial Regex TheCountedFamily();
 
 	[GeneratedRegex(@"\bsimply\b", Options)]

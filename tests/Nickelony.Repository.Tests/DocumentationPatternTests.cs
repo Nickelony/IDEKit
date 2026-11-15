@@ -66,6 +66,72 @@ public sealed class DocumentationPatternTests
 	public void TheCountedFamilyAllowsASetThatATypeFixes(string text) => AssertAllowed("a set census", text);
 
 	[TestMethod]
+	public void BindingCountsAreBannedAndAnHonestPhrasePasses()
+	{
+		AssertBanned("both packages", "both bindings");
+		AssertBanned("all three", "all two bindings");
+		AssertBanned("a set census", "the two bindings");
+
+		AssertPasses("each binding");
+		AssertPasses("both keys");
+	}
+
+	[TestMethod]
+	public void EngineCountsAreBannedAndAnHonestPhrasePasses()
+	{
+		AssertBanned("both packages", "both engines");
+		AssertBanned("all three", "all two engines");
+		AssertBanned("a set census", "the two engines");
+
+		AssertPasses("each engine");
+		AssertPasses("both keys");
+	}
+
+	[TestMethod]
+	public void AdapterCountsAreBannedAndAnHonestPhrasePasses()
+	{
+		AssertBanned("both packages", "both adapters");
+		AssertBanned("all three", "all two adapters");
+		AssertBanned("a set census", "the two adapters");
+
+		AssertPasses("each adapter");
+		AssertPasses("both keys");
+	}
+
+	[TestMethod]
+	public void HeadCountsAreBannedAndAnHonestPhrasePasses()
+	{
+		AssertBanned("both packages", "both heads");
+		AssertBanned("all three", "all two heads");
+		AssertBanned("a set census", "the two heads");
+
+		AssertPasses("each sample head");
+		AssertPasses("both keys");
+	}
+
+	[TestMethod]
+	public void HalfCountsAreBannedAndAnHonestPhrasePasses()
+	{
+		AssertBanned("both packages", "both halves");
+		AssertBanned("all three", "all two halves");
+		AssertBanned("a set census", "the two halves");
+
+		AssertPasses("each engine half");
+		AssertPasses("both keys");
+	}
+
+	[TestMethod]
+	public void FamilyCountsAreBannedAndAnHonestPhrasePasses()
+	{
+		AssertBanned("both packages", "both families");
+		AssertBanned("all three", "all two families");
+		AssertBanned("a set census", "the two families");
+
+		AssertPasses("each family");
+		AssertPasses("both keys");
+	}
+
+	[TestMethod]
 	[DataRow("It just returns the list.")]
 	[DataRow("Just call Open.")]
 	[DataRow("The value is just a string.")]
@@ -166,4 +232,7 @@ public sealed class DocumentationPatternTests
 
 	private static void AssertAllowed(string name, string text) =>
 		Assert.IsFalse(BannedPhrases.Named(name).IsMatch(text), $"The pattern '{name}' should allow \"{text}\".");
+
+	private static void AssertPasses(string text) =>
+		Assert.IsFalse(BannedPhrases.Page().Any(phrase => phrase.Pattern.IsMatch(text)), $"No banned phrase should match \"{text}\".");
 }
