@@ -805,9 +805,10 @@ open in its flow opens one named `UndoDescription`, which is `Workspace edit` by
   folder, and a deleted text file are kept in one entry, because the checks of a group run before any child does. The check
   follows each path through the renames that came after the change, and it answers blocked when a file is not as the edit
   left it: typed in, saved with other text, renamed, deleted or created again since.
-- **The group spans every file it changed.** A history that the entry touches and no recorder carries holds an entry that
-  does nothing, so typing in any of those files lands above the group, and the undo of the edit is refused until that
-  typing is undone. The result names the history, the newest step above and the number of steps (`BlockingEntryCount`).
+- **The group spans every file it changed.** The entry that carries the other files spans their histories, so typing in
+  any of those files lands above the group, and the undo of the edit is refused until that typing is undone. The result
+  names the history, the newest step above and the number of steps (`BlockingEntryCount`). Those files are one change,
+  so `UndoHereOnlyAsync` is refused for them, and it still undoes the part of a document that a recording view shows.
 - **The undo runs newest change first and the redo in the order of the edit.** The undo restores text, moves renamed files
   and folders back, deletes created files and writes a deleted file again, and a document that the apply wrote to its file is
   written again. The run releases the documents it opened to read when it left them clean and shown by no view.

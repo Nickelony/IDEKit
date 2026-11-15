@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public sealed class UndoGroup : IDisposable
 {
-	private readonly List<(UndoHistory History, IUndoEntry Entry)> _children = [];
+	private readonly List<(UndoHistory[] Histories, IUndoEntry Entry)> _children = [];
 	private readonly UndoGroup? _outer;
 
 	private volatile bool _isClosed;
@@ -48,7 +48,10 @@ public sealed class UndoGroup : IDisposable
 
 	internal UndoGroup Root => _outer?.Root ?? this;
 
-	internal List<(UndoHistory History, IUndoEntry Entry)> Children => _children;
+	/// <summary>
+	/// The entries that the group collected, each with the histories it touches: one for a plain entry, several for a spanning one.
+	/// </summary>
+	internal List<(UndoHistory[] Histories, IUndoEntry Entry)> Children => _children;
 
 	/// <summary>Commits the group as one step of every history that its entries touch.</summary>
 	/// <remarks>

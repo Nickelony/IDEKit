@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <remarks>
 /// <para>
 /// A document that a recording view shows is recorded by the recorder of that view as the replacement refreshes the view, so only the text
-/// of the other documents is kept here. The kept changes form one entry that checks and runs them together, and the other histories that the changes
-/// touch each hold an entry that does nothing, so the group spans them and typing in any of those files blocks the undo of the edit.
+/// of the other documents is kept here. The kept changes form one entry that checks and runs them together, and it spans the histories of the files
+/// that it changes, so typing in any of those files blocks the undo of the edit and the step of those files cannot be cut apart.
 /// </para>
 /// <para>
 /// A change that cannot be taken back, such as a deleted folder or a file that a rename replaced, records a barrier in the histories of the files
@@ -96,25 +96,15 @@ internal sealed class WorkspaceEditRecorder(DocumentHistoryTracker histories, ID
 		}
 	}
 
-	/// <summary>Records the kept changes as the entry of the group, and an entry that does nothing in each other history they touch.</summary>
+	/// <summary>Records the kept changes as one entry of the group that spans the histories of the files they touch.</summary>
 	internal void Complete()
 	{
 		if (_actions.Count == 0)
 			return;
 
-		string description = options.UndoDescription;
+		var entry = new WorkspaceFilesUndoEntry(coordinator, openOptions: options.OpenOptions, description: options.UndoDescription, actions: [.. _actions], textWritten: histories.NoteText);
 
-		UndoHistory first = histories.GetHistory(_touched[0]);
-
-		first.Record(new WorkspaceFilesUndoEntry(coordinator, openOptions: options.OpenOptions, description, actions: [.. _actions], textWritten: histories.NoteText));
-
-		foreach (DocumentUri touched in _touched.Skip(1).Distinct(_comparer))
-		{
-			UndoHistory other = histories.GetHistory(touched);
-
-			if (!ReferenceEquals(other, first))
-				other.Record(UndoEntryFactory.Create(description, static () => { }, static () => { }));
-		}
+		histories.Tracker.RecordSpanning(entry, [.. _touched.Distinct(_comparer).Select(histories.GetHistory)]);
 	}
 
 	private void Keep(DocumentUri documentUri, WorkspaceEditAction action)

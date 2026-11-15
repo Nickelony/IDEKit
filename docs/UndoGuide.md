@@ -127,15 +127,17 @@ A blocked spanning entry offers three ways out, and the host chooses:
 
 - **Undo the blocking entries** as many times as `BlockingEntryCount` says, and try again.
 - **`UndoHereOnlyAsync`** undoes the part that belongs to this history. It is available for a group whose
-  children each touch one history, and the rest of the children stay as an entry of each other history, below
-  the entries that blocked them. The part is checked before anything is cut, so a part that is blocked is
+  children touch it alone, and the rest of the children stay as an entry of each other history, below
+  the entries that blocked them. A child that touches several histories keeps them together, and the call is
+  refused for any of them. The part is checked before anything is cut, so a part that is blocked is
   refused and leaves the step whole.
 - **`DiscardNewest`** drops the newest entry from every history it spans without running it, and records a
   described barrier in each of them. The entries older than it are cleared, and the entries above it stay.
 
 A record clears the redo list of its history, and an entry that leaves one list leaves all of them: an
 eviction, a barrier and the removal of a history each do it, because an entry that part of its histories
-dropped cannot undo as a whole. `UndoTracker.RecordSpanning` records one entry on several histories directly.
+dropped cannot undo as a whole. `UndoTracker.RecordSpanning` records one entry on several histories directly, and
+as one child of the group that is open in the flow, so a step can hold both single-history and spanning children.
 
 The tracker creates the histories under keys. `CreateHistory` throws for a key in use, `GetOrCreateHistory`
 finds or creates, `Rekey` moves a history to a new key as a document does when it is renamed, and

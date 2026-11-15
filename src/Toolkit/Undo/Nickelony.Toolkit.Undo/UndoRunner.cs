@@ -211,12 +211,18 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 		if (whole.Entry is not UndoGroupEntry group)
 			return (null, new UndoResult(UndoOutcome.Refused, whole.Description, $"'{whole.Description}' is one change across several histories, so it cannot be cut."), null);
 
+		// A child that touches several histories ties them together, so the part of this history is the set of histories that it belongs to.
+		UndoHistory[] tied = group.Partition(whole.Histories).First(set => set.Contains(history));
+
+		if (tied.Length > 1)
+			return (null, new UndoResult(UndoOutcome.Refused, whole.Description, $"'{whole.Description}' is one change across {string.Join(", ", tied.Select(tiedHistory => $"'{tiedHistory.Key}'"))}, so it cannot be cut."), null);
+
 		UndoReadiness? readiness = null;
 
 		try
 		{
 			UndoReadiness answer = await UndoEntryInvoker
-				.CheckAsync(tracker, entry: group.Subset(history), redo: false, fallback: whole.FallbackDispatcher, cancellationToken)
+				.CheckAsync(tracker, entry: group.Subset(tied), redo: false, fallback: whole.FallbackDispatcher, cancellationToken)
 				.ConfigureAwait(true);
 
 			if (answer.Kind == UndoReadinessKind.Blocked)
@@ -242,18 +248,22 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 
 		lock (tracker.Gate)
 		{
-			foreach (UndoHistory spanned in whole.Histories)
+			foreach (UndoHistory[] tied in group.Partition(whole.Histories))
 			{
-				UndoNode part = new(entry: group.Subset(spanned), description: whole.Description, histories: [spanned], before: [whole.BeforeOf(spanned)], after: whole.After, isGroup: true);
-				List<UndoNode> list = spanned.ListLocked(redo: false);
+				UndoNode part = new(entry: group.Subset(tied), description: whole.Description, histories: tied, before: [.. tied.Select(whole.BeforeOf)], after: whole.After, isGroup: true);
 
-				list[list.IndexOf(whole)] = part;
-				changes.MarkChanged(spanned);
+				foreach (UndoHistory spanned in tied)
+				{
+					List<UndoNode> list = spanned.ListLocked(redo: false);
 
-				if (spanned == history)
-					own = part;
-				else
-					spanned.RunCount--;
+					list[list.IndexOf(whole)] = part;
+					changes.MarkChanged(spanned);
+
+					if (spanned == history)
+						own = part;
+					else
+						spanned.RunCount--;
+				}
 			}
 
 			// The children now belong to the parts, so the whole is dropped without disposing them.

@@ -248,8 +248,9 @@ public sealed class UndoTracker
 	/// <exception cref="ArgumentNullException"><paramref name="entry"/> or <paramref name="histories"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="histories"/> is empty or holds a history of another tracker.</exception>
 	/// <remarks>
-	/// A group that touches several histories makes the same entry from its children. A history with a <see cref="UndoHistoryOptions.MaxDepth"/>
-	/// of zero takes no part in it.
+	/// A group that touches several histories makes the same entry from its children, and an entry recorded
+	/// here while a group is open in the flow joins that group as one child over these histories, which the group keeps together when it is cut.
+	/// A history with a <see cref="UndoHistoryOptions.MaxDepth"/> of zero takes no part in it.
 	/// </remarks>
 	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories)
 	{
@@ -268,6 +269,15 @@ public sealed class UndoTracker
 		{
 			DisposeEntry(entry, distinct[0].Options.Dispatcher);
 			return;
+		}
+
+		lock (Gate)
+		{
+			if (OpenAmbientLocked()?.Root is { IsClosed: false } target)
+			{
+				target.Children.Add((distinct, entry));
+				return;
+			}
 		}
 
 		Submit(distinct, changes => CommitLocked(entry, description: entry.Description, histories: distinct, isGroup: false, changes));
@@ -290,7 +300,7 @@ public sealed class UndoTracker
 
 			if (target is { IsClosed: false })
 			{
-				target.Children.Add((history, entry));
+				target.Children.Add(([history], entry));
 				return;
 			}
 		}
@@ -312,7 +322,7 @@ public sealed class UndoTracker
 			if (ReferenceEquals(_ambientGroup.Value, group))
 				_ambientGroup.Value = null;
 
-			touched = [.. group.Children.Select(child => child.History).Distinct().OrderBy(history => history.Sequence)];
+			touched = [.. group.Children.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
 		}
 
 		Submit(touched, changes => CommitGroupLocked(group, changes));
@@ -381,9 +391,9 @@ public sealed class UndoTracker
 		{
 			for (int index = group.Children.Count - 1; index >= 0; index--)
 			{
-				(UndoHistory childHistory, IUndoEntry entry) = group.Children[index];
+				(UndoHistory[] childHistories, IUndoEntry entry) = group.Children[index];
 
-				if (childHistory != history)
+				if (!childHistories.Contains(history))
 					continue;
 
 				group.Children.RemoveAt(index);
@@ -470,14 +480,16 @@ public sealed class UndoTracker
 	{
 		_ = _collecting.Remove(group);
 
-		List<(UndoHistory History, IUndoEntry Entry)> live = [];
+		List<(UndoHistory[] Histories, IUndoEntry Entry)> live = [];
 
-		foreach ((UndoHistory history, IUndoEntry entry) in group.Children)
+		foreach ((UndoHistory[] childHistories, IUndoEntry entry) in group.Children)
 		{
-			if (group.IsBoundToRun || history.IsRemoved || history.Options.MaxDepth == 0)
-				changes.Dispose(entry, history);
+			UndoHistory[] alive = [.. childHistories.Where(history => !history.IsRemoved && history.Options.MaxDepth > 0)];
+
+			if (group.IsBoundToRun || alive.Length == 0)
+				changes.Dispose(entry, childHistories[0]);
 			else
-				live.Add((history, entry));
+				live.Add((alive, entry));
 		}
 
 		group.Children.Clear();
@@ -485,7 +497,7 @@ public sealed class UndoTracker
 		if (live.Count == 0)
 			return;
 
-		UndoHistory[] histories = [.. live.Select(child => child.History).Distinct().OrderBy(history => history.Sequence)];
+		UndoHistory[] histories = [.. live.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
 		UndoGroupEntry groupEntry = new(this, group.Description, [.. live]);
 
 		CommitLocked(entry: groupEntry, description: group.Description, histories, isGroup: true, changes);

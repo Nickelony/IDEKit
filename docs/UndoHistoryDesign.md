@@ -122,7 +122,8 @@ A group collects the entries of one user action, so a rename that changes four f
 - **Children undo in reverse order and redo in recorded order**, so a child that needs what an earlier child made
   finds it.
 - **A group that touches several histories is a spanning entry** (section 2.6), and a group in one history is an
-  entry of that history.
+  entry of that history. A child of a group can touch several histories itself: `RecordSpanning` called while a
+  group is open adds the entry to the group as one child over those histories.
 - **A group combines the checks of its children** by asking each child in the order the children would run and
   stopping at the first `Obsolete`. Otherwise the first `Blocked` decides, and a group with neither is `Ready`.
   The reason names the child. `Obsolete` wins over `Blocked` because a group that can never run again gains
@@ -237,9 +238,10 @@ The two `Rename symbol` rows are one entry. The rules follow from that:
 - **A blocked spanning entry offers an escape, so it never wedges the histories it spans.** Without one, typing in
   `b.lua` after a rename would refuse the undo in `a.lua` for good. The host chooses, and neither call runs
   unprompted:
-  - `UndoHereOnlyAsync` undoes the part of the newest entry that belongs to this history. It is available when
-    each child of the entry touches one history, and the rest of the children stay as an entry of the other
-    histories, below the entries that blocked them. The history checks the part first and cuts only a part that is
+  - `UndoHereOnlyAsync` undoes the part of the newest entry that belongs to this history. A child that touches
+    several histories ties them together, so the part of a history is the set of histories that its children tie to
+    it. A part of one history is available, and the rest stay as an entry of each set of tied histories, below the
+    entries that blocked them. A history that a child ties to another is refused, because that child cannot be cut. The history checks the part first and cuts only a part that is
     not blocked, so a refusal leaves the entry whole.
   - `DiscardNewest(description)` drops the newest entry from every history it spans without running it, and
     records a described barrier in each of them. The entries older than it are cleared too, because they were
@@ -602,9 +604,10 @@ overwrote, described by the label of the operation.
   the renames that came after it, because the checks of a group run before any child does (section 2.3), and it compares
   each text with the document as the store holds it after the views published. A file whose text changed since is
   `Blocked`. A redo checks the files as they were before the edit, in the order of the changes.
-- **Every other history that the store entry touches holds an entry that does nothing.** A group spans the histories of its
-  children, and a change recorded in one entry could not put a second history under the group. Typing in such a file after
-  the edit therefore lands above the group, and the undo of the edit refuses until that typing is undone.
+- **The store entry spans the histories of the files it changes.** It is recorded with `RecordSpanning` while the group of the
+  apply is open, so the group sits on each of those histories, typing in any of those files after the edit lands above the
+  group, and the undo of the edit refuses until that typing is undone. The files are one change, so "undo in this file only"
+  is refused for any of them, and it still cuts the view of a document out of the step.
 - **The content of a deleted text file is kept** under `MaxKeptContentBytes` of the options of the applier, which is 1 MB
   for each file by default, and the undo writes the file again through the store. A deleted folder, a deleted file above the
   cap and a file that a rename replaced are a barrier, recorded in the group when the apply made the change. It names the
@@ -760,7 +763,7 @@ public sealed class RunCompletedEventArgs : EventArgs
 
 An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the entry
 and returns `false` for an unchanged state, and disposal without it records nothing. A spanning entry is recorded by
-a group that touches several histories, or directly with `UndoTracker.RecordSpanning`.
+a group that touches several histories, or directly with `UndoTracker.RecordSpanning`, which joins the group that is open.
 
 Names follow the vocabulary of the conventions, and three need a row where they first appear:
 

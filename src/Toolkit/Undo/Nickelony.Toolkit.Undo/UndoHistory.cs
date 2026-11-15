@@ -260,9 +260,9 @@ public sealed class UndoHistory
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>
 	/// <returns>What the call did.</returns>
 	/// <remarks>
-	/// It is available for a group whose children each touch one history. The other children stay as an entry of each other history,
-	/// below the entries that blocked them, and the group spans one history afterward. Any other spanning entry is refused, because its change
-	/// cannot be cut.
+	/// It is available for a group whose children touch this history alone. The other children stay as an entry of each other history,
+	/// below the entries that blocked them, and a child that touches several histories keeps them together. A child that ties this history
+	/// to another is refused, and so is any other spanning entry, because its change cannot be cut.
 	/// </remarks>
 	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>
 		_tracker.RunAsync(history: this, redo: false, hereOnly: true, cancellationToken);
