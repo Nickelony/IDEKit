@@ -56,7 +56,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		provider.OpenDocument(TestDocumentUris.Of(filePath), TypeErrorSource);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == TypeErrorCode),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the project to load and the server to report the seeded type error through pull diagnostics.",
@@ -89,7 +89,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		provider.OpenDocument(TestDocumentUris.Of(filePath), TypeErrorSource);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == TypeErrorCode),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the server to accept the change annotation capability and report the seeded type error.",
@@ -120,7 +120,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Unnecessary)) && reported.Any(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Deprecated)),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the project to load and the server to tag the unused using as unnecessary and the obsolete call as deprecated.",
@@ -160,7 +160,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		provider.OpenDocument(TestDocumentUris.Of(csharpPath), TypeErrorSource);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(csharpPath)).Diagnostics),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(csharpPath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == TypeErrorCode),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the project to load and the server to report the seeded type error of the C# document.",
@@ -313,7 +313,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		// The server derives its quick fixes from the diagnostics of the request, which the provider reads from the diagnostics it cached.
 		await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == UnusedVariableCode),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the project to load and the server to report the unused variable.",
@@ -371,7 +371,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		provider.OpenDocument(TestDocumentUris.Of(filePath), TypeAndSyntaxErrorSource);
 
 		await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == SyntaxErrorCode),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the server to start and to report the seeded syntax error without a project.",
@@ -379,7 +379,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		);
 
 		bool typeErrorReported = await TestPolling.ForConditionAsync(
-			() => provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics.Any(diagnostic => diagnostic.Code == TypeErrorCode),
+			() => provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics.Any(diagnostic => diagnostic.Code == TypeErrorCode),
 			s_noProjectWindow
 		);
 
@@ -456,7 +456,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
-			action: () => Task.FromResult(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics),
+			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics),
 			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Code == SyntaxErrorCode),
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the server to report the seeded syntax error.",

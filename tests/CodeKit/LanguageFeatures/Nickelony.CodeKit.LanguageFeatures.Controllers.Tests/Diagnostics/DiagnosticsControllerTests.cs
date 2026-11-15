@@ -640,7 +640,7 @@ public sealed class DiagnosticsControllerTests
 
 		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
 
-		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+		public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 		{
 			return new DiagnosticsSnapshot(
 				Current.TryGetValue(documentUri, out IReadOnlyList<Diagnostic>? diagnostics) ? diagnostics : [],

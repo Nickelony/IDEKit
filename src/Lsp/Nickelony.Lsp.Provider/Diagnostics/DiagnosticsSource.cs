@@ -97,7 +97,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	}
 
 	/// <inheritdoc/>
-	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 	{
 		if (_context.Disposal.IsDisposed)
 			return DiagnosticsSnapshot.Empty;
@@ -105,7 +105,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		if (!_context.AcceptsDocument(documentUri, "Diagnostics read"))
 			return DiagnosticsSnapshot.Empty;
 
-		return _context.Documents.GetDiagnosticsSnapshot(documentUri);
+		return _context.Documents.GetDiagnostics(documentUri);
 	}
 
 	/// <summary>Queues a pull-diagnostics request for a document that was synchronized or reopened.</summary>
@@ -149,7 +149,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// <param name="documentUri">The URI the document is renamed to.</param>
 	public void RaiseUpdatedForRename(DocumentUri documentUri)
 	{
-		DiagnosticsSnapshot cached = _context.Documents.GetDiagnosticsSnapshot(documentUri);
+		DiagnosticsSnapshot cached = _context.Documents.GetDiagnostics(documentUri);
 		_events.RaiseDiagnosticsUpdated(_context.Documents.GetHostDocumentUri(documentUri), cached.Diagnostics, cached.Version);
 	}
 

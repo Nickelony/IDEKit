@@ -533,7 +533,7 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.AreEqual(TestProviders.MissingClientFailureMessage, failures[0].Message);
 
 		// A missing client never tracks a document, so no diagnostics are attributed to the requested path.
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics);
 	}
 
 	[TestMethod]
@@ -572,11 +572,11 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.AreEqual(LocalPath.Normalize(s_filePath), updates[0].FilePath);
 		Assert.AreEqual(3, updates[0].DiagnosticCount);
 
-		Assert.AreSequenceEqual(["two", "one", "three"], [.. provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics.Select(static diagnostic => diagnostic.Message)]);
+		Assert.AreSequenceEqual(["two", "one", "three"], [.. provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Select(static diagnostic => diagnostic.Message)]);
 
 		client.PublishDiagnostics(new PublishDiagnosticsParams(new Uri(untrackedFilePath).AbsoluteUri, null, []));
 
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(untrackedFilePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(untrackedFilePath)).Diagnostics);
 	}
 
 	[TestMethod]
@@ -607,7 +607,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		// The provider handles a published payload on the thread that raised the event, so the raise has returned with nothing delivered.
 		Assert.AreEqual(0, updateCount);
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics);
 	}
 
 	[TestMethod]
@@ -1009,7 +1009,7 @@ public sealed class LanguageServerFeatureProviderTests
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsEmpty(client.GetSentMethodNames());
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics);
 	}
 
 	private static DiagnosticPayload CreateDiagnosticPayload(Protocol.DiagnosticSeverity severity, string message) =>

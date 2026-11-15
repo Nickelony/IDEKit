@@ -122,7 +122,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		client.PublishDiagnostics(Publish(UnopenedUri, (1, 6, "Unused local `unused`.")));
 
 		Assert.HasCount(updatesWhileOpen, updates);
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 	}
 
 	[TestMethod]

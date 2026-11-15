@@ -193,7 +193,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 			CreateDiagnostics(filePath: TestPaths.Script("renamed.test"), version: 1, startCharacter: 6, endCharacter: 11, message: "Warning.")
 		);
 
-		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnosticsSnapshot(newDocumentUri).Diagnostics;
+		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(newDocumentUri).Diagnostics;
 		Assert.HasCount(1, diagnostics);
 	}
 

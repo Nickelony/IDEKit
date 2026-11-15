@@ -66,10 +66,10 @@ public sealed partial class LanguageServerFeatureProvider
 	/// the host stated no version for. The diagnostics and the version come from one read, and <see cref="DiagnosticsUpdated"/> carries
 	/// the same version.
 	/// </remarks>
-	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		return Composition.DiagnosticsSource.GetDiagnosticsSnapshot(documentUri);
+		return Composition.DiagnosticsSource.GetDiagnostics(documentUri);
 	}
 
 	/// <inheritdoc/>

@@ -14,7 +14,7 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 	/// <remarks>
 	/// The diagnostics and their version come from one read of the cache under the tracker's lock, so they always belong together.
 	/// </remarks>
-	internal static DiagnosticsSnapshot GetDiagnosticsSnapshot(this MirroredDocumentTracker documents, DocumentUri documentUri)
+	internal static DiagnosticsSnapshot GetDiagnostics(this MirroredDocumentTracker documents, DocumentUri documentUri)
 	{
 		return documents.ReadPayload<DiagnosticsPayloadCache, DiagnosticsSnapshot>(
 			documentUri,

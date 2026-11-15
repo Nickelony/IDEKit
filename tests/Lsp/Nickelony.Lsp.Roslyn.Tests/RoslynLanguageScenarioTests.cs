@@ -169,7 +169,7 @@ public sealed class RoslynLanguageScenarioTests
 
 		Assert.AreEqual(0, completions.Count);
 
-		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics;
+		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics;
 
 		Assert.AreEqual(0, diagnostics.Count);
 	}

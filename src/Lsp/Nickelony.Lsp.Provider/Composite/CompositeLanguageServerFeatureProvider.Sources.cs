@@ -16,7 +16,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The event carries the diagnostics that every member that serves the document holds, in member order, not only those of the member
-	/// that raised it, and the version that <see cref="GetDiagnosticsSnapshot"/> describes.
+	/// that raised it, and the version that <see cref="GetDiagnostics"/> describes.
 	/// </remarks>
 	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
@@ -39,11 +39,11 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// because a member that computed its set for older text makes the merged set describe that text too; it is <see langword="null"/> when a member
 	/// that holds diagnostics states none. A member that holds no diagnostics and states no version says nothing about the text.
 	/// </remarks>
-	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
-		List<DiagnosticsSnapshot> snapshots = [.. _set.Targets(documentUri, offers: null).Select(member => member.GetDiagnosticsSnapshot(documentUri))];
+		List<DiagnosticsSnapshot> snapshots = [.. _set.Targets(documentUri, offers: null).Select(member => member.GetDiagnostics(documentUri))];
 
 		return new DiagnosticsSnapshot([.. snapshots.SelectMany(snapshot => snapshot.Diagnostics)], MergeVersions(snapshots));
 	}
@@ -135,7 +135,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			}
 			else if (_set.Serves(member, eventArgs.DocumentUri))
 			{
-				DiagnosticsSnapshot snapshot = member.GetDiagnosticsSnapshot(eventArgs.DocumentUri);
+				DiagnosticsSnapshot snapshot = member.GetDiagnostics(eventArgs.DocumentUri);
 
 				merged.AddRange(snapshot.Diagnostics);
 				snapshots.Add(snapshot);

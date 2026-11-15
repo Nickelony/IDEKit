@@ -336,7 +336,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSou
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.DiagnosticsUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs!>?
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.GetDiagnosticsSnapshot(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsSnapshot!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.GetDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsSnapshot!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.HandleProjectChanged() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.ProjectDiagnosticsSource(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks hooks, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identity, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks

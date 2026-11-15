@@ -287,11 +287,11 @@ public sealed class DiagnosticsSourceTests
 		Assert.AreEqual("untitled:Untitled-1", eventArguments.DocumentUri.ToString());
 		Assert.IsNull(eventArguments.DocumentUri.LocalPath);
 		Assert.AreEqual("untitled warning", Assert.ContainsSingle(eventArguments.Diagnostics).Message);
-		Assert.AreEqual("untitled warning", Assert.ContainsSingle(source.GetDiagnosticsSnapshot(TestDocumentUris.NonFile).Diagnostics).Message);
+		Assert.AreEqual("untitled warning", Assert.ContainsSingle(source.GetDiagnostics(TestDocumentUris.NonFile).Diagnostics).Message);
 	}
 
 	[TestMethod]
-	public void GetDiagnosticsSnapshot_ReadsTheTrackedDiagnosticsOfTheNormalizedPath()
+	public void GetDiagnostics_ReadsTheTrackedDiagnosticsOfTheNormalizedPath()
 	{
 		using var fixture = new SynchronizerTestHost();
 
@@ -303,23 +303,23 @@ public sealed class DiagnosticsSourceTests
 		// A raw path that normalizes to the tracked one reads the same cache.
 		Assert.AreEqual(
 			"message",
-			Assert.ContainsSingle(source.GetDiagnosticsSnapshot(TestDocumentUris.Of(Path.Combine(Path.GetDirectoryName(filePath)!, ".", "a.lua"))).Diagnostics).Message
+			Assert.ContainsSingle(source.GetDiagnostics(TestDocumentUris.Of(Path.Combine(Path.GetDirectoryName(filePath)!, ".", "a.lua"))).Diagnostics).Message
 		);
 	}
 
 	[TestMethod]
-	public void GetDiagnosticsSnapshot_ForADocumentThatIsNoFileOrAClosedProvider_ReturnsAnEmptySet()
+	public void GetDiagnostics_ForADocumentThatIsNoFileOrAClosedProvider_ReturnsAnEmptySet()
 	{
 		using var fixture = new SynchronizerTestHost();
 		DiagnosticsSource source = CreateSource(fixture);
 
 		StoreDiagnostic(fixture, TestPaths.Script("a.lua"));
 
-		Assert.IsEmpty(source.GetDiagnosticsSnapshot(TestDocumentUris.NonFile).Diagnostics);
+		Assert.IsEmpty(source.GetDiagnostics(TestDocumentUris.NonFile).Diagnostics);
 
 		fixture.Disposal.Signal();
 
-		Assert.IsEmpty(source.GetDiagnosticsSnapshot(TestDocumentUris.Of(TestPaths.Script("a.lua"))).Diagnostics);
+		Assert.IsEmpty(source.GetDiagnostics(TestDocumentUris.Of(TestPaths.Script("a.lua"))).Diagnostics);
 	}
 
 	[TestMethod]

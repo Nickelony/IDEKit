@@ -44,7 +44,7 @@ public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 		firstClient.PublishDiagnostics(Published(path, "From the first server."));
 		secondClient.PublishDiagnostics(Published(path, "From the second server."));
 
-		Assert.AreSequenceEqual(["From the first server.", "From the second server."], composite.GetDiagnosticsSnapshot(document).Diagnostics.Select(diagnostic => diagnostic.Message));
+		Assert.AreSequenceEqual(["From the first server.", "From the second server."], composite.GetDiagnostics(document).Diagnostics.Select(diagnostic => diagnostic.Message));
 
 		await TestPolling.UntilAsync(() => LastUpdateMessages(updates).Length == 2, TestPolling.DefaultTimeout, "The composite never announced the diagnostics of both servers.");
 
@@ -91,7 +91,7 @@ public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 
 		Assert.AreEqual("beta", Assert.ContainsSingle(items).Label);
 		Assert.AreEqual("From the second server.", hover?.Content.Value);
-		Assert.AreEqual("From the second server.", Assert.ContainsSingle(composite.GetDiagnosticsSnapshot(document).Diagnostics).Message);
+		Assert.AreEqual("From the second server.", Assert.ContainsSingle(composite.GetDiagnostics(document).Diagnostics).Message);
 		Assert.AreEqual(0, silentClient.GetSentMethodCount("textDocument/completion"));
 	}
 

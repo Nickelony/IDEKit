@@ -23,12 +23,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// </para>
 /// <para>
 /// The identity policy of the host decides which URIs of the analysis result name one document: the source adds up their diagnostics
-/// under the first spelling, and <see cref="GetDiagnosticsSnapshot"/> finds a document by any spelling the policy treats as equal.
+/// under the first spelling, and <see cref="GetDiagnostics"/> finds a document by any spelling the policy treats as equal.
 /// </para>
 /// <para>
 /// A change that a subscriber reports during a raise takes effect from the next analysis,
 /// and the rest of the current raise still happens. Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
-/// and <see cref="Dispose"/> from it. <see cref="GetDiagnosticsSnapshot"/> and the event subscription are safe from any thread.
+/// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/> and the event subscription are safe from any thread.
 /// </para>
 /// </remarks>
 public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisposable, IAsyncDisposable
@@ -105,7 +105,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	/// <remarks>
 	/// The set states no version, because an analysis of the project numbers no text.
 	/// </remarks>
-	public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 

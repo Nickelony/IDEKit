@@ -37,5 +37,5 @@ public interface IDiagnosticsSource
 	/// The diagnostics and the version are one read, so they always belong together. A source whose producer numbers no text states
 	/// a <see langword="null"/> version.
 	/// </remarks>
-	DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri);
+	DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri);
 }

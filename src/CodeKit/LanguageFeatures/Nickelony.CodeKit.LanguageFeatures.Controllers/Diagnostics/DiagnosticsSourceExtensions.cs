@@ -27,7 +27,7 @@ public static class DiagnosticsSourceExtensions
 	/// <paramref name="dispatcher"/> or <paramref name="onChanged"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The first delivery reads <see cref="IDiagnosticsSource.GetDiagnosticsSnapshot"/>, so a second editor of an open document shows the diagnostics
+	/// The first delivery reads <see cref="IDiagnosticsSource.GetDiagnostics"/>, so a second editor of an open document shows the diagnostics
 	/// the source already published under the version it computed them for. A language-server provider names each document by the URI the host
 	/// opened it with, and the policy matches a path that differs only in case on a case-insensitive volume. A source whose current read throws
 	/// keeps no handler, and the exception reaches the caller.
@@ -59,7 +59,7 @@ public static class DiagnosticsSourceExtensions
 
 		try
 		{
-			DiagnosticsSnapshot current = source.GetDiagnosticsSnapshot(documentUri);
+			DiagnosticsSnapshot current = source.GetDiagnostics(documentUri);
 			subscription.Start(() => source.DiagnosticsUpdated -= Handler, (current.Diagnostics, current.Version));
 		}
 		catch

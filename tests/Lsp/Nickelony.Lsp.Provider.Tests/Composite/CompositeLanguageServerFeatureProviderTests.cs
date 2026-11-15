@@ -253,7 +253,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		Diagnostic held = Warning("held by the first");
 		Diagnostic raised = Warning("raised by the second");
 
-		StubFeatureProvider first = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([held], version: null));
+		StubFeatureProvider first = Member().Return("GetDiagnostics", new DiagnosticsSnapshot([held], version: null));
 		StubFeatureProvider second = Member();
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
@@ -281,7 +281,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		Diagnostic held = Warning("held by the first");
 		Diagnostic raised = Warning("raised by the second");
 
-		StubFeatureProvider first = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([held], version: 5));
+		StubFeatureProvider first = Member().Return("GetDiagnostics", new DiagnosticsSnapshot([held], version: 5));
 		StubFeatureProvider second = Member();
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
@@ -302,7 +302,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		Diagnostic held = Warning("held by the first");
 		Diagnostic raised = Warning("raised by the second");
 
-		StubFeatureProvider first = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([held], version: null));
+		StubFeatureProvider first = Member().Return("GetDiagnostics", new DiagnosticsSnapshot([held], version: null));
 		StubFeatureProvider second = Member();
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
@@ -332,28 +332,28 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public void GetDiagnosticsSnapshot_JoinsTheMembersAndNamesTheOldestVersion()
+	public void GetDiagnostics_JoinsTheMembersAndNamesTheOldestVersion()
 	{
 		Diagnostic fromFirst = Warning("from the first");
 		Diagnostic fromSecond = Warning("from the second");
 
-		StubFeatureProvider first = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([fromFirst], version: 9));
-		StubFeatureProvider second = Member().Return("GetDiagnosticsSnapshot", new DiagnosticsSnapshot([fromSecond], version: 6));
+		StubFeatureProvider first = Member().Return("GetDiagnostics", new DiagnosticsSnapshot([fromFirst], version: 9));
+		StubFeatureProvider second = Member().Return("GetDiagnostics", new DiagnosticsSnapshot([fromSecond], version: 6));
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		DiagnosticsSnapshot snapshot = composite.GetDiagnosticsSnapshot(s_document);
+		DiagnosticsSnapshot snapshot = composite.GetDiagnostics(s_document);
 
 		Assert.AreSequenceEqual([fromFirst, fromSecond], snapshot.Diagnostics);
 		Assert.AreEqual(6L, snapshot.Version);
 	}
 
 	[TestMethod]
-	public void GetDiagnosticsSnapshot_WithoutAnyDiagnostics_IsEmptyWithoutAVersion()
+	public void GetDiagnostics_WithoutAnyDiagnostics_IsEmptyWithoutAVersion()
 	{
 		using var composite = new CompositeLanguageServerFeatureProvider([Member(), Member()]);
 
-		DiagnosticsSnapshot snapshot = composite.GetDiagnosticsSnapshot(s_document);
+		DiagnosticsSnapshot snapshot = composite.GetDiagnostics(s_document);
 
 		Assert.IsEmpty(snapshot.Diagnostics);
 		Assert.IsNull(snapshot.Version);

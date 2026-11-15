@@ -132,7 +132,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(2, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.HasCount(2, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		await provider.GetCodeActionsAsync(
 			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
@@ -192,7 +192,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(2, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.HasCount(2, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		await provider.GetCodeActionsAsync(
 			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(1, 2)))),
@@ -275,7 +275,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		// The rule is closed: ranges that touch intersect, so a caret at either end of a diagnostic reaches it.
 		await provider.GetCodeActionsAsync(
@@ -333,7 +333,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		await provider.GetCodeActionsAsync(
 			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
@@ -388,7 +388,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		// The caller supplies newer text than the snapshot the diagnostics were parsed against. The
 		// request pipeline synchronizes the server to that newer text, so the cached positions would
@@ -542,7 +542,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 			)
 		);
 
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		await provider.GetCodeActionsAsync(
 			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),

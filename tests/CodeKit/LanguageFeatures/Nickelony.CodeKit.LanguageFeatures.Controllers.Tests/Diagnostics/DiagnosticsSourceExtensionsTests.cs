@@ -155,7 +155,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
 
-		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri)
+		public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 		{
 			if (ReadFailure is { } failure)
 				throw failure;

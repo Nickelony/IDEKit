@@ -640,7 +640,7 @@ reports. An unchanged pull report advances the stored result id only while the t
 the snapshot version.
 
 A payload that passed the fence describes the text of the snapshot it was parsed against, also when the server
-stated no version, so the event, the cached set and `GetDiagnosticsSnapshot` name the number the host gave
+stated no version, so the event, the cached set and `GetDiagnostics` name the number the host gave
 that text. The tracker stores the number with the entries under its lock, because the history of tracked
 versions is bounded and a read after more edits could not map the tracked version again. A text the host gave
 no number states none. The composite names the oldest number of its members, because a member that computed

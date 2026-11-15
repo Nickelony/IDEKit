@@ -177,7 +177,7 @@ using var provider = new LanguageServerFeatureProvider(
 The provider implements `ILanguageServerFeatureProvider` end to end, which includes the diagnostics and
 semantic-token sources:
 
-- The lifecycle and cached reads cover `IsAvailable`, `GetDiagnosticsSnapshot`, `GetSemanticTokens`.
+- The lifecycle and cached reads cover `IsAvailable`, `GetDiagnostics`, `GetSemanticTokens`.
 - The payload events cover `DiagnosticsUpdated`, `SemanticTokensUpdated`, `CapabilitiesChanged`,
   `StartupFailed`, `WorkspaceFileWatchFailed`.
 - The document lifecycle of `IDocumentSynchronizationTarget` covers `OpenDocument`, `UpdateDocument`, `CloseDocument`,

@@ -37,7 +37,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 			.ConfigureAwait(false);
 
 		Assert.AreSame(publishedDiagnostics.Task, firstCompletedTask);
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		// A server that fixed the problem publishes an empty list; the cache clears and the empty update
 		// is announced so consumers can drop the squiggles.
@@ -51,7 +51,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		Assert.AreSame(clearedDiagnostics.Task, clearedCompletedTask);
 		Assert.IsEmpty(await clearedDiagnostics.Task.ConfigureAwait(false));
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 	}
 
 	[TestMethod]
@@ -86,16 +86,16 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 12, message: "Stale warning."));
 
 		Assert.AreEqual(0, diagnosticsUpdatedCount);
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 3, startCharacter: 6, endCharacter: 12, message: "Future warning."));
 
 		Assert.AreEqual(0, diagnosticsUpdatedCount);
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 2, startCharacter: 6, endCharacter: 12, message: "Current warning."));
 
-		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics;
+		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics;
 
 		Assert.AreEqual(1, diagnosticsUpdatedCount);
 		Assert.HasCount(1, diagnostics);
@@ -122,7 +122,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		Assert.AreEqual(40L, Assert.ContainsSingle(announced));
 
-		DiagnosticsSnapshot read = provider.GetDiagnosticsSnapshot(documentUri);
+		DiagnosticsSnapshot read = provider.GetDiagnostics(documentUri);
 
 		Assert.HasCount(1, read.Diagnostics);
 		Assert.AreEqual(40L, read.Version);
@@ -131,12 +131,12 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		provider.UpdateDocument(documentUri, "local value = 12", documentVersion: 41);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
 
-		Assert.AreEqual(40L, provider.GetDiagnosticsSnapshot(documentUri).Version);
+		Assert.AreEqual(40L, provider.GetDiagnostics(documentUri).Version);
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 2, startCharacter: 6, endCharacter: 11, message: "Warning for the second text."));
 
 		Assert.AreSequenceEqual(new long?[] { 40, 41 }, [.. announced]);
-		Assert.AreEqual(41L, provider.GetDiagnosticsSnapshot(documentUri).Version);
+		Assert.AreEqual(41L, provider.GetDiagnostics(documentUri).Version);
 	}
 
 	[TestMethod]
@@ -157,7 +157,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: null, startCharacter: 6, endCharacter: 11, message: "Unnumbered warning."));
 
 		Assert.AreEqual(40L, Assert.ContainsSingle(announced));
-		Assert.AreEqual(40L, provider.GetDiagnosticsSnapshot(documentUri).Version);
+		Assert.AreEqual(40L, provider.GetDiagnostics(documentUri).Version);
 	}
 
 	[TestMethod]
@@ -178,17 +178,17 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Warning."));
 
 		Assert.IsNull(Assert.ContainsSingle(announced));
-		Assert.IsNull(provider.GetDiagnosticsSnapshot(documentUri).Version);
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(documentUri).Diagnostics);
+		Assert.IsNull(provider.GetDiagnostics(documentUri).Version);
+		Assert.HasCount(1, provider.GetDiagnostics(documentUri).Diagnostics);
 	}
 
 	[TestMethod]
-	public void GetDiagnosticsSnapshot_BeforeAnyDiagnosticsArrive_IsEmptyWithoutAVersion()
+	public void GetDiagnostics_BeforeAnyDiagnosticsArrive_IsEmptyWithoutAVersion()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
-		DiagnosticsSnapshot read = provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(TestPaths.Script("test.test")));
+		DiagnosticsSnapshot read = provider.GetDiagnostics(TestDocumentUris.Of(TestPaths.Script("test.test")));
 
 		Assert.IsEmpty(read.Diagnostics);
 		Assert.IsNull(read.Version);
@@ -218,7 +218,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: null, startCharacter: 6, endCharacter: 11, message: "Fallback warning."));
 
-		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(filePath)).Diagnostics;
+		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics;
 
 		Assert.AreEqual(1, diagnosticsUpdatedCount);
 		Assert.HasCount(1, diagnostics);

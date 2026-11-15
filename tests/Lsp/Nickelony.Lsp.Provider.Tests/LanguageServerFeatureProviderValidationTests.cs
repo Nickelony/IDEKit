@@ -193,7 +193,7 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		Assert.IsFalse(provider.IsAvailable);
 		Assert.AreEqual(LanguageServerFeatureProviderCapabilities.None, provider.Capabilities);
 
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(s_filePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics);
 		Assert.AreEqual(0, client.StartCallCount, "Reading cached diagnostics must not start the language server.");
 	}
 
@@ -203,7 +203,7 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.NonFile).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.NonFile).Diagnostics);
 		provider.OpenDocument(TestDocumentUris.NonFile, Content);
 		provider.UpdateDocument(TestDocumentUris.NonFile, Content);
 		provider.SaveDocument(TestDocumentUris.NonFile);

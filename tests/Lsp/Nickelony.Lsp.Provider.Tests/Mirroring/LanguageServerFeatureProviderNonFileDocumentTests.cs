@@ -166,8 +166,8 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 
 		Assert.AreEqual("untitled:Untitled-1", eventArguments.DocumentUri.ToString());
 		Assert.AreEqual("tracked warning", Assert.ContainsSingle(eventArguments.Diagnostics).Message);
-		Assert.AreEqual("tracked warning", Assert.ContainsSingle(provider.GetDiagnosticsSnapshot(s_untitled).Diagnostics).Message);
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(s_otherUntitled).Diagnostics);
+		Assert.AreEqual("tracked warning", Assert.ContainsSingle(provider.GetDiagnostics(s_untitled).Diagnostics).Message);
+		Assert.IsEmpty(provider.GetDiagnostics(s_otherUntitled).Diagnostics);
 	}
 
 	[TestMethod]

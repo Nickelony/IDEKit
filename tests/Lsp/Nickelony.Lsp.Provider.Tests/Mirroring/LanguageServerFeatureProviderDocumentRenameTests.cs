@@ -47,7 +47,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 			CreateDiagnostics(filePath: oldFilePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning.")
 		);
 
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(oldFilePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)).Diagnostics);
 		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
 
 		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), content);
@@ -71,9 +71,9 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		Assert.AreEqual(6, renamedTokens[0].Range.Offset);
 		Assert.AreEqual("variable", renamedTokens[0].Type);
 
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(oldFilePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)).Diagnostics);
 		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(newFilePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(newFilePath)).Diagnostics);
 		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(newFilePath)).Tokens);
 
 		Assert.AreSequenceEqual(
@@ -123,7 +123,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 			CreateDiagnostics(filePath: oldFilePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning.")
 		);
 
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(oldFilePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)).Diagnostics);
 		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
 
 		provider.RenameDocument(TestDocumentUris.Of(oldFilePath), TestDocumentUris.Of(newFilePath), "local value = 2");
@@ -150,9 +150,9 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 
 		Assert.AreSame(refreshedTokensUpdated.Task, refreshedCompletedTask);
 
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(oldFilePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)).Diagnostics);
 		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
-		Assert.IsEmpty(provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(newFilePath)).Diagnostics);
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(newFilePath)).Diagnostics);
 		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(newFilePath)).Tokens);
 	}
 
@@ -281,7 +281,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 			CreateDiagnostics(filePath: oldFilePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning.")
 		);
 
-		Assert.HasCount(1, provider.GetDiagnosticsSnapshot(TestDocumentUris.Of(oldFilePath)).Diagnostics);
+		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)).Diagnostics);
 
 		client.BlockNextOpenNotification();
 

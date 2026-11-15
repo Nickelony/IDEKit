@@ -166,7 +166,7 @@ public sealed class DiagnosticsContextSourceTests
 	{
 		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
-		public DiagnosticsSnapshot GetDiagnosticsSnapshot(DocumentUri documentUri) => DiagnosticsSnapshot.Empty;
+		public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri) => DiagnosticsSnapshot.Empty;
 
 		internal void Raise(IReadOnlyList<Diagnostic> diagnostics) =>
 			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(s_uri, diagnostics, version: null));
