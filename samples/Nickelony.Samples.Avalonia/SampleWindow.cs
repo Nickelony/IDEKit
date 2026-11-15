@@ -414,6 +414,18 @@ internal sealed class SampleWindow : Window
 			}
 		};
 
+		// Edit > Undo and Redo act on the explorer while it has the keyboard focus, and on the document of the focused editor otherwise.
+		_explorer.PropertyChanged += (_, e) =>
+		{
+			if (e.Property != InputElement.IsKeyboardFocusWithinProperty)
+				return;
+
+			if (e.NewValue is true)
+				Workbench.Tabs.IsExplorerFocused = true;
+			else if (!IsInMenu(TopLevel.GetTopLevel(_explorer)?.FocusManager?.GetFocusedElement() as Visual))
+				Workbench.Tabs.IsExplorerFocused = false;
+		};
+
 		// The key bindings see every stroke of the window first, so a shortcut works in the explorer and the lists too.
 		Workbench.Commands.KeyBindings.RepeatGate = new KeyRepeatGate(this);
 		AddHandler(KeyDownEvent, (_, e) => e.Handled |= Workbench.Commands.KeyBindings.HandleKeyDown(e), RoutingStrategies.Tunnel);
@@ -713,7 +725,11 @@ internal sealed class SampleWindow : Window
 			pane.View.DirtyChanged += (_, _) => _dock.Refresh();
 
 			// Every group shows a selected tab, so a click into the editor of another group makes its pane the active one.
-			pane.Editor.TextArea.GotFocus += (_, _) => Workbench.Tabs.ActivePane = pane;
+			pane.Editor.TextArea.GotFocus += (_, _) =>
+			{
+				Workbench.Tabs.ActivePane = pane;
+				Workbench.Tabs.IsExplorerFocused = false;
+			};
 
 			return content;
 		}
@@ -906,6 +922,9 @@ internal sealed class SampleWindow : Window
 			Workbench.StatusBar.Report($"Failed: {exception.Message}");
 		}
 	}
+
+	// A menu that opens takes the keyboard focus while it is open, and the command it runs belongs to the part that had the focus before.
+	private static bool IsInMenu(Visual? element) => element?.GetSelfAndVisualAncestors().Any(static node => node is MenuItem or MenuBase) == true;
 
 	private async Task UndoExplorerAsync(bool redo)
 	{

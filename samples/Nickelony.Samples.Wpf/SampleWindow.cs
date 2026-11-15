@@ -405,6 +405,15 @@ internal sealed class SampleWindow : Window
 			}
 		};
 
+		// Edit > Undo and Redo act on the explorer while it has the keyboard focus, and on the document of the focused editor otherwise.
+		_explorer.IsKeyboardFocusWithinChanged += (_, e) =>
+		{
+			if (e.NewValue is true)
+				Workbench.Tabs.IsExplorerFocused = true;
+			else if (!IsInMenu(Keyboard.FocusedElement as DependencyObject))
+				Workbench.Tabs.IsExplorerFocused = false;
+		};
+
 		// The key bindings see every stroke of the window first, so a shortcut works in the explorer and the lists too.
 		PreviewKeyDown += (_, e) => e.Handled |= Workbench.Commands.KeyBindings.HandleKeyDown(e);
 
@@ -824,7 +833,11 @@ internal sealed class SampleWindow : Window
 			pane.View.DirtyChanged += (_, _) => _dock.Refresh();
 
 			// Every group shows a selected tab, so a click into the editor of another group makes its pane the active one.
-			pane.Editor.TextArea.GotKeyboardFocus += (_, _) => Workbench.Tabs.ActivePane = pane;
+			pane.Editor.TextArea.GotKeyboardFocus += (_, _) =>
+			{
+				Workbench.Tabs.ActivePane = pane;
+				Workbench.Tabs.IsExplorerFocused = false;
+			};
 
 			return content;
 		}
@@ -1070,6 +1083,18 @@ internal sealed class SampleWindow : Window
 		{
 			Workbench.StatusBar.Report($"Failed: {exception.Message}");
 		}
+	}
+
+	// A menu that opens takes the keyboard focus while it is open, and the command it runs belongs to the part that had the focus before.
+	private static bool IsInMenu(DependencyObject? element)
+	{
+		for (DependencyObject? node = element; node is not null; node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
+		{
+			if (node is Menu or System.Windows.Controls.ContextMenu or MenuItem)
+				return true;
+		}
+
+		return false;
 	}
 
 	private async Task UndoExplorerAsync(bool redo)
@@ -1325,6 +1350,9 @@ internal sealed class SampleWindow : Window
 
 	/// <summary>The saved layouts and the commands that save, switch and delete them, which the window lists each time the menu opens.</summary>
 	internal SampleDockState DockState => _dockState;
+
+	/// <summary>The list of the explorer, which a test focuses.</summary>
+	internal TreeListView ExplorerView => _explorer;
 
 	// The menu is the window's: the store of layouts keeps the names and the state, and the menu lists them and runs the four things a person does.
 	/// <summary>The Layout menu, which a test opens.</summary>

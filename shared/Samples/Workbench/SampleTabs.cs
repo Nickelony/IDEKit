@@ -13,6 +13,7 @@ using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Theming;
+using Nickelony.Toolkit.Undo;
 #if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
@@ -59,6 +60,7 @@ internal sealed class SampleTabs : IDisposable
 	private readonly Dictionary<SamplePane, EditorUndoRecorder> _recorders = [];
 
 	private SamplePane? _activePane;
+	private bool _isExplorerFocused;
 	private int _viewCount;
 
 	// The built-in themes, and the themes that the import command read since.
@@ -175,6 +177,24 @@ internal sealed class SampleTabs : IDisposable
 			// The layout holds the tab that is shown, and its change moves the active pane, so an activation of an active pane changes nothing.
 			if (value is not null && TabOf(value) is { } tab)
 				Layout.Activate(tab);
+		}
+	}
+
+	/// <summary>
+	/// Whether the keyboard focus is in the file explorer, which makes the history of the tree the one that the undo and redo commands act on;
+	/// otherwise, they act on the history of the document of <see cref="ActivePane"/>.
+	/// </summary>
+	/// <remarks>The window sets it when the focus enters or leaves the explorer.</remarks>
+	internal bool IsExplorerFocused
+	{
+		get => _isExplorerFocused;
+		set
+		{
+			if (_isExplorerFocused == value)
+				return;
+
+			_isExplorerFocused = value;
+			UpdateActiveHistory();
 		}
 	}
 
@@ -905,13 +925,23 @@ internal sealed class SampleTabs : IDisposable
 		_activePane = shown;
 		_panels.Follow(shown);
 
-		// The undo and redo commands act on the history of the pane that has the focus.
-		_documents.Undo.Tracker.ActiveHistory = shown is null ? null : _documents.Undo.GetHistory(SampleDocuments.UriOf(shown.FilePath));
+		UpdateActiveHistory();
 
 		// A tab the person chose is a place they went to, whether or not its editor took the keyboard focus.
 		History.HandleActivated(shown);
 
 		ActivePaneChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	// The undo and redo commands act on the history of the part that has the keyboard focus: the explorer, or else the document of the shown pane.
+	private void UpdateActiveHistory()
+	{
+		UndoTracker tracker = _documents.Undo.Tracker;
+
+		if (IsExplorerFocused && tracker.TryGetHistory(SampleExplorer.HistoryKey, out UndoHistory? explorer))
+			tracker.ActiveHistory = explorer;
+		else
+			tracker.ActiveHistory = _activePane is null ? null : _documents.Undo.GetHistory(SampleDocuments.UriOf(_activePane.FilePath));
 	}
 
 	private SamplePane CreatePane(string path, string text, int instance)

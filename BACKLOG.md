@@ -158,19 +158,6 @@ Done when:
 - Each run, page and readme that the reports list past an aim has been read, and each one left past its aim
   holds only facts that its signature and its guide do not carry.
 
-### UNDO-11 - Make Edit > Undo of the sample follow the focus into the file explorer
-**Value 45 · S · feature · Nickelony.Samples**
-
-The sample sets `UndoTracker.ActiveHistory` only when its shown tab changes, so Edit > Undo and Redo act on the
-history of the document and do nothing while the file explorer has the focus, although Ctrl+Z in the explorer undoes
-the tree operation through the handler of the explorer. The comment at the assignment says the commands act on the
-history of the pane with the focus, which the code does not do. The explorer's history joins the tracker under its own
-key, and the focus of the explorer makes it the active history, as the focus of a tab makes the history of its
-document active.
-
-Done when Edit > Undo and Redo undo and redo a file operation after the focus moves to the explorer, return to the
-document after the focus moves back, and a test pins both, in each sample head.
-
 ### REPO-11 - Check the nuget.org links after publication
 **Value 40 · S · docs · Repository**
 
