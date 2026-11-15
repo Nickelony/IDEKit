@@ -239,20 +239,6 @@ Done when a WASD chord bound by position fires on the same keys under QWERTY, AZ
 simulate each layout, the settings round-trip the text form, the detector reports a conflict that one layout
 causes, and both samples bind a positional chord.
 
-### WS-68 - Hold a change back until the changed file can be read
-**Value 60 · M · feature · Nickelony.Toolkit.FileWatching**
-
-`Nickelony.Toolkit.FileWatching` debounces and coalesces changes and retries a failed dispatch, but it reports a
-change as soon as the debounce ends, while the program that saves the file may still hold it open. Tomb Editor's
-`FileSystemWatcherManager` (`TombLib/TombLib/Utils/FileSystemWatcherManager.cs`) probes the file for a sharing or
-lock violation after the change, waits between a lower and an upper bound, retries, and requeues the object, so a
-texture saved by a paint program reloads once and complete. An option of the watcher holds a change back until
-the file opens for reading or the wait runs out, and reports a file that stays locked as its own outcome. The
-probe follows the sharing-violation retry of `Nickelony.Toolkit.AtomicFiles`.
-
-Done when a test that holds a file open without sharing sees its change reported once after the handle closes, a
-file that stays locked past the wait reports as locked, and the default of the option keeps today's timing.
-
 ### EDITOR-233 - Mark invisible and bidirectional control characters
 **Value 60 · M · feature · Nickelony.CodeKit.Editor and the editor bindings**
 

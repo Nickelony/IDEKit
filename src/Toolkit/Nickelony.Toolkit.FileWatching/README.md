@@ -45,6 +45,7 @@ snapshot shows were missed, so a host that watches for the life of a window take
 
 - **Bursts coalesce.** Changes close together form one batch, and a sustained stream still dispatches periodically.
 - **A failed dispatch retries with backoff.** After the attempt limit the batch is dropped and the owner is told once, so it can replace the watcher.
+- **A saved file can wait for its writer.** A positive `FileWatcherOptions.MaxLockedFileWait` holds a change back until the file opens for reading, and a file that stays locked reaches `FileChangeBatch.LockedChanges`.
 - **Patterns are file-name filters.** A filter holds no directory separator, and the casing rule follows the `LocalPathComparisonPolicy` that the host passes.
 
 The [file watching guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md) owns the lifecycle, the recovery model and the limitations.

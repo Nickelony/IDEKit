@@ -19,7 +19,7 @@ public sealed class FileChangeDispatcherTests
 		private int _dispatchCount;
 		private volatile bool _isDisposed;
 
-		internal TestHost(int maxDispatchAttempts = 3)
+		internal TestHost(int maxDispatchAttempts = 3, TimeSpan? maxLockedFileWait = null)
 		{
 			Debouncer = new FileChangeDebouncer(
 				debounceDelay: s_retryBase,
@@ -37,13 +37,17 @@ public sealed class FileChangeDispatcherTests
 				OnRetriesExhausted,
 				rootFolderPath: "folder",
 				Logger,
-				lifetimeToken: _lifetime.Token
+				lifetimeToken: _lifetime.Token,
+				lockedFileGate: maxLockedFileWait is { } wait ? new LockedFileGate(wait, timeProvider: Time, isLocked: LockedPaths.Contains) : null
 			);
 		}
 
 		internal FakeTimeProvider Time { get; } = new();
 
 		internal RecordingLogger Logger { get; } = new();
+
+		/// <summary>The paths that the gate finds locked; a path leaves it when its file opens.</summary>
+		internal HashSet<string> LockedPaths { get; } = [];
 
 		internal FileChangeDebouncer Debouncer { get; }
 
@@ -507,5 +511,137 @@ public sealed class FileChangeDispatcherTests
 			static log => log.Contains("was interrupted before any pending change was drained", StringComparison.Ordinal),
 			fixture.Logger.Logs
 		);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_WithALockedFile_DeliversTheOthersAndTriesTheLockedOneAfterTheBaseDelay()
+	{
+		using var fixture = new TestHost(maxLockedFileWait: TimeSpan.FromSeconds(10));
+
+		fixture.LockedPaths.Add(s_path);
+
+		fixture.Queue(s_path);
+		fixture.Queue(s_otherPath);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		FileChangeBatch first = Assert.ContainsSingle(fixture.Batches);
+
+		Assert.AreEqual(new FileChange(s_otherPath, FileChangeKind.Changed), Assert.ContainsSingle(first.Entries));
+		Assert.IsFalse(fixture.Debouncer.IsEmpty);
+
+		// The locked file is still locked at the next pass, so nothing is delivered.
+		fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
+
+		Assert.AreEqual(1, fixture.DispatchCount);
+
+		fixture.LockedPaths.Clear();
+		fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
+
+		Assert.AreEqual(2, fixture.DispatchCount);
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[1].Entries));
+		Assert.IsTrue(fixture.Debouncer.IsEmpty);
+		Assert.IsEmpty(fixture.Exhausted);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_WithAFileThatStaysLocked_DeliversItAsLockedWhenTheWaitRunsOut()
+	{
+		using var fixture = new TestHost(maxLockedFileWait: TimeSpan.FromSeconds(1));
+
+		fixture.LockedPaths.Add(s_path);
+		fixture.Queue(s_path);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		Assert.AreEqual(0, fixture.DispatchCount);
+
+		for (int pass = 0; pass < 4; pass++)
+			fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
+
+		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
+
+		Assert.IsEmpty(batch.Entries);
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(batch.LockedChanges));
+		Assert.IsTrue(fixture.Debouncer.IsEmpty);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_WithALockedFile_NeverCountsTheHoldAsAFailure()
+	{
+		using var fixture = new TestHost(maxDispatchAttempts: 1, maxLockedFileWait: TimeSpan.FromSeconds(10));
+
+		fixture.LockedPaths.Add(s_path);
+		fixture.Queue(s_path);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		for (int pass = 0; pass < 3; pass++)
+			fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
+
+		Assert.AreEqual(0, fixture.DispatchCount);
+		Assert.IsEmpty(fixture.Exhausted);
+		Assert.IsFalse(fixture.Debouncer.IsEmpty);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_WhenAHeldFileIsDeleted_DeliversTheDeletionAtTheNextPass()
+	{
+		using var fixture = new TestHost(maxLockedFileWait: TimeSpan.FromSeconds(10));
+
+		fixture.LockedPaths.Add(s_path);
+		fixture.Queue(s_path);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		fixture.Queue(s_path, FileChangeKind.Deleted);
+		fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
+
+		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
+
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Deleted), Assert.ContainsSingle(batch.Entries));
+		Assert.IsEmpty(batch.LockedChanges);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_WhenTheDispatchFailsWhileAFileIsHeld_RetriesTheWholeBatchAndStillHoldsTheFile()
+	{
+		using var fixture = new TestHost(maxLockedFileWait: TimeSpan.FromSeconds(10));
+
+		fixture.Behavior = FailFirst(1);
+		fixture.LockedPaths.Add(s_path);
+
+		fixture.Queue(s_path);
+		fixture.Queue(s_otherPath);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
+
+		Assert.AreEqual(2, fixture.DispatchCount);
+		Assert.AreEqual(new FileChange(s_otherPath, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[1].Entries));
+		Assert.IsFalse(fixture.Debouncer.IsEmpty);
+
+		fixture.LockedPaths.Clear();
+		fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
+
+		Assert.AreEqual(3, fixture.DispatchCount);
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[2].Entries));
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_WithoutAGate_DeliversALockedFileAtOnce()
+	{
+		using var fixture = new TestHost();
+
+		fixture.LockedPaths.Add(s_path);
+		fixture.Queue(s_path);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
+
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(batch.Entries));
+		Assert.IsEmpty(batch.LockedChanges);
 	}
 }

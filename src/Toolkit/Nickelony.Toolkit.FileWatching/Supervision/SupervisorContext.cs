@@ -21,7 +21,7 @@ internal sealed class SupervisorContext
 	{
 		RootFolderPath = request.RootFolderPath;
 		DisplayName = request.DisplayName;
-		FileWatcherFactory = request.FileWatcherFactory ?? CreateStockWatcher(request.WatchSpecifications, logger);
+		FileWatcherFactory = request.FileWatcherFactory ?? CreateStockWatcher(request.WatchSpecifications, request.WatcherOptions, logger);
 		IsEnabled = hooks.IsEnabled;
 		IsOwnerDisposed = hooks.IsDisposed;
 		ReportFailure = hooks.ReportFailure;
@@ -76,7 +76,11 @@ internal sealed class SupervisorContext
 
 	internal IFileSnapshotTracker SnapshotTracker => _snapshotTracker.Value;
 
-	private static FileWatcherFactory CreateStockWatcher(IReadOnlyList<FileWatchSpecification> watchSpecifications, ILogger logger)
+	private static FileWatcherFactory CreateStockWatcher(
+		IReadOnlyList<FileWatchSpecification> watchSpecifications,
+		FileWatcherOptions? options,
+		ILogger logger
+	)
 	{
 		return (rootFolderPath, dispatchAsync, onWatcherFailed) =>
 			new FileWatcher(
@@ -85,7 +89,8 @@ internal sealed class SupervisorContext
 				watchSpecifications,
 				onWatcherFailed,
 				pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,
-				logger
+				logger,
+				options
 			);
 	}
 

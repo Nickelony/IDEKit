@@ -1,0 +1,207 @@
+namespace Nickelony.Toolkit.FileWatching.Tests;
+
+[TestClass]
+public sealed class LockedFileGateTests
+{
+	private static readonly TimeSpan s_maxWait = TimeSpan.FromSeconds(2);
+
+	private static readonly string s_first = Path.Combine(Path.GetTempPath(), "gate-tests", "first.ext");
+	private static readonly string s_second = Path.Combine(Path.GetTempPath(), "gate-tests", "second.ext");
+
+	private sealed class TestGate
+	{
+		internal TestGate() => Gate = new LockedFileGate(s_maxWait, timeProvider: Time, isLocked: path => LockedPaths.Contains(path));
+
+		internal FakeTimeProvider Time { get; } = new();
+
+		internal HashSet<string> LockedPaths { get; } = [];
+
+		internal LockedFileGate Gate { get; }
+
+		internal (FileChangeBatch Ready, FileChangeBatch Held) Split(params FileChange[] changes) => Gate.Split(new FileChangeBatch(changes));
+	}
+
+	private static FileChange Changed(string path) => new(path, FileChangeKind.Changed);
+
+	[TestMethod]
+	public void Split_WhenNoFileIsLocked_ReadiesEveryChange()
+	{
+		var host = new TestGate();
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first), new FileChange(s_second, FileChangeKind.Created));
+
+		Assert.AreEqual(2, ready.Count);
+		Assert.IsEmpty(ready.LockedChanges);
+		Assert.AreEqual(0, held.Count);
+	}
+
+	[TestMethod]
+	public void Split_WhenAFileIsLocked_HoldsItAndReadiesTheOthers()
+	{
+		var host = new TestGate();
+		host.LockedPaths.Add(s_first);
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first), Changed(s_second));
+
+		Assert.AreEqual(Changed(s_second), Assert.ContainsSingle(ready.Entries));
+		Assert.IsEmpty(ready.LockedChanges);
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(held.Entries));
+	}
+
+	[TestMethod]
+	public void Split_WhenTheFileOpensBeforeTheWaitRunsOut_ReadiesIt()
+	{
+		var host = new TestGate();
+		host.LockedPaths.Add(s_first);
+
+		host.Split(Changed(s_first));
+		host.Time.Advance(s_maxWait / 2);
+		host.LockedPaths.Clear();
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first));
+
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(ready.Entries));
+		Assert.IsEmpty(ready.LockedChanges);
+		Assert.AreEqual(0, held.Count);
+	}
+
+	[TestMethod]
+	public void Split_WhenTheFileStaysLockedForTheWholeWait_ReportsItAsLockedOnce()
+	{
+		var host = new TestGate();
+		host.LockedPaths.Add(s_first);
+
+		host.Split(Changed(s_first));
+		host.Time.Advance(s_maxWait - TimeSpan.FromMilliseconds(1));
+
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Entries));
+
+		host.Time.Advance(TimeSpan.FromMilliseconds(1));
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first));
+
+		Assert.AreEqual(0, ready.Count);
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(ready.LockedChanges));
+		Assert.AreEqual(0, held.Count);
+	}
+
+	[TestMethod]
+	public void Split_AfterAFileExpired_StartsANewWaitForItsNextChange()
+	{
+		var host = new TestGate();
+		host.LockedPaths.Add(s_first);
+
+		host.Split(Changed(s_first));
+		host.Time.Advance(s_maxWait);
+
+		Assert.ContainsSingle(host.Split(Changed(s_first)).Ready.LockedChanges);
+
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Entries));
+	}
+
+	[TestMethod]
+	public void Split_ForAChangeThatArrivesWhileTheFileIsHeld_DoesNotRestartTheWait()
+	{
+		var host = new TestGate();
+		host.LockedPaths.Add(s_first);
+
+		host.Split(Changed(s_first));
+		host.Time.Advance(s_maxWait - TimeSpan.FromMilliseconds(100));
+		host.Split(Changed(s_first));
+		host.Time.Advance(TimeSpan.FromMilliseconds(100));
+
+		Assert.ContainsSingle(host.Split(Changed(s_first)).Ready.LockedChanges);
+	}
+
+	[TestMethod]
+	public void Split_ForTheSamePathTwice_ProbesItOnceAndTreatsBothEntriesAlike()
+	{
+		int probes = 0;
+
+		var gate = new LockedFileGate(
+			s_maxWait,
+
+			isLocked: _ =>
+			{
+				probes++;
+				return true;
+			}
+		);
+
+		(FileChangeBatch ready, FileChangeBatch held) = gate.Split(
+			new FileChangeBatch([new FileChange(s_first, FileChangeKind.Deleted), Changed(s_first), Changed(s_first)])
+		);
+
+		Assert.AreEqual(1, probes);
+		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Entries));
+		Assert.AreEqual(2, held.Count);
+	}
+
+	[TestMethod]
+	public void Split_ForADeletedFile_NeverProbesItAndForgetsItsWait()
+	{
+		var host = new TestGate();
+		host.LockedPaths.Add(s_first);
+
+		host.Split(Changed(s_first));
+		host.Time.Advance(s_maxWait);
+
+		(FileChangeBatch ready, _) = host.Split(new FileChange(s_first, FileChangeKind.Deleted));
+
+		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Entries));
+
+		// The deletion cleared the wait, so a later change of a file that is locked again starts a new one.
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Entries));
+	}
+
+	[TestMethod]
+	public void Split_ForALockedChangeFollowedByADeletionOfTheSamePath_DropsTheChange()
+	{
+		var host = new TestGate();
+		host.LockedPaths.Add(s_first);
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first), new FileChange(s_first, FileChangeKind.Deleted));
+
+		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Entries));
+		Assert.IsEmpty(ready.LockedChanges);
+		Assert.AreEqual(0, held.Count);
+	}
+
+	[TestMethod]
+	public void Split_ForADeletionFollowedByALockedCreation_DeliversTheDeletionAndHoldsTheCreation()
+	{
+		var host = new TestGate();
+		host.LockedPaths.Add(s_first);
+
+		FileChange creation = new(s_first, FileChangeKind.Created);
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(new FileChange(s_first, FileChangeKind.Deleted), creation);
+
+		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Entries));
+		Assert.AreEqual(creation, Assert.ContainsSingle(held.Entries));
+	}
+
+	[TestMethod]
+	public void Split_UnderACaseInsensitivePolicy_TreatsPathsThatDifferInCaseAsOneFile()
+	{
+		var time = new FakeTimeProvider();
+		var gate = new LockedFileGate(maxWait: s_maxWait, pathComparison: LocalPathComparisonPolicy.CaseInsensitive, timeProvider: time, isLocked: _ => true);
+
+		gate.Split(new FileChangeBatch([Changed(s_first)]));
+		time.Advance(s_maxWait);
+
+		Assert.ContainsSingle(gate.Split(new FileChangeBatch([Changed(s_first.ToUpperInvariant())])).Ready.LockedChanges);
+	}
+
+	[TestMethod]
+	public void Split_UnderACaseSensitivePolicy_TreatsPathsThatDifferInCaseAsTwoFiles()
+	{
+		var time = new FakeTimeProvider();
+		var gate = new LockedFileGate(maxWait: s_maxWait, pathComparison: LocalPathComparisonPolicy.CaseSensitive, timeProvider: time, isLocked: _ => true);
+
+		gate.Split(new FileChangeBatch([Changed(s_first)]));
+		time.Advance(s_maxWait);
+
+		Assert.ContainsSingle(gate.Split(new FileChangeBatch([Changed(s_first.ToUpperInvariant())])).Held.Entries);
+	}
+}

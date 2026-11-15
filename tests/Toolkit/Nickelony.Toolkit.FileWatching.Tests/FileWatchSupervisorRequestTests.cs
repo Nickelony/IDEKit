@@ -191,5 +191,74 @@ public sealed class FileWatchSupervisorRequestTests
 			.ConfigureAwait(false);
 	}
 
+	[TestMethod]
+	[TestCategory(TestCategories.Integration)]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(120000, CooperativeCancellation = true)]
+	public async Task EnsureWatcherStartedAsync_WithWatcherOptions_HoldsBackTheChangeOfAFileThatAProgramStillHolds()
+	{
+		using var folder = new TemporaryDirectory("FileWatchSupervisorLocked_");
+
+		string root = LocalPath.Normalize(folder.Path);
+		string createdPath = System.IO.Path.Combine(root, "saving.test");
+
+		var dispatched = new List<FileChange>();
+
+		FileWatchSupervisorHooks hooks = new()
+		{
+			IsEnabled = static () => true,
+			IsDisposed = static () => false,
+			ReportFailure = static _ => { },
+
+			DispatchAsync = (_, batch, _) =>
+			{
+				lock (dispatched)
+					dispatched.AddRange(batch.Entries);
+
+				return Task.CompletedTask;
+			},
+		};
+
+		using var supervisor = new FileWatchSupervisor(
+			new FileWatchSupervisorRequest(
+				RootFolderPath: root,
+				DisplayName: "Test",
+				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
+				WatcherOptions: new FileWatcherOptions { DispatchDebounce = TimeSpan.FromMilliseconds(20), MaxLockedFileWait = TimeSpan.FromSeconds(30) }
+			),
+
+			hooks
+		);
+
+		await supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		var writer = new FileStream(path: createdPath, mode: FileMode.CreateNew, access: FileAccess.Write, share: FileShare.None);
+
+		try
+		{
+			await writer.WriteAsync("content"u8.ToArray(), TestContext.CancellationToken).ConfigureAwait(false);
+			await Task.Delay(TestPolling.AbsenceWindow * 2, TestContext.CancellationToken).ConfigureAwait(false);
+
+			lock (dispatched)
+				Assert.IsEmpty(dispatched, "The file is held without sharing, so its change waits.");
+		}
+		finally
+		{
+			await writer.DisposeAsync().ConfigureAwait(false);
+		}
+
+		await TestPolling
+			.UntilAsync(
+				() =>
+				{
+					lock (dispatched)
+						return dispatched.Any(change => string.Equals(change.FilePath, createdPath, StringComparison.OrdinalIgnoreCase));
+				},
+
+				TestPolling.DefaultTimeout
+			)
+			.ConfigureAwait(false);
+	}
+
 	public required TestContext TestContext { get; set; }
 }

@@ -10,6 +10,11 @@ namespace Nickelony.Toolkit.FileWatching;
 /// that feeds this dispatcher. A dispatch that completes resets the failure count.
 /// </para>
 /// <para>
+/// A <see cref="LockedFileGate"/>, when one is given, probes each drained file first: a file that does not open for reading
+/// goes back to the debouncer for a later pass, and the batch reaches the owner without it. Holding a file back is no failure, so it never counts
+/// toward the attempt limit, and it delays the changes of other files by no more than the retry base delay.
+/// </para>
+/// <para>
 /// Once disposal began, nothing is delivered: a pending dispatch is skipped, and a drained batch whose dispatch
 /// fails or observes cancellation is dropped. A dispatch callback that completes normally has already delivered its batch, even when disposal began
 /// while it was in flight. The dispatch gate is never disposed, because a dispatch that is still waiting on it when disposal begins must not fault
@@ -34,6 +39,9 @@ internal sealed class FileChangeDispatcher
 	private readonly TimeSpan _retryBaseDelay;
 	private readonly Action<Exception, int, int> _onRetriesExhausted;
 
+	// Holds back the changes of locked files, or null when the owner does not wait for them.
+	private readonly LockedFileGate? _lockedFileGate;
+
 	private readonly string _rootFolderPath;
 	private readonly ILogger _logger;
 
@@ -55,6 +63,9 @@ internal sealed class FileChangeDispatcher
 	/// <param name="rootFolderPath">The root folder that the log text names.</param>
 	/// <param name="logger">The logger instance.</param>
 	/// <param name="lifetimeToken">The token that disposal of the owner cancels.</param>
+	/// <param name="lockedFileGate">
+	/// Holds back the changes of files that stay locked, or <see langword="null"/> to deliver every change at once.
+	/// </param>
 	internal FileChangeDispatcher(
 		FileChangeDebouncer debouncer,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
@@ -64,7 +75,8 @@ internal sealed class FileChangeDispatcher
 		Action<Exception, int, int> onRetriesExhausted,
 		string rootFolderPath,
 		ILogger logger,
-		CancellationToken lifetimeToken
+		CancellationToken lifetimeToken,
+		LockedFileGate? lockedFileGate = null
 	)
 	{
 		_debouncer = debouncer;
@@ -76,6 +88,7 @@ internal sealed class FileChangeDispatcher
 		_rootFolderPath = rootFolderPath;
 		_logger = logger;
 		_lifetimeToken = lifetimeToken;
+		_lockedFileGate = lockedFileGate;
 	}
 
 	/// <summary>Dispatches any currently pending changes.</summary>
@@ -107,7 +120,22 @@ internal sealed class FileChangeDispatcher
 			if (batch.Count == 0)
 				return;
 
-			await _dispatchAsync(batch, _lifetimeToken).ConfigureAwait(false);
+			FileChangeBatch delivery = batch;
+
+			if (_lockedFileGate is not null)
+			{
+				(FileChangeBatch ready, FileChangeBatch held) = _lockedFileGate.Split(batch);
+
+				if (held.Count > 0)
+					_debouncer.Requeue(held, _retryBaseDelay);
+
+				if (ready.Count == 0 && ready.LockedChanges.Count == 0)
+					return;
+
+				delivery = ready;
+			}
+
+			await _dispatchAsync(delivery, _lifetimeToken).ConfigureAwait(false);
 			Interlocked.Exchange(ref _consecutiveDispatchFailures, 0);
 		}
 		catch (Exception exception)

@@ -157,7 +157,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			onRetriesExhausted: HandleDispatchRetriesExhausted,
 			rootFolderPath,
 			logger: _logger,
-			lifetimeToken: _lifetimeCts.Token
+			lifetimeToken: _lifetimeCts.Token,
+			lockedFileGate: options.MaxLockedFileWait > TimeSpan.Zero ? new LockedFileGate(options.MaxLockedFileWait, pathComparison) : null
 		);
 	}
 

@@ -18,6 +18,10 @@ namespace Nickelony.Toolkit.FileWatching;
 /// The clock that times <paramref name="RootRetryInterval"/> and the backoff of a faulted reconciliation dispatch,
 /// or <see langword="null"/> for <see cref="System.TimeProvider.System"/>.
 /// </param>
+/// <param name="WatcherOptions">
+/// The timing and buffer choices of the stock watcher, or <see langword="null"/> for <see cref="FileWatcherOptions.Default"/>.
+/// A watcher that <paramref name="FileWatcherFactory"/> builds keeps its own choices.
+/// </param>
 /// <remarks>
 /// A factory left <see langword="null"/> selects the stock type: a <see cref="FileWatcher"/> over the watch specifications,
 /// and a <see cref="FileSnapshotTracker"/>, each with the path comparison of the platform and the logger of the supervisor. A host that observes
@@ -30,5 +34,6 @@ public sealed record FileWatchSupervisorRequest(
 	FileWatcherFactory? FileWatcherFactory = null,
 	FileSnapshotTrackerFactory? FileSnapshotTrackerFactory = null,
 	TimeSpan? RootRetryInterval = null,
-	TimeProvider? TimeProvider = null
+	TimeProvider? TimeProvider = null,
+	FileWatcherOptions? WatcherOptions = null
 );

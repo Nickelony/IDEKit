@@ -99,6 +99,7 @@ public sealed class TypeNameGuardTests
 		("ClientTeardown", "Runs the ordered shutdown of the collaborators of one client."),
 		("CommandMcpApprovalGate", "Admits the run of a command for an agent only after the host approved it, and shares one question between concurrent calls."),
 		("BaselineGate", "Holds a reconciliation back until the baseline capture of a watcher start ended."),
+		("LockedFileGate", "Holds the change of a file back while another program holds the file, until it opens for reading or the wait runs out."),
 		("CompletionRequestGate", "Admits a completion decision only while its request generation is current."),
 		("SingleInstanceGate", "Admits the first instance of an application as the owner of its name and turns every later instance away."),
 		("FileAssociationService", "The host-facing facade of the file associations of the current user, over the platform the host runs on."),

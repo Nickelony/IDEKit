@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Holds the timing and buffer choices of a <see cref="FileWatcher"/>.</summary>
 /// <remarks>
-/// The values bound how long a burst of changes waits before it reaches the owner, how often a failed dispatch is tried, and how much the operating
-/// system queues for a watcher. The <see cref="Default"/> options suit an interactive host.
+/// The values bound how long a burst of changes waits before it reaches the owner, how often a failed dispatch is tried, how long a locked file
+/// is waited for, and how much the operating system queues for a watcher. The <see cref="Default"/> options suit an interactive host.
 /// </remarks>
 public sealed record FileWatcherOptions
 {
@@ -11,9 +11,12 @@ public sealed record FileWatcherOptions
 	private readonly TimeSpan _maxDispatchDelay = TimeSpan.FromSeconds(2);
 
 	private readonly int _maxDispatchAttempts = 3;
+	private readonly TimeSpan _maxLockedFileWait = TimeSpan.Zero;
 	private readonly int _bufferSize = 64 * 1024;
 
-	/// <summary>The options that debounce for 250 ms, dispatch at least every 2 s, try a dispatch 3 times and buffer 64 KiB.</summary>
+	/// <summary>
+	/// The options that debounce for 250 ms, dispatch at least every 2 s, try a dispatch 3 times, buffer 64 KiB and wait for no locked file.
+	/// </summary>
 	public static FileWatcherOptions Default { get; } = new();
 
 	/// <summary>How long changes wait for a further change before they are dispatched as one batch; 250 ms by default.</summary>
@@ -58,6 +61,32 @@ public sealed record FileWatcherOptions
 		{
 			ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
 			_maxDispatchAttempts = value;
+		}
+	}
+
+	/// <summary>
+	/// How long a created or changed file that another program holds open is waited for before it is reported as locked; zero by default.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+	/// <remarks>
+	/// <para>
+	/// Zero reports every change as soon as its debounce ends and never opens the file. A greater value holds a change back while the file
+	/// does not open for reading, because the program that saves it may still hold it, and probes again after each <see cref="DispatchDebounce"/>.
+	/// The change is reported once the file opens, and a file that stays locked until the wait runs out is reported
+	/// in <see cref="FileChangeBatch.LockedChanges"/>.
+	/// </para>
+	/// <para>
+	/// The probe opens the file for reading and allows other readers, writers and deleters, so it fails only while a program holds the file
+	/// without read sharing. It never opens a file that a cloud provider keeps online only, because reading it would download it.
+	/// </para>
+	/// </remarks>
+	public TimeSpan MaxLockedFileWait
+	{
+		get => _maxLockedFileWait;
+		init
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThan(value, TimeSpan.Zero);
+			_maxLockedFileWait = value;
 		}
 	}
 

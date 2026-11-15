@@ -6,11 +6,11 @@ policy, the supervisor and its recovery, the snapshot tracker, and the seams tha
 
 The package references `Nickelony.Toolkit.LocalPaths`, for the local-path comparison,
 `Nickelony.Toolkit.AsyncCoordination`, for the cancellation of its lifetime token and the observation of its
-background tasks, and the logging abstractions, so a host adopts file watching without an editor or UI-framework
-dependency. `Nickelony.Lsp.Provider` builds its workspace
-watching on it, and `Nickelony.Toolkit.QuickPick.Files` builds the file list of its quick open on it. The reload coordinator of
-`Nickelony.CodeKit.Documents` takes paths and no batch, so a host connects a batch to it itself, as
-[Reloading changed files](#reloading-changed-files) shows.
+background tasks, `Nickelony.Toolkit.AtomicFiles`, for the test of a sharing violation, and the logging
+abstractions, so a host adopts file watching without an editor or UI-framework dependency.
+`Nickelony.Lsp.Provider` builds its workspace watching on it, and `Nickelony.Toolkit.QuickPick.Files` builds the
+file list of its quick open on it. The reload coordinator of `Nickelony.CodeKit.Documents` takes paths and no
+batch, so a host connects a batch to it itself, as [Reloading changed files](#reloading-changed-files) shows.
 
 ## Example
 
@@ -67,11 +67,36 @@ and before .NET 11 its own inotify instance on Linux, against a default limit of
 - A failed dispatch retries with bounded exponential backoff that starts at the debounce delay. When the
   attempt limit is reached the batch is dropped, the watchers stop and the owner is told once through the failure
   callback, so it can replace the watcher.
+- A positive `FileWatcherOptions.MaxLockedFileWait` holds a created or changed file back until it opens for
+  reading, because the program that saves it can still hold it. See [Locked files](#locked-files).
 - The dispatch callback has no timeout and observes the cancellation token that disposal cancels, because a timeout
   would abort a callback that is still making progress and drop or duplicate its batch.
 - `Start` returns a `FileWatcherStartResult`. A missing root reports `RootFolderMissing` and leaves the
   instance startable once the root exists. A failed start disposes the instance, so a retry uses a replacement.
 - Disposal is idempotent, may start from any callback, and does not wait for an in-flight dispatch.
+
+### Locked files
+
+A program that saves a file can still hold it open when the debounce ends, so a host that reads the file at once
+reads it incomplete or meets a sharing violation. A positive `FileWatcherOptions.MaxLockedFileWait` makes the watcher
+probe each created or changed file before it dispatches the change:
+
+- The probe opens the file for reading and allows other readers, writers and deleters, so it fails only while a
+  program holds the file without read sharing. Only Windows reports the violation it looks for, so on another
+  platform no change is held.
+- A file that does not open goes back to the buffer and is probed again after each `DispatchDebounce`, while the other
+  files of the batch are dispatched at once. The hold is no failure, so it never counts toward the attempt limit.
+- A file that opens is dispatched in `FileChangeBatch.Entries`, as it is without the option.
+- A file that stays locked until the wait runs out is dispatched in `FileChangeBatch.LockedChanges` and in no entry,
+  and the next change of that file starts a new wait.
+- The wait of a file starts at the first probe that finds it locked, and a change that arrives meanwhile does not
+  restart it.
+- A deletion of a held path supersedes the held change, so the batch carries the deletion alone.
+- A missing file, a directory and a file that cannot be read for another reason are not locked, and neither is a file
+  that a cloud provider keeps online only, because opening it would download it.
+
+The default is zero, which probes nothing and dispatches a change as soon as its debounce ends. A host that passes
+only `Entries` to `ApplyTrackedChanges` leaves a locked file unapplied, so a later recovery or rescan reports it again.
 
 ## The supervisor
 
@@ -200,9 +225,10 @@ A change reaches the owner in four steps under a supervisor:
    split into its two endpoints, and each endpoint is matched on its own.
 2. The debouncer coalesces the change by path with the other pending changes and restarts its timer, which is held to
    the maximum dispatch delay.
-3. When the timer fires, the dispatcher drains the pending changes into a `FileChangeBatch` and calls the dispatch
-   callback of the watcher. A batch that fails is requeued ahead of newer changes and retried with backoff, and once
-   the retries run out the watcher stops and reports through its failure callback.
+3. When the timer fires, the dispatcher drains the pending changes into a `FileChangeBatch`, sets aside the files
+   that a [locked-file wait](#locked-files) holds back, and calls the dispatch callback of the watcher. A batch that
+   fails is requeued ahead of newer changes and retried with backoff, and once the retries run out the watcher stops
+   and reports through its failure callback.
 4. The callback of a watcher that a supervisor made is `FileWatchSupervisorHooks.DispatchAsync`, which receives the
    supervisor and the batch. The owner passes the changes of the batch to `ApplyTrackedChanges` so the tracked snapshot
    follows, and it forwards the batch to its consumer.
@@ -276,7 +302,8 @@ file system, such as a virtual folder, returns its own implementations from a `F
 `FileSnapshotTrackerFactory`. The two must agree on the file view: a tracker that captures from the real file system
 produces a delta that does not match the changes of a substituted watcher. A `FileWatchSupervisorRequest` that
 leaves both factories `null` selects the stock `FileWatcher` and `FileSnapshotTracker`, each with the path comparison
-of the platform and the logger of the supervisor.
+of the platform and the logger of the supervisor, and the stock watcher takes the `FileWatcherOptions` of the request's
+`WatcherOptions`, or the defaults.
 
 A substituted watcher answers `IFileWatcher.Start` with a `FileWatcherStartResult`, whose `FileWatcherStartOutcome` is
 `Started` or `AlreadyRunning` for a watcher that runs, and `Disposed`, `RootFolderMissing` or `StartupFailed` for one
@@ -320,6 +347,11 @@ var supervisor = new FileWatchSupervisor(
 
 await supervisor.EnsureWatcherStartedAsync(lifetime);
 ```
+
+A reload that must read each file complete sets `WatcherOptions` of the request to a `FileWatcherOptions` with a
+positive `MaxLockedFileWait`, so a file that its writer still holds reloads once after the writer closes it.
+`QueueFileChanges` and `ApplyTrackedChanges` read `Entries` only, so a file in `LockedChanges` is neither reloaded nor
+applied, and the host tells the user from that list.
 
 ## Limitations
 

@@ -353,7 +353,7 @@ Toolkit packages:
   Toolkit.Commands.Mcp.Lua              -> Toolkit.Commands, Toolkit.Commands.Mcp, LuaCSharp
   Toolkit.FileEnumeration               -> Toolkit.LocalPaths
   Toolkit.FileSearch                    -> Toolkit.FileEnumeration, Toolkit.LocalPaths, Toolkit.TextFiles
-  Toolkit.FileWatching                  -> Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  Toolkit.FileWatching                  -> Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.LocalPaths, Logging
   Toolkit.Operations                    -> Toolkit.AsyncCoordination
   Toolkit.Tasks                         -> Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.Subprocess
   Toolkit.UserPipes                     no references

@@ -1,0 +1,143 @@
+namespace Nickelony.Toolkit.FileWatching;
+
+/// <summary>Holds back the changes of files that another program still holds open, until the file opens for reading or the wait runs out.</summary>
+/// <remarks>
+/// <para>
+/// Each drained batch is split by path. A deleted entry and a file that opens are ready, a file that is locked
+/// and has waited less than the maximum wait is held, and a file that stayed locked for the whole wait is expired, which the delivered
+/// batch carries in <see cref="FileChangeBatch.LockedChanges"/>. The wait of a path starts at the first probe that finds it locked, and a change
+/// that arrives meanwhile does not restart it. A locked change that a later deletion of the same path follows is dropped, because the deletion
+/// decides the file.
+/// </para>
+/// <para>
+/// The gate is not thread safe: the dispatcher calls it under its dispatch gate, so one split runs at a time.
+/// </para>
+/// </remarks>
+internal sealed class LockedFileGate
+{
+	private enum LockedFileOutcome
+	{
+		Ready,
+		Held,
+		Expired,
+	}
+
+	private readonly TimeSpan _maxWait;
+	private readonly LocalPathComparisonPolicy _pathComparison;
+	private readonly TimeProvider _timeProvider;
+	private readonly Func<string, bool> _isLocked;
+
+	// The timestamp of the first probe that found each path locked, until the path opens, expires or is deleted.
+	private readonly Dictionary<string, long> _lockedSince;
+
+	/// <param name="maxWait">How long a locked file is held back before it expires.</param>
+	/// <param name="pathComparison">
+	/// The comparison that decides which paths are one file, or <see langword="null"/> for the current platform's.
+	/// </param>
+	/// <param name="timeProvider">The clock that times the wait, or <see langword="null"/> for the system clock.</param>
+	/// <param name="isLocked">Tells whether a file is locked, or <see langword="null"/> for <see cref="FileLockProbe.IsLocked(string)"/>.</param>
+	internal LockedFileGate(
+		TimeSpan maxWait,
+		LocalPathComparisonPolicy? pathComparison = null,
+		TimeProvider? timeProvider = null,
+		Func<string, bool>? isLocked = null
+	)
+	{
+		_maxWait = maxWait;
+		_pathComparison = pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform;
+		_timeProvider = timeProvider ?? TimeProvider.System;
+		_isLocked = isLocked ?? FileLockProbe.IsLocked;
+		_lockedSince = new Dictionary<string, long>(_pathComparison.Comparer);
+	}
+
+	/// <summary>Splits a drained batch into the changes to deliver now and the changes to hold back.</summary>
+	/// <param name="drained">The drained batch.</param>
+	/// <returns>
+	/// The batch to deliver, whose <see cref="FileChangeBatch.LockedChanges"/> are the files that stayed locked until the wait ran out, and the batch
+	/// of changes to try again later.
+	/// </returns>
+	internal (FileChangeBatch Ready, FileChangeBatch Held) Split(FileChangeBatch drained)
+	{
+		long now = _timeProvider.GetTimestamp();
+
+		IReadOnlyList<FileChange> entries = drained.Entries;
+		Dictionary<string, int> lastDeletions = FindLastDeletions(entries);
+
+		var outcomes = new Dictionary<string, LockedFileOutcome>(_pathComparison.Comparer);
+
+		var ready = new List<FileChange>();
+		var held = new List<FileChange>();
+		var expired = new List<FileChange>();
+
+		for (int i = 0; i < entries.Count; i++)
+		{
+			FileChange change = entries[i];
+
+			if (change.Kind == FileChangeKind.Deleted)
+			{
+				_lockedSince.Remove(change.FilePath);
+				outcomes.Remove(change.FilePath);
+
+				ready.Add(change);
+
+				continue;
+			}
+
+			// A path that appears twice in one batch is probed once, so both entries reach the same list.
+			if (!outcomes.TryGetValue(change.FilePath, out LockedFileOutcome outcome))
+			{
+				outcome = Judge(change.FilePath, now);
+				outcomes[change.FilePath] = outcome;
+			}
+
+			if (outcome == LockedFileOutcome.Ready)
+			{
+				ready.Add(change);
+				continue;
+			}
+
+			// A deletion that follows the change of a path decides the file, so the change is neither held nor reported as locked.
+			if (lastDeletions.TryGetValue(change.FilePath, out int deletedAt) && deletedAt > i)
+				continue;
+
+			(outcome == LockedFileOutcome.Held ? held : expired).Add(change);
+		}
+
+		return (new FileChangeBatch(ready, expired), new FileChangeBatch(held));
+	}
+
+	private Dictionary<string, int> FindLastDeletions(IReadOnlyList<FileChange> entries)
+	{
+		var lastDeletions = new Dictionary<string, int>(_pathComparison.Comparer);
+
+		for (int i = 0; i < entries.Count; i++)
+		{
+			if (entries[i].Kind == FileChangeKind.Deleted)
+				lastDeletions[entries[i].FilePath] = i;
+		}
+
+		return lastDeletions;
+	}
+
+	private LockedFileOutcome Judge(string filePath, long now)
+	{
+		if (!_isLocked(filePath))
+		{
+			_lockedSince.Remove(filePath);
+			return LockedFileOutcome.Ready;
+		}
+
+		if (!_lockedSince.TryGetValue(filePath, out long since))
+		{
+			_lockedSince[filePath] = now;
+			return LockedFileOutcome.Held;
+		}
+
+		if (_timeProvider.GetElapsedTime(since, now) < _maxWait)
+			return LockedFileOutcome.Held;
+
+		_lockedSince.Remove(filePath);
+
+		return LockedFileOutcome.Expired;
+	}
+}

@@ -13,6 +13,7 @@ public sealed class FileWatcherOptionsTests
 		Assert.AreEqual(TimeSpan.FromMilliseconds(250), options.DispatchDebounce);
 		Assert.AreEqual(TimeSpan.FromSeconds(2), options.MaxDispatchDelay);
 		Assert.AreEqual(3, options.MaxDispatchAttempts);
+		Assert.AreEqual(TimeSpan.Zero, options.MaxLockedFileWait);
 		Assert.AreEqual(64 * 1024, options.BufferSize);
 	}
 
@@ -28,6 +29,13 @@ public sealed class FileWatcherOptionsTests
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FileWatcherOptions { MaxDispatchAttempts = 0 });
 		Assert.AreEqual(1, new FileWatcherOptions { MaxDispatchAttempts = 1 }.MaxDispatchAttempts);
+	}
+
+	[TestMethod]
+	public void MaxLockedFileWait_RejectsANegativeValueAndAcceptsZero()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FileWatcherOptions { MaxLockedFileWait = TimeSpan.FromMilliseconds(-1) });
+		Assert.AreEqual(TimeSpan.Zero, new FileWatcherOptions { MaxLockedFileWait = TimeSpan.Zero }.MaxLockedFileWait);
 	}
 
 	[TestMethod]
@@ -56,6 +64,7 @@ public sealed class FileWatcherOptionsTests
 			DispatchDebounce = TimeSpan.FromMilliseconds(10),
 			MaxDispatchDelay = TimeSpan.FromMilliseconds(50),
 			MaxDispatchAttempts = 5,
+			MaxLockedFileWait = TimeSpan.FromSeconds(1),
 			BufferSize = 8 * 1024,
 		};
 
