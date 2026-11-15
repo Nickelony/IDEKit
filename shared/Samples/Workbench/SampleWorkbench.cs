@@ -92,7 +92,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			fileSystem: new DocumentWritableFileTreeFileSystem(documents.Coordinator),
 			participants: [new DocumentFileOperationParticipant(documents.Coordinator, explorerHooks.Hooks)],
 			trash: new SampleExplorerTrash(documents),
-			history: documents.UndoTracker.CreateHistory(SampleExplorer.HistoryKey),
+			history: documents.Undo.Tracker.CreateHistory(SampleExplorer.HistoryKey),
 			hub: DragHub,
 			dispatcher,
 			reportFault: exception => StatusBar.Report($"Failed: {exception.Message}")

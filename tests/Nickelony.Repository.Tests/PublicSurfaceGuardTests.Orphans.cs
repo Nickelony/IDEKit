@@ -1111,6 +1111,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views.Wpf: EditorUndoRecorderOptions",
+			"scenario: A host whose users type fast turns the merge of typed characters into one step off, or widens its window (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views.Avalonia: EditorUndoRecorderOptions",
+			"scenario: A host whose users type fast turns the merge of typed characters into one step off, or widens its window (DocumentViewsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: WorkspaceEditApplier",
 			"scenario: A host that keeps no undo history applies a language-server edit through the applier directly (DocumentViewsGuide)."
 		),
@@ -1307,8 +1317,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.Undo: UndoCaptureRequest", "scenario: A host describes how to read, apply and check the state that a change replaces, instead of writing an entry class for it (UndoGuide)."),
 		("Toolkit.Undo: UndoCaptureHandle", "scenario: A host commits the capture of a change when the change succeeded and disposes it when the change failed (UndoGuide)."),
 		("Toolkit.Undo: UndoEntryFactory", "scenario: A host records a change from two delegates, or from one when the change has no way back (UndoGuide)."),
-		("Toolkit.Undo: UndoHistoryOptions", "scenario: A host sets the depth, the byte budget and the dispatcher of one history (UndoGuide)."),
-		("Toolkit.Undo: UndoTrackerOptions", "scenario: A host that keys its histories by document passes the identity comparer of its document store (UndoGuide)."),
 		("Toolkit.Undo: RunCompletedEventArgs", "scenario: A host handler of the RunCompleted event reports a refused undo that no command run reports (UndoGuide).")
 	);
 }

@@ -824,6 +824,46 @@ new CommandRunnerOptions { UndoScopeFactory = descriptor => history.BeginStep(de
 The [undo history design](UndoHistoryDesign.md#3-the-editor-adapters) decides how a step across files joins
 the undo stack of each editor.
 
+## Undo and redo of a document
+
+`DocumentHistoryTracker` of the `Nickelony.CodeKit.Documents.Views.Undo` namespace keeps one [undo history](UndoGuide.md)
+for each document that a view shows, under the URI of the document, in an `UndoTracker` that the other contexts of the
+host join. `EditorUndoRecorder` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia`
+mirrors the undo stack of one editor into that history, so typing, a replacement from the store and a command sit in one
+order.
+
+```csharp
+var histories = new DocumentHistoryTracker(coordinator);
+UndoHistory explorer = histories.Tracker.CreateHistory("explorer");
+
+// Once the view is attached to its document:
+var recorder = new EditorUndoRecorder(editor, view, histories);
+
+// A menu item or a command undoes the history of the document, after the views published what they hold back:
+UndoResult undone = await histories.UndoAsync(recorder.History);
+```
+
+- **The engine keeps recording.** It restores the caret and the selection, and the recorder pushes a marker into the group
+  of every update and records one entry for it. An undo or a redo of the entry plays the engine groups that hold the
+  markers, then waits until the store and the other views hold the new text.
+- **A run of typed characters is one step.** One character typed or deleted next to the previous one within
+  `EditorUndoRecorderOptions.TypingMergeWindow` joins the step before it. The default is one second, and a window of zero
+  records every character. A save, an undo, a redo, a barrier and a command seal the step.
+- **The gesture goes to the history.** The recorder replaces the undo and redo bindings of the editor, so a key, a menu item
+  and `TextEditor.Undo()` reach `DocumentHistoryTracker.UndoAsync`. The routed command returns before the run ends, and
+  the result reaches the host through `UndoTracker.RunCompleted`.
+- **One recorder records a document.** The first recorder of a history claims it, and the typing in another view of the
+  document is recorded when the store refreshes the recording view with it. The other recorders only route the gestures,
+  and one of them takes the recording over when the first is disposed.
+- **An entry degrades to a text entry** that puts the text before or after back through the store, when the engine cannot
+  play its group: the editor replaced or cleared its stack, a replacement of the store pushed a group into it, or the
+  recorder was disposed. The check of such an entry is blocked once the text is not what the step left.
+- **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine records a barrier
+  that names it, and an editor that shows another document does the same unless the text matches.
+- **The history follows the document.** A rename moves it to the new URI, a commit marks its saved point, and the last
+  view that closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry,
+  with its history. A document that opens again with other text than it closed with ends the history with a barrier.
+
 ## Reviewing a change
 
 A person decides hunk by hunk what a change does to one or more documents. `ChangeReviewSession` of the

@@ -55,6 +55,9 @@ internal sealed class SampleTabs : IDisposable
 	// The untitled documents that a closed tab carried away, which the next close awaits so a command answers once the name is free again.
 	private readonly List<Task> _releases = [];
 
+	// The recorders are kept beside the panes, because a pane is a record whose value would change with a member that is set after the pane exists.
+	private readonly Dictionary<SamplePane, EditorUndoRecorder> _recorders = [];
+
 	private SamplePane? _activePane;
 	private int _viewCount;
 
@@ -229,6 +232,7 @@ internal sealed class SampleTabs : IDisposable
 		try
 		{
 			await _documents.AttachAsync(documentId, pane.View);
+			RecordUndo(pane);
 		}
 		catch
 		{
@@ -780,6 +784,7 @@ internal sealed class SampleTabs : IDisposable
 
 		SamplePane created = CreatePane(pane.FilePath, pane.Editor.Text, instance);
 		await _documents.AttachAsync(pane.FilePath, created.View);
+		RecordUndo(created);
 
 		Panes.Add(created);
 
@@ -819,6 +824,7 @@ internal sealed class SampleTabs : IDisposable
 			SamplePane pane = CreatePane(path, text, instance: 1);
 
 			await _documents.AttachAsync(path, pane.View);
+			RecordUndo(pane);
 
 			Panes.Add(pane);
 			Layout.Open(documentUri: SampleDocuments.UriOf(path), tag: pane, activate: false, isPreview: preview);
@@ -1037,9 +1043,15 @@ internal sealed class SampleTabs : IDisposable
 		TabsChanged?.Invoke(this, EventArgs.Empty);
 	}
 
+	// Records the changes of the editor of an attached pane in the undo history of its document, and routes the undo gestures of the editor to it.
+	private void RecordUndo(SamplePane pane) => _recorders[pane] = _documents.RecordUndo(pane.Editor, pane.View);
+
 	private void DisposePane(SamplePane pane)
 	{
 		History.Detach(pane);
+
+		if (_recorders.Remove(pane, out EditorUndoRecorder? recorder))
+			recorder.Dispose();
 
 		_documents.Detach(pane.View);
 

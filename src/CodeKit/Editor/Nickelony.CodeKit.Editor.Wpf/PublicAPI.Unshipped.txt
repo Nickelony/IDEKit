@@ -479,6 +479,7 @@ Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.WheelZoomSubscription(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
 Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.FontSizeChanged -> System.EventHandler?
 Nickelony.CodeKit.Editor.Wpf.Editing.WheelZoomSubscription.ZoomBy(double delta) -> bool
+Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSubscription.PasteReindentSubscription(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null) -> void
@@ -557,3 +558,5 @@ Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode.Never = 2 -> Nickelony.C
 Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode.OnGutterHover = 0 -> Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMode
 static readonly Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ExpandedChevronsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.FadeDurationProperty -> System.Windows.DependencyProperty!
+static Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor.Continuation.get -> Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor!
+override Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor.ToString() -> string!

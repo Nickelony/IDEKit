@@ -119,6 +119,7 @@ shows a complete editor view and its publish delay.
 - **A file or directory delete closes and detaches the views it captured.**
   A view that implements `IDocumentDeleteLeaseView` gets a barrier around a delete or directory move,
   and closing a view must be idempotent.
+- **Each document that a view shows has an undo history.** `DocumentHistoryTracker` keeps it under the URI of the document in an `UndoTracker`, follows the rename and the commit of the document, drops the typing entries when the last view closes, and puts text back through the store for an entry that no editor engine plays. The editor bindings ship the recorder that fills it; the [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#undo-and-redo-of-a-document) owns the rules.
 - **One undo takes back a language-server edit across files.** `WorkspaceEditHistory` applies the edits, groups the edits of
   one command into a step through the undo scope factory of the command runner, and refuses the undo, with the name of
   the file, when a file changed after the edit; renames and created files are taken back too.

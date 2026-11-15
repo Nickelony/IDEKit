@@ -20,6 +20,8 @@
 		<ProjectReference Include="..\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Undo\Nickelony.Toolkit.Undo\Nickelony.Toolkit.Undo.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Avalonia\Nickelony.Toolkit.AsyncCoordination.Avalonia.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Theming\Nickelony.Toolkit.Theming.Avalonia\Nickelony.Toolkit.Theming.Avalonia.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />

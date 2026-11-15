@@ -200,7 +200,7 @@ internal sealed class LineTerminatorSubscription : IDisposable
 		int caret = originalCaret;
 
 		// The replacements join the undo step of the input, and run from the last to the first so each offset stays valid.
-		document.UndoStack.StartContinuedUndoGroup();
+		document.UndoStack.StartContinuedUndoGroup(UndoGroupDescriptor.Continuation);
 
 		try
 		{

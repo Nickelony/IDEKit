@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Text;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
 
@@ -12,6 +13,7 @@ using System.Windows;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 
@@ -152,7 +154,7 @@ public sealed class PasteReindentSubscription : IDisposable
 			return;
 
 		// The edit joins the undo step of the paste, so one undo takes both back.
-		document.UndoStack.StartContinuedUndoGroup();
+		document.UndoStack.StartContinuedUndoGroup(UndoGroupDescriptor.Continuation);
 
 		try
 		{

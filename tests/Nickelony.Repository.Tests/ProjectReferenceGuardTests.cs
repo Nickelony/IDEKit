@@ -54,7 +54,7 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"CodeKit.Documents.Views",
-			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.Windowing"]
+			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.Undo", "Toolkit.Windowing"]
 		),
 
 		("CodeKit.Documents.Views.Docking", ["CodeKit.Documents.Views", "Toolkit.AsyncCoordination", "Toolkit.Windowing"]),
@@ -143,11 +143,13 @@ public sealed class ProjectReferenceGuardTests
 				"CodeKit.Editor",
 				"CodeKit.Editor.{Engine}",
 				"CodeKit.Documents.Views",
+				"Toolkit.AsyncCoordination",
 				"Toolkit.AsyncCoordination.{Engine}",
 				"Toolkit.ColorSpaces",
 				"Toolkit.LocalPaths",
 				"Toolkit.TextDiff",
 				"Toolkit.Theming.{Engine}",
+				"Toolkit.Undo",
 			]
 		),
 

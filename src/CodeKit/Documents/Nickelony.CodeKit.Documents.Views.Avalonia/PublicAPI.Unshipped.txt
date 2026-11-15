@@ -36,5 +36,24 @@ static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.Chan
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ThemeUri.get -> System.Uri!
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions
+override Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.ToString() -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.operator !=(Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions? left, Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.operator ==(Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions? left, Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions? right) -> bool
+override Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.Equals(object? obj) -> bool
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.Equals(Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions? other) -> bool
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions!
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.EditorUndoRecorderOptions() -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.EditorUndoRecorder(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView! view, Nickelony.CodeKit.Documents.Views.Undo.DocumentHistoryTracker! histories, Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions? options = null) -> void
 static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.HasSeveralDocumentsProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel!, bool>!
 static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.StatusTextProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel!, string!>!
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.TypingMergeWindow.get -> System.TimeSpan
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.TypingMergeWindow.init -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.Clock.get -> System.TimeProvider?
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.Clock.init -> void
+static Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions!
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.IsRecording.get -> bool
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.Dispose() -> void

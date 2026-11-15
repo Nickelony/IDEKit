@@ -1,0 +1,351 @@
+using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.Undo;
+
+namespace Nickelony.CodeKit.Documents.Views.Undo;
+
+/// <summary>
+/// Keeps one undo history for each document that a view shows, under the URI of the document, and follows the document through its life.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The histories live in <see cref="Tracker"/>, so the typing of an editor, a replacement of the store and a command sit in one order, and a host
+/// adds the histories of its other contexts, such as an explorer, to the same tracker. The class listens to the coordinator: a history follows
+/// the rename of its document, marks its saved point when the document is committed, and drops the entries that sit on it alone when the last
+/// view of the document closes, because typing history belongs to the open document. An entry that spans several histories stays, as a text entry
+/// that restores the text through the store, and the history stays with it.
+/// </para>
+/// <para>
+/// A history keeps the text its document had when the last view closed. A document that opens again with other text,
+/// because the file changed meanwhile, ends the history with a barrier that says so. At most one recorder at a time owns the recording of a history,
+/// so a document with several views is recorded once, by the view that claimed it first.
+/// </para>
+/// </remarks>
+public sealed class DocumentHistoryTracker : IDisposable
+{
+	private readonly IDocumentViewCoordinator _coordinator;
+	private readonly UndoHistoryOptions? _historyOptions;
+	private readonly Action<Exception>? _reportFault;
+	private readonly object _syncRoot = new();
+	private readonly Dictionary<UndoHistory, string> _lastTexts = [];
+	private readonly Dictionary<UndoHistory, object> _recorders = [];
+
+	private bool _isDisposed;
+
+	/// <param name="coordinator">The coordinator whose store holds the documents and whose views the histories follow.</param>
+	/// <param name="historyOptions">The options of each history that is created, or <see langword="null"/> for the defaults.</param>
+	/// <param name="reportFault">Receives the exception of an entry whose disposal or merge threw, or <see langword="null"/> to ignore it.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
+	public DocumentHistoryTracker(IDocumentViewCoordinator coordinator, UndoHistoryOptions? historyOptions = null, Action<Exception>? reportFault = null)
+	{
+		ArgumentNullException.ThrowIfNull(coordinator);
+
+		_coordinator = coordinator;
+		_historyOptions = historyOptions;
+		_reportFault = reportFault;
+
+		Tracker = new UndoTracker(new UndoTrackerOptions { KeyComparer = new DocumentKeyComparer(coordinator.Documents.Options.DocumentIdentity.Comparer) }, reportFault);
+
+		coordinator.AttachedDocumentChanged += HandleAttachedDocumentChanged;
+
+		foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
+			_ = GetHistory(snapshot.DocumentUri);
+	}
+
+	/// <summary>Raised after a recorder gave up the recording of a history, so a recorder of another view can claim it.</summary>
+	public event EventHandler<RecordingReleasedEventArgs>? RecordingReleased;
+
+	/// <summary>The tracker that holds the histories of the documents and of the other contexts of the host.</summary>
+	public UndoTracker Tracker { get; }
+
+	/// <summary>Finds the history of a document, or creates it.</summary>
+	/// <param name="documentUri">
+	/// The URI of the document; any spelling that the identity policy of the store treats as the same document finds it.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+	public UndoHistory GetHistory(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+		return Tracker.GetOrCreateHistory(documentUri, _historyOptions);
+	}
+
+	/// <summary>Finds the history of a document.</summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <param name="history">The history, or <see langword="null"/> when the document has none.</param>
+	/// <returns><see langword="true"/> when a history exists; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	public bool TryGetHistory(DocumentUri documentUri, [NotNullWhen(true)] out UndoHistory? history)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return Tracker.TryGetHistory(documentUri, out history);
+	}
+
+	/// <summary>Undoes the newest entry of a history after the views of its document published what they hold back.</summary>
+	/// <param name="history">The history to undo in.</param>
+	/// <param name="cancellationToken">A token that can cancel the undo.</param>
+	/// <returns>What the call did; it never throws for a token that was canceled.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="history"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Typing in a view that is not the recording one reaches the history only when the store refreshes the recording view, so a gesture publishes
+	/// first and the undo then finds that typing as the newest entry. A fault of the publication is reported and the undo goes on.
+	/// </remarks>
+	public async ValueTask<UndoResult> UndoAsync(UndoHistory history, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(history);
+		return await PublishAsync(history, cancellationToken).ConfigureAwait(false) is { } canceled ? canceled : await history.UndoAsync(cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Does the newest undone entry of a history again after the views of its document published what they hold back.</summary>
+	/// <param name="history">The history to redo in.</param>
+	/// <param name="cancellationToken">A token that can cancel the redo.</param>
+	/// <returns>What the call did; it never throws for a token that was canceled.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="history"/> is <see langword="null"/>.</exception>
+	public async ValueTask<UndoResult> RedoAsync(UndoHistory history, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(history);
+		return await PublishAsync(history, cancellationToken).ConfigureAwait(false) is { } canceled ? canceled : await history.RedoAsync(cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>Claims the recording of a history for one recorder.</summary>
+	/// <param name="history">The history of a document.</param>
+	/// <param name="recorder">The recorder that wants to record into it.</param>
+	/// <returns><see langword="true"/> when the recorder owns the recording now or owned it already; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="history"/> or <paramref name="recorder"/> is <see langword="null"/>.</exception>
+	public bool TryClaimRecording(UndoHistory history, object recorder)
+	{
+		ArgumentNullException.ThrowIfNull(history);
+		ArgumentNullException.ThrowIfNull(recorder);
+
+		lock (_syncRoot)
+		{
+			if (_recorders.TryGetValue(history, out object? owner))
+				return ReferenceEquals(owner, recorder);
+
+			_recorders[history] = recorder;
+			return true;
+		}
+	}
+
+	/// <summary>Gives up the recording of a history that the recorder owns.</summary>
+	/// <param name="history">The history of a document.</param>
+	/// <param name="recorder">The recorder that owns the recording; any other recorder changes nothing.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="history"/> or <paramref name="recorder"/> is <see langword="null"/>.</exception>
+	public void ReleaseRecording(UndoHistory history, object recorder)
+	{
+		ArgumentNullException.ThrowIfNull(history);
+		ArgumentNullException.ThrowIfNull(recorder);
+
+		lock (_syncRoot)
+		{
+			if (!_recorders.TryGetValue(history, out object? owner) || !ReferenceEquals(owner, recorder))
+				return;
+
+			_ = _recorders.Remove(history);
+		}
+
+		RecordingReleased?.Invoke(this, new RecordingReleasedEventArgs(history));
+	}
+
+	/// <summary>Creates the entry that undoes and redoes a text change of a document by replacing its text through the store.</summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <param name="description">The text of the change, such as "Rename symbol".</param>
+	/// <param name="textBefore">The text of the document before the change.</param>
+	/// <param name="textAfter">The text of the document after the change.</param>
+	/// <returns>The entry, which the caller records in the history of the document or in a group.</returns>
+	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The entry checks that the text of the document is what the change left and answers blocked otherwise, and it restores no caret. A host uses
+	/// it for a document that no editor engine records, and the recorder of an editor degrades its entries to it when the editor closes.
+	/// </remarks>
+	public IUndoEntry CreateTextEntry(DocumentUri documentUri, string description, string textBefore, string textAfter)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+
+		ArgumentNullException.ThrowIfNull(textBefore);
+		ArgumentNullException.ThrowIfNull(textAfter);
+
+		return new DocumentTextUndoEntry(histories: this, documentUri, description, textBefore, textAfter);
+	}
+
+	/// <summary>Reads the text of a document after every view published what it holds back.</summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <param name="cancellationToken">A token that can cancel the read.</param>
+	/// <returns>
+	/// The text the store holds, or <see langword="null"/> when the store does not track the document or a view holds an edit it cannot publish.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	public async ValueTask<string?> ReadTextAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		DocumentViewCoordinatorPublicationResult published = await _coordinator.PublishPendingEditsAsync(documentUri, cancellationToken).ConfigureAwait(false);
+		return published.Snapshot?.Content;
+	}
+
+	/// <summary>Replaces the text of a document through the store, so every view of it follows.</summary>
+	/// <param name="documentUri">The URI of the document.</param>
+	/// <param name="text">The new text.</param>
+	/// <param name="cancellationToken">A token that can cancel the replacement before it reaches the store.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <exception cref="UndoRefusedException">The store does not track the document, or a view holds an edit that blocks the replacement.</exception>
+	/// <exception cref="OperationCanceledException">The token was canceled before the store changed the document.</exception>
+	public async ValueTask ReplaceTextAsync(DocumentUri documentUri, string text, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(text);
+
+		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
+			throw new UndoRefusedException(UndoReadiness.Obsolete($"'{documentUri}' is not open in the store."));
+
+		var request = new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat);
+		var replaced = await _coordinator.ReplaceAsync(request, cancellationToken).ConfigureAwait(false);
+
+		cancellationToken.ThrowIfCancellationRequested();
+
+		if (replaced.StoreResult is not { Applied: true })
+			throw new UndoRefusedException(UndoReadiness.Blocked($"The text of '{snapshot.DisplayName}' could not be replaced: {replaced.StoreResult?.Outcome.ToString() ?? "a view blocks it"}."));
+	}
+
+	internal bool IsTracked(DocumentUri documentUri) => _coordinator.Documents.TryGetSnapshot(documentUri, out _);
+
+	public void Dispose()
+	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+		_coordinator.AttachedDocumentChanged -= HandleAttachedDocumentChanged;
+	}
+
+	private async ValueTask<UndoResult?> PublishAsync(UndoHistory history, CancellationToken cancellationToken)
+	{
+		if (history.Key is not DocumentUri documentUri)
+			return null;
+
+		try
+		{
+			_ = await ReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return new UndoResult(UndoOutcome.Canceled, Description: null, "The operation was canceled.");
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_reportFault?.Invoke(exception);
+		}
+
+		return null;
+	}
+
+	private void HandleAttachedDocumentChanged(object? sender, AttachedDocumentChangedEventArgs e)
+	{
+		if (_isDisposed)
+			return;
+
+		DocumentUri documentUri = e.Snapshot.DocumentUri;
+
+		switch (e.Kind)
+		{
+			case AttachedDocumentChangeKind.Opened:
+				FollowOpen(documentUri, e.Snapshot.Content);
+				break;
+
+			case AttachedDocumentChangeKind.ContentChanged:
+				Remember(documentUri, e.Snapshot.Content);
+				break;
+
+			case AttachedDocumentChangeKind.Saved:
+				Remember(documentUri, e.Snapshot.Content);
+
+				if (Tracker.TryGetHistory(documentUri, out UndoHistory? saved))
+					saved.MarkSaved();
+
+				break;
+
+			case AttachedDocumentChangeKind.Renamed when e.OldDocumentUri is { } oldUri:
+				FollowRename(oldUri, documentUri);
+				break;
+
+			case AttachedDocumentChangeKind.Closed:
+				FollowClose(documentUri, e.Snapshot.Content);
+				break;
+		}
+	}
+
+	private void FollowOpen(DocumentUri documentUri, string content)
+	{
+		UndoHistory history = GetHistory(documentUri);
+		string? expected;
+
+		lock (_syncRoot)
+		{
+			_ = _lastTexts.TryGetValue(history, out expected);
+			_lastTexts[history] = content;
+		}
+
+		// A history that outlived the last view holds only spanning entries, and they restore text that the file does not hold.
+		if (expected is not null && !string.Equals(expected, content, StringComparison.Ordinal) && (history.CanUndo || history.CanRedo))
+			history.RecordBarrier("the file changed while it was closed");
+	}
+
+	private void Remember(DocumentUri documentUri, string content)
+	{
+		if (!Tracker.TryGetHistory(documentUri, out UndoHistory? history))
+			return;
+
+		lock (_syncRoot)
+			_lastTexts[history] = content;
+	}
+
+	private void FollowRename(DocumentUri oldUri, DocumentUri newUri)
+	{
+		if (!Tracker.TryGetHistory(oldUri, out UndoHistory? history))
+			return;
+
+		// A rename over another document ends the history of the overwritten one, because its entries describe a file that is gone.
+		if (Tracker.TryGetHistory(newUri, out UndoHistory? overwritten) && !ReferenceEquals(overwritten, history))
+		{
+			overwritten.RecordBarrier("the file was overwritten");
+			Tracker.RemoveHistory(newUri);
+		}
+
+		if (!Tracker.TryGetHistory(newUri, out UndoHistory? current) || !ReferenceEquals(current, history))
+			Tracker.Rekey(history.Key, newUri);
+	}
+
+	private void FollowClose(DocumentUri documentUri, string content)
+	{
+		if (!Tracker.TryGetHistory(documentUri, out UndoHistory? history))
+			return;
+
+		lock (_syncRoot)
+			_lastTexts[history] = content;
+
+		history.ClearOwnEntries();
+
+		if (history.CanUndo || history.CanRedo)
+			return;
+
+		lock (_syncRoot)
+		{
+			_ = _lastTexts.Remove(history);
+			_ = _recorders.Remove(history);
+		}
+
+		Tracker.RemoveHistory(documentUri);
+	}
+
+	private sealed class DocumentKeyComparer(IEqualityComparer<DocumentUri> documents) : IEqualityComparer<object>
+	{
+		public new bool Equals(object? x, object? y) =>
+			x is DocumentUri first && y is DocumentUri second ? documents.Equals(first, second) : EqualityComparer<object>.Default.Equals(x, y);
+
+		public int GetHashCode(object obj) => obj is DocumentUri uri ? documents.GetHashCode(uri) : EqualityComparer<object>.Default.GetHashCode(obj);
+	}
+}

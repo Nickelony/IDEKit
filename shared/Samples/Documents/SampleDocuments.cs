@@ -15,7 +15,13 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
-using Nickelony.Toolkit.Undo;
+#if AVALONIA
+using AvaloniaEdit;
+using Nickelony.CodeKit.Documents.Views.Avalonia;
+#else
+using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Documents.Views.Wpf;
+#endif
 
 namespace Nickelony.Samples;
 
@@ -61,6 +67,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 		_coordinator.AttachedDocumentChanged += (_, _) => DocumentChanged?.Invoke(this, EventArgs.Empty);
 
+		Undo = new DocumentHistoryTracker(_coordinator);
+
 		// An edit that names a missing file is an issue, so a save never brings the file into existence.
 		EditHistory = new WorkspaceEditHistory(
 			_coordinator,
@@ -90,8 +98,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		Reloader.FilesChanged += (_, _) => _runOnUiThread(() => FilesChanged?.Invoke(this, EventArgs.Empty));
 	}
 
-	/// <summary>Keeps the undo history of each context of the workbench, so the operations of the explorer and the edits of the documents undo in order.</summary>
-	internal UndoTracker UndoTracker { get; } = new();
+	/// <summary>Keeps the undo history of each document that a view shows, in a tracker that the other contexts of the workbench share.</summary>
+	internal DocumentHistoryTracker Undo { get; }
 
 	/// <summary>Applies the workspace edits and takes the newest back across the files it changed.</summary>
 	internal WorkspaceEditHistory EditHistory { get; }
@@ -243,6 +251,12 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (result.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
 			throw new IOException($"The view of {documentId} could not be attached: {result.Outcome}.");
 	}
+
+	/// <summary>Records the changes of an attached editor in the undo history of its document, and routes the undo gestures of the editor to it.</summary>
+	/// <param name="editor">The editor of the view.</param>
+	/// <param name="view">The view, which is attached to its document already.</param>
+	/// <returns>The recorder, which the caller disposes before it detaches the view.</returns>
+	internal EditorUndoRecorder RecordUndo(TextEditor editor, EditorDocumentView view) => new(editor, view, Undo);
 
 	/// <summary>Detaches a view, which leaves the document in the store, so a tab opened again shows the same text.</summary>
 	internal void Detach(IDocumentView view)
@@ -581,6 +595,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	{
 		// The reloads stop first, so no pass reaches a coordinator that is already disposed.
 		await Reloader.DisposeAsync();
+
+		Undo.Dispose();
+
 		await _coordinator.DisposeAsync();
 		await _store.DisposeAsync();
 	}

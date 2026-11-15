@@ -381,80 +381,80 @@ into the engine for every update, and records one mirror entry for it.
 - **A marker per update.** At `UpdateStarted` of an outermost update that is not a playback, the recorder pushes
   a marker with `PushOptional`. At `UpdateFinished` the update either changed the text, so the marker stays in
   the engine group and the recorder records a mirror entry, or it did not, so the engine discards the group.
-- **Every engine group is recorded.** A group that the history did not start, such as a refresh of a view, a
-  reload or a replacement the store made, is a mirror entry like typing. An engine group and its mirror entry
-  stay one to one, so the engine stack and the list of the history never fall out of step. A group made while the
-  history runs an entry binds to that entry (section 2.10).
-- **A mirror entry holds** its markers, the snapshots of the text before and after its change, and the head
-  version that the document had after it. It describes itself with the descriptor of the group, or "Edit".
-- **The head version fixes the second undo.** The recorder keeps one head version per document: the version after
-  the newest recorded update or playback. The entry checks that the document is at the head before it runs, and
-  every playback advances the head, so a second undo in a row finds the version it expects. A document that is
-  anywhere else was changed outside the recorder, and the entry answers `Obsolete`.
-- **The entry runs the engine and waits for the store.** Its undo calls `UndoStack.Undo()` once for each engine
-  group it owns with the recorder marked as the player, and its redo calls `Redo()`. The engine restores the caret
+- **Every update of the recording editor is recorded.** A group that the history did not start, such as a refresh of a
+  view, a reload or a replacement the store made, is a mirror entry like typing, so an engine group and its mirror
+  entry stay one to one. An update that happens while the history runs an entry binds to that entry (section 2.10)
+  and is not recorded. Its push clears the redo stack of the engine, so the entries recorded before it can only
+  play through the store.
+- **A mirror entry holds** its markers and the snapshots of the text before and after its change. It describes
+  itself as "Typing" for a run of single characters and as "Edit" for anything else.
+- **The entry runs the engine and waits for the store.** Its undo calls `UndoStack.Undo()` for each engine group it
+  owns, and stops when all its markers flipped, with the recorder marked as the player. The engine restores the caret
   and the selection. The call returns before the view has published the new text to the store, so the entry awaits
   the publication and the refresh of the other views before it completes, and an agent that reads the document
-  after the command sees the undone text.
-- **The markers tell what happened.** After a playback each marker says whether it flipped. A marker that did not
-  flip means the engine changed nothing, as it does after `SizeLimit` evicted the group, and the entry answers
-  `Obsolete` instead of reporting an undo that never ran. A marker that flipped with no run in flight is a
-  playback the recorder did not start, such as `TextEditor.Undo()` called by code of the host: the recorder moves
-  the entry to the opposite list and does not set a barrier. A marker of a spanning child that flipped alone makes
-  the spanning entry partial, so the entry is dropped from every history with a barrier that names the file.
-- **A continued group is one entry.** The repository calls `StartContinuedUndoGroup` for a line terminator and for
-  a paste reindent, and the engine then holds two markers in one group. Those call sites tell the recorder, so
-  the second update extends the newest entry. A continuation the repository did not make shows at the first
-  playback, when one group flips two markers, and the recorder joins the two adjacent entries into the newer one.
+  after the command sees the undone text. Its redo calls `Redo()` the same way.
+- **The markers tell what happened.** After a playback each marker says whether it flipped. An engine that played
+  no group, as it does after `SizeLimit` evicted the group, ends the run as a refusal that drops the entry, and an
+  engine that played groups the entry does not own ends it as a failure. A playback that the recorder did not start,
+  such as `UndoStack.Undo()` called by code of the host, cannot be mirrored, so the recorder records a barrier that
+  names it.
+- **A continued group is one entry.** The editing code calls `StartContinuedUndoGroup` with the descriptor
+  `UndoGroupDescriptor.Continuation` for a line terminator and for a paste reindent. The recorder reads
+  `UndoStack.LastGroupDescriptor` while the update runs, and the entry it records joins the entry before it
+  through `TryMerge`, so the engine group and the entry stay one to one.
 - **A run of typing is one step.** The engine makes one update for each text input, so every keystroke would be an
-  entry. The recorder merges the engine groups of consecutive plain edits into one entry when the later edit
-  touches the end of the earlier one and arrives within `TypingMergeWindow`. The entry then owns several engine
-  groups and plays them all. A save, an undo, a redo, a barrier, a caret move away from the edit or a group of a
-  command seals the entry. The window is an option of the recorder and is one second by default, and a window of
-  zero turns the merge off.
+  entry. A mirror entry absorbs the next entry in `TryMerge` when both are one character typed or deleted, the
+  later one touches the end of the earlier one, and it arrives within `TypingMergeWindow`. The entry then owns several
+  engine groups and plays them all. A save, an undo, a redo, a barrier or a group of a command seals the entry,
+  because the history merges only into the newest plain entry that nothing sealed. The window is an option of the
+  recorder and is one second by default, and a window of zero turns the merge off.
 - **A clear of the engine stack ends the mirror.** The diff and merge editors call `ClearAll` when they load a
-  text, and `CanUndo` or `CanRedo` going `false` with no playback tells the recorder. It records a barrier whose
+  text, and `CanUndo` going `false` with no playback tells the recorder. It records a barrier whose
   description says the editor cleared its undo stack.
-- **The engine's size limit follows the entries.** After each eviction the recorder sets `SizeLimit` to the larger
-  of the two numbers of engine groups that the retained entries of the undo list and the redo list own, so the
-  groups of a dropped entry leave the engine with it.
-- **A mirror entry degrades to a text entry** when the engine cannot play its group: the stack was replaced
-  or cleared, a push cleared the engine redo list, or the last view closed, which also drops the plain entries (section 3.4). A text entry replaces the document
-  text through the store with its before snapshot for an undo and its after snapshot for a redo. It checks that
-  the text is what the entry left and answers `Blocked` otherwise. It restores no caret.
+- **The engine's size limit follows the entries.** The recorder sets `SizeLimit` to one more than the markers that the
+  entries of the recorder own, so the groups of a dropped entry leave the engine with it. The one extra group is the
+  update in flight, whose group closes before the recorder counts its marker.
+- **A mirror entry degrades to a text entry** when the engine cannot play its group: the stack was replaced or
+  cleared, a replacement of the store pushed a group into it, or the recorder was disposed. Each of these raises an epoch
+  number of the recorder, and an entry plays through the engine only while its epoch is the current one. A text entry
+  replaces the document text through the store with its before snapshot for an undo and its after snapshot for a
+  redo. It checks that the text is what the entry left and answers `Blocked` otherwise. It restores no caret.
 - **A replaced document or stack re-attaches.** The recorder subscribes to the `Document` property of the editor
   and to the `UndoStack` property of the document. A new document with the text that the history expects keeps the
   history through text entries. A different text ends it with a barrier.
 
 ### 3.3 Routing the engine's own gesture
 
-The adapter replaces the undo and redo bindings of the editor with calls to the history, so a key and a menu
+The recorder replaces the undo and redo bindings of the editor with calls to the history, so a key and a menu
 item that use the application command reach it. The bindings the input handler copied to the text area are
-replaced there, with a handler that runs before them, because the input handler copies its bindings when it
-attaches, so a change to its own list later reaches no text area. A host that routes Ctrl+Z through the key
-binding service never reaches the engine at all. AvaloniaEdit gestures redo with Ctrl or Cmd plus Y only, so a
-host that wants Ctrl+Shift+Z binds it. The binding calls `UndoAsync` of the history and reports the result
-through `RunCompleted`, because the routed command handler cannot await.
+replaced there, because the input handler copies its bindings when it attaches, so a change to its own list later
+reaches no text area. A host that routes Ctrl+Z through the key binding service never reaches the engine at all.
+AvaloniaEdit gestures redo with Ctrl or Cmd plus Y only, so a host that wants Ctrl+Shift+Z binds it. The binding
+publishes what the views hold back, then calls `UndoAsync` of the history, and reports the result through
+`RunCompleted`, because the routed command handler cannot await.
 
 ### 3.4 Views of one document
 
 A document can have several views. The samples give each split view its own `TextDocument`, so each view has its
-own engine stack, and the store keeps their texts in step. One recorder serves the document and its histories
-live under the key of the document, so two rules keep one change from becoming two entries:
+own engine stack, and the store keeps their texts in step. A history is recorded by one recorder, the one that
+claimed it first, and the other recorders only route the gesture:
 
-- **A refresh that echoes a view is not recorded.** A change made in view A is published to the store, and the
-  store refreshes view B. The view applies that refresh as an echo, and the recorder of B ignores the update.
-  A refresh that carries a change no view made, such as a reload, an outside write or a workspace edit, is
-  recorded.
-- **An entry plays back in the view that recorded it.** The other views follow through the store as they do for
-  any change. A run completes only after the other views have followed (section 3.2), so an undo in one view
-  never meets a stale peer.
+- **The recording view sees every change.** Typing in another view reaches the store when that view publishes it, and
+  the store refreshes the recording view with it, so the recorder records it as an update like any other, in the
+  engine stack that plays it back. One change is therefore one entry, and no echo needs to be told from typing.
+  The typing of a view that does not record is one entry for each publication, not one for each keystroke.
+- **An entry plays back in the recording view.** The other views follow through the store as they do for any change,
+  and a run completes only after the other views have followed (section 3.2), so an undo in one view never meets a
+  stale peer. A gesture in a view that does not record first publishes what the views hold back, so its typing is the
+  newest entry when the undo starts.
+- **The recording moves when its view closes.** The history is released, and the recorder of another view claims it with
+  an engine stack that holds none of the earlier groups, so the earlier entries are text entries.
 
 A view that opens after an edit starts with an empty engine stack, so the earlier entries of the history are text
 entries. A view that closes ends the engine groups of its document, so every mirror entry becomes a text entry,
-and the plain entries (those that touch only this history) are then dropped, because typing history belongs to the
-open document, as it does in the editors a user compares with. The spanning entries stay as text entries, because
-they are the only way to take a rename back.
+and the entries that touch only this history are then dropped when the last view closes, because typing history belongs
+to the open document, as it does in the editors a user compares with. The spanning entries stay as text entries,
+because they are the only way to take a rename back.
 
 ### 3.5 A change that the store makes
 
@@ -472,20 +472,23 @@ only when no view held it when the entry was recorded.
 ### 3.6 The history of a document and the store
 
 The histories of the documents live in the tracker under the `DocumentUri` of the document, and a history
-outlives the tracking of the store while it holds an entry that spans histories. An engine-free type of
-`Nickelony.CodeKit.Documents.Views` creates the history when the first view attaches and rekeys it with the
-document. It calls `MarkSaved` on a new persisted version and removes the history when the store releases the
-document and the history holds no spanning entry. A view that reopens a file finds the history under its key and
-compares the text it opened with the text the history expects. A file that changed while it was closed ends the
-history with a barrier that says so. A host that released the files an apply opened therefore keeps the rename
-undoable, because the entry holds the content it needs.
+outlives the tracking of the store while it holds an entry that spans histories. `DocumentHistoryTracker` of
+`Nickelony.CodeKit.Documents.Views` creates the history for the first view of a document and rekeys it with the
+document. It marks the saved point when the document is committed, and drops the entries that sit on the history alone
+when the last view closes. It removes the history when nothing is left. A view that reopens a file finds the history
+under its key and compares the text it opened with the text the history held when the last view closed. A file that
+changed while it was closed ends the history with a barrier that says so. A host that released the files an apply
+opened therefore keeps the rename undoable, because the entry holds the content it needs.
 
 ### 3.7 Where the code lives
 
-The recorder is one file under `shared/Editor/` that both bindings compile, with one `#if AVALONIA` block for the
-engine namespaces, so `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` reference
-`Nickelony.Toolkit.Undo`. The routing of the gesture is the one part that differs by engine, and it stays a small
-seam file in each binding.
+The recorder, its mirror entry and its marker are shared source under `shared/Editor.Documents.Views/` that
+`Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia` compile, with one `#if AVALONIA`
+block for the engine namespaces and one for the command bindings of the gesture. They sit beside the editor view
+because a mirror entry that cannot play its group falls back on the store, which the editor bindings do not reference.
+The editor bindings keep one public object, `UndoGroupDescriptor`, which the editing code passes to
+`StartContinuedUndoGroup`. The manager of the histories and the text entry are engine-free and live in
+`Nickelony.CodeKit.Documents.Views`.
 
 ## 4. The command bridge
 
@@ -789,9 +792,6 @@ The change lands in commits that each build and pass. Each commit updates the `P
 the guides, readmes and guard rows that its change makes wrong, and the vocabulary rows it needs, so no step is
 left to a later commit that only writes documentation.
 
-3. **The editor adapters** for both engines and the document histories of `Documents.Views`, with the typing
-   merge, the gesture routing and the store tracking rules, the sample tabs recording and undoing through the
-   history in both heads, and the editor and document-view guides and `shared/README.md` updated.
 4. **The workspace edits** on groups, `WorkspaceEditHistory` deleted, the sample's rename across files undoing
    and redoing as one step in both heads, and `DocumentViewsGuide` and `samples/README.md` updated.
 5. **The command bridge**, with the rename of the seam to `UndoGroupFactory` in `Nickelony.Toolkit.Commands` and

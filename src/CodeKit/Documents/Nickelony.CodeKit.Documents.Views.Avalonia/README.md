@@ -42,6 +42,7 @@ A panel without the include draws no look and logs one warning that names the ad
 - **Publishing.** Typing is a pending edit. The view publishes it after the publish delay, or only when the coordinator asks when the delay is `null`.
 - **Refreshing.** A refresh replaces only the runs of lines that differ, so the caret, the selection and the scroll position stay on their text.
 - **Threads.** The view runs on the dispatcher of the thread that owns the editor, and one editor shows one view.
+- **Undo.** `EditorUndoRecorder` mirrors the undo stack of the editor into the `Nickelony.Toolkit.Undo` history of its document, merges a run of typed characters into one step, and routes the undo gestures of the editor to the history. The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#undo-and-redo-of-a-document) owns the rules.
 
 ## License
 

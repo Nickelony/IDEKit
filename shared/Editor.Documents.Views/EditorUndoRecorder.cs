@@ -1,0 +1,469 @@
+using Nickelony.CodeKit.Documents.Views.Undo;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.Undo;
+#if AVALONIA
+using AvaloniaEdit;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
+
+namespace Nickelony.CodeKit.Documents.Views.Avalonia;
+
+#else
+using System.Windows.Input;
+using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
+
+namespace Nickelony.CodeKit.Documents.Views.Wpf;
+
+#endif // AVALONIA
+
+/// <summary>
+/// Mirrors the undo stack of one editor into the undo history of its document, and routes the undo and redo gestures of the editor to the history.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The engine keeps recording typing and restoring the caret and the selection. The recorder pushes
+/// a marker into the group of every update, records one entry for the update in the history, and plays the engine groups back when the history
+/// undoes or redoes the entry, so typing, a replacement from the store and a command sit in one order. A run of single characters joins into one step
+/// within <see cref="EditorUndoRecorderOptions.TypingMergeWindow"/>.
+/// </para>
+/// <para>
+/// A document with several views is recorded by one recorder, the one that claimed its history first, so the typing in another view
+/// is recorded when the store refreshes the recording view with it. The other recorders only route the gestures, and one of them claims
+/// the recording when the first recorder is disposed. An entry whose group the engine cannot play, because the stack was replaced or cleared
+/// or the recorder was disposed, degrades to a text entry that puts the text back through the store.
+/// </para>
+/// <para>
+/// Call every member on the thread that owns the editor, and dispose the recorder when the view closes.
+/// </para>
+/// </remarks>
+public sealed class EditorUndoRecorder : IDisposable
+{
+	private readonly TextEditor _editor;
+	private readonly EditorDocumentView _view;
+	private readonly DocumentHistoryTracker _histories;
+	private readonly EditorUndoRecorderOptions _options;
+	private readonly TimeProvider _clock;
+	private readonly HashSet<EditorUndoMirrorEntry> _mirrors = [];
+	private readonly List<EditorUndoStep> _flipped = [];
+	private readonly List<(int Offset, int Removed, int Inserted)> _changes = [];
+
+	private TextDocument? _document;
+	private UndoStack? _stack;
+	private ITextSourceVersion? _head;
+	private ITextSource? _headText;
+
+	private ITextSource? _before;
+	private EditorUndoStep? _marker;
+
+	private bool _isContinued;
+	private bool _isUpdating;
+	private bool _isPlayback;
+	private bool _isForeign;
+
+	private int _epoch;
+
+	/// <param name="editor">The editor of the view.</param>
+	/// <param name="view">The view of the document that the editor shows, which is attached already.</param>
+	/// <param name="histories">Holds the history of the document and the store that the entries fall back on.</param>
+	/// <param name="options">The recorder options, or <see langword="null"/> for <see cref="EditorUndoRecorderOptions.Default"/>.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="editor"/>, <paramref name="view"/> or <paramref name="histories"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">The view shows no document.</exception>
+	public EditorUndoRecorder(TextEditor editor, EditorDocumentView view, DocumentHistoryTracker histories, EditorUndoRecorderOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(editor);
+		ArgumentNullException.ThrowIfNull(view);
+		ArgumentNullException.ThrowIfNull(histories);
+
+		_editor = editor;
+		_view = view;
+		_histories = histories;
+		_options = options ?? EditorUndoRecorderOptions.Default;
+		_clock = _options.Clock ?? TimeProvider.System;
+
+		History = histories.GetHistory(view.DocumentUri ?? throw new InvalidOperationException("The view shows no document."));
+
+		RouteGestures();
+
+		_editor.DocumentChanged += HandleEditorDocumentChanged;
+		_histories.RecordingReleased += HandleRecordingReleased;
+
+		StartRecordingWhenFree();
+	}
+
+	/// <summary>The history of the document of the view.</summary>
+	public UndoHistory History { get; }
+
+	/// <summary>Whether this recorder is the one that records the document, and not one that only routes the gestures of another view.</summary>
+	public bool IsRecording { get; private set; }
+
+	internal bool IsDisposed { get; private set; }
+
+	/// <summary>A number that changes whenever the engine groups of the entries recorded so far stop being playable.</summary>
+	internal int Epoch => Volatile.Read(ref _epoch);
+
+	private DocumentUri Uri => (DocumentUri)History.Key;
+
+	/// <summary>Stops recording, gives the recording to another recorder of the document and degrades its entries to text entries.</summary>
+	public void Dispose()
+	{
+		if (IsDisposed)
+			return;
+
+		IsDisposed = true;
+
+		_editor.DocumentChanged -= HandleEditorDocumentChanged;
+		_histories.RecordingReleased -= HandleRecordingReleased;
+
+		StopRecording();
+		_histories.ReleaseRecording(History, this);
+	}
+
+	internal void NoteFlipped(EditorUndoStep marker)
+	{
+		if (_isPlayback)
+			_flipped.Add(marker);
+	}
+
+	internal void Forget(EditorUndoMirrorEntry entry)
+	{
+		if (_mirrors.Remove(entry))
+			UpdateSizeLimit();
+	}
+
+	internal bool IsWithinTypingWindow(long earlier, long later) =>
+		_options.TypingMergeWindow > TimeSpan.Zero && _clock.GetElapsedTime(earlier, later) <= _options.TypingMergeWindow;
+
+	/// <summary>Tells whether the editor still holds the state that an entry of this recorder left, so a playback reaches the right groups.</summary>
+	internal UndoReadiness CheckPlayable()
+	{
+		if (_document is null || _stack is null || _head is null)
+			return UndoReadiness.Obsolete("The editor has no document.");
+
+		return _document.Version.CompareAge(_head) == 0 ? UndoReadiness.Ready : UndoReadiness.Blocked("The text changed while the undo started.");
+	}
+
+	/// <summary>
+	/// Plays the engine groups of an entry back, so the engine restores the text, the caret and the selection, and waits for the store.
+	/// </summary>
+	internal async ValueTask PlayAsync(EditorUndoMirrorEntry entry, bool undo, CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+
+		if (_document is null || _stack is null)
+			throw new UndoRefusedException(UndoReadiness.Obsolete("The editor has no document."));
+
+		UndoStack stack = _stack;
+		int ran = 0;
+
+		_flipped.Clear();
+		_isPlayback = true;
+
+		try
+		{
+			while (entry.NeedsPlayback(undo) && ran < entry.Markers.Count && (undo ? stack.CanUndo : stack.CanRedo))
+			{
+				if (undo)
+					stack.Undo();
+				else
+					stack.Redo();
+
+				ran++;
+			}
+		}
+		finally
+		{
+			_isPlayback = false;
+		}
+
+		if (ran == 0)
+			throw new UndoRefusedException(UndoReadiness.Obsolete("The editor has no step to play back."));
+
+		_head = _document.Version;
+		_headText = _document.CreateSnapshot();
+
+		if (entry.NeedsPlayback(undo) || _flipped.Exists(marker => !entry.Owns(marker)))
+			throw new InvalidOperationException("The undo stack of the editor does not match the history.");
+
+		_editor.TextArea.Caret.BringCaretToView();
+
+		// The views publish what the replay changed, so the store and every other view follow before the run completes.
+		_ = await _histories.ReadTextAsync(Uri, CancellationToken.None).ConfigureAwait(false);
+	}
+
+	private void StartRecordingWhenFree()
+	{
+		if (IsDisposed || IsRecording || !_histories.TryClaimRecording(History, this))
+			return;
+
+		IsRecording = true;
+		AttachDocument(_editor.Document);
+	}
+
+	private void StopRecording()
+	{
+		if (!IsRecording)
+			return;
+
+		IsRecording = false;
+
+		DetachDocument();
+		BumpEpoch();
+	}
+
+	private void AttachDocument(TextDocument? document)
+	{
+		_document = document;
+		_stack = document?.UndoStack;
+
+		if (document is null || _stack is null)
+			return;
+
+		_head = document.Version;
+		_headText = document.CreateSnapshot();
+
+		document.UpdateStarted += HandleUpdateStarted;
+		document.UpdateFinished += HandleUpdateFinished;
+		document.Changed += HandleDocumentChanged;
+		document.PropertyChanged += HandleDocumentPropertyChanged;
+		_stack.PropertyChanged += HandleStackPropertyChanged;
+	}
+
+	private void DetachDocument()
+	{
+		if (_document is { } document)
+		{
+			document.UpdateStarted -= HandleUpdateStarted;
+			document.UpdateFinished -= HandleUpdateFinished;
+			document.Changed -= HandleDocumentChanged;
+			document.PropertyChanged -= HandleDocumentPropertyChanged;
+		}
+
+		if (_stack is { } stack)
+			stack.PropertyChanged -= HandleStackPropertyChanged;
+
+		_document = null;
+		_stack = null;
+		_isUpdating = false;
+		_marker = null;
+	}
+
+	private void HandleUpdateStarted(object? sender, EventArgs e)
+	{
+		if (_isPlayback || _document is not { } document || _stack is not { } stack)
+			return;
+
+		if (!stack.AcceptChanges)
+		{
+			// Code of the host called the stack itself, so the history cannot follow what the engine does.
+			_isForeign = true;
+			return;
+		}
+
+		_changes.Clear();
+
+		_before = document.CreateSnapshot();
+		_isContinued = ReferenceEquals(stack.LastGroupDescriptor, UndoGroupDescriptor.Continuation);
+		_marker = new EditorUndoStep(this);
+
+		stack.PushOptional(_marker);
+		_isUpdating = true;
+	}
+
+	private void HandleDocumentChanged(object? sender, DocumentChangeEventArgs e)
+	{
+		if (_isUpdating)
+			_changes.Add((e.Offset, e.RemovalLength, e.InsertionLength));
+	}
+
+	private void HandleUpdateFinished(object? sender, EventArgs e)
+	{
+		if (_isPlayback || _document is not { } document)
+			return;
+
+		if (_isForeign)
+		{
+			_isForeign = false;
+
+			_head = document.Version;
+			_headText = document.CreateSnapshot();
+
+			BumpEpoch();
+			History.RecordBarrier("an undo outside the history");
+
+			return;
+		}
+
+		if (!_isUpdating)
+			return;
+
+		_isUpdating = false;
+
+		EditorUndoStep? marker = _marker;
+		ITextSource? before = _before;
+
+		_marker = null;
+		_before = null;
+
+		// An update that changed no text leaves a group of optional operations, which the engine discards.
+		if (marker is null || before is null || _changes.Count == 0)
+			return;
+
+		ITextSource after = document.CreateSnapshot();
+
+		_head = document.Version;
+		_headText = after;
+
+		// A change that an undo or a redo made, such as the replacement that a text entry puts through the store, belongs to the running entry,
+		// and its engine group clears the redo stack, so the engine cannot redo the entries recorded before it.
+		if (_histories.Tracker.RunningEntry is not null)
+		{
+			BumpEpoch();
+			return;
+		}
+
+		var entry = new EditorUndoMirrorEntry(
+			recorder: this,
+			histories: _histories,
+			History,
+			marker,
+			before,
+			after,
+			typing: FindTypingChange(),
+			continues: _isContinued,
+			timestamp: _clock.GetTimestamp(),
+			dispatcher: _view.Dispatcher
+		);
+
+		_ = _mirrors.Add(entry);
+
+		History.Record(entry);
+		UpdateSizeLimit();
+	}
+
+	private EditorTypingChange? FindTypingChange()
+	{
+		if (_changes.Count != 1)
+			return null;
+
+		(int offset, int removed, int inserted) = _changes[0];
+
+		if (removed == 0 && inserted == 1)
+			return new EditorTypingChange(IsInsertion: true, offset, Length: 1);
+
+		return removed == 1 && inserted == 0 ? new EditorTypingChange(IsInsertion: false, offset, Length: 1) : null;
+	}
+
+	private void HandleDocumentPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName != "UndoStack" || _document is not { } document || ReferenceEquals(document.UndoStack, _stack))
+			return;
+
+		// The engine cleared the old stack when it was replaced, so the entries cannot play their groups.
+		if (_stack is { } old)
+			old.PropertyChanged -= HandleStackPropertyChanged;
+
+		_stack = document.UndoStack;
+		_stack.PropertyChanged += HandleStackPropertyChanged;
+
+		BumpEpoch();
+	}
+
+	private void HandleStackPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		if (_isPlayback || e.PropertyName != "CanUndo" || _stack is not { CanUndo: false } || !(History.CanUndo || History.CanRedo))
+			return;
+
+		// The undo list went empty with no playback: the editor cleared its stack, as a diff editor does when it loads a text.
+		BumpEpoch();
+		History.RecordBarrier("the editor cleared its undo stack");
+	}
+
+	private void HandleEditorDocumentChanged(object? sender, EventArgs e)
+	{
+		if (!IsRecording || ReferenceEquals(_editor.Document, _document))
+			return;
+
+		ITextSource? expected = _headText;
+
+		DetachDocument();
+		BumpEpoch();
+		AttachDocument(_editor.Document);
+
+		// A new document with the text the history expects keeps the history through its text entries, and any other text ends it.
+		if (expected is not null && _document is { } document && !string.Equals(expected.Text, document.Text, StringComparison.Ordinal))
+			History.RecordBarrier("the editor showed another document");
+	}
+
+	private void HandleRecordingReleased(object? sender, RecordingReleasedEventArgs e)
+	{
+		if (ReferenceEquals(e.History, History))
+			StartRecordingWhenFree();
+	}
+
+	private void BumpEpoch()
+	{
+		_ = Interlocked.Increment(ref _epoch);
+		UpdateSizeLimit();
+	}
+
+	// The engine keeps as many top-level groups as the history keeps markers, so the groups of an entry that left the history leave the engine too.
+	// The limit holds one group more, because the group of an update closes before the recorder counts its marker.
+	private void UpdateSizeLimit()
+	{
+		if (_stack is not { } stack || !IsRecording)
+			return;
+
+		int markers = 0;
+
+		foreach (EditorUndoMirrorEntry entry in _mirrors)
+		{
+			if (entry.IsMirror)
+				markers += entry.Markers.Count;
+		}
+
+		stack.SizeLimit = markers + 1;
+	}
+
+	private void RouteGestures()
+	{
+		TextArea textArea = _editor.TextArea;
+
+#if AVALONIA
+		foreach (RoutedCommandBinding existing in textArea.CommandBindings.Where(binding => binding.Command == ApplicationCommands.Undo || binding.Command == ApplicationCommands.Redo).ToList())
+			_ = textArea.CommandBindings.Remove(existing);
+
+		textArea.CommandBindings.Add(new RoutedCommandBinding(ApplicationCommands.Undo, (_, e) => ExecuteGesture(redo: false, e), (_, e) => CanExecuteGesture(redo: false, e)));
+		textArea.CommandBindings.Add(new RoutedCommandBinding(ApplicationCommands.Redo, (_, e) => ExecuteGesture(redo: true, e), (_, e) => CanExecuteGesture(redo: true, e)));
+#else
+		foreach (CommandBinding existing in textArea.CommandBindings.Cast<CommandBinding>().Where(binding => binding.Command == ApplicationCommands.Undo || binding.Command == ApplicationCommands.Redo).ToList())
+			textArea.CommandBindings.Remove(existing);
+
+		textArea.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, e) => ExecuteGesture(redo: false, e), (_, e) => CanExecuteGesture(redo: false, e)));
+		textArea.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, e) => ExecuteGesture(redo: true, e), (_, e) => CanExecuteGesture(redo: true, e)));
+#endif // AVALONIA
+	}
+
+	private void CanExecuteGesture(bool redo, CanExecuteRoutedEventArgs e)
+	{
+		e.CanExecute = !IsDisposed && (redo ? History.CanRedo : History.CanUndo);
+		e.Handled = true;
+	}
+
+	private void ExecuteGesture(bool redo, ExecutedRoutedEventArgs e)
+	{
+		e.Handled = true;
+
+		if (!IsDisposed)
+			_ = RunGestureAsync(redo);
+	}
+
+	// The history reports its result through the RunCompleted event of the tracker, so a gesture that nothing awaits loses nothing.
+	private async Task RunGestureAsync(bool redo) =>
+		_ = redo ? await _histories.RedoAsync(History).ConfigureAwait(false) : await _histories.UndoAsync(History).ConfigureAwait(false);
+}

@@ -195,6 +195,15 @@ public sealed class UndoHistory
 	/// </summary>
 	public void Clear() => _tracker.Submit([this], ClearLocked);
 
+	/// <summary>
+	/// Forgets the entries that sit on this history alone and keeps the spanning ones, as a host does when the last view of a document closes.
+	/// </summary>
+	/// <remarks>
+	/// The entries of the undo list and the redo list that no other history shares are disposed. The saved point is lost, because the states
+	/// between the entries that stay are gone, and the newest entry is sealed.
+	/// </remarks>
+	public void ClearOwnEntries() => _tracker.Submit([this], ClearOwnLocked);
+
 	/// <summary>Records the current state as the one that the file holds.</summary>
 	/// <remarks>
 	/// The newest entry is sealed, so nothing merges into the entry that the file holds.
@@ -340,6 +349,19 @@ public sealed class UndoHistory
 	}
 
 	internal void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
+	private void ClearOwnLocked(UndoChangeSet changes)
+	{
+		foreach (UndoNode node in _undo.Concat(_redo).Where(node => !node.IsSpanning).ToArray())
+			node.RemoveEverywhereLocked(changes);
+
+		CanMerge = false;
+
+		_current = _tracker.NextRevisionLocked();
+		_saved = null;
+
+		changes.MarkChanged(this);
+	}
 
 	private void EmptyLocked(UndoChangeSet changes)
 	{

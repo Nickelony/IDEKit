@@ -477,6 +477,7 @@ Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription.Dispose() -> voi
 Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription.WheelZoomSubscription(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
 Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription.FontSizeChanged -> System.EventHandler?
 Nickelony.CodeKit.Editor.Avalonia.Editing.WheelZoomSubscription.ZoomBy(double delta) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.PasteReindentSubscription(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null) -> void
@@ -549,3 +550,5 @@ Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode.Never = 2 -> Nickel
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode.OnGutterHover = 0 -> Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode
 static readonly Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ExpandedChevronsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMode>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.FadeDurationProperty -> Avalonia.StyledProperty<System.TimeSpan>!
+static Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor.Continuation.get -> Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor!
+override Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor.ToString() -> string!

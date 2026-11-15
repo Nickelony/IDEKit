@@ -325,7 +325,7 @@ CodeKit packages:
   CodeKit.TextMate                      -> Toolkit.ColorSpaces, Logging
   CodeKit.Themes                        -> CodeKit.TextMate, Toolkit.ColorSpaces, Logging
   CodeKit.Documents                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.FileWatching, Toolkit.LocalPaths, Toolkit.TextFiles
-  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Windowing
+  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Undo, Toolkit.Windowing
   CodeKit.Documents.Views.Docking       -> CodeKit.Documents.Views, Toolkit.AsyncCoordination, Toolkit.Windowing (UI-framework-neutral)
   CodeKit.Documents.Views.Docking.AvalonDock.Wpf  -> CodeKit.Documents.Views, CodeKit.Documents.Views.Docking, Toolkit.AsyncCoordination, Toolkit.Windowing, Toolkit.Windowing.Wpf, Dirkster.AvalonDock, Dirkster.AvalonDock.Serializer.Xml
   CodeKit.Documents.Views.Docking.Dock.Avalonia  -> CodeKit.Documents.Views, CodeKit.Documents.Views.Docking, Toolkit.AsyncCoordination, Toolkit.Windowing, Toolkit.Windowing.Avalonia, Dock.Avalonia, Dock.Model.Avalonia
@@ -337,7 +337,7 @@ CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
   CodeKit.Markdown.Wpf                  -> CodeKit.Editor.Wpf, CodeKit.Text, CodeKit.Markdown, Toolkit.ColorSpaces, engine, Logging
   CodeKit.Markdown.Avalonia             -> CodeKit.Editor.Avalonia, CodeKit.Text, CodeKit.Markdown, Toolkit.ColorSpaces, Toolkit.Theming.Avalonia, engine, Logging
   CodeKit.TextMate.<Engine>             -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, TextMateSharp, engine, Logging
-  CodeKit.Documents.Views.<Engine>      -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.Documents.Views, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Theming.<Engine>, engine
+  CodeKit.Documents.Views.<Engine>      -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.Documents.Views, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Theming.<Engine>, Toolkit.Undo, engine
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia
 
 Toolkit packages:

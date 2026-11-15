@@ -50,6 +50,7 @@ Nickelony.Toolkit.Undo.UndoHistory.CanRedo.get -> bool
 Nickelony.Toolkit.Undo.UndoHistory.CanUndo.get -> bool
 Nickelony.Toolkit.Undo.UndoHistory.Changed -> System.EventHandler?
 Nickelony.Toolkit.Undo.UndoHistory.Clear() -> void
+Nickelony.Toolkit.Undo.UndoHistory.ClearOwnEntries() -> void
 Nickelony.Toolkit.Undo.UndoHistory.DiscardNewest(string! description) -> void
 Nickelony.Toolkit.Undo.UndoHistory.HasUnsavedChanges.get -> bool
 Nickelony.Toolkit.Undo.UndoHistory.Key.get -> object!

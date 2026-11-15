@@ -90,8 +90,7 @@ The open work follows [`docs/UndoHistoryDesign.md`](docs/UndoHistoryDesign.md), 
 place of each existing model and the bridge:
 
 - **The workspace edits record their steps** as groups of the history, with the old types deleted.
-- **The editor adapters** record the typing of each engine, the replacements of the store and the groups of a
-  workspace edit as entries of the history of a document.
+- **The editor adapters** record the groups of a workspace edit as entries of the history of a document.
 - **A bridge to the command runner**, `Nickelony.Toolkit.Undo.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
   is for the quick pick, registers the undo and redo commands, enables them from the active history, titles them
   with the description of the next entry, supplies the undo group of a command run through

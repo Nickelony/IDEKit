@@ -416,6 +416,49 @@ public sealed class UndoSpanningTests
 		Assert.AreEqual(UndoOutcome.NothingToApply, (await history.UndoAsync()).Outcome);
 	}
 
+	[TestMethod]
+	public async Task ClearOwnEntries_DropsTheEntriesOfOneHistoryAndKeepsTheSpanningOnes()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		List<string> log = [];
+
+		a.Record(new RecordingUndoEntry("Typing 1", log));
+
+		RecordRename(tracker, a, b, log);
+
+		a.Record(new RecordingUndoEntry("Typing 2", log));
+		a.ClearOwnEntries();
+
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, a.UndoDescriptions.ToArray());
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, b.UndoDescriptions.ToArray());
+
+		Assert.AreEqual(1, log.Count(line => line == "dispose Typing 1"));
+		Assert.AreEqual(1, log.Count(line => line == "dispose Typing 2"));
+		Assert.IsTrue(a.HasUnsavedChanges);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await a.UndoAsync()).Outcome);
+	}
+
+	[TestMethod]
+	public async Task ClearOwnEntries_AlsoDropsTheOwnEntriesOfTheRedoList()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("a.lua");
+
+		history.Record(new RecordingUndoEntry("Typing"));
+
+		_ = await history.UndoAsync();
+
+		history.ClearOwnEntries();
+
+		Assert.IsFalse(history.CanUndo);
+		Assert.IsFalse(history.CanRedo);
+	}
+
 	private static void RecordRename(UndoTracker tracker, UndoHistory a, UndoHistory b, List<string> log)
 	{
 		using (tracker.BeginGroup("Rename symbol"))
