@@ -242,6 +242,14 @@ the theme of `Nickelony.Toolkit.DragAndDrop.Avalonia` once and selects the varia
 Dark or the Classic dictionary of `Nickelony.Toolkit.DragAndDrop.Wpf`. The preview window reads its keys from the explorer when
 a drag starts, so a switch reaches the next drag.
 
+## The dock theme
+
+In the WPF head, **View > Toggle theme** merges the Dark dictionary of
+`Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` for the tab strip and the tabs of the editor area,
+and sets the theme of the AvalonDock manager, `Vs2013DarkTheme` for Dark and `Vs2013LightTheme` for Light, so
+the title bars of the panels and the drop overlays follow. `NICKELONY_SAMPLE_HIGH_CONTRAST` merges the Classic
+dictionary.
+
 ## The panel theme
 
 The diff window, the merge window, the review window and the **Chat** tab are lookless controls: `DiffPanel`,

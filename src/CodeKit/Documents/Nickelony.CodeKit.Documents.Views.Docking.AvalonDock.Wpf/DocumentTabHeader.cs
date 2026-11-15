@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Media;
 using AvalonDock.Layout;
 
@@ -55,6 +56,9 @@ internal static class DocumentTabHeader
 		var panel = new FrameworkElementFactory(typeof(StackPanel));
 
 		panel.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+
+		// The title takes the color that the tab template gives its tab, whatever color the theme of the library gives the item of the header.
+		panel.SetBinding(TextElement.ForegroundProperty, new Binding { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(TabItem), ancestorLevel: 1), Path = new PropertyPath(Control.ForegroundProperty) });
 
 		panel.AppendChild(pin);
 		panel.AppendChild(title);

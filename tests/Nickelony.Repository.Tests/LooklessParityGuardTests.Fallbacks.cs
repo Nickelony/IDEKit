@@ -50,7 +50,7 @@ public sealed partial class LooklessParityGuardTests
 			foreach ((string key, uint color) in LightColorsOfWpf(package))
 				wpfLight[key] = color;
 
-			foreach ((string key, uint color) in LightColorsOfAvalonia(package))
+			foreach ((string key, uint color) in package.WpfOnly ? [] : LightColorsOfAvalonia(package))
 				avaloniaLight[key] = color;
 		}
 

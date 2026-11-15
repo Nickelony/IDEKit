@@ -69,8 +69,7 @@ The **Basis** column says how a fact is known:
 The measurements leave open some things that the adapters check on a live drive: a real drag and drop in Dock,
 how its tab strip behaves when tabs overflow, the drop of a torn-off window in AvalonDock (the drive on 5.0.2
 stopped when the foreground window stopped being one of the process's windows, as its guard requires, after
-the move loop had run), the mapping of the keys of a host theme onto the theme of each library, and the
-compatible serializer of Dock with `DockState`.
+the move loop had run), and the compatible serializer of Dock with `DockState`.
 
 ## 3. Who owns the layout
 
@@ -465,6 +464,11 @@ the library shows and reports that it changed. The packages and their order are 
 - **The adapter's template replaces the tab panel.** The default panel moves an overflowing selected tab to
   the front (section 2), which fights the strip order of the layout. The replacement scrolls or wraps and
   never reorders; a drop of a tab on a strip still inserts at the index the pointer names.
+- **The adapter's templates read theme keys, and the theme of the library stays the host's.** The pane
+  template, the tab template and the header carry the look of the strip and the tabs, so they follow the
+  Light, Dark and Classic dictionaries of the package. A mapping of those keys onto the brushes of each theme
+  package would copy values that move with the release of the package, so the adapter ships none, and
+  `DockingManager.Theme` themes the chrome of the library.
 - **A view stays alive across moves.** The `Content` object never changes while a document moves between panes
   and floats, which the measurements did without an exception; a live drive with an editor confirms the caret
   and the text.
@@ -617,7 +621,7 @@ the library owns.
 | Dirty marker | None in the model | `IsModified` draws it | Sets `IsModified` and the header text from the state of the document store |
 | Context menus | The commands act on the library model | Built-in menus | Fills the menu of the document header with the items that the host answers for the tab (AvalonDock); keeps the menus of Dock, because each of its commands raises the events that the closer and the reconcile already take |
 | Tab strip overflow | The default panel reorders | Not measured | Replaces the panel (AvalonDock); checks the strip on a live drive (Dock) |
-| Theme | A `Theme` of its own, per variant | `DockFluentTheme` and its tokens | Applies `GenericTheme`, which a host replaces with a theme package of its own (AvalonDock); the theme of Dock follows the theme variant of the application, which a live drive confirmed with Light and Dark |
+| Theme | A `Theme` of its own, per variant | `DockFluentTheme` and its tokens | Applies `GenericTheme`, which a host replaces with a theme package of its own (AvalonDock), and draws the tab strip and the tabs from keys of its own; the theme of Dock follows the theme variant of the application, which a live drive confirmed with Light and Dark |
 | Floating-window focus | A WPF window per float, with its own input | An Avalonia host window per float | Hooks each window as it opens (section 5.4) |
 | Maximize | The window state | The window state | Drives the window and reads it back |
 
@@ -673,6 +677,10 @@ The build runs in this order:
   none of its benefit.
 - **Binary splits with a ratio.** Rejected: both libraries split with any number of parts, so a third pane
   would become a nest that no person arranged, and the adapter would rotate that nest on every drop.
+- **A wrapper that maps the keys of the host onto the brushes of the theme of the library.** Rejected: the
+  brushes of a theme package are built from its own palette and renamed between releases, so the wrapper would
+  copy values that it cannot read from a stable contract. A host picks a theme package for the chrome of the
+  library, and the adapter's keys carry the parts it ships.
 - **A docking family of our own.** Rejected: floating windows, drop overlays, auto-hide and themes are long
   work that both libraries already do and maintain. The layout above is the part a view of our own needs
   anyway, so such a view would be one more adapter over the same layout.

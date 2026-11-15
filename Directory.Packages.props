@@ -46,6 +46,8 @@
 		-->
 		<PackageVersion Include="Dirkster.AvalonDock" Version="[5.0.2,6.0.0)" />
 		<PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="[5.0.2,6.0.0)" />
+		<!-- The WPF sample sets these themes of AvalonDock for its light and dark look. They ship with the release of AvalonDock that they extend. -->
+		<PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013" Version="5.0.2" />
 		<PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
 		<PackageVersion Include="Avalonia.Headless" Version="12.1.4" />
 		<PackageVersion Include="Avalonia.Skia" Version="12.1.4" />

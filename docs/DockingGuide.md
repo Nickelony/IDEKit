@@ -177,9 +177,14 @@ window.Content = dock.Root;
 - **A floating window is the host's to attach.** `AttachWindow` hands each window as it opens to the host, which attaches
   its key bindings, and the handle it returns is disposed when the window closes. A window that a person moves, resizes
   or maximizes asks for a reconcile through its own events, and its bounds go through `Nickelony.Toolkit.Windowing.Wpf`.
-- **The presenter applies `GenericTheme`.** With `Application.ThemeMode` set, the overlay window of AvalonDock found no
-  template and a drag ended the process, so the manager merges the generic dictionary of the library into its own
-  resources and into those of each window it opens. A host replaces `Root.Theme` with a theme of its own.
+- **The presenter applies `GenericTheme`.** With `Application.ThemeMode` set, the overlay window of AvalonDock
+  found no template and a drag ended the process, so the manager merges the generic dictionary of the library
+  into its own resources and into those of each window it opens. A host replaces `Root.Theme` with a theme of
+  its own, and the presenter applies its pane and tab templates to the style that the new theme gives.
+- **The tab strip and the tabs read the keys of the adapter.** The pane template, the tab template and the
+  header of a tab take their colors from `EditorAvalonDockResourceKeys`, so the Light, Dark and Classic
+  dictionaries of the package and a host's override reach them. The
+  [theming guide](ThemingGuide.md#the-keys-of-the-avalondock-tabs) lists the keys.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
 - **Panels are anchorables of the library.** A panel stands on its side until a person moves it, and AvalonDock owns its
   size, auto-hide and floating. `CapturePanels` returns the text that the serializer of AvalonDock writes, which holds
@@ -196,3 +201,29 @@ window.Content = dock.Root;
   returns the layout for the host to apply with `Restore` or its own arrangement of the open tabs and with
   `RestorePanels`, and `Delete` removes one. A name is unique ignoring case. The store captures to plain records
   that the host saves, and the menu that lists the names is the host's.
+
+### The theme of the manager
+
+The adapter themes the parts it ships and leaves the rest of AvalonDock to `DockingManager.Theme`: the title
+bars and tab strips of the panels, the drop overlays, the frames of the floating windows, the menus and the
+glyph of a tab's close button. A host that runs dark sets the theme of the manager together with its own
+variant, so the chrome of the library follows:
+
+```csharp
+// Vs2013DarkTheme is in the package Dirkster.AvalonDock.Themes.VS2013 5.x.
+dock.Root.Theme = isDark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
+
+// The tab strip and the tabs follow the keys of the adapter: merge the Dark dictionary for a dark look.
+Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = EditorAvalonDockResourceKeys.DarkThemeUri });
+```
+
+- **The close glyph of a tab follows the theme, so it must contrast with the tab keys.** `GenericTheme` draws a
+  dark glyph, which a dark tab hides, so a dark host takes a dark theme. `Vs2013LightTheme` draws a light glyph
+  that is faint on the white selected tab of the Light keys, so a host that sets it checks the glyph against the
+  tab colors it keeps.
+- **A theme that a host sets later reaches the panes.** The presenter replaces the pane style it patched, so
+  the new theme's panels and the adapter's tabs agree without a reload.
+- **The package maps no key onto a theme.** The brushes of a theme package are its own and change with its
+  release, so a wrapper that copied the keys of the adapter into them would follow every release. A host that
+  wants the chrome to match its variant picks the theme package, and a host that wants other tab colors
+  overrides the keys.

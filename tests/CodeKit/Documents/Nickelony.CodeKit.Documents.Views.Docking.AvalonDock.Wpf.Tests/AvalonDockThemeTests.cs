@@ -1,0 +1,177 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using AvalonDock;
+using AvalonDock.Layout;
+using AvalonDock.Themes;
+using Nickelony.CodeKit.Documents.Views.Tabs;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
+
+/// <summary>Covers the look of the tab strip, the tabs and the menu button of a document pane: the keys of each variant, a host override of a key and a change of the theme of the manager.</summary>
+[STATestClass]
+public sealed class AvalonDockThemeTests
+{
+	[TestMethod]
+	public async Task TheTabStripTheTabsAndTheMenuButton_TakeTheLightValuesOfTheKeysByDefault()
+	{
+		await using var scene = OpenTwoTabs();
+
+		Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(StripBackground(scene)));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(Selected(scene).Background));
+		Assert.AreEqual(Color.FromRgb(0xE8, 0xE8, 0xE8), ColorOf(Unselected(scene).Background));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(TitleBrush(scene, selected: true)));
+		Assert.AreEqual(Color.FromRgb(0xC8, 0xC8, 0xC8), ColorOf(Unselected(scene).BorderBrush));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(MenuButton(scene).Background));
+	}
+
+	[TestMethod]
+	public async Task TheTabStripTheTabsAndTheMenuButton_TakeTheDarkValuesWhenTheDarkDictionaryIsMerged()
+	{
+		await using var scene = OpenTwoTabs();
+
+		scene.Window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = EditorAvalonDockResourceKeys.DarkThemeUri });
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual(Color.FromRgb(0x25, 0x25, 0x26), ColorOf(StripBackground(scene)));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(Selected(scene).Background));
+		Assert.AreEqual(Color.FromRgb(0x2D, 0x2D, 0x30), ColorOf(Unselected(scene).Background));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(TitleBrush(scene, selected: true)));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(TitleBrush(scene, selected: false)));
+		Assert.AreEqual(Color.FromRgb(0x2D, 0x2D, 0x30), ColorOf(MenuButton(scene).Background));
+	}
+
+	[TestMethod]
+	public async Task TheClassicDictionary_ReadsEveryKeyFromTheSystemColors()
+	{
+		await using var scene = OpenTwoTabs();
+
+		scene.Window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;component/Themes/Classic.xaml") });
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual(SystemColors.ControlColor, ColorOf(StripBackground(scene)));
+		Assert.AreEqual(SystemColors.WindowColor, ColorOf(Selected(scene).Background));
+		Assert.AreEqual(SystemColors.WindowTextColor, ColorOf(TitleBrush(scene, selected: true)));
+		Assert.AreEqual(SystemColors.ControlColor, ColorOf(Unselected(scene).Background));
+		Assert.AreEqual(SystemColors.ControlTextColor, ColorOf(TitleBrush(scene, selected: false)));
+	}
+
+	[TestMethod]
+	public async Task AKeyOverriddenOnTheHostWindow_ReachesTheStripTheSelectedTabAndTheMenuButton()
+	{
+		await using var scene = OpenTwoTabs();
+
+		var strip = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+		var selected = new SolidColorBrush(Color.FromRgb(0x65, 0x43, 0x21));
+		var menu = new SolidColorBrush(Color.FromRgb(0x0A, 0x0B, 0x0C));
+
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripBackground] = strip;
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundSelected] = selected;
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground] = menu;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(strip, StripBackground(scene));
+		Assert.AreSame(selected, Selected(scene).Background);
+		Assert.AreSame(menu, MenuButton(scene).Background);
+	}
+
+	[TestMethod]
+	public async Task ADisabledTab_TakesTheDisabledForeground()
+	{
+		await using var scene = OpenTwoTabs();
+
+		scene.DocumentOf("b").IsEnabled = false;
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual(Color.FromRgb(0x6D, 0x6D, 0x6D), ColorOf(TitleBrushOf(scene, "b")));
+	}
+
+	[TestMethod]
+	public async Task AChangeOfTheThemeOfTheManager_KeepsTheTemplatesOfTheAdapter()
+	{
+		await using var scene = OpenTwoTabs();
+
+		scene.Manager.Theme = new Vs2013DarkTheme();
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual(new Thickness(left: 1, top: 1, right: 1, bottom: 0), Selected(scene).BorderThickness);
+		Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(StripBackground(scene)));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(TitleBrush(scene, selected: true)), "The title keeps the color of the key and not the one that the theme gives the item.");
+
+		scene.Manager.Theme = new GenericTheme();
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual(new Thickness(left: 1, top: 1, right: 1, bottom: 0), Selected(scene).BorderThickness);
+		Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(StripBackground(scene)));
+	}
+
+	private static AvalonDockTestHost OpenTwoTabs()
+	{
+		var scene = new AvalonDockTestHost();
+
+		_ = scene.Open("a");
+		_ = scene.Open("b");
+
+		AvalonDockTestHost.Settle();
+
+		return scene;
+	}
+
+	private static Color ColorOf(object? brush) => ((SolidColorBrush)brush!).Color;
+
+	// The header of the pane is the grid that holds the strip of the adapter.
+	private static Brush StripBackground(AvalonDockTestHost scene) =>
+		((Panel)Find<EditorTabStrip>(scene.Manager).First().Parent).Background;
+
+	private static Border MenuButton(AvalonDockTestHost scene) =>
+		Find<Border>(scene.Manager).First(border => border.Width == 16 && border.Height == 16);
+
+	private static Border Selected(AvalonDockTestHost scene) =>
+		Find<TabItem>(scene.Manager).Where(tab => tab.IsSelected).Select(BorderOf).First();
+
+	private static Border Unselected(AvalonDockTestHost scene) =>
+		Find<TabItem>(scene.Manager).Where(tab => !tab.IsSelected).Select(BorderOf).First();
+
+	private static Brush TitleBrush(AvalonDockTestHost scene, bool selected) =>
+		Find<TabItem>(scene.Manager).Where(tab => tab.IsSelected == selected).Select(TitleOf).First().Foreground;
+
+	private static Brush TitleBrushOf(AvalonDockTestHost scene, string title) =>
+		Find<TabItem>(scene.Manager).Where(tab => tab.DataContext is LayoutDocument document && document.Title == title).Select(TitleOf).First().Foreground;
+
+	private static TextBlock TitleOf(TabItem tab) =>
+		Find<TextBlock>(tab).First(text => text.Text == ((LayoutDocument)tab.DataContext).Title);
+
+	private static Border BorderOf(TabItem tab) => (Border)tab.Template.FindName("Bd", tab);
+
+	private static List<T> Find<T>(DependencyObject root)
+		where T : DependencyObject
+	{
+		List<T> found = [];
+
+		Collect(root, found);
+
+		return found;
+	}
+
+	private static void Collect<T>(DependencyObject root, List<T> found)
+		where T : DependencyObject
+	{
+		int count = VisualTreeHelper.GetChildrenCount(root);
+
+		for (int i = 0; i < count; i++)
+		{
+			DependencyObject child = VisualTreeHelper.GetChild(root, i);
+
+			if (child is T match)
+				found.Add(match);
+
+			Collect(child, found);
+		}
+	}
+}

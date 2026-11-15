@@ -381,6 +381,9 @@ Nickelony.Toolkit.QuickPick.Avalonia/Themes/
   a change to one control edits one section.
 - **A package ships no file for a control that it does not hold.** A key has one home, the package of its
   owner type.
+- **A package over a library that exists for one engine ships that engine's half only.** The AvalonDock
+  adapter has no Avalonia twin, so its key holder stands in the project, every key is a WPF key, and the
+  parity guard lists the package with its reason instead of asking for a twin.
 
 ### 6.2 Variants
 

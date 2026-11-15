@@ -1,0 +1,21 @@
+<!-- Every key of the package with its Light value. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf"
+>
+	<!-- The tab strip, the tabs and the menu button of a document pane -->
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripBackground}" Color="#F3F3F3" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackground}" Color="#E8E8E8" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundHover}" Color="#DCEBFA" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundSelected}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundHover}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundSelected}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrush}" Color="#C8C8C8" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushHover}" Color="#3399FF" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushSelected}" Color="#C8C8C8" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterForegroundDisabled}" Color="#6D6D6D" />
+</ResourceDictionary>

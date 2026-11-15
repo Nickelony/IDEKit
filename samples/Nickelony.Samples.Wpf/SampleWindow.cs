@@ -10,6 +10,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using AvalonDock;
+using AvalonDock.Themes;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using Microsoft.Win32;
@@ -492,6 +493,11 @@ internal sealed class SampleWindow : Window
 		ApplyVariant(application, LanguageFeaturesResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.LanguageFeatures.Wpf"));
 		ApplyVariant(application, MarkdownResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Markdown.Wpf"));
 		ApplyVariant(application, DocumentViewsResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Documents.Views.Wpf"));
+		ApplyVariant(application, EditorAvalonDockResourceKeys.DarkThemeUri, ClassicUri("Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf"));
+
+		// The tab strip and the tabs follow the keys above. The title bars of the panels, the drop overlays, the frames of the floating windows and the
+		// glyph of the close button of a tab are AvalonDock's own chrome, which follows the theme of the manager.
+		_dock.Root.Theme = Workbench.Tabs.Theme.IsDark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
 
 		// The Fluent rows are sized for touch, so the lists take a compact style based on the row style of the theme in force.
 		var rowStyle = new Style(typeof(ListBoxItem), application.TryFindResource(typeof(ListBoxItem)) as Style);

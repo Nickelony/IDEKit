@@ -12,7 +12,7 @@ namespace Nickelony.Repository.Tests;
 /// finds the key to override without reading the holder. The guard keeps the table and the holders in step.
 /// </summary>
 /// <remarks>
-/// A holder is <c>EditorResourceKeys</c> or <c>LanguageFeaturesResourceKeys</c>. A surface is the first column of a row, and every key of a holder
+/// A holder is <c>EditorResourceKeys</c>, <c>LanguageFeaturesResourceKeys</c> or <c>EditorAvalonDockResourceKeys</c>. A surface is the first column of a row, and every key of a holder
 /// whose name starts with a listed surface needs a row, so a key added to a listed surface fails the guard until the table names it.
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
@@ -24,12 +24,14 @@ public sealed partial class LooklessParityGuardTests
 	[TestMethod]
 	public void TheThemingGuideHasARowForEveryKeyOfAListedSurface_AndNoRowForAKeyThatNoHolderDeclares()
 	{
-		HashSet<string> declared =
+		string[] holders =
 		[
-			.. new[] { ("Editor", "EditorResourceKeys.cs"), ("Editor.LanguageFeatures", "LanguageFeaturesResourceKeys.cs") }
-				.SelectMany(holder => s_declaredKey.Matches(File.ReadAllText(RepositoryPaths.Below("shared", holder.Item1, holder.Item2))))
-				.Select(match => match.Groups["key"].Value),
+			RepositoryPaths.Below("shared", "Editor", "EditorResourceKeys.cs"),
+			RepositoryPaths.Below("shared", "Editor.LanguageFeatures", "LanguageFeaturesResourceKeys.cs"),
+			RepositoryPaths.Below("src", "CodeKit", "Documents", "Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf", "EditorAvalonDockResourceKeys.cs"),
 		];
+
+		HashSet<string> declared = [.. holders.SelectMany(holder => s_declaredKey.Matches(File.ReadAllText(holder))).Select(match => match.Groups["key"].Value)];
 
 		List<(string Surface, string Key)> rows =
 		[

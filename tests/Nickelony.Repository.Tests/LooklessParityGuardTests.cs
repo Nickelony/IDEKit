@@ -59,6 +59,16 @@ public sealed partial class LooklessParityGuardTests
 		)
 	);
 
+	// A package with theme files that has no Avalonia twin, keyed by its name, with the reason.
+	private static readonly AllowList s_wpfOnlyPackages = new(
+		"WPF-only packages",
+
+		(
+			"Nickelony.CodeKit.Documents.Views.Docking.AvalonDock",
+			"AvalonDock is a WPF library, and the Avalonia dock adapter takes its theme from Dock.Avalonia, so the package has no Avalonia half; its key holder stands in the project and every key is a WPF key."
+		)
+	);
+
 	[TestMethod]
 	public void EveryLooklessPackageHasAnAvaloniaTwinAndAKeyHolder()
 	{
@@ -66,12 +76,14 @@ public sealed partial class LooklessParityGuardTests
 
 		foreach (LooklessPackage package in Packages())
 		{
-			if (!Directory.Exists(package.AvaloniaThemes))
+			if (!package.WpfOnly && !Directory.Exists(package.AvaloniaThemes))
 				violations.Add($"{package.Name}: the WPF package has theme files and the Avalonia package has no Themes folder.");
 
 			if (package.Holder is null)
 				violations.Add($"{package.Name}: the shared home '{package.Home}' holds no '*ResourceKeys.cs' key holder.");
 		}
+
+		violations.AddRange(s_wpfOnlyPackages.UnmatchedMessages(Guard));
 
 		Assert.IsEmpty(violations, Report("Lookless packages", violations));
 	}
@@ -84,10 +96,10 @@ public sealed partial class LooklessParityGuardTests
 		foreach (LooklessPackage package in Packages().Where(package => package.Holder is not null))
 		{
 			Dictionary<string, string> declared = KeysOf(package.Holder!);
-			HashSet<string> wpfOnly = WpfOnlyKeysOf(package.Holder!);
+			HashSet<string> wpfOnly = package.WpfOnly ? [.. declared.Keys] : WpfOnlyKeysOf(package.Holder!);
 
 			Dictionary<string, KeyDefinitions> wpf = WpfDefinitions(package);
-			Dictionary<string, KeyDefinitions> avalonia = AvaloniaDefinitions(package);
+			Dictionary<string, KeyDefinitions> avalonia = package.WpfOnly ? [] : AvaloniaDefinitions(package);
 
 			foreach (string key in declared.Keys.Order(StringComparer.Ordinal))
 			{
@@ -144,7 +156,7 @@ public sealed partial class LooklessParityGuardTests
 		List<string> violations = [];
 		int controls = 0;
 
-		foreach (LooklessPackage package in Packages())
+		foreach (LooklessPackage package in Packages().Where(package => !package.WpfOnly))
 		{
 			foreach (string file in Directory.EnumerateFiles(package.SharedHome, "*.Common.cs", SearchOption.AllDirectories))
 			{
@@ -194,7 +206,7 @@ public sealed partial class LooklessParityGuardTests
 		List<string> violations = [];
 		int states = 0;
 
-		foreach (LooklessPackage package in Packages())
+		foreach (LooklessPackage package in Packages().Where(package => !package.WpfOnly))
 		{
 			foreach (string wpfFile in Directory.EnumerateFiles(package.WpfThemes, "*.xaml").Where(file => File.ReadAllText(file).Contains("ControlTemplate.Triggers", StringComparison.Ordinal)))
 			{
@@ -370,22 +382,27 @@ public sealed partial class LooklessParityGuardTests
 
 			string avaloniaProject = AvaloniaTwin(wpfProject);
 			string csproj = Directory.GetFiles(wpfProject, "*.csproj").Single();
+			string name = Path.GetFileName(wpfProject)[..^".Wpf".Length];
+
+			bool wpfOnly = s_wpfOnlyPackages.Allows(name);
 
 			Match home = Regex.Match(File.ReadAllText(csproj), @"shared\\(?<home>[\w.]+)\\");
 
-			string sharedHome = RepositoryPaths.Below("shared", home.Groups["home"].Value);
+			// A WPF-only package keeps its key holder in the project, and any other package compiles it from a shared home.
+			string sharedHome = wpfOnly ? wpfProject : RepositoryPaths.Below("shared", home.Groups["home"].Value);
 			string? holder = Directory.Exists(sharedHome) ? Directory.EnumerateFiles(sharedHome, "*ResourceKeys.cs").SingleOrDefault() : null;
 
 			packages.Add(
 				new LooklessPackage(
-					Name: Path.GetFileName(wpfProject)[..^".Wpf".Length],
+					name,
 					Home: home.Groups["home"].Value,
 					wpfProject,
 					avaloniaProject,
 					WpfThemes: themes,
 					AvaloniaThemes: Path.Combine(avaloniaProject, "Themes"),
 					sharedHome,
-					holder
+					holder,
+					wpfOnly
 				)
 			);
 		}
@@ -514,6 +531,9 @@ public sealed partial class LooklessParityGuardTests
 				yield return (file, key, type);
 		}
 
+		if (package.WpfOnly)
+			yield break;
+
 		foreach (string file in Directory.EnumerateFiles(package.AvaloniaThemes, "*.axaml").Where(file => Path.GetFileName(file) != "Generic.axaml"))
 		{
 			XElement root = XDocument.Load(file).Root!;
@@ -627,7 +647,8 @@ public sealed partial class LooklessParityGuardTests
 		string WpfThemes,
 		string AvaloniaThemes,
 		string SharedHome,
-		string? Holder
+		string? Holder,
+		bool WpfOnly
 	);
 
 	private sealed class KeyDefinitions

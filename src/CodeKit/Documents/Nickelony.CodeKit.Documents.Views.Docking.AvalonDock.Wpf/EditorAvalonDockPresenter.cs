@@ -37,10 +37,14 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 {
 	private static readonly TimeSpan GesturePoll = TimeSpan.FromMilliseconds(40);
 
-	private static readonly ControlTemplate s_paneTemplate = (ControlTemplate)new ResourceDictionary
+	private static readonly ResourceDictionary s_templates = new()
 	{
-		Source = new Uri("/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;component/Themes/EditorDock.xaml", UriKind.Relative),
-	}["EditorDocumentPaneTemplate"];
+		Source = new Uri("/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;component/Templates/EditorDock.xaml", UriKind.Relative),
+	};
+
+	private static readonly ControlTemplate s_paneTemplate = (ControlTemplate)s_templates["EditorDocumentPaneTemplate"];
+
+	private static readonly ControlTemplate s_tabTemplate = (ControlTemplate)s_templates["EditorDocumentTabTemplate"];
 
 	private readonly EditorLayout _layout;
 	private readonly EditorAvalonDockPresenterHooks _hooks;
@@ -100,6 +104,11 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		_manager.Loaded += HandleManagerLoaded;
 		_unsubscribe.Add(() => _manager.Loaded -= HandleManagerLoaded);
+
+		DependencyPropertyDescriptor theme = DependencyPropertyDescriptor.FromProperty(DockingManager.ThemeProperty, typeof(DockingManager));
+
+		theme.AddValueChanged(_manager, HandleThemeChanged);
+		_unsubscribe.Add(() => theme.RemoveValueChanged(_manager, HandleThemeChanged));
 
 		_synchronizer.Realize();
 	}
@@ -300,24 +309,41 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	private void HandleChanged(object? sender, EventArgs e) => Request();
 
-	// The style of the pane is the one that the theme of the library gives, with the template of the adapter in place of its own, because the panel
-	// of the tab strip of the library reorders the model. The manager has the style from the moment its own style is applied.
-	private void HandleManagerLoaded(object sender, RoutedEventArgs e)
+	// The style of the pane is the one that the theme of the library gives, with the templates of the adapter in place of its own, because the panel
+	// of the tab strip of the library reorders the model and the tab of the library draws no color of the host's theme. The manager has the style from
+	// the moment its own style is applied.
+	private void HandleManagerLoaded(object sender, RoutedEventArgs e) => ApplyPaneStyle();
+
+	// The style that this class set is a local value, so it would keep the style of the previous theme: the local value goes, and the style that the new
+	// theme gives is patched once the manager has applied it.
+	private void HandleThemeChanged(object? sender, EventArgs e)
 	{
-		if (_manager.DocumentPaneControlStyle is not { } baseStyle || baseStyle.Setters.OfType<Setter>().Any(static setter => ReferenceEquals(setter.Value, s_paneTemplate)))
+		_manager.ClearValue(DockingManager.DocumentPaneControlStyleProperty);
+		_ = _manager.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ApplyPaneStyle);
+	}
+
+	private void ApplyPaneStyle()
+	{
+		if (_isDisposed || _manager.DocumentPaneControlStyle is not { } baseStyle || baseStyle.Setters.OfType<Setter>().Any(static setter => ReferenceEquals(setter.Value, s_paneTemplate)))
 			return;
 
 		var style = new Style(typeof(LayoutDocumentPaneControl), baseStyle);
 
 		style.Setters.Add(new Setter(Control.TemplateProperty, s_paneTemplate));
 
-		// The header holds no text that a screen reader can read as the name of the tab, so the tab takes the title of its document as its name.
+		// The foreground is the key of the strip, because the theme of the library may give the tab item of its own a color. The padding and the margin
+		// are the ones of the generic theme, which the template of the tab expects. The header holds no text that a screen
+		// reader can read as the name of the tab, so the tab takes the title of its document as its name.
 		if (FindSetterValue(baseStyle, ItemsControl.ItemContainerStyleProperty) is Style containerStyle)
 		{
-			var named = new Style(typeof(TabItem), containerStyle);
+			var tab = new Style(typeof(TabItem), containerStyle);
 
-			named.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LayoutDocument.Title))));
-			style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, named));
+			tab.Setters.Add(new Setter(Control.TemplateProperty, s_tabTemplate));
+			tab.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForeground)));
+			tab.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(left: 2, top: 0, right: 2, bottom: 0)));
+			tab.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(left: 0, top: 2, right: 0, bottom: 0)));
+			tab.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LayoutDocument.Title))));
+			style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, tab));
 		}
 
 		_manager.DocumentPaneControlStyle = style;

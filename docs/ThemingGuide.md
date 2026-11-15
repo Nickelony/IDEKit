@@ -16,6 +16,7 @@ high contrast, and how it overrides a few keys. [The design note](LooklessContro
 | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `ChangeReviewPanel` | `DocumentViewsResourceKeys` |
 | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion window, the completion tooltip, the code-action menu and the list of the breadcrumb siblings, and the drawn surfaces: the document highlights, the code-action light bulb, and the look of inlay hints, inline values, inline completions, code lenses, color swatches and links | `LanguageFeaturesResourceKeys` |
 | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `ChatTranscriptView` and the colors of rendered Markdown, which no other control owns | `MarkdownResourceKeys` |
+| `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` (WPF only) | The tab strip, the tabs and the menu button of a document pane | `EditorAvalonDockResourceKeys` |
 
 Each of these packages ships its theme beside its controls and declares a static `{Package}ResourceKeys` class. Its
 properties are the keys, named exactly as the key string and typed `ComponentResourceKey` in WPF and `string` in Avalonia,
@@ -215,6 +216,31 @@ every color key below, so a host overrides one by name as [Change a few keys](#c
 | `FeaturePopupChrome` | `FeaturePopupChromeCornerRadius` | The corner radius of the frame of a hover or signature-help popup |
 | `FeaturePopupChrome` | `FeaturePopupChromePadding` | The space between the border of the frame of a hover or signature-help popup and its content |
 | `FeaturePopupChrome` | `FeaturePopupChromeMaxWidth` | The widest the frame of a hover or signature-help popup grows before its content wraps, in device-independent pixels |
+
+### The keys of the AvalonDock tabs
+
+`EditorAvalonDockResourceKeys` declares the keys of the parts that the AvalonDock adapter ships: the template
+of the document pane, the template of its tabs and the header of a tab. The package has no Avalonia half,
+because AvalonDock is a WPF library, so each key is a WPF key and the Classic dictionary reads the system
+colors. The title bars of the panels, the drop overlays, the frames of the floating windows and the menus are
+AvalonDock's own, and the [docking guide](DockingGuide.md#the-theme-of-the-manager) says how a host themes
+them.
+
+| Surface | Key | Sets |
+| --- | --- | --- |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabStripBackground` | The background of the strip that holds the tabs of a document pane, which also shows behind the menu button |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBackground` | The background of a tab that is neither selected nor under the pointer |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBackgroundHover` | The background of an unselected tab while the pointer is over it |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBackgroundSelected` | The background of the selected tab, which joins the content below it |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabForeground` | The color of the title of a tab that is neither selected nor under the pointer |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabForegroundHover` | The color of the title of an unselected tab while the pointer is over it |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabForegroundSelected` | The color of the title of the selected tab |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBorderBrush` | The border brush of a tab that is neither selected nor under the pointer |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBorderBrushHover` | The border brush of an unselected tab while the pointer is over it |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBorderBrushSelected` | The border brush of the selected tab |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonBackground` | The background behind the arrow of the button that lists the tabs of a pane |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonForeground` | The color of the arrow of the button that lists the tabs of a pane |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterForegroundDisabled` | The color of the text of a disabled pane and of a disabled tab |
 
 ## Import a Visual Studio Code theme
 
