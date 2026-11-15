@@ -102,7 +102,7 @@ The table lists the controls and what makes each look. Each new control name is 
 | Quick-pick row | An item, a separator or a message. | Composite: one template for each kind, which the default theme picks for the box (section 4.3) |
 | `TreeListView` | A `Border` over a canvas, a scroll bar and the overlays. | Composite |
 | `TreeListRowElement` | One realized slot of the list. | Composite: public, so a host can retemplate a row |
-| Rename box, filter box, frame of the tree list | Elements that the list adds to its canvas. | Composite: parts of `TreeListView` |
+| Rename box, filter box, frame of the tree list | Elements that the list adds to its canvas, and a filter box in a band above it. | Composite: parts of `TreeListView` |
 | Drop line, drop highlight, drop hint and drag preview | The insertion line, the highlight of the target, the text beside the pointer and the preview of the dragged items. | Composite elements of the drag-and-drop packages, which the tree list uses too (section 9) |
 | `MessageBoxContent` | The icon, the message and the buttons of a message box. | Composite |
 | `MessageBoxOverlay` | The dimming layer, the caption and the frame around the content of a box that shows in the owner window. | Composite (section 10.2) |

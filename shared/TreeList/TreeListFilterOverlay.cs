@@ -9,9 +9,10 @@ using System.Windows.Controls;
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
 #endif // AVALONIA
-/// <summary>The filter box of a list: a text box in the top right corner whose text keeps the rows that contain it.</summary>
+/// <summary>The filter box of a list: a text box in a band above the rows whose text keeps the rows that contain it.</summary>
 /// <remarks>
-/// The box is a part of the template of the view, so the overlay positions and fills it and leaves its look to the theme.
+/// The box is a part of the template of the view, which docks it above the canvas of the rows, so an open box takes a band of its own and the rows
+/// start below it. The overlay sizes and fills it and leaves its look to the theme.
 /// </remarks>
 internal sealed class TreeListFilterOverlay
 {
@@ -28,9 +29,6 @@ internal sealed class TreeListFilterOverlay
 	private bool _isUpdating;
 	private bool _isComposing;
 
-	private double _boxLeft;
-	private double _boxTop;
-
 	internal TreeListFilterOverlay(TextBox box, ITreeListController controller, Action focusList, Action<bool> noMatchesChanged)
 	{
 		_box = box;
@@ -39,7 +37,7 @@ internal sealed class TreeListFilterOverlay
 		_noMatchesChanged = noMatchesChanged;
 
 		TreeListSeam.SetVisible(_box, false);
-		TreeListSeam.SetZIndex(_box, 20);
+		TreeListSeam.SetMargin(_box, horizontal: Margin, vertical: Margin / 2.0);
 		TreeListSeam.SetAccessibleName(_box, "Filter");
 
 		TreeListSeam.AttachEditBox(box: _box, changed: HandleTextChanged, key: HandleKey, lostFocus: () => { }, compositionChanged: HandleCompositionChanged);
@@ -53,10 +51,6 @@ internal sealed class TreeListFilterOverlay
 
 	/// <summary>The text box, which a test types into.</summary>
 	internal TextBox FilterBox => _box;
-
-	/// <summary>Tells whether a point of the list is inside the open box, so a press on the box does not count as a press on the list.</summary>
-	internal bool Contains(double x, double y) =>
-		_isOpen && x >= _boxLeft && x <= _boxLeft + _box.Width && y >= _boxTop && y <= _boxTop + _box.Height;
 
 	internal void Update(string? text, int rowCount, TreeListViewLayout layout)
 	{
@@ -77,11 +71,6 @@ internal sealed class TreeListFilterOverlay
 			_box.Width = width;
 			_box.Height = layout.RowHeight;
 
-			_boxLeft = Math.Max(0.0, layout.Width - width - Margin);
-			_boxTop = Margin / 2.0;
-
-			Canvas.SetLeft(_box, _boxLeft);
-			Canvas.SetTop(_box, _boxTop);
 			TreeListSeam.SetVisible(_box, true);
 
 			_noMatchesChanged(text.Length > 0 && rowCount == 0);

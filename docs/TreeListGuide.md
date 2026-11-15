@@ -266,7 +266,8 @@ shared source, so both answer the same way. The view is a lookless control that 
   assistive technology that the focused row has the focus while the list has it. Avalonia names the control that holds
   the input focus as the focused element and lets no peer take that place, so its list keeps the focus and announces
   the change of selection of a row.
-- **The filter box sits in the top right corner.** Control+F (Command+F on macOS in Avalonia) opens it, typing
+- **The filter box takes a band above the rows.** The band sits at the right and exists only while the box is open, so
+  no row hides behind it however narrow the list is. Control+F (Command+F on macOS in Avalonia) opens the box, typing
   filters the rows, Enter hands the focus back to the list, and Escape closes it. The arrow and page keys still move
   through the rows it keeps.
 - **A row shows its decoration and its matched characters.** The matched characters of the label are bold, in the

@@ -507,7 +507,7 @@ public sealed partial class TreeListView : IDisposable
 
 	internal void HandlePressed(TreeListPointerInput input)
 	{
-		if (_rename?.Contains(input.X, input.Y) == true || _filter?.Contains(input.X, input.Y) == true)
+		if (_rename?.Contains(input.X, input.Y) == true)
 			return;
 
 		if (!input.IsPrimary)

@@ -149,18 +149,6 @@ screen reader or the agent bridge, waits on the call.
 Done when a search of the explorer from the list peer down returns with the filter open and showing rows, a headless
 test walks the peer tree to the leaves with a filter open, and the cause is stated in the remarks of the peer.
 
-### TREELIST-17 - Keep the filter box of the tree list from covering its first rows
-**Value 50 · S · correctness · Nickelony.Toolkit.TreeList**
-
-`TreeListFilterOverlay` places the filter box in the top right corner of the canvas, one row high and between 80 and
-220 units wide, on top of the rows. In a narrow list the box reaches nearly the full width, so it covers the first
-one or two rows and the list looks empty while it shows matches. The rows start under the box, or the box takes a
-band of its own above the first row while it is open, so no row hides behind it. The pointer test of the overlay
-(`Contains`) stays as it is.
-
-Done when the first row of a filtered list is visible and reachable with the pointer in a list as narrow as the file
-explorer of the samples, in each engine, covered by a layout test.
-
 ### REPO-37 - Run the documentation pass over the comments and pages
 **Value 45 · XL · docs · Repository**
 

@@ -1,11 +1,13 @@
 #if AVALONIA
 using Avalonia;
 using Avalonia.Layout;
+using Element = Avalonia.Controls.Control;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
 using System.Windows;
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
@@ -122,6 +124,30 @@ internal sealed class ViewTestHost : IDisposable
 #endif // AVALONIA
 	/// <summary>Runs the layout pass that follows a change of the rows, as the dispatcher does before the next frame.</summary>
 	public void UpdateLayout() => View.UpdateLayout();
+
+	/// <summary>The distance from the top of the view to the top of a part of its template or of one of its rows.</summary>
+	public double TopOf(Element part) =>
+#if AVALONIA
+		part.TranslatePoint(new Point(0.0, 0.0), View)!.Value.Y;
+#else
+		part.TranslatePoint(new Point(0.0, 0.0), View).Y;
+#endif // AVALONIA
+
+	/// <summary>The height of a part of the template, as laid out.</summary>
+	public static double HeightOf(Element part) =>
+#if AVALONIA
+		part.Bounds.Height;
+#else
+		part.ActualHeight;
+#endif // AVALONIA
+
+	/// <summary>The distance from the left edge of the view to the right edge of a part of its template.</summary>
+	public double RightOf(Element part) =>
+#if AVALONIA
+		part.TranslatePoint(new Point(part.Bounds.Width, 0.0), View)!.Value.X;
+#else
+		part.TranslatePoint(new Point(part.ActualWidth, 0.0), View).X;
+#endif // AVALONIA
 
 	public void Dispose()
 	{

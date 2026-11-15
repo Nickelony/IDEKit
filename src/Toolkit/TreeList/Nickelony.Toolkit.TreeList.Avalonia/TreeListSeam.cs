@@ -58,6 +58,9 @@ internal static class TreeListSeam
 
 	internal static void SetZIndex(Element element, int zIndex) => element.ZIndex = zIndex;
 
+	internal static void SetMargin(Element element, double horizontal, double vertical) =>
+		element.Margin = new Thickness(left: horizontal, top: vertical, right: horizontal, bottom: vertical);
+
 	internal static void SetFocusable(Element element) => element.Focusable = true;
 
 	internal static void SetAccessibleName(Element element, string name) => AutomationProperties.SetName(element, name);

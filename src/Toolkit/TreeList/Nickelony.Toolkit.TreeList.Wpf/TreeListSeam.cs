@@ -46,6 +46,9 @@ internal static class TreeListSeam
 
 	internal static void SetZIndex(Element element, int zIndex) => Panel.SetZIndex(element, zIndex);
 
+	internal static void SetMargin(Element element, double horizontal, double vertical) =>
+		element.Margin = new Thickness(left: horizontal, top: vertical, right: horizontal, bottom: vertical);
+
 	internal static void SetFocusable(Element element)
 	{
 		element.Focusable = true;

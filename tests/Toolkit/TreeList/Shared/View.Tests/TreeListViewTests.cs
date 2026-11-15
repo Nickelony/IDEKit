@@ -1,7 +1,10 @@
 #if AVALONIA
+using Element = Avalonia.Controls.Control;
+
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
@@ -320,14 +323,49 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
-	public void APress_OnTheFilterBox_IsNoPressOnTheRowBelowIt()
+	public void TheOpenFilterBox_TakesABandAboveTheRows_SoNoRowHidesBehindItInANarrowList()
 	{
-		using ViewTestHost host = new(Flat(10));
+		using ViewTestHost host = new(Flat(10), width: 120.0);
+		Element canvas = host.View.CanvasPart!;
+
+		Assert.AreEqual(0.0, host.TopOf(canvas));
 
 		host.Controller.BeginFilter();
-		host.View.HandlePressed(ViewTestHost.Pointer(x: 300.0, y: 10.0));
+		host.UpdateLayout();
+		host.View.Refresh();
 
-		Assert.AreEqual(0, host.Controller.SelectedCount);
+		Element box = host.View.FilterBox.FilterBox;
+		double boxBottom = host.TopOf(box) + ViewTestHost.HeightOf(box);
+
+		Assert.IsTrue(host.View.FilterBox.IsOpen);
+		Assert.IsGreaterThanOrEqualTo(ViewTestHost.RowHeight, ViewTestHost.HeightOf(box));
+		Assert.IsGreaterThanOrEqualTo(boxBottom, host.TopOf(canvas));
+		Assert.IsGreaterThanOrEqualTo(boxBottom, host.TopOf(host.View.RealizedRows.First()));
+		Assert.IsLessThanOrEqualTo(120.0, host.RightOf(box));
+
+		host.Press(row: 0);
+
+		Assert.AreEqual(1, host.Controller.SelectedCount);
+		Assert.AreEqual(0, host.Controller.FocusIndex);
+	}
+
+	[TestMethod]
+	public void TheFilterBox_GivesTheBandBackWhenItCloses()
+	{
+		using ViewTestHost host = new(Flat(10), width: 120.0);
+
+		host.Controller.BeginFilter();
+		host.UpdateLayout();
+		host.View.Refresh();
+
+		Assert.IsGreaterThan(0.0, host.TopOf(host.View.CanvasPart!));
+
+		host.Controller.ClearFilter();
+		host.UpdateLayout();
+		host.View.Refresh();
+
+		Assert.AreEqual(0.0, host.TopOf(host.View.CanvasPart!));
+		Assert.AreEqual(0.0, host.TopOf(host.View.RealizedRows.First()));
 	}
 
 	[TestMethod]

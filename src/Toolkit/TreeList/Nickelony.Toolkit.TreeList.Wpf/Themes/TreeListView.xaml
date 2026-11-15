@@ -1,6 +1,7 @@
 <!--
-	The default style and template of TreeListView: a framed canvas that holds the rows, the rename box with its message and the filter box,
-	and a scroll bar beside it. The view fills the boxes and places them, and the states of the view set their outlines.
+	The default style and template of TreeListView: a framed canvas that holds the rows and the rename box with its message,
+	a scroll bar beside it, and the filter box in a band above the canvas, which takes its height only while the box is open. The view fills the
+	boxes and places them, and the states of the view set their outlines.
 -->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -22,6 +23,20 @@
 					>
 						<DockPanel>
 							<ScrollBar x:Name="PART_VerticalScroll" DockPanel.Dock="Right" Minimum="0" Orientation="Vertical" />
+							<TextBox
+								x:Name="PART_FilterInput"
+								DockPanel.Dock="Top"
+								HorizontalAlignment="Right"
+								Padding="2,0"
+								VerticalContentAlignment="Center"
+								Background="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBackground}}"
+								BorderBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}}"
+								BorderThickness="1"
+								Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
+								SelectionBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionBrush}}"
+								SelectionOpacity="1"
+								Visibility="Collapsed"
+							/>
 							<Canvas x:Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
 								<TextBox
 									x:Name="PART_RenameInput"
@@ -45,18 +60,6 @@
 								>
 									<TextBlock x:Name="PART_RenameMessage" Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}" />
 								</Border>
-								<TextBox
-									x:Name="PART_FilterInput"
-									Padding="2,0"
-									VerticalContentAlignment="Center"
-									Background="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBackground}}"
-									BorderBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}}"
-									BorderThickness="1"
-									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
-									SelectionBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionBrush}}"
-									SelectionOpacity="1"
-									Visibility="Collapsed"
-								/>
 							</Canvas>
 						</DockPanel>
 					</Border>
