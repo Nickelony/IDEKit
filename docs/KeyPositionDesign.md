@@ -109,9 +109,10 @@ public readonly struct KeyPress : IEquatable<KeyPress>
   has no `KeyCode` still have a place on the keyboard, so a binding by position can name them. The console key
   is the example that matters: it types a dead accent on German, US International and ABNT layouts, so a press
   of it has no character reading there.
-- **A dispatched dead key leaves no accent pending.** The adapter marks the event handled, as it does for any
-  consumed press, so the dead key does not start a composition (to verify in the first code commit for WPF).
-  A host that wants the accent leaves that position unbound.
+- **A dispatched dead key is a consumed press.** The host marks the event handled, as it does for any
+  consumed press, and a host that wants the accent leaves that position unbound. A handled dead-key event is
+  expected to start no accent, but no test shows it, because a real press needs a layout with a dead key on an
+  unmodified key.
 - **An IME-processed press dispatches only with a modifier other than Shift held.** An unmodified key during
   a composition belongs to the IME, and a position binding must not take letters out of the composition.
 - **The adapters add `ToKeyPress`.** `ToKeyStroke` stays and returns the character reading, which the code
@@ -345,15 +346,16 @@ layout gives to a place the user has not pressed, which each engine solves in it
 - **On Windows the source asks the operating system.** Avalonia has no `KeyInterop` and no
   `InputLanguageManager`, so a table of virtual keys to `KeyCode` lives in `shared/KeyBindings/` beside the
   key table, and the same source file builds a layout in both adapters. The Avalonia source finds a change by
-  comparing the handle of the layout of the UI thread on each key conversion and on each read of `Current`.
+  comparing the handle of the layout of the UI thread on each read of `Current` and on each key press of the
+  scope that it observes.
 - **On macOS and Linux the source learns the layout.** It records the pair of position and key from each press
   it converts, and the label of a punctuation key from the `KeySymbol` of an unmodified press. A place it has
   not seen answers `null`, never the US key, so the conflict check treats the place as positional and the
   display shows the canonical text. A pair that contradicts a stored pair means the layout changed, so the
   source drops every stored pair and keeps the new one. It swaps an immutable `KeyLayout` on each learned pair
   and raises `Changed` only on a contradiction, so a press does not rebuild the menus. A label learned from a
-  press reaches a menu at its next rebuild. Which events of each platform report a key that a modifier left
-  unshifted is to verify in the first code commit.
+  press reaches a menu at its next rebuild. The rule that only an unmodified press teaches a pair follows the
+  Avalonia sources of the backends and has not been run on macOS or Linux.
 - **The conflict check is partial there until the keys were pressed**, and the dispatch rule keeps the
   behavior deterministic. `Validate` answers with the places pressed in the session, and the key binding editor
   says so beside a warning that rests on a partial layout.
@@ -364,8 +366,11 @@ WPF reports the virtual key and no scan code, so the adapter derives the positio
 produced the key:
 
 1. The scan code comes from `ComponentDispatcher.CurrentKeyboardMessage`: bits 16 to 23 of its `lParam`, and
-   bit 24 for the extended flag. Whether the message is current on the routed `KeyDown` path, and for an
-   event that code synthesized, is to verify in the first code commit.
+   bit 24 for the extended flag. The message is current on the routed `KeyDown` path. The reader trusts it
+   when it is a key message (`WM_KEYDOWN`, `WM_KEYUP`, `WM_SYSKEYDOWN` or `WM_SYSKEYUP`) whose `wParam` is the
+   virtual key of the event, or `VK_PROCESSKEY` (`0xE5`) for a key that an IME took. For an event that code
+   synthesized the property is zeroed or holds the message of an earlier key, and the reader falls back to
+   step 2.
 2. The fallback is `MapVirtualKeyEx` with `MAPVK_VK_TO_VSC_EX` and the layout handle of the thread, applied to
    `KeyInterop.VirtualKeyFromKey` of the event key. A dead-key event gives its `DeadCharProcessedKey`, and an
    IME event gives its `ImeProcessedKey`, which is the key of the press for the same call.
@@ -383,11 +388,14 @@ produced the key:
   `MAPVK_VSC_TO_VK_EX` to the key, and the key goes through the shared table to its `KeyCode`. Tomb Editor's
   detector reads the same table with `MAPVK_VSC_TO_VK`. The label of a punctuation key comes from
   `ToUnicodeEx` with an empty key state and flag `0x4`, so a dead key leaves no state, and is upper-cased
-  invariantly. `MAPVK_VK_TO_CHAR` may answer a Latin capital on a non-Latin layout, so the first code commit
-  checks it against `ToUnicodeEx` on a Russian layout and keeps the one that reads the cap.
+  invariantly. `MAPVK_VK_TO_CHAR` answers a capital and marks a dead key in its high bit. Over the Latin layouts
+  that were available it named the same character as `ToUnicodeEx` for every place of the position set, but
+  a non-Latin layout such as Russian was not available to compare, so the source keeps the call that reads the
+  cap whatever the script.
 - **The change is found two ways.** `InputLanguageManager.InputLanguageChanged` raises `Changed`, and the source
-  compares the handle on each read of `Current` and on each key conversion, because a switch within one
-  language, such as US to US International, may not raise the event (to verify in the first code commit).
+  compares the handle on each read of `Current` and on each key press of its scope, because a switch within
+  one language, such as US to US International, may not raise the event. Whether Windows raises it for such a
+  switch was not observed, so the comparison of the handle stays.
 - **A virtual key that two scan codes produce has the position of the main block.** The keypad and the main
   row do not collide, because only the keys with a position are mapped.
 - **The calls sit behind a record of delegates**, `KeyboardLayoutPrimitives`, so a test replaces the operating
@@ -489,9 +497,7 @@ tests cover the dispatcher, the detector, the formatter and the codec in one pro
 
 ## 7. Build order
 
-1. **The adapters**: `ToKeyPress` and the layout source for Avalonia and for WPF, the shared Windows source
-   and tables, and the recorder kind with the Avalonia `Record` extension.
-2. **The samples and the guide**: each sample binds a spatial pair by position and shows its label, and the
+1. **The samples and the guide**: each sample binds a spatial pair by position and shows its label, and the
    key bindings guide absorbs the rules of this note and links it.
 
 A host that calls only `HandleKeyDown` compiles unchanged, because the adapter converts the event itself.

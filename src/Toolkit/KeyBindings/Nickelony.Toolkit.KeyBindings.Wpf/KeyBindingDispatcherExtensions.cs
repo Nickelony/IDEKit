@@ -11,10 +11,7 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 public static class KeyBindingDispatcherExtensions
 {
 	// The last consumed press per dispatcher, so the ignored repeat of a held key can report the outcome of the press it repeats.
-	private static readonly ConditionalWeakTable<
-		IKeyBindingDispatcher,
-		StrongBox<(KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome)>
-	> s_consumedPresses = [];
+	private static readonly ConditionalWeakTable<IKeyBindingDispatcher, StrongBox<(KeyPress Press, KeyStrokeDispatchOutcome Outcome)>> s_consumedPresses = [];
 
 	/// <summary>Tries to dispatch a WPF key-down event to the command bound to the pressed key chord.</summary>
 	/// <param name="dispatcher">The dispatcher or chain that resolves the bound command and starts it.</param>
@@ -36,7 +33,9 @@ public static class KeyBindingDispatcherExtensions
 	/// <para>
 	/// The method filters before it converts: an event that another handler already marked
 	/// handled is never dispatched, and <paramref name="options"/> decides which further events are skipped (auto-repeat and AltGr by default).
-	/// The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyStroke"/> (IME and dead-character events) apply to what remains.
+	/// The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyPress"/> apply to what remains. A press that an input method processed
+	/// dispatches only while a modifier other than Shift is held, because an unmodified key during a composition belongs to the input method.
+	/// A dead key dispatches by its place alone.
 	/// </para>
 	/// <para>
 	/// A skipped auto-repeat never runs the command again, and <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> decides
@@ -56,21 +55,37 @@ public static class KeyBindingDispatcherExtensions
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(e);
 
+		return HandleKeyDownCore(dispatcher, e, context, options, readPress: static keyEvent => keyEvent.ToKeyPress());
+	}
+
+	// The press of the event comes from a delegate, so a test names the place of a key without the layout of the machine.
+	internal static KeyStrokeDispatchOutcome HandleKeyDownCore(
+		IKeyBindingDispatcher dispatcher,
+		KeyEventArgs e,
+		string? context,
+		KeyDownHandlingOptions? options,
+		Func<KeyEventArgs, KeyPress?> readPress
+	)
+	{
 		if (e.Handled)
 			return KeyStrokeDispatchOutcome.NotHandled;
 
 		KeyDownHandlingOptions effectiveOptions = options ?? KeyDownHandlingOptions.Default;
 
 		if (effectiveOptions.IgnoreAutoRepeat && e.IsRepeat)
-			return effectiveOptions.ConsumeRepeatOfConsumedPress ? GetOutcomeOfRepeatedPress(dispatcher, e) : KeyStrokeDispatchOutcome.NotHandled;
+		{
+			return effectiveOptions.ConsumeRepeatOfConsumedPress
+				? GetOutcomeOfRepeatedPress(dispatcher, e, readPress)
+				: KeyStrokeDispatchOutcome.NotHandled;
+		}
 
 		KeyStrokeDispatchOutcome outcome = KeyStrokeDispatchOutcome.NotHandled;
-		KeyStroke? keyStroke = effectiveOptions.IgnoreAltGr && e.IsAltGr() ? null : e.ToKeyStroke();
+		KeyPress? keyPress = effectiveOptions.IgnoreAltGr && e.IsAltGr() ? null : ReadDispatchablePress(e, readPress);
 
-		if (keyStroke is not null)
-			outcome = dispatcher.Dispatch(keyStroke.Value, context);
+		if (keyPress is not null)
+			outcome = dispatcher.Dispatch(keyPress.Value, context);
 
-		RememberPress(dispatcher, outcome == KeyStrokeDispatchOutcome.NotHandled ? null : keyStroke, outcome);
+		RememberPress(dispatcher, outcome == KeyStrokeDispatchOutcome.NotHandled ? null : keyPress, outcome);
 
 		return outcome;
 	}
@@ -140,23 +155,34 @@ public static class KeyBindingDispatcherExtensions
 		);
 	}
 
-	private static KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
+	// An unmodified key during a composition belongs to the input method, so a press it processed dispatches only with a modifier other than Shift held.
+	private static KeyPress? ReadDispatchablePress(KeyEventArgs e, Func<KeyEventArgs, KeyPress?> readPress)
 	{
-		if (!s_consumedPresses.TryGetValue(dispatcher, out StrongBox<(KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome)>? press))
-			return KeyStrokeDispatchOutcome.NotHandled;
-
-		return press.Value.Stroke == e.ToKeyStroke() ? press.Value.Outcome : KeyStrokeDispatchOutcome.NotHandled;
+		KeyPress? keyPress = readPress(e);
+		return e.Key == Key.ImeProcessed && keyPress is { } value && (value.Modifiers & ~KeyModifiers.Shift) == KeyModifiers.None ? null : keyPress;
 	}
 
-	private static void RememberPress(IKeyBindingDispatcher dispatcher, KeyStroke? consumedStroke, KeyStrokeDispatchOutcome outcome)
+	private static KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(
+		IKeyBindingDispatcher dispatcher,
+		KeyEventArgs e,
+		Func<KeyEventArgs, KeyPress?> readPress
+	)
 	{
-		if (consumedStroke is null)
+		if (!s_consumedPresses.TryGetValue(dispatcher, out StrongBox<(KeyPress Press, KeyStrokeDispatchOutcome Outcome)>? press))
+			return KeyStrokeDispatchOutcome.NotHandled;
+
+		return press.Value.Press == readPress(e) ? press.Value.Outcome : KeyStrokeDispatchOutcome.NotHandled;
+	}
+
+	private static void RememberPress(IKeyBindingDispatcher dispatcher, KeyPress? consumedPress, KeyStrokeDispatchOutcome outcome)
+	{
+		if (consumedPress is null)
 		{
 			// A press that nobody consumed ends the claim of the earlier press, so the repeats of this key reach the focused control.
 			s_consumedPresses.Remove(dispatcher);
 			return;
 		}
 
-		s_consumedPresses.AddOrUpdate(dispatcher, new((consumedStroke.Value, outcome)));
+		s_consumedPresses.AddOrUpdate(dispatcher, new((consumedPress.Value, outcome)));
 	}
 }

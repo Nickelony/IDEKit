@@ -81,11 +81,6 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
-			"KeyBindings: Wpf only: KeyChordRecorderExtensions",
-			"Feeds a WPF key-down event, whose auto-repeat flag and keyboard device it reads, to the recorder; the Avalonia adapter ships no capture helper."
-		),
-
-		(
 			"KeyBindings: Wpf only: KeyGestureDisplayTextFormatter",
 			"Renders through the WPF key-gesture converter; the Avalonia adapter ships no formatter."
 		),

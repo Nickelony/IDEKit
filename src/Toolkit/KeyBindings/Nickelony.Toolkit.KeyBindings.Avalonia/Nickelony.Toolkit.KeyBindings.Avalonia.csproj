@@ -16,6 +16,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- The test suite replaces the keyboard calls with a table and reads the table of physical keys. -->
+		<InternalsVisibleTo Include="Nickelony.Toolkit.KeyBindings.Avalonia.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<!-- The WPF and Avalonia adapters share the key table and the modifier conversion; the AVALONIA define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\KeyBindings\**\*.cs" LinkBase="." />
 	</ItemGroup>

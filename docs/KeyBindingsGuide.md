@@ -201,6 +201,27 @@ modifiers:
 - **A layout change rewrites nothing.** A stored binding keeps its kind, and a pair that a new layout makes
   collide is refused only when a user proposes it.
 
+### Reading a press in an adapter
+
+`HandleKeyDown` of each adapter converts the event with `ToKeyPress`, so a host that calls it writes no
+conversion code, and a host that dispatches events of its own calls `ToKeyPress` itself.
+
+- **WPF reads the place from the scan code.** WPF reports a virtual key and no scan code, so the adapter takes
+  the scan code from the keyboard message that WPF is routing and, for an event that no message started,
+  derives it from the virtual key under the layout of the UI thread. An extended scan code, as the arrow keys
+  have, names no place, and neither does a scan code outside the position set.
+- **Avalonia reads `KeyEventArgs.PhysicalKey`.** It follows the W3C codes whatever the layout, and
+  `PhysicalKey.None`, `IntlRo` and `IntlYen` name no place.
+- **A dead key and an IME press carry the place alone.** Neither has a key of the model, so only a binding by
+  position names it. An IME press dispatches only while a modifier other than Shift is held, because an
+  unmodified key during a composition belongs to the IME.
+- **`KeyLayoutSource` supplies the layout.** Create one on the UI thread over the window that routes the key
+  presses, pass it as `KeyBindingServiceOptions.LayoutSource` and dispose it with the window. On Windows both
+  adapters read the layout of the UI thread from the operating system, and read it again when its handle
+  changes. On macOS and Linux the Avalonia source learns the layout from the unmodified presses of its window:
+  a place it has not seen answers `null`, so `Validate` and `GetLayoutCollisions` know only the places pressed
+  so far, and a label it learned reaches a menu at its next rebuild.
+
 ## Typed input
 
 `KeyChord.TryParse` and `KeyStroke.TryParse` read text a user typed, so a shortcut editor can turn input into a
@@ -681,9 +702,17 @@ private void HandleCaptureKeyDown(object sender, KeyEventArgs e)
 private Task<KeyBindingOutcome> CommitAsync(string commandId) => _service.ApplyAsync(commandId, [_recorder.Draft]);
 ```
 
-`Record(KeyEventArgs)` of `KeyChordRecorderExtensions` in the WPF package reads the stroke, the held modifiers and the
-auto-repeat flag of the event and marks the event handled, so no key types into the box. The recorder itself takes
-the stroke, the modifiers and the repeat flag as values, so a host on another toolkit feeds it from its own events.
+`Record(KeyEventArgs)` of `KeyChordRecorderExtensions`, which both adapters ship, reads the press and the held
+modifiers of the event and marks the event handled, so no key types into the box. The WPF overload also reads
+the auto-repeat flag of the event, and the Avalonia overload takes an optional `KeyRepeatGate` because
+Avalonia reports none. The recorder itself takes a `KeyPress`, the modifiers and the repeat flag as values, so
+a host on another toolkit feeds it from its own events.
+
+`StrokeKind` decides which reading of a press the recorder keeps, and an editor sets it from a toggle such as
+"bind to the key position". With `KeyStrokeKind.Character`, the default, the recorder keeps the stroke by
+character and ignores a press that has no key, such as a dead key. With `KeyStrokeKind.Position` it keeps the
+stroke by position, and a press whose key has no place, such as `F5`, records its stroke by character because
+no stroke by position could name it.
 
 ### Reloading an edited document
 

@@ -152,6 +152,16 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
+			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/KeyLayoutSource.cs: KeyLayoutSource..ctor",
+			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
+		),
+
+		(
+			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/KeyLayoutSource.cs: KeyLayoutSource..ctor",
+			"The public constructor chains to this one, so the guard stands before the first statement that any caller reaches."
+		),
+
+		(
 			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/PosixChildProcessGuard.cs: PosixChildProcessGuard.Bind",
 			"The implementation of the public guard contract is the entry point of the call, and it refuses a null process as the guard of Windows does."
 		)

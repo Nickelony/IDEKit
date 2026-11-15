@@ -169,8 +169,10 @@ Nickelony.Toolkit.KeyBindings.KeyChordRecorder
 Nickelony.Toolkit.KeyBindings.KeyChordRecorder.Draft.get -> Nickelony.Toolkit.KeyBindings.KeyChord
 Nickelony.Toolkit.KeyBindings.KeyChordRecorder.HeldModifiers.get -> Nickelony.Toolkit.KeyBindings.KeyModifiers
 Nickelony.Toolkit.KeyBindings.KeyChordRecorder.KeyChordRecorder() -> void
-Nickelony.Toolkit.KeyBindings.KeyChordRecorder.Record(Nickelony.Toolkit.KeyBindings.KeyStroke? stroke, Nickelony.Toolkit.KeyBindings.KeyModifiers heldModifiers, bool isRepeat = false) -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder.Record(Nickelony.Toolkit.KeyBindings.KeyPress? press, Nickelony.Toolkit.KeyBindings.KeyModifiers heldModifiers, bool isRepeat = false) -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
 Nickelony.Toolkit.KeyBindings.KeyChordRecorder.Reset() -> void
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder.StrokeKind.get -> Nickelony.Toolkit.KeyBindings.KeyStrokeKind
+Nickelony.Toolkit.KeyBindings.KeyChordRecorder.StrokeKind.set -> void
 Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.A = 42 -> Nickelony.Toolkit.KeyBindings.KeyCode
 Nickelony.Toolkit.KeyBindings.KeyCode.AbntC1 = 135 -> Nickelony.Toolkit.KeyBindings.KeyCode

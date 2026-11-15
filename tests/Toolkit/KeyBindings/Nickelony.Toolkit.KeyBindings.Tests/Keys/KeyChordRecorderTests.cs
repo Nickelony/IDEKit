@@ -24,7 +24,7 @@ public sealed class KeyChordRecorderTests
 	{
 		var recorder = new KeyChordRecorder();
 
-		KeyChordRecordOutcome outcome = recorder.Record(stroke: null, KeyModifiers.Control | KeyModifiers.Shift);
+		KeyChordRecordOutcome outcome = recorder.Record(press: null, KeyModifiers.Control | KeyModifiers.Shift);
 
 		Assert.AreEqual(KeyChordRecordOutcome.Ignored, outcome);
 		Assert.AreEqual(KeyModifiers.Control | KeyModifiers.Shift, recorder.HeldModifiers);

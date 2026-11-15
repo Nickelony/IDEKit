@@ -23,8 +23,8 @@ public enum KeyChordRecordOutcome
 /// <para>
 /// A host feeds it one key-down event at a time. It ignores auto-repeat, a press of a modifier alone and a key that cannot be bound, it treats Escape
 /// pressed alone as a cancel, and it keeps the strokes in a draft chord until the host reads <see cref="Draft"/> and calls <see cref="Reset"/>.
-/// <see cref="HeldModifiers"/> follows the modifiers held after the latest event, so the host can show the live text of the draft followed
-/// by the modifiers held for the next stroke.
+/// <see cref="StrokeKind"/> says which reading of each press it records. <see cref="HeldModifiers"/> follows the modifiers held
+/// after the latest event, so the host can show the live text of the draft followed by the modifiers held for the next stroke.
 /// </para>
 /// <para>
 /// The recorder is not thread-safe: the host feeds it from its input thread.
@@ -32,15 +32,34 @@ public enum KeyChordRecordOutcome
 /// </remarks>
 public sealed class KeyChordRecorder
 {
+	private KeyStrokeKind _strokeKind;
+
 	/// <summary>The chord recorded so far, or the <see langword="default"/> chord while nothing is recorded.</summary>
 	public KeyChord Draft { get; private set; }
 
 	/// <summary>The modifiers held after the latest event.</summary>
 	public KeyModifiers HeldModifiers { get; private set; }
 
+	/// <summary>
+	/// Whether the recorder records the reading of a press by character or the reading by position;
+	/// the default is <see cref="KeyStrokeKind.Character"/>.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="KeyStrokeKind"/>.</exception>
+	/// <remarks>
+	/// A shortcut editor sets it from a toggle such as "bind to the key position". A press whose key has no position,
+	/// such as <c>F5</c>, records its stroke by character while the kind is <see cref="KeyStrokeKind.Position"/>, because no stroke by position
+	/// could name it, and a press with no key, such as a dead key, is ignored while the kind is <see cref="KeyStrokeKind.Character"/>.
+	/// </remarks>
+	public KeyStrokeKind StrokeKind
+	{
+		get => _strokeKind;
+		set => _strokeKind = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(StrokeKind), value, "The stroke kind is not defined.");
+	}
+
 	/// <summary>Feeds the recorder one key-down event.</summary>
-	/// <param name="stroke">
-	/// The stroke of the event, or <see langword="null"/> for a press of a modifier alone, an IME event or a key that cannot be bound.
+	/// <param name="press">
+	/// The key press of the event, or <see langword="null"/> for a press of a modifier alone, an IME event or a key that cannot be bound.
+	/// A <see cref="KeyStroke"/> converts to a press.
 	/// </param>
 	/// <param name="heldModifiers">The modifiers held with the event.</param>
 	/// <param name="isRepeat">Whether the event is an auto-repeat of a key still held.</param>
@@ -48,11 +67,11 @@ public sealed class KeyChordRecorder
 	/// <remarks>
 	/// A draft that already holds <see cref="KeyChord.MaxStrokeCount"/> strokes ignores further strokes, and the host reads it and resets.
 	/// </remarks>
-	public KeyChordRecordOutcome Record(KeyStroke? stroke, KeyModifiers heldModifiers, bool isRepeat = false)
+	public KeyChordRecordOutcome Record(KeyPress? press, KeyModifiers heldModifiers, bool isRepeat = false)
 	{
 		HeldModifiers = heldModifiers;
 
-		if (isRepeat || stroke is not { } value || !value.IsInitialized)
+		if (isRepeat || press is not { IsInitialized: true } || SelectStroke(press.Value) is not { } value)
 			return KeyChordRecordOutcome.Ignored;
 
 		if (value.Key == KeyCode.Escape && value.Modifiers == KeyModifiers.None)
@@ -72,6 +91,12 @@ public sealed class KeyChordRecorder
 		Draft = new KeyChord(strokes);
 
 		return KeyChordRecordOutcome.Recorded;
+	}
+
+	private KeyStroke? SelectStroke(KeyPress press)
+	{
+		// A press of a key with no place has one reading, so the kind that the user asked for falls back to it.
+		return StrokeKind == KeyStrokeKind.Position ? press.PositionStroke ?? press.CharacterStroke : press.CharacterStroke;
 	}
 
 	/// <summary>Discards the draft and the held modifiers, so the next event starts a new chord.</summary>

@@ -18,6 +18,12 @@ internal static class WpfInternalsTestHelpers
 	/// <summary>Marks a synthesized key event as a system key, so its real key is reported through <see cref="KeyEventArgs.SystemKey"/>.</summary>
 	internal static void MarkSystem(KeyEventArgs args) => GetInternalMethod("MarkSystem").Invoke(args, null);
 
+	/// <summary>Marks a synthesized key event as processed by an input method, so its real key is reported through <see cref="KeyEventArgs.ImeProcessedKey"/>.</summary>
+	internal static void MarkImeProcessed(KeyEventArgs args) => GetInternalMethod("MarkImeProcessed").Invoke(args, null);
+
+	/// <summary>Marks a synthesized key event as a dead key, so its real key is reported through <see cref="KeyEventArgs.DeadCharProcessedKey"/>.</summary>
+	internal static void MarkDeadCharProcessed(KeyEventArgs args) => GetInternalMethod("MarkDeadCharProcessed").Invoke(args, null);
+
 	private static MethodInfo GetInternalMethod(string name)
 	{
 		MethodInfo? method = typeof(KeyEventArgs).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic);

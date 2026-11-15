@@ -1,8 +1,9 @@
 using System.Windows.Input;
+using System.Windows.Interop;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
-/// <summary>Converts WPF key events to <see cref="KeyStroke"/> values.</summary>
+/// <summary>Converts WPF key events to <see cref="KeyStroke"/> and <see cref="KeyPress"/> values.</summary>
 public static class KeyEventArgsExtensions
 {
 	/// <summary>Creates a <see cref="KeyStroke"/> from a WPF key event.</summary>
@@ -18,7 +19,7 @@ public static class KeyEventArgsExtensions
 	/// <para>
 	/// The conversion does not inspect <see cref="KeyEventArgs.IsRepeat"/> or AltGr;
 	/// <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> applies those filters for hosts that dispatch the converted stroke,
-	/// and <see cref="IsAltGr"/> owns the AltGr detection.
+	/// and <see cref="IsAltGr"/> owns the AltGr detection. <see cref="ToKeyPress"/> reads the same event as a key press.
 	/// </para>
 	/// </remarks>
 	public static KeyStroke? ToKeyStroke(this KeyEventArgs e)
@@ -38,6 +39,43 @@ public static class KeyEventArgsExtensions
 		return new KeyStroke(keyCode.Value, ReadModifiers(e.KeyboardDevice));
 	}
 
+	/// <summary>
+	/// Creates a <see cref="KeyPress"/> from a WPF key event, which carries the key of the event and the place that the key sits at.
+	/// </summary>
+	/// <param name="e">The WPF key event whose key, scan code and currently pressed modifier keys are read.</param>
+	/// <returns>
+	/// The key press, or <see langword="null"/> for a press of a modifier alone and for a key that has neither a key of the model nor a place.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// The place comes from the scan code of the press, which WPF does not report: the reader takes it from the keyboard
+	/// message that WPF is routing, and for an event that no key message started, it derives it from the virtual key under the layout
+	/// of the thread. A key that an input method or a dead key processed has no key of the model, so its press keeps the place alone,
+	/// taken from <see cref="KeyEventArgs.ImeProcessedKey"/> or <see cref="KeyEventArgs.DeadCharProcessedKey"/>, and a binding by position
+	/// can still name it.
+	/// </para>
+	/// <para>
+	/// The conversion does not inspect <see cref="KeyEventArgs.IsRepeat"/>, AltGr or the processing of an input method;
+	/// <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> applies those filters for hosts that dispatch the converted press.
+	/// </para>
+	/// </remarks>
+	public static KeyPress? ToKeyPress(this KeyEventArgs e)
+	{
+		ArgumentNullException.ThrowIfNull(e);
+		return ReadKeyPress(e, ComponentDispatcher.CurrentKeyboardMessage, KeyboardLayoutPrimitives.Windows);
+	}
+
+	internal static KeyPress? ReadKeyPress(KeyEventArgs e, MSG message, KeyboardLayoutPrimitives primitives)
+	{
+		Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+
+		KeyCode? character = key is Key.ImeProcessed or Key.DeadCharProcessed ? null : KeyCodeConversion.ToKeyCode(key);
+		KeyCode? position = KeyPositionReader.GetPosition(GetPlaceKey(e), message, primitives);
+
+		return character is null && position is null ? null : new KeyPress(character, position, ReadModifiers(e.KeyboardDevice));
+	}
+
 	/// <summary>Determines whether a key event is an AltGr stroke, the right Alt key acting as a character-level modifier.</summary>
 	/// <param name="e">The WPF key event to inspect.</param>
 	/// <returns><see langword="true"/> when the event is an AltGr stroke; otherwise, <see langword="false"/>.</returns>
@@ -55,9 +93,19 @@ public static class KeyEventArgsExtensions
 
 		KeyboardDevice keyboardDevice = e.KeyboardDevice;
 
-		return IsCharacterProducingKey(e.Key == Key.System ? e.SystemKey : e.Key)
-			&& keyboardDevice.IsKeyDown(Key.RightAlt)
-			&& keyboardDevice.IsKeyDown(Key.LeftCtrl);
+		return IsCharacterProducingKey(GetPlaceKey(e)) && keyboardDevice.IsKeyDown(Key.RightAlt) && keyboardDevice.IsKeyDown(Key.LeftCtrl);
+	}
+
+	/// <summary>Reads the key that a press is of: the key of the event, or the key that an input method or a dead key processed.</summary>
+	private static Key GetPlaceKey(KeyEventArgs e)
+	{
+		return e.Key switch
+		{
+			Key.System => e.SystemKey,
+			Key.ImeProcessed => e.ImeProcessedKey,
+			Key.DeadCharProcessed => e.DeadCharProcessedKey,
+			_ => e.Key,
+		};
 	}
 
 	/// <summary>Determines whether a key types a character on a standard layout: a letter, a main-row digit, or an OEM punctuation key.</summary>

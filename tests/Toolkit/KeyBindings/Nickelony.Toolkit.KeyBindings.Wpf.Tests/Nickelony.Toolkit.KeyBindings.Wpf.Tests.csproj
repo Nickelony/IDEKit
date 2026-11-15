@@ -21,6 +21,7 @@
 	<ItemGroup>
 		<Compile Include="..\TestSupport\KeyBindingTestHelpers.cs" Link="TestSupport\KeyBindingTestHelpers.cs" />
 		<Compile Include="..\TestSupport\TestCommand.cs" Link="TestSupport\TestCommand.cs" />
+		<Compile Include="..\TestSupport\FakeWindowsKeyboard.cs" Link="TestSupport\FakeWindowsKeyboard.cs" />
 		<Compile Include="..\TestSupport\TestKeyLayouts.cs" Link="TestSupport\TestKeyLayouts.cs" />
 		<Compile Include="..\TestSupport\FakeKeyboard.cs" Link="TestSupport\FakeKeyboard.cs" />
 		<Compile Include="..\..\TestSupport\RecordingOverrideStore.cs" Link="TestSupport\RecordingOverrideStore.cs" />

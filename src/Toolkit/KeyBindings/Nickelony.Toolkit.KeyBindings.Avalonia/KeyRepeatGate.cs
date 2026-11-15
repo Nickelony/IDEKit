@@ -19,8 +19,9 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// </remarks>
 public sealed class KeyRepeatGate : IDisposable
 {
-	// Each held key maps to the consumed press that started it, or to the default value when the press was not consumed.
-	private readonly Dictionary<Key, (KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome)> _heldKeys = [];
+	// Each held key maps to the consumed press that started it, or to the default value when the press was not consumed. A held key is the pair of its
+	// physical key and its key, because the key alone cannot tell two places apart when a layout gives them one key.
+	private readonly Dictionary<(PhysicalKey PhysicalKey, Key Key), (KeyPress Press, KeyStrokeDispatchOutcome Outcome)> _heldKeys = [];
 	private readonly InputElement _scope;
 	private readonly ScopeFocusSubscription _focus;
 	private readonly IDisposable _releases;
@@ -62,22 +63,22 @@ public sealed class KeyRepeatGate : IDisposable
 		ArgumentNullException.ThrowIfNull(e);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-		return _heldKeys.TryAdd(e.Key, default);
+		return _heldKeys.TryAdd((e.PhysicalKey, e.Key), default);
 	}
 
-	internal void RecordConsumedPress(Key key, KeyStroke stroke, KeyStrokeDispatchOutcome outcome)
+	internal void RecordConsumedPress(KeyEventArgs e, KeyPress press, KeyStrokeDispatchOutcome outcome)
 	{
 		// A command that ran during the dispatch can reset the gate, and the reset wins over the press that started it.
-		if (_heldKeys.ContainsKey(key))
-			_heldKeys[key] = (stroke, outcome);
+		if (_heldKeys.ContainsKey((e.PhysicalKey, e.Key)))
+			_heldKeys[(e.PhysicalKey, e.Key)] = (press, outcome);
 	}
 
-	internal KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(Key key, KeyStroke? stroke)
+	internal KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(KeyEventArgs e, KeyPress? press)
 	{
-		if (stroke is null || !_heldKeys.TryGetValue(key, out (KeyStroke Stroke, KeyStrokeDispatchOutcome Outcome) press))
+		if (press is null || !_heldKeys.TryGetValue((e.PhysicalKey, e.Key), out (KeyPress Press, KeyStrokeDispatchOutcome Outcome) held))
 			return KeyStrokeDispatchOutcome.NotHandled;
 
-		return press.Stroke == stroke ? press.Outcome : KeyStrokeDispatchOutcome.NotHandled;
+		return held.Press == press ? held.Outcome : KeyStrokeDispatchOutcome.NotHandled;
 	}
 
 	/// <summary>Forgets every held key, so the next press of each key is admitted.</summary>
@@ -97,5 +98,5 @@ public sealed class KeyRepeatGate : IDisposable
 		Reset();
 	}
 
-	private void HandleKeyUp(InputElement sender, KeyEventArgs e) => _heldKeys.Remove(e.Key);
+	private void HandleKeyUp(InputElement sender, KeyEventArgs e) => _heldKeys.Remove((e.PhysicalKey, e.Key));
 }

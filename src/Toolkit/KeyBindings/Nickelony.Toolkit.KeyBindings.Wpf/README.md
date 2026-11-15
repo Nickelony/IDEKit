@@ -26,7 +26,9 @@ using Nickelony.Toolkit.KeyBindings.Wpf;
 // The catalog and the overrides store are built as in the Nickelony.Toolkit.KeyBindings readme.
 var options = new KeyBindingServiceOptions
 {
-    DisplayTextFormatter = KeyGestureDisplayTextFormatter.CurrentCulture
+    DisplayTextFormatter = KeyGestureDisplayTextFormatter.CurrentCulture,
+    // Lets a binding by position follow the keyboard layout; dispose the source with the window.
+    LayoutSource = new KeyLayoutSource(window)
 };
 
 KeyBindingService service = await KeyBindingService.CreateAsync(catalog, overridesStore, options);
@@ -52,7 +54,12 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 - `dispatcher.HandleMouseDown(e, context)` dispatches a mouse press as a gesture, and `ModifierDoubleTapDetector.HandleKeyDown` and `HandleKeyUp` turn two taps of a modifier into the stroke to dispatch.
 
 - **Key conversion.** `ToKeyStroke` normalizes `Key.System`, reads modifiers from the event's keyboard
-  device, and returns no stroke for IME or dead-character events.
+  device, and returns no stroke for IME or dead-character events. `ToKeyPress` also carries the place of the key,
+  which a binding by position matches.
+- **Key positions.** The place comes from the scan code of the keyboard message that WPF routes, and
+  `KeyLayoutSource` reads the layout of the UI thread, so a stroke by position shows the key that the user presses.
+  `KeyChordRecorderExtensions.Record` captures a shortcut by character or by position. The
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#reading-a-press-in-an-adapter) owns the rules.
 - **Handled events.** An event another handler already marked handled is never dispatched.
 - **Dropped strokes.** Auto-repeat and AltGr strokes are dropped unless `KeyDownHandlingOptions` opts them back in, as
   `new KeyDownHandlingOptions { IgnoreAutoRepeat = false }` does for a command meant to repeat while the key is held. The

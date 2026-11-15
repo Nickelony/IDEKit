@@ -50,6 +50,10 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
   too, and `IsAltGr` applies the same test to a key event that you read yourself.
 - **The guide owns the details.** The [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat) describes what the gate admits and forgets, how AltGr is
   detected on each platform, and what a held key does to a chord that repeats its stroke.
+- **Key positions.** The place is `KeyEventArgs.PhysicalKey`, and `new KeyLayoutSource(window)` supplies the layout
+  through `KeyBindingServiceOptions.LayoutSource`: it asks Windows for the layout, and on macOS and Linux it
+  learns the layout from the unmodified key presses of the window. `KeyChordRecorderExtensions.Record` captures a
+  shortcut by character or by position. The [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#reading-a-press-in-an-adapter) owns the rules.
 - **No display formatter.** Display text is UI-framework-neutral: use the neutral `KeyDisplayTextFormatter`, or a
   `DesktopKeyDisplayTextFormatter` over a `KeyDisplayProfile` preset, through `KeyBindingServiceOptions.DisplayTextFormatter`.
 

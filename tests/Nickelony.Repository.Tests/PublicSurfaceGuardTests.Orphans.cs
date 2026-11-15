@@ -93,6 +93,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.KeyBindings.Avalonia: KeyChordRecorderExtensions",
+			"extension: An Avalonia shortcut editor calls Record on the key-down event of its capture box (KeyBindingsGuide)."
+		),
+
+		(
 			"Toolkit.KeyBindings.Wpf: KeyChordRecorderExtensions",
 			"extension: A WPF shortcut editor calls Record on the key-down event of its capture box (KeyBindingsGuide)."
 		),
@@ -1118,6 +1123,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.KeyBindings.Avalonia: KeyLayoutSource",
+			"scenario: An Avalonia host passes it as the LayoutSource of KeyBindingServiceOptions, with the window that routes its key presses as the scope (KeyBindingsGuide)."
+		),
+
+		(
 			"Toolkit.KeyBindings.Wpf: KeyCodeConversion",
 			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do (KeyBindingsGuide)."
 		),
@@ -1133,6 +1143,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.KeyBindings.Wpf: KeyLayoutSource",
+			"scenario: A WPF host passes it as the LayoutSource of KeyBindingServiceOptions, with the window that routes its key presses as the scope (KeyBindingsGuide)."
+		),
+
+		(
 			"Toolkit.KeyBindings: IKeyBindingResolver",
 			"scenario: A host that dispatches against its own binding source implements it alone (KeyBindingsGuide)."
 		),
@@ -1142,11 +1157,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.KeyBindings: IKeyDisplayTextFormatter",
 			"scenario: KeyBindingServiceOptions takes it, the adapters implement it, and a host with its own display format implements it too (KeyBindingsGuide)."
-		),
-
-		(
-			"Toolkit.KeyBindings: IKeyLayoutSource",
-			"scenario: A host with its own reader of the active keyboard layout implements it and passes it to KeyBindingServiceOptions (KeyBindingsGuide)."
 		),
 
 		(
@@ -1172,11 +1182,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.KeyBindings: KeyBindingTier",
 			"scenario: A host that implements IKeyBindingResolver answers about the tier that each call names (KeyBindingsGuide)."
-		),
-
-		(
-			"Toolkit.KeyBindings: KeyPress",
-			"scenario: A host that dispatches events of its own builds one from the key, the place and the modifiers of an event (KeyBindingsGuide)."
 		),
 
 		(

@@ -31,7 +31,9 @@ public static class KeyBindingDispatcherExtensions
 	/// <para>
 	/// The method filters before it converts: an event that another handler already marked handled is never dispatched, because the caller
 	/// owns the input route and respecting its decision is the only safe policy, and <paramref name="options"/> decides which further events are
-	/// skipped (AltGr by default). The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyStroke"/> apply to what remains.
+	/// skipped (AltGr by default). The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyPress"/> apply to what remains. A press that an
+	/// input method processed dispatches only while a modifier other than Shift is held, because an unmodified key during a composition belongs to the
+	/// input method. A dead key dispatches by its place alone.
 	/// </para>
 	/// <para>
 	/// A repeat that the gate ignores never runs the command again, and <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> decides
@@ -64,22 +66,23 @@ public static class KeyBindingDispatcherExtensions
 		if (repeatGate is not null && !repeatGate.Admit(e))
 		{
 			return effectiveOptions.ConsumeRepeatOfConsumedPress
-				? repeatGate.GetOutcomeOfRepeatedPress(e.Key, e.ToKeyStroke())
+				? repeatGate.GetOutcomeOfRepeatedPress(e, e.ToKeyPress())
 				: KeyStrokeDispatchOutcome.NotHandled;
 		}
 
 		if (effectiveOptions.IgnoreAltGr && e.IsAltGr())
 			return KeyStrokeDispatchOutcome.NotHandled;
 
-		var keyStroke = e.ToKeyStroke();
+		KeyPress? keyPress = e.ToKeyPress();
 
-		if (keyStroke is null)
+		// An unmodified key during a composition belongs to the input method, so a press it processed dispatches only with a modifier other than Shift held.
+		if (keyPress is not { } value || (e.Key == Key.ImeProcessed && (value.Modifiers & ~KeyModifiers.Shift) == KeyModifiers.None))
 			return KeyStrokeDispatchOutcome.NotHandled;
 
-		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(keyStroke.Value, context);
+		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(value, context);
 
 		if (outcome != KeyStrokeDispatchOutcome.NotHandled)
-			repeatGate?.RecordConsumedPress(e.Key, keyStroke.Value, outcome);
+			repeatGate?.RecordConsumedPress(e, value, outcome);
 
 		return outcome;
 	}

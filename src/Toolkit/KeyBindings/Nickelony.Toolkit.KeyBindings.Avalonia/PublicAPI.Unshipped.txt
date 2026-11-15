@@ -1,5 +1,6 @@
 #nullable enable
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyBindingDispatcherExtensions
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyChordRecorderExtensions
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyCodeConversion
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.<Clone>$() -> Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions!
@@ -10,6 +11,12 @@ Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.IgnoreAltGr.get ->
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.IgnoreAltGr.init -> void
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.KeyDownHandlingOptions() -> void
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyEventArgsExtensions
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.Changed -> System.EventHandler?
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.Current.get -> Nickelony.Toolkit.KeyBindings.KeyLayout!
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.Dispose() -> void
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.KeyLayoutSource(Avalonia.Input.InputElement! scope) -> void
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.Refresh() -> void
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyRepeatGate
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyRepeatGate.Admit(Avalonia.Input.KeyEventArgs! e) -> bool
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyRepeatGate.Dispose() -> void
@@ -31,6 +38,8 @@ static Nickelony.Toolkit.KeyBindings.Avalonia.KeyDownHandlingOptions.operator ==
 static Nickelony.Toolkit.KeyBindings.Avalonia.KeyEventArgsExtensions.IsAltGr(this Avalonia.Input.KeyEventArgs! e) -> bool
 static Nickelony.Toolkit.KeyBindings.Avalonia.KeyEventArgsExtensions.ToKeyStroke(this Avalonia.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyStroke?
 static Nickelony.Toolkit.KeyBindings.Avalonia.KeyBindingDispatcherExtensions.CancelPendingChordOnFocusLoss(this Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher! dispatcher, Avalonia.Input.InputElement! scope) -> System.IDisposable!
+static Nickelony.Toolkit.KeyBindings.Avalonia.KeyChordRecorderExtensions.Record(this Nickelony.Toolkit.KeyBindings.KeyChordRecorder! recorder, Avalonia.Input.KeyEventArgs! e, Nickelony.Toolkit.KeyBindings.Avalonia.KeyRepeatGate? repeatGate = null) -> Nickelony.Toolkit.KeyBindings.KeyChordRecordOutcome
+static Nickelony.Toolkit.KeyBindings.Avalonia.KeyEventArgsExtensions.ToKeyPress(this Avalonia.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyPress?
 static Nickelony.Toolkit.KeyBindings.Avalonia.ModifierDoubleTapDetectorExtensions.HandleKeyDown(this Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector! detector, Avalonia.Input.KeyEventArgs! e) -> void
 static Nickelony.Toolkit.KeyBindings.Avalonia.ModifierDoubleTapDetectorExtensions.HandleKeyUp(this Nickelony.Toolkit.KeyBindings.ModifierDoubleTapDetector! detector, Avalonia.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyStroke?
 static Nickelony.Toolkit.KeyBindings.Avalonia.PointerPressedEventArgsExtensions.ToKeyStroke(this Avalonia.Input.PointerPressedEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyStroke?

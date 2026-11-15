@@ -11,15 +11,19 @@ public static class KeyChordRecorderExtensions
 	/// <returns>What the recorder did with the event.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="recorder"/> or <paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The stroke comes from <see cref="KeyEventArgsExtensions.ToKeyStroke"/> and the held modifiers from the keyboard device of the event,
-	/// and <see cref="KeyEventArgs.IsRepeat"/> is the auto-repeat flag. Every event is marked handled, a modifier-only press included.
+	/// The press comes from <see cref="KeyEventArgsExtensions.ToKeyPress"/> and the held modifiers from the keyboard device of the event,
+	/// and <see cref="KeyEventArgs.IsRepeat"/> is the auto-repeat flag. A press that an input method processed belongs to the composition,
+	/// so it is ignored. Every event is marked handled, a modifier-only press included, and <see cref="KeyChordRecorder.StrokeKind"/> decides
+	/// which reading of the press the recorder keeps.
 	/// </remarks>
 	public static KeyChordRecordOutcome Record(this KeyChordRecorder recorder, KeyEventArgs e)
 	{
 		ArgumentNullException.ThrowIfNull(recorder);
 		ArgumentNullException.ThrowIfNull(e);
 
-		KeyChordRecordOutcome outcome = recorder.Record(e.ToKeyStroke(), KeyEventArgsExtensions.ReadModifiers(e.KeyboardDevice), e.IsRepeat);
+		KeyPress? press = e.Key == Key.ImeProcessed ? null : e.ToKeyPress();
+
+		KeyChordRecordOutcome outcome = recorder.Record(press, KeyEventArgsExtensions.ReadModifiers(e.KeyboardDevice), e.IsRepeat);
 
 		e.Handled = true;
 
