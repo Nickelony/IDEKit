@@ -343,13 +343,69 @@ public sealed class EditorUndoRecorderTests
 	[TestMethod]
 	public async Task TheEngineSizeLimit_FollowsTheEntriesOfTheHistory()
 	{
-		await using EditorUndoTestHost rig = new("");
+		await using EditorUndoTestHost rig = new("", new UndoHistoryOptions { MaxDepth = 2 });
 		EditorUndoTestHost.Pane pane = await rig.OpenAsync(new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.Zero });
 
+		UndoStack stack = pane.Editor.Document.UndoStack;
+
 		pane.Editor.Document.Insert(0, "a");
+
+		Assert.AreEqual(2, stack.SizeLimit, "One entry holds one group, and the limit has one more for the update in flight.");
+
 		pane.Editor.Document.Insert(1, "b");
 
-		Assert.AreEqual(3, pane.Editor.Document.UndoStack.SizeLimit);
+		Assert.AreEqual(3, stack.SizeLimit);
+
+		pane.Editor.Document.Insert(2, "c");
+
+		Assert.HasCount(2, pane.History.UndoDescriptions);
+		Assert.AreEqual(3, stack.SizeLimit, "The history dropped its oldest entry, so the engine drops its oldest group.");
+
+		pane.History.Clear();
+
+		Assert.AreEqual(1, stack.SizeLimit, "No entry is left, so only the update in flight counts.");
+	}
+
+	[TestMethod]
+	public async Task AClearOfTheRedoStackAlone_IsFoundByTheRedoAndTheEntryGoesOnThroughTheText()
+	{
+		await using EditorUndoTestHost rig = new("one");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
+
+		pane.Editor.Document.Replace(0, 3, "two");
+
+		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
+
+		int epoch = pane.Recorder.Epoch;
+
+		// The engine reports this clear as CanRedo alone, which the recorder does not watch.
+		pane.Editor.Document.UndoStack.ClearRedoStack();
+
+		Assert.IsTrue(pane.History.CanRedo);
+
+		UndoResult redone = await rig.Histories.RedoAsync(pane.History, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.AreEqual("two", pane.Editor.Text);
+		Assert.AreNotEqual(epoch, pane.Recorder.Epoch);
+	}
+
+	[TestMethod]
+	public async Task AReplacedEngineStack_EndsTheHistoryWithABarrier()
+	{
+		await using EditorUndoTestHost rig = new("one");
+		EditorUndoTestHost.Pane pane = await rig.OpenAsync();
+
+		pane.Editor.Document.Replace(0, 3, "two");
+		pane.Editor.Document.UndoStack = new UndoStack();
+
+		Assert.IsFalse(pane.History.CanUndo);
+		StringAssert.Contains((await pane.History.UndoAsync(TestContext.CancellationToken)).Message, "cleared its undo stack");
+
+		pane.Editor.Document.Replace(0, 3, "six");
+
+		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome, "The recorder follows the new stack.");
+		Assert.AreEqual("two", pane.Editor.Text);
 	}
 
 	private static void TypeCharacters(EditorUndoTestHost.Pane pane, string characters, EditorUndoTestHost rig, int offset = 0)

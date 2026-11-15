@@ -168,7 +168,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited. | Unchanged. |
 | `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, or a spanning entry has an entry above it. | A blocked or covered entry stays, and an obsolete one is dropped. |
-| `Failed` | An entry threw, or a child threw after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
+| `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children

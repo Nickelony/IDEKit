@@ -284,7 +284,7 @@ for it.
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited; after a barrier, the message names it. | Unchanged. |
 | `Refused` | A check said `Blocked` or `Obsolete`, an entry reported that it changed nothing, or a spanning entry has an entry above it. | `Blocked` and a covered spanning entry stay. `Obsolete` is dropped, from every history that holds it. |
-| `Failed` | An entry threw, and it or an earlier child of its group had changed state. | The entry is dropped and every history it was on gets a barrier. |
+| `Failed` | An entry threw, and it or an earlier child of its group had changed state, or a check threw. | The entry is dropped and every history it was on gets a barrier. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 
 - **One run lane per history.** A run on a history waits for the run before it on the same history. A plain
@@ -373,8 +373,9 @@ so a difference fails there:
 - **`TextDocument.Version` advances for every change, playback included**, and `CompareAge` orders the versions of
   one document.
 - **`PropertyChanged` of the stack reports `CanUndo`, `CanRedo` and `IsOriginalFile`.** `ClearAll` reports
-  `CanUndo` only when the undo list held something and `CanRedo` only when the redo list did, so the adapter
-  watches both. `SizeLimit` caps the top-level groups of both lists and drops the oldest.
+  `CanUndo` only when the undo list held something and `CanRedo` only when the redo list did. The adapter watches
+  `CanUndo` going `false`, and a clear that leaves only a redo list is found by the playback: the engine plays no group,
+  so the playback degrades the entries. `SizeLimit` caps the top-level groups of both lists and drops the oldest.
 - **`TextEditor.Document` and `TextDocument.UndoStack` can be replaced.** Setting a new stack clears the old one.
 - **The default input handler copies its command bindings to the text area when it attaches.** AvaloniaEdit binds
   redo to Ctrl or Cmd plus Y alone. `TextEditor.Undo()` and `Redo()` raise the routed command and return as soon
@@ -439,7 +440,8 @@ into the engine for every update, and records one mirror entry for it.
   redo. It checks that the text is what the entry left and answers `Blocked` otherwise. It restores no caret.
 - **A replaced document or stack re-attaches.** The recorder subscribes to the `Document` property of the editor
   and to the `UndoStack` property of the document. A new document with the text that the history expects keeps the
-  history through text entries. A different text ends it with a barrier.
+  history through text entries. A different text ends it with a barrier. A new stack ends the history with a barrier
+  too, because the engine clears the old stack as it replaces it, which the recorder reads as a clear.
 
 ### 3.3 Routing the engine's own gesture
 
@@ -595,8 +597,9 @@ nothing, and one that stopped after a step is a failure that sets a barrier. The
 reverted: a permanent delete, a move or a copy that replaces an item, and a copy that cannot be snapshotted for its
 undo. A tree with a trash deletes into it, and that delete undoes.
 
-The barrier lands in the history of the tree and in the history of each document the operation deleted or
-overwrote, described by the label of the operation.
+The barrier lands in the history of the tree only, described by the label of the operation. A document that the
+operation deleted or overwrote ends its own history through the history tracker (section 3.6): the history of an
+overwritten document records a barrier, and the close of a deleted one drops its own entries.
 
 ### 6.2 Workspace edits
 
@@ -677,6 +680,7 @@ public sealed class UndoHistory
 
     public void RecordBarrier(string description);
     public void Clear();
+    public void ClearOwnEntries();
     public void MarkSaved();
     public void MarkUnsaved();
 

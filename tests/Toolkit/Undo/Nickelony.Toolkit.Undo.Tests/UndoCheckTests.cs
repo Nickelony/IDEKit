@@ -151,15 +151,15 @@ public sealed class UndoCheckTests
 		history.Record(entry);
 
 		_ = await history.UndoAsync();
-		Assert.AreEqual(dispatcherThread, entry.LastThreadId, "The undo ran on the dispatcher of the entry.");
 
 		CollectionAssert.AreEqual(new[] { "check-undo on the ui thread", "undo on the ui thread" }, entry.Log);
+		CollectionAssert.AreEqual(new[] { dispatcherThread, dispatcherThread }, entry.Calls.Select(call => call.ThreadId).ToArray(), "The check and the undo ran on the dispatcher of the entry.");
 
 		history.Clear();
 
 		await TestPolling.UntilAsync(() => entry.DisposeCount == 1, TestPolling.DefaultTimeout);
 
-		Assert.AreEqual(dispatcherThread, entry.LastThreadId, "The disposal ran on the dispatcher of the entry.");
+		Assert.AreEqual(("dispose", dispatcherThread), entry.Calls[^1], "The disposal ran on the dispatcher of the entry.");
 		Assert.AreNotEqual(Environment.CurrentManagedThreadId, dispatcherThread);
 	}
 
@@ -175,7 +175,8 @@ public sealed class UndoCheckTests
 		history.Record(entry);
 		_ = await history.UndoAsync();
 
-		Assert.AreEqual(dispatcherThread, entry.LastThreadId);
+		Assert.HasCount(2, entry.Calls);
+		CollectionAssert.AreEqual(new[] { dispatcherThread, dispatcherThread }, entry.Calls.Select(call => call.ThreadId).ToArray(), "The check and the undo ran on the dispatcher of the history.");
 	}
 
 	[TestMethod]
@@ -202,8 +203,10 @@ public sealed class UndoCheckTests
 		UndoResult result = await history.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
-		Assert.AreEqual(firstThread, childOne.LastThreadId);
-		Assert.AreEqual(secondThread, childTwo.LastThreadId);
+		Assert.HasCount(2, childOne.Calls);
+		Assert.HasCount(2, childTwo.Calls);
+		Assert.IsTrue(childOne.Calls.All(call => call.ThreadId == firstThread), "The check and the undo of the first child ran on its dispatcher.");
+		Assert.IsTrue(childTwo.Calls.All(call => call.ThreadId == secondThread), "The check and the undo of the second child ran on its dispatcher.");
 	}
 
 	[TestMethod]
