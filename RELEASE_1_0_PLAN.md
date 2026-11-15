@@ -1068,9 +1068,10 @@ renamed or moved public member joins the break list of 10.4.
   9ab971c46, 6ae05ff80, d962ea0ac (gate m86); the Avalonia hang was our peer parents.
 - [x] **9.28 (KEYS-49, COLOR-4)** Keyboard focus leaves a key capture box on Tab, and a screen reader names
   each channel of the color picker. Status: 7e277f810, 8de16409c (gate m86).
-- [ ] **9.29 (REPO-45, REPO-47, UNDO-11)** The samples start with the default layout when the remembered one
-  cannot be read, Edit > Undo follows the focus into the explorer, and the scroll budget test judges against its
-  own baseline.
+- [x] **9.29 (REPO-45, REPO-47, UNDO-11)** The samples start with the default layout when the remembered one
+  cannot be read, Edit > Undo follows the focus into the explorer, and the scroll budget test judges against
+  its own baseline. Status: 50610932d, 3215917c3, 1e606baa1, c10597247 (gate m87; its one failure was a
+  QuickPick budget flake, a lead for 9.1).
 - [x] **9.30 (INTEL-57)** One shape of a diagnostics set. Status: 28cddef8e, 713ee3af1 (gate m86).
 - [x] **9.31 (EDITOR-235)** A code lens draws at a scale of the editor font, 0.9 by default, and sits centered
   in its row in every binding. Status: c07e7fcb0 (gate m86).
