@@ -41,8 +41,12 @@ Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Accept.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Accept.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Alpha.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Alpha.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.AlphaName.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.AlphaName.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Blue.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Blue.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.BlueName.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.BlueName.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Cancel.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Cancel.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.ColorPickerLabels() -> void
@@ -51,6 +55,8 @@ Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Details.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Equals(Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels? other) -> bool
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Green.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Green.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.GreenName.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.GreenName.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Hex.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Hex.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Hue.get -> string!
@@ -61,6 +67,8 @@ Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Recent.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Recent.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Red.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Red.init -> void
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.RedName.get -> string!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.RedName.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Square.get -> string!
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerLabels.Square.init -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerPopup

@@ -220,9 +220,45 @@ public sealed class ColorAutomationTests
 	}
 
 	[TestMethod]
+	public void TheDefaultTemplateOfThePicker_NamesEachChannelApartFromItsShortCaption()
+	{
+		var picker = new ColorPicker { HasAlpha = true, MaxIntensity = 4.0 };
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		Assert.AreEqual("A", picker.Labels.Alpha);
+		Assert.AreEqual("Alpha", NameOf(picker.AlphaSliderPart!));
+		Assert.AreEqual("Alpha", NameOf(picker.AlphaFieldPart!));
+		Assert.AreEqual("Red", NameOf(picker.RedFieldPart!));
+		Assert.AreEqual("Green", NameOf(picker.GreenFieldPart!));
+		Assert.AreEqual("Blue", NameOf(picker.BlueFieldPart!));
+		Assert.AreEqual("Intensity", NameOf(picker.IntensityFieldPart!));
+		Assert.AreEqual("Intensity", NameOf(picker.IntensitySliderPart!));
+		Assert.AreEqual("Hex", NameOf(picker.HexFieldPart!));
+	}
+
+	[TestMethod]
+	public void TheDefaultTemplateOfThePicker_NamesTheChannelFieldsFromTheLabelsOfTheHost()
+	{
+		var picker = new ColorPicker
+		{
+			HasAlpha = true,
+			Labels = ColorPickerLabels.Default with { RedName = "Rot", GreenName = "Gruen", BlueName = "Blau", AlphaName = "Deckkraft", Red = "Ro" },
+		};
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		Assert.AreEqual("Rot", NameOf(picker.RedFieldPart!));
+		Assert.AreEqual("Gruen", NameOf(picker.GreenFieldPart!));
+		Assert.AreEqual("Blau", NameOf(picker.BlueFieldPart!));
+		Assert.AreEqual("Deckkraft", NameOf(picker.AlphaFieldPart!));
+		Assert.AreEqual("Deckkraft", NameOf(picker.AlphaSliderPart!));
+	}
+
+	[TestMethod]
 	public void TheDefaultTemplateOfThePicker_NamesTheSquareAndTheSlidersFromTheLabels()
 	{
-		var picker = new ColorPicker { Labels = ColorPickerLabels.Default with { Square = "Flaeche", Hue = "Farbton", Alpha = "Deckkraft" } };
+		var picker = new ColorPicker { Labels = ColorPickerLabels.Default with { Square = "Flaeche", Hue = "Farbton", AlphaName = "Deckkraft" } };
 
 		using IDisposable scope = TestHost.Realize(picker);
 

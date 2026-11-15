@@ -55,6 +55,12 @@ the saturation and then the value, and a client that sets that text sets both. E
 `AutomationProperties.Name`, which the default template of `ColorPicker` sets from `ColorPickerLabels`. Without a name, the
 slider is named by its channel and the square is named "Saturation and value".
 
+The channel fields are named the same way. `ColorPickerLabels` holds a short caption for each channel (`Red`, "R" by
+default, and likewise `Green`, `Blue` and `Alpha`) and a separate name for a screen reader (`RedName`, "Red" by
+default, and likewise `GreenName`, `BlueName` and `AlphaName`). The alpha slider and the alpha field share
+`AlphaName`, and the intensity slider and field share `Intensity`. A host that translates the picker sets both the
+caption and the name.
+
 ## Live and committed colors
 
 `ColorPicker` holds two colors. `LiveColor` is what the parts show while a person edits, and `Color` is the committed one.

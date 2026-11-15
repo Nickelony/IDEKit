@@ -217,19 +217,6 @@ Done when a controller built without a dispatcher either handles every source ch
 to be built, a test pins the choice with a source that raises on a pool thread, and the remarks and
 `docs/TreeListGuide.md` state the same rule.
 
-### COLOR-4 - Name the alpha slider and the channel fields of the color picker for a screen reader
-**Value 45 · S · feature · Nickelony.Toolkit.ColorPicker**
-
-`ColorPickerLabels.Alpha` defaults to "A" and is both the caption above the alpha field and the automation name of
-the alpha slider in the template of each engine, so a screen reader announces the slider as "A". The red, green, blue
-and alpha text boxes carry no `AutomationProperties.Name` at all, so they take whatever the engine reads from the
-neighboring text. The compact captions fit the layout and are no names. The labels gain separate names for the
-screen reader, with "Alpha", "Red", "Green" and "Blue" as defaults, and the template sets them on the slider and on
-each field.
-
-Done when UI Automation reports "Alpha" for the slider and the field, and "Red", "Green" and "Blue" for their fields,
-in each engine, a test pins the names, and a host that replaces the labels translates them.
-
 ### UNDO-11 - Make Edit > Undo of the sample follow the focus into the file explorer
 **Value 45 · S · feature · Nickelony.Samples**
 

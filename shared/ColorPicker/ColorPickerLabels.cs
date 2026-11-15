@@ -18,6 +18,10 @@ public sealed record ColorPickerLabels
 	private string _green = "G";
 	private string _blue = "B";
 	private string _alpha = "A";
+	private string _redName = "Red";
+	private string _greenName = "Green";
+	private string _blueName = "Blue";
+	private string _alphaName = "Alpha";
 	private string _hue = "Hue";
 	private string _intensity = "Intensity";
 	private string _square = "Saturation and value";
@@ -61,12 +65,44 @@ public sealed record ColorPickerLabels
 		init => _blue = value ?? throw new ArgumentNullException(nameof(Blue));
 	}
 
-	/// <summary>The caption of the field and the name of the slider of the alpha channel; the default is "A".</summary>
+	/// <summary>The caption of the field of the alpha channel; the default is "A".</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Alpha
 	{
 		get => _alpha;
 		init => _alpha = value ?? throw new ArgumentNullException(nameof(Alpha));
+	}
+
+	/// <summary>The name of the red field for a screen reader, apart from its short caption; the default is "Red".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string RedName
+	{
+		get => _redName;
+		init => _redName = value ?? throw new ArgumentNullException(nameof(RedName));
+	}
+
+	/// <summary>The name of the green field for a screen reader, apart from its short caption; the default is "Green".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string GreenName
+	{
+		get => _greenName;
+		init => _greenName = value ?? throw new ArgumentNullException(nameof(GreenName));
+	}
+
+	/// <summary>The name of the blue field for a screen reader, apart from its short caption; the default is "Blue".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string BlueName
+	{
+		get => _blueName;
+		init => _blueName = value ?? throw new ArgumentNullException(nameof(BlueName));
+	}
+
+	/// <summary>The name of the alpha slider and the alpha field for a screen reader, apart from its short caption; the default is "Alpha".</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string AlphaName
+	{
+		get => _alphaName;
+		init => _alphaName = value ?? throw new ArgumentNullException(nameof(AlphaName));
 	}
 
 	/// <summary>The name of the hue slider for a screen reader; the default is "Hue".</summary>
@@ -77,7 +113,7 @@ public sealed record ColorPickerLabels
 		init => _hue = value ?? throw new ArgumentNullException(nameof(Hue));
 	}
 
-	/// <summary>The caption of the field and the name of the slider of the intensity; the default is "Intensity".</summary>
+	/// <summary>The caption of the intensity, and the name of its slider and its field for a screen reader; the default is "Intensity".</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Intensity
 	{

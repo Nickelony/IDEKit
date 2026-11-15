@@ -41,8 +41,12 @@ Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Accept.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Accept.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Alpha.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Alpha.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.AlphaName.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.AlphaName.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Blue.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Blue.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.BlueName.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.BlueName.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Cancel.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Cancel.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.ColorPickerLabels() -> void
@@ -51,6 +55,8 @@ Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Details.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Equals(Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels? other) -> bool
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Green.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Green.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.GreenName.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.GreenName.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Hex.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Hex.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Hue.get -> string!
@@ -61,6 +67,8 @@ Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Recent.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Recent.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Red.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Red.init -> void
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.RedName.get -> string!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.RedName.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Square.get -> string!
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerLabels.Square.init -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerPopup

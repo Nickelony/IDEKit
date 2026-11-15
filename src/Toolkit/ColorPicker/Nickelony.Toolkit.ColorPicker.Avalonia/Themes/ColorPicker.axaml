@@ -138,7 +138,7 @@
 							<local:ColorSlider
 								Name="PART_AlphaSlider"
 								Margin="0,6,0,0"
-								AutomationProperties.Name="{ReflectionBinding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}"
+								AutomationProperties.Name="{ReflectionBinding Labels.AlphaName, RelativeSource={RelativeSource TemplatedParent}}"
 								Channel="Alpha"
 								IsVisible="False"
 							/>
@@ -146,19 +146,35 @@
 							<Grid Margin="0,8,0,0" ColumnDefinitions="*,*,*,*">
 								<StackPanel Grid.Column="0" Margin="0,0,4,0">
 									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Red, RelativeSource={RelativeSource TemplatedParent}}" />
-									<TextBox Name="PART_RedField" MaxLength="3" />
+									<TextBox
+										Name="PART_RedField"
+										AutomationProperties.Name="{ReflectionBinding Labels.RedName, RelativeSource={RelativeSource TemplatedParent}}"
+										MaxLength="3"
+									/>
 								</StackPanel>
 								<StackPanel Grid.Column="1" Margin="2,0,2,0">
 									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Green, RelativeSource={RelativeSource TemplatedParent}}" />
-									<TextBox Name="PART_GreenField" MaxLength="3" />
+									<TextBox
+										Name="PART_GreenField"
+										AutomationProperties.Name="{ReflectionBinding Labels.GreenName, RelativeSource={RelativeSource TemplatedParent}}"
+										MaxLength="3"
+									/>
 								</StackPanel>
 								<StackPanel Grid.Column="2" Margin="2,0,2,0">
 									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Blue, RelativeSource={RelativeSource TemplatedParent}}" />
-									<TextBox Name="PART_BlueField" MaxLength="3" />
+									<TextBox
+										Name="PART_BlueField"
+										AutomationProperties.Name="{ReflectionBinding Labels.BlueName, RelativeSource={RelativeSource TemplatedParent}}"
+										MaxLength="3"
+									/>
 								</StackPanel>
 								<StackPanel Name="AlphaFieldGroup" Grid.Column="3" Margin="4,0,0,0" IsVisible="False">
 									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}" />
-									<TextBox Name="PART_AlphaField" MaxLength="3" />
+									<TextBox
+										Name="PART_AlphaField"
+										AutomationProperties.Name="{ReflectionBinding Labels.AlphaName, RelativeSource={RelativeSource TemplatedParent}}"
+										MaxLength="3"
+									/>
 								</StackPanel>
 							</Grid>
 
@@ -173,7 +189,13 @@
 										SmallChange="0.01"
 									/>
 								</StackPanel>
-								<TextBox Name="PART_IntensityField" Grid.Column="1" VerticalAlignment="Bottom" MaxLength="8" />
+								<TextBox
+									Name="PART_IntensityField"
+									Grid.Column="1"
+									VerticalAlignment="Bottom"
+									AutomationProperties.Name="{ReflectionBinding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}"
+									MaxLength="8"
+								/>
 							</Grid>
 						</StackPanel>
 
