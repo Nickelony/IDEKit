@@ -73,7 +73,7 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				workbench.Commands.QuickPick.Controller.Open(">cp");
+				workbench.Commands.QuickPick.Controller.Open(">c pal");
 
 				Assert.AreEqual(SampleCommandIds.CommandPalette, workbench.Commands.QuickPick.Controller.State.ActiveItem!.Key);
 				Assert.IsNotEmpty(workbench.Commands.QuickPick.Controller.State.ActiveItem!.LabelHighlights);

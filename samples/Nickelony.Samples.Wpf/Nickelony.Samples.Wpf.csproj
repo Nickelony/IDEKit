@@ -59,6 +59,7 @@
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Files\Nickelony.Toolkit.TreeList.Files.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Wpf\Nickelony.Toolkit.TreeList.Wpf.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\ColorPicker\Nickelony.Toolkit.ColorPicker.Wpf\Nickelony.Toolkit.ColorPicker.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\MessageBox\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\MessageBox\Nickelony.Toolkit.MessageBox.Wpf\Nickelony.Toolkit.MessageBox.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />

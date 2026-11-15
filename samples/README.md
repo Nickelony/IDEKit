@@ -223,6 +223,16 @@ variant while the platform asks for high contrast, and `NICKELONY_SAMPLE_HIGH_CO
 asking. The WPF head merges the Dark dictionary of the package for the dark theme and merges none under high contrast,
 where WPF loads the Classic dictionary by itself.
 
+## The color picker
+
+**View > Color picker...** opens a window that shows the lookless color picker three ways: a swatch button whose popup holds the
+compact picker, a popup anchored to the swatch of a rectangle, which **Open at the swatch** opens, and an inline expanded picker with
+an intensity up to 2. A line below the buttons reports each live, committed and canceled color. The Tab key reaches the button, Enter
+opens the popup with the focus in the hex field, Enter in a field commits, Escape restores, and a click outside the popup commits.
+**View > Toggle theme** restyles an open picker between Light and Dark, and `NICKELONY_SAMPLE_HIGH_CONTRAST` shows the high-contrast
+look: the Avalonia head selects the `HighContrast` variant, and the WPF head merges the Classic dictionary, which reads the system
+colors in force.
+
 ## The quick pick theme
 
 The command palette and the quick open window are one lookless `QuickPickBox`, and **View > Toggle theme** restyles an open

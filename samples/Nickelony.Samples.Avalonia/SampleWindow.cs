@@ -1477,6 +1477,10 @@ internal sealed class SampleWindow : Window
 
 				break;
 
+			case SampleDialogKind.ColorPicker:
+				new SampleColorPickerWindow().Show(this);
+				break;
+
 			case SampleDialogKind.MessageBoxInWindow:
 				await ShowSampleMessageBoxAsync(MessageBoxPresentationMode.Window);
 				break;

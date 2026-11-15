@@ -30,6 +30,9 @@ internal enum SampleDialogKind
 	/// <summary>The question whether to move the file or folder the event names into the trash.</summary>
 	DeleteEntry,
 
+	/// <summary>A window that shows the color picker as a button with a popup, as a popup anchored to a rectangle and as an inline panel.</summary>
+	ColorPicker,
+
 	/// <summary>A message box that shows in a window of its own.</summary>
 	MessageBoxInWindow,
 

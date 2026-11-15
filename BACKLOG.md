@@ -106,39 +106,6 @@ place of each existing model and the bridge:
 Done when the tree list and the workspace edits record their steps in the history, a rename across files undoes and
 redoes as one step in both sample heads, and the bridge titles the undo and redo commands from the active history.
 
-### COLOR-1 - A lookless color picker with swatches, fields and a compact popup
-**Value 80 · L · feature · Nickelony.Toolkit.ColorPicker (a new group with .Wpf and .Avalonia)**
-
-No package lets a person choose a color, and Tomb Editor keeps several hand-built pickers: a WinForms
-`RealtimeColorDialog` that reports each change while the dialog is open, the `ColorPicker` and
-`ColorPickerButton` of DarkUI, and the `ColorPickerWindow` of TombLib.WPF with its custom color slots. No picker
-on the market serves both engines from one API and reads a host's theme keys: Avalonia's own `ColorView` is
-restyled through control themes but serves Avalonia alone, the PixiEditor picker themes each engine its own way,
-and the WPF pickers bring the look of their own control library. A Toolkit group gives one lookless picker:
-
-- **An engine-free model** in `Nickelony.Toolkit.ColorSpaces`, beside `ArgbColor`, holds the color in RGB, HSV and HSL
-  with an optional alpha, parses and formats hex, and keeps the hue of a gray or black color, so a slider does
-  not jump back to red.
-- **Lookless parts** a template composes: a saturation and value square, a channel slider for the hue, the alpha
-  or any channel, a swatch grid of the recent colors and of the palettes that a host supplies or a user saves,
-  which covers the custom slots of Tomb Editor, and hex and numeric fields.
-- **A compact picker** behind a swatch button opens a popup with the swatches, the custom slots and the hex
-  field, and expands to the square, the sliders and the fields. The popup anchors to a control or to a rectangle
-  that the host names, which COLOR-2 needs.
-- **Live and committed changes** are separate: a drag reports each color as a preview, and Enter, a click
-  outside the popup or OK commits it, while Escape restores the opening color.
-- **An optional intensity** with a maximum that the host sets lets a color go past 1.0, as the light colors of
-  Tomb Editor do (1.0 is normal brightness and 2.0 the brightest that tomb4 supports), where `AmbientLightEditor`
-  halves the color before it opens a picker and doubles the result. The model splits the value into a color in
-  the 0 to 1 range, which the square and sliders edit, and an intensity of at least 1 taken from its largest
-  channel, as the high-dynamic-range color fields of Unity and Blender do.
-
-COLOR-3 adds the hue ring, the eyedropper and the dialog size.
-
-Done when the model round-trips every space with tests, the compact picker and each part run in both sample heads
-under the light, dark and high-contrast themes, keyboard alone can set every value, and the popup opens anchored
-to a rectangle.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 
@@ -295,7 +262,7 @@ the margin, shows the call stack and the variables of the stopped frame, steps, 
 ### COLOR-3 - A hue ring, a screen eyedropper and a dialog for the color picker
 **Value 50 · M · feature · Nickelony.Toolkit.ColorPicker**
 
-COLOR-1 lays the picker out as a square with sliders in a compact popup. A hue ring is a second layout of the same
+The picker lays itself out as a square with sliders in a compact popup. A hue ring is a second layout of the same
 model; a screen eyedropper picks the color under the pointer where the platform allows it and is absent
 elsewhere; and a dialog size shows the old and the new colors side by side, as the color dialog of Windows does.
 
@@ -621,11 +588,10 @@ without a grammar keeps the probe.
 `DocumentColorGenerator` draws a swatch beside each color that a provider lists, and a click raises
 `ColorActivated`, which the sample answers with a quick pick of the presentations. Because a `Toolkit` package
 references no `CodeKit` package, the popup lives in the editor bindings: it anchors the compact picker of
-COLOR-1 to the swatch, lists the presentations that `IColorPresentationProvider` returns for the chosen color,
-replaces the text of the color range in one undo group per change, and restores the opening text on Escape.
+`Nickelony.Toolkit.ColorPicker` to the swatch, lists the presentations that `IColorPresentationProvider` returns for
+the chosen color, replaces the text of the color range in one undo group per change, and restores the opening text on
+Escape.
 `RgbaColor` converts to and from the Toolkit color.
-
-Depends on COLOR-1.
 
 Done when a click on a document-color swatch in both sample heads edits the color text through the popup, and
 Escape returns the text it opened on.

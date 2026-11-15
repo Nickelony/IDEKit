@@ -59,8 +59,8 @@ Source: `TombEditor/Features/Dialogs/Options/OptionsWindowViewModel.cs` and its 
 Tabs of groups of options of the kinds bool, number, text, choice and color, chosen by a template selector, with a
 search that hides the options, then the groups, then the tabs that do not match, a reset of a page to its
 defaults, and Apply, OK and Cancel. `Nickelony.Toolkit.Settings` stores the values and shows nothing. The editors
-would come from CONTROLS-1 and COLOR-1, and the schema would replace the reflection over property names that
-Tomb Editor uses.
+would come from CONTROLS-1 and `Nickelony.Toolkit.ColorPicker`, and the schema would replace the reflection over
+property names that Tomb Editor uses.
 
 ### A cancellable operation dialog with a log
 Value 40 · M · `Nickelony.Toolkit.Operations` with a WPF half

@@ -113,6 +113,7 @@ internal static class SampleCommandIds
 	internal const string ToggleFuzzyFilter = "view.toggleFuzzyFilter";
 	internal const string CommandPalette = "view.commandPalette";
 	internal const string KeyBindings = "view.keyBindings";
+	internal const string ColorPicker = "view.colorPicker";
 	internal const string MessageBoxInWindow = "view.messageBoxInWindow";
 	internal const string MessageBoxAsOverlay = "view.messageBoxAsOverlay";
 	internal const string MessageBoxWithPrompt = "view.messageBoxWithPrompt";

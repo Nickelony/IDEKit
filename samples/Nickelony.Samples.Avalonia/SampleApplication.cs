@@ -11,6 +11,7 @@ using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia;
 using Nickelony.CodeKit.Markdown.Avalonia;
+using Nickelony.Toolkit.ColorPicker.Avalonia;
 using Nickelony.Toolkit.DragAndDrop.Avalonia;
 using Nickelony.Toolkit.MessageBox.Avalonia;
 using Nickelony.Toolkit.QuickPick.Avalonia;
@@ -49,6 +50,10 @@ internal sealed class SampleApplication : Application
 		// The message box is a lookless control, so the application adds its theme once.
 		Uri messageBoxThemeUri = MessageBoxResourceKeys.ThemeUri;
 		Styles.Add(new StyleInclude(messageBoxThemeUri) { Source = messageBoxThemeUri });
+
+		// The color picker is a set of lookless controls too.
+		Uri colorPickerThemeUri = ColorPickerResourceKeys.ThemeUri;
+		Styles.Add(new StyleInclude(colorPickerThemeUri) { Source = colorPickerThemeUri });
 
 		// The quick pick window is a lookless control too.
 		Uri quickPickThemeUri = QuickPickResourceKeys.ThemeUri;

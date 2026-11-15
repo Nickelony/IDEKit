@@ -1694,6 +1694,15 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command(
+				id: SampleCommandIds.ColorPicker,
+				caption: "_Color picker...",
+				menu: "_View",
+				run: () => RequestDialog(SampleDialogKind.ColorPicker),
+				kind: CommandKind.Interactive,
+				runsAnywhere: true
+			),
+
+			Command(
 				id: SampleCommandIds.MessageBoxInWindow,
 				caption: "Message box in a _window",
 				menu: "_View",
