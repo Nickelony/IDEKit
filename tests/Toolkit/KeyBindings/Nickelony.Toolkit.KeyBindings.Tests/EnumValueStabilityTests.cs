@@ -45,7 +45,8 @@ public sealed class EnumValueStabilityTests
 			(KeyChordRecordOutcome.Unknown, 0),
 			(KeyChordRecordOutcome.Ignored, 1),
 			(KeyChordRecordOutcome.Recorded, 2),
-			(KeyChordRecordOutcome.Canceled, 3)
+			(KeyChordRecordOutcome.Canceled, 3),
+			(KeyChordRecordOutcome.PassedOn, 4)
 		);
 	}
 

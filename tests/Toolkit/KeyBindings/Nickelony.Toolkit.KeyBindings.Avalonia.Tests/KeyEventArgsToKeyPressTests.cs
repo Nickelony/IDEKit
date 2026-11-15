@@ -255,6 +255,52 @@ public sealed class KeyEventArgsToKeyPressTests
 	}
 
 	[TestMethod]
+	public void Record_PlainTab_PassesOnAndLeavesTheEventUnhandledSoTheFocusCanMove()
+	{
+		var recorder = new KeyChordRecorder();
+		KeyEventArgs e = TestKeyEvents.CreateKeyDown(Key.Tab, physicalKey: PhysicalKey.Tab);
+
+		Assert.AreEqual(KeyChordRecordOutcome.PassedOn, recorder.Record(e));
+		Assert.IsFalse(e.Handled);
+		Assert.IsFalse(recorder.Draft.IsInitialized);
+	}
+
+	[TestMethod]
+	public void Record_ShiftTab_PassesOnAndLeavesTheEventUnhandled()
+	{
+		var recorder = new KeyChordRecorder();
+		KeyEventArgs e = TestKeyEvents.CreateKeyDown(Key.Tab, AvaloniaKeyModifiers.Shift, physicalKey: PhysicalKey.Tab);
+
+		Assert.AreEqual(KeyChordRecordOutcome.PassedOn, recorder.Record(e));
+		Assert.IsFalse(e.Handled);
+	}
+
+	[TestMethod]
+	[DataRow(AvaloniaKeyModifiers.Control, KeyModifiers.Control)]
+	[DataRow(AvaloniaKeyModifiers.Alt, KeyModifiers.Alt)]
+	[DataRow(AvaloniaKeyModifiers.Meta, KeyModifiers.Meta)]
+	public void Record_TabWithControlAltOrWindows_RecordsTheStrokeAndMarksTheEventHandled(AvaloniaKeyModifiers held, KeyModifiers expected)
+	{
+		var recorder = new KeyChordRecorder();
+		KeyEventArgs e = TestKeyEvents.CreateKeyDown(Key.Tab, held, physicalKey: PhysicalKey.Tab);
+
+		Assert.AreEqual(KeyChordRecordOutcome.Recorded, recorder.Record(e));
+		Assert.AreEqual(new KeyChord(new KeyStroke(KeyCode.Tab, expected)), recorder.Draft);
+		Assert.IsTrue(e.Handled);
+	}
+
+	[TestMethod]
+	public void Record_PlainTabWhileTheHostRecordsIt_RecordsTheStrokeAndMarksTheEventHandled()
+	{
+		var recorder = new KeyChordRecorder { RecordsPlainTab = true };
+		KeyEventArgs e = TestKeyEvents.CreateKeyDown(Key.Tab, physicalKey: PhysicalKey.Tab);
+
+		Assert.AreEqual(KeyChordRecordOutcome.Recorded, recorder.Record(e));
+		Assert.AreEqual(new KeyChord(new KeyStroke(KeyCode.Tab, KeyModifiers.None)), recorder.Draft);
+		Assert.IsTrue(e.Handled);
+	}
+
+	[TestMethod]
 	public void Record_NullArguments_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => KeyChordRecorderExtensions.Record(null!, TestKeyEvents.CreateKeyDown(Key.S)));

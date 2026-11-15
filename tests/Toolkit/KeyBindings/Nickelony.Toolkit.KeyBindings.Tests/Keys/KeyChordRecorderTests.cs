@@ -89,13 +89,72 @@ public sealed class KeyChordRecorderTests
 	}
 
 	[TestMethod]
+	[DataRow(KeyModifiers.None)]
+	[DataRow(KeyModifiers.Shift)]
+	public void Record_TabWithoutAModifierOrWithShift_PassesOnAndKeepsTheDraft(KeyModifiers modifiers)
+	{
+		var recorder = new KeyChordRecorder();
+
+		recorder.Record(s_controlK, KeyModifiers.Control);
+
+		Assert.AreEqual(KeyChordRecordOutcome.PassedOn, recorder.Record(new KeyStroke(KeyCode.Tab, modifiers), modifiers));
+		Assert.AreEqual(new KeyChord(s_controlK), recorder.Draft);
+	}
+
+	[TestMethod]
+	public void Record_ARepeatOfPlainTab_PassesOn()
+	{
+		var recorder = new KeyChordRecorder();
+		Assert.AreEqual(KeyChordRecordOutcome.PassedOn, recorder.Record(new KeyStroke(KeyCode.Tab, KeyModifiers.None), KeyModifiers.None, isRepeat: true));
+	}
+
+	[TestMethod]
+	[DataRow(KeyModifiers.Control)]
+	[DataRow(KeyModifiers.Alt)]
+	[DataRow(KeyModifiers.Meta)]
+	[DataRow(KeyModifiers.Control | KeyModifiers.Shift)]
+	public void Record_TabWithControlAltOrMeta_RecordsTheStroke(KeyModifiers modifiers)
+	{
+		var recorder = new KeyChordRecorder();
+		var stroke = new KeyStroke(KeyCode.Tab, modifiers);
+
+		Assert.AreEqual(KeyChordRecordOutcome.Recorded, recorder.Record(stroke, modifiers));
+		Assert.AreEqual(new KeyChord(stroke), recorder.Draft);
+	}
+
+	[TestMethod]
+	[DataRow(KeyModifiers.None)]
+	[DataRow(KeyModifiers.Shift)]
+	public void Record_PlainTabWhileTheHostRecordsIt_RecordsTheStroke(KeyModifiers modifiers)
+	{
+		var recorder = new KeyChordRecorder { RecordsPlainTab = true };
+		var stroke = new KeyStroke(KeyCode.Tab, modifiers);
+
+		Assert.AreEqual(KeyChordRecordOutcome.Recorded, recorder.Record(stroke, modifiers));
+		Assert.AreEqual(new KeyChord(stroke), recorder.Draft);
+	}
+
+	[TestMethod]
+	public void RecordsPlainTab_ByDefault_IsOff() => Assert.IsFalse(new KeyChordRecorder().RecordsPlainTab);
+
+	[TestMethod]
+	public void Record_APositionKindAndPlainTab_PassesOnBecauseTabHasNoPlace()
+	{
+		var recorder = new KeyChordRecorder { StrokeKind = KeyStrokeKind.Position };
+		var press = new KeyPress(KeyCode.Tab, position: null, KeyModifiers.None);
+
+		Assert.AreEqual(KeyChordRecordOutcome.PassedOn, recorder.Record(press, KeyModifiers.None));
+	}
+
+	[TestMethod]
 	[DataRow(KeyChordRecordOutcome.Unknown, 0)]
 	[DataRow(KeyChordRecordOutcome.Ignored, 1)]
 	[DataRow(KeyChordRecordOutcome.Recorded, 2)]
 	[DataRow(KeyChordRecordOutcome.Canceled, 3)]
+	[DataRow(KeyChordRecordOutcome.PassedOn, 4)]
 	public void KeyChordRecordOutcome_Member_KeepsItsValue(KeyChordRecordOutcome outcome, int value)
 	{
 		Assert.AreEqual(value, (int)outcome);
-		Assert.HasCount(4, Enum.GetValues<KeyChordRecordOutcome>());
+		Assert.HasCount(5, Enum.GetValues<KeyChordRecordOutcome>());
 	}
 }

@@ -705,10 +705,16 @@ private Task<KeyBindingOutcome> CommitAsync(string commandId) => _service.ApplyA
 ```
 
 `Record(KeyEventArgs)` of `KeyChordRecorderExtensions`, which the adapters ship, reads the press and the held
-modifiers of the event and marks the event handled, so no key types into the box. The WPF overload also reads
+modifiers of the event and marks the event handled, so no key types into the box, except Tab. The WPF overload also reads
 the auto-repeat flag of the event, and the Avalonia overload takes an optional `KeyRepeatGate` because
 Avalonia reports none. The recorder itself takes a `KeyPress`, the modifiers and the repeat flag as values, so
 a host on another toolkit feeds it from its own events.
+
+The box does not trap the keyboard: Tab and Shift+Tab return `KeyChordRecordOutcome.PassedOn`, the extension leaves the
+event unhandled, and the focus moves on. A host on another toolkit leaves the event unhandled on `PassedOn` too. Tab
+with Control, Alt or Meta is recorded, so Ctrl+Tab stays bindable. A host that binds plain Tab sets
+`KeyChordRecorder.RecordsPlainTab`; the box then holds the focus against Tab, and Escape and the host's own buttons
+are the way out.
 
 `StrokeKind` decides which reading of a press the recorder keeps, and an editor sets it from a toggle such as
 "bind to the key position". With `KeyStrokeKind.Character`, the default, the recorder keeps the stroke by

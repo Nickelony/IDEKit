@@ -73,20 +73,6 @@ socket queues the connection, so a ninth relay there may wait for a session inst
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 
-### KEYS-49 - Let keyboard focus leave a key capture box
-**Value 65 · S · correctness · Nickelony.Toolkit.KeyBindings.Wpf/Avalonia**
-
-A "define keybinding" box marks every key-down handled so that no key types into it, and that includes Tab and
-Shift+Tab. `KeyChordRecorderExtensions.Record` of each engine sets `Handled` on every event, and the key bindings
-window of each sample head does the same in its tunnel handler, so a user of the keyboard or a screen reader who
-focuses the box cannot leave it except with the pointer. `KeyChordRecorder` records Tab as a stroke and discards the
-draft on Escape, which leaves no key to move on. Tab without a modifier, and Shift+Tab, pass on to the focus order
-unless the host asks to record them, and the sample windows leave them alone as well; a binding of plain Tab stays
-possible through that option.
-
-Done when Tab and Shift+Tab move the focus out of the capture box of the extension and of each sample window, a test
-pins the unhandled event for both keys, and a host option records Tab as a stroke.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 

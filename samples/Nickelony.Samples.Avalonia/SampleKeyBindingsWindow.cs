@@ -32,6 +32,9 @@ internal sealed class SampleKeyBindingsWindow : Window
 
 	private readonly TextBlock _result = new() { Opacity = 0.7, Margin = new Thickness(left: 0, top: 8, right: 0, bottom: 0) };
 
+	// The recorder decides which keys the box leaves to the focus order; the window reads the press itself, so it never reads the draft.
+	private readonly KeyChordRecorder _focusGate = new();
+
 	private KeyPress? _recorded;
 
 	/// <param name="workbench">The workbench whose commands and key bindings the window shows.</param>
@@ -51,6 +54,10 @@ internal sealed class SampleKeyBindingsWindow : Window
 
 			(_, e) =>
 			{
+				// Tab and Shift+Tab stay unhandled so the focus can leave the box; Ctrl+Tab and the other modifiers still record.
+				if (_focusGate.Record(e) is KeyChordRecordOutcome.PassedOn)
+					return;
+
 				if (e.ToKeyPress() is { } press)
 				{
 					_recorded = press;

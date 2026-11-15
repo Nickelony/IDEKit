@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>How the recorder treated one key event: it recorded a stroke, ignored the event, or discarded the draft.</summary>
+/// <summary>
+/// How the recorder treated one key event: it recorded a stroke, ignored the event, discarded the draft, or left the key to the host.
+/// </summary>
 public enum KeyChordRecordOutcome
 {
 	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>
@@ -16,6 +18,12 @@ public enum KeyChordRecordOutcome
 
 	/// <summary>Escape without a modifier discarded the draft, which leaves the host to close its capture.</summary>
 	Canceled = 3,
+
+	/// <summary>
+	/// Tab or Shift+Tab while <see cref="KeyChordRecorder.RecordsPlainTab"/> is <see langword="false"/>: the event changed no draft, and the host
+	/// leaves it unhandled so the focus moves out of the capture box.
+	/// </summary>
+	PassedOn = 4,
 }
 
 /// <summary>Collects the strokes a user presses to define a shortcut, the way a "define keybinding" box does.</summary>
@@ -25,6 +33,10 @@ public enum KeyChordRecordOutcome
 /// pressed alone as a cancel, and it keeps the strokes in a draft chord until the host reads <see cref="Draft"/> and calls <see cref="Reset"/>.
 /// <see cref="StrokeKind"/> says which reading of each press it records. <see cref="HeldModifiers"/> follows the modifiers held
 /// after the latest event, so the host can show the live text of the draft followed by the modifiers held for the next stroke.
+/// </para>
+/// <para>
+/// Tab and Shift+Tab are not recorded unless <see cref="RecordsPlainTab"/> is set: the recorder returns <see cref="KeyChordRecordOutcome.PassedOn"/>
+/// so the focus can leave the box by keyboard. Tab with Control, Alt or Meta is recorded, so Ctrl+Tab stays bindable.
 /// </para>
 /// <para>
 /// The recorder is not thread-safe: the host feeds it from its input thread.
@@ -56,6 +68,14 @@ public sealed class KeyChordRecorder
 		set => _strokeKind = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(StrokeKind), value, "The stroke kind is not defined.");
 	}
 
+	/// <summary>
+	/// Whether the recorder records Tab and Shift+Tab as strokes; defaults to <see langword="false"/>, so they move the focus out of the capture box.
+	/// </summary>
+	/// <remarks>
+	/// A host that binds plain Tab sets it, and the box then holds the focus against both keys. Tab with Control, Alt or Meta is recorded either way.
+	/// </remarks>
+	public bool RecordsPlainTab { get; set; }
+
 	/// <summary>Feeds the recorder one key-down event.</summary>
 	/// <param name="press">
 	/// The key press of the event, or <see langword="null"/> for a press of a modifier alone, an IME event or a key that cannot be bound.
@@ -66,12 +86,19 @@ public sealed class KeyChordRecorder
 	/// <returns>What the recorder did with the event.</returns>
 	/// <remarks>
 	/// A draft that already holds <see cref="KeyChord.MaxStrokeCount"/> strokes ignores further strokes, and the host reads it and resets.
+	/// A host that gets <see cref="KeyChordRecordOutcome.PassedOn"/> leaves the event unhandled.
 	/// </remarks>
 	public KeyChordRecordOutcome Record(KeyPress? press, KeyModifiers heldModifiers, bool isRepeat = false)
 	{
 		HeldModifiers = heldModifiers;
 
-		if (isRepeat || press is not { IsInitialized: true } || SelectStroke(press.Value) is not { } value)
+		if (press is not { IsInitialized: true } || SelectStroke(press.Value) is not { } value)
+			return KeyChordRecordOutcome.Ignored;
+
+		if (!RecordsPlainTab && value.Key == KeyCode.Tab && (value.Modifiers & ~KeyModifiers.Shift) == KeyModifiers.None)
+			return KeyChordRecordOutcome.PassedOn;
+
+		if (isRepeat)
 			return KeyChordRecordOutcome.Ignored;
 
 		if (value.Key == KeyCode.Escape && value.Modifiers == KeyModifiers.None)

@@ -103,16 +103,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.KeyBindings.Avalonia: KeyChordRecorderExtensions",
-			"extension: An Avalonia shortcut editor calls Record on the key-down event of its capture box (KeyBindingsGuide)."
-		),
-
-		(
-			"Toolkit.KeyBindings.Wpf: KeyChordRecorderExtensions",
-			"extension: A WPF shortcut editor calls Record on the key-down event of its capture box (KeyBindingsGuide)."
-		),
-
-		(
 			"CodeKit.LanguageFeatures.Wpf: SemanticTokensColorizer",
 			"scenario: A WPF host rebuilds the styles of its semantic tokens after a theme change through the Colorizer of its controller (EditorLanguageFeaturesGuide)."
 		),
