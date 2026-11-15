@@ -62,6 +62,7 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The faded text and the proposal of an inline completion, named as editors name them, which no table word names.", "Ghost", "Suggestion"),
 			.. Nouns("What a source adds to the row of an item without changing the item, such as a dimmed look, a badge and a tooltip, named as an editor names the decorations of its explorer, which no table word names.", "Decoration"),
 			.. Nouns("Whether a tree or a file list shows, dims or hides one entry, which no table word names.", "Visibility"),
+
 			.. Nouns(
 				"The answer to whether something can serve now: whether an entry of an undo history can run in one direction, which is ready, blocked or obsolete, and whether a source of symbols has loaded what its symbols come from, which no table word names.",
 				"Readiness"
@@ -71,6 +72,7 @@ public sealed class VocabularyGuardTests
 				"The undo list and the redo list of one context, such as a document, a tree or a level, with its saved point, named as editors name the history of a document, which no table word names.",
 				"History"
 			),
+
 			.. Nouns("The ready-to-paste text of an agent's setup, named as the setup pages of the agents name it, which no table word names.", "Snippet"),
 			.. Nouns("The sum of the deltas of a mouse wheel that waits for a whole notch, named for what it does, which no table word names.", "Accumulator"),
 
