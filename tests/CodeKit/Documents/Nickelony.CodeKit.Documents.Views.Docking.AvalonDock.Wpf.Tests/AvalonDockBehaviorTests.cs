@@ -221,6 +221,29 @@ public sealed class AvalonDockBehaviorTests
 	}
 
 	[TestMethod]
+	public async Task AWindowThatTheLayoutClosesInTheTurnItOpened_IsNeverShownAfterItClosed()
+	{
+		using var logger = new RecordingLogger();
+		await using var scene = new AvalonDockTestHost(logger);
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		AvalonDockTestHost.Settle();
+
+		_ = scene.Layout.Float(b);
+		scene.Layout.Move(b, a.Group!);
+
+		AvalonDockTestHost.Settle();
+
+		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.IsEmpty(scene.Windows);
+		Assert.IsEmpty(scene.Manager.FloatingWindows);
+		Assert.AreEqual("[a b]", scene.ShowGroups());
+		Assert.IsFalse(logger.HasEntryAtLeast(Microsoft.Extensions.Logging.LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
 	public async Task TheHeaderOfATab_NamesItsTab()
 	{
 		await using var scene = new AvalonDockTestHost();

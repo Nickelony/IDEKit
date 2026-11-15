@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using AvalonDock;
 using AvalonDock.Controls;
@@ -40,6 +41,9 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	private LayoutDocumentPane? _focusedPane;
 	private LayoutContent? _focusedDocument;
 	private LayoutDocumentPaneGroup? _area;
+
+	/// <summary>Tells the presenter about a window that the target made, so the host attaches what it keeps on its windows.</summary>
+	internal Action<LayoutFloatingWindowControl>? WindowCreated { get; set; }
 
 	/// <summary>Whether a call of <see cref="Realize"/> is running, which tells the handlers of the library events to let its own edits through.</summary>
 	internal bool IsRealizing { get; private set; }
@@ -445,8 +449,9 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		}
 	}
 
-	// Floats the first document of an area, because the library makes the window and its control only for a document that floats, and then
-	// shapes the window to the arrangement of the area.
+	// Makes the window of an area from the first document of the area, because the library makes the control only for a document that leaves a pane, and
+	// shapes the window to the arrangement of the area. The window is shown here and not by LayoutContent.Float, which queues the show, so a window that
+	// the next change of the layout closes in the same turn is never shown after it closed.
 	private void CreateWindow(DockingAreaSnapshot floating, DockingMap map)
 	{
 		LayoutDocument? seed = FirstDocument(floating.Root);
@@ -462,11 +467,11 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 
 		SetFloatingNumbers(seed, floating.Bounds);
 
-		seed.Float();
+		LayoutFloatingWindowControl? control = manager.CreateFloatingWindow(seed, isContentImmutable: false);
 
 		_ = Area().Children.Remove(staging);
 
-		if (seed.FindParent<LayoutDocumentFloatingWindow>() is not { RootPanel: { } root } window)
+		if (control?.Model is not LayoutDocumentFloatingWindow { RootPanel: { } root } window)
 			return;
 
 		FillGroup(root, floating.Root, map);
@@ -474,7 +479,35 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		if (floating.Area is { } area)
 			map.Bind(area, window);
 
+		WindowCreated?.Invoke(control);
+
+		ShowWhenHostIsShown(control);
+
 		Place(window, floating);
+	}
+
+	// A window of a layout that a restore made before its host window showed waits for the manager to load, as the library does for a window that it makes.
+	private void ShowWhenHostIsShown(LayoutFloatingWindowControl control)
+	{
+		bool isClosed = false;
+
+		control.Closed += (_, _) => isClosed = true;
+
+		if (Window.GetWindow(manager) is not { } host || new WindowInteropHelper(host).Handle != IntPtr.Zero)
+		{
+			control.Show();
+			return;
+		}
+
+		void Show(object sender, RoutedEventArgs e)
+		{
+			manager.Loaded -= Show;
+
+			if (!isClosed)
+				control.Show();
+		}
+
+		manager.Loaded += Show;
 	}
 
 	private LayoutDocument? FirstDocument(DockingNodeSnapshot node)

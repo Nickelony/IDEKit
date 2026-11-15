@@ -88,6 +88,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_root = _manager.Layout;
 		_target = new AvalonDockEditorTarget(_manager, hooks);
 		_panels = new AvalonDockPanelLayout(_manager, _target.Area);
+		_target.WindowCreated = control => HandleWindowCreated(this, new LayoutFloatingWindowControlCreatedEventArgs(control));
 		_synchronizer = new DockingSynchronizer(layout, _target, dispatcher, logger);
 		_coalescer = new DockingCloseCoalescer(closer, dispatcher);
 		_gesturePoll = new DispatcherTimer(DispatcherPriority.Background) { Interval = GesturePoll };

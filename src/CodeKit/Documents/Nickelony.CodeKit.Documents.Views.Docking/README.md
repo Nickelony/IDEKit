@@ -31,6 +31,7 @@ synchronizer.Realize();
 - **The layout owns the editor area.** The library is a view of it, and a library edit is a proposal that the layout applies through its own operations, so a drop that breaks a rule is repaired in the library.
 - **Objects are matched by reference.** `DockingMap` pairs each library pane, document and window with a group, a tab or a floating area, because the id of an element that a drop creates is the library's.
 - **`Hold` delays a reconcile.** A gesture whose move loop pumps the dispatcher holds the reconcile until the drop ran.
+- **`DockingLayoutStore` keeps named layouts.** A layout is the `EditorLayoutState` of the editor area and the text that the adapter returned for its panels, so a host saves, switches and deletes layouts by name and lists them in a menu of its own.
 - **`DockingCloseCoalescer` makes a window one close.** The cancels of one dispatcher turn become one close of the set or of the area, so the person is asked once for each unsaved document.
 
 The [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) owns the flow of an edit and the surface of an engine package, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingDesign.md) owns the reasons.

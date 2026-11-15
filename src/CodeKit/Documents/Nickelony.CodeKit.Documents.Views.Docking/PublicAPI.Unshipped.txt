@@ -21,6 +21,30 @@ Nickelony.CodeKit.Documents.Views.Docking.DockingCloseCoalescer
 Nickelony.CodeKit.Documents.Views.Docking.DockingCloseCoalescer.CloseAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorArea! area) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
 Nickelony.CodeKit.Documents.Views.Docking.DockingCloseCoalescer.CloseAsync(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloseResult!>!
 Nickelony.CodeKit.Documents.Views.Docking.DockingCloseCoalescer.DockingCloseCoalescer(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher) -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.ActiveName.get -> string?
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.Capture() -> Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState!
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.Changed -> System.EventHandler?
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.Default.get -> Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout?
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.Delete(string! name) -> bool
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.DockingLayoutStore(Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState? state = null) -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.Find(string! name) -> Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout?
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.Layouts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout!>!
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.Save(string! name, Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState! editors, string! panels) -> Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout!
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.SaveActive(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState! editors, string! panels) -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStore.TrySwitch(string? name, out Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout? layout) -> bool
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState!
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.ActiveName.get -> string?
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.ActiveName.init -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.Default.get -> Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout?
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.Default.init -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.DockingLayoutStoreState() -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.Equals(Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState? other) -> bool
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.Layouts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout!>!
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.Layouts.init -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.Version.get -> int
+Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.Version.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.AreaOf(object? key) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArea?
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.Bind(Nickelony.CodeKit.Documents.Views.Tabs.EditorArea! area, object! key) -> void
@@ -33,6 +57,16 @@ Nickelony.CodeKit.Documents.Views.Docking.DockingMap.KeyOf(Nickelony.CodeKit.Doc
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.KeyOf(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! group) -> object?
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.KeyOf(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab) -> object?
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.TabOf(object? key) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout!
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.DockingNamedLayout() -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.Editors.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorLayoutState!
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.Editors.init -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.Equals(Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout? other) -> bool
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.Name.get -> string!
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.Name.init -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.Panels.get -> string!
+Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.Panels.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot!
 Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot!>?
@@ -94,6 +128,12 @@ Nickelony.CodeKit.Documents.Views.Docking.IDockingTarget.Realize(Nickelony.CodeK
 override Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.ToString() -> string!
 override Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.ToString() -> string!
@@ -108,6 +148,10 @@ override Nickelony.CodeKit.Documents.Views.Docking.DockingTabSnapshot.GetHashCod
 override Nickelony.CodeKit.Documents.Views.Docking.DockingTabSnapshot.ToString() -> string!
 static Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot.operator !=(Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot? left, Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot.operator ==(Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot? left, Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.operator !=(Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState? left, Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState.operator ==(Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState? left, Nickelony.CodeKit.Documents.Views.Docking.DockingLayoutStoreState? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.operator !=(Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout? left, Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout.operator ==(Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout? left, Nickelony.CodeKit.Documents.Views.Docking.DockingNamedLayout? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.operator !=(Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot? left, Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot.operator ==(Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot? left, Nickelony.CodeKit.Documents.Views.Docking.DockingNodeSnapshot? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Docking.DockingPaneSnapshot.operator !=(Nickelony.CodeKit.Documents.Views.Docking.DockingPaneSnapshot? left, Nickelony.CodeKit.Documents.Views.Docking.DockingPaneSnapshot? right) -> bool

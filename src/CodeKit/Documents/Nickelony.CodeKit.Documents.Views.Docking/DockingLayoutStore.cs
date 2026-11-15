@@ -1,0 +1,200 @@
+using Nickelony.CodeKit.Documents.Views.Tabs;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking;
+
+/// <summary>Keeps the layouts that a host saved under a name, so a person saves the current arrangement, switches to another and deletes one by name.</summary>
+/// <remarks>
+/// <para>
+/// A layout is the editor area as the <see cref="EditorLayout"/> captured it plus the state of the panels as the adapter of the docking library
+/// returned it, so a saved layout restores in any host of an adapter and never holds an object of the library. The store is bookkeeping: it finds
+/// a layout by name, remembers which one is in force and what the host last saved for the default layout, and the host applies the layout that
+/// <see cref="TrySwitch"/> returns. The menu that lists the names stays the host's.
+/// </para>
+/// <para>
+/// A name is unique ignoring case, because a person who has two names that differ in case mistakes one for the other. A store belongs to the thread
+/// of its host and raises <see cref="Changed"/> on that thread.
+/// </para>
+/// </remarks>
+public sealed class DockingLayoutStore
+{
+	private readonly List<DockingNamedLayout> _layouts = [];
+
+	private DockingNamedLayout? _default;
+	private string? _activeName;
+
+	/// <param name="state">What an earlier store captured, or <see langword="null"/> for an empty store.</param>
+	/// <remarks>
+	/// A saved layout with no name, a second layout of the same name and an active name that no layout has are dropped, because a file that a person
+	/// edited by hand must not stop the host from starting.
+	/// </remarks>
+	public DockingLayoutStore(DockingLayoutStoreState? state = null)
+	{
+		if (state is null)
+			return;
+
+		foreach (DockingNamedLayout layout in state.Layouts)
+		{
+			string name = layout.Name.Trim();
+
+			if (name.Length > 0 && IndexOf(name) < 0)
+				_layouts.Add(layout with { Name = name });
+		}
+
+		_default = state.Default;
+		_activeName = state.ActiveName is { } active && IndexOf(active.Trim()) is >= 0 and var index ? _layouts[index].Name : null;
+	}
+
+	/// <summary>Raised after a layout was saved or deleted, or the layout in force changed.</summary>
+	public event EventHandler? Changed;
+
+	/// <summary>The saved layouts, in the order they were first saved.</summary>
+	public IReadOnlyList<DockingNamedLayout> Layouts => [.. _layouts];
+
+	/// <summary>What the host last saved for the default layout, or <see langword="null"/> when it saved none.</summary>
+	public DockingNamedLayout? Default => _default;
+
+	/// <summary>The name of the layout that is in force, or <see langword="null"/> while the default layout is.</summary>
+	public string? ActiveName => _activeName;
+
+	/// <summary>Finds a layout by name.</summary>
+	/// <param name="name">The name, in any case.</param>
+	/// <returns>The layout, or <see langword="null"/> when none has the name.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+	public DockingNamedLayout? Find(string name)
+	{
+		ArgumentNullException.ThrowIfNull(name);
+
+		return IndexOf(name.Trim()) is >= 0 and var index ? _layouts[index] : null;
+	}
+
+	/// <summary>Saves a layout under a name, which replaces the layout that has the name already, and makes it the layout in force.</summary>
+	/// <param name="name">The name; surrounding white space is removed.</param>
+	/// <param name="editors">The editor area, as <see cref="EditorLayout.Capture"/> returned it.</param>
+	/// <param name="panels">The state of the panels, as the adapter of the library returned it.</param>
+	/// <returns>The saved layout, whose name keeps the case of <paramref name="name"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="name"/>, <paramref name="editors"/> or <paramref name="panels"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="name"/> holds no character other than white space.</exception>
+	public DockingNamedLayout Save(string name, EditorLayoutState editors, string panels)
+	{
+		ArgumentNullException.ThrowIfNull(name);
+		ArgumentNullException.ThrowIfNull(editors);
+		ArgumentNullException.ThrowIfNull(panels);
+
+		string trimmed = name.Trim();
+
+		if (trimmed.Length == 0)
+			throw new ArgumentException("A layout has a name.", nameof(name));
+
+		var layout = new DockingNamedLayout
+		{
+			Name = trimmed,
+			Editors = editors,
+			Panels = panels,
+		};
+
+		int index = IndexOf(trimmed);
+
+		if (index >= 0)
+			_layouts[index] = layout;
+		else
+			_layouts.Add(layout);
+
+		_activeName = trimmed;
+
+		RaiseChanged();
+
+		return layout;
+	}
+
+	/// <summary>Saves the state of the layout in force: into the layout that is active, or into the default layout while none is.</summary>
+	/// <param name="editors">The editor area, as <see cref="EditorLayout.Capture"/> returned it.</param>
+	/// <param name="panels">The state of the panels, as the adapter of the library returned it.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="editors"/> or <paramref name="panels"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A host calls it before it switches, so what a person arranged after the last switch is kept, and again when it closes.
+	/// </remarks>
+	public void SaveActive(EditorLayoutState editors, string panels)
+	{
+		ArgumentNullException.ThrowIfNull(editors);
+		ArgumentNullException.ThrowIfNull(panels);
+
+		if (_activeName is { } active && IndexOf(active) is >= 0 and var index)
+			_layouts[index] = _layouts[index] with { Editors = editors, Panels = panels };
+		else
+			_default = new DockingNamedLayout { Editors = editors, Panels = panels };
+
+		RaiseChanged();
+	}
+
+	/// <summary>Makes a layout the one in force.</summary>
+	/// <param name="name">The name in any case, or <see langword="null"/> for the default layout.</param>
+	/// <param name="layout">
+	/// The layout for the host to apply: the one that has the name, or what was last saved for the default layout, which is <see langword="null"/>
+	/// when none was and the host then opens its defaults.
+	/// </param>
+	/// <returns><see langword="true"/> when the name is <see langword="null"/> or names a layout; otherwise, <see langword="false"/>, and nothing changes.</returns>
+	public bool TrySwitch(string? name, out DockingNamedLayout? layout)
+	{
+		if (name is null)
+		{
+			_activeName = null;
+			layout = _default;
+
+			RaiseChanged();
+
+			return true;
+		}
+
+		int index = IndexOf(name.Trim());
+
+		if (index < 0)
+		{
+			layout = null;
+			return false;
+		}
+
+		_activeName = _layouts[index].Name;
+		layout = _layouts[index];
+
+		RaiseChanged();
+
+		return true;
+	}
+
+	/// <summary>Deletes a layout, and makes the default layout the one in force when it was the layout in force.</summary>
+	/// <param name="name">The name, in any case.</param>
+	/// <returns><see langword="true"/> when a layout had the name; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+	public bool Delete(string name)
+	{
+		ArgumentNullException.ThrowIfNull(name);
+
+		int index = IndexOf(name.Trim());
+
+		if (index < 0)
+			return false;
+
+		if (string.Equals(_activeName, _layouts[index].Name, StringComparison.OrdinalIgnoreCase))
+			_activeName = null;
+
+		_layouts.RemoveAt(index);
+
+		RaiseChanged();
+
+		return true;
+	}
+
+	/// <summary>Reads what the store holds as plain records, which a host saves with its own serializer and hands to the constructor at its next start.</summary>
+	/// <returns>The saved layouts, the default layout and the name of the layout in force.</returns>
+	public DockingLayoutStoreState Capture() =>
+		new()
+		{
+			Layouts = [.. _layouts],
+			Default = _default,
+			ActiveName = _activeName,
+		};
+
+	private int IndexOf(string name) => _layouts.FindIndex(layout => string.Equals(layout.Name, name, StringComparison.OrdinalIgnoreCase));
+
+	private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+}

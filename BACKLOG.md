@@ -187,19 +187,6 @@ round-trip the text form and refuse a document of the earlier schema version, th
 that one layout causes, a character stroke of a punctuation key shows its layout label, and both samples bind a
 positional chord.
 
-### DOCKING-1 - Restore a saved AvalonDock layout robustly, and keep named layouts
-**Value 45 · M · feature · Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf**
-
-Tomb Editor keeps a default layout and named layouts that save, switch and delete (`TombEditor/MainWindow.xaml.cs`
-and `NamedLayout` in `TombEditor/Configuration.cs`). Its load reattaches the views by content id, refuses unknown
-ids, recreates the panels that an older layout lacks, and recomputes after each load the minimum pane sizes that
-AvalonDock does not keep. Every AvalonDock host meets those cases, so the restore of the adapter handles them, and
-a store of named snapshots over `DockingSnapshot` in `Nickelony.CodeKit.Documents.Views.Docking` saves, switches
-and deletes layouts by name. The menu that lists them stays the host's.
-
-Done when a layout saved, switched and deleted by name restores in the WPF sample, a layout with an unknown id loads
-without it, a panel the layout lacks is recreated, and the minimum pane sizes hold after each load.
-
 ### TREELIST-15 - Choose what a file tree shows, change it while the tree is open, and search it fuzzily
 **Value 72 · L · design · Nickelony.Toolkit.TreeList.Files**
 

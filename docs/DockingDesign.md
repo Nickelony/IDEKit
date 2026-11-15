@@ -52,6 +52,7 @@ The **Basis** column says how a fact is known:
 | AvalonDock | Measured | `LayoutDocumentFloatingWindowControl` makes its content from the root group of its model when it initializes and follows only the children of that group. Adding a `LayoutDocumentFloatingWindow` to `LayoutRoot.FloatingWindows` after the manager loaded made no window, and `LayoutContent.Float` and `DockingManager.CreateFloatingWindow` did. | The adapter edits the root group in place and makes a window by floating the first document of an area (section 5.2). |
 | AvalonDock | Measured | With `Application.ThemeMode` set to a Fluent theme of WPF, `OverlayWindow` found no template, and the first drag threw from `OnApplyTemplate` inside a window procedure, which ended the process with `0xC000041D`. Setting `DockingManager.Theme` to `GenericTheme` merged the generic dictionary into the resources of the overlay, and the drag worked. | The adapter applies `GenericTheme` (section 8). |
 | AvalonDock | Measured | The serializer of 5.0.2 wrote `DockMinWidth` and `DockMinHeight` of a pane. A deserialized layout is a new `LayoutRoot` whose objects share nothing with the old one, a callback that canceled a document closed it, and the main area kept one empty pane. | A restore sets the minimums from the panels, clears the map of the objects of the old root, and shows the editor layout in the new root (section 7). |
+| AvalonDock | Measured | `LayoutContent.Float` queues the show of the new window with `BeginInvoke` at `Send` priority. A window that the layout closed before that ran made the queued `Show` throw `InvalidOperationException` from the dispatcher, which ended the process. | The adapter makes the window with `DockingManager.CreateFloatingWindow` and shows it itself (section 5.2). |
 | Dock | Measured | The layout is an `IRootDock` that holds `IProportionalDock`s (an orientation and any number of children split by splitters, each with a `Proportion`), `IDocumentDock`s of `IDocument`s and `IToolDock`s of `ITool`s. A floating window is an `IDockWindow` in `IRootDock.Windows` with a `Layout` root of its own and its `X`, `Y`, `Width`, `Height` and `WindowState`. Floating the only document of a dock moved the dock itself into the window. | A split has any number of children, and a group keeps its identity when it floats whole (section 4). |
 | Dock | Measured | Every edit raises factory events. A move raised `DockableRemoved`, `DockableUndocked`, `DockableAdded`, `DockableMoved` and `DockableDocked` with the `DockOperation` (`Fill`, `Bottom`, `Window` and the like). A float added `WindowAdded` and `WindowOpened`. A move back with `MoveDockable` raised `WindowClosing`, `WindowClosed` and `WindowRemoved`. | The adapter learns every library edit from the factory (section 3.2). |
 | Dock | Measured | The manager validates a drop with `bExecute` false and then executes with it true. A factory that implements `IDockDropPolicy` vetoes either call with `CanDrop(source, target, operation)`: a veto on hover returned false after one call, and an allowed drop called it four more times. A factory that implements `IDockOperationObserver` got one scope for the execution, completed once. `CanFloat` of a dockable set to false made a float do nothing, and `DockableClosing` and `WindowClosing` carry a cancel. | A rule of the layout can veto before a drop, and the reconcile of a drop runs when the scope completes (section 3.2). |
@@ -471,8 +472,8 @@ the library shows and reports that it changed. The packages and their order are 
   does a change of the children of each document pane, which a reorder needs. `DocumentClosing` is the place that
   cancels. A mixed split needs `AllowMixedOrientation`, which the adapter turns on.
 - **The adapter edits the groups of the library in place.** A floating window follows its root group, so the adapter
-  changes the children of that group and never replaces it, and it makes a window by floating the first document of
-  its area (section 2).
+  changes the children of that group and never replaces it, and it makes a window from the first document of its area
+  through `DockingManager.CreateFloatingWindow` and shows it itself (section 2).
 
 ### 5.3 Dock
 
@@ -596,6 +597,12 @@ the library owns.
 - **A host that reopens its tabs by other means arranges them.** The Avalonia sample opens each remembered file
   through its own tab state, moves those tabs into the saved groups with `Move` and `MoveToNewGroup`, and hands
   the saved shape to `Arrange`. `Restore` fits a host that opens its tabs from the layout state alone.
+- **Named layouts are records beside the state file.** `DockingLayoutStore` of the neutral package keeps a layout for each
+  name as an `EditorLayoutState` and the text that the adapter of the library returned for its panels, never an
+  object of the library, so a layout saved with one version of a library restores with the next. A switch is a restore
+  of that pair, and a restore that meets an id of a panel that the application does not offer, or lacks one that it
+  offers, ends as the bullets above say. The default layout is the state the host last saved while no named layout
+  was in force.
 - **A document that is gone is dropped by the restorer.** A group left with no tab collapses by the usual
   rule, a floating area left with no tab is not created, and the active group falls back to the first group
   that holds a tab.

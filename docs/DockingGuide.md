@@ -156,9 +156,10 @@ window.Content = dock.Root;
   `LayoutDocument` that the presenter makes once and whose `Content` is the element that `ContentOf` answers. The
   element stays the same while the tab changes group or window.
 - **The groups of the library are edited in place.** A floating window follows its root group, so the presenter changes
-  the children of that group and never replaces it. A window is made by floating the first document of its area, which
-  is the only path of the library that makes the control, and the presenter then shapes the window to the arrangement
-  of the area.
+  the children of that group and never replaces it. A window is made from the first document of its area through
+  `DockingManager.CreateFloatingWindow`, shaped to the arrangement of the area, and shown by the presenter itself,
+  because `LayoutContent.Float` queues the show and a window that the layout closes in the same turn would be shown
+  after it closed.
 - **A reorder and a drop are proposals.** The root of AvalonDock raises `Updated` only when an element changes its
   parent, so the presenter also follows the children of each document pane, and a reorder, a drop, a float and a dock
   back all reach the reconcile.
@@ -189,3 +190,9 @@ window.Content = dock.Root;
   from the panels it holds, ignores every document of the text, and throws for text that AvalonDock cannot read while the
   layout stays as it was. The editor area is shown again in the new root of the library through a cleared map, so a
   floating window of the layout opens again.
+- **Named layouts stay with the host.** `DockingLayoutStore` keeps a `DockingNamedLayout` for each name: the
+  `EditorLayoutState` of the editor area and the text of the panels. `Save` adds or replaces a layout and makes it the
+  one in force, `SaveActive` keeps what a person arranged in the layout in force before the host switches, `TrySwitch`
+  returns the layout for the host to apply with `Restore` or its own arrangement of the open tabs and with
+  `RestorePanels`, and `Delete` removes one. A name is unique ignoring case. The store captures to plain records
+  that the host saves, and the menu that lists the names is the host's.

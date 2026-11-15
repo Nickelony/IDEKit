@@ -63,6 +63,7 @@ internal sealed class SampleWindow : Window
 
 	private readonly EditorAvalonDockPresenter _dock;
 	private readonly SampleDockState _dockState;
+	private MenuItem _layoutMenu = new();
 	private readonly TabControl _lists = new();
 	private readonly List<ListBox> _dragLists = [];
 	private readonly ChatTranscriptView _chat = new();
@@ -1277,7 +1278,75 @@ internal sealed class SampleWindow : Window
 		file.Items.Add(new Separator());
 		file.Items.Add(exit);
 
+		_ = menu.Items.Add(CreateLayoutMenu());
+
 		return menu;
+	}
+
+	/// <summary>The saved layouts and the commands that save, switch and delete them, which the window lists each time the menu opens.</summary>
+	internal SampleDockState DockState => _dockState;
+
+	// The menu is the window's: the store of layouts keeps the names and the state, and the menu lists them and runs the four things a person does.
+	/// <summary>The Layout menu, which a test opens.</summary>
+	internal MenuItem LayoutMenu => _layoutMenu;
+
+	private MenuItem CreateLayoutMenu()
+	{
+		var menu = new MenuItem { Header = "_Layout" };
+
+		_layoutMenu = menu;
+
+		// A menu with no item shows no submenu, so one placeholder stands until the menu opens and lists the layouts.
+		_ = menu.Items.Add(new MenuItem());
+
+		menu.SubmenuOpened += (_, _) => FillLayoutMenu(menu);
+
+		return menu;
+	}
+
+	private void FillLayoutMenu(MenuItem menu)
+	{
+		DockingLayoutStore layouts = _dockState.Layouts;
+
+		menu.Items.Clear();
+
+		var defaults = new MenuItem { Header = "_Default layout", IsCheckable = true, IsChecked = layouts.ActiveName is null };
+
+		defaults.Click += (_, _) => _ = _dockState.SwitchLayout(name: null);
+
+		_ = menu.Items.Add(defaults);
+
+		if (layouts.Layouts.Count > 0)
+			_ = menu.Items.Add(new Separator());
+
+		foreach (DockingNamedLayout layout in layouts.Layouts)
+		{
+			string name = layout.Name;
+			var item = new MenuItem { Header = name.Replace("_", "__", StringComparison.Ordinal), IsCheckable = true, IsChecked = string.Equals(name, layouts.ActiveName, StringComparison.OrdinalIgnoreCase) };
+
+			item.Click += (_, _) => _ = _dockState.SwitchLayout(name);
+
+			_ = menu.Items.Add(item);
+		}
+
+		_ = menu.Items.Add(new Separator());
+
+		var save = new MenuItem { Header = "_Save layout as..." };
+		var delete = new MenuItem { Header = "De_lete layout", IsEnabled = layouts.ActiveName is not null };
+
+		save.Click += (_, _) => SaveLayoutAs();
+		delete.Click += (_, _) => _ = _dockState.DeleteLayout();
+
+		_ = menu.Items.Add(save);
+		_ = menu.Items.Add(delete);
+	}
+
+	private void SaveLayoutAs()
+	{
+		string? name = new SampleInputWindow("Save layout", "Name of the layout", "Save", initialText: _dockState.Layouts.ActiveName ?? string.Empty).Ask(this);
+
+		if (!string.IsNullOrWhiteSpace(name))
+			_dockState.SaveLayout(name);
 	}
 
 	private MenuItem CreateMenuItem(SampleCommand command)
