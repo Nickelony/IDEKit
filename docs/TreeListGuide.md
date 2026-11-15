@@ -168,8 +168,12 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   that start with the text first in the substring mode, and the highest scores first in the fuzzy mode. The path filter
   and the ignore rules apply to the index as they do to the rows, and a match that is a nested file comes with its parent
   file.
-- **A filter of the host decides what shows.** The [file tree filtering design](FileTreeFilteringDesign.md) decides
-  how a host shows, dims or hides each entry, changes that while the tree is open, and searches the names fuzzily.
+- **A filter of the host decides what shows.** `FileTreeSourceOptions.EntryFilter` takes a `FileTreeEntryFilter`, which shows,
+  dims or hides each entry by its path, name, kind and attributes after the globs and the ignore rules. A hidden folder is
+  not entered, and a dimmed entry, with everything below a dimmed folder, is a row with the `Dimmed` decoration. A call of
+  `Invalidate` reads the top level again and invalidates each folder that was listed, so the controller reloads the open
+  folders in place and keeps their expand state, selection and focus; a folder that was hidden expands again when it
+  shows again. The [file tree filtering design](FileTreeFilteringDesign.md) gives the reasons.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
   tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, one
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the

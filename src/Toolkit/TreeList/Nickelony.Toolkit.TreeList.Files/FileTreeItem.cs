@@ -27,6 +27,11 @@ public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
 	/// <summary>Whether the item is a protected item that the user cannot change, such as a read-only root.</summary>
 	public bool IsReadOnly { get; init; }
 
+	/// <summary>
+	/// Whether the entry filter dims the item, or a folder above it is dimmed, so the row draws muted; the item stays whole and is no read-only item.
+	/// </summary>
+	public bool IsDimmed { get; init; }
+
 	/// <summary>Gets the path of the folder that a segment of a compact row names.</summary>
 	/// <param name="segmentIndex">The index of the segment, or -1 for the deepest folder.</param>
 	/// <returns>The path of the segment; <see cref="Path"/> for an ordinary row or an index outside the segments.</returns>
@@ -49,6 +54,7 @@ public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
 			Segments = SegmentNames.Count > 1 ? SegmentNames : [],
 			IsReadOnly = IsReadOnly,
 			IsContainer = IsDirectory,
+			Decoration = IsDimmed ? TreeListDecoration.Dimmed : null,
 		};
 	}
 }

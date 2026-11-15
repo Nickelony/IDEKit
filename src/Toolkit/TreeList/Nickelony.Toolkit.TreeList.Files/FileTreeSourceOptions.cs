@@ -27,6 +27,17 @@ public sealed record FileTreeSourceOptions
 	public GitIgnoreFilter? GitIgnore { get; init; }
 
 	/// <summary>
+	/// Judges each entry after the globs and the ignore rules,
+	/// or <see langword="null"/> to judge none; a call of <see cref="FileTreeEntryFilter.Invalidate"/> reloads the folders that are open,
+	/// keeping their expand state, selection and focus.
+	/// </summary>
+	/// <remarks>
+	/// A hidden entry stays out, and a dimmed entry is a row that the controller draws muted, as is every entry below a dimmed folder.
+	/// The source subscribes to the filter and lets go of it when it is disposed.
+	/// </remarks>
+	public FileTreeEntryFilter? EntryFilter { get; init; }
+
+	/// <summary>
 	/// The rules that nest a file under another file of its folder, or <see langword="null"/> to list every file in its folder. The nested files
 	/// become the child rows of the file they nest under.
 	/// </summary>

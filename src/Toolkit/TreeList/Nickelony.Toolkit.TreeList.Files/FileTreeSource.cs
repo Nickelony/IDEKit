@@ -19,6 +19,11 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// the first search reads the whole root folder into an index, which the reloads of folders keep current. See <see cref="FindMatchesAsync"/>.
 /// </para>
 /// <para>
+/// With <see cref="FileTreeSourceOptions.EntryFilter"/> set, the source judges each entry after the globs and the ignore rules,
+/// and a call of <see cref="FileTreeEntryFilter.Invalidate"/> reloads the folders that were listed: the controller keeps the expand state,
+/// the selection and the focus of the items that stay, and a dimmed entry is a row that the controller draws muted.
+/// </para>
+/// <para>
 /// With <see cref="FileTreeSourceOptions.Nesting"/> set, a file that the rules nest under another file of its folder is the child row of that file
 /// and not a row of the folder. The listing of the folder carries the nested files, so the child rows need no read of their own.
 /// </para>
@@ -37,6 +42,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	private readonly TimeProvider _timeProvider;
 	private readonly FileWatcherFactory _createWatcher;
 	private readonly CancellationTokenSource _lifetime = new();
+	private readonly HashSet<string> _listedFolders;
 	private readonly object _syncRoot = new();
 
 	private IFileWatcher? _watcher;
@@ -81,7 +87,12 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		RootFolderPath = LocalPath.Normalize(rootFolderPath);
 		KeyComparer = _options.PathComparison.Comparer;
 
+		_listedFolders = new HashSet<string>(KeyComparer);
+
 		_echo = new FileChangeEchoLedger(_timeProvider, _options.EchoWindow, KeyComparer);
+
+		if (_options.EntryFilter is { } filter)
+			filter.Changed += HandleEntryFilterChanged;
 
 		string rootName = Path.GetFileName(RootFolderPath);
 		RootItem = new FileTreeItem(RootFolderPath, rootName.Length > 0 ? rootName : RootFolderPath, IsDirectory: true);
@@ -131,7 +142,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 				return cached;
 		}
 
-		IReadOnlyList<FileTreeItem> loaded = Map(ReadVisibleOrNothing(RootFolderPath));
+		IReadOnlyList<FileTreeItem> loaded = Map(ReadVisibleOrNothing(RootFolderPath, isDimmed: false));
 
 		lock (_syncRoot)
 		{
@@ -165,7 +176,12 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		if (!item.IsDirectory)
 			return new ValueTask<IReadOnlyList<FileTreeItem>>(item.NestedItems);
 
-		return new ValueTask<IReadOnlyList<FileTreeItem>>(Task.Run<IReadOnlyList<FileTreeItem>>(() => Map(ReadVisibleOrEmpty(item.Path)), cancellationToken));
+		lock (_syncRoot)
+			_ = _listedFolders.Add(item.Path);
+
+		return new ValueTask<IReadOnlyList<FileTreeItem>>(
+			Task.Run<IReadOnlyList<FileTreeItem>>(() => Map(ReadVisibleOrEmpty(item.Path, item.IsDimmed)), cancellationToken)
+		);
 	}
 
 	/// <inheritdoc/>
@@ -299,10 +315,10 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 		List<string> names = [name];
 
-		foreach (FileTreeEntry entry in ReadVisibleOrNothing(folder))
+		foreach (ListedEntry listed in ReadVisibleOrNothing(folder, isDimmed: false))
 		{
-			if (!entry.IsDirectory)
-				names.Add(entry.Name);
+			if (!listed.Entry.IsDirectory)
+				names.Add(listed.Entry.Name);
 		}
 
 		return nesting.GetParents(names).TryGetValue(name, out string? parent) ? LocalPath.Normalize(Path.Combine(folder, parent)) : null;
@@ -424,12 +440,38 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 			_watcher = null;
 		}
 
+		if (_options.EntryFilter is { } filter)
+			filter.Changed -= HandleEntryFilterChanged;
+
 		watcher?.Dispose();
 
 		_lifetime.Cancel();
 		DropIndex();
 
 		_lifetime.Dispose();
+	}
+
+	// A change of the filter reads the top level again, which a source with no root item holds, and then invalidates each folder that was listed, shallowest
+	// first, so the controller reloads the open ones in place and forgets the others. The folders list again on pool threads, as the controller asks.
+	private void HandleEntryFilterChanged(object? sender, EventArgs e)
+	{
+		string[] folders;
+
+		lock (_syncRoot)
+		{
+			if (_isDisposed)
+				return;
+
+			folders = [.. _listedFolders.OrderBy(path => path.Length)];
+
+			_listedFolders.Clear();
+		}
+
+		DropIndex();
+		ReloadRootListing();
+
+		foreach (string folder in folders)
+			ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>(folder));
 	}
 
 	// The watcher calls this under its own lock, so the recovery runs on another thread. A watcher that fails while it starts is not recovered:
@@ -547,7 +589,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	{
 		if (!_options.ShowRoot)
 		{
-			IReadOnlyList<FileTreeItem> loaded = Map(ReadVisibleOrNothing(RootFolderPath));
+			IReadOnlyList<FileTreeItem> loaded = Map(ReadVisibleOrNothing(RootFolderPath, isDimmed: false));
 
 			lock (_syncRoot)
 				_rootListing = loaded;
@@ -574,18 +616,21 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	}
 
 	private bool HoldsOnly(string folderPath, string childFolderPath) =>
-		ReadVisibleOrNothing(folderPath) is [{ IsDirectory: true } only] && KeyComparer.Equals(only.Path, childFolderPath);
+		ReadVisibleOrNothing(folderPath, isDimmed: false) is [{ Entry.IsDirectory: true } only] && KeyComparer.Equals(only.Entry.Path, childFolderPath);
 
 	private bool IsInRoot(string path) => LocalPath.IsDirectoryOrDescendant(path, RootFolderPath, _options.PathComparison);
 
-	private List<FileTreeEntry> ReadVisible(string folderPath)
+	// An entry that the entry filter dims, and every entry below a dimmed folder, reads as dimmed.
+	private List<ListedEntry> ReadVisible(string folderPath, bool isDimmed)
 	{
-		List<FileTreeEntry> visible = [];
+		List<ListedEntry> visible = [];
 
 		foreach (FileTreeEntry entry in _fileSystem.ReadFolder(folderPath))
 		{
-			if (!IsExcluded(entry))
-				visible.Add(entry);
+			FileTreeEntryVisibility visibility = Judge(entry);
+
+			if (visibility != FileTreeEntryVisibility.Hidden)
+				visible.Add(new ListedEntry(entry, isDimmed || visibility == FileTreeEntryVisibility.Dimmed));
 		}
 
 		visible.Sort(CompareEntries);
@@ -593,11 +638,11 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	}
 
 	// A folder that an operation removed is reloaded before its parent drops it, so it lists nothing instead of failing.
-	private List<FileTreeEntry> ReadVisibleOrEmpty(string folderPath)
+	private List<ListedEntry> ReadVisibleOrEmpty(string folderPath, bool isDimmed)
 	{
 		try
 		{
-			return ReadVisible(folderPath);
+			return ReadVisible(folderPath, isDimmed);
 		}
 		catch (DirectoryNotFoundException)
 		{
@@ -610,7 +655,7 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	{
 		try
 		{
-			return ReadVisible(folderPath);
+			return [.. ReadVisible(folderPath, isDimmed: false).Select(listed => listed.Entry)];
 		}
 		catch (DirectoryNotFoundException)
 		{
@@ -622,11 +667,11 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		}
 	}
 
-	private List<FileTreeEntry> ReadVisibleOrNothing(string folderPath)
+	private List<ListedEntry> ReadVisibleOrNothing(string folderPath, bool isDimmed)
 	{
 		try
 		{
-			return ReadVisible(folderPath);
+			return ReadVisible(folderPath, isDimmed);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -634,41 +679,54 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		}
 	}
 
-	private bool IsExcluded(FileTreeEntry entry)
+	// The globs and the ignore rules hide an entry first, and the filter of the host judges what they leave.
+	private FileTreeEntryVisibility Judge(FileTreeEntry entry)
 	{
-		if (_options.PathFilter is { } filter && LocalPath.TryGetRelativePathWithSlashes(normalizedPath: entry.Path, normalizedDirectory: RootFolderPath, comparison: _options.PathComparison, relativePath: out string relative) && filter.Excludes(entry.Name, relative))
-			return true;
+		bool isInRoot = LocalPath.TryGetRelativePathWithSlashes(
+			normalizedPath: entry.Path,
+			normalizedDirectory: RootFolderPath,
+			comparison: _options.PathComparison,
+			relativePath: out string relative
+		);
 
-		return _options.GitIgnore?.Excludes(entry.Path, entry.IsDirectory) == true;
+		if (isInRoot && _options.PathFilter?.Excludes(entry.Name, relative) == true)
+			return FileTreeEntryVisibility.Hidden;
+
+		if (_options.GitIgnore?.Excludes(entry.Path, entry.IsDirectory) == true)
+			return FileTreeEntryVisibility.Hidden;
+
+		return isInRoot && _options.EntryFilter is { } filter ? filter.GetVisibility(entry, relative) : FileTreeEntryVisibility.Shown;
 	}
 
-	private static int CompareEntries(FileTreeEntry left, FileTreeEntry right)
+	private static int CompareEntries(ListedEntry left, ListedEntry right)
 	{
-		if (left.IsDirectory != right.IsDirectory)
-			return left.IsDirectory ? -1 : 1;
+		if (left.Entry.IsDirectory != right.Entry.IsDirectory)
+			return left.Entry.IsDirectory ? -1 : 1;
 
-		int byName = string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase);
-		return byName != 0 ? byName : string.CompareOrdinal(left.Name, right.Name);
+		int byName = string.Compare(left.Entry.Name, right.Entry.Name, StringComparison.OrdinalIgnoreCase);
+		return byName != 0 ? byName : string.CompareOrdinal(left.Entry.Name, right.Entry.Name);
 	}
 
-	private List<FileTreeItem> Map(List<FileTreeEntry> entries)
+	private List<FileTreeItem> Map(List<ListedEntry> entries)
 	{
 		IReadOnlyDictionary<string, string> parents = GetNestingParents(entries);
 		Dictionary<string, List<FileTreeItem>> nested = new(StringComparer.Ordinal);
 		List<FileTreeItem> items = new(entries.Count);
 
-		foreach (FileTreeEntry entry in entries)
+		foreach (ListedEntry listed in entries)
 		{
+			FileTreeEntry entry = listed.Entry;
+
 			if (!entry.IsDirectory && parents.TryGetValue(entry.Name, out string? parent))
 			{
 				if (!nested.TryGetValue(parent, out List<FileTreeItem>? under))
 					nested[parent] = under = [];
 
-				under.Add(new FileTreeItem(entry.Path, entry.Name, IsDirectory: false));
+				under.Add(new FileTreeItem(entry.Path, entry.Name, IsDirectory: false) { IsDimmed = listed.IsDimmed });
 			}
 			else
 			{
-				items.Add(entry.IsDirectory && _options.CompactFolders ? CompactFolder(entry) : new FileTreeItem(entry.Path, entry.Name, entry.IsDirectory));
+				items.Add(entry.IsDirectory && _options.CompactFolders ? CompactFolder(listed) : new FileTreeItem(entry.Path, entry.Name, entry.IsDirectory) { IsDimmed = listed.IsDimmed });
 			}
 		}
 
@@ -682,39 +740,41 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	}
 
 	// The files that nest, by name, each with the name of the file it goes under.
-	private IReadOnlyDictionary<string, string> GetNestingParents(List<FileTreeEntry> entries)
+	private IReadOnlyDictionary<string, string> GetNestingParents(List<ListedEntry> entries)
 	{
 		if (_options.Nesting is not { } nesting)
 			return s_noParents;
 
-		return nesting.GetParents([.. entries.Where(entry => !entry.IsDirectory).Select(entry => entry.Name)]);
+		return nesting.GetParents([.. entries.Where(listed => !listed.Entry.IsDirectory).Select(listed => listed.Entry.Name)]);
 	}
 
 	// Follows the folders that each hold exactly one folder, so the chain shows as one row keyed by its deepest folder.
-	private FileTreeItem CompactFolder(FileTreeEntry start)
+	private FileTreeItem CompactFolder(ListedEntry start)
 	{
-		List<string> names = [start.Name];
-		List<string> paths = [start.Path];
+		List<string> names = [start.Entry.Name];
+		List<string> paths = [start.Entry.Path];
 
-		FileTreeEntry current = start;
+		ListedEntry current = start;
 
 		while (true)
 		{
-			List<FileTreeEntry> inner = ReadVisibleOrNothing(current.Path);
+			List<ListedEntry> inner = ReadVisibleOrNothing(current.Entry.Path, current.IsDimmed);
 
-			if (inner is not [{ IsDirectory: true } only])
+			if (inner is not [{ Entry.IsDirectory: true } only])
 				break;
 
 			current = only;
 
-			names.Add(only.Name);
-			paths.Add(only.Path);
+			names.Add(only.Entry.Name);
+			paths.Add(only.Entry.Path);
 		}
 
 		return names.Count == 1
-			? new FileTreeItem(start.Path, start.Name, IsDirectory: true)
-			: new FileTreeItem(current.Path, current.Name, IsDirectory: true) { SegmentNames = names, SegmentPaths = paths };
+			? new FileTreeItem(start.Entry.Path, start.Entry.Name, IsDirectory: true) { IsDimmed = start.IsDimmed }
+			: new FileTreeItem(current.Entry.Path, current.Entry.Name, IsDirectory: true) { SegmentNames = names, SegmentPaths = paths, IsDimmed = current.IsDimmed };
 	}
+
+	private readonly record struct ListedEntry(FileTreeEntry Entry, bool IsDimmed);
 
 	private sealed class Subscription(Action detach) : IDisposable
 	{

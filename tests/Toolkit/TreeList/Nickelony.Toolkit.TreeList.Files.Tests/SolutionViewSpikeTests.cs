@@ -151,6 +151,44 @@ public sealed class SolutionViewSpikeTests
 	}
 
 	[TestMethod]
+	public async Task AFilterSwitchOfOneProject_ReloadsThatProjectOnlyAndKeepsTheOpenFolders()
+	{
+		using SolutionHost host = new();
+
+		bool showsNotes = false;
+
+		var coreFilter = new FileTreeEntryFilter(
+			(entry, _) => entry.Name.EndsWith(".md", StringComparison.Ordinal) && !Volatile.Read(ref showsNotes) ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown
+		);
+
+		_ = host.Tree.AddFile("libs/core/Core.cs");
+		_ = host.Tree.AddFile("libs/core/Core.md");
+
+		host.Source.SetStructure([host.Project("Core", "libs/core", coreFilter), host.Project("Libs", "libs")]);
+
+		await host.Controller.ExpandAsync(host.Key("Core", "libs/core"));
+		await host.Controller.ExpandAsync(host.Key("Libs", "libs"));
+		await host.Controller.ExpandAsync(host.Key("Libs", "libs/core"));
+		await host.WaitForRowsAsync("Core", "Core.cs", "Libs", "core", "Core.cs", "Core.md");
+
+		host.Controller.SelectKeys([host.Key("Libs", "libs/core/Core.md")]);
+
+		Volatile.Write(ref showsNotes, true);
+		coreFilter.Invalidate();
+
+		await host.WaitForRowsAsync("Core", "Core.cs", "Core.md", "Libs", "core", "Core.cs", "Core.md");
+
+		CollectionAssert.AreEqual(new[] { host.Key("Libs", "libs/core/Core.md") }, host.Controller.SelectedKeys.ToArray());
+
+		Volatile.Write(ref showsNotes, false);
+		coreFilter.Invalidate();
+
+		await host.WaitForRowsAsync("Core", "Core.cs", "Libs", "core", "Core.cs", "Core.md");
+
+		Assert.IsEmpty(host.Faults);
+	}
+
+	[TestMethod]
 	public async Task AWatcherBatchOfOneProject_ReloadsTheRowsOfThatProjectOnly()
 	{
 		using SolutionHost host = new();
@@ -176,7 +214,7 @@ public sealed class SolutionViewSpikeTests
 	// The key of a row: the project that shows the item and the path of the item, or no project and the name of a group.
 	private readonly record struct SolutionKey(string? ProjectId, string Path);
 
-	private sealed record Entry(string Name, string? RootFolder = null, IReadOnlyList<Entry>? Members = null)
+	private sealed record Entry(string Name, string? RootFolder = null, IReadOnlyList<Entry>? Members = null, FileTreeEntryFilter? EntryFilter = null)
 	{
 		public SolutionKey Key => new(ProjectId: null, Name);
 	}
@@ -331,7 +369,7 @@ public sealed class SolutionViewSpikeTests
 
 		private void AddProject(Entry project)
 		{
-			FileTreeSource source = new(project.RootFolder!, _tree, s_projectOptions);
+			FileTreeSource source = new(project.RootFolder!, _tree, s_projectOptions with { EntryFilter = project.EntryFilter });
 
 			// A project source reports the reloads of its own folders; this source reports the moves, because a source that followed the service would report every move, wherever it went.
 			source.ItemsChanged += (_, change) =>
@@ -482,7 +520,8 @@ public sealed class SolutionViewSpikeTests
 
 		public List<Exception> Faults { get; } = [];
 
-		public Entry Project(string name, string relativeFolder) => new(name, Tree.PathOf(relativeFolder));
+		public Entry Project(string name, string relativeFolder, FileTreeEntryFilter? entryFilter = null) =>
+			new(name, RootFolder: Tree.PathOf(relativeFolder), Members: null, entryFilter);
 
 		public static Entry Group(string name, params Entry[] members) => new(name, RootFolder: null, members);
 

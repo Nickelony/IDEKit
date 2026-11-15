@@ -312,3 +312,7 @@ static Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.operator !=(Nickel
 static Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.operator ==(Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? left, Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? right) -> bool
 static Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.Instance.get -> Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.FindMatchesAsync(Nickelony.Toolkit.TreeList.TreeListFilterQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListFilterMatch<string!>!>!>
+Nickelony.Toolkit.TreeList.Files.FileTreeItem.IsDimmed.get -> bool
+Nickelony.Toolkit.TreeList.Files.FileTreeItem.IsDimmed.init -> void
+Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.EntryFilter.get -> Nickelony.Toolkit.FileEnumeration.FileTreeEntryFilter?
+Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.EntryFilter.init -> void
