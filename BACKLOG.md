@@ -116,6 +116,260 @@ Done when the history has tests over groups, merges, scopes, barriers, the saved
 entries, the tree list and the workspace edit history record their steps in it, a rename across files undoes and
 redoes as one step in both sample heads, and the bridge titles the undo and redo commands from the history.
 
+### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
+**Value 80 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+`CodeEditorDefinitionExtensions` and `TextAreaNavigationExtensions.AttachPointerNavigation` move the caret to a definition, a type
+definition, a declaration or an implementation, or hands the location in another document to the host's callback, and no path tells
+a `NavigationHistory`. A host records the jump itself, as `SampleNavigation` does: it calls `NavigationHistory.BeginJump` with the
+place the caret leaves before it navigates and completes the step once the caret moved or the callback reported that it showed the
+document. Before publication the cleaner shape is a history that the host attaches once, to the editor or to the
+navigation options, so every go-to path records its jump and no call site passes the history; a request that
+finds no location leaves the history as it was.
+
+Done when each go-to entry point and the pointer navigation of both bindings record a jump into an attached
+history with no history parameter at a call site, and a test on both engines pins the recorded jump and the
+unchanged history for a request with no location.
+
+### COLOR-1 - A lookless color picker with swatches, fields and a compact popup
+**Value 80 · L · feature · Nickelony.Toolkit.ColorPicker (a new group with .Wpf and .Avalonia)**
+
+No package lets a person choose a color, and Tomb Editor keeps several hand-built pickers: a WinForms
+`RealtimeColorDialog` that reports each change while the dialog is open, the `ColorPicker` and
+`ColorPickerButton` of DarkUI, and the `ColorPickerWindow` of TombLib.WPF with its custom color slots. No picker
+on the market serves both engines from one API and reads a host's theme keys: Avalonia's own `ColorView` is
+restyled through control themes but serves Avalonia alone, the PixiEditor picker themes each engine its own way,
+and the WPF pickers bring the look of their own control library. A Toolkit group gives one lookless picker:
+
+- **An engine-free model** in `Nickelony.Toolkit.Colors`, beside `ArgbColor`, holds the color in RGB, HSV and HSL
+  with an optional alpha, parses and formats hex, and keeps the hue of a gray or black color, so a slider does
+  not jump back to red.
+- **Lookless parts** a template composes: a saturation and value square, a channel slider for the hue, the alpha
+  or any channel, a swatch grid of the recent colors and of the palettes that a host supplies or a user saves,
+  which covers the custom slots of Tomb Editor, and hex and numeric fields.
+- **A compact picker** behind a swatch button opens a popup with the swatches, the custom slots and the hex
+  field, and expands to the square, the sliders and the fields. The popup anchors to a control or to a rectangle
+  that the host names, which COLOR-2 needs.
+- **Live and committed changes** are separate: a drag reports each color as a preview, and Enter, a click
+  outside the popup or OK commits it, while Escape restores the opening color.
+- **An optional intensity** with a maximum that the host sets lets a color go past 1.0, as the light colors of
+  Tomb Editor do (1.0 is normal brightness and 2.0 the brightest that tomb4 supports), where `AmbientLightEditor`
+  halves the color before it opens a picker and doubles the result. The model splits the value into a color in
+  the 0 to 1 range, which the square and sliders edit, and an intensity of at least 1 taken from its largest
+  channel, as the high-dynamic-range color fields of Unity and Blender do.
+
+COLOR-3 adds the hue ring, the eyedropper and the dialog size.
+
+Done when the model round-trips every space with tests, the compact picker and each part run in both sample heads
+under the light, dark and high-contrast themes, keyboard alone can set every value, and the popup opens anchored
+to a rectangle.
+
+### EDITOR-214 - Line and case transforms of the selected text
+**Value 78 · M · feature · Nickelony.CodeKit.Editor**
+
+`LineEditPlanner` plans the line commands of `LineEditKind`, which turn the selected text, or the word at the caret,
+into upper or lower case with `ToggleCase`, and the remarks of `LineEditKind` already expect more, such as sorting
+lines. No editor feature does the other transforms of the selected text: sort the lines ascending or descending,
+reverse them, remove duplicate lines, trim trailing whitespace, convert to title case, camelCase, snake_case or
+kebab-case, and swap two characters or two words, which Sublime Text, Rider, Visual Studio Code and Notepad++ offer.
+Each transform is an engine-free planner in `Nickelony.CodeKit.Editor` that returns `TextEdit` values over a
+selection, so both bindings and the agent commands share it. The case conversions split an identifier at hump and
+separator boundaries with one rule that the hump movement of EDITOR-232 reuses. The scripting studio of Tomb Editor
+implements its trim-whitespace and tab-conversion commands in an editor base class of its own.
+
+Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, and a
+command per transform runs in both bindings as one undo step.
+
+### EDITOR-110 - Show Avalonia completion in a popup the binding owns
+**Value 75 · L · design · Nickelony.CodeKit.LanguageFeatures.Avalonia**
+
+The WPF binding shows completion in `CompletionPopup`, a popup it owns, with a tooltip that renders Markdown. The
+Avalonia binding builds AvaloniaEdit's `CompletionWindow`, whose own tooltip shows an item's `Description` as raw
+text and has no member to style, and `CompletionPresenterHooks.ConfigureWindow` hands a host that window, so a
+replacement after publication breaks a host. Port the popup, its session, placement and input handling to the
+Avalonia binding over its popup seam, shared where the code is identical, give it the tooltip pipeline, keys and
+options of the WPF binding, and delete the window hooks and their parity allow-list rows.
+
+Done when completion in the Avalonia sample shows in the popup with a rendered Markdown tooltip, the keys, commit
+characters and filter behave as in WPF under the existing tests, and the parity allow-list holds no completion
+row.
+
+### THEMING-8 - Import the editor and token colors of a Visual Studio Code theme
+**Value 75 · M · feature · Nickelony.CodeKit.Themes (a new package)**
+
+A host builds each theme by hand: `TextMateTokenTheme` takes its rules in code (scope, foreground, font style), and
+the sample derives its editor colors, popup colors and Markdown colors from one palette record. No code reads a
+theme file, so a host cannot offer the themes people already have. A Visual Studio Code theme is one JSON file
+with comments, an optional `include` of a base theme, a `type` of dark, light or high contrast, and the maps
+`colors` (keys such as `editor.background` and `editor.selectionBackground`), `tokenColors` (TextMate scope
+selectors with `foreground` and `fontStyle`) and `semanticTokenColors`.
+
+A loader reads the file, resolves the include, and returns a `TextMateTokenTheme` for the token colors, a style
+set for the semantic tokens that a host gives its `ISemanticTokenStyleResolver`, and the editor colors keyed by
+the theme resource keys of the editor surfaces, so `ThemeCatalog<TTheme>` lists imported themes beside built-in
+ones. The colors come back as a map from our keys, so THEMING-9 adds the workbench keys without a new shape. A key
+the theme leaves out takes the value of its `type`, a color with alpha composes over its background, a key with
+no counterpart is ignored and logged once for the file, and a malformed file fails with the position of the
+error. TextMateSharp, which the TextMate binding references, reads theme files already; check whether its reader
+covers the include and the comments before writing one.
+
+Depends on THEMING-4, for the key names, and V2-7, for the catalog.
+
+Done when a dark and a light theme file of Visual Studio Code color the text, the tokens, the gutter, the
+selection, the find matches and the diagnostics in both sample heads, tests pin the include, the alpha, the
+defaults of each `type` and the error position, and the catalog lists the imported themes.
+
+### KEYS-37 - Bind a shortcut to the position of a key, not only to its character
+**Value 60 · L · design · Nickelony.Toolkit.KeyBindings**
+
+A chord binds to the key that a layout maps, so WASD navigation lands on Z, Q, S and D on an AZERTY keyboard.
+Tomb Editor detects QWERTY, QWERTZ and AZERTY by mapping scan codes through `MapVirtualKey`
+(`TombEditor/KeyboardLayout.cs`) and picks its default chords for the layout it finds. A stroke names its key
+either by character, the default, or by position, and a position is named by the `KeyCode` that US QWERTY puts
+there, as the `code` of a browser keyboard event does; Visual Studio Code writes such a binding `ctrl+[KeyW]`.
+Dispatch carries both the key that the layout produced and the position, from `PhysicalKey` on Avalonia and from
+`MapVirtualKeyEx` under the active layout on WPF. A character binding suits a shortcut named after a letter, as
+Ctrl+Z is on every layout; a position binding suits a spatial one, such as WASD, the number row or the console key.
+
+A design note in `docs/` settles the text form, the matching rule, the conflict rule (`Ctrl+[KeyZ]` and `Ctrl+Y`
+collide under QWERTZ only, so the detector reads the active layout) and the character that the key binding editor
+shows for a position, and is reviewed before code.
+
+Done when a WASD chord bound by position fires on the same keys under QWERTY, AZERTY and QWERTZ in tests that
+simulate each layout, the settings round-trip the text form, the detector reports a conflict that one layout
+causes, and both samples bind a positional chord.
+
+### WS-68 - Hold a change back until the changed file can be read
+**Value 60 · M · feature · Nickelony.Toolkit.FileWatching**
+
+`Nickelony.Toolkit.FileWatching` debounces and coalesces changes and retries a failed dispatch, but it reports a
+change as soon as the debounce ends, while the program that saves the file may still hold it open. Tomb Editor's
+`FileSystemWatcherManager` (`TombLib/TombLib/Utils/FileSystemWatcherManager.cs`) probes the file for a sharing or
+lock violation after the change, waits between a lower and an upper bound, retries, and requeues the object, so a
+texture saved by a paint program reloads once and complete. An option of the watcher holds a change back until
+the file opens for reading or the wait runs out, and reports a file that stays locked as its own outcome. The
+probe follows the sharing-violation retry of `Nickelony.Toolkit.AtomicFiles`.
+
+Done when a test that holds a file open without sharing sees its change reported once after the handle closes, a
+file that stays locked past the wait reports as locked, and the default of the option keeps today's timing.
+
+### EDITOR-233 - Mark invisible and bidirectional control characters
+**Value 60 · M · feature · Nickelony.CodeKit.Editor and the editor bindings**
+
+Nothing looks for characters that make source read differently from how it compiles: bidirectional control
+characters (U+202A to U+202E and U+2066 to U+2069, the characters of the "Trojan Source" attack), zero-width and
+other invisible characters (U+200B, U+200C, U+200D, U+2060, and U+FEFF inside a line), and a no-break space where
+a space was meant. A scanner in `Nickelony.CodeKit.Editor` returns the ranges of a text with their kind, as
+`CommentOperations.EnumerateComments` returns comment spans, and a renderer per editor binding draws a box or a
+replacement glyph over each range, with a hover that names the code point. Each kind has an option of its own and
+the scanner returns only the kinds a host enables, so a kind added later, such as the letters of EDITOR-234,
+reaches no host that did not ask for it. An option can leave out comments or strings.
+
+Done when the scanner has tests over each kind and over the comment and string exclusions, and both bindings draw
+the mark and its hover in the sample.
+
+### MSGBOX-3 - A text prompt and a host content slot in the message box
+**Value 60 · M · feature · Nickelony.Toolkit.MessageBox**
+
+The message box asks a question with buttons only, so a host that needs one line of text, such as a name for a
+new item, builds a window of its own: Tomb Editor keeps an `InputBox` in TombLib.WPF. `ConfigureContent` styles
+the layout of the box and holds no content of the host. Two additions share one result shape:
+
+- **A text prompt** has an initial value, a placeholder, and a validation callback whose message shows below the
+  field and keeps the accept button disabled, and its result carries the text or a cancellation.
+- **A content slot** takes a control of the host and a validation function. The box lays the control out below
+  the message and keeps the icon, the buttons, the theme, Enter and Escape, and the disabled accept button until
+  the content validates, so a login form is host content in the slot and not a feature of the box.
+
+Both work on both engines under the same options and theme keys as the other message boxes.
+
+Done when the prompt returns the entered text, rejects text the callback refuses with its message, and cancels on
+Escape, and a host content of two fields validates and returns in both sample heads.
+
+### WS-67 - List the cloud placeholders of a synced folder in every process
+**Value 55 · S · platform · Nickelony.Toolkit.FileWatching**
+
+Measured on OneDrive Files On-Demand: a .NET process runs by default in the disguise mode of the placeholder
+compatibility setting and sees the placeholders as plain files and folders, so the walkers list them. A process in
+the expose mode (`RtlSetProcessPlaceholderCompatibilityMode`, the mode Windows PowerShell runs in) sees every file
+and folder of the synced folder as a reparse point, and the code that skips `FileAttributes.ReparsePoint` lists
+none of them: `FileSnapshotWalker` and its `TryCreateEntry`, `FileListTracker`, `LocalFileTreeFileSystem` and the
+project-load builder of `Nickelony.Lsp.Roslyn`. A placeholder has no link target, while a symbolic link or a
+junction, which can loop or leave the root, has one, so the walkers skip an entry with a link target instead. An
+online-only file carries the recall-on-data-access attribute in both modes, and reading it downloads it, so a
+reader of many files leaves it alone unless the host asks.
+
+Done when tests that switch their process to the expose mode list a synced folder in the file list, the tree, the
+snapshot and the project load (in a test category that needs a synced folder), a symbolic link and a junction stay
+skipped, and `docs/FileWatchingGuide.md`, `docs/QuickPickGuide.md` and the remarks of the walkers state the rule.
+
+### INTEL-53 - Name the document version that a pushed diagnostics set was computed for
+**Value 55 · M · correctness · Nickelony.CodeKit.LanguageFeatures.Controllers**
+
+`DiagnosticsController` shows a pushed set and raises `Changed`, but neither it nor `IDiagnosticsSource` says which text the producer
+analyzed. The sample stamps `editor.getDiagnostics` with the version of its document store at the moment of the delivery, so a set that a
+server computed for the text before an edit, delivered after the host applied the edit and before the provider mirrored it to the server,
+is stamped with the version of the edit and reads as its answer. `DiagnosticsSource` already drops a payload whose `version` is older than
+the mirrored one, which leaves only that window. Thread the producer's version through `DiagnosticsUpdatedEventArgs`,
+`DiagnosticsController.Current` and the version a pull read, as additive members, and stamp the answer with it; until then the stamp can run
+ahead of the text a set describes by the edits that the provider has not mirrored yet.
+
+Done when the controller, its event and a pull read carry the version the producer computed for, and the sample
+stamps `editor.getDiagnostics` with it, covered by a test that delivers a set computed before an edit after the
+edit.
+
+### WINDOW-1 - Show the progress of an operation on the taskbar button of Windows
+**Value 50 · M · feature · Nickelony.Toolkit.Windowing**
+
+`WindowAttentionHandle` flashes a window's taskbar button, but nothing shows progress there, so Tomb Editor keeps
+a `TaskbarProgress` of its own over the Windows taskbar list. The package sets a progress value and a state
+(normal, paused, error, indeterminate) on a window through the taskbar list, and reports that a platform shows
+nothing elsewhere until WINDOW-2. A binding to `Nickelony.Toolkit.Operations` shows the progress of the running
+operations without host code.
+
+Done when the progress and each state show on the taskbar of Windows, an operation of the tracker drives it in both
+sample heads, and other platforms report that they show nothing.
+
+### DOCKING-1 - Restore a saved AvalonDock layout robustly, and keep named layouts
+**Value 45 · M · feature · Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf**
+
+Tomb Editor keeps a default layout and named layouts that save, switch and delete (`TombEditor/MainWindow.xaml.cs`
+and `NamedLayout` in `TombEditor/Configuration.cs`). Its load reattaches the views by content id, refuses unknown
+ids, recreates the panels that an older layout lacks, and recomputes after each load the minimum pane sizes that
+AvalonDock does not keep. Every AvalonDock host meets those cases, so the restore of the adapter handles them, and
+a store of named snapshots over `DockingSnapshot` in `Nickelony.CodeKit.Documents.Views.Docking` saves, switches
+and deletes layouts by name. The menu that lists them stays the host's.
+
+Done when a layout saved, switched and deleted by name restores in the WPF sample, a layout with an unknown id loads
+without it, a panel the layout lacks is recreated, and the minimum pane sizes hold after each load.
+
+### TREELIST-14 - Prove that a solution view can come later without a break
+**Value 40 · S · test · Nickelony.Toolkit.TreeList.Files**
+
+TREELIST-13 needs group and project nodes that are not folders, over project folders that are. The tree list core
+is generic over its item and its key, while `FileTreeSource` and `FileTreePolicy` are sealed and bound to one root
+folder, and `FileTreePolicy` decides a move over one source. A spike in the tests of the package builds a source of
+two projects over one `FileTreeSource` each, with a key that tells one file in two projects apart, moves a file
+between the projects, and keeps the expand state across a change of the structure, through the public members
+and the internals of the package.
+
+Done when the spike passes as a test with no change to a public member, or each change it needed lands before
+publication and TREELIST-13 names it.
+
+### THEMING-6 - Tidy the high-contrast mechanisms of the message box buttons and the selection test
+**Value 35 · S · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+A spot-check of the high-contrast fixes found loose ends. The Avalonia message box gives its buttons a border
+through a `:high-contrast` pseudo-class whose literal appears twice and is documented nowhere, and the border
+may not reach the hover, pressed and disabled states, because the Fluent button sets its presenter border from
+its own `ButtonBorderBrush*` keys there; a style on the box's button class with high-contrast entries for
+those keys would cover every state without the pseudo-class. The WPF test of the selection foreground compares
+against `SystemParameters.HighContrast`, so a normal desktop never evaluates the high-contrast trigger.
+
+Done when the Avalonia message box buttons keep a visible border in every
+state under a high-contrast theme (checked live by the owner switching the theme), and a test evaluates the
+trigger.
+
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 
@@ -239,17 +493,6 @@ administrator.
 
 Done when a run that may create links passes those tests.
 
-### CONTROLS-3 - Rename the spaced panels package to the WPF controls package
-**Value 35 · S · design · Nickelony.Toolkit.SpacedPanels.Wpf**
-
-`Nickelony.Toolkit.SpacedPanels.Wpf` holds panels that WPF lacks and Avalonia has, which is the reason CONTROLS-1
-gives for `Nickelony.Toolkit.Controls.Wpf`. Renaming the package and its namespace lets the controls of CONTROLS-1
-and CONTROLS-2 join a published package, where a rename after publication retires one.
-`Nickelony.Toolkit.MessageBox.Wpf` references the package, so it takes the new id.
-
-Done when the package, its namespace, its tests, `docs/SpacedPanelsGuide.md` and its readme carry the new name,
-CONTROLS-1 names the package as its home, and the build and the guards pass.
-
 ### V2-3 - Move `ArgbColor` to a neutral color package
 **Value 30 · M · design · Nickelony.CodeKit.Editor**
 
@@ -321,65 +564,51 @@ the reuse of the Lsp transport and the views over the tree list.
 Done when a sample starts a session against a real debug adapter in both heads, stops at a breakpoint set in
 the margin, shows the call stack and the variables of the stopped frame, steps, and ends the session cleanly.
 
-### EDITOR-206 - Record the jumps of the definition navigation in the navigation history
-**Value 80 · M · feature · Nickelony.CodeKit.LanguageFeatures.Controllers**
+### COLOR-3 - A hue ring, a screen eyedropper and a dialog for the color picker
+**Value 50 · M · feature · Nickelony.Toolkit.ColorPicker**
 
-`CodeEditorDefinitionExtensions` and `TextAreaNavigationExtensions.AttachPointerNavigation` move the caret to a definition, a type
-definition, a declaration or an implementation, or hands the location in another document to the host's callback, and no path tells
-a `NavigationHistory`. A host records the jump itself, as `SampleNavigation` does: it calls `NavigationHistory.BeginJump` with the
-place the caret leaves before it navigates and completes the step once the caret moved or the callback reported that it showed the
-document. The shape is an overload of each entry point that takes the history and the origin beside the published signature,
-because a new optional parameter changes the signature that a compiled host calls, and a request that finds no location leaves the
-history as it was.
+COLOR-1 lays the picker out as a square with sliders in a compact popup. A hue ring is a second layout of the same
+model; a screen eyedropper picks the color under the pointer where the platform allows it and is absent
+elsewhere; and a dialog size shows the old and the new colors side by side, as the color dialog of Windows does.
 
-Done when each go-to entry point and the pointer navigation of both bindings completes a jump step through the overload,
-and a test on both engines pins the recorded jump and the unchanged history for a request with no location.
+Done when each runs in both sample heads under the light, dark and high-contrast themes, and the eyedropper reports
+where a platform offers none.
 
-### COLOR-1 - A multi-purpose lookless color picker in several modes and sizes
-**Value 80 · XL · feature · Nickelony.Toolkit.ColorPicker (a new group with .Wpf and .Avalonia)**
+### EDITOR-232 - Move, select and delete by camel hump
+**Value 60 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
-No package lets a person choose a color, and Tomb Editor keeps several hand-built pickers: a WinForms
-`RealtimeColorDialog` that reports each change while the dialog is open, the `ColorPicker` and
-`ColorPickerButton` of DarkUI, and the `ColorPickerWindow` of TombLib.WPF with its custom color slots. A Toolkit
-group would replace them with one picker that a host sizes and configures:
+Movement by hump (`fooBarBaz` stops after `foo` and after `Bar`) is separate from the Ctrl+Left and Ctrl+Right of
+the engine, because `IdentifierOperations` knows the characters of an identifier but not its hump boundaries. A
+caret handler per engine moves, extends the selection and deletes by hump when the host enables it, with the
+boundary rule that the case conversions of EDITOR-214 use.
 
-- **An engine-free model** holds the color in RGB, HSV and HSL with an optional alpha, parses and formats hex, and
-  keeps the hue of a gray or black color, so a slider does not jump back to red.
-- **Modes** lay out the same model: a saturation and value square with a hue slider, a hue ring, RGB and HSV
-  sliders, and numeric and hex fields, each of which a host can show or hide.
-- **Sizes** run from a swatch button that opens a compact popup, through an inline panel, to a full dialog with
-  the old and new colors side by side.
-- **Swatches** hold the recent colors and the palettes that a host supplies or a user saves, which covers the
-  custom slots of Tomb Editor.
-- **Live and committed changes** are separate: a drag reports each color as a preview, and Enter, a click
-  outside a popup or OK commits it, while Escape restores the opening color.
-- **A screen eyedropper** picks a color under the pointer where the platform allows it and is absent elsewhere.
-- **An optional intensity** with a maximum that the host sets lets a color go past 1.0, as the light colors of
-  Tomb Editor do (1.0 is normal brightness and 2.0 the brightest that tomb4 supports), where `AmbientLightEditor`
-  halves the color before it opens a picker and doubles the result. The picker splits the value into a color in
-  the 0 to 1 range, which the square and sliders edit, and an intensity of at least 1 taken from its largest
-  channel, as the high-dynamic-range color fields of Unity and Blender do.
+Done when the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
 
-Done when the model round-trips every space with tests, each mode and size runs in both sample heads under the
-light, dark and high-contrast themes, keyboard alone can set every value, and a Tomb Editor branch replaces one
-of its pickers with it.
+### THEMING-9 - Map the workbench colors of a Visual Studio Code theme
+**Value 55 · M · feature · Nickelony.CodeKit.Themes**
 
-### EDITOR-214 - Text transforms and camel-hump word movement
-**Value 78 · L · feature · Nickelony.CodeKit.Editor**
+THEMING-8 maps the editor keys of a theme file. Its workbench keys, such as `list.activeSelectionBackground`,
+`tab.activeBackground`, `quickInput.background` and `button.background`, have counterparts in the keys of the tree
+list, the tabs, the quick pick and the message box, so an imported theme could color the whole application.
 
-`LineEditPlanner` plans the line commands of `LineEditKind`, which turn the selected text, or the word at the caret, into upper or lower case
-with `ToggleCase`, and the remarks of `LineEditKind` already expect more, such as sorting lines. No editor feature does the other transforms
-of the selected text: sort the lines ascending or descending, reverse them, remove duplicate lines, trim trailing whitespace, convert to
-title case, camelCase, snake_case or kebab-case, and swap two characters or two words, which Sublime Text, Rider, Visual Studio Code and Notepad++ offer. Each
-transform is an engine-free planner in `Nickelony.CodeKit.Editor` that returns `TextEdit` values over a selection, so both bindings and the
-agent commands share it. The case conversions split an identifier at hump and separator boundaries with the one rule that the word movement
-uses. Movement by hump (`fooBarBaz` stops after `foo` and after `Bar`) is separate from the Ctrl+Left and Ctrl+Right of the engine, because
-`IdentifierOperations` knows the characters of an identifier but not its hump boundaries. A caret handler per engine moves, extends the
-selection and deletes by hump when the host enables it. The scripting studio of Tomb Editor implements its
-trim-whitespace and tab-conversion commands in an editor base class of its own.
+Depends on THEMING-8.
 
-Done when each transform has a planner with tests over empty, single-line, multi-line and CRLF selections, a command per transform runs in
-both bindings as one undo step, and the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in both bindings.
+Done when an imported theme colors the tree list, the tabs, the quick pick and the message box in both sample
+heads, and a test pins each mapped key.
+
+### EDITOR-234 - Mark letters that imitate Latin letters
+**Value 55 · M · feature · Nickelony.CodeKit.Editor**
+
+A letter of another script that looks like a Latin one, such as the Cyrillic `а` in place of `a`, makes an
+identifier read as another. A kind of EDITOR-233, off by default, marks it from a table of letters and the Latin
+letters they imitate, which the package carries as data from the Unicode confusables list. A letter common in a
+locale that the host names is exempt, because Visual Studio Code found that without that rule every Cyrillic string
+of a Russian program is marked.
+
+Depends on EDITOR-233.
+
+Done when the kind marks a confusable letter in an identifier, leaves a host's locale letters alone, and draws in
+both bindings.
 
 ### TREELIST-13 - A solution view: named groups of project folders in one tree
 **Value 72 · L · feature · Nickelony.Toolkit.TreeList.Files**
@@ -398,6 +627,8 @@ selection and the focus of the items that survive, as a folder reload does. The 
 root; rename, move and drag work inside a project folder and between folders, and a group node takes only the
 moves its host allows. A reader of `.sln` and `.slnx` files into that structure is a separate, optional
 package, so the tree list takes no solution-format dependency.
+
+Depends on TREELIST-14.
 
 Done when the samples show the repository's `Nickelony.slnx` as a solution tree in both heads, and a structure
 that a host builds without a solution file, with two projects in named groups, in the same view.
@@ -530,16 +761,20 @@ with it and grows when its content grows, a key moves the keyboard into the zone
 the document, and the guide states whether the two generators moved onto the host.
 
 ### CONTROLS-1 - The input controls that WPF lacks
-**Value 70 · L · feature · Nickelony.Toolkit.Controls.Wpf**
+**Value 70 · L · feature · new WPF packages, `Nickelony.Toolkit.NumericUpDown.Wpf` first**
 
 WPF ships no numeric field, no suggestion box, no filtering combo box, no drop-down button and no placeholder
 text, all of which Avalonia has built in, so each WPF host builds them by hand. Tomb Editor's DarkUI.WPF holds
 working versions: `NumericUpDown` (minimum and maximum, small and large increments, decimal places, a format
 string, wrap-around, the mouse wheel with an optional focus requirement, repeat timing, culture-aware parsing and
 an automation peer), `AutoCompleteBox`, `SearchableComboBox` (filters as the user types and restores the
-selection when a search is cleared), `DropDownButton`, and `WatermarkService` with its adorner. A WPF-only
-package, as `Nickelony.Toolkit.SpacedPanels.Wpf` is WPF-only because Avalonia's panels space their children,
-would hold them as lookless controls that read theme keys. Two additions come with the port:
+selection when a search is cleared), `DropDownButton`, and `WatermarkService` with its adorner. WPF-only
+packages, as `Nickelony.Toolkit.SpacedPanels.Wpf` is WPF-only because Avalonia's panels space their children,
+hold them as lookless controls that read theme keys. A package is named for the control a reader looks for, such
+as `Nickelony.Toolkit.NumericUpDown.Wpf`, and a control that a host always takes with another joins that
+package. `NumericUpDown`, `DropDownButton` and the placeholder text port first; `AutoCompleteBox` and
+`SearchableComboBox` serve the cases of Tomb Editor and get a design of their own before they port. Two
+additions come with the port:
 
 - **Drag to scrub** changes a `NumericUpDown` value by dragging over the field, as Blender and Unity do, and wraps
   the cursor at the edge of the field during the captured drag, which Tomb Editor's `CursorWarpHelper` does for
@@ -548,8 +783,6 @@ would hold them as lookless controls that read theme keys. Two additions come wi
   place of the Levenshtein distance of DarkUI.
 
 `SearchableComboBox` has no Avalonia counterpart, so it may gain an Avalonia half later.
-`Nickelony.Toolkit.SpacedPanels.Wpf` exists for the same reason, and CONTROLS-3 renames it to this package, so
-the controls join it.
 
 Done when each control has tests over its value rules and runs in the WPF sample head under the light, dark and
 high-contrast themes with keyboard alone, and a Tomb Editor branch replaces the DarkUI versions with them.
@@ -643,18 +876,6 @@ Depends on COLOR-1.
 Done when a click on a document-color swatch in both sample heads edits the color text through the popup, and
 Escape returns the text it opened on.
 
-### MSGBOX-3 - A text-input prompt in the message box
-**Value 55 · M · feature · Nickelony.Toolkit.MessageBox**
-
-The message box asks a question with buttons only, so a host that needs one line of text, such as a name for a
-new item, builds a window of its own: Tomb Editor keeps an `InputBox` in TombLib.WPF. A prompt variant would
-add a text field with an initial value, a placeholder, a validation callback whose message shows below the
-field and keeps the accept button disabled, and a result that carries the text or a cancellation, on both
-engines and under the same options and theme keys as the other message boxes.
-
-Done when the prompt returns the entered text, rejects text the callback refuses with its message, and cancels
-on Escape in both sample heads.
-
 ### ROSLYN-34 - Put the caret inside the documentation skeleton
 **Value 50 · M · feature · Nickelony.Lsp.Roslyn**
 
@@ -711,33 +932,6 @@ The diagnostics version and the remaining workspace sets, the key binding editor
 floating toolbox, taskbar progress, the file order of the file managers, and the remaining editor, merge and
 Markdown comforts.
 
-### WS-67 - Walk the cloud placeholders of a synced folder
-**Value 55 · M · platform · Nickelony.Toolkit.FileWatching**
-
-`FileSnapshotWalker`, its `TryCreateEntry`, the `FileWalker` of the quick-open list and the way
-`FileListTracker` applies a watcher report skip every reparse point, and on Windows the placeholder files of
-OneDrive and similar providers carry one, so a project in a synced folder can be missing from the file list
-and from the recovery snapshot while the watcher reports its events. Measure on a machine with OneDrive which
-files carry the attribute. Then skip only folders that are reparse points, which is what protects against
-loops and an escape from the root, and include files that are reparse points, as an opt-in option of the
-walkers so today's default holds. Change the walkers, `TryCreateEntry`, the list tracker,
-`docs/FileWatchingGuide.md`, `docs/QuickPickGuide.md` and the remarks of `FileSnapshotWalker` and `FileWalker`
-that state the exclusion together.
-
-Done when a placeholder file of a synced folder appears in the file list and in the recovery snapshot under
-the option, and a run without it is unchanged, covered by tests on Windows.
-
-### INTEL-53 - Name the document version that a pushed diagnostics set was computed for
-**Value 55 · M · correctness · Nickelony.CodeKit.LanguageFeatures.Controllers**
-
-`DiagnosticsController` shows a pushed set and raises `Changed`, but neither it nor `IDiagnosticsSource` says which text the producer
-analyzed. The sample stamps `editor.getDiagnostics` with the version of its document store at the moment of the delivery, so a set that a
-server computed for the text before an edit, delivered after the host applied the edit and before the provider mirrored it to the server,
-is stamped with the version of the edit and reads as its answer. `DiagnosticsSource` already drops a payload whose `version` is older than
-the mirrored one, which leaves only that window. Thread the producer's version through `DiagnosticsUpdatedEventArgs`,
-`DiagnosticsController.Current` and the version a pull read, as additive members, and stamp the answer with it; until then the stamp can run
-ahead of the text a set describes by the edits that the provider has not mirrored yet.
-
 ### KEYS-36 - A key binding editor control
 **Value 55 · L · feature · Nickelony.Toolkit.KeyBindings**
 
@@ -773,18 +967,14 @@ reproduced in a stress run of the WPF and Avalonia suites.
 
 Done when 20 parallel runs of the solution tests show none of the three, and then this entry is deleted.
 
-### WINDOW-1 - Show the progress of an operation on the taskbar button
-**Value 50 · M · feature · Nickelony.Toolkit.Windowing**
+### WINDOW-2 - Show taskbar progress on macOS and Linux
+**Value 35 · M · platform · Nickelony.Toolkit.Windowing**
 
-`WindowAttentionHandle` flashes a window's taskbar button, but nothing shows progress there, so Tomb Editor
-keeps a `TaskbarProgress` of its own over the Windows taskbar list. The package would set a progress value and
-a state (normal, paused, error, indeterminate) on a window, on Windows through the taskbar list, on macOS through
-the progress of the dock tile, and on Linux through the launcher entry that KDE and other desktops read, and
-report where a platform shows nothing. A binding to `Nickelony.Toolkit.Operations` would show the progress of
-the running operations without host code.
+macOS has no progress member for the dock tile, so an application draws a bar in a custom view of its dock tile,
+and on Linux KDE and other desktops read the progress of a launcher entry over D-Bus, which needs a D-Bus client.
+Both extend WINDOW-1 behind its value and state.
 
-Done when the progress and each state show on the taskbar of Windows, the dock of macOS and a KDE panel, and an
-operation of the tracker drives it in both sample heads.
+Done when the progress and each state show on the dock of macOS and on a KDE panel.
 
 ### EDITOR-226 - Problem counts above the scroll bar and annotations after a line
 **Value 45 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -859,12 +1049,12 @@ Done when each value above reads a key with entries in every variant, the new ho
 exist in both engines, and a WPF sample switches into and out of high contrast through the helper.
 
 ### CONTROLS-2 - A floating toolbox over a native viewport
-**Value 40 · M · feature · Nickelony.Toolkit.Controls.Wpf**
+**Value 40 · M · feature · a new WPF package**
 
 WPF content cannot draw over a native surface that an `HwndHost` embeds, such as a Direct3D viewport, so a tool
 panel over a 3D view needs a window of its own that follows the viewport. Tomb Editor's `FloatingToolbox` is a
 popup with a drag grip that holds its position in viewport coordinates, shows while the viewport is visible,
-and follows the owner window as it moves. The control would join CONTROLS-1 with that behavior and theme keys
+and follows the owner window as it moves. The control would follow the controls of CONTROLS-1, with theme keys
 for the grip and the frame.
 
 Depends on CONTROLS-1.
@@ -898,20 +1088,6 @@ line-height ratio that `EditorSurface` owns.
 
 Done when the state guard reads both directions, the Classic check reads every value kind, the allow-list
 reason is true, and the guide and readmes list every key and the high-contrast rule once.
-
-### THEMING-6 - Tidy the high-contrast mechanisms of the message box buttons and the selection test
-**Value 35 · S · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
-
-A spot-check of the high-contrast fixes found loose ends. The Avalonia message box gives its buttons a border
-through a `:high-contrast` pseudo-class whose literal appears twice and is documented nowhere, and the border
-may not reach the hover, pressed and disabled states, because the Fluent button sets its presenter border from
-its own `ButtonBorderBrush*` keys there; a style on the box's button class with high-contrast entries for
-those keys would cover every state without the pseudo-class. The WPF test of the selection foreground compares
-against `SystemParameters.HighContrast`, so a normal desktop never evaluates the high-contrast trigger.
-
-Done when the Avalonia message box buttons keep a visible border in every
-state under a high-contrast theme (checked live by the owner switching the theme), and a test evaluates the
-trigger.
 
 ## Plan for 1.4
 
@@ -1132,34 +1308,6 @@ length difference. `CommentScanner` is a `ref struct` over one span, so the chec
 Done when an edit in the middle of a megabyte document costs time in proportion to the edited lines plus the later tokens'
 shift, covered by a test that compares the incremental tokens with `BracketOperations.Scan` after random edits, and
 `MaxTextLength` can rise without a per-keystroke cost that grows with the document.
-
-### EDITOR-110 - Re-enable the completion tooltip when AvaloniaEdit exposes it
-**Value 35 · M · feature · trigger-gated · Nickelony.CodeKit.LanguageFeatures.Avalonia**
-
-Trigger: AvaloniaEdit exposes a member for the tooltip of its completion window (blocked upstream).
-
-The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completion window publishes no tooltip member; the window shows an item's
-`Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text.
-
-When the engine
-exposes one, add to the Avalonia binding what the WPF binding declares for it, so that the Markdown renders there too: `CompletionTooltipPresenter`, the keys and style of
-the tooltip, the `TooltipPlacement`, `TooltipHorizontalOffset` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
-`BuildMarkdownContent` hooks, and `CompletionPresenter.CancelTooltipUpdate()`.
-Drop their rows from the parity allow-list.
-
-The presenter shows a Markdown documentation of the
-default adapter as the element that `BuildMarkdownContent` builds, as the WPF presenter does, and it does so in the selection change that
-follows the engine's own handler, so the raw Markdown is never drawn. Without a `ResolveDescriptionAsync` hook it also resolves the selected
-item of the default adapter through the item's own resolve callback, and it builds the element once per documentation. The `CompletionPresenter` engine halves already
-route every tooltip call through partial methods that the Avalonia half leaves empty.
-
-The engine's own tooltip competes with the content of the presenter, so the presenter owns the content as an
-opt-in option: `Description` keeps its value unless a host opts in, and only then is it `null` while a resolver
-is configured.
-
-Done when the Avalonia binding shows a completion tooltip through the members above, a Markdown documentation
-renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
-host that does not select it.
 
 ### KEYS-35 - Add a tier to the dispatcher chain at run time
 **Value 35 · S · feature · Nickelony.Toolkit.KeyBindings**

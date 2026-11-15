@@ -12,34 +12,6 @@ because it then lands before publication or waits for a major version.
 
 ## Leaning yes
 
-### Wait until a changed file can be read before reporting it
-Value 55 · M · `Nickelony.Toolkit.FileWatching`
-
-Source: `TombLib/TombLib/Utils/FileSystemWatcherManager.cs`.
-
-`Nickelony.Toolkit.FileWatching` debounces and coalesces changes and retries a failed dispatch, but it reports a
-change as soon as the debounce ends, while the program that saves the file may still hold it open. Tomb Editor's
-manager probes the file for a sharing or lock violation after the change, waits between a lower and an upper
-bound, retries a few times, and requeues the object, so a texture saved by a paint program reloads once and
-complete. An option of the watcher would hold a change back until the file opens for reading or the wait runs
-out, and report a file that stays locked as its own outcome. The probe follows the sharing-violation retry of
-`Nickelony.Toolkit.AtomicFiles`, and the layered-image reload in IDEAS.md depends on it.
-
-### Bind shortcuts to the position of a key, not only to its character
-Value 55 · M · `Nickelony.Toolkit.KeyBindings`
-
-Source: `TombEditor/KeyboardLayout.cs`.
-
-A chord binds to the key that a layout maps, so WASD navigation lands on Z, Q, S and D on an AZERTY keyboard.
-Tomb Editor detects QWERTY, QWERTZ and AZERTY by mapping scan codes through `MapVirtualKey` and picks its
-default chords for the layout it finds. A cleaner shape for the library is a physical key in a chord, as the
-`code` of a browser keyboard event and the `PhysicalKey` of an Avalonia key event name a position: a binding
-marked positional matches the scan code whatever the layout, and the key binding editor shows the character
-that the active layout puts at that position. Layout detection then serves only to pick defaults, and most
-bindings never need it. `KeyStroke` holds a `KeyCode` and the modifiers, and its text form is what the settings
-store, so after publication a position joins it as a new member whose default keeps today's matching and text,
-with a dispatch overload that carries the scan code; before publication the stroke is free to change shape.
-
 ### A faster profile for the PNG writer
 Value 35 · S · `Nickelony.Toolkit.NativeIcons`
 
@@ -68,7 +40,7 @@ The renderer types, the editor key type, the localizer and the logger come out b
 floating toolbox of CONTROLS-2 builds on it.
 
 ### Marquee selection, grid navigation and lazy thumbnails for a tile list
-Value 50 · M · `Nickelony.Toolkit.Controls.Wpf` or `Nickelony.Toolkit.TreeList`
+Value 50 · M · a new WPF package or `Nickelony.Toolkit.TreeList`
 
 Source: `TombEditor/Features/DockableViews/ContentBrowser/ContentBrowserView.xaml.cs`,
 `TombEditor/Features/Dialogs/EventSetEditor/RubberBandSelection.cs`.
@@ -89,16 +61,6 @@ search that hides the options, then the groups, then the tabs that do not match,
 defaults, and Apply, OK and Cancel. `Nickelony.Toolkit.Settings` stores the values and shows nothing. The editors
 would come from CONTROLS-1 and COLOR-1, and the schema would replace the reflection over property names that
 Tomb Editor uses.
-
-### Named dock layouts over AvalonDock
-Value 45 · M · the AvalonDock adapter of `Nickelony.CodeKit.Documents.Views.Docking`
-
-Source: `TombEditor/MainWindow.xaml.cs` and `NamedLayout` in `TombEditor/Configuration.cs`.
-
-A default layout and named layouts that save, switch and delete, a load that reattaches the views by content id,
-refuses unknown ids and recreates panels that an older layout lacks, and the minimum pane sizes that AvalonDock
-does not keep, recomputed after each load. It belongs with the AvalonDock adapter that the 1.0 plan schedules,
-as the policy over the docking snapshot types.
 
 ### A cancellable operation dialog with a log
 Value 40 · M · `Nickelony.Toolkit.Operations` with a WPF half
@@ -156,7 +118,7 @@ path check on the icon id, a color inversion for light themes and an `{Icon}` ma
 SharpVectors, which no package of the library takes today, so it waits until that dependency is decided.
 
 ### A cubic Bézier easing editor
-Value 28 · S · `Nickelony.Toolkit.Controls.Wpf`
+Value 28 · S · a new WPF package
 
 Source: `WadTool/Controls/BezierCurveEditor.cs`, `TombLib/TombLib/Types/BezierCurve2.cs`.
 

@@ -63,7 +63,8 @@ and the executor writes the design into the guide that owns the topic.
 | D18 | Adapters over AvalonDock and Dock land in 1.0 (6.32, 6.33); a docking family of our own stays after 1.0 (D15). | TombIDE adopts AvalonDock with floating windows, so a host needs them, and a floating group added to the editor layout after 1.0 would change what a host walking the layout sees. |
 | D19 | The modern editor look of the samples becomes a library feature where it suits the library (6.35); an own text engine is not needed for it. | The owner judged the prototype a significant improvement, and the look study reproduced every difference from Visual Studio Code with properties, margins, a text-view layer and theme keys in both engines. |
 | D20 | The additive features leave 1.0 for the backlog: 2.12, 2.13, the open half of 2.7, 4.23, 4.26 to 4.28, 5.15, 6.31 and the measurements of phase 8; 4.24 and the caret and wheel of 6.35 become ideas; 6.22, 6.25 and 6.26 are ticked with their macOS and X11 runs in REPO-43. 4.29 and 4.30 stay. | Each moved item adds public surface in an additive form or fixes behavior without a break, so a minor release carries it; 1.0 keeps the breaking changes, the lookless work, the editing and language comforts a host meets every day, and the release work (owner decision of 2026-11-14). |
-| D21 | THEMING-4, THEMING-7, V2-3, V2-7, CONTROLS-3 and the whole of UNDO-1 land at the start of phase 9, before its review (owner decision of 2026-11-14). | Each changes a published member, so after 1.0 it waits for a major version: the key renames break host themes, COLOR-1 in 1.1 needs the neutral color type, the controls package lets 1.2 add to a published package, and the undo history replaces three public undo models (the tree list's `UndoHistory`, `WorkspaceEditHistory` and the command runner's `UndoScopeFactory`). |
+| D21 | THEMING-4, THEMING-7, V2-3, V2-7 and the whole of UNDO-1 land at the start of phase 9, before its review (owner decision of 2026-11-14). | Each changes a published member, so after 1.0 it waits for a major version: the key renames break host themes, COLOR-1 needs the neutral color type, and the undo history replaces three public undo models (the tree list's `UndoHistory`, `WorkspaceEditHistory` and the command runner's `UndoScopeFactory`). |
+| D22 | EDITOR-110, KEYS-37, EDITOR-206, WS-68, EDITOR-233, THEMING-8, EDITOR-214, THEMING-6, INTEL-53, WINDOW-1, WS-67, MSGBOX-3, COLOR-1, DOCKING-1 and TREELIST-14 land in phase 9 before its review; CONTROLS-3 leaves the plan; AvalonDock 5.0.2 is allowed now, before it is two weeks old (owner decisions of 2026-11-15). | EDITOR-110 replaces a published hook typed to the completion window of AvaloniaEdit, KEYS-37 changes what a key stroke is, and TREELIST-14 proves that the solution view of TREELIST-13 can come later without a break. The others are what a host meets first: Tomb Editor waits on WS-68, WINDOW-1, MSGBOX-3, COLOR-1 and DOCKING-1, and a user of a modern editor expects the jump history, the transforms, the character marks and imported themes. `Nickelony.Toolkit.SpacedPanels.Wpf` keeps a name that says what it holds, and the input controls of CONTROLS-1 ship later as packages named for what a reader looks for. |
 
 ## 4. Phases
 
@@ -908,8 +909,8 @@ binding surface and a sample.
   areas, splits of any number of parts, `Arrange`, whole-group moves, `Capture` and `Restore`, the close of a
   set), `c5108e2c0` (`Nickelony.CodeKit.Documents.Views.Docking` with headless replay tests) and `09e3a9c80`
   (`Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` over Dock 12.1.0.13; the Avalonia sample docks
-  its groups and panels and restores them, driven live with real input). Waits for 2026-11-26, when AvalonDock
-  5.0.2 is allowed: the AvalonDock adapter (step 3) and the WPF half of step 5.
+  its groups and panels and restores them, driven live with real input). Open: the AvalonDock adapter (step
+  3) and the WPF half of step 5, on AvalonDock 5.0.2, which D22 allows now.
 - [x] **6.34 (MSGBOX-2, THEMING-1)** The Avalonia message box takes a `TopLevel?` owner, and a helper follows
   a change of the contrast preference (triage of 2026-11-13). The owner parameter changes type, so it lands
   before 1.0. Status: `e6187d4ff` (`TopLevel?` owner through a `MessageBoxOwner` alias;
@@ -987,8 +988,8 @@ gate.
 
 ### Phase 9 - The whole-codebase review
 
-Items 9.5 to 9.9 land first (D21), so the review of 9.1 and the sweep of 9.4 read their result. Each renamed or
-moved public member joins the break list of 10.4.
+Items 9.5 to 9.24 land first (D21, D22), so the review of 9.1 and the sweep of 9.4 read their result. Each
+renamed or moved public member joins the break list of 10.4.
 
 - [ ] **9.5 (THEMING-4, THEMING-7)** One word per concept and the state last in every resource key, with the
   guard that rejects the old forms, and the WPF-only selection keys out of the Avalonia holders.
@@ -996,11 +997,35 @@ moved public member joins the break list of 10.4.
   their reference to `Editor`.
 - [ ] **9.7 (V2-7)** `ThemeCatalog<T>` and `ThemeCatalogHooks` move to an engine-neutral
   `Nickelony.Toolkit.Theming` in the folder of its `.Wpf` and `.Avalonia` halves.
-- [ ] **9.8 (CONTROLS-3)** `Nickelony.Toolkit.SpacedPanels.Wpf` becomes `Nickelony.Toolkit.Controls.Wpf`.
 - [ ] **9.9 (UNDO-1)** The undo and redo history as a complete package. The design note comes first, and the
   owner reads it before any code; then `Nickelony.Toolkit.UndoHistory`, its `.Commands` bridge and the editor
   adapters, with the tree list and the workspace edit history moved onto it. The largest item of the phase: a
   lane of its own, split into commits by the note.
+- [ ] **9.10 (EDITOR-110)** The Avalonia binding shows completion in a popup it owns, ported from the WPF
+  binding with its Markdown tooltip, and the hooks typed to AvaloniaEdit's completion window go.
+- [ ] **9.11 (KEYS-37)** A stroke binds to a key position or to a key character. The design note comes first and
+  an Opus review reads it before code.
+- [ ] **9.12 (EDITOR-206)** Every go-to path records its jump in a navigation history that the host attaches
+  once.
+- [ ] **9.13 (WS-68)** The watcher holds a change back until the changed file opens for reading, and reports a
+  file that stays locked.
+- [ ] **9.14 (EDITOR-233)** Invisible and bidirectional control characters are marked, each kind behind its own
+  option.
+- [ ] **9.15 (THEMING-8)** A Visual Studio Code theme imports into the editor and token colors, after 9.5 and
+  9.7.
+- [ ] **9.16 (EDITOR-214)** The line and case transforms of the selected text; the hump movement is EDITOR-232.
+- [ ] **9.17 (THEMING-6)** The high-contrast loose ends of the message box buttons and the selection test, with
+  9.5; the owner checks the buttons live.
+- [ ] **9.18 (INTEL-53)** A diagnostics set names the document version it was computed for.
+- [ ] **9.19 (WINDOW-1)** Taskbar progress on Windows; macOS and Linux are WINDOW-2.
+- [ ] **9.20 (WS-67)** The walkers skip an entry with a link target instead of every reparse point, so a synced
+  folder lists in every process.
+- [ ] **9.21 (MSGBOX-3)** A text prompt and a host content slot in the message box, on both engines.
+- [ ] **9.22 (COLOR-1)** The lookless color picker: the model, the parts and the compact popup, after 9.6; the
+  hue ring, the eyedropper and the dialog are COLOR-3.
+- [ ] **9.23 (DOCKING-1)** The robust restore and the named layouts, with the AvalonDock half of 6.33.
+- [ ] **9.24 (TREELIST-14)** The spike that proves the solution view of TREELIST-13 can come later without a
+  break.
 - [ ] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up.
 - [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
@@ -1041,17 +1066,16 @@ moved public member joins the break list of 10.4.
 | KEYS-35, V2-11 | Plugin support: additive after 1.0 once 6.29 has typed the catalog event (D16). |
 | EDITOR-208 | The inline widget host is designed in 6.30 and built after 1.0 (D17); it adds to the editor without a break. |
 | EDITOR-209 | The preview of a workspace edit reads the change annotations that 3.27 gives the edit model; the view is a new control and breaks nothing (D17). |
-| EDITOR-214, EDITOR-218 | Text transforms and an output channel model, each a planner or a model that breaks nothing; the scripting studio of Tomb Editor builds the matching commands and log pane by hand (feature scout of 2026-11-13). |
+| EDITOR-218, EDITOR-232 | An output channel model and the hump movement, each a model or a caret handler that breaks nothing; the scripting studio of Tomb Editor builds its log pane by hand (feature scout of 2026-11-13). |
 | EDITOR-220 | A grouped-locations control on the tree list; additive, and the search results of the scripting studio of Tomb Editor are a hand-written tree. |
 | STATUS-1 | A new Toolkit leaf of its own; the scripting studio of Tomb Editor builds its status strip by hand. |
-| PROVIDER-71 to PROVIDER-74, CLIENT-54, INTEL-53, WS-2, WS-67 | Small provider, client and file-system fixes, each additive (D20). |
+| PROVIDER-71 to PROVIDER-74, CLIENT-54, WS-2 | Small provider, client and file-system fixes, each additive (D20). |
 | EDITOR-225 to EDITOR-229, KEYS-36 | Folding, overview, Markdown, merge and snippet comforts and the key binding editor control; each adds to the editor or the toolkit without a break (D20). |
 | The measurement entries of phase 8 | Each names an additive fix and keeps its gate in its entry (D5, D20). |
 | REPO-43 | The macOS and X11 runs of the menus, the login shell and the window helpers, which wait for a Mac (D20). |
 | D15 | Docking, Git, a terminal and multiple carets. |
 | D3 | The DAP family, as the headline of 1.1. |
 | V2-8, V2-10, PROVIDER-15 | Internal refactors that change nothing a host sees; any release can carry them. |
-| EDITOR-110 | Blocked until AvaloniaEdit exposes the completion tooltip. |
 | EDITOR-162 | Waits for a host whose review rows outgrow the viewport; the inline widget host of 6.30 and EDITOR-208 is its natural fix. |
 | IDEAS.md | The far-future possibilities. `BACKLOG.md` holds only work that is planned, of high value, or that a current host benefits from (owner rule of 2026-11-13); every other worthwhile entry is an idea there. |
 

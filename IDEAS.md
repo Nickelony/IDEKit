@@ -19,35 +19,6 @@ the additive form where one exists.
 
 ## Next candidates for the backlog
 
-### Highlight invisible and confusable characters
-Value 60
-
-Nothing looks for characters that make source read differently from how it compiles: bidirectional control
-characters (U+202A to U+202E and U+2066 to U+2069, the characters of the "Trojan Source" attack), zero-width and
-other invisible characters (U+200B, U+200C, U+200D, U+2060, and U+FEFF inside a line), a no-break space where a
-space was meant, and letters of another script that look like Latin ones. A scanner in `Nickelony.CodeKit.Editor`
-would return the ranges of a text with their kind, as `CommentOperations.EnumerateComments` returns comment
-spans, and a renderer per editor binding would draw a box or a replacement glyph over each range, with a hover
-that names the code point. Options enable each kind on its own and can leave out comments or strings. Confusable
-detection needs a table from letters to the Latin letters they imitate, which the package would carry as data
-from the Unicode confusables list. Seen in Visual Studio Code, GitHub and Rider.
-
-### Import a Visual Studio Code color theme
-Value 60
-
-A host builds each theme by hand: `TextMateTokenTheme` takes its rules in code (scope, foreground, font style),
-and the sample derives its editor colors, popup colors and Markdown colors from one palette record. No code reads
-a theme file, so a host cannot offer the themes people already have. A Visual Studio Code theme is one JSON file
-with comments, an optional `include` of a base theme, and the maps `colors` (workbench and editor keys such as
-`editor.background` and `editor.selectionBackground`), `tokenColors` (TextMate scope selectors with `foreground`
-and `fontStyle`) and `semanticTokenColors`. A loader in a new neutral package, `Nickelony.CodeKit.Themes`, would
-read the file, resolve the include, and return a `TextMateTokenTheme` for the token colors, a style set for the
-semantic tokens that a host gives its `ISemanticTokenStyleResolver`, and the editor colors mapped onto the
-theme resource keys of the editor surfaces, so `ThemeCatalog<TTheme>` lists imported themes beside built-in
-ones. A key with no counterpart is ignored and logged once for the file, and a malformed file fails with the
-position of the error. The mapping of `colors` needs the keys that the editor surfaces define. Seen in Visual
-Studio Code, Zed, Sublime Text and Fleet.
-
 ### Local history of every saved and outside-changed version of a file
 Value 58
 
