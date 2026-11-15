@@ -207,8 +207,17 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 
 	public void Dispose() => _recorder?.Forget(this);
 
-	private IUndoEntry TextEntry =>
-		_textEntry ??= _histories.CreateTextEntry(documentUri: (DocumentUri)_history.Key, Description, textBefore: _before.Text, textAfter: _after.Text);
+	private IUndoEntry TextEntry => _textEntry ??= _histories.CreateTextEntry(documentUri: (DocumentUri)_history.Key, Description, textBefore: _before.Text, textAfter: AfterText);
+
+	// A merge that runs on the thread of a record that waited for a run changes the text after the entry, so the text is read under the lock.
+	private string AfterText
+	{
+		get
+		{
+			lock (_gate)
+				return _after.Text;
+		}
+	}
 
 	/// <summary>
 	/// Finds the recorder when the engine can still play the groups of this entry: it lives and serves the stack the entry was recorded in.

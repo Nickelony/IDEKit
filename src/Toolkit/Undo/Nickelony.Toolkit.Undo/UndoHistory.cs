@@ -199,8 +199,9 @@ public sealed class UndoHistory
 	/// Forgets the entries that sit on this history alone and keeps the spanning ones, as a host does when the last view of a document closes.
 	/// </summary>
 	/// <remarks>
-	/// The entries of the undo list and the redo list that no other history shares are disposed. The saved point is lost, because the states
-	/// between the entries that stay are gone, and the newest entry is sealed.
+	/// The entries of the undo list and the redo list that no other history shares are disposed. The document keeps its state, so a history
+	/// that is at its saved point stays there, and any other history loses the point, because the states between the entries that stay are gone.
+	/// The newest entry is sealed.
 	/// </remarks>
 	public void ClearOwnEntries() => _tracker.Submit([this], ClearOwnLocked);
 
@@ -357,8 +358,9 @@ public sealed class UndoHistory
 
 		CanMerge = false;
 
-		_current = _tracker.NextRevisionLocked();
-		_saved = null;
+		// The document keeps its state, so the revision stays, and the saved point survives only while the history is at it.
+		if (_saved != _current)
+			_saved = null;
 
 		changes.MarkChanged(this);
 	}

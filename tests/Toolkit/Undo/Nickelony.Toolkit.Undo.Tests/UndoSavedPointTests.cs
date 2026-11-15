@@ -25,6 +25,60 @@ public sealed class UndoSavedPointTests
 	}
 
 	[TestMethod]
+	public async Task ClearOwnEntries_KeepsTheSavedPointOfAHistoryThatIsAtIt_AndAnUndoAndARedoReturnToIt()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(new RecordingUndoEntry("change a"));
+			b.Record(new RecordingUndoEntry("change b"));
+		}
+
+		a.ClearOwnEntries();
+		a.MarkSaved();
+
+		Assert.IsFalse(a.HasUnsavedChanges);
+
+		_ = await a.UndoAsync();
+
+		Assert.IsTrue(a.HasUnsavedChanges);
+
+		_ = await a.RedoAsync();
+
+		Assert.IsFalse(a.HasUnsavedChanges, "The redo returned to the state that was saved.");
+	}
+
+	[TestMethod]
+	public void ClearOwnEntries_KeepsTheSavedPointWhileTheHistoryIsAtItAndDropsItOtherwise()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(new RecordingUndoEntry("change a"));
+			b.Record(new RecordingUndoEntry("change b"));
+		}
+
+		a.Record(new RecordingUndoEntry("Typing"));
+		a.MarkSaved();
+		a.ClearOwnEntries();
+
+		Assert.IsFalse(a.HasUnsavedChanges, "The document kept its text, so it still is the saved one.");
+
+		a.Record(new RecordingUndoEntry("More typing"));
+		a.ClearOwnEntries();
+
+		Assert.IsTrue(a.HasUnsavedChanges, "The history was past its saved point when the entries went.");
+	}
+
+	[TestMethod]
 	public async Task UndoBackToTheSavedEntry_ReportsNoUnsavedChanges_AndARedoPastItReportsSome()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");

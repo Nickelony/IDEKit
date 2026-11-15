@@ -258,7 +258,11 @@ undo and a redo move it to the revision before or after the entry, so an undo ba
 unsaved changes.
 
 - **A new history starts at its saved point**, because the host opens a document in the state it read. A host
-  whose document has no file yet calls `MarkUnsaved()`.
+  whose document has no file yet calls `MarkUnsaved()`, and the history tracker does it for the history of a document
+  that has no file.
+- **Clearing the entries of one history keeps the point where the history is at it.** `ClearOwnEntries()` changes no
+  text, so the revision stays. The point survives when the history is at it, and any other history loses it, because
+  the states between the entries that stay are gone.
 - **A barrier loses the point, and so does a change that leaves the state without a path.** A barrier moves the
   history to a revision of its own. An eviction of the entry that follows the saved state and a record that clears
   the redo list that holds it leave the state unreachable, so `HasUnsavedChanges` stays `true` until the next

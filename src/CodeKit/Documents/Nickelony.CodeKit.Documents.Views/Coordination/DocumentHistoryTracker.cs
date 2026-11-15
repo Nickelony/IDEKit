@@ -76,12 +76,20 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+	/// <remarks>
+	/// The history of a document that has no file starts with no saved point, so it reports unsaved changes until the document is saved.
+	/// </remarks>
 	public UndoHistory GetHistory(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
+		bool exists = Tracker.TryGetHistory(documentUri, out _);
 		UndoHistory history = Tracker.GetOrCreateHistory(documentUri, _historyOptions);
+
+		// A document with no file has no saved state to return to, so its history starts with no saved point.
+		if (!exists && documentUri.LocalPath is null)
+			history.MarkUnsaved();
 
 		lock (_syncRoot)
 			_ = _known.Add(history);

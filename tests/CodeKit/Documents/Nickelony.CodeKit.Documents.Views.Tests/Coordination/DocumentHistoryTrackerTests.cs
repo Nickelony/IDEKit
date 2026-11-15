@@ -35,6 +35,28 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
+	public async Task TheHistoryOfAnUntitledDocument_StartsWithNoSavedPointAndAFileKeepsItsOwn()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentUri untitled = host.Store.CreateUntitled("text", s_openOptions).Snapshot!.DocumentUri;
+
+		UndoHistory untitledHistory = histories.GetHistory(untitled);
+		UndoHistory fileHistory = histories.GetHistory(DocumentUri.FromLocalPath(host.DocumentPath));
+
+		Assert.IsTrue(untitledHistory.HasUnsavedChanges);
+		Assert.IsFalse(fileHistory.HasUnsavedChanges);
+
+		Assert.AreSame(untitledHistory, histories.GetHistory(untitled));
+		Assert.IsTrue(untitledHistory.HasUnsavedChanges);
+
+		untitledHistory.MarkSaved();
+
+		Assert.IsFalse(histories.GetHistory(untitled).HasUnsavedChanges, "A later lookup does not forget the point that a save marked.");
+	}
+
+	[TestMethod]
 	public async Task OpeningADocument_CreatesItsHistoryInTheTracker()
 	{
 		await using var host = new CoordinatorTestHost();
