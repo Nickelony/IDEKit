@@ -65,6 +65,7 @@ and the executor writes the design into the guide that owns the topic.
 | D20 | The additive features leave 1.0 for the backlog: 2.12, 2.13, the open half of 2.7, 4.23, 4.26 to 4.28, 5.15, 6.31 and the measurements of phase 8; 4.24 and the caret and wheel of 6.35 become ideas; 6.22, 6.25 and 6.26 are ticked with their macOS and X11 runs in REPO-43. 4.29 and 4.30 stay. | Each moved item adds public surface in an additive form or fixes behavior without a break, so a minor release carries it; 1.0 keeps the breaking changes, the lookless work, the editing and language comforts a host meets every day, and the release work (owner decision of 2026-11-14). |
 | D21 | THEMING-4, THEMING-7, V2-3, V2-7 and the whole of UNDO-1 land at the start of phase 9, before its review (owner decision of 2026-11-14). | Each changes a published member, so after 1.0 it waits for a major version: the key renames break host themes, COLOR-1 needs the neutral color type, and the undo history replaces two public undo models (the tree list's `UndoHistory` and `WorkspaceEditHistory`) and renames the command runner's `UndoScopeFactory` to `UndoGroupFactory`, which stays as the seam. |
 | D22 | EDITOR-110, KEYS-37, EDITOR-206, WS-68, EDITOR-233, THEMING-8, EDITOR-214, THEMING-6, INTEL-53, WINDOW-1, WS-67, MSGBOX-3, COLOR-1, DOCKING-1, TREELIST-14, TREELIST-15, V2-12 and V2-13 land in phase 9 before its review; CONTROLS-3 leaves the plan; AvalonDock 5.0.2 is allowed now, before it is two weeks old (owner decisions of 2026-11-15). | EDITOR-110 replaces a published hook typed to the completion window of AvaloniaEdit, KEYS-37 changes what a key stroke is, and TREELIST-14 proves that the solution view of TREELIST-13 can come later without a break. The others are what a host meets first: Tomb Editor waits on WS-68, WINDOW-1, MSGBOX-3, COLOR-1 and DOCKING-1, and a user of a modern editor expects the jump history, the transforms, the character marks and imported themes. TombIDE hides entries that the globs of the file tree cannot express (TREELIST-15), and the drag and drop and color packages take names that hide no engine type (V2-12, V2-13). `Nickelony.Toolkit.SpacedPanels.Wpf` keeps a name that says what it holds, and the input controls of CONTROLS-1 ship later as packages named for what a reader looks for. |
+| D23 | The regional reviewers of 9.1 also compare each area with the products and libraries that lead it, and 9.4 reads the public surface with a reviewer per family and a cross-cutting one; both act on High and Medium findings, on a Low only when it is cheap hygiene, and on a rename or move only when the gain is objective (owner decision of 2026-11-15). | The owner wants best-in-class implementations and a library set that a newcomer navigates at a glance. A comparison names where an area falls short of the documented behavior of the products that lead it, which is a finding, and where it does better, which the package readme can say. One reviewer cannot read the whole public surface closely, and consistency across the families needs a reader of its own. A finding that rests on taste, which another reviewer could reverse, is rejected with its reason; churn is accepted when the improvement is clear and objective, such as a name that misleads, one concept with two words, or a type in a namespace that does not hold its kind. |
 
 ## 4. Phases
 
@@ -1048,22 +1049,30 @@ renamed or moved public member joins the break list of 10.4.
   `Nickelony.Toolkit.Colors` becomes `Nickelony.Toolkit.ColorSpaces`, after the lanes of 9.10, 9.14, 9.21 and
   9.23 merge and before 9.15 and 9.22 start.
 - [ ] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
-  Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up.
+  Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
+  regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
+  Code, Rider and Visual Studio for the editor and the language features, and the established library of each
+  Toolkit area, from their documented behavior and source, and marks each area below standard, standard or
+  better (D23). A "below" is a finding; a "better" is recorded for the readme of its package. The fixes follow
+  the severity rule of D23.
 - [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
 - [ ] **9.3** Phase gate.
-- [ ] **9.4 new** A public API skeleton sweep (owner decision of 2026-11-13). One Opus reviewer reads the
-  whole public surface as a newcomer would: every package, namespace and public type. It checks that each file
-  sits in the project and namespace whose name says what it holds, that a namespace holds what its name
-  promises and nothing else, that a type's name says what the type is, and that logic in an existing class
-  that serves another concern would read better extracted, or moved to the package that owns that concern. It
-  proposes a move, a rename or an extraction only where the gain in clarity or separation of concerns is real
-  and lasting, and states for each the cost in churn (files, baselines, docs, tomb-gate4 breaks) against the
-  gain, so no finding is churn with little benefit. It also ranks the candidates for extraction into a package
-  of their own, the entries of D4 included, by the gain in separation of concerns against the churn, and the
-  owner picks which land before 1.0. It runs beside the reviewers of 9.1, once phases 3 to 7 are merged, and
-  its accepted findings join the fix plan of 9.1, before the documentation pass of phase 10. Done when each
-  finding is accepted, rejected with a reason, or answered by the owner, and the accepted ones are merged with
-  their baselines and docs.
+- [ ] **9.4 new** A public API skeleton sweep (owner decisions of 2026-11-13 and D23). An Opus reviewer per
+  family (CodeKit, Lsp, Toolkit) reads the public surface of its family as a newcomer would: every package,
+  namespace and public type. It checks that each file sits in the project and namespace whose name says what
+  it holds, that a namespace holds what its name promises and nothing else, that a type's name says what the
+  type is, and that logic in an existing class that serves another concern would read better extracted, or
+  moved to the package that owns that concern. It proposes a move, a rename or an extraction only where the
+  gain in clarity or separation of concerns is real and lasting, and states for each the cost in churn (files,
+  baselines, docs, tomb-gate4 breaks) against the gain, so no finding is churn with little benefit. It also
+  ranks the candidates for extraction into a package of their own, the entries of D4 included, by the gain in
+  separation of concerns against the churn, and the owner picks which land before 1.0. It runs beside the
+  reviewers of 9.1, once phases 3 to 7 are merged, and its accepted findings join the fix plan of 9.1, before
+  the documentation pass of phase 10. Done when each finding is accepted, rejected with a reason, or answered
+  by the owner, and the accepted ones are merged with their baselines and docs. A cross-cutting Opus reviewer
+  checks the consistency across the families: one word per concept in the names of projects, namespaces, types
+  and members, one pattern for the engine halves, and the vocabulary guard and CONVENTIONS against the names
+  in use. Findings follow the severity rule of D23.
 
 ### Phase 10 - Documentation and release
 
