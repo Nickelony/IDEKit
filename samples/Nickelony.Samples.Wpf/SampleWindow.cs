@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
@@ -1278,9 +1279,32 @@ internal sealed class SampleWindow : Window
 		file.Items.Add(new Separator());
 		file.Items.Add(exit);
 
-		_ = menu.Items.Add(CreateLayoutMenu());
+		KeepLast(menu, CreateLayoutMenu());
 
 		return menu;
+	}
+
+	// The surface fills the menu bar again when the catalog changes, so the menu that only this window has is put after the menus of the surface each time.
+	private static void KeepLast(Menu menu, MenuItem item)
+	{
+		bool isMoving = false;
+
+		void Put()
+		{
+			if (isMoving || (menu.Items.Count > 0 && ReferenceEquals(menu.Items[^1], item)))
+				return;
+
+			isMoving = true;
+
+			menu.Items.Remove(item);
+			_ = menu.Items.Add(item);
+
+			isMoving = false;
+		}
+
+		((INotifyCollectionChanged)menu.Items).CollectionChanged += (_, _) => Put();
+
+		Put();
 	}
 
 	/// <summary>The saved layouts and the commands that save, switch and delete them, which the window lists each time the menu opens.</summary>
