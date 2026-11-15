@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Element = System.Windows.FrameworkElement;
@@ -21,6 +22,21 @@ internal static class TreeListSeam
 	private const string PreferredDropEffectFormat = "Preferred DropEffect";
 
 	internal static void SetToolTip(Element element, string? text) => element.ToolTip = text;
+
+	// Shows a text with the runs of its matched characters bold, or as plain text when no run is bold.
+	internal static void SetRuns(TextBlock block, string text, IReadOnlyList<(string Text, bool IsBold)> runs)
+	{
+		block.Inlines.Clear();
+
+		if (!runs.Any(run => run.IsBold))
+		{
+			block.Text = text;
+			return;
+		}
+
+		foreach ((string runText, bool isBold) in runs)
+			block.Inlines.Add(new Run(runText) { FontWeight = isBold ? FontWeights.Bold : FontWeights.Normal });
+	}
 
 	internal static double GetWidth(Element element) => element.ActualWidth;
 

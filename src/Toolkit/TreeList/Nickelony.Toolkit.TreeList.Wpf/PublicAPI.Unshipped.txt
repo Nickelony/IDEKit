@@ -60,3 +60,6 @@ static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.HasEditWarningProper
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.HasNoMatchesProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.IndentWidthProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.RowHeightProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.DecorationKindProperty -> System.Windows.DependencyProperty!
+static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementForegroundDimmed.get -> System.Windows.ComponentResourceKey!
+Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.DecorationKind.get -> Nickelony.Toolkit.TreeList.TreeListDecorationKind

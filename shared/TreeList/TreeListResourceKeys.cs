@@ -56,9 +56,13 @@ public static class TreeListResourceKeys
 	/// <summary>The text of a row.</summary>
 	public static ResourceKey TreeListRowElementForeground { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementForeground));
 
-	/// <summary>The text of a loading row, a message and a read-only row, and the expander of every row.</summary>
+	/// <summary>The text of a loading row and a message, and the expander of every row.</summary>
 	public static ResourceKey TreeListRowElementMutedForeground { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementMutedForeground));
+
+	/// <summary>The text of a row whose decoration is dimmed, which is a row that a filter marks instead of hiding it.</summary>
+	public static ResourceKey TreeListRowElementForegroundDimmed { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementForegroundDimmed));
 
 	/// <summary>The outline of a row that is not the focused one.</summary>
 	public static ResourceKey TreeListRowElementBorderBrush { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderBrush));

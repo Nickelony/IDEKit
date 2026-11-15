@@ -12,6 +12,13 @@ public sealed partial class TreeListRowElement : Control
 	private static readonly DependencyPropertyKey s_isMutedKey = RegisterState(nameof(IsMuted));
 	private static readonly DependencyPropertyKey s_isReadOnlyKey = RegisterState(nameof(IsReadOnly));
 
+	private static readonly DependencyPropertyKey s_decorationKindKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(DecorationKind),
+		propertyType: typeof(TreeListDecorationKind),
+		ownerType: typeof(TreeListRowElement),
+		typeMetadata: new FrameworkPropertyMetadata(TreeListDecorationKind.None)
+	);
+
 	/// <summary>Identifies the <see cref="IsSelected"/> dependency property.</summary>
 	public static readonly DependencyProperty IsSelectedProperty = s_isSelectedKey.DependencyProperty;
 
@@ -26,6 +33,9 @@ public sealed partial class TreeListRowElement : Control
 
 	/// <summary>Identifies the <see cref="IsReadOnly"/> dependency property.</summary>
 	public static readonly DependencyProperty IsReadOnlyProperty = s_isReadOnlyKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="DecorationKind"/> dependency property.</summary>
+	public static readonly DependencyProperty DecorationKindProperty = s_decorationKindKey.DependencyProperty;
 
 	private bool _isFocusAnnounced;
 
@@ -69,6 +79,13 @@ public sealed partial class TreeListRowElement : Control
 		private set => SetValue(s_isReadOnlyKey, value);
 	}
 
+	/// <summary>What the decoration of the row makes of it, such as <see cref="TreeListDecorationKind.Dimmed"/>; the list sets it.</summary>
+	public TreeListDecorationKind DecorationKind
+	{
+		get => (TreeListDecorationKind)GetValue(DecorationKindProperty);
+		private set => SetValue(s_decorationKindKey, value);
+	}
+
 	/// <inheritdoc/>
 	public override void OnApplyTemplate()
 	{
@@ -78,7 +95,8 @@ public sealed partial class TreeListRowElement : Control
 			indent: GetTemplateChild(IndentPartName) as Border,
 			expander: GetTemplateChild(ExpanderPartName) as TextBlock,
 			icon: GetTemplateChild(IconPartName) as ContentPresenter,
-			label: GetTemplateChild(LabelPartName) as StackPanel
+			label: GetTemplateChild(LabelPartName) as StackPanel,
+			badge: GetTemplateChild(BadgePartName) as TextBlock
 		);
 	}
 

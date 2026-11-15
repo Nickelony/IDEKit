@@ -1,5 +1,7 @@
+using Nickelony.Toolkit.FuzzyMatching;
 #if AVALONIA
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Nickelony.Toolkit.Theming.Avalonia;
@@ -11,6 +13,7 @@ namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 #else
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using TestHost = Nickelony.Testing.WpfToolkitTestHost;
@@ -111,6 +114,7 @@ public sealed class TreeListRowElementTests
 	{
 		AssertValue(TreeListResourceKeys.TreeListRowElementForeground, "Dark", Color.FromRgb(0xD4, 0xD4, 0xD4));
 		AssertValue(TreeListResourceKeys.TreeListRowElementMutedForeground, "Dark", Color.FromRgb(0x8C, 0x8C, 0x8C));
+		AssertValue(TreeListResourceKeys.TreeListRowElementForegroundDimmed, "Dark", Color.FromRgb(0x8C, 0x8C, 0x8C));
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelected, "Dark", Color.FromRgb(0x09, 0x4F, 0x8B));
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive, "Dark", Color.FromRgb(0x3A, 0x3D, 0x41));
 		AssertValue(TreeListResourceKeys.TreeListRowElementBorderBrushCurrent, "Dark", Color.FromRgb(0x00, 0x7F, 0xD4));
@@ -131,6 +135,7 @@ public sealed class TreeListRowElementTests
 #else
 		AssertValue(TreeListResourceKeys.TreeListRowElementForeground, "Classic", SystemColors.WindowTextColor);
 		AssertValue(TreeListResourceKeys.TreeListRowElementMutedForeground, "Classic", SystemColors.GrayTextColor);
+		AssertValue(TreeListResourceKeys.TreeListRowElementForegroundDimmed, "Classic", SystemColors.GrayTextColor);
 		AssertValue(TreeListResourceKeys.TreeListRowElementBackgroundSelected, "Classic", SystemColors.HighlightColor);
 		AssertValue(TreeListResourceKeys.TreeListRowElementForegroundSelected, "Classic", SystemColors.HighlightTextColor);
 		AssertValue(TreeListResourceKeys.TreeListViewBackground, "Classic", SystemColors.WindowColor);
@@ -253,6 +258,96 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
+	public void ADimmedRow_TakesTheDimmedForeground_AndASelectedOneKeepsTheSelectionColors()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item() with { Decoration = TreeListDecoration.Dimmed }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+
+		Assert.AreEqual(TreeListDecorationKind.Dimmed, row.DecorationKind);
+		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.Foreground));
+		Assert.IsFalse(row.IsReadOnly);
+		Assert.IsFalse(IsItalic(row));
+
+		row.Bind(row: Item(isSelected: true) with { Decoration = TreeListDecoration.Dimmed }, layout: s_layout, listHasFocus: true, iconGlyph: string.Empty);
+
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.Foreground));
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+
+		Assert.AreEqual(TreeListDecorationKind.None, row.DecorationKind);
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(row.Foreground));
+	}
+
+	[TestMethod]
+	public void TheBadgeOfADecoration_ShowsInItsPart_AndTheTooltipJoinsTheOneOfTheItem()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		Assert.IsNotNull(row.BadgePart);
+
+		row.Bind(
+			row: Item() with { Descriptor = new TreeListItemDescriptor("file.cs") { Tooltip = "work/file.cs" }, Decoration = new TreeListDecoration { Badge = "M", Tooltip = "Modified" } },
+			layout: s_layout,
+			listHasFocus: false,
+			iconGlyph: string.Empty
+		);
+
+		Assert.AreEqual("M", row.BadgePart!.Text);
+		Assert.IsTrue(IsShown(row.BadgePart));
+		Assert.AreEqual("work/file.cs" + Environment.NewLine + "Modified", TooltipOf(row));
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+
+		Assert.IsFalse(IsShown(row.BadgePart));
+		Assert.IsNull(TooltipOf(row));
+	}
+
+	[TestMethod]
+	public void TheCharactersTheFilterMatched_ShowAsBoldRunsAndAnUnmatchedRowShowsPlainText()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item("file.cs") with { MatchRanges = [new MatchRange(0, 1), new MatchRange(5, 2)] }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+
+		Assert.AreSequenceEqual([("f", true), ("ile.", false), ("cs", true)], RunsOf((TextBlock)row.LabelPart!.Children[0]));
+
+		row.Bind(row: Item("file.cs"), layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+
+		Assert.AreEqual("file.cs", ((TextBlock)row.LabelPart!.Children[0]).Text);
+		Assert.AreSequenceEqual([("file.cs", false)], RunsOf((TextBlock)row.LabelPart.Children[0]));
+	}
+
+	[TestMethod]
+	public void ARangeOfACompactLabel_LandsOnTheSegmentsItCovers()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		// The label is src/main/java, and the range covers "c/ma" and so the end of one segment, the slash and the start of the next.
+		TreeListItemDescriptor descriptor = new("src/main/java") { Segments = ["src", "main", "java"] };
+
+		row.Bind(row: Item() with { Descriptor = descriptor, MatchRanges = [new MatchRange(2, 4)] }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+
+		TextBlock[] blocks = [.. row.LabelPart!.Children.Cast<TextBlock>()];
+
+		Assert.AreSequenceEqual([("sr", false), ("c", true)], RunsOf(blocks[0]));
+		Assert.AreSequenceEqual([("ma", true), ("in", false)], RunsOf(blocks[2]));
+		Assert.AreSequenceEqual([("java", false)], RunsOf(blocks[4]));
+	}
+
+	[TestMethod]
 	public void AListOfAnyLength_AppliesATemplateOnceForEachRealizedSlot_AndScrollingAppliesNone()
 	{
 		using ViewTestHost shortList = new(Flat(40));
@@ -292,6 +387,39 @@ public sealed class TreeListRowElementTests
 
 		Assert.AreEqual(expected, ColorOf((Brush?)new ResourceDictionary { Source = address }[key]));
 #endif // AVALONIA
+	}
+
+	private static bool IsShown(TextBlock block)
+	{
+#if AVALONIA
+		return block.IsVisible;
+#else
+		return block.Visibility == Visibility.Visible;
+#endif // AVALONIA
+	}
+
+	private static string? TooltipOf(TreeListRowElement row)
+	{
+#if AVALONIA
+		return ToolTip.GetTip(row) as string;
+#else
+		return row.ToolTip as string;
+#endif // AVALONIA
+	}
+
+	// The text of a block cut into the runs it shows, each marked bold or not.
+	private static (string Text, bool IsBold)[] RunsOf(TextBlock block)
+	{
+		if (block.Inlines is not { Count: > 0 } inlines)
+			return [(block.Text ?? string.Empty, false)];
+
+#if AVALONIA
+		FontWeight bold = FontWeight.Bold;
+#else
+		FontWeight bold = FontWeights.Bold;
+#endif // AVALONIA
+
+		return [.. inlines.OfType<Run>().Select(run => (run.Text ?? string.Empty, run.FontWeight == bold))];
 	}
 
 	private static bool IsItalic(TreeListRowElement row)

@@ -24,12 +24,14 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </para>
 /// <para>
 /// The default template names these parts: <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a text block), <c>PART_Icon</c> (a content presenter
-/// whose content is the glyph text) and <c>PART_Label</c> (a stack panel that the element fills with one text block for each segment of the label).
-/// A template that lacks a part leaves what the part shows out.
+/// whose content is the glyph text), <c>PART_Label</c> (a stack panel that the element fills with one text block for each segment of the label,
+/// whose matched characters are bold runs) and <c>PART_Badge</c> (a text block that shows the badge of the decoration of the row, and is collapsed
+/// while it has none). A template that lacks a part leaves what the part shows out.
 /// </para>
 /// <para>
 /// The row is described by states: WPF templates trigger on the properties, and Avalonia themes
-/// select the pseudo-classes <c>:selected</c>, <c>:selection-active</c>, <c>:current</c>, <c>:muted</c> and <c>:read-only</c>. A look is a key
+/// select the pseudo-classes <c>:selected</c>, <c>:selection-active</c>, <c>:current</c>, <c>:muted</c>, <c>:read-only</c> and one for the kind
+/// of the decoration of the row, such as <c>:dimmed</c>, which WPF templates read from <c>DecorationKind</c>. A look is a key
 /// of <see cref="TreeListResourceKeys"/> or a standard property of the control.
 /// </para>
 /// </remarks>
@@ -39,6 +41,7 @@ public sealed partial class TreeListRowElement
 	internal const string ExpanderPartName = "PART_Expander";
 	internal const string IconPartName = "PART_Icon";
 	internal const string LabelPartName = "PART_Label";
+	internal const string BadgePartName = "PART_Badge";
 
 	internal const double ExpanderWidth = 16.0;
 	internal const double IconWidth = 20.0;
@@ -53,6 +56,7 @@ public sealed partial class TreeListRowElement
 	private ContentPresenter? _icon;
 
 	private StackPanel? _label;
+	private TextBlock? _badge;
 
 	private TreeListRow? _row;
 	private TreeListViewLayout _layout;
@@ -79,6 +83,8 @@ public sealed partial class TreeListRowElement
 
 	internal StackPanel? LabelPart => _label;
 
+	internal TextBlock? BadgePart => _badge;
+
 	/// <summary>The number of times the template of this element was applied, which stays at one while the list recycles the element.</summary>
 	internal int TemplateApplyCount { get; private set; }
 
@@ -99,11 +105,12 @@ public sealed partial class TreeListRowElement
 		IsCurrent = row.IsFocused && listHasFocus;
 		IsMuted = row.Kind != TreeListRowKind.Item;
 		IsReadOnly = row.Descriptor.IsReadOnly;
+		DecorationKind = row.Decoration?.Kind ?? TreeListDecorationKind.None;
 
 		_layout = layout;
 		_iconGlyph = iconGlyph;
 
-		TreeListSeam.SetToolTip(this, row.Descriptor.Tooltip);
+		TreeListSeam.SetToolTip(this, JoinTooltips(row.Descriptor.Tooltip, row.Decoration?.Tooltip));
 		SetRow(row, listHasFocus);
 		ShowRow();
 	}
@@ -147,12 +154,13 @@ public sealed partial class TreeListRowElement
 		return row.Descriptor.Segments.Count - 1;
 	}
 
-	private void AttachParts(Border? indent, TextBlock? expander, ContentPresenter? icon, StackPanel? label)
+	private void AttachParts(Border? indent, TextBlock? expander, ContentPresenter? icon, StackPanel? label, TextBlock? badge)
 	{
 		_indent = indent;
 		_expander = expander;
 		_icon = icon;
 		_label = label;
+		_badge = badge;
 
 		if (_expander is not null)
 			_expander.Width = ExpanderWidth;
@@ -181,6 +189,14 @@ public sealed partial class TreeListRowElement
 
 		if (_label is not null)
 			ShowLabel(_label, row);
+
+		if (_badge is not null)
+		{
+			string badge = row.Decoration?.Badge ?? string.Empty;
+
+			_badge.Text = badge;
+			TreeListSeam.SetVisible(_badge, badge.Length > 0);
+		}
 	}
 
 	private static void ShowLabel(StackPanel label, TreeListRow row)
@@ -194,7 +210,52 @@ public sealed partial class TreeListRowElement
 		while (label.Children.Count > needed)
 			label.Children.RemoveAt(label.Children.Count - 1);
 
+		// The ranges are those of the joined label, so each segment reads the part that lies over it, after the slashes of the segments before.
+		int offset = 0;
+
 		for (int index = 0; index < needed; index++)
-			((TextBlock)label.Children[index]).Text = index % 2 == 0 ? segments[index / 2] : "/";
+		{
+			var block = (TextBlock)label.Children[index];
+
+			if (index % 2 != 0)
+			{
+				TreeListSeam.SetRuns(block, "/", [("/", false)]);
+				continue;
+			}
+
+			string text = segments[index / 2];
+
+			TreeListSeam.SetRuns(block, text, HighlightSplitter.Split(text, GetRangesWithin(row.MatchRanges, offset, text.Length)));
+
+			offset += text.Length + 1;
+		}
+	}
+
+	// The ranges that touch a stretch of the label, moved so they start at the stretch.
+	private static IReadOnlyList<MatchRange> GetRangesWithin(IReadOnlyList<MatchRange> ranges, int offset, int length)
+	{
+		if (ranges.Count == 0)
+			return ranges;
+
+		List<MatchRange> within = [];
+
+		foreach (MatchRange range in ranges)
+		{
+			int start = Math.Max(range.Offset, offset);
+			int end = Math.Min(range.EndOffset, offset + length);
+
+			if (end > start)
+				within.Add(new MatchRange(start - offset, end - start));
+		}
+
+		return within;
+	}
+
+	private static string? JoinTooltips(string? item, string? decoration)
+	{
+		if (decoration is null)
+			return item;
+
+		return item is null ? decoration : item + Environment.NewLine + decoration;
 	}
 }

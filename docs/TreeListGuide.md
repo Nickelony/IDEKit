@@ -261,6 +261,12 @@ shared source, so both answer the same way. The view is a lookless control that 
 - **The filter box sits in the top right corner.** Control+F (Command+F on macOS in Avalonia) opens it, typing
   filters the rows, Enter hands the focus back to the list, and Escape closes it. The arrow and page keys still move
   through the rows it keeps.
+- **A row shows its decoration and its matched characters.** The matched characters of the label are bold, in the
+  substring and in the fuzzy mode, and a compact row shows the part of the range that lies over each segment. The kind of
+  the decoration of a row is a state of `TreeListRowElement`, the property `DecorationKind` in WPF and a pseudo-class such
+  as `:dimmed` in Avalonia, and its text color is a key of its own, `TreeListRowElementForegroundDimmed` for a dimmed
+  row. The badge shows in the part `PART_Badge` at the right edge, a template that lacks the part shows none, and the
+  tooltip of the decoration follows the tooltip of the item on a line of its own.
 - **An input method composition is left alone.** While an input method editor composes text in the box, the view
   validates nothing and passes Enter, Escape and F2 on to the editor, so the unfinished text neither commits nor
   cancels the rename. The name is validated once the composition ends.

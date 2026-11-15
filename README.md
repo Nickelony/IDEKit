@@ -397,8 +397,8 @@ Toolkit drag and drop packages:
 Toolkit tree list packages:
   Toolkit.TreeList                      -> Toolkit.AsyncCoordination, Toolkit.DragDrop, Toolkit.FuzzyMatching
   Toolkit.TreeList.Files                -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.FileEnumeration, Toolkit.FileWatching, Toolkit.LocalPaths
-  Toolkit.TreeList.Wpf                  -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.DragDrop.Wpf, Toolkit.Theming.Wpf (WPF)
-  Toolkit.TreeList.Avalonia             -> Toolkit.TreeList, Toolkit.DragDrop, Toolkit.DragDrop.Avalonia, Toolkit.Theming.Avalonia, Avalonia
+  Toolkit.TreeList.Wpf                  -> Toolkit.TreeList, Toolkit.FuzzyMatching, Toolkit.DragDrop, Toolkit.DragDrop.Wpf, Toolkit.Theming.Wpf (WPF)
+  Toolkit.TreeList.Avalonia             -> Toolkit.TreeList, Toolkit.FuzzyMatching, Toolkit.DragDrop, Toolkit.DragDrop.Avalonia, Toolkit.Theming.Avalonia, Avalonia
 
 Toolkit undo package:
   Toolkit.Undo                          -> Toolkit.AsyncCoordination (UI-framework-neutral)

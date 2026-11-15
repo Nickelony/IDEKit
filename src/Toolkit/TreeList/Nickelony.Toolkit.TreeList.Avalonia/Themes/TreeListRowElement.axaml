@@ -7,6 +7,7 @@
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="TreeListRowElementMutedForeground" Color="#767676" />
+			<SolidColorBrush x:Key="TreeListRowElementForegroundDimmed" Color="#767676" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#0078D4" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#E0E0E0" />
 			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#FFFFFF" />
@@ -16,6 +17,7 @@
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="TreeListRowElementMutedForeground" Color="#8C8C8C" />
+			<SolidColorBrush x:Key="TreeListRowElementForegroundDimmed" Color="#8C8C8C" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#094F8B" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#3A3D41" />
 			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#FFFFFF" />
@@ -25,6 +27,7 @@
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="TreeListRowElementMutedForeground" Color="#3FF23F" />
+			<SolidColorBrush x:Key="TreeListRowElementForegroundDimmed" Color="#3FF23F" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelected" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="TreeListRowElementBackgroundSelectedInactive" Color="#666666" />
 			<SolidColorBrush x:Key="TreeListRowElementForegroundSelected" Color="#000000" />
@@ -46,12 +49,15 @@
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-					<StackPanel Orientation="Horizontal">
-						<Border Name="PART_Indent" />
-						<TextBlock Name="PART_Expander" VerticalAlignment="Center" TextAlignment="Center" />
-						<ContentPresenter Name="PART_Icon" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-						<StackPanel Name="PART_Label" VerticalAlignment="Center" Orientation="Horizontal" />
-					</StackPanel>
+					<DockPanel LastChildFill="True">
+						<TextBlock Name="PART_Badge" Margin="8,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontWeight="SemiBold" />
+						<StackPanel Orientation="Horizontal">
+							<Border Name="PART_Indent" />
+							<TextBlock Name="PART_Expander" VerticalAlignment="Center" TextAlignment="Center" />
+							<ContentPresenter Name="PART_Icon" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+							<StackPanel Name="PART_Label" VerticalAlignment="Center" Orientation="Horizontal" />
+						</StackPanel>
+					</DockPanel>
 				</Border>
 			</ControlTemplate>
 		</Setter>
@@ -67,6 +73,10 @@
 
 		<Style Selector="^:read-only">
 			<Setter Property="FontStyle" Value="Italic" />
+		</Style>
+
+		<Style Selector="^:dimmed">
+			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementForegroundDimmed}" />
 		</Style>
 
 		<Style Selector="^:selected">

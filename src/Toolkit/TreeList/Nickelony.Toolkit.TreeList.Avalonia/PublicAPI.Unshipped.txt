@@ -56,3 +56,6 @@ static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.HasEditWarningP
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.HasNoMatchesProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IndentWidthProperty -> Avalonia.StyledProperty<double>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.RowHeightProperty -> Avalonia.StyledProperty<double>!
+static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.DecorationKindProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.TreeList.TreeListDecorationKind>!
+static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementForegroundDimmed.get -> string!
+Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.DecorationKind.get -> Nickelony.Toolkit.TreeList.TreeListDecorationKind

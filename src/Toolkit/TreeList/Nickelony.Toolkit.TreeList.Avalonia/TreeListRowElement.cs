@@ -24,6 +24,11 @@ public sealed partial class TreeListRowElement : TemplatedControl
 	/// <summary>Identifies the <see cref="IsReadOnly"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsReadOnlyProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsReadOnly));
 
+	/// <summary>Identifies the <see cref="DecorationKind"/> styled property.</summary>
+	public static readonly StyledProperty<TreeListDecorationKind> DecorationKindProperty = AvaloniaProperty.Register<TreeListRowElement, TreeListDecorationKind>(
+		nameof(DecorationKind)
+	);
+
 	static TreeListRowElement()
 	{
 		IsSelectedProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":selected", row.IsSelected));
@@ -31,6 +36,7 @@ public sealed partial class TreeListRowElement : TemplatedControl
 		IsCurrentProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":current", row.IsCurrent));
 		IsMutedProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":muted", row.IsMuted));
 		IsReadOnlyProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":read-only", row.IsReadOnly));
+		DecorationKindProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":dimmed", row.DecorationKind == TreeListDecorationKind.Dimmed));
 	}
 
 	internal TreeListRowElement(TreeListView view) => View = view;
@@ -70,6 +76,15 @@ public sealed partial class TreeListRowElement : TemplatedControl
 		private set => SetValue(IsReadOnlyProperty, value);
 	}
 
+	/// <summary>
+	/// What the decoration of the row makes of it; the list sets it, and a kind selects the pseudo-class of its name, such as <c>:dimmed</c>.
+	/// </summary>
+	public TreeListDecorationKind DecorationKind
+	{
+		get => GetValue(DecorationKindProperty);
+		private set => SetValue(DecorationKindProperty, value);
+	}
+
 	/// <inheritdoc/>
 	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
 	{
@@ -79,7 +94,8 @@ public sealed partial class TreeListRowElement : TemplatedControl
 			indent: e.NameScope.Find<Border>(IndentPartName),
 			expander: e.NameScope.Find<TextBlock>(ExpanderPartName),
 			icon: e.NameScope.Find<ContentPresenter>(IconPartName),
-			label: e.NameScope.Find<StackPanel>(LabelPartName)
+			label: e.NameScope.Find<StackPanel>(LabelPartName),
+			badge: e.NameScope.Find<TextBlock>(BadgePartName)
 		);
 	}
 

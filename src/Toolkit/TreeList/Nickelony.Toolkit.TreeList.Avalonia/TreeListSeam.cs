@@ -2,10 +2,12 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -29,6 +31,24 @@ internal static class TreeListSeam
 	private static readonly DataFormat<string> s_kdeCutSelection = DataFormat.CreateStringPlatformFormat("application/x-kde-cutselection");
 
 	internal static void SetToolTip(Element element, string? text) => ToolTip.SetTip(element, text);
+
+	// Shows a text with the runs of its matched characters bold, or as plain text when no run is bold.
+	internal static void SetRuns(TextBlock block, string text, IReadOnlyList<(string Text, bool IsBold)> runs)
+	{
+		block.Inlines?.Clear();
+
+		if (!runs.Any(run => run.IsBold))
+		{
+			block.Text = text;
+			return;
+		}
+
+		block.Text = null;
+		block.Inlines ??= [];
+
+		foreach ((string runText, bool isBold) in runs)
+			block.Inlines.Add(new Run(runText) { FontWeight = isBold ? FontWeight.Bold : FontWeight.Normal });
+	}
 
 	internal static double GetWidth(Element element) => element.Bounds.Width;
 

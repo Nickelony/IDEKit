@@ -161,7 +161,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.DragDrop", []),
 		("Toolkit.TreeList", ["Toolkit.AsyncCoordination", "Toolkit.DragDrop", "Toolkit.FuzzyMatching"]),
 		("Toolkit.DragDrop.{Engine}", ["Toolkit.DragDrop", "Toolkit.Theming.Avalonia"]),
-		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList", "Toolkit.DragDrop", "Toolkit.DragDrop.{Engine}", "Toolkit.Theming.{Engine}"]),
+		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList", "Toolkit.FuzzyMatching", "Toolkit.DragDrop", "Toolkit.DragDrop.{Engine}", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.DragDrop", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths"]),
 		("Toolkit.Theming", []),
 		("Toolkit.Theming.{Engine}", []),

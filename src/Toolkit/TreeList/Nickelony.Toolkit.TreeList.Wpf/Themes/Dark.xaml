@@ -20,6 +20,7 @@
 	<!-- TreeListRowElement -->
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementForeground}" Color="#D4D4D4" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementMutedForeground}" Color="#8C8C8C" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementForegroundDimmed}" Color="#8C8C8C" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}" Color="#094F8B" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive}" Color="#3A3D41" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}" Color="#FFFFFF" />
