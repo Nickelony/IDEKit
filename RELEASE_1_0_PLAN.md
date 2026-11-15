@@ -996,8 +996,9 @@ renamed or moved public member joins the break list of 10.4.
   `f481e4c63`, `ea519b316` (gate m79).
 - [x] **9.6 (V2-3)** `ArgbColor` moves to a new `Nickelony.Toolkit.Colors`, and `TextMate` and `Markdown` drop
   their reference to `Editor`. Status: `2f97e4b51` (gate m79).
-- [ ] **9.7 (V2-7)** `ThemeCatalog<T>` and `ThemeCatalogHooks` move to an engine-neutral
-  `Nickelony.Toolkit.Theming` in the folder of its `.Wpf` and `.Avalonia` halves.
+- [x] **9.7 (V2-7)** `ThemeCatalog<T>` and `ThemeCatalogHooks` move to an engine-neutral
+  `Nickelony.Toolkit.Theming` in the folder of its `.Wpf` and `.Avalonia` halves. Status: `4411a8fe7` (gate
+  m79).
 - [ ] **9.9 (UNDO-1)** The undo and redo history as a complete package. The design note comes first, and the
   owner reads it before any code; then `Nickelony.Toolkit.UndoHistory`, its `.Commands` bridge and the editor
   adapters, with the tree list and the workspace edit history moved onto it. The largest item of the phase: a
