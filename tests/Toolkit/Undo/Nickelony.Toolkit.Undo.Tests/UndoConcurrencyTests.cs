@@ -1,0 +1,326 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+[TestClass]
+public sealed class UndoConcurrencyTests
+{
+	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
+
+	[TestMethod]
+	public async Task UndoAsync_Twice_QueuesTheSecondRunBehindTheFirstOnOneHistory()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		List<string> log = [];
+		GatedUndoEntry gated = new("gated");
+
+		history.Record(new RecordingUndoEntry("older", log));
+		history.Record(gated);
+
+		Task<UndoResult> first = history.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		Task<UndoResult> second = history.UndoAsync().AsTask();
+
+		await Task.Delay(TestPolling.AbsenceWindow);
+
+		Assert.IsFalse(second.IsCompleted, "The second run waits for the run before it on the same history.");
+		CollectionAssert.DoesNotContain(log, "undo older");
+
+		gated.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await first.WaitAsync(s_timeout)).Outcome);
+
+		UndoResult secondResult = await second.WaitAsync(s_timeout);
+
+		Assert.AreEqual("older", secondResult.Description);
+		Assert.AreEqual(UndoOutcome.Applied, secondResult.Outcome);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OnTwoHistories_RunsBothAtOnce()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory explorer = tracker.CreateHistory("explorer");
+		UndoHistory document = tracker.CreateHistory("document");
+
+		GatedUndoEntry slow = new("slow explorer undo");
+		GatedUndoEntry typing = new("typing");
+
+		explorer.Record(slow);
+		document.Record(typing);
+
+		Task<UndoResult> first = explorer.UndoAsync().AsTask();
+		Task<UndoResult> second = document.UndoAsync().AsTask();
+
+		await Task.WhenAll(slow.UndoStarted, typing.UndoStarted).WaitAsync(s_timeout);
+
+		Assert.IsFalse(first.IsCompleted, "A slow undo of the explorer does not hold back the typing undo of a document.");
+
+		typing.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await second.WaitAsync(s_timeout)).Outcome);
+		Assert.IsFalse(first.IsCompleted);
+
+		slow.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await first.WaitAsync(s_timeout)).Outcome);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfTwoSpanningEntriesOverTheSameHistories_RunsInOrderWithoutADeadlock()
+	{
+		for (int round = 0; round < 40; round++)
+		{
+			UndoTracker tracker = new();
+
+			UndoHistory a = tracker.CreateHistory("a.lua");
+			UndoHistory b = tracker.CreateHistory("b.lua");
+
+			List<string> log = [];
+
+			RecordSpanningRename(tracker, a, b, log, name: "older");
+			RecordSpanningRename(tracker, a, b, log, name: "newer");
+
+			Task<UndoResult> fromA = Task.Run(() => a.UndoAsync().AsTask());
+			Task<UndoResult> fromB = Task.Run(() => b.UndoAsync().AsTask());
+
+			UndoResult[] results = await Task.WhenAll(fromA, fromB).WaitAsync(s_timeout);
+
+			Assert.IsTrue(results.All(result => result.Outcome == UndoOutcome.Applied), $"Round {round}: {string.Join(", ", results.Select(r => r.Outcome))}");
+			CollectionAssert.AreEquivalent(new[] { "newer", "older" }, results.Select(result => result.Description).ToArray());
+
+			Assert.IsFalse(a.CanUndo);
+			Assert.IsFalse(b.CanUndo);
+
+			int newer = log.IndexOf("undo newer b");
+			int older = log.IndexOf("undo older b");
+
+			Assert.IsTrue(newer >= 0 && older > newer, $"Round {round}: the newer entry runs first.");
+		}
+	}
+
+	[TestMethod]
+	public async Task Record_DuringAnUndo_IsHeldAndAppliedWhenTheRunEnds_SoTheRecordClearsTheRedoList()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		GatedUndoEntry gated = new("gated");
+		RecordingUndoEntry during = new("recorded during the run");
+
+		history.Record(gated);
+
+		Task<UndoResult> run = history.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		history.Record(during);
+
+		CollectionAssert.AreEqual(new[] { "gated" }, history.UndoDescriptions.ToArray(), "The list shows the change of the run first.");
+
+		gated.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await run.WaitAsync(s_timeout)).Outcome);
+
+		CollectionAssert.AreEqual(new[] { "recorded during the run" }, history.UndoDescriptions.ToArray());
+
+		Assert.IsFalse(history.CanRedo, "The undone entry would sit above a state that came after it, so the record dropped it.");
+		Assert.AreEqual(0, during.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task Record_DuringARedo_LeavesTheRedoneEntryBelowTheRecord()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		GatedUndoEntry gated = new("gated");
+
+		history.Record(gated);
+
+		Task<UndoResult> undo = history.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+		gated.ReleaseUndo();
+		await undo.WaitAsync(s_timeout);
+
+		Task<UndoResult> redo = history.RedoAsync().AsTask();
+		await gated.RedoStarted.WaitAsync(s_timeout);
+
+		history.Record(new RecordingUndoEntry("recorded during the redo"));
+
+		gated.ReleaseRedo();
+		Assert.AreEqual(UndoOutcome.Applied, (await redo.WaitAsync(s_timeout)).Outcome);
+
+		CollectionAssert.AreEqual(new[] { "recorded during the redo", "gated" }, history.UndoDescriptions.ToArray());
+		Assert.IsFalse(history.CanRedo);
+	}
+
+	[TestMethod]
+	public async Task RecordBarrier_DuringAnUndo_IsHeldUntilTheRunEnds()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		GatedUndoEntry gated = new("gated");
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(gated);
+
+		Task<UndoResult> run = history.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		history.RecordBarrier("a permanent delete");
+
+		Assert.IsTrue(history.CanUndo, "The barrier waits for the run, so the lists still show the older entry.");
+
+		gated.ReleaseUndo();
+		_ = await run.WaitAsync(s_timeout);
+
+		Assert.IsFalse(history.CanUndo);
+		Assert.IsFalse(history.CanRedo, "The barrier emptied the entry that the run moved.");
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAnEntryThatAwaitsOnAPoolThread_ContinuesAndCompletes()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		PoolThreadEntry entry = new();
+
+		history.Record(entry);
+
+		UndoResult result = await history.UndoAsync().AsTask().WaitAsync(s_timeout);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.AreNotEqual(0, entry.PoolThread, "The entry continued after its await on a pool thread.");
+		Assert.AreEqual("entry", history.NextRedoDescription);
+	}
+
+	[TestMethod]
+	public async Task Record_FromManyThreads_KeepsEveryEntry()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document", new UndoHistoryOptions { MaxDepth = 10_000 });
+
+		await Task.WhenAll(
+			Enumerable
+				.Range(0, 8)
+				.Select(worker =>
+					Task.Run(() =>
+					{
+						for (int index = 0; index < 250; index++)
+							history.Record(new RecordingUndoEntry($"{worker}-{index}"));
+					})
+				)
+		);
+
+		Assert.HasCount(2000, history.UndoDescriptions);
+	}
+
+	[TestMethod]
+	public async Task Changed_IsRaisedOutsideTheLockOfTheTracker()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		bool readFromAnotherThread = false;
+
+		history.Changed += (_, _) => readFromAnotherThread = Task.Run(() => history.CanUndo).Wait(s_timeout);
+
+		history.Record(new RecordingUndoEntry("a"));
+
+		Assert.IsTrue(readFromAnotherThread);
+		_ = await history.UndoAsync();
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_CanceledWhileItWaitsForTheLane_IsCanceledAndTheFirstRunCompletes()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		GatedUndoEntry gated = new("gated");
+
+		using CancellationTokenSource source = new();
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(gated);
+
+		Task<UndoResult> first = history.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		Task<UndoResult> second = history.UndoAsync(source.Token).AsTask();
+
+		await source.CancelAsync();
+
+		Assert.AreEqual(UndoOutcome.Canceled, (await second.WaitAsync(s_timeout)).Outcome);
+
+		gated.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await first.WaitAsync(s_timeout)).Outcome);
+		Assert.AreEqual("older", history.NextUndoDescription);
+	}
+
+	[TestMethod]
+	public async Task Group_DisposedDuringARun_CommitsWhenTheRunEnds()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		GatedUndoEntry gated = new("gated");
+
+		history.Record(gated);
+
+		Task<UndoResult> run = history.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		using (UndoGroup group = tracker.BeginGroup("Step"))
+			history.Record(new RecordingUndoEntry("child"), group);
+
+		CollectionAssert.AreEqual(new[] { "gated" }, history.UndoDescriptions.ToArray(), "The commit of the group waits for the run on its history.");
+
+		gated.ReleaseUndo();
+		_ = await run.WaitAsync(s_timeout);
+
+		CollectionAssert.AreEqual(new[] { "Step" }, history.UndoDescriptions.ToArray());
+		Assert.IsFalse(history.CanRedo, "The commit cleared the redo list that held the undone entry.");
+	}
+
+	[TestMethod]
+	public async Task RemoveHistory_DuringAnUndo_WaitsForTheRunAndThenDisposesTheMovedEntry()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		GatedUndoEntry gated = new("gated");
+
+		history.Record(gated);
+
+		Task<UndoResult> run = history.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		tracker.RemoveHistory("document");
+
+		Assert.IsTrue(tracker.TryGetHistory("document", out _), "The removal waits for the run.");
+
+		gated.ReleaseUndo();
+		_ = await run.WaitAsync(s_timeout);
+
+		Assert.IsFalse(tracker.TryGetHistory("document", out _));
+		Assert.IsFalse(history.CanRedo);
+	}
+
+	private static void RecordSpanningRename(UndoTracker tracker, UndoHistory a, UndoHistory b, List<string> log, string name)
+	{
+		using (tracker.BeginGroup(name))
+		{
+			a.Record(new RecordingUndoEntry($"{name} a", log));
+			b.Record(new RecordingUndoEntry($"{name} b", log));
+		}
+	}
+
+	private sealed class PoolThreadEntry : IUndoEntry
+	{
+		public string Description => "entry";
+
+		public int PoolThread { get; private set; }
+
+		public async ValueTask UndoAsync(CancellationToken cancellationToken)
+		{
+			await Task.Run(
+				async () =>
+				{
+					await Task.Delay(10, cancellationToken);
+					PoolThread = Environment.CurrentManagedThreadId;
+				},
+
+				cancellationToken
+			);
+		}
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+	}
+}

@@ -1,0 +1,173 @@
+#nullable enable
+Nickelony.Toolkit.Undo.IUndoEntry
+Nickelony.Toolkit.Undo.IUndoEntry.CanRedo.get -> bool
+Nickelony.Toolkit.Undo.IUndoEntry.CheckRedoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoReadiness>
+Nickelony.Toolkit.Undo.IUndoEntry.CheckUndoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoReadiness>
+Nickelony.Toolkit.Undo.IUndoEntry.Description.get -> string!
+Nickelony.Toolkit.Undo.IUndoEntry.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher?
+Nickelony.Toolkit.Undo.IUndoEntry.EstimatedBytes.get -> long
+Nickelony.Toolkit.Undo.IUndoEntry.RedoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.Toolkit.Undo.IUndoEntry.TryMerge(Nickelony.Toolkit.Undo.IUndoEntry! newer) -> bool
+Nickelony.Toolkit.Undo.IUndoEntry.UndoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.Toolkit.Undo.RunCompletedEventArgs
+Nickelony.Toolkit.Undo.RunCompletedEventArgs.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.Toolkit.Undo.RunCompletedEventArgs.IsRedo.get -> bool
+Nickelony.Toolkit.Undo.RunCompletedEventArgs.Result.get -> Nickelony.Toolkit.Undo.UndoResult!
+Nickelony.Toolkit.Undo.RunCompletedEventArgs.RunCompletedEventArgs(Nickelony.Toolkit.Undo.UndoHistory! history, bool isRedo, Nickelony.Toolkit.Undo.UndoResult! result) -> void
+Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>
+Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>.Commit() -> bool
+Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>.Dispose() -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.<Clone>$() -> Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>!
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.ApplyState.get -> System.Action<TState>!
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.ApplyState.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.CaptureState.get -> System.Func<TState>!
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.CaptureState.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.CheckState.get -> System.Func<TState, Nickelony.Toolkit.Undo.UndoReadiness>?
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.CheckState.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Comparer.get -> System.Collections.Generic.IEqualityComparer<TState>?
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Comparer.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Description.get -> string!
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Description.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher?
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Dispatcher.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Equals(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? other) -> bool
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.EstimateBytes.get -> System.Func<TState, long>?
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.EstimateBytes.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Group.get -> Nickelony.Toolkit.Undo.UndoGroup?
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Group.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.MergeKey.get -> object?
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.MergeKey.init -> void
+Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.UndoCaptureRequest() -> void
+Nickelony.Toolkit.Undo.UndoEntryFactory
+Nickelony.Toolkit.Undo.UndoGroup
+Nickelony.Toolkit.Undo.UndoGroup.Description.get -> string!
+Nickelony.Toolkit.Undo.UndoGroup.Dispose() -> void
+Nickelony.Toolkit.Undo.UndoGroup.IsClosed.get -> bool
+Nickelony.Toolkit.Undo.UndoHistory
+Nickelony.Toolkit.Undo.UndoHistory.BeginCapture<TState>(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>! request) -> Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>!
+Nickelony.Toolkit.Undo.UndoHistory.CanRedo.get -> bool
+Nickelony.Toolkit.Undo.UndoHistory.CanUndo.get -> bool
+Nickelony.Toolkit.Undo.UndoHistory.Changed -> System.EventHandler?
+Nickelony.Toolkit.Undo.UndoHistory.Clear() -> void
+Nickelony.Toolkit.Undo.UndoHistory.DiscardNewest(string! description) -> void
+Nickelony.Toolkit.Undo.UndoHistory.HasUnsavedChanges.get -> bool
+Nickelony.Toolkit.Undo.UndoHistory.Key.get -> object!
+Nickelony.Toolkit.Undo.UndoHistory.MarkSaved() -> void
+Nickelony.Toolkit.Undo.UndoHistory.MarkUnsaved() -> void
+Nickelony.Toolkit.Undo.UndoHistory.NextRedoDescription.get -> string?
+Nickelony.Toolkit.Undo.UndoHistory.NextUndoDescription.get -> string?
+Nickelony.Toolkit.Undo.UndoHistory.Record(Nickelony.Toolkit.Undo.IUndoEntry! entry, Nickelony.Toolkit.Undo.UndoGroup? group = null) -> void
+Nickelony.Toolkit.Undo.UndoHistory.RecordBarrier(string! description) -> void
+Nickelony.Toolkit.Undo.UndoHistory.RedoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
+Nickelony.Toolkit.Undo.UndoHistory.RedoDescriptions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Undo.UndoHistory.UndoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
+Nickelony.Toolkit.Undo.UndoHistory.UndoDescriptions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Undo.UndoHistory.UndoHereOnlyAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
+Nickelony.Toolkit.Undo.UndoHistoryOptions
+Nickelony.Toolkit.Undo.UndoHistoryOptions.<Clone>$() -> Nickelony.Toolkit.Undo.UndoHistoryOptions!
+Nickelony.Toolkit.Undo.UndoHistoryOptions.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher?
+Nickelony.Toolkit.Undo.UndoHistoryOptions.Dispatcher.init -> void
+Nickelony.Toolkit.Undo.UndoHistoryOptions.Equals(Nickelony.Toolkit.Undo.UndoHistoryOptions? other) -> bool
+Nickelony.Toolkit.Undo.UndoHistoryOptions.MaxDepth.get -> int
+Nickelony.Toolkit.Undo.UndoHistoryOptions.MaxDepth.init -> void
+Nickelony.Toolkit.Undo.UndoHistoryOptions.MaxEstimatedBytes.get -> long?
+Nickelony.Toolkit.Undo.UndoHistoryOptions.MaxEstimatedBytes.init -> void
+Nickelony.Toolkit.Undo.UndoHistoryOptions.UndoHistoryOptions() -> void
+Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoOutcome.Applied = 1 -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoOutcome.Canceled = 5 -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoOutcome.Failed = 4 -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoOutcome.NothingToApply = 2 -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoOutcome.Refused = 3 -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoOutcome.Unknown = 0 -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoReadiness
+Nickelony.Toolkit.Undo.UndoReadiness.Deconstruct(out Nickelony.Toolkit.Undo.UndoReadinessKind Kind, out string? Reason) -> void
+Nickelony.Toolkit.Undo.UndoReadiness.Equals(Nickelony.Toolkit.Undo.UndoReadiness other) -> bool
+Nickelony.Toolkit.Undo.UndoReadiness.Kind.get -> Nickelony.Toolkit.Undo.UndoReadinessKind
+Nickelony.Toolkit.Undo.UndoReadiness.Kind.init -> void
+Nickelony.Toolkit.Undo.UndoReadiness.Reason.get -> string?
+Nickelony.Toolkit.Undo.UndoReadiness.Reason.init -> void
+Nickelony.Toolkit.Undo.UndoReadiness.UndoReadiness() -> void
+Nickelony.Toolkit.Undo.UndoReadiness.UndoReadiness(Nickelony.Toolkit.Undo.UndoReadinessKind Kind, string? Reason) -> void
+Nickelony.Toolkit.Undo.UndoReadinessKind
+Nickelony.Toolkit.Undo.UndoReadinessKind.Blocked = 1 -> Nickelony.Toolkit.Undo.UndoReadinessKind
+Nickelony.Toolkit.Undo.UndoReadinessKind.Obsolete = 2 -> Nickelony.Toolkit.Undo.UndoReadinessKind
+Nickelony.Toolkit.Undo.UndoReadinessKind.Ready = 0 -> Nickelony.Toolkit.Undo.UndoReadinessKind
+Nickelony.Toolkit.Undo.UndoRefusedException
+Nickelony.Toolkit.Undo.UndoRefusedException.Readiness.get -> Nickelony.Toolkit.Undo.UndoReadiness
+Nickelony.Toolkit.Undo.UndoRefusedException.UndoRefusedException(Nickelony.Toolkit.Undo.UndoReadiness readiness) -> void
+Nickelony.Toolkit.Undo.UndoResult
+Nickelony.Toolkit.Undo.UndoResult.<Clone>$() -> Nickelony.Toolkit.Undo.UndoResult!
+Nickelony.Toolkit.Undo.UndoResult.BlockingDescription.get -> string?
+Nickelony.Toolkit.Undo.UndoResult.BlockingDescription.init -> void
+Nickelony.Toolkit.Undo.UndoResult.BlockingEntryCount.get -> int
+Nickelony.Toolkit.Undo.UndoResult.BlockingEntryCount.init -> void
+Nickelony.Toolkit.Undo.UndoResult.BlockingHistory.get -> Nickelony.Toolkit.Undo.UndoHistory?
+Nickelony.Toolkit.Undo.UndoResult.BlockingHistory.init -> void
+Nickelony.Toolkit.Undo.UndoResult.Deconstruct(out Nickelony.Toolkit.Undo.UndoOutcome Outcome, out string? Description, out string? Message) -> void
+Nickelony.Toolkit.Undo.UndoResult.Description.get -> string?
+Nickelony.Toolkit.Undo.UndoResult.Description.init -> void
+Nickelony.Toolkit.Undo.UndoResult.Equals(Nickelony.Toolkit.Undo.UndoResult? other) -> bool
+Nickelony.Toolkit.Undo.UndoResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.Undo.UndoResult.Exception.init -> void
+Nickelony.Toolkit.Undo.UndoResult.Message.get -> string?
+Nickelony.Toolkit.Undo.UndoResult.Message.init -> void
+Nickelony.Toolkit.Undo.UndoResult.Outcome.get -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoResult.Outcome.init -> void
+Nickelony.Toolkit.Undo.UndoResult.UndoResult(Nickelony.Toolkit.Undo.UndoOutcome Outcome, string? Description, string? Message) -> void
+Nickelony.Toolkit.Undo.UndoTracker
+Nickelony.Toolkit.Undo.UndoTracker.ActiveHistory.get -> Nickelony.Toolkit.Undo.UndoHistory?
+Nickelony.Toolkit.Undo.UndoTracker.ActiveHistory.set -> void
+Nickelony.Toolkit.Undo.UndoTracker.ActiveHistoryChanged -> System.EventHandler?
+Nickelony.Toolkit.Undo.UndoTracker.BeginGroup(string! description) -> Nickelony.Toolkit.Undo.UndoGroup!
+Nickelony.Toolkit.Undo.UndoTracker.Clear() -> void
+Nickelony.Toolkit.Undo.UndoTracker.CreateHistory(object! key, Nickelony.Toolkit.Undo.UndoHistoryOptions? options = null) -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.Toolkit.Undo.UndoTracker.GetOrCreateHistory(object! key, Nickelony.Toolkit.Undo.UndoHistoryOptions? options = null) -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.Toolkit.Undo.UndoTracker.RecordSpanning(Nickelony.Toolkit.Undo.IUndoEntry! entry, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Undo.UndoHistory!>! histories) -> void
+Nickelony.Toolkit.Undo.UndoTracker.Rekey(object! oldKey, object! newKey) -> void
+Nickelony.Toolkit.Undo.UndoTracker.RemoveHistory(object! key) -> void
+Nickelony.Toolkit.Undo.UndoTracker.RunCompleted -> System.EventHandler<Nickelony.Toolkit.Undo.RunCompletedEventArgs!>?
+Nickelony.Toolkit.Undo.UndoTracker.RunningEntry.get -> Nickelony.Toolkit.Undo.IUndoEntry?
+Nickelony.Toolkit.Undo.UndoTracker.TryGetHistory(object! key, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
+Nickelony.Toolkit.Undo.UndoTracker.UndoTracker(Nickelony.Toolkit.Undo.UndoTrackerOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.Toolkit.Undo.UndoTrackerOptions
+Nickelony.Toolkit.Undo.UndoTrackerOptions.<Clone>$() -> Nickelony.Toolkit.Undo.UndoTrackerOptions!
+Nickelony.Toolkit.Undo.UndoTrackerOptions.Equals(Nickelony.Toolkit.Undo.UndoTrackerOptions? other) -> bool
+Nickelony.Toolkit.Undo.UndoTrackerOptions.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<object!>?
+Nickelony.Toolkit.Undo.UndoTrackerOptions.KeyComparer.init -> void
+Nickelony.Toolkit.Undo.UndoTrackerOptions.UndoTrackerOptions() -> void
+override Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.GetHashCode() -> int
+override Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.ToString() -> string!
+override Nickelony.Toolkit.Undo.UndoHistoryOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Undo.UndoHistoryOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Undo.UndoHistoryOptions.ToString() -> string!
+override Nickelony.Toolkit.Undo.UndoReadiness.GetHashCode() -> int
+override Nickelony.Toolkit.Undo.UndoResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Undo.UndoResult.GetHashCode() -> int
+override Nickelony.Toolkit.Undo.UndoResult.ToString() -> string!
+override Nickelony.Toolkit.Undo.UndoTrackerOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Undo.UndoTrackerOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Undo.UndoTrackerOptions.ToString() -> string!
+static Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.operator !=(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? left, Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? right) -> bool
+static Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.operator ==(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? left, Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? right) -> bool
+static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Action! undo, System.Action! redo) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undo, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! redo) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Action! undo) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undo) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoHistoryOptions.Default.get -> Nickelony.Toolkit.Undo.UndoHistoryOptions!
+static Nickelony.Toolkit.Undo.UndoHistoryOptions.operator !=(Nickelony.Toolkit.Undo.UndoHistoryOptions? left, Nickelony.Toolkit.Undo.UndoHistoryOptions? right) -> bool
+static Nickelony.Toolkit.Undo.UndoHistoryOptions.operator ==(Nickelony.Toolkit.Undo.UndoHistoryOptions? left, Nickelony.Toolkit.Undo.UndoHistoryOptions? right) -> bool
+static Nickelony.Toolkit.Undo.UndoReadiness.Blocked(string! reason) -> Nickelony.Toolkit.Undo.UndoReadiness
+static Nickelony.Toolkit.Undo.UndoReadiness.Obsolete(string! reason) -> Nickelony.Toolkit.Undo.UndoReadiness
+static Nickelony.Toolkit.Undo.UndoReadiness.Ready.get -> Nickelony.Toolkit.Undo.UndoReadiness
+static Nickelony.Toolkit.Undo.UndoReadiness.operator !=(Nickelony.Toolkit.Undo.UndoReadiness left, Nickelony.Toolkit.Undo.UndoReadiness right) -> bool
+static Nickelony.Toolkit.Undo.UndoReadiness.operator ==(Nickelony.Toolkit.Undo.UndoReadiness left, Nickelony.Toolkit.Undo.UndoReadiness right) -> bool
+static Nickelony.Toolkit.Undo.UndoResult.operator !=(Nickelony.Toolkit.Undo.UndoResult? left, Nickelony.Toolkit.Undo.UndoResult? right) -> bool
+static Nickelony.Toolkit.Undo.UndoResult.operator ==(Nickelony.Toolkit.Undo.UndoResult? left, Nickelony.Toolkit.Undo.UndoResult? right) -> bool
+static Nickelony.Toolkit.Undo.UndoTrackerOptions.Default.get -> Nickelony.Toolkit.Undo.UndoTrackerOptions!
+static Nickelony.Toolkit.Undo.UndoTrackerOptions.operator !=(Nickelony.Toolkit.Undo.UndoTrackerOptions? left, Nickelony.Toolkit.Undo.UndoTrackerOptions? right) -> bool
+static Nickelony.Toolkit.Undo.UndoTrackerOptions.operator ==(Nickelony.Toolkit.Undo.UndoTrackerOptions? left, Nickelony.Toolkit.Undo.UndoTrackerOptions? right) -> bool
+~override Nickelony.Toolkit.Undo.UndoReadiness.Equals(object obj) -> bool
+~override Nickelony.Toolkit.Undo.UndoReadiness.ToString() -> string

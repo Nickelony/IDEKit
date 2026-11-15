@@ -1,0 +1,42 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>
+/// The value a caller holds while a capture is open: <see cref="Commit"/> records the entry, and disposal without it records nothing.
+/// </summary>
+/// <typeparam name="TState">The state that the change replaces.</typeparam>
+public sealed class UndoCaptureHandle<TState> : IDisposable
+{
+	private readonly UndoHistory _history;
+	private readonly UndoCaptureRequest<TState> _request;
+	private readonly TState _before;
+
+	private int _isFinished;
+
+	internal UndoCaptureHandle(UndoHistory history, UndoCaptureRequest<TState> request, TState before)
+	{
+		_history = history;
+		_request = request;
+		_before = before;
+	}
+
+	/// <summary>Records one entry for the change that was made since the capture began.</summary>
+	/// <returns><see langword="true"/> when an entry was recorded; <see langword="false"/> when the state is unchanged.</returns>
+	/// <exception cref="InvalidOperationException">The capture was committed or disposed already.</exception>
+	public bool Commit()
+	{
+		if (Interlocked.Exchange(ref _isFinished, 1) != 0)
+			throw new InvalidOperationException("The capture was committed or disposed already.");
+
+		TState after = _request.CaptureState();
+		IEqualityComparer<TState> comparer = _request.Comparer ?? EqualityComparer<TState>.Default;
+
+		if (comparer.Equals(_before, after))
+			return false;
+
+		_history.Record(new UndoSwapEntry<TState>(_request, _before), _request.Group);
+		return true;
+	}
+
+	/// <summary>Ends the capture without recording an entry when <see cref="Commit"/> did not run.</summary>
+	public void Dispose() => Interlocked.Exchange(ref _isFinished, 1);
+}

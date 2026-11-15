@@ -1,0 +1,245 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+[TestClass]
+public sealed class UndoCheckTests
+{
+	[TestMethod]
+	public async Task UndoAsync_OfABlockedEntry_RefusesAndKeepsIt()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		RecordingUndoEntry entry = new("move") { UndoReadiness = UndoReadiness.Blocked("The path exists.") };
+
+		history.Record(entry);
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("The path exists.", result.Message);
+		Assert.AreEqual("move", result.Description);
+		Assert.AreEqual("move", history.NextUndoDescription);
+		Assert.AreEqual(0, entry.DisposeCount);
+
+		entry.UndoReadiness = UndoReadiness.Ready;
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome, "A blocked entry runs once the condition passes.");
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAnObsoleteEntry_RefusesAndDropsIt()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry older = new("older");
+		RecordingUndoEntry entry = new("delete") { UndoReadiness = UndoReadiness.Obsolete("The trash lost the item.") };
+
+		history.Record(older);
+		history.Record(entry);
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("The trash lost the item.", result.Message);
+		Assert.AreEqual("older", history.NextUndoDescription, "The older entry checks itself and stays.");
+		Assert.AreEqual(1, entry.DisposeCount);
+		Assert.IsFalse(history.CanRedo);
+	}
+
+	[TestMethod]
+	public async Task RedoAsync_OfABlockedEntry_RefusesAndKeepsItOnTheRedoList()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		RecordingUndoEntry entry = new("move") { RedoReadiness = UndoReadiness.Blocked("A program holds the file.") };
+
+		history.Record(entry);
+		_ = await history.UndoAsync();
+
+		UndoResult result = await history.RedoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("move", history.NextRedoDescription);
+	}
+
+	[TestMethod]
+	public async Task Group_CombiningBlockedAndObsoleteAnswers_IsObsolete()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		RecordingUndoEntry blocked = new("blocked child") { UndoReadiness = UndoReadiness.Blocked("busy") };
+		RecordingUndoEntry obsolete = new("obsolete child") { UndoReadiness = UndoReadiness.Obsolete("gone") };
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(obsolete);
+			history.Record(blocked);
+		}
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("obsolete child: gone", result.Message, "Obsolete wins over blocked, and the reason names the child.");
+		Assert.IsFalse(history.CanUndo, "A group that can never run again is dropped.");
+		Assert.AreEqual(1, blocked.DisposeCount);
+		Assert.AreEqual(1, obsolete.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task Group_WithOnlyABlockedChild_IsBlockedAndStays()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(new RecordingUndoEntry("ready child", log));
+			history.Record(new RecordingUndoEntry("blocked child", log) { UndoReadiness = UndoReadiness.Blocked("busy") });
+		}
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("blocked child: busy", result.Message);
+		Assert.AreEqual("Step", history.NextUndoDescription);
+
+		CollectionAssert.DoesNotContain(log, "undo ready child", "Every check runs before any child does.");
+	}
+
+	[TestMethod]
+	public async Task Group_AsksEachChildInTheOrderTheChildrenWouldRun()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(new RecordingUndoEntry("one", log));
+			history.Record(new RecordingUndoEntry("two", log));
+			history.Record(new RecordingUndoEntry("three", log));
+		}
+
+		_ = await history.UndoAsync();
+
+		CollectionAssert.AreEqual(new[] { "check-undo three", "check-undo two", "check-undo one" }, log.Take(3).ToArray());
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_AwaitsACheckThatAwaits()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		AwaitingCheckEntry entry = new();
+
+		history.Record(entry);
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.IsTrue(entry.Ran, "The run waited for the check that finished on a pool thread.");
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAnEntryOfADispatcher_ChecksRunsAndDisposesThereAndNowhereElse()
+	{
+		using DedicatedThreadDispatcher dispatcher = new("undo test thread");
+		int dispatcherThread = dispatcher.Invoke(() => Environment.CurrentManagedThreadId);
+
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		RecordingUndoEntry entry = new("on the ui thread") { Dispatcher = dispatcher };
+
+		entry.Log.Clear();
+		history.Record(entry);
+
+		_ = await history.UndoAsync();
+		Assert.AreEqual(dispatcherThread, entry.LastThreadId, "The undo ran on the dispatcher of the entry.");
+
+		CollectionAssert.AreEqual(new[] { "check-undo on the ui thread", "undo on the ui thread" }, entry.Log);
+
+		history.Clear();
+
+		await TestPolling.UntilAsync(() => entry.DisposeCount == 1, TestPolling.DefaultTimeout);
+
+		Assert.AreEqual(dispatcherThread, entry.LastThreadId, "The disposal ran on the dispatcher of the entry.");
+		Assert.AreNotEqual(Environment.CurrentManagedThreadId, dispatcherThread);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAnEntryOfAHistoryWithADispatcher_UsesTheDispatcherOfTheHistory()
+	{
+		using DedicatedThreadDispatcher dispatcher = new();
+		int dispatcherThread = dispatcher.Invoke(() => Environment.CurrentManagedThreadId);
+
+		UndoHistory history = new UndoTracker().CreateHistory("document", new UndoHistoryOptions { Dispatcher = dispatcher });
+		RecordingUndoEntry entry = new("entry");
+
+		history.Record(entry);
+		_ = await history.UndoAsync();
+
+		Assert.AreEqual(dispatcherThread, entry.LastThreadId);
+	}
+
+	[TestMethod]
+	public async Task Group_HopsToTheDispatcherOfEachChildForItsCheckAndItsRun()
+	{
+		using DedicatedThreadDispatcher first = new("first");
+		using DedicatedThreadDispatcher second = new("second");
+
+		int firstThread = first.Invoke(() => Environment.CurrentManagedThreadId);
+		int secondThread = second.Invoke(() => Environment.CurrentManagedThreadId);
+
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		RecordingUndoEntry childOne = new("one") { Dispatcher = first };
+		RecordingUndoEntry childTwo = new("two") { Dispatcher = second };
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(childOne);
+			history.Record(childTwo);
+		}
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.AreEqual(firstThread, childOne.LastThreadId);
+		Assert.AreEqual(secondThread, childTwo.LastThreadId);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_WhenTheDispatcherHasShutDown_FailsTheRunInsteadOfRunningOnTheCaller()
+	{
+		DedicatedThreadDispatcher dispatcher = new();
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		RecordingUndoEntry entry = new("entry") { Dispatcher = dispatcher };
+
+		history.Record(entry);
+		dispatcher.Dispose();
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.IsFalse(entry.Log.Contains("undo entry"));
+	}
+
+	private sealed class AwaitingCheckEntry : IUndoEntry
+	{
+		public string Description => "awaiting";
+
+		public bool Ran { get; private set; }
+
+		public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
+		{
+			await Task.Delay(20, cancellationToken).ConfigureAwait(false);
+			return UndoReadiness.Ready;
+		}
+
+		public ValueTask UndoAsync(CancellationToken cancellationToken)
+		{
+			Ran = true;
+			return ValueTask.CompletedTask;
+		}
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+	}
+}

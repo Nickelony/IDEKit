@@ -1,0 +1,379 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>The undo list and the redo list of one context, such as a document, a tree or a level, with its saved point.</summary>
+/// <remarks>
+/// <para>
+/// A tracker creates a history under a key. Recording an entry clears the redo list, and the history
+/// keeps at most <see cref="UndoHistoryOptions.MaxDepth"/> entries by dropping the oldest. An undo or a redo returns an <see cref="UndoResult"/>
+/// and never throws for a canceled token. A run waits for the run before it on the same history, and a run on another history does not wait.
+/// </para>
+/// <para>
+/// The members are safe to call from any thread, because a file operation finishes on a pool thread and records there. A record that arrives
+/// while a run moves an entry of this history is held and applied when the run ends, so the lists show the order of the changes.
+/// <see cref="Changed"/> is raised on the thread that changed the lists, outside the lock.
+/// </para>
+/// </remarks>
+public sealed class UndoHistory
+{
+	private readonly UndoTracker _tracker;
+
+	private readonly List<UndoNode> _undo = [];
+	private readonly List<UndoNode> _redo = [];
+
+	private object _key;
+	private long _current;
+	private long? _saved = 0;
+
+	internal UndoHistory(UndoTracker tracker, object key, UndoHistoryOptions options, long sequence)
+	{
+		_tracker = tracker;
+		_key = key;
+
+		Options = options;
+		Sequence = sequence;
+	}
+
+	/// <summary>Raised after the lists or the saved point changed.</summary>
+	public event EventHandler? Changed;
+
+	/// <summary>The key that the tracker finds this history under.</summary>
+	public object Key => Volatile.Read(ref _key);
+
+	/// <summary>The description of the entry that an undo would revert, or <see langword="null"/> when none waits.</summary>
+	public string? NextUndoDescription
+	{
+		get
+		{
+			lock (Gate)
+				return _undo.Count > 0 ? _undo[^1].Description : null;
+		}
+	}
+
+	/// <summary>The description of the entry that a redo would do again, or <see langword="null"/> when none waits.</summary>
+	public string? NextRedoDescription
+	{
+		get
+		{
+			lock (Gate)
+				return _redo.Count > 0 ? _redo[^1].Description : null;
+		}
+	}
+
+	/// <summary>The descriptions of the undo list, newest first, for a drop-down of steps.</summary>
+	public IReadOnlyList<string> UndoDescriptions
+	{
+		get
+		{
+			lock (Gate)
+				return [.. _undo.AsEnumerable().Reverse().Select(node => node.Description)];
+		}
+	}
+
+	/// <summary>The descriptions of the redo list, newest first.</summary>
+	public IReadOnlyList<string> RedoDescriptions
+	{
+		get
+		{
+			lock (Gate)
+				return [.. _redo.AsEnumerable().Reverse().Select(node => node.Description)];
+		}
+	}
+
+	/// <summary>Whether the undo list holds an entry.</summary>
+	public bool CanUndo
+	{
+		get
+		{
+			lock (Gate)
+				return _undo.Count > 0;
+		}
+	}
+
+	/// <summary>Whether the redo list holds an entry.</summary>
+	public bool CanRedo
+	{
+		get
+		{
+			lock (Gate)
+				return _redo.Count > 0;
+		}
+	}
+
+	/// <summary>Whether the history is anywhere but at the state that <see cref="MarkSaved"/> recorded.</summary>
+	/// <remarks>
+	/// An undo back to the saved entry reports no unsaved changes, and a redo past it reports some. A barrier loses the point,
+	/// and so does a change that leaves the saved state without a path: a record that clears the redo list that holds it, and an eviction
+	/// of the entry that follows it. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A document history follows the store,
+	/// whose content comparison stays the authority for a document.
+	/// </remarks>
+	public bool HasUnsavedChanges
+	{
+		get
+		{
+			lock (Gate)
+				return _saved != _current;
+		}
+	}
+
+	internal UndoTracker Tracker => _tracker;
+
+	internal UndoHistoryOptions Options { get; }
+
+	/// <summary>The number that the tracker gave the history when it created it, which orders the lanes of a run over several histories.</summary>
+	internal long Sequence { get; }
+
+	internal SemaphoreSlim Lane { get; } = new(1, 1);
+
+	/// <summary>The number of runs that changed this history and have not ended; a record waits for them.</summary>
+	internal int RunCount { get; set; }
+
+	internal bool IsRemoved { get; set; }
+
+	/// <summary>Whether the newest entry may absorb the next record.</summary>
+	internal bool CanMerge { get; set; }
+
+	/// <summary>The description of the barrier that ended the history, or <see langword="null"/> when none did.</summary>
+	internal string? BarrierDescription { get; private set; }
+
+	internal long CurrentRevision
+	{
+		get => _current;
+		set => _current = value;
+	}
+
+	private object Gate => _tracker.Gate;
+
+	/// <summary>Records one change that was made, as an entry of this history.</summary>
+	/// <param name="entry">The change.</param>
+	/// <param name="group">The group to join, or <see langword="null"/> for the ambient group of the calling flow.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A recorder that the ambient group does not reach, such as a timer that started before the group opened, passes the group it took from the code
+	/// that started the work. A closed group collects nothing, so the entry is then recorded on its own. A call made while an undo or a redo runs
+	/// in the same async flow records nothing, because what the playback of an entry does belongs to that entry.
+	/// </remarks>
+	public void Record(IUndoEntry entry, UndoGroup? group = null)
+	{
+		ArgumentNullException.ThrowIfNull(entry);
+		_tracker.Record(this, entry, group);
+	}
+
+	/// <summary>Reads the state before a change, so the change can record one entry that swaps the states.</summary>
+	/// <typeparam name="TState">The state that the change replaces.</typeparam>
+	/// <param name="request">Says how to read, apply and check the state.</param>
+	/// <returns>The handle that records the entry when the change is done.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> or a delegate of it is <see langword="null"/>.</exception>
+	public UndoCaptureHandle<TState> BeginCapture<TState>(UndoCaptureRequest<TState> request)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentException.ThrowIfNullOrWhiteSpace(request.Description);
+
+		ArgumentNullException.ThrowIfNull(request.CaptureState);
+		ArgumentNullException.ThrowIfNull(request.ApplyState);
+
+		return new UndoCaptureHandle<TState>(this, request, request.CaptureState());
+	}
+
+	/// <summary>Records a change that cannot be reverted, which ends the history that came before it.</summary>
+	/// <param name="description">
+	/// What happened, such as "permanent delete"; the history says "Nothing to undo after" and this text when the list ends there.
+	/// </param>
+	/// <exception cref="ArgumentException"><paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <remarks>
+	/// Both lists are emptied and the saved point is lost, because an undo of an older entry would act on a state that is gone. A spanning entry
+	/// leaves every history it was on. The children of an open group that touch this history are dropped with the entries, and the children
+	/// that touch other histories stay.
+	/// </remarks>
+	public void RecordBarrier(string description)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		_tracker.Submit([this], changes => BarrierLocked(description, changes));
+	}
+
+	/// <summary>
+	/// Forgets every entry with no barrier, as a host does when it closes the folder or replaces the level that the history belongs to.
+	/// </summary>
+	public void Clear() => _tracker.Submit([this], ClearLocked);
+
+	/// <summary>Records the current state as the one that the file holds.</summary>
+	/// <remarks>
+	/// The newest entry is sealed, so nothing merges into the entry that the file holds.
+	/// </remarks>
+	public void MarkSaved()
+	{
+		_tracker.Submit(
+			[this],
+
+			changes =>
+			{
+				_saved = _current;
+				CanMerge = false;
+				changes.MarkChanged(this);
+			}
+		);
+	}
+
+	/// <summary>Forgets the saved point, as a host does for a document that has no file yet.</summary>
+	public void MarkUnsaved()
+	{
+		_tracker.Submit(
+			[this],
+
+			changes =>
+			{
+				_saved = null;
+				changes.MarkChanged(this);
+			}
+		);
+	}
+
+	/// <summary>Reverts the newest entry, or the newest spanning entry across every history it sits on.</summary>
+	/// <param name="cancellationToken">A token that can cancel the undo.</param>
+	/// <returns>What the call did; it never throws for a token that was canceled.</returns>
+	/// <remarks>
+	/// A spanning entry runs only when it is the newest entry of every history it spans. Otherwise, the result is <see cref="UndoOutcome.Refused"/>
+	/// and names the entries above it, and the host chooses between <see cref="UndoHereOnlyAsync"/>, <see cref="DiscardNewest"/> and undoing
+	/// those entries first.
+	/// </remarks>
+	public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default) =>
+		_tracker.RunAsync(history: this, redo: false, hereOnly: false, cancellationToken);
+
+	/// <summary>Does the newest undone entry again.</summary>
+	/// <param name="cancellationToken">A token that can cancel the redo.</param>
+	/// <returns>What the call did; it never throws for a token that was canceled.</returns>
+	/// <remarks>
+	/// A spanning entry redoes only when it is the newest redo entry of every history it spans.
+	/// </remarks>
+	public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default) =>
+		_tracker.RunAsync(history: this, redo: true, hereOnly: false, cancellationToken);
+
+	/// <summary>Undoes the part of the newest entry that belongs to this history and leaves the rest to the other histories.</summary>
+	/// <param name="cancellationToken">A token that can cancel the undo.</param>
+	/// <returns>What the call did.</returns>
+	/// <remarks>
+	/// It is available for a group whose children each touch one history. The other children stay as an entry of each other history,
+	/// below the entries that blocked them, and the group spans one history afterward. Any other spanning entry is refused, because its change
+	/// cannot be cut.
+	/// </remarks>
+	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>
+		_tracker.RunAsync(history: this, redo: false, hereOnly: true, cancellationToken);
+
+	/// <summary>Drops the newest entry from every history it spans without running it, and records a described barrier in each of them.</summary>
+	/// <param name="description">What the host did, which the lists show when they end there.</param>
+	/// <exception cref="ArgumentException"><paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <remarks>
+	/// The entries older than it are cleared too, because they were made for the state it changed. The entries above it stay,
+	/// and the redo list stays. The call does nothing when the undo list is empty.
+	/// </remarks>
+	public void DiscardNewest(string description)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+
+		UndoHistory[] affected = _tracker.HistoriesOfNewest(this);
+
+		_tracker.Submit(affected, changes => DiscardNewestLocked(description, changes));
+	}
+
+	internal UndoNode? NewestLocked(bool redo)
+	{
+		List<UndoNode> list = redo ? _redo : _undo;
+		return list.Count > 0 ? list[^1] : null;
+	}
+
+	internal List<UndoNode> ListLocked(bool redo) => redo ? _redo : _undo;
+
+	internal void SetKeyLocked(object key) => Volatile.Write(ref _key, key);
+
+	internal void AddUndoLocked(UndoNode node, UndoChangeSet changes)
+	{
+		_undo.Add(node);
+		_current = node.After;
+		changes.MarkChanged(this);
+	}
+
+	internal void RemoveNodeLocked(UndoNode node, UndoChangeSet changes)
+	{
+		if (!_undo.Remove(node))
+			_ = _redo.Remove(node);
+
+		changes.MarkChanged(this);
+	}
+
+	internal void ClearRedoLocked(UndoChangeSet changes)
+	{
+		foreach (UndoNode node in _redo.ToArray())
+			node.RemoveEverywhereLocked(changes);
+	}
+
+	/// <summary>Drops the oldest entries beyond the depth and the byte budget, from every history they sit on.</summary>
+	internal void EvictLocked(UndoChangeSet changes)
+	{
+		while (_undo.Count > Options.MaxDepth)
+			_undo[0].RemoveEverywhereLocked(changes);
+
+		if (Options.MaxEstimatedBytes is not { } budget)
+			return;
+
+		long total = _undo.Sum(node => node.Bytes);
+
+		while (_undo.Count > 1 && total > budget)
+		{
+			total -= _undo[0].Bytes;
+			_undo[0].RemoveEverywhereLocked(changes);
+		}
+	}
+
+	internal void BarrierLocked(string description, UndoChangeSet changes)
+	{
+		EmptyLocked(changes);
+
+		BarrierDescription = description;
+
+		_current = _tracker.NextRevisionLocked();
+		_saved = null;
+	}
+
+	internal void ClearLocked(UndoChangeSet changes)
+	{
+		EmptyLocked(changes);
+		BarrierDescription = null;
+	}
+
+	internal void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
+	private void EmptyLocked(UndoChangeSet changes)
+	{
+		foreach (UndoNode node in _undo.Concat(_redo).ToArray())
+			node.RemoveEverywhereLocked(changes);
+
+		_tracker.DropGroupChildrenLocked(this, changes);
+
+		CanMerge = false;
+		changes.MarkChanged(this);
+	}
+
+	private void DiscardNewestLocked(string description, UndoChangeSet changes)
+	{
+		if (NewestLocked(redo: false) is not { } newest)
+			return;
+
+		// The entries below the newest are read for every history first, because removing a spanning entry changes the lists that come next.
+		List<UndoNode> doomed = [];
+
+		foreach (UndoHistory history in newest.Histories)
+			doomed.AddRange(history._undo.TakeWhile(node => node != newest));
+
+		doomed.Add(newest);
+
+		foreach (UndoNode node in doomed)
+			node.RemoveEverywhereLocked(changes);
+
+		foreach (UndoHistory history in newest.Histories)
+		{
+			history.BarrierDescription = description;
+			history.CanMerge = false;
+
+			changes.MarkChanged(history);
+		}
+	}
+}

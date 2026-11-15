@@ -1,0 +1,315 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>Runs one undo or redo of a history: it takes the lanes, checks the entry, runs it and moves it to the opposite list.</summary>
+/// <remarks>
+/// <para>
+/// The run holds one lane for each history of the entry, taken in the order of the creation sequence numbers, so two runs over the same histories
+/// cannot wait for each other. It confirms that the entry is the newest of each history before it checks anything, and it marks every history
+/// as running so that a record from outside waits until the run ends.
+/// </para>
+/// <para>
+/// The run marks its async flow, so a recorder in that flow knows that a change belongs to the running entry. An entry that fails
+/// after it changed state, a check that throws, and a child that throws after an earlier child changed state each end the run as a failure
+/// with a barrier.
+/// </para>
+/// </remarks>
+internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool redo, bool hereOnly, UndoChangeSet changes)
+{
+	private readonly List<UndoHistory> _held = [];
+
+	private UndoHistory[] _busy = [];
+	private UndoNode? _node;
+	private IUndoEntry? _currentEntry;
+
+	internal IUndoEntry? CurrentEntry => Volatile.Read(ref _currentEntry);
+
+	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
+
+	internal async ValueTask<UndoResult> RunAsync(CancellationToken cancellationToken)
+	{
+		tracker.MarkRun(this);
+
+		try
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			(UndoNode? node, UndoResult? early) = await AcquireAsync(cancellationToken).ConfigureAwait(true);
+
+			if (node is null)
+				return early ?? new UndoResult(UndoOutcome.NothingToApply, Description: null, Message: null);
+
+			if (early is not null)
+				return early;
+
+			if (hereOnly && node.IsSpanning && Split(ref node) is { } refusal)
+				return refusal;
+
+			_node = node;
+			Enter(node.Entry);
+
+			return await RunNodeAsync(node, cancellationToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return Canceled(_node);
+		}
+		finally
+		{
+			End();
+		}
+	}
+
+	private async ValueTask<(UndoNode? Node, UndoResult? Early)> AcquireAsync(CancellationToken cancellationToken)
+	{
+		while (true)
+		{
+			await history.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
+			_held.Add(history);
+
+			UndoNode? node;
+			UndoResult? early = null;
+
+			lock (tracker.Gate)
+			{
+				node = history.NewestLocked(redo);
+
+				if (node is null)
+					early = NothingToApplyLocked();
+				else if (!node.IsSpanning)
+					BeginLocked(node);
+			}
+
+			if (node is null || !node.IsSpanning)
+				return (node, early);
+
+			// The lanes of a spanning entry are taken in the order of the sequence numbers, so the lane of this history goes first back.
+			ReleaseLanes();
+
+			foreach (UndoHistory spanned in node.Histories)
+			{
+				await spanned.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
+				_held.Add(spanned);
+			}
+
+			lock (tracker.Gate)
+			{
+				if (!node.IsRemoved && ReferenceEquals(history.NewestLocked(redo), node))
+				{
+					early = hereOnly ? null : BlockingLocked(node);
+
+					if (early is null)
+						BeginLocked(node);
+
+					return (node, early);
+				}
+			}
+
+			ReleaseLanes();
+		}
+	}
+
+	private async ValueTask<UndoResult> RunNodeAsync(UndoNode node, CancellationToken cancellationToken)
+	{
+		UndoReadiness readiness;
+
+		try
+		{
+			readiness = await UndoEntryInvoker.CheckAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return Canceled(node);
+		}
+		catch (Exception exception)
+		{
+			return Fail(node, exception);
+		}
+
+		if (readiness.Kind != UndoReadinessKind.Ready)
+			return Refuse(node, readiness);
+
+		try
+		{
+			await UndoEntryInvoker.RunAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken).ConfigureAwait(true);
+		}
+		catch (UndoRefusedException refused)
+		{
+			return Refuse(node, refused.Readiness);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return Canceled(node);
+		}
+		catch (Exception exception)
+		{
+			return Fail(node, exception);
+		}
+
+		return Apply(node);
+	}
+
+	/// <summary>Marks every history of the entry as running, which holds back the records that arrive from outside.</summary>
+	private void BeginLocked(UndoNode node)
+	{
+		_busy = node.Histories;
+
+		foreach (UndoHistory busy in _busy)
+			busy.RunCount++;
+	}
+
+	private UndoResult NothingToApplyLocked()
+	{
+		string message = redo ? "Nothing to redo." : history.BarrierDescription is { } barrier ? $"Nothing to undo after {barrier}." : "Nothing to undo.";
+		return new UndoResult(UndoOutcome.NothingToApply, Description: null, message);
+	}
+
+	/// <summary>Finds the first history where an entry sits above the spanning entry, which the entry cannot run past.</summary>
+	private UndoResult? BlockingLocked(UndoNode node)
+	{
+		foreach (UndoHistory spanned in node.Histories)
+		{
+			List<UndoNode> list = spanned.ListLocked(redo);
+			int above = list.Count - 1 - list.IndexOf(node);
+
+			if (above == 0)
+				continue;
+
+			return new UndoResult(
+				UndoOutcome.Refused,
+				node.Description,
+				$"'{node.Description}' is covered by {above} newer {(above == 1 ? "step" : "steps")} of '{spanned.Key}', the newest being '{list[^1].Description}'."
+			)
+			{
+				BlockingHistory = spanned,
+				BlockingDescription = list[^1].Description,
+				BlockingEntryCount = above,
+			};
+		}
+
+		return null;
+	}
+
+	/// <summary>Cuts a group that spans histories into one group for each history, and keeps the part of this history to run alone.</summary>
+	private UndoResult? Split(ref UndoNode node)
+	{
+		UndoNode whole = node;
+
+		if (whole.Entry is not UndoGroupEntry group)
+			return new UndoResult(UndoOutcome.Refused, whole.Description, $"'{whole.Description}' is one change across several histories, so it cannot be cut.");
+
+		UndoNode? own = null;
+
+		lock (tracker.Gate)
+		{
+			foreach (UndoHistory spanned in whole.Histories)
+			{
+				UndoNode part = new(entry: group.Subset(spanned), description: whole.Description, histories: [spanned], before: [whole.BeforeOf(spanned)], after: whole.After, isGroup: true);
+				List<UndoNode> list = spanned.ListLocked(redo: false);
+
+				list[list.IndexOf(whole)] = part;
+				changes.MarkChanged(spanned);
+
+				if (spanned == history)
+					own = part;
+				else
+					spanned.RunCount--;
+			}
+
+			// The children now belong to the parts, so the whole is dropped without disposing them.
+			whole.IsRemoved = true;
+			_busy = [history];
+		}
+
+		foreach (UndoHistory spanned in whole.Histories.Where(spanned => spanned != history))
+		{
+			_ = _held.Remove(spanned);
+			_ = spanned.Lane.Release();
+		}
+
+		node = own ?? throw new InvalidOperationException("The history is not one of the histories of its newest entry.");
+		return null;
+	}
+
+	private UndoResult Apply(UndoNode node)
+	{
+		bool hasNoRedo = !redo && !node.Entry.CanRedo;
+
+		lock (tracker.Gate)
+		{
+			foreach (UndoHistory spanned in node.Histories)
+			{
+				_ = spanned.ListLocked(redo).Remove(node);
+
+				if (hasNoRedo)
+					spanned.ClearRedoLocked(changes);
+				else
+					spanned.ListLocked(!redo).Add(node);
+
+				spanned.CurrentRevision = redo ? node.After : node.BeforeOf(spanned);
+				spanned.CanMerge = false;
+
+				changes.MarkChanged(spanned);
+			}
+
+			if (hasNoRedo)
+			{
+				node.IsRemoved = true;
+				changes.Dispose(node);
+			}
+		}
+
+		return new UndoResult(UndoOutcome.Applied, node.Description, Message: null);
+	}
+
+	private UndoResult Refuse(UndoNode node, UndoReadiness readiness)
+	{
+		if (readiness.Kind == UndoReadinessKind.Obsolete)
+		{
+			lock (tracker.Gate)
+				node.RemoveEverywhereLocked(changes);
+		}
+
+		return new UndoResult(UndoOutcome.Refused, node.Description, readiness.Reason);
+	}
+
+	private UndoResult Fail(UndoNode node, Exception exception)
+	{
+		string description = $"the failed {(redo ? "redo" : "undo")} of \"{node.Description}\"";
+
+		lock (tracker.Gate)
+		{
+			node.RemoveEverywhereLocked(changes);
+
+			foreach (UndoHistory spanned in node.Histories)
+				spanned.BarrierLocked(description, changes);
+		}
+
+		return new UndoResult(UndoOutcome.Failed, node.Description, exception.Message) { Exception = exception };
+	}
+
+	private static UndoResult Canceled(UndoNode? node) => new(UndoOutcome.Canceled, node?.Description, "The operation was canceled.");
+
+	/// <summary>Frees the histories, applies the records that waited and releases the lanes.</summary>
+	private void End()
+	{
+		lock (tracker.Gate)
+		{
+			foreach (UndoHistory busy in _busy)
+				busy.RunCount--;
+
+			_busy = [];
+
+			tracker.FlushDeferredLocked(changes);
+		}
+
+		ReleaseLanes();
+	}
+
+	private void ReleaseLanes()
+	{
+		foreach (UndoHistory held in _held)
+			_ = held.Lane.Release();
+
+		_held.Clear();
+	}
+}

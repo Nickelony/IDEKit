@@ -1,0 +1,420 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+[TestClass]
+public sealed class UndoGroupTests
+{
+	[TestMethod]
+	public async Task Group_CollectsTheEntriesOfOneActionAsOneStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			history.Record(new RecordingUndoEntry("first", log));
+			history.Record(new RecordingUndoEntry("second", log));
+
+			Assert.IsFalse(history.CanUndo, "An open group commits when it is disposed.");
+		}
+
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, history.UndoDescriptions.ToArray());
+
+		log.Clear();
+		UndoResult undo = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+		Assert.AreEqual("Rename symbol", undo.Description);
+
+		CollectionAssert.AreEqual(new[] { "check-undo second", "check-undo first", "undo second", "undo first" }, log);
+
+		log.Clear();
+		_ = await history.RedoAsync();
+
+		CollectionAssert.AreEqual(new[] { "check-redo first", "check-redo second", "redo first", "redo second" }, log);
+	}
+
+	[TestMethod]
+	public async Task Group_OfTheGuideExample_UndoesTheMuteInOneStepUnderTheNameOfTheGroup()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+
+		int volume = 3;
+
+		using (tracker.BeginGroup("Mute"))
+		{
+			int before = volume;
+			volume = 0;
+
+			level.Record(UndoEntryFactory.Create("Set volume", () => volume = before, () => volume = 0));
+		}
+
+		UndoResult undo = await level.UndoAsync();
+
+		Assert.AreEqual(3, volume);
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+		Assert.AreEqual("Mute", level.NextRedoDescription);
+	}
+
+	[TestMethod]
+	public async Task BeginGroup_Nested_JoinsTheOpenGroupAndItsDisposalDoesNothing()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (UndoGroup outer = tracker.BeginGroup("Outer"))
+		{
+			using (UndoGroup inner = tracker.BeginGroup("Inner"))
+			{
+				Assert.AreNotSame(outer, inner);
+				Assert.AreEqual("Outer", inner.Description, "Only the outermost call names the step.");
+
+				history.Record(new RecordingUndoEntry("a"));
+			}
+
+			Assert.IsFalse(outer.IsClosed);
+			Assert.IsFalse(history.CanUndo, "The disposal of the nested handle did not commit the group.");
+
+			history.Record(new RecordingUndoEntry("b"));
+		}
+
+		CollectionAssert.AreEqual(new[] { "Outer" }, history.UndoDescriptions.ToArray());
+
+		_ = await history.UndoAsync();
+
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public void Group_WithNoEntry_AddsNothing()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		int raised = 0;
+
+		history.Changed += (_, _) => raised++;
+
+		tracker.BeginGroup("Nothing").Dispose();
+
+		Assert.IsFalse(history.CanUndo);
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
+	public void Group_WithOneEntry_IsThatEntryUnderTheNameOfTheGroup()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (tracker.BeginGroup("Rename"))
+			history.Record(new RecordingUndoEntry("rename file"));
+
+		CollectionAssert.AreEqual(new[] { "Rename" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public void Group_IsClosedAfterItsDisposal()
+	{
+		UndoTracker tracker = new();
+		UndoGroup group = tracker.BeginGroup("Step");
+
+		Assert.IsFalse(group.IsClosed);
+
+		group.Dispose();
+		group.Dispose();
+
+		Assert.IsTrue(group.IsClosed);
+	}
+
+	[TestMethod]
+	public void Record_IntoAClosedGroup_RecordsTheEntryOnItsOwn()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		UndoGroup group = tracker.BeginGroup("Step");
+		history.Record(new RecordingUndoEntry("inside"));
+		group.Dispose();
+
+		history.Record(new RecordingUndoEntry("late"), group);
+
+		CollectionAssert.AreEqual(new[] { "late", "Step" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public async Task Group_Disposed_CommitsWhateverHappenedInside()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		try
+		{
+			using (tracker.BeginGroup("Failing step"))
+			{
+				history.Record(new RecordingUndoEntry("changed before the failure"));
+				throw new InvalidOperationException("The handler failed.");
+			}
+		}
+		catch (InvalidOperationException)
+		{
+			// The group committed what it collected, which is the point of the test.
+		}
+
+		CollectionAssert.AreEqual(new[] { "Failing step" }, history.UndoDescriptions.ToArray());
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
+	}
+
+	[TestMethod]
+	public async Task BeginGroup_ReachesTheRecordersOfTheFlow_ThroughAwaitsAndPoolThreads()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (tracker.BeginGroup("Async step"))
+		{
+			await Task.Yield();
+			await Task.Run(() => history.Record(new RecordingUndoEntry("on a pool thread")));
+
+			history.Record(new RecordingUndoEntry("after the awaits"));
+		}
+
+		CollectionAssert.AreEqual(new[] { "Async step" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public async Task Record_InAFlowThatSuppressedTheContext_NeedsTheGroupFromTheCaller()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			await RecordWithoutTheContextAsync(history, new RecordingUndoEntry("alone"), group: null);
+			Assert.IsTrue(history.CanUndo, "Without the group the entry went onto the list at once.");
+		}
+
+		CollectionAssert.AreEqual(new[] { "alone" }, history.UndoDescriptions.ToArray());
+		history.Clear();
+
+		using (UndoGroup group = tracker.BeginGroup("Step"))
+			await RecordWithoutTheContextAsync(history, new RecordingUndoEntry("joined"), group);
+
+		CollectionAssert.AreEqual(new[] { "Step" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public async Task Record_FromWorkQueuedBeforeTheGroupOpened_RecordsOnItsOwn()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		TaskCompletionSource open = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		Task earlier = Task.Run(async () =>
+		{
+			await open.Task;
+			history.Record(new RecordingUndoEntry("debounced"));
+		});
+
+		using (tracker.BeginGroup("Step"))
+		{
+			open.SetResult();
+			await earlier;
+
+			history.Record(new RecordingUndoEntry("inside"));
+		}
+
+		CollectionAssert.AreEqual(new[] { "Step", "debounced" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public void Record_InAFrameThatInheritsTheGroup_JoinsIt()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			ExecutionContext frame = ExecutionContext.Capture()!;
+			ExecutionContext.Run(frame, _ => history.Record(new RecordingUndoEntry("in a nested frame")), null);
+		}
+
+		CollectionAssert.AreEqual(new[] { "Step" }, history.UndoDescriptions.ToArray());
+	}
+
+	private static Task RecordWithoutTheContextAsync(UndoHistory history, IUndoEntry entry, UndoGroup? group)
+	{
+		Task recording;
+
+		using (ExecutionContext.SuppressFlow())
+			recording = Task.Run(() => history.Record(entry, group));
+
+		return recording;
+	}
+
+	[TestMethod]
+	public void Record_AfterTheGroupWasDisposedInAnotherFlow_CountsTheClosedGroupAsNone()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		UndoGroup group = tracker.BeginGroup("Step");
+
+		// The disposal runs in another flow, where clearing the slot cannot reach the slot of this one.
+		Task.Run(group.Dispose).GetAwaiter().GetResult();
+
+		history.Record(new RecordingUndoEntry("after"));
+
+		CollectionAssert.AreEqual(new[] { "after" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public void BeginGroup_AfterTheOuterGroupClosed_OpensANewGroup()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (tracker.BeginGroup("First"))
+			history.Record(new RecordingUndoEntry("a"));
+
+		using (tracker.BeginGroup("Second"))
+			history.Record(new RecordingUndoEntry("b"));
+
+		CollectionAssert.AreEqual(new[] { "Second", "First" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public async Task Group_OverSeveralHistories_IsOneSpanningEntry()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory first = tracker.CreateHistory("a.lua");
+		UndoHistory second = tracker.CreateHistory("b.lua");
+
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			first.Record(new RecordingUndoEntry("change a", log));
+			second.Record(new RecordingUndoEntry("change b", log));
+		}
+
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, first.UndoDescriptions.ToArray());
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, second.UndoDescriptions.ToArray());
+
+		UndoResult result = await first.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.IsFalse(first.CanUndo);
+		Assert.IsFalse(second.CanUndo, "One run takes the entry off every history it sits on.");
+		Assert.IsTrue(first.CanRedo);
+		Assert.IsTrue(second.CanRedo);
+
+		CollectionAssert.AreEqual(new[] { "undo change b", "undo change a" }, log.Where(line => line.StartsWith("undo ", StringComparison.Ordinal)).ToArray());
+	}
+
+	[TestMethod]
+	public async Task Group_BoundToARun_AddsNoStepOfItsOwn()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		RecordingUndoEntry entry = new("playback");
+
+		entry.OnUndo = () =>
+		{
+			using (tracker.BeginGroup("A recorder inside the playback"))
+				history.Record(new RecordingUndoEntry("engine group"));
+
+			history.Record(new RecordingUndoEntry("another"));
+		};
+
+		history.Record(entry);
+		_ = await history.UndoAsync();
+
+		Assert.IsFalse(history.CanUndo, "What the playback of an entry records belongs to that entry.");
+		CollectionAssert.AreEqual(new[] { "playback" }, history.RedoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public async Task RunningEntry_IsTheEntryThatTheRunMoves()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		IUndoEntry? seen = null;
+
+		RecordingUndoEntry entry = new("playback");
+		entry.OnUndo = () => seen = tracker.RunningEntry;
+
+		history.Record(entry);
+
+		Assert.IsNull(tracker.RunningEntry);
+
+		_ = await history.UndoAsync();
+
+		Assert.AreSame(entry, seen);
+		Assert.IsNull(tracker.RunningEntry);
+	}
+
+	[TestMethod]
+	public void RecordBarrier_InsideAnOpenGroup_DropsTheChildrenOfThatHistoryOnly()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory first = tracker.CreateHistory("a.lua");
+		UndoHistory second = tracker.CreateHistory("b.lua");
+
+		RecordingUndoEntry before = new("before the barrier");
+		RecordingUndoEntry afterBarrier = new("after the barrier");
+		RecordingUndoEntry other = new("other history");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			first.Record(before);
+			second.Record(other);
+
+			first.RecordBarrier("a permanent delete");
+
+			first.Record(afterBarrier);
+		}
+
+		Assert.AreEqual(1, before.DisposeCount, "The barrier ended the history, and the child went with it.");
+		Assert.AreEqual(0, afterBarrier.DisposeCount);
+		Assert.AreEqual(0, other.DisposeCount);
+
+		CollectionAssert.AreEqual(new[] { "Step" }, first.UndoDescriptions.ToArray());
+		CollectionAssert.AreEqual(new[] { "Step" }, second.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public void RecordBarrier_InsideAnOpenGroup_LeavesNothingWhenEveryChildWasDropped()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		RecordingUndoEntry entry = new("before");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(entry);
+			history.RecordBarrier("a permanent delete");
+		}
+
+		Assert.AreEqual(1, entry.DisposeCount);
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public void BeginGroup_RejectsAnEmptyDescription()
+	{
+		UndoTracker tracker = new();
+		Assert.ThrowsExactly<ArgumentException>(() => tracker.BeginGroup(""));
+	}
+
+	[TestMethod]
+	public void Record_IntoAGroupOfAnotherTracker_Throws()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
+
+		Assert.ThrowsExactly<ArgumentException>(() => history.Record(new RecordingUndoEntry("a"), foreign));
+	}
+}

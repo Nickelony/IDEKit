@@ -143,6 +143,10 @@
 		<Project Path="src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf/Nickelony.Toolkit.TreeList.Wpf.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/Undo/">
+		<Project Path="src/Toolkit/Undo/Nickelony.Toolkit.Undo/Nickelony.Toolkit.Undo.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Toolkit/Windowing/">
 		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia/Nickelony.Toolkit.Windowing.Avalonia.csproj" />
 		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/Nickelony.Toolkit.Windowing.csproj" />
@@ -306,6 +310,10 @@
 		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files.Tests/Nickelony.Toolkit.TreeList.Files.Tests.csproj" />
 		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Tests/Nickelony.Toolkit.TreeList.Tests.csproj" />
 		<Project Path="tests/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf.Tests/Nickelony.Toolkit.TreeList.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/Undo/">
+		<Project Path="tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Tests/Nickelony.Toolkit.Undo.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Windowing/">

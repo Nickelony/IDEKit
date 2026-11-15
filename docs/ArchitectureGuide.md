@@ -435,6 +435,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   into problems with a file, a place, a severity and a code, are in `Nickelony.Toolkit.Tasks`, over `Subprocess`, the
   local-path rules and the callback containment of the async coordination. The records name no editor type, so a host
   with no code editor takes the package alone, and the [tasks guide](TasksGuide.md) owns the model.
+- The undo and redo of an application, with one history per context, groups that one user action fills, entries that
+  span several histories, a saved point and barriers, is in `Nickelony.Toolkit.Undo`, which references only the async
+  coordination for the dispatcher contract. A host with no code editor and no command runner takes it alone, and the
+  [undo guide](UndoGuide.md) owns the model.
 - The state of the long operations an application runs, with their progress and cancel requests, is in
   `Nickelony.Toolkit.Operations` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per run, and a
   host that shows progress for work of its own takes the package alone.

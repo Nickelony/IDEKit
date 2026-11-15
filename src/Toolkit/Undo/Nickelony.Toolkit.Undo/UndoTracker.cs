@@ -1,0 +1,512 @@
+using System.Diagnostics.CodeAnalysis;
+
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>The keyed set of histories of one application, which opens the groups and holds the history that has the focus.</summary>
+/// <remarks>
+/// <para>
+/// A host creates a history per context and keys it by something it already has, such as a <c>DocumentUri</c>, a tree or a level. The tracker holds
+/// the histories so that a spanning entry can find its members, and it owns the lock that every list of its histories shares, so a change
+/// that touches several histories is one step for a reader.
+/// </para>
+/// <para>
+/// A group is ambient: <see cref="BeginGroup"/> opens it for the async
+/// flow of the caller, and the entries recorded in that flow join it. The ambient value reaches work that a dispatcher runs after a post,
+/// and it misses work that was queued before the group opened, code that suppressed the flow of the execution context, and input that a nested
+/// dispatcher frame handles. A recorder that can be in one of these cases takes the group from the code that started the work and passes
+/// it to <see cref="UndoHistory.Record"/>.
+/// </para>
+/// </remarks>
+public sealed class UndoTracker
+{
+	private readonly Dictionary<object, UndoHistory> _histories;
+	private readonly List<UndoGroup> _collecting = [];
+	private readonly List<UndoDeferredOperation> _deferred = [];
+	private readonly AsyncLocal<UndoGroup?> _ambientGroup = new();
+	private readonly AsyncLocal<UndoRunner?> _currentRun = new();
+	private readonly Action<Exception>? _reportFault;
+
+	private UndoHistory? _active;
+
+	private long _revision;
+	private long _sequence;
+
+	/// <param name="options">The comparer of the history keys; <see cref="UndoTrackerOptions.Default"/> when <see langword="null"/>.</param>
+	/// <param name="reportFault">
+	/// Receives the exception of an entry whose disposal or merge threw, on the thread that ran it; the tracker contains the fault and goes on.
+	/// </param>
+	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
+	{
+		_histories = new Dictionary<object, UndoHistory>((options ?? UndoTrackerOptions.Default).KeyComparer);
+		_reportFault = reportFault;
+	}
+
+	/// <summary>Raised after the history that has the focus changed, which includes the removal of that history.</summary>
+	public event EventHandler? ActiveHistoryChanged;
+
+	/// <summary>Raised for every undo and redo that ends, with its result, so a host hears of a refusal that no command run reports.</summary>
+	/// <remarks>
+	/// It is raised on the thread that finished the run, after the lists changed and the lock was released.
+	/// </remarks>
+	public event EventHandler<RunCompletedEventArgs>? RunCompleted;
+
+	/// <summary>The history that the focus selects, which the host sets, or <see langword="null"/> for none.</summary>
+	/// <exception cref="ArgumentException">The history belongs to another tracker or was removed.</exception>
+	public UndoHistory? ActiveHistory
+	{
+		get
+		{
+			lock (Gate)
+				return _active;
+		}
+		set
+		{
+			lock (Gate)
+			{
+				if (value is not null && (value.Tracker != this || value.IsRemoved))
+					throw new ArgumentException("The history belongs to another tracker or was removed.", nameof(value));
+
+				if (ReferenceEquals(_active, value))
+					return;
+
+				_active = value;
+			}
+
+			ActiveHistoryChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
+
+	/// <summary>The entry that the undo or redo of the calling async flow moves, or <see langword="null"/> outside such a flow.</summary>
+	/// <remarks>
+	/// A recorder that sees a change while a run is in flight asks it, because a change that the run makes belongs to the running entry
+	/// and is no step of its own. For a group, it is the child that is running.
+	/// </remarks>
+	public IUndoEntry? RunningEntry => _currentRun.Value?.CurrentEntry;
+
+	internal object Gate { get; } = new();
+
+	internal UndoRunner? CurrentRun => _currentRun.Value;
+
+	/// <summary>Creates the history of one context.</summary>
+	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>
+	/// <param name="options">The options of the history; <see cref="UndoHistoryOptions.Default"/> when <see langword="null"/>.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// A history exists under the key, so a caller that may find it calls <see cref="GetOrCreateHistory"/>.
+	/// </exception>
+	public UndoHistory CreateHistory(object key, UndoHistoryOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+
+		lock (Gate)
+		{
+			if (_histories.ContainsKey(key))
+				throw new ArgumentException($"A history exists under the key '{key}'.", nameof(key));
+
+			return AddHistoryLocked(key, options);
+		}
+	}
+
+	/// <summary>Finds the history under a key, or creates it.</summary>
+	/// <param name="key">What the host knows the context by.</param>
+	/// <param name="options">The options of a history that is created; the options of one that exists are kept.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
+	public UndoHistory GetOrCreateHistory(object key, UndoHistoryOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+
+		lock (Gate)
+			return _histories.TryGetValue(key, out UndoHistory? existing) ? existing : AddHistoryLocked(key, options);
+	}
+
+	/// <summary>Finds the history under a key.</summary>
+	/// <param name="key">What the host knows the context by.</param>
+	/// <param name="history">The history, or <see langword="null"/> when none exists.</param>
+	/// <returns><see langword="true"/> when a history exists under the key; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
+	public bool TryGetHistory(object key, [NotNullWhen(true)] out UndoHistory? history)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+
+		lock (Gate)
+			return _histories.TryGetValue(key, out history);
+	}
+
+	/// <summary>Moves a history to a new key, as a document does when it is renamed.</summary>
+	/// <param name="oldKey">The key the history is under.</param>
+	/// <param name="newKey">The key it takes.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="oldKey"/> or <paramref name="newKey"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// No history exists under <paramref name="oldKey"/>, or another one is under <paramref name="newKey"/>.
+	/// </exception>
+	/// <remarks>
+	/// A host that overwrote a file removes the history of the overwritten file first, with a barrier.
+	/// </remarks>
+	public void Rekey(object oldKey, object newKey)
+	{
+		ArgumentNullException.ThrowIfNull(oldKey);
+		ArgumentNullException.ThrowIfNull(newKey);
+
+		lock (Gate)
+		{
+			if (!_histories.TryGetValue(oldKey, out UndoHistory? history))
+				throw new ArgumentException($"No history exists under the key '{oldKey}'.", nameof(oldKey));
+
+			if (_histories.TryGetValue(newKey, out UndoHistory? other) && !ReferenceEquals(other, history))
+				throw new ArgumentException($"A history exists under the key '{newKey}'.", nameof(newKey));
+
+			_ = _histories.Remove(oldKey);
+			_histories[newKey] = history;
+			history.SetKeyLocked(newKey);
+		}
+	}
+
+	/// <summary>Removes the history under a key and disposes its entries; a spanning entry leaves every history it was on.</summary>
+	/// <param name="key">What the host knows the context by.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The call does nothing when no history exists under the key, and it waits for a run in flight on the history.
+	/// </remarks>
+	public void RemoveHistory(object key)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+
+		UndoHistory? history;
+
+		lock (Gate)
+		{
+			if (!_histories.TryGetValue(key, out history))
+				return;
+		}
+
+		Submit(
+			[history],
+
+			changes =>
+			{
+				if (history.IsRemoved)
+					return;
+
+				history.IsRemoved = true;
+				_ = _histories.Remove(history.Key);
+
+				history.ClearLocked(changes);
+
+				if (ReferenceEquals(_active, history))
+				{
+					_active = null;
+					changes.After(() => ActiveHistoryChanged?.Invoke(this, EventArgs.Empty));
+				}
+			}
+		);
+	}
+
+	/// <summary>
+	/// Forgets every entry of every history with no barrier, as a host does when it closes the folder that the histories belong to.
+	/// </summary>
+	public void Clear()
+	{
+		UndoHistory[] all;
+
+		lock (Gate)
+			all = [.. _histories.Values];
+
+		Submit(all, changes => Array.ForEach(all, history => history.ClearLocked(changes)));
+	}
+
+	/// <summary>Opens a group for the async flow of the caller.</summary>
+	/// <param name="description">The name of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol".</param>
+	/// <returns>
+	/// The group, which commits as one step when it is disposed; or a handle that does nothing when a group is open in this flow already.
+	/// </returns>
+	/// <exception cref="ArgumentException"><paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <remarks>
+	/// A group that opens while an undo or a redo runs in the same flow adds no step, because what a playback records belongs to the running entry.
+	/// </remarks>
+	public UndoGroup BeginGroup(string description)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+
+		lock (Gate)
+		{
+			if (OpenAmbientLocked() is { } open)
+				return open.Join();
+
+			UndoGroup group = new(this, description, isBoundToRun: _currentRun.Value is not null);
+
+			_collecting.Add(group);
+			_ambientGroup.Value = group;
+
+			return group;
+		}
+	}
+
+	/// <summary>Records one entry on the lists of several histories, which undoes and redoes only when it is the newest entry of each.</summary>
+	/// <param name="entry">The change; it cannot be cut into one part for each history.</param>
+	/// <param name="histories">The histories that the change touches, which belong to this tracker.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="entry"/> or <paramref name="histories"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="histories"/> is empty or holds a history of another tracker.</exception>
+	/// <remarks>
+	/// A group that touches several histories makes the same entry from its children. A history with a <see cref="UndoHistoryOptions.MaxDepth"/>
+	/// of zero takes no part in it.
+	/// </remarks>
+	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories)
+	{
+		ArgumentNullException.ThrowIfNull(entry);
+		ArgumentNullException.ThrowIfNull(histories);
+
+		if (histories.Count == 0)
+			throw new ArgumentException("A spanning entry needs a history.", nameof(histories));
+
+		UndoHistory[] distinct = [.. histories.Distinct().OrderBy(history => history.Sequence)];
+
+		if (distinct.Any(history => history.Tracker != this))
+			throw new ArgumentException("A history belongs to another tracker.", nameof(histories));
+
+		if (_currentRun.Value is not null)
+		{
+			DisposeEntry(entry, distinct[0].Options.Dispatcher);
+			return;
+		}
+
+		Submit(distinct, changes => CommitLocked(entry, description: entry.Description, histories: distinct, isGroup: false, changes));
+	}
+
+	internal void Record(UndoHistory history, IUndoEntry entry, UndoGroup? group)
+	{
+		if (group is not null && group.Tracker != this)
+			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
+
+		if (_currentRun.Value is not null)
+		{
+			DisposeEntry(entry, history.Options.Dispatcher);
+			return;
+		}
+
+		lock (Gate)
+		{
+			UndoGroup? target = group?.Root ?? OpenAmbientLocked()?.Root;
+
+			if (target is { IsClosed: false })
+			{
+				target.Children.Add((history, entry));
+				return;
+			}
+		}
+
+		Submit([history], changes => RecordLocked(history, entry, changes));
+	}
+
+	internal void CloseGroup(UndoGroup group)
+	{
+		UndoHistory[] touched;
+
+		lock (Gate)
+		{
+			if (group.IsClosed)
+				return;
+
+			group.MarkClosed();
+
+			if (ReferenceEquals(_ambientGroup.Value, group))
+				_ambientGroup.Value = null;
+
+			touched = [.. group.Children.Select(child => child.History).Distinct().OrderBy(history => history.Sequence)];
+		}
+
+		Submit(touched, changes => CommitGroupLocked(group, changes));
+	}
+
+	/// <summary>Applies a change of the lists now, or when the runs on the histories it touches have ended.</summary>
+	internal void Submit(IReadOnlyList<UndoHistory> histories, Action<UndoChangeSet> operation)
+	{
+		UndoChangeSet changes = new();
+
+		lock (Gate)
+		{
+			if (IsHeldLocked(histories))
+			{
+				_deferred.Add(new UndoDeferredOperation(histories, operation));
+				return;
+			}
+
+			operation(changes);
+		}
+
+		changes.Complete(this);
+	}
+
+	/// <summary>Applies the changes that waited for runs, in the order they arrived, once the histories they touch are free.</summary>
+	internal void FlushDeferredLocked(UndoChangeSet changes)
+	{
+		HashSet<UndoHistory> held = [];
+
+		for (int index = 0; index < _deferred.Count; )
+		{
+			UndoDeferredOperation operation = _deferred[index];
+
+			if (operation.Histories.Any(history => history.RunCount > 0 || held.Contains(history)))
+			{
+				held.UnionWith(operation.Histories);
+				index++;
+
+				continue;
+			}
+
+			_deferred.RemoveAt(index);
+			operation.Apply(changes);
+		}
+	}
+
+	internal long NextRevisionLocked() => ++_revision;
+
+	internal void MarkRun(UndoRunner? run) => _currentRun.Value = run;
+
+	internal UndoHistory[] HistoriesOfNewest(UndoHistory history)
+	{
+		lock (Gate)
+			return history.NewestLocked(redo: false)?.Histories ?? [history];
+	}
+
+	/// <summary>Drops the entries that the open groups collected for a history, because a barrier ended it.</summary>
+	internal void DropGroupChildrenLocked(UndoHistory history, UndoChangeSet changes)
+	{
+		foreach (UndoGroup group in _collecting)
+		{
+			for (int index = group.Children.Count - 1; index >= 0; index--)
+			{
+				(UndoHistory childHistory, IUndoEntry entry) = group.Children[index];
+
+				if (childHistory != history)
+					continue;
+
+				group.Children.RemoveAt(index);
+				changes.Dispose(entry, history);
+			}
+		}
+	}
+
+	/// <summary>Disposes an entry on its dispatcher, containing a fault so that one entry never keeps the others from being disposed.</summary>
+	internal void DisposeEntry(IUndoEntry entry, IUiDispatcher? fallback)
+	{
+		if (entry is not IDisposable disposable)
+			return;
+
+		IUiDispatcher? dispatcher = entry.Dispatcher ?? fallback;
+
+		if (dispatcher is null || dispatcher.CheckAccess())
+		{
+			_ = CallbackContainment.TryRun(disposable.Dispose, ReportFault);
+			return;
+		}
+
+		_ = CallbackContainment.TryRun(() => dispatcher.Post(() => CallbackContainment.TryRun(disposable.Dispose, ReportFault)), ReportFault);
+	}
+
+	internal bool TryMergeLocked(IUndoEntry newest, IUndoEntry newer) =>
+		CallbackContainment.TryRun(() => newest.TryMerge(newer), ReportFault, out bool merged) && merged;
+
+	internal async ValueTask<UndoResult> RunAsync(UndoHistory history, bool redo, bool hereOnly, CancellationToken cancellationToken)
+	{
+		UndoChangeSet changes = new();
+		UndoRunner runner = new(tracker: this, history, redo, hereOnly, changes);
+
+		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
+
+		changes.Complete(this);
+		RunCompleted?.Invoke(this, new RunCompletedEventArgs(history, redo, result));
+
+		return result;
+	}
+
+	private UndoHistory AddHistoryLocked(object key, UndoHistoryOptions? options)
+	{
+		UndoHistory history = new(tracker: this, key, options: options ?? UndoHistoryOptions.Default, sequence: ++_sequence);
+
+		_histories[key] = history;
+		return history;
+	}
+
+	private UndoGroup? OpenAmbientLocked() => _ambientGroup.Value is { IsClosed: false } open && open.Tracker == this ? open : null;
+
+	private bool IsHeldLocked(IReadOnlyList<UndoHistory> histories) =>
+		histories.Any(history => history.RunCount > 0) || _deferred.Any(operation => operation.Histories.Any(histories.Contains));
+
+	private void RecordLocked(UndoHistory history, IUndoEntry entry, UndoChangeSet changes)
+	{
+		if (history.IsRemoved || history.Options.MaxDepth == 0)
+		{
+			changes.Dispose(entry, history);
+			return;
+		}
+
+		if (history.CanMerge && history.NewestLocked(redo: false) is { IsGroup: false, IsSpanning: false } newest && TryMergeLocked(newest.Entry, entry))
+		{
+			newest.After = NextRevisionLocked();
+			newest.Bytes = newest.Entry.EstimatedBytes;
+			history.CurrentRevision = newest.After;
+
+			changes.Dispose(entry, history);
+			changes.MarkChanged(history);
+
+			history.EvictLocked(changes);
+			return;
+		}
+
+		CommitLocked(entry, description: entry.Description, histories: [history], isGroup: false, changes);
+		history.CanMerge = true;
+	}
+
+	private void CommitGroupLocked(UndoGroup group, UndoChangeSet changes)
+	{
+		_ = _collecting.Remove(group);
+
+		List<(UndoHistory History, IUndoEntry Entry)> live = [];
+
+		foreach ((UndoHistory history, IUndoEntry entry) in group.Children)
+		{
+			if (group.IsBoundToRun || history.IsRemoved || history.Options.MaxDepth == 0)
+				changes.Dispose(entry, history);
+			else
+				live.Add((history, entry));
+		}
+
+		group.Children.Clear();
+
+		if (live.Count == 0)
+			return;
+
+		UndoHistory[] histories = [.. live.Select(child => child.History).Distinct().OrderBy(history => history.Sequence)];
+		UndoGroupEntry groupEntry = new(this, group.Description, [.. live]);
+
+		CommitLocked(entry: groupEntry, description: group.Description, histories, isGroup: true, changes);
+	}
+
+	/// <summary>Puts one new entry on the undo list of each history it touches, after it cleared their redo lists.</summary>
+	private void CommitLocked(IUndoEntry entry, string description, UndoHistory[] histories, bool isGroup, UndoChangeSet changes)
+	{
+		UndoHistory[] live = [.. histories.Where(history => !history.IsRemoved && history.Options.MaxDepth > 0)];
+
+		if (live.Length == 0)
+		{
+			changes.Dispose(entry, histories[0]);
+			return;
+		}
+
+		foreach (UndoHistory history in live)
+			history.ClearRedoLocked(changes);
+
+		UndoNode node = new(entry, description, histories: live, before: [.. live.Select(history => history.CurrentRevision)], after: NextRevisionLocked(), isGroup);
+
+		foreach (UndoHistory history in live)
+		{
+			history.AddUndoLocked(node, changes);
+			history.CanMerge = false;
+		}
+
+		foreach (UndoHistory history in live)
+			history.EvictLocked(changes);
+	}
+
+	private void ReportFault(Exception exception) => _reportFault?.Invoke(exception);
+}

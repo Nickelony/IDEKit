@@ -52,6 +52,8 @@
       href: DragDropGuide.md
     - name: Localization
       href: LocalizationGuide.md
+    - name: Undo and redo
+      href: UndoGuide.md
     - name: Operations and progress
       href: OperationsGuide.md
     - name: Tasks and problem matchers

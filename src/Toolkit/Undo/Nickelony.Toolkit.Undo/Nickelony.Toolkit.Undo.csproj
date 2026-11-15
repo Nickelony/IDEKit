@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral undo and redo for any application: one history per context, groups that one user action fills, entries that span several histories, a saved point and barriers for what cannot be reverted.</Description>
+		<PackageTags>undo;redo;history;transactions;nickelony</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+	</ItemGroup>
+</Project>

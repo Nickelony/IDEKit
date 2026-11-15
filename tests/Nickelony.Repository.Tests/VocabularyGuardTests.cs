@@ -60,7 +60,15 @@ public sealed class VocabularyGuardTests
 			.. Nouns("The caller or the callee of an item of a call hierarchy, named as the LSP's call hierarchy names a call, and a request of the assistant of a chat to run a tool.", "Call"),
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 			.. Nouns("The faded text and the proposal of an inline completion, named as editors name them, which no table word names.", "Ghost", "Suggestion"),
-			.. Nouns("Whether a source of symbols has loaded what its symbols come from, which no table word names.", "Readiness"),
+			.. Nouns(
+				"The answer to whether something can serve now: whether an entry of an undo history can run in one direction, which is ready, blocked or obsolete, and whether a source of symbols has loaded what its symbols come from, which no table word names.",
+				"Readiness"
+			),
+
+			.. Nouns(
+				"The undo list and the redo list of one context, such as a document, a tree or a level, with its saved point, named as editors name the history of a document, which no table word names.",
+				"History"
+			),
 			.. Nouns("The ready-to-paste text of an agent's setup, named as the setup pages of the agents name it, which no table word names.", "Snippet"),
 			.. Nouns("The sum of the deltas of a mouse wheel that waits for a whole notch, named for what it does, which no table word names.", "Accumulator"),
 
@@ -130,9 +138,8 @@ public sealed class VocabularyGuardTests
 			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
 
 			.. Nouns(
-				"The parts of a tree list that no table word names: the flags of what a drop does, the history of operations to undo, the place of the pointer over the rows, the hub that holds a drag for the trees that share it, the trees of rows and of sizes that the names state, and the structure a hierarchy view binds to, which loads the levels of a call or type hierarchy one at a time.",
+				"The parts of a tree list that no table word names: the flags of what a drop does, the place of the pointer over the rows, the hub that holds a drag for the trees that share it, the trees of rows and of sizes that the names state, and the structure a hierarchy view binds to, which loads the levels of a call or type hierarchy one at a time.",
 				"Effects",
-				"History",
 				"Hit",
 				"Hub",
 				"Tree"

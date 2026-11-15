@@ -1,0 +1,149 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+[TestClass]
+public sealed class UndoMergeTests
+{
+	[TestMethod]
+	public async Task Record_OfAnEntryThatTheNewestAbsorbs_PushesNothingAndDisposesTheNewerEntry()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry typing = new("Typing") { MergesWith = newer => newer.Description == "Typing" };
+		RecordingUndoEntry more = new("Typing");
+
+		history.Record(typing);
+		history.Record(more);
+
+		Assert.HasCount(1, history.UndoDescriptions);
+		Assert.AreEqual(1, more.DisposeCount);
+		Assert.AreEqual(0, typing.DisposeCount);
+
+		_ = await history.UndoAsync();
+
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public void Record_OfAnEntryThatTheNewestRefuses_PushesIt()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("Typing") { MergesWith = _ => false });
+		history.Record(new RecordingUndoEntry("Typing"));
+
+		Assert.HasCount(2, history.UndoDescriptions);
+	}
+
+	[TestMethod]
+	public async Task Record_AfterAnUndo_DoesNotMergeIntoTheOlderEntry()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("older") { MergesWith = newer => newer.Description == "typing" });
+		history.Record(new RecordingUndoEntry("newest") { MergesWith = newer => newer.Description == "typing" });
+
+		_ = await history.UndoAsync();
+
+		history.Record(new RecordingUndoEntry("typing"));
+
+		Assert.HasCount(2, history.UndoDescriptions, "An undo ends the run, so nothing merges across it.");
+	}
+
+	[TestMethod]
+	public async Task Record_AfterARedo_DoesNotMergeIntoTheRedoneEntry()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("entry") { MergesWith = newer => newer.Description == "typing" });
+
+		_ = await history.UndoAsync();
+		_ = await history.RedoAsync();
+
+		history.Record(new RecordingUndoEntry("typing"));
+
+		Assert.HasCount(2, history.UndoDescriptions);
+	}
+
+	[TestMethod]
+	public void Record_AfterTheSavedPoint_DoesNotMergeIntoTheEntryThatTheFileHolds()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("typing") { MergesWith = _ => true });
+		history.MarkSaved();
+		history.Record(new RecordingUndoEntry("typing after the save"));
+
+		Assert.HasCount(2, history.UndoDescriptions, "A merge into the saved entry would make the saved state unreachable.");
+		Assert.IsTrue(history.HasUnsavedChanges);
+	}
+
+	[TestMethod]
+	public void Record_AfterABarrier_StartsANewRunOfMerges()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("typing") { MergesWith = _ => true });
+		history.RecordBarrier("a permanent delete");
+
+		history.Record(new RecordingUndoEntry("first after the barrier") { MergesWith = _ => true });
+		history.Record(new RecordingUndoEntry("second"));
+
+		Assert.HasCount(1, history.UndoDescriptions, "The merge of two entries after the barrier works as before.");
+	}
+
+	[TestMethod]
+	public void Group_IsNeverMergedIntoOrFrom()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("before") { MergesWith = _ => true });
+
+		using (tracker.BeginGroup("Group"))
+			history.Record(new RecordingUndoEntry("child") { MergesWith = _ => true });
+
+		history.Record(new RecordingUndoEntry("after"));
+
+		Assert.HasCount(3, history.UndoDescriptions);
+	}
+
+	[TestMethod]
+	public void Record_OfAMergedEntry_MovesTheRevisionOfTheHistory()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("typing") { MergesWith = _ => true });
+		history.Record(new RecordingUndoEntry("more typing"));
+
+		Assert.IsTrue(history.HasUnsavedChanges);
+
+		history.MarkSaved();
+
+		Assert.IsFalse(history.HasUnsavedChanges);
+	}
+
+	[TestMethod]
+	public void Record_WhoseMergeThrows_RecordsTheEntryAndReportsTheFault()
+	{
+		List<Exception> faults = [];
+		UndoHistory history = new UndoTracker(reportFault: faults.Add).CreateHistory("document");
+
+		history.Record(new ThrowingMergeEntry());
+		history.Record(new RecordingUndoEntry("next"));
+
+		Assert.HasCount(2, history.UndoDescriptions);
+		Assert.HasCount(1, faults);
+		Assert.IsInstanceOfType<InvalidOperationException>(faults[0]);
+	}
+
+	private sealed class ThrowingMergeEntry : IUndoEntry
+	{
+		public string Description => "throwing";
+
+		public ValueTask UndoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+		public bool TryMerge(IUndoEntry newer) => throw new InvalidOperationException("The merge failed.");
+	}
+}

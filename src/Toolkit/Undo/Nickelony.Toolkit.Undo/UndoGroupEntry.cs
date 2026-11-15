@@ -1,0 +1,105 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>The entry that stands for the children of one group, which a history undoes and redoes as one step.</summary>
+/// <remarks>
+/// The children undo in reverse order and redo in recorded order. The check of a group asks each child in the order the children would run and stops
+/// at the first obsolete answer; otherwise, the first blocked answer decides. A run that has completed one child never cancels the later ones,
+/// because a group half applied is worse than one applied.
+/// </remarks>
+internal sealed class UndoGroupEntry : IUndoEntry, IDisposable
+{
+	private readonly UndoTracker _tracker;
+	private readonly (UndoHistory History, IUndoEntry Entry)[] _children;
+
+	internal UndoGroupEntry(UndoTracker tracker, string description, (UndoHistory History, IUndoEntry Entry)[] children)
+	{
+		_tracker = tracker;
+		_children = children;
+
+		Description = description;
+	}
+
+	public string Description { get; }
+
+	public bool CanRedo => _children.All(child => child.Entry.CanRedo);
+
+	public long EstimatedBytes => _children.Sum(child => child.Entry.EstimatedBytes);
+
+	/// <summary>Makes the group that holds the children of one history, which the escape of a blocked spanning entry runs alone.</summary>
+	internal UndoGroupEntry Subset(UndoHistory history) => new(_tracker, Description, [.. _children.Where(child => child.History == history)]);
+
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => CheckAsync(redo: false, cancellationToken);
+
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => CheckAsync(redo: true, cancellationToken);
+
+	public async ValueTask UndoAsync(CancellationToken cancellationToken)
+	{
+		CancellationToken childToken = cancellationToken;
+		bool changed = false;
+
+		for (int index = _children.Length - 1; index >= 0; index--)
+		{
+			await RunChildAsync(child: _children[index], redo: false, earlierChildChanged: changed, cancellationToken: childToken).ConfigureAwait(true);
+
+			changed = true;
+			childToken = CancellationToken.None;
+		}
+	}
+
+	public async ValueTask RedoAsync(CancellationToken cancellationToken)
+	{
+		CancellationToken childToken = cancellationToken;
+		bool changed = false;
+
+		foreach ((UndoHistory History, IUndoEntry Entry) child in _children)
+		{
+			await RunChildAsync(child, redo: true, earlierChildChanged: changed, cancellationToken: childToken).ConfigureAwait(true);
+
+			changed = true;
+			childToken = CancellationToken.None;
+		}
+	}
+
+	public void Dispose()
+	{
+		foreach ((UndoHistory history, IUndoEntry entry) in _children)
+			_tracker.DisposeEntry(entry, history.Options.Dispatcher);
+	}
+
+	private async ValueTask<UndoReadiness> CheckAsync(bool redo, CancellationToken cancellationToken)
+	{
+		UndoReadiness? blocked = null;
+
+		for (int step = 0; step < _children.Length; step++)
+		{
+			(UndoHistory history, IUndoEntry entry) = _children[redo ? step : _children.Length - 1 - step];
+
+			UndoReadiness readiness = await UndoEntryInvoker
+				.CheckAsync(tracker: _tracker, entry, redo, fallback: history.Options.Dispatcher, cancellationToken)
+				.ConfigureAwait(true);
+
+			if (readiness.Kind == UndoReadinessKind.Obsolete)
+				return UndoReadiness.Obsolete($"{entry.Description}: {readiness.Reason}");
+
+			if (readiness.Kind == UndoReadinessKind.Blocked && blocked is null)
+				blocked = UndoReadiness.Blocked($"{entry.Description}: {readiness.Reason}");
+		}
+
+		return blocked ?? UndoReadiness.Ready;
+	}
+
+	private async ValueTask RunChildAsync((UndoHistory History, IUndoEntry Entry) child, bool redo, bool earlierChildChanged, CancellationToken cancellationToken)
+	{
+		_tracker.CurrentRun?.Enter(child.Entry);
+
+		try
+		{
+			await UndoEntryInvoker.RunAsync(tracker: _tracker, entry: child.Entry, redo, fallback: child.History.Options.Dispatcher, cancellationToken).ConfigureAwait(true);
+		}
+		catch (Exception exception) when (earlierChildChanged && exception is UndoRefusedException or OperationCanceledException)
+		{
+			// A refusal or a cancellation after an earlier child changed state leaves the group half applied, which only a failure reports.
+			throw new InvalidOperationException($"'{child.Entry.Description}' stopped after an earlier child of '{Description}' had changed state.", exception);
+		}
+	}
+}

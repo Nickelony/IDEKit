@@ -1,0 +1,305 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+[TestClass]
+public sealed class UndoFailureTests
+{
+	[TestMethod]
+	public async Task UndoAsync_OfAnEntryThatThrows_DropsItSetsABarrierAndReportsTheFailure()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		RecordingUndoEntry older = new("older");
+		IOException failure = new("The file is gone.");
+		RecordingUndoEntry entry = new("move") { UndoFailure = failure };
+
+		history.Record(older);
+		history.Record(entry);
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.AreEqual("The file is gone.", result.Message);
+		Assert.AreSame(failure, result.Exception);
+		Assert.IsFalse(history.CanUndo, "The older entries were made for a state that is gone.");
+		Assert.IsFalse(history.CanRedo);
+		Assert.AreEqual(1, entry.DisposeCount);
+		Assert.AreEqual(1, older.DisposeCount);
+
+		UndoResult next = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, next.Outcome);
+		Assert.AreEqual("Nothing to undo after the failed undo of \"move\".", next.Message);
+	}
+
+	[TestMethod]
+	public async Task RedoAsync_OfAnEntryThatThrows_SetsABarrierThatNamesTheRedo()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("move") { RedoFailure = new InvalidOperationException("No.") });
+		_ = await history.UndoAsync();
+
+		UndoResult result = await history.RedoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.IsFalse(history.CanRedo);
+
+		history.Record(new RecordingUndoEntry("later"));
+		_ = await history.UndoAsync();
+
+		UndoResult after = await history.UndoAsync();
+
+		Assert.AreEqual("Nothing to undo after the failed redo of \"move\".", after.Message);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAnEntryWhoseCheckThrows_FailsWithABarrier()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(new RecordingUndoEntry("entry") { CheckFailure = new InvalidOperationException("The check failed.") });
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAFailedChildOfAGroup_FailsTheWholeGroupAndSetsABarrierOnEveryHistory()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		List<string> log = [];
+
+		RecordingUndoEntry first = new("child a", log);
+		RecordingUndoEntry second = new("child b", log) { UndoFailure = new IOException("disk") };
+
+		a.Record(new RecordingUndoEntry("older a", log));
+
+		using (tracker.BeginGroup("Step"))
+		{
+			a.Record(first);
+			b.Record(second);
+		}
+
+		UndoResult result = await a.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.IsFalse(a.CanUndo);
+		Assert.IsFalse(b.CanUndo);
+		Assert.AreEqual(1, first.DisposeCount);
+		Assert.AreEqual(1, second.DisposeCount);
+
+		Assert.AreEqual("Nothing to undo after the failed undo of \"Step\".", (await b.UndoAsync()).Message);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAnEntryThatRefusesBeforeItChangedAnything_KeepsTheHistoryAsItWas()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry older = new("older");
+		RecordingUndoEntry entry = new("move") { UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("The path exists.")) };
+
+		history.Record(older);
+		history.Record(entry);
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("The path exists.", result.Message);
+
+		CollectionAssert.AreEqual(new[] { "move", "older" }, history.UndoDescriptions.ToArray());
+		Assert.AreEqual(0, entry.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAnEntryThatRefusesAsObsolete_DropsItWithNoBarrier()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		RecordingUndoEntry entry = new("move") { UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("Gone.")) };
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(entry);
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual(1, entry.DisposeCount);
+
+		CollectionAssert.AreEqual(new[] { "older" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAnEntryThatWasCanceledBeforeItsFirstChange_CausesNoBarrier()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		using CancellationTokenSource source = new();
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(new RecordingUndoEntry("move") { UndoFailure = new OperationCanceledException(source.Token) });
+
+		await source.CancelAsync();
+
+		UndoResult result = await history.UndoAsync(source.Token);
+
+		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
+		CollectionAssert.AreEqual(new[] { "move", "older" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_WithATokenCanceledBeforeTheCall_ReportsCanceledAndTouchesNothing()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		RecordingUndoEntry entry = new("move");
+
+		using CancellationTokenSource source = new();
+
+		history.Record(entry);
+		await source.CancelAsync();
+
+		UndoResult result = await history.UndoAsync(source.Token);
+
+		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
+		CollectionAssert.DoesNotContain(entry.Log, "undo move");
+		Assert.IsTrue(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAGroupCanceledAfterItsFirstChild_RunsTheLaterChildrenToTheEnd()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using CancellationTokenSource source = new();
+
+		List<string> log = [];
+
+		RecordingUndoEntry first = new("first", log);
+		RecordingUndoEntry second = new("second", log);
+
+		// The children run in reverse order, so the second recorded child runs first and cancels the token.
+		second.OnUndo = source.Cancel;
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(first);
+			history.Record(second);
+		}
+
+		UndoResult result = await history.UndoAsync(source.Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, "A group half applied is worse than one applied.");
+		Assert.IsFalse(first.SawCancellation, "The later child receives a token that is never canceled.");
+		Assert.IsFalse(history.CanUndo);
+
+		CollectionAssert.AreEqual(new[] { "check-undo second", "check-undo first", "undo second", "undo first" }, log);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAGroupWhoseFirstChildIsCanceled_IsCanceledWithNoChange()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using CancellationTokenSource source = new();
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(new RecordingUndoEntry("first"));
+			history.Record(new RecordingUndoEntry("second") { UndoFailure = new OperationCanceledException(source.Token) });
+		}
+
+		await source.CancelAsync();
+
+		UndoResult result = await history.UndoAsync(source.Token);
+
+		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
+		Assert.AreEqual("Step", history.NextUndoDescription);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_OfAGroupWhoseLaterChildRefuses_FailsBecauseAnEarlierChildChanged()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(new RecordingUndoEntry("later") { UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("busy")) });
+			history.Record(new RecordingUndoEntry("earlier"));
+		}
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome, "The refusal came after the first child changed state.");
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task RecordBarrier_EmptiesBothListsAndNamesItselfWhereTheListEnds()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry undone = new("undone");
+		RecordingUndoEntry kept = new("kept");
+
+		history.Record(undone);
+		history.Record(kept);
+
+		_ = await history.UndoAsync();
+
+		history.RecordBarrier("permanent delete");
+
+		Assert.IsFalse(history.CanUndo);
+		Assert.IsFalse(history.CanRedo);
+		Assert.AreEqual(1, undone.DisposeCount);
+		Assert.AreEqual(1, kept.DisposeCount);
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, result.Outcome);
+		Assert.AreEqual("Nothing to undo after permanent delete.", result.Message);
+	}
+
+	[TestMethod]
+	public async Task Clear_ForgetsEveryEntryWithNoBarrier()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("a"));
+		history.RecordBarrier("permanent delete");
+		history.Record(new RecordingUndoEntry("b"));
+		history.Clear();
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual("Nothing to undo.", result.Message);
+	}
+
+	[TestMethod]
+	public async Task RunCompleted_ReportsEveryResultIncludingARefusal()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<RunCompletedEventArgs> raised = [];
+
+		tracker.RunCompleted += (_, e) => raised.Add(e);
+
+		history.Record(new RecordingUndoEntry("move") { UndoReadiness = UndoReadiness.Blocked("busy") });
+
+		_ = await history.UndoAsync();
+		_ = await history.RedoAsync();
+
+		Assert.HasCount(2, raised);
+		Assert.AreEqual(UndoOutcome.Refused, raised[0].Result.Outcome);
+		Assert.IsFalse(raised[0].IsRedo);
+		Assert.AreSame(history, raised[0].History);
+		Assert.AreEqual(UndoOutcome.NothingToApply, raised[1].Result.Outcome);
+		Assert.IsTrue(raised[1].IsRedo);
+	}
+}

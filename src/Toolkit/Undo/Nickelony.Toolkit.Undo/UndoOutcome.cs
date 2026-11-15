@@ -1,0 +1,26 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>How an undo or a redo ended.</summary>
+public enum UndoOutcome
+{
+	/// <summary>No undo ended; no operation returns it.</summary>
+	Unknown = 0,
+
+	/// <summary>The entry ran in the asked direction and moved to the opposite list.</summary>
+	Applied = 1,
+
+	/// <summary>No entry was waiting. After a barrier, the message names it.</summary>
+	NothingToApply = 2,
+
+	/// <summary>
+	/// The entry did not run: a check said it is blocked or obsolete, it reported that it changed nothing, or a spanning entry
+	/// has an entry above it. A blocked entry stays, and an obsolete one is dropped.
+	/// </summary>
+	Refused = 3,
+
+	/// <summary>The entry threw after it changed state, so it is dropped and every history it was on gets a barrier.</summary>
+	Failed = 4,
+
+	/// <summary>The token was canceled before any change.</summary>
+	Canceled = 5,
+}

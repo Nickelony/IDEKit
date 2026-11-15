@@ -65,6 +65,8 @@ command and a runnable example.
   [drag and drop guide](DragDropGuide.md).
 - To localize the strings of an application, with fallback languages, plural forms and a check that every key resolves,
   read the [localization guide](LocalizationGuide.md).
+- To undo and redo the actions of an application in the order they were made, with one history per document, tree or
+  level and one step for an action that changes several of them, read the [undo guide](UndoGuide.md).
 - To show the progress and the cancel request of the long operations an application runs, read the
   [operations guide](OperationsGuide.md).
 - To run a tool as a task and turn the lines of its output into problems with a file, a place and a severity, read the

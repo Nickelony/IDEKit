@@ -39,6 +39,7 @@ internal static class RepositoryModel
 		"src/Toolkit/Nickelony.Toolkit.LocalPaths/",
 		"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/",
 		"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows/",
+		"src/Toolkit/Undo/",
 	];
 
 	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_projects = new(LoadProjects);

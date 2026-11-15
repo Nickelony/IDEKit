@@ -153,6 +153,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.DragDrop", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths"]),
 		("Toolkit.Theming", []),
 		("Toolkit.Theming.{Engine}", []),
+		("Toolkit.Undo", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Windowing", []),
 		("Toolkit.Windowing.{Engine}", ["Toolkit.Windowing"]),
 		("Toolkit.Windowing.Operations", ["Toolkit.Windowing", "Toolkit.Operations", "Toolkit.AsyncCoordination"]),

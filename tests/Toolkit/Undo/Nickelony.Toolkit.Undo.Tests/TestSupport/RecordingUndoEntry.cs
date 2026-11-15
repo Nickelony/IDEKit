@@ -1,0 +1,92 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>An entry that writes each call to a log that a test shares among entries, and answers as the test scripts it.</summary>
+/// <remarks>
+/// The log lines read <c>check-undo name</c>, <c>undo name</c>, <c>check-redo name</c>, <c>redo name</c> and <c>dispose name</c>, so a test reads the
+/// order of the calls of several entries from one list. A merge absorbs the newer entry when <see cref="MergesWith"/> accepts it.
+/// </remarks>
+internal sealed class RecordingUndoEntry(string description, List<string>? log = null) : IUndoEntry, IDisposable
+{
+	/// <summary>The log of the test, or a log of this entry alone.</summary>
+	public List<string> Log { get; } = log ?? [];
+
+	public string Description { get; } = description;
+
+	public IUiDispatcher? Dispatcher { get; init; }
+
+	public bool CanRedo { get; init; } = true;
+
+	public long EstimatedBytes { get; init; }
+
+	/// <summary>The answer of the next undo check.</summary>
+	public UndoReadiness UndoReadiness { get; set; } = UndoReadiness.Ready;
+
+	/// <summary>The answer of the next redo check.</summary>
+	public UndoReadiness RedoReadiness { get; set; } = UndoReadiness.Ready;
+
+	/// <summary>The exception that the undo throws after it logged, or <see langword="null"/>.</summary>
+	public Exception? UndoFailure { get; set; }
+
+	/// <summary>The exception that the redo throws after it logged, or <see langword="null"/>.</summary>
+	public Exception? RedoFailure { get; set; }
+
+	/// <summary>The exception that the undo check throws, or <see langword="null"/>.</summary>
+	public Exception? CheckFailure { get; set; }
+
+	/// <summary>Decides whether the entry absorbs a newer one, or <see langword="null"/> to never merge.</summary>
+	public Func<IUndoEntry, bool>? MergesWith { get; init; }
+
+	/// <summary>An action that the undo runs after it logged, such as a recorder call that belongs to the playback.</summary>
+	public Action? OnUndo { get; set; }
+
+	/// <summary>The thread that ran the last call.</summary>
+	public int LastThreadId { get; private set; }
+
+	/// <summary>Whether the token of the last undo or redo was canceled when the call began.</summary>
+	public bool SawCancellation { get; private set; }
+
+	public int DisposeCount { get; private set; }
+
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
+	{
+		Note("check-undo");
+		return CheckFailure is { } failure ? throw failure : new ValueTask<UndoReadiness>(UndoReadiness);
+	}
+
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)
+	{
+		Note("check-redo");
+		return new ValueTask<UndoReadiness>(RedoReadiness);
+	}
+
+	public ValueTask UndoAsync(CancellationToken cancellationToken)
+	{
+		Note("undo");
+		SawCancellation = cancellationToken.IsCancellationRequested;
+
+		OnUndo?.Invoke();
+		return UndoFailure is { } failure ? throw failure : ValueTask.CompletedTask;
+	}
+
+	public ValueTask RedoAsync(CancellationToken cancellationToken)
+	{
+		Note("redo");
+		SawCancellation = cancellationToken.IsCancellationRequested;
+
+		return RedoFailure is { } failure ? throw failure : ValueTask.CompletedTask;
+	}
+
+	public bool TryMerge(IUndoEntry newer) => MergesWith?.Invoke(newer) ?? false;
+
+	public void Dispose()
+	{
+		DisposeCount++;
+		Note("dispose");
+	}
+
+	private void Note(string call)
+	{
+		LastThreadId = Environment.CurrentManagedThreadId;
+		Log.Add($"{call} {Description}");
+	}
+}

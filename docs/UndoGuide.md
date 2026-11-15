@@ -1,0 +1,192 @@
+# Undo and redo
+
+`Nickelony.Toolkit.Undo` keeps one undo history per context, such as a document, a tree or a level, and joins
+the histories so that every user action undoes and redoes as one step, in the order the actions were made. The
+package references only `Nickelony.Toolkit.AsyncCoordination` for the dispatcher contract, so an application
+with no code editor and no command runner takes it alone.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.Undo --prerelease
+```
+
+An action opens a group, and every entry recorded while the group is open joins it:
+
+```csharp
+using Nickelony.Toolkit.Undo;
+
+UndoTracker tracker = new();
+UndoHistory level = tracker.CreateHistory("level");
+
+int volume = 3;
+
+using (tracker.BeginGroup("Mute"))
+{
+    int before = volume;
+    volume = 0;
+
+    level.Record(UndoEntryFactory.Create("Set volume", () => volume = before, () => volume = 0));
+}
+
+UndoResult undo = await level.UndoAsync();                          // volume is 3 again
+Console.WriteLine($"{undo.Outcome}: {level.NextRedoDescription}");  // Applied: Mute
+```
+
+A menu item reads `NextUndoDescription` and `NextRedoDescription`, and a drop-down of steps reads
+`UndoDescriptions` and `RedoDescriptions`, newest first.
+
+## Entries
+
+An `IUndoEntry` is one finished change that can be undone and done again. The same object undoes, redoes and
+undoes again, and the history disposes an entry that implements `IDisposable` when the entry leaves it without
+a further run.
+
+- **A description** names the change, such as "Rename symbol".
+- **Undo and redo are asynchronous** and return a `ValueTask`, so an entry that runs a file operation awaits
+  it, and an entry that changes memory completes at once. `UndoEntryFactory` builds an entry from two
+  delegates, and from one when the change has no way back.
+- **A check per direction** returns an `UndoReadiness`, whose `UndoReadinessKind` is `Ready`, `Blocked` or
+  `Obsolete`. `Blocked` says the entry cannot run now and may later, as a path that another program occupies
+  does, so the history keeps it. `Obsolete` says it can never run, as an item that the trash lost does, so the
+  history drops it.
+- **`CanRedo` is `false`** for a change that cannot be done again, such as the creation of an object that its
+  undo deletes. The undo drops such an entry and empties the redo list, because the entries on it were made
+  for a state that the undo changed without a way back.
+- **A dispatcher** names the thread that the entry touches. The history runs the check, the undo, the redo and
+  the disposal there. An entry that names none uses the dispatcher of its history, and an entry of a history
+  without one runs on the caller.
+- **`TryMerge`** lets the newest entry absorb the entry recorded next, so a run of typing is one step. Nothing
+  merges across an undo, a redo, a barrier or the saved point, and a group never merges.
+
+An entry that finds its precondition missing before it changed anything throws `UndoRefusedException`. The run
+ends as a refusal and sets no barrier.
+
+## Groups
+
+`UndoTracker.BeginGroup` opens an `UndoGroup` for the async flow of the caller. A nested call joins the open
+group and returns a handle whose disposal does nothing, so a command that calls another command makes one
+step, and only the outermost call names it.
+
+- **A group commits when it is disposed**, whatever happened inside, because the changes that were made are
+  made.
+- **A group with no entry adds nothing**, and a group with one entry is that entry under the name of the
+  group.
+- **Children undo in reverse order and redo in recorded order**, so a child that needs what an earlier child
+  made finds it. A group asks each child for its check before any child runs, and an obsolete answer wins over
+  a blocked one.
+- **A group that touches several histories** is one entry on the lists of all of them.
+- **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own.
+
+The ambient value reaches the awaits and the pool threads of the flow, and it misses work that was queued
+before the group opened, code that suppressed the flow of the execution context, and input that a nested
+dispatcher frame handles. A recorder that can be in one of these cases takes the group from the code that
+started the work and passes it to `UndoHistory.Record`.
+
+## Capture
+
+Most changes of an editor have one shape: the state before, the change, the state after. A capture reads the
+state before the change, and `Commit` records one entry that swaps the states in either direction:
+
+```csharp
+using UndoCaptureHandle<int> capture = level.BeginCapture(
+    new UndoCaptureRequest<int>
+    {
+        Description = "Move slider",
+        CaptureState = () => slider.Value,
+        ApplyState = state => slider.Value = state,
+    }
+);
+
+slider.Value = 8;
+capture.Commit();
+```
+
+- **A capture disposed without `Commit` records nothing**, and a state that equals the state before records
+  nothing.
+- **The redo state is the state when the undo ran**, because an undo captures the state now before it applies
+  the held one.
+- **`CheckState` receives the held state**, so the entry refuses a state that does not fit the object now.
+- **Equal `MergeKey` values merge** by keeping the older held state, so a drag that records a capture for each
+  move is one step that returns to the state before the drag.
+- **`UndoCaptureRequest<TState>` takes a `Dispatcher`, a `Group` and an `EstimateBytes` function** for a
+  thread-affine object, a flow that the ambient group does not reach and a state that costs memory.
+
+An add or a remove is no swap, so it records an entry of its own.
+
+## Several histories
+
+A rename across `a.lua` and `b.lua` is one group that touches both histories, so one entry sits on both lists.
+The entry runs only when it is the newest entry of every history it spans, in the undo list for an undo and in
+the redo list for a redo. Otherwise, the `UndoResult` is `Refused` and names the first history with an entry
+above it (`BlockingHistory`), the description of its newest entry (`BlockingDescription`) and the number of
+entries above the spanning entry in it (`BlockingEntryCount`), so a host can say "Undo 3 steps in b.lua
+first". The history never undoes the blocking entries on its own.
+
+A blocked spanning entry offers three ways out, and the host chooses:
+
+- **Undo the blocking entries** as many times as `BlockingEntryCount` says, and try again.
+- **`UndoHereOnlyAsync`** undoes the part that belongs to this history. It is available for a group whose
+  children each touch one history, and the rest of the children stay as an entry of each other history, below
+  the entries that blocked them.
+- **`DiscardNewest`** drops the newest entry from every history it spans without running it, and records a
+  described barrier in each of them. The entries older than it are cleared, and the entries above it stay.
+
+A record clears the redo list of its history, and an entry that leaves one list leaves all of them: an
+eviction, a barrier and the removal of a history each do it, because an entry that part of its histories
+dropped cannot undo as a whole. `UndoTracker.RecordSpanning` records one entry on several histories directly.
+
+The tracker creates the histories under keys. `CreateHistory` throws for a key in use, `GetOrCreateHistory`
+finds or creates, `Rekey` moves a history to a new key as a document does when it is renamed, and
+`RemoveHistory` disposes its entries. `UndoTrackerOptions.KeyComparer` makes two spellings of one path one
+key. `ActiveHistory` is the history that the focus selects, which the host sets.
+
+## The saved point
+
+`MarkSaved` records the state that the file holds, and `HasUnsavedChanges` tells whether the history is
+anywhere else. An undo back to the saved entry reports no unsaved changes, and a redo past it reports some. A
+new history starts at its saved point, and `MarkUnsaved` is for a document that has no file yet. A barrier
+loses the point, and so does a record that clears the redo list that holds the saved state, so
+`HasUnsavedChanges` then stays `true` until the next `MarkSaved`. A save seals the newest entry, so nothing
+merges into the entry that the file holds.
+
+## Barriers and failures
+
+`RecordBarrier` is for an operation that cannot be reverted, such as a permanent delete. It empties both
+lists, and the description is what the host shows when the list ends there: `NothingToApply` carries "Nothing
+to undo after" and the description. `Clear` forgets every entry with no barrier, as a host does when it closes
+the folder.
+
+An undo or a redo returns an `UndoResult`, and a canceled token never throws:
+
+| `UndoOutcome` | Meaning | The history afterward |
+| --- | --- | --- |
+| `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
+| `NothingToApply` | No entry waited. | Unchanged. |
+| `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, or a spanning entry has an entry above it. | A blocked or covered entry stays, and an obsolete one is dropped. |
+| `Failed` | An entry threw, or a child threw after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
+| `Canceled` | The token was canceled before any change. | Unchanged. |
+
+A run that changed state is never canceled halfway: once a child of a group has completed, the later children
+receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a
+`RunCompletedEventArgs`, so a key press that reaches a history without a command run still tells the host
+about a refusal.
+
+## Depth and threads
+
+`UndoHistoryOptions.MaxDepth` keeps at most 100 entries by default and drops the oldest first. A group counts
+as one, and zero keeps nothing, which turns the history of one context off. `MaxEstimatedBytes` evicts the
+oldest entries beyond a budget that the entries estimate, and it keeps the newest entry alone.
+
+- **Recording and reading are thread-safe.** A file operation records on a pool thread, and the UI reads.
+- **Runs continue on the context of the caller**, so an entry that touches an editor resumes where it started.
+- **A run waits for the run before it on the same history**, and runs on other histories do not wait. A
+  spanning entry takes the lanes of its histories in the order of their creation.
+- **A record from outside waits for a run in flight on its history** and applies when the run ends. A record
+  made in the async flow of the run belongs to the running entry and adds no step, and
+  `UndoTracker.RunningEntry` names that entry.
+- **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches
+  the UI marshals.
+
+The [undo history design](UndoHistoryDesign.md) records the decisions behind the model, the editor adapters
+and the bridge to the command runner, and the reasons for each.

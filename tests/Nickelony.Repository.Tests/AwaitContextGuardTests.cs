@@ -41,7 +41,8 @@ public sealed partial class AwaitContextGuardTests
 		("Nickelony.Toolkit.QuickPick.Avalonia", "The window touches Avalonia elements after an await."),
 		("Nickelony.Toolkit.QuickPick.Wpf", "The window touches WPF elements after an await."),
 		("Nickelony.Toolkit.TreeList.Avalonia", "The view touches Avalonia elements after an await."),
-		("Nickelony.Toolkit.TreeList.Wpf", "The view touches WPF elements after an await.")
+		("Nickelony.Toolkit.TreeList.Wpf", "The view touches WPF elements after an await."),
+		("Nickelony.Toolkit.Undo", "The history resumes on the context of its caller after each await, so an entry that touches an editor or a view continues where it started.")
 	);
 
 	// The projects that hold controllers, which resume on the captured context, beside engine-free machinery, which does not. CA2007 stays off for

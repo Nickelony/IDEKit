@@ -55,8 +55,8 @@ An entry carries what a menu item and a refusal need, and what a group needs to 
 - **A description** names the change for a menu item, such as "Rename symbol", which the host shows as
   "Undo Rename symbol".
 - **Undo and redo are asynchronous** and return a `ValueTask`, so an entry that runs a file operation awaits it
-  and an entry that changes memory completes at once. A synchronous entry is made with a factory that takes two
-  delegates, and its run never leaves the calling thread.
+  and an entry that changes memory completes at once. A synchronous entry is made with `UndoEntryFactory`, which
+  takes two delegates, and its run never leaves the calling thread.
 - **A check per direction is asynchronous** and returns an `UndoReadiness`, because the check of a workspace
   edit opens files and publishes the pending text of views before it compares anything. `Ready` lets the run
   start. `Blocked` says the entry cannot run now and may later, as a path that another program occupies does:
@@ -76,7 +76,8 @@ An entry carries what a menu item and a refusal need, and what a group needs to 
 - **Disposal.** An entry that implements `IDisposable` is disposed when it leaves the history without a further
   run: it is evicted, a barrier clears it, a record clears the redo list that held it, a failure or an
   `Obsolete` answer drops it, the newest entry absorbs it in a merge, its undo has no redo, or its history is
-  removed. An entry that holds a detached object releases it there (section 5).
+  removed. An entry that holds a detached object releases it there (section 5). A fault of a disposal or of a merge
+  is contained and reaches the `reportFault` that the host gave the tracker.
 
 An entry is reusable: the same object undoes, redoes and undoes again. Tomb Editor builds a twin entry for the
 opposite direction before it runs the undo, which costs an allocation and splits one change over two types.
@@ -160,9 +161,9 @@ using UndoCaptureHandle<RoomGeometry> capture = history.BeginCapture(
     new UndoCaptureRequest<RoomGeometry>
     {
         Description = "Raise sectors",
-        Capture = () => room.CaptureGeometry(),
-        Apply = state => room.ApplyGeometry(state),
-        Check = state => state.Area.Size == room.SectorSize
+        CaptureState = () => room.CaptureGeometry(),
+        ApplyState = state => room.ApplyGeometry(state),
+        CheckState = state => state.Area.Size == room.SectorSize
             ? UndoReadiness.Ready
             : UndoReadiness.Obsolete("The room changed size."),
     }
@@ -181,15 +182,17 @@ capture.Commit();
 - **The check receives the held state**, because the question is often whether the state fits the object as it is
   now, as it does for the geometry of a room whose size changed. A request with no check is `Ready`.
 - **An unchanged state records nothing.** `Commit` compares the captured state with the state now through the
-  comparer of the request, so a drag that ends where it started leaves no entry.
+  comparer of the request or, with none, the default equality of the state, so a drag that ends where it started
+  leaves no entry.
 - **The state is a copy that the entry owns.** A capture of a large state costs its size per step, so a change
   that touches a part captures that part, as `ChangeObjectPropertyUndoInstance` of Tomb Editor captures one
-  object, and an entry may estimate its bytes (section 2.9).
-- **A group handle joins the entry to a group** that the ambient value does not reach (section 2.3).
+  object, and a request may estimate the bytes of a held state (section 2.9). The entry never disposes a state.
+- **A request can name its group and its dispatcher.** The group joins the entry to a group that the ambient value
+  does not reach (section 2.3), and the dispatcher is the one of the thread that the object belongs to.
 
 An add or a remove is no swap: removing an object and adding it again are different operations, so that entry
-holds two delegates. An entry made from one delegate has no redo. Section 5 shows how a removal records the links
-that it cut.
+holds two delegates, which `UndoEntryFactory` makes from synchronous or asynchronous code. An entry made from one
+delegate has no redo. Section 5 shows how a removal records the links that it cut.
 
 ### 2.5 Merge
 
@@ -223,7 +226,7 @@ The two `Rename symbol` rows are one entry. The rules follow from that:
 
 - **A spanning entry runs only when it is the newest entry of every history it spans.** Otherwise the call is
   `Refused`, and the result names the first history with an entry above it (`BlockingHistory`), the description
-  of that entry (`BlockingDescription`) and the number of entries above the spanning entry in every history
+  of that entry (`BlockingDescription`) and the number of entries above the spanning entry in that history
   (`BlockingEntryCount`), so the host can say "Undo 3 steps in b.lua first". The history never undoes the
   blocking entries on its own, because the user asked for one step.
 - **Redo mirrors undo.** A spanning entry redoes only when it is the newest redo entry of every history.
@@ -246,15 +249,19 @@ The two `Rename symbol` rows are one entry. The rules follow from that:
 ### 2.7 The saved point
 
 `MarkSaved()` records the current revision as the one the file holds, and `HasUnsavedChanges` tells whether the
-history is anywhere else. Each recorded entry gets a revision from a counter, and the current revision is that of
-the newest entry on the undo list, or zero for a history with no entry. An undo and a redo move the current
-revision with the entry, so an undo back to the saved entry reports no unsaved changes.
+history is anywhere else. Each recorded entry makes a revision from a counter of the tracker, and the entry keeps
+the revision that its history had before it. A record moves the history to the revision of the new entry, and an
+undo and a redo move it to the revision before or after the entry, so an undo back to the saved entry reports no
+unsaved changes.
 
 - **A new history starts at its saved point**, because the host opens a document in the state it read. A host
   whose document has no file yet calls `MarkUnsaved()`.
-- **A barrier, an eviction of the saved entry and a record that clears the redo list that holds it lose the
-  point.** The state on disk is then unreachable, so `HasUnsavedChanges` stays `true` until the next `MarkSaved`.
-  The last case is the user who saves, undoes and types: the saved state sat on the redo list.
+- **A barrier loses the point, and so does a change that leaves the state without a path.** A barrier moves the
+  history to a revision of its own. An eviction of the entry that follows the saved state and a record that clears
+  the redo list that holds it leave the state unreachable, so `HasUnsavedChanges` stays `true` until the next
+  `MarkSaved`. The last case is the user who saves, undoes and types: the saved state sat on the redo list. An
+  eviction of the entry that made the saved state keeps the point, because the undo of the entries above it returns
+  to that state.
 - **A document history follows the store.** `IsDirty` of the document store compares content and stays the
   authority for a document, because typed text that equals the saved text is clean whichever steps led there. The
   saved point serves a history that has no content to compare, such as a level or a tree.
@@ -308,7 +315,8 @@ Each history keeps at most `MaxDepth` entries and drops the oldest first. A grou
 `false`, which is how a host turns the history of one context off. A history with `MaxDepth` zero takes no part
 in a spanning entry. The unit is the entry and not the byte, because the entry is the step the user counts. An
 entry that holds a large state estimates its bytes, and a history with `MaxEstimatedBytes` evicts the oldest
-entries beyond it too. An evicted entry is disposed, and a spanning entry leaves every history (section 2.6).
+entries beyond it too. The budget counts the undo list, and the newest entry stays even when it alone is larger.
+An evicted entry is disposed, and a spanning entry leaves every history (section 2.6).
 
 A host that shows a drop-down of steps reads `UndoDescriptions` and `RedoDescriptions`, newest first, and undoes
 as many entries as the user picked. `NextUndoDescription` and `NextRedoDescription` serve a menu item.
@@ -319,15 +327,15 @@ as many entries as the user picked. `NextUndoDescription` and `NextRedoDescripti
   history reads from the UI thread.
 - **Runs continue on the caller's context.** The history awaits with `ConfigureAwait(true)`, so an entry that
   touches an editor resumes where it started, and it hops to the dispatcher of an entry before it calls it.
-- **A record from outside the run waits for the run.** A record that arrives while a run moves an entry of the
-  same history is held and applied when the run ends, so the lists show the order of the changes: the change of
-  the run first and the new record on top. The record then clears the redo list. An undo that was moving an entry
-  to the redo list therefore drops that entry, because it would sit above a state that came after it, and a redo
-  leaves the redone entry below the record.
+- **A change from outside the run waits for the run.** A record that arrives while a run moves an entry of the
+  same history is held and applied when the run ends, and so is a barrier, a clear, a save and a removal of the
+  history, so the lists show the order of the changes: the change of the run first and the new record on top. The
+  record then clears the redo list. An undo that was moving an entry to the redo list therefore drops that entry,
+  because it would sit above a state that came after it, and a redo leaves the redone entry below the record.
 - **A group made by the run binds to the run.** The run marks its async flow with the entry it moves. An entry or
   a group that a recorder creates in that flow, such as the engine group that a replacement into an editor
   pushes, belongs to the running entry and is no step of its own, so the playback of an adapter records no new
-  step.
+  step. `UndoTracker.RunningEntry` names the entry that the run moves, so a recorder can ask before it records.
 - **`Changed` is raised on the thread that changed the lists, outside the lock.** A handler that touches the UI
   marshals, and a bridge coalesces the notifications it forwards (section 4).
 
@@ -402,7 +410,8 @@ into the engine for every update, and records one mirror entry for it.
   entry. The recorder merges the engine groups of consecutive plain edits into one entry when the later edit
   touches the end of the earlier one and arrives within `TypingMergeWindow`. The entry then owns several engine
   groups and plays them all. A save, an undo, a redo, a barrier, a caret move away from the edit or a group of a
-  command seals the entry. A window of zero turns the merge off.
+  command seals the entry. The window is an option of the recorder and is one second by default, and a window of
+  zero turns the merge off.
 - **A clear of the engine stack ends the mirror.** The diff and merge editors call `ClearAll` when they load a
   text, and `CanUndo` or `CanRedo` going `false` with no playback tells the recorder. It records a barrier whose
   description says the editor cleared its undo stack.
@@ -568,9 +577,9 @@ its own named by the edit when none is open. The records are:
   when none exists. Typing in such a file after the edit therefore lands above the store entry, and the undo of
   the edit refuses until that typing is undone.
 - **The content of a deleted or overwritten text file is kept** under `MaxKeptContentBytes` of the options of the
-  applier, and the undo restores it through the store. A deleted folder, a binary file or a file above the cap is
-  a barrier, recorded in the group when the apply made the change. It names the histories of the files the change
-  deleted or overwrote, and it ends them.
+  applier, which is 1 MB for each file by default, and the undo restores it through the store. A deleted folder, a
+  binary file or a file above the cap is a barrier, recorded in the group when the apply made the change. It names
+  the histories of the files the change deleted or overwrote, and it ends them.
 - **The entry releases the documents its run opened.** The undo opens a file that the store did not track so
   that it can read and replace it, and it releases the file again when it did not leave it dirty or attached to a view, so
   no result carries a list of opened documents.
@@ -580,12 +589,12 @@ one undoes and redoes as one step, and it refuses while typing sits above it in 
 
 ## 7. The API sketch
 
-The sketch shows the shape and not the final signatures:
+The sketch shows the public surface of the package, and the capture handle follows it in words:
 
 ```csharp
 public sealed class UndoTracker
 {
-    public UndoTracker(UndoTrackerOptions? options = null);
+    public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null);
 
     public UndoHistory CreateHistory(object key, UndoHistoryOptions? options = null);
     public UndoHistory GetOrCreateHistory(object key, UndoHistoryOptions? options = null);
@@ -597,6 +606,7 @@ public sealed class UndoTracker
     public UndoHistory? ActiveHistory { get; set; }
     public event EventHandler? ActiveHistoryChanged;
     public event EventHandler<RunCompletedEventArgs>? RunCompleted;
+    public IUndoEntry? RunningEntry { get; }
 
     public UndoGroup BeginGroup(string description);
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories);
@@ -656,17 +666,31 @@ public readonly record struct UndoReadiness(UndoReadinessKind Kind, string? Reas
 
 public enum UndoReadinessKind { Ready = 0, Blocked = 1, Obsolete = 2 }
 
-public sealed class UndoRefusedException(UndoReadiness readiness) : Exception;
+public sealed class UndoRefusedException : Exception
+{
+    public UndoRefusedException(UndoReadiness readiness);
+    public UndoReadiness Readiness { get; }
+}
+
+public static class UndoEntryFactory
+{
+    public static IUndoEntry Create(string description, Action undo, Action redo);
+    public static IUndoEntry Create(string description, Func<CancellationToken, ValueTask> undo, Func<CancellationToken, ValueTask> redo);
+    public static IUndoEntry CreateWithoutRedo(string description, Action undo);
+    public static IUndoEntry CreateWithoutRedo(string description, Func<CancellationToken, ValueTask> undo);
+}
 
 public sealed record UndoCaptureRequest<TState>
 {
     public required string Description { get; init; }
-    public required Func<TState> Capture { get; init; }
-    public required Action<TState> Apply { get; init; }
-    public Func<TState, UndoReadiness>? Check { get; init; }
+    public required Func<TState> CaptureState { get; init; }
+    public required Action<TState> ApplyState { get; init; }
+    public Func<TState, UndoReadiness>? CheckState { get; init; }
     public object? MergeKey { get; init; }
     public IEqualityComparer<TState>? Comparer { get; init; }
     public UndoGroup? Group { get; init; }
+    public IUiDispatcher? Dispatcher { get; init; }
+    public Func<TState, long>? EstimateBytes { get; init; }
 }
 
 public sealed record UndoTrackerOptions
@@ -677,8 +701,8 @@ public sealed record UndoTrackerOptions
 
 public sealed record UndoHistoryOptions
 {
-    public int MaxDepth { get; init; }
-    public long MaxEstimatedBytes { get; init; }
+    public int MaxDepth { get; init; }               // 100 by default
+    public long? MaxEstimatedBytes { get; init; }    // no budget by default
     public IUiDispatcher? Dispatcher { get; init; }
     public static UndoHistoryOptions Default { get; } = new();
 }
@@ -692,11 +716,18 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
     public int BlockingEntryCount { get; init; }
     public Exception? Exception { get; init; }
 }
+
+public sealed class RunCompletedEventArgs : EventArgs
+{
+    public UndoHistory History { get; }
+    public bool IsRedo { get; }
+    public UndoResult Result { get; }
+}
 ```
 
-An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the entry,
-and disposal without it records nothing. A spanning entry is recorded by a group that touches several histories,
-or directly with `UndoTracker.RecordSpanning`.
+An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the entry
+and returns `false` for an unchanged state, and disposal without it records nothing. A spanning entry is recorded by
+a group that touches several histories, or directly with `UndoTracker.RecordSpanning`.
 
 Names follow the vocabulary of the conventions, and three need a row where they first appear:
 
@@ -747,7 +778,7 @@ the rest of the note stays as the rationale.
 
 | Model | After the change |
 | --- | --- |
-| `UndoHistory`, `IUndoEntry`, `UndoOutcome` and `UndoResult` of `Nickelony.Toolkit.TreeList` | Move to `Nickelony.Toolkit.Undo` with the shape of section 2, `UndoHistory` as the history of one context. `TreeList` drops "undo" from its description. |
+| `UndoHistory`, `IUndoEntry`, `UndoOutcome` and `UndoResult` of `Nickelony.Toolkit.TreeList` | Deleted. `Nickelony.Toolkit.Undo` holds their successors with the shape of section 2, `UndoHistory` as the history of one context. `TreeList` drops "undo" from its description. |
 | `FileOperationService.History` and its `history` argument | Keep their names and take the new `UndoHistory`. A service built without one creates its own tracker and history. |
 | `FileOperationUndoEntry` | Implements the entry contract, answers `Blocked` or `Obsolete` as section 2.1 says, maps run outcomes as section 6.1 says, and records the barriers it lists. |
 | `WorkspaceEditHistory`, `WorkspaceEditHistoryOptions`, `WorkspaceEditUndoResult` and its outcome | Deleted. `WorkspaceEditApplier` records the groups of section 6.2, and `OpenedDocuments` of the undo result has no replacement because the entry releases what it opened. |
@@ -761,10 +792,6 @@ The change lands in commits that each build and pass. Each commit updates the `P
 the guides, readmes and guard rows that its change makes wrong, and the vocabulary rows it needs, so no step is
 left to a later commit that only writes documentation.
 
-1. **The undo package** with its entry, group, capture, history, tracker, saved point and barrier, its tests, its
-   README, its `PublicAPI` baseline, the guide that starts here, and every guard row that a new package needs: the
-   layout, the reference table, the dependency diagram, the catalog, the import map and the vocabulary rows for
-   `History`, `Readiness` and `Handle`.
 2. **The tree list** onto the history, with `FileOperationUndoEntry` on the entry contract, the old types
    deleted, the explorer of both samples undoing through the history, and `TreeListGuide` and the two readmes
    rewritten.
