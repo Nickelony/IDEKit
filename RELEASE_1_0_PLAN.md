@@ -1046,9 +1046,9 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.25 (TREELIST-15)** What a file tree shows, a filter change while it is open, a fuzzy filter on type,
   and one filter for the tree and the quick pick's file list. The design note comes first. Status: `e224664a3`
   to `3b85d402c` (gate m80).
-- [ ] **9.26 (V2-12, V2-13)** `Nickelony.Toolkit.DragDrop` becomes `Nickelony.Toolkit.DragAndDrop` and
+- [x] **9.26 (V2-12, V2-13)** `Nickelony.Toolkit.DragDrop` becomes `Nickelony.Toolkit.DragAndDrop` and
   `Nickelony.Toolkit.Colors` becomes `Nickelony.Toolkit.ColorSpaces`, after the lanes of 9.10, 9.14, 9.21 and
-  9.23 merge and before 9.15 and 9.22 start.
+  9.23 merge and before 9.15 and 9.22 start. Status: `a1ab96558`, `0c5588fe5` (gate m81).
 - [ ] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
