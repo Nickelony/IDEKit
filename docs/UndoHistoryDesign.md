@@ -461,8 +461,10 @@ claimed it first, and the other recorders only route the gesture:
   and a run completes only after the other views have followed (section 3.2), so an undo in one view never meets a
   stale peer. A gesture in a view that does not record first publishes what the views hold back, so its typing is the
   newest entry when the undo starts.
-- **The recording moves when its view closes.** The history is released, and the recorder of another view claims it with
-  an engine stack that holds none of the earlier groups, so the earlier entries are text entries.
+- **The recording moves when its view closes.** The history is released with the text that its entries left, and the recorder
+  of another view claims it with an engine stack that holds none of the earlier groups, so the earlier entries are text
+  entries. A view that holds typing that it had not published yet shows a different text than the one released, and the
+  engine groups of that typing carry no marker, so the claim records the difference as one text entry.
 
 A view that opens after an edit starts with an empty engine stack, so the earlier entries of the history are text
 entries. A view that closes ends the engine groups of its document, so every mirror entry becomes a text entry,

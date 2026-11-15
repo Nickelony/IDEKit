@@ -149,8 +149,11 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <summary>Gives up the recording of a history that the recorder owns.</summary>
 	/// <param name="history">The history of a document.</param>
 	/// <param name="recorder">The recorder that owns the recording; any other recorder changes nothing.</param>
+	/// <param name="expectedText">
+	/// The text that the entries of the history left in the document, which the next recorder compares its view with.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="history"/> or <paramref name="recorder"/> is <see langword="null"/>.</exception>
-	public void ReleaseRecording(UndoHistory history, object recorder)
+	public void ReleaseRecording(UndoHistory history, object recorder, string? expectedText = null)
 	{
 		ArgumentNullException.ThrowIfNull(history);
 		ArgumentNullException.ThrowIfNull(recorder);
@@ -163,7 +166,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 			_ = _recorders.Remove(history);
 		}
 
-		RecordingReleased?.Invoke(this, new RecordingReleasedEventArgs(history));
+		RecordingReleased?.Invoke(this, new RecordingReleasedEventArgs(history, expectedText));
 	}
 
 	/// <summary>Creates the entry that undoes and redoes a text change of a document by replacing its text through the store.</summary>

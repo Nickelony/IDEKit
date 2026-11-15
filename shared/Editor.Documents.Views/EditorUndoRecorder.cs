@@ -124,7 +124,7 @@ public sealed class EditorUndoRecorder : IDisposable
 		_histories.RecordingReleased -= HandleRecordingReleased;
 
 		StopRecording();
-		_histories.ReleaseRecording(History, this);
+		_histories.ReleaseRecording(History, this, expectedText: _headText?.Text);
 	}
 
 	internal void NoteFlipped(EditorUndoStep marker)
@@ -234,13 +234,18 @@ public sealed class EditorUndoRecorder : IDisposable
 		return true;
 	}
 
-	private void StartRecordingWhenFree()
+	private void StartRecordingWhenFree(string? expectedText = null)
 	{
 		if (IsDisposed || IsRecording || !_histories.TryClaimRecording(History, this))
 			return;
 
 		IsRecording = true;
 		AttachDocument(_editor.Document);
+
+		// The view held typing that it had not published when the recording came to it, and the engine groups of that typing carry no marker,
+		// so a text entry records the difference and takes it back through the store.
+		if (expectedText is not null && _document is { } document && !string.Equals(expectedText, document.Text, StringComparison.Ordinal))
+			History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", textBefore: expectedText, textAfter: document.Text));
 	}
 
 	private void StopRecording()
@@ -483,7 +488,7 @@ public sealed class EditorUndoRecorder : IDisposable
 	private void HandleRecordingReleased(object? sender, RecordingReleasedEventArgs e)
 	{
 		if (ReferenceEquals(e.History, History))
-			StartRecordingWhenFree();
+			StartRecordingWhenFree(e.ExpectedText);
 	}
 
 	private void BumpEpoch()

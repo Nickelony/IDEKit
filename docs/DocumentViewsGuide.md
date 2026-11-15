@@ -851,7 +851,8 @@ UndoResult undone = await histories.UndoAsync(recorder.History);
   the result reaches the host through `UndoTracker.RunCompleted`.
 - **One recorder records a document.** The first recorder of a history claims it, and the typing in another view of the
   document is recorded when the store refreshes the recording view with it. The other recorders only route the gestures,
-  and one of them takes the recording over when the first is disposed.
+  and one of them takes the recording over when the first is disposed. Typing that this view had not published yet is
+  one step of the history from then on, which undoes through the store.
 - **An entry degrades to a text entry** that puts the text before or after back through the store, when the engine cannot
   play its group: the editor replaced or cleared its stack, a replacement of the store pushed a group into it, the
   recorder was disposed, or a step that left the history, such as one that a barrier of another file removed, sits
