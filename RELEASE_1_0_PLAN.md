@@ -1007,8 +1007,8 @@ renamed or moved public member joins the break list of 10.4.
   binding with its Markdown tooltip, and the hooks typed to AvaloniaEdit's completion window go.
 - [ ] **9.11 (KEYS-37)** A stroke binds to a key position or to a key character. The design note comes first and
   an Opus review reads it before code.
-- [ ] **9.12 (EDITOR-206)** Every go-to path records its jump in a navigation history that the host attaches
-  once.
+- [x] **9.12 (EDITOR-206)** Every go-to path records its jump in a navigation history that the host attaches
+  once. Status: `dc5445bbe` (gate m79).
 - [ ] **9.13 (WS-68)** The watcher holds a change back until the changed file opens for reading, and reports a
   file that stays locked.
 - [ ] **9.14 (EDITOR-233)** Invisible and bidirectional control characters are marked, each kind behind its own
