@@ -61,6 +61,16 @@ public sealed class LimitNameGuardTests
 		(
 			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows/KillOnCloseJobObject.cs: KillOnCloseJobObject.JobObjectBasicLimitInformation.*",
 			"The fields mirror the members of the native JOBOBJECT_BASIC_LIMIT_INFORMATION structure and keep their names, as M6 allows for a name that mirrors a native member."
+		),
+
+		(
+			"src/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Wpf/ColorSliderAutomationPeer.cs: ColorSliderAutomationPeer.Maximum",
+			"The member implements IRangeValueProvider.Maximum of UI Automation, whose name the interface fixes, as M6 allows for a name that mirrors a platform member."
+		),
+
+		(
+			"src/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Avalonia/ColorSliderAutomationPeer.cs: ColorSliderAutomationPeer.Maximum",
+			"The member implements IRangeValueProvider.Maximum of UI Automation, whose name the interface fixes, as M6 allows for a name that mirrors a platform member."
 		)
 	);
 

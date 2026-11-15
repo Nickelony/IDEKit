@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
@@ -42,6 +43,9 @@ public sealed partial class ColorSquare : TemplatedControl
 
 	/// <summary>Whether a pointer drag on the surface is in progress.</summary>
 	public bool IsDragging => _isDragging;
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new ColorSquareAutomationPeer(this);
 
 	/// <inheritdoc/>
 	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

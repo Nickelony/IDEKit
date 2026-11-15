@@ -47,6 +47,14 @@ Shift, Home and End move to an end, and the page keys move by a tenth. The defau
 the square, a hue and an alpha slider, a hex field, a field for each channel, the swatches and the buttons, and a part
 that a retemplate leaves out loses only its own behavior.
 
+## Screen readers
+
+`ColorSlider` is a slider with a range value on the scale of its numeric field: degrees for the hue, percent for the
+saturation and the value, and 0 to 255 for the others. `ColorSquare` is one element whose value is the text `80%, 55%`,
+the saturation and then the value, and a client that sets that text sets both. Each takes its name from
+`AutomationProperties.Name`, which the default template of `ColorPicker` sets from `ColorPickerLabels`. Without a name, the
+slider is named by its channel and the square is named "Saturation and value".
+
 ## Live and committed colors
 
 `ColorPicker` holds two colors. `LiveColor` is what the parts show while a person edits, and `Color` is the committed one.

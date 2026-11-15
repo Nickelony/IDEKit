@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Nickelony.Toolkit.ColorSpaces;
@@ -47,6 +48,9 @@ public sealed partial class ColorSquare : Control
 
 	/// <summary>Whether a pointer drag on the surface is in progress.</summary>
 	public bool IsDragging => (bool)GetValue(IsDraggingProperty);
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new ColorSquareAutomationPeer(this);
 
 	/// <inheritdoc/>
 	public override void OnApplyTemplate()

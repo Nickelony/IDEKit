@@ -1,3 +1,4 @@
+using System.Globalization;
 using Nickelony.Toolkit.ColorSpaces;
 
 #if AVALONIA
@@ -54,6 +55,13 @@ public sealed partial class ColorSquare
 
 	/// <summary>Raised after <see cref="Color"/> changed, whether a person or the host changed it.</summary>
 	public event EventHandler? ColorChanged;
+
+	/// <summary>The name that UI Automation announces when the host sets none.</summary>
+	internal static string AutomationName => "Saturation and value";
+
+	/// <summary>The saturation and the value in percent, in that order, as UI Automation reads them, such as <c>80%, 55%</c>.</summary>
+	internal string AutomationValueText =>
+		string.Create(CultureInfo.InvariantCulture, $"{Math.Round(Color.Saturation * 100.0)}%, {Math.Round(Color.Value * 100.0)}%");
 
 	/// <summary>The surface that the hue tints and that takes the pointer, or <see langword="null"/> while the template lacks it.</summary>
 	internal Panel? SurfacePart => _surface;
@@ -125,6 +133,24 @@ public sealed partial class ColorSquare
 		double top = ((1.0 - Color.Value) * height) - (thumbHeight / 2.0);
 
 		_thumb.Margin = new Thickness(left, top, right: 0.0, bottom: 0.0);
+	}
+
+	/// <summary>Sets the saturation and the value from two percentages, in that order, which a space, a comma or a semicolon separates.</summary>
+	/// <param name="text">The text, such as <c>80%, 55%</c>; the percent signs are optional.</param>
+	/// <exception cref="ArgumentException"><paramref name="text"/> does not hold two numbers from 0 to 100.</exception>
+	internal void SetAutomationValueText(string text)
+	{
+		string[] parts = text.Split([',', ';', ' ', '%'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+		if (parts.Length != 2
+			|| !double.TryParse(s: parts[0], style: NumberStyles.Float, provider: CultureInfo.InvariantCulture, result: out double saturation)
+			|| !double.TryParse(s: parts[1], style: NumberStyles.Float, provider: CultureInfo.InvariantCulture, result: out double value)
+			|| !(saturation >= 0.0 && saturation <= 100.0 && value >= 0.0 && value <= 100.0))
+		{
+			throw new ArgumentException("The value is the saturation and the value in percent, from 0 to 100 each, such as '80%, 55%'.", nameof(text));
+		}
+
+		Color = Color with { Saturation = saturation / 100.0, Value = value / 100.0 };
 	}
 
 	internal void BeginDrag(double x, double y)

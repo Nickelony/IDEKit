@@ -1,0 +1,257 @@
+using Nickelony.Toolkit.ColorSpaces;
+
+#if AVALONIA
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
+using DisabledException = System.InvalidOperationException;
+using Element = Avalonia.Controls.Control;
+using HsvColor = Nickelony.Toolkit.ColorSpaces.HsvColor;
+using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
+
+namespace Nickelony.Toolkit.ColorPicker.Avalonia.Tests;
+
+#else
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using DisabledException = System.Windows.Automation.ElementNotEnabledException;
+using Element = System.Windows.FrameworkElement;
+using TestHost = Nickelony.Testing.WpfToolkitTestHost;
+
+namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
+
+#endif // AVALONIA
+
+/// <summary>
+/// Verifies what UI Automation sees of the color parts: the slider is a slider with a range value on the scale of its channel that a client reads
+/// and sets, and the square is one element whose value text holds the saturation and the value, and which a client reads and sets as one text.
+/// </summary>
+[STATestClass]
+public sealed class ColorAutomationTests
+{
+	[TestMethod]
+	public void TheSlider_IsASliderThatReadsItsChannelOnTheScaleOfTheField()
+	{
+		var slider = new ColorSlider { Channel = ColorChannel.Hue, Color = new HsvColor(Hue: 120.0, Saturation: 1.0, Value: 1.0) };
+
+		IRangeValueProvider range = RangeOf(slider);
+
+		Assert.AreEqual("Slider", ControlTypeOf(slider));
+		Assert.AreEqual(nameof(ColorSlider), ClassNameOf(slider));
+		Assert.AreEqual(120.0, range.Value, 1e-9);
+		Assert.AreEqual(0.0, range.Minimum);
+		Assert.AreEqual(360.0, range.Maximum);
+		Assert.AreEqual(3.6, range.SmallChange, 1e-9);
+		Assert.AreEqual(36.0, range.LargeChange, 1e-9);
+		Assert.IsFalse(range.IsReadOnly);
+	}
+
+	[TestMethod]
+	[DataRow(ColorChannel.Hue, 360.0)]
+	[DataRow(ColorChannel.Saturation, 100.0)]
+	[DataRow(ColorChannel.Value, 100.0)]
+	[DataRow(ColorChannel.Red, 255.0)]
+	[DataRow(ColorChannel.Green, 255.0)]
+	[DataRow(ColorChannel.Blue, 255.0)]
+	[DataRow(ColorChannel.Alpha, 255.0)]
+	public void EachChannel_HasTheScaleOfItsField(ColorChannel channel, double maximum)
+	{
+		var slider = new ColorSlider { Channel = channel };
+
+		IRangeValueProvider range = RangeOf(slider);
+
+		Assert.AreEqual(0.0, range.Minimum);
+		Assert.AreEqual(maximum, range.Maximum);
+		Assert.AreEqual(maximum * 0.01, range.SmallChange, 1e-9);
+		Assert.AreEqual(maximum * 0.1, range.LargeChange, 1e-9);
+	}
+
+	[TestMethod]
+	public void SettingTheRangeValue_SetsTheChannel_AndKeepsTheOthers()
+	{
+		var slider = new ColorSlider { Channel = ColorChannel.Alpha, Color = new HsvColor(Hue: 200.0, Saturation: 0.5, Value: 0.25) };
+
+		int changes = 0;
+
+		slider.ColorChanged += (_, _) => changes++;
+
+		IRangeValueProvider range = RangeOf(slider);
+
+		range.SetValue(51.0);
+
+		Assert.AreEqual(0.2, slider.Color.Alpha, 1e-9);
+		Assert.AreEqual(200.0, slider.Color.Hue);
+		Assert.AreEqual(0.5, slider.Color.Saturation);
+		Assert.AreEqual(0.25, slider.Color.Value);
+		Assert.AreEqual(51.0, range.Value, 1e-9);
+		Assert.AreEqual(1, changes);
+
+		range.SetValue(255.0);
+
+		Assert.AreEqual(1.0, slider.Color.Alpha);
+	}
+
+	[TestMethod]
+	public void TheRangeValue_FollowsAChangeOfTheColor()
+	{
+		var slider = new ColorSlider { Channel = ColorChannel.Saturation, Color = new HsvColor(Hue: 0.0, Saturation: 0.25, Value: 1.0) };
+
+		IRangeValueProvider range = RangeOf(slider);
+
+		Assert.AreEqual(25.0, range.Value, 1e-9);
+
+		slider.Color = slider.Color with { Saturation = 0.8 };
+
+		Assert.AreEqual(80.0, range.Value, 1e-9);
+	}
+
+	[TestMethod]
+	[DataRow(-1.0)]
+	[DataRow(256.0)]
+	[DataRow(double.NaN)]
+	[DataRow(double.PositiveInfinity)]
+	public void ARangeValueOutsideTheScale_IsRefusedAndChangesNothing(double value)
+	{
+		var slider = new ColorSlider { Channel = ColorChannel.Red, Color = new HsvColor(Hue: 0.0, Saturation: 1.0, Value: 1.0) };
+
+		HsvColor before = slider.Color;
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => RangeOf(slider).SetValue(value));
+		Assert.AreEqual(before, slider.Color);
+	}
+
+	[TestMethod]
+	public void ADisabledSlider_IsReadOnlyAndRefusesAValue()
+	{
+		var slider = new ColorSlider { Channel = ColorChannel.Red, IsEnabled = false };
+
+		IRangeValueProvider range = RangeOf(slider);
+
+		Assert.IsTrue(range.IsReadOnly);
+		Assert.Throws<DisabledException>(() => range.SetValue(10.0));
+	}
+
+	[TestMethod]
+	public void TheSlider_IsNamedByItsChannel_UnlessTheHostNamesIt()
+	{
+		var slider = new ColorSlider { Channel = ColorChannel.Green };
+
+		Assert.AreEqual("Green", NameOf(slider));
+
+		AutomationProperties.SetName(slider, "Green channel");
+
+		Assert.AreEqual("Green channel", NameOf(slider));
+	}
+
+	[TestMethod]
+	public void TheSquare_IsOneElementWhoseValueTextHoldsBothAxes()
+	{
+		var square = new ColorSquare { Color = new HsvColor(Hue: 30.0, Saturation: 0.8, Value: 0.55) };
+
+		IValueProvider value = ValueOf(square);
+
+		Assert.AreEqual("Custom", ControlTypeOf(square));
+		Assert.AreEqual(nameof(ColorSquare), ClassNameOf(square));
+		Assert.AreEqual("Saturation and value", NameOf(square));
+		Assert.AreEqual("80%, 55%", value.Value);
+		Assert.IsFalse(value.IsReadOnly);
+		Assert.IsFalse(HasRangeValue(square), "One number cannot give two axes.");
+	}
+
+	[TestMethod]
+	[DataRow("40, 20", 0.4, 0.2)]
+	[DataRow("50%; 75%", 0.5, 0.75)]
+	[DataRow("12.5 100", 0.125, 1.0)]
+	[DataRow("0%,0%", 0.0, 0.0)]
+	public void SettingTheValueText_SetsBothAxesInOneChange_AndKeepsTheHueAndTheAlpha(string text, double saturation, double value)
+	{
+		var square = new ColorSquare { Color = new HsvColor(Hue: 210.0, Saturation: 1.0, Value: 1.0, Alpha: 0.5) };
+
+		int changes = 0;
+
+		square.ColorChanged += (_, _) => changes++;
+
+		ValueOf(square).SetValue(text);
+
+		Assert.AreEqual(saturation, square.Color.Saturation, 1e-9);
+		Assert.AreEqual(value, square.Color.Value, 1e-9);
+		Assert.AreEqual(210.0, square.Color.Hue);
+		Assert.AreEqual(0.5, square.Color.Alpha);
+		Assert.AreEqual(1, changes);
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("abc")]
+	[DataRow("50")]
+	[DataRow("1, 2, 3")]
+	[DataRow("101, 5")]
+	[DataRow("5, -1")]
+	public void AValueTextWithoutTwoPercentages_IsRefusedAndChangesNothing(string text)
+	{
+		var square = new ColorSquare { Color = new HsvColor(Hue: 10.0, Saturation: 0.3, Value: 0.6) };
+
+		HsvColor before = square.Color;
+
+		Assert.Throws<ArgumentException>(() => ValueOf(square).SetValue(text));
+		Assert.AreEqual(before, square.Color);
+	}
+
+	[TestMethod]
+	public void TheSquareValue_FollowsAnEditOfTheColor()
+	{
+		var square = new ColorSquare();
+
+		square.Color = square.Color with { Saturation = 0.25, Value = 0.5 };
+
+		Assert.AreEqual("25%, 50%", ValueOf(square).Value);
+	}
+
+	[TestMethod]
+	public void ADisabledSquare_IsReadOnlyAndRefusesAValue()
+	{
+		var square = new ColorSquare { IsEnabled = false };
+
+		IValueProvider value = ValueOf(square);
+
+		Assert.IsTrue(value.IsReadOnly);
+		Assert.Throws<DisabledException>(() => value.SetValue("10, 10"));
+	}
+
+	[TestMethod]
+	public void TheDefaultTemplateOfThePicker_NamesTheSquareAndTheSlidersFromTheLabels()
+	{
+		var picker = new ColorPicker { Labels = ColorPickerLabels.Default with { Square = "Flaeche", Hue = "Farbton", Alpha = "Deckkraft" } };
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		Assert.AreEqual("Flaeche", NameOf(picker.SquarePart!));
+		Assert.AreEqual("Farbton", NameOf(picker.HueSliderPart!));
+		Assert.AreEqual("Deckkraft", NameOf(picker.AlphaSliderPart!));
+	}
+
+#if AVALONIA
+	private static AutomationPeer PeerOf(Element element) => ControlAutomationPeer.CreatePeerForElement(element);
+
+	private static IRangeValueProvider RangeOf(Element element) => (IRangeValueProvider)PeerOf(element);
+
+	private static IValueProvider ValueOf(Element element) => (IValueProvider)PeerOf(element);
+
+	private static bool HasRangeValue(Element element) => PeerOf(element) is IRangeValueProvider;
+#else
+	private static AutomationPeer PeerOf(Element element) => UIElementAutomationPeer.CreatePeerForElement(element);
+
+	private static IRangeValueProvider RangeOf(Element element) => (IRangeValueProvider)PeerOf(element).GetPattern(PatternInterface.RangeValue);
+
+	private static IValueProvider ValueOf(Element element) => (IValueProvider)PeerOf(element).GetPattern(PatternInterface.Value);
+
+	private static bool HasRangeValue(Element element) => PeerOf(element).GetPattern(PatternInterface.RangeValue) is not null;
+#endif // AVALONIA
+
+	private static string ControlTypeOf(Element element) => PeerOf(element).GetAutomationControlType().ToString();
+
+	private static string ClassNameOf(Element element) => PeerOf(element).GetClassName();
+
+	private static string NameOf(Element element) => PeerOf(element).GetName();
+}

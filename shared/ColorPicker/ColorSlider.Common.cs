@@ -56,6 +56,29 @@ public sealed partial class ColorSlider
 	/// <summary>Raised after <see cref="Color"/> changed, whether a person or the host changed it.</summary>
 	public event EventHandler? ColorChanged;
 
+	/// <summary>The name that UI Automation announces when the host sets none, which is the channel.</summary>
+	internal string AutomationName => Channel.ToString();
+
+	/// <summary>
+	/// The largest value of the channel on the scale that UI Automation reports: degrees for the hue, percent for the saturation and the value,
+	/// and 0 to 255 for the others.
+	/// </summary>
+	internal double AutomationScaleEnd => Channel switch
+	{
+		ColorChannel.Hue => 360.0,
+		ColorChannel.Saturation or ColorChannel.Value => 100.0,
+		_ => 255.0,
+	};
+
+	/// <summary>The channel on the scale of <see cref="AutomationScaleEnd"/>.</summary>
+	internal double AutomationValue => Color.GetChannel(Channel) * AutomationScaleEnd;
+
+	/// <summary>The change that an arrow key makes on the scale of <see cref="AutomationScaleEnd"/>.</summary>
+	internal double AutomationSmallChange => SmallStep * AutomationScaleEnd;
+
+	/// <summary>The change that a page key makes on the scale of <see cref="AutomationScaleEnd"/>.</summary>
+	internal double AutomationLargeChange => LargeStep * AutomationScaleEnd;
+
 	/// <summary>The track that the gradient paints and that takes the pointer, or <see langword="null"/> while the template lacks it.</summary>
 	internal Panel? TrackPart => _track;
 
@@ -196,6 +219,19 @@ public sealed partial class ColorSlider
 
 		if (width > 0.0)
 			Color = Color.WithChannel(Channel, x / width);
+	}
+
+	/// <summary>Sets the channel from a value on the scale of <see cref="AutomationScaleEnd"/>.</summary>
+	/// <param name="value">The value, from 0 to <see cref="AutomationScaleEnd"/>.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a number or is outside the scale.</exception>
+	internal void SetAutomationValue(double value)
+	{
+		double maximum = AutomationScaleEnd;
+
+		if (!(value >= 0.0 && value <= maximum))
+			throw new ArgumentOutOfRangeException(nameof(value), value, $"The value of the {Channel} channel is from 0 to {maximum}.");
+
+		Color = Color.WithChannel(Channel, value / maximum);
 	}
 
 	internal bool HandleKey(Key key, bool isCoarse)

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
@@ -57,6 +58,9 @@ public sealed partial class ColorSlider : TemplatedControl
 
 	/// <summary>Whether a pointer drag on the track is in progress.</summary>
 	public bool IsDragging => _isDragging;
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new ColorSliderAutomationPeer(this);
 
 	/// <inheritdoc/>
 	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)

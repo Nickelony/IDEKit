@@ -84,6 +84,24 @@ trigger on them and Avalonia themes select `:expanded`, `:has-alpha`, `:has-inte
 compact layout hides the square, the sliders and the numeric fields, and a color without alpha hides the alpha parts.
 The strings of the default template are the properties of a `ColorPickerLabels` value, because a host localizes them.
 
+### 3.2 UI Automation
+
+`ColorSlider` and `ColorSquare` create an automation peer, so a screen reader and a test client reach the parts that pick
+the color, and not only the fields, buttons and swatches around them.
+
+- **The slider is a slider with a range value.** Value, minimum, maximum and the small and large change are on the scale
+  of the numeric field of the channel: degrees from 0 to 360 for the hue, percent from 0 to 100 for the saturation and the
+  value, and 0 to 255 for the others. A value outside the scale is refused and changes nothing. The name is
+  `AutomationProperties.Name`, which the default template takes from the labels, and the channel without one.
+- **The square is one element whose value is a text.** UI Automation has no pattern for two axes. Two range-value children
+  could not take the focus, while the square is one focus target whose arrow keys move both axes, so the focus would name
+  an element that no pattern reads. The value pattern therefore carries both axes in one text, saturation first and value
+  second, in percent, such as `80%, 55%`. A client sets both with one text, which is one change of the color, and a text
+  without two numbers from 0 to 100 is refused. The control type is custom, because the slider type requires a range
+  value that one number cannot give.
+- **A change of the color raises the property change of the pattern.** A client that listens hears an edit of a person
+  and an edit of the host alike.
+
 ## 4. Live and committed
 
 A picker holds two colors. `Color` is the committed one, and `LiveColor` is what the parts show while a person edits.
