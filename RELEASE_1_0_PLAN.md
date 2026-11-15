@@ -1041,8 +1041,9 @@ renamed or moved public member joins the break list of 10.4.
   `af853facb` (gate m80).
 - [x] **9.24 (TREELIST-14)** The spike that proves the solution view of TREELIST-13 can come later without a
   break. Status: `061916e5a` (gate m79).
-- [ ] **9.25 (TREELIST-15)** What a file tree shows, a filter change while it is open, a fuzzy filter on type,
-  and one filter for the tree and the quick pick's file list. The design note comes first.
+- [x] **9.25 (TREELIST-15)** What a file tree shows, a filter change while it is open, a fuzzy filter on type,
+  and one filter for the tree and the quick pick's file list. The design note comes first. Status: `e224664a3`
+  to `3b85d402c` (gate m80).
 - [ ] **9.26 (V2-12, V2-13)** `Nickelony.Toolkit.DragDrop` becomes `Nickelony.Toolkit.DragAndDrop` and
   `Nickelony.Toolkit.Colors` becomes `Nickelony.Toolkit.ColorSpaces`, after the lanes of 9.10, 9.14, 9.21 and
   9.23 merge and before 9.15 and 9.22 start.
