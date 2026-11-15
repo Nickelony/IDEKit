@@ -1000,9 +1000,11 @@ renamed or moved public member joins the break list of 10.4.
   `Nickelony.Toolkit.Theming` in the folder of its `.Wpf` and `.Avalonia` halves. Status: `4411a8fe7` (gate
   m79).
 - [ ] **9.9 (UNDO-1)** The undo and redo history as a complete package. The design note comes first, and the
-  owner reads it before any code; then `Nickelony.Toolkit.Undo`, the editor adapters and the `.Commands` bridge,
-  in that order, with the tree list and the workspace edit history moved onto it. The largest item of the phase: a
-  lane of its own, split into commits by the note.
+  owner reads it before any code; then `Nickelony.Toolkit.Undo`, the editor adapters and the `.Commands`
+  bridge, in that order, with the tree list and the workspace edit history moved onto it. The largest item of
+  the phase: a lane of its own, split into commits by the note. Status: the note `80219af7b` was reviewed and
+  approved by the owner on 2026-11-15 with its open questions decided; the code runs as a prototype the owner
+  may adjust before 1.0.
 - [ ] **9.10 (EDITOR-110)** The Avalonia binding shows completion in a popup it owns, ported from the WPF
   binding with its Markdown tooltip, and the hooks typed to AvaloniaEdit's completion window go.
 - [ ] **9.11 (KEYS-37)** A stroke binds to a key position or to a key character. The design note comes first and
