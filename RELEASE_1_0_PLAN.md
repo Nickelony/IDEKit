@@ -1020,8 +1020,8 @@ renamed or moved public member joins the break list of 10.4.
   file that stays locked. Status: `263c47a6d` (gate m79).
 - [x] **9.14 (EDITOR-233)** Invisible and bidirectional control characters are marked, each kind behind its
   own option. Status: `d8b54a04a` (gate m80).
-- [ ] **9.15 (THEMING-8)** A Visual Studio Code theme imports into the editor and token colors, after 9.5 and
-  9.7.
+- [x] **9.15 (THEMING-8)** A Visual Studio Code theme imports into the editor and token colors, after 9.5 and
+  9.7. Status: `b156f6aa7` (gate m82).
 - [x] **9.16 (EDITOR-214)** The line and case transforms of the selected text; the hump movement is
   EDITOR-232. Status: `f384a56b9`, `f0adba307` (gate m79).
 - [ ] **9.17 (THEMING-6)** The high-contrast loose ends of the message box buttons and the selection test,
