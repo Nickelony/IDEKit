@@ -102,4 +102,42 @@ public sealed class EditorUndoHandOverTests
 		Assert.IsTrue(second.Recorder.IsRecording);
 		Assert.HasCount(steps, second.History.UndoDescriptions);
 	}
+
+	[TestMethod]
+	public async Task TheRecordingViewClosingWithTypingItHadNotPublished_RecordsTheLostTypingAsAStepAndUndoesItConsistently()
+	{
+		await using EditorUndoTestHost host = new();
+
+		DocumentUri uri = host.NewDocument("one");
+
+		EditorUndoTestHost.Pane first = await host.OpenAsync(s_noMerge, uri);
+		EditorUndoTestHost.Pane second = await host.OpenAsync(s_noMerge, uri);
+
+		first.Editor.Document.Insert(3, " two");
+
+		Assert.AreEqual("one", second.Editor.Text, "The typing of the recording view is not published yet.");
+
+		host.Close(first);
+
+		Assert.IsTrue(second.Recorder.IsRecording);
+		Assert.AreEqual("one", second.Editor.Text, "The closing view took its typing with it.");
+
+		// The typing is the first step, and the hand-over records the text that the history expected against the text of the view as the second.
+		CollectionAssert.AreEqual(new[] { "Edit", "Edit" }, second.History.UndoDescriptions.ToArray());
+
+		UndoResult lost = await host.Histories.UndoAsync(second.History, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, lost.Outcome, lost.Message);
+		Assert.AreEqual("one two", second.Editor.Text, "Undoing the loss brings the typing back.");
+
+		UndoResult typing = await host.Histories.UndoAsync(second.History, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, typing.Outcome, typing.Message);
+		Assert.AreEqual("one", second.Editor.Text);
+		Assert.IsFalse(second.History.CanUndo);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(second.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(second.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("one", second.Editor.Text);
+	}
 }

@@ -484,7 +484,10 @@ the line of the document first, and the other recorders only route the gesture:
 - **The recording moves when its view closes.** The history is released with the text that its entries left, and the recorder
   of the next view in line takes it with an engine stack that holds none of the earlier groups, so the earlier entries are text
   entries. A view that holds typing that it had not published yet shows a different text than the one released, and the
-  engine groups of that typing carry no marker, so the hand-over records the difference as one text entry.
+  engine groups of that typing carry no marker, so the hand-over records the difference as one text entry. When the
+  closing view is the recording one and holds typing it had not published, the typing leaves with the view, so the
+  hand-over records the loss as a second text entry, and the first undo brings the typing back before the second takes
+  it away.
 
 A view that opens after an edit starts with an empty engine stack, so the earlier entries of the history are text
 entries. A view that closes ends the engine groups of its document, so every mirror entry becomes a text entry,
