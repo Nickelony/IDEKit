@@ -15,9 +15,12 @@ namespace Nickelony.Repository.Tests;
 /// </remarks>
 internal static partial class DocumentationModel
 {
-	// Files that state the rules rather than follow them - AGENTS.md and the guard class, whose word lists ARE
-	// the patterns. The prose scans skip them, because each would read the rules it states as violations.
-	private static readonly string[] s_ruleSourceExclusions = ["AGENTS.md", "tests/Nickelony.Repository.Tests/DocumentationGuardTests.cs"];
+	// Files that state the rules rather than follow them - AGENTS.md and the phrase patterns, whose comments name the phrases they ban.
+	// The prose scans skip them, because each would read the rules it states as violations.
+	private static readonly string[] s_ruleSourceExclusions = ["AGENTS.md", "tests/Nickelony.Repository.Tests/TestSupport/BannedPhrases.cs"];
+
+	// The style guide shows a Before example that quotes the phrase its After fixes, so the phrase scan reads its prose and not its fences.
+	private static readonly string[] s_fenceExemptPages = ["docs/DocStyleGuide.md"];
 
 	// Generated output and scratch space hold no docs. DocFX writes its API reference and site under docs.
 	private static readonly string[] s_generatedPaths = ["docs/_site", "docs/api", ".codebase-memory", "temp"];
@@ -96,7 +99,13 @@ internal static partial class DocumentationModel
 			if (s_ruleSourceExclusions.Contains(path, StringComparer.Ordinal))
 				continue;
 
-			foreach ((string name, int line, string text) in PhraseHits(JoinedRuns(Lines(File.ReadAllLines(page))), pagePhrases))
+			string[] pageLines = File.ReadAllLines(page);
+
+			IEnumerable<(string Text, int Line)> scanned = IsFenceExempt(path)
+				? LinesOutsideFences(pageLines)
+				: Lines(pageLines);
+
+			foreach ((string name, int line, string text) in PhraseHits(JoinedRuns(scanned), pagePhrases))
 				violations.Add($"{path}:{line}: {name} in \"{text}\"");
 		}
 
@@ -254,24 +263,37 @@ internal static partial class DocumentationModel
 		return violations;
 	}
 
-	internal static List<string> SourceDocBlocksPastAim(int blockAim)
+	/// <summary>Finds the doc elements of the library source whose words or sentences pass an aim.</summary>
+	/// <param name="names">The element names the aim covers, such as <c>summary</c>.</param>
+	/// <param name="wordAim">The most words the aim allows.</param>
+	/// <param name="sentenceAim">The most sentences the aim allows, or <see langword="null"/> when the aim sets none.</param>
+	/// <returns>One line per element, naming the file, the element, its line and its length.</returns>
+	internal static List<string> DocElementsPastAim(IReadOnlyCollection<string> names, int wordAim, int? sentenceAim = null)
 	{
 		List<string> violations = [];
 
-		foreach (string file in SourceFiles())
+		foreach (string file in LibrarySourceFiles())
 		{
 			string path = RepoPath(file);
 
-			foreach ((int first, int length) in LineRuns(CommentLines(file, SyntaxKind.SingleLineDocumentationCommentTrivia)))
+			foreach (DocumentComments.DocElement element in DocumentComments.Elements(File.ReadAllText(file)))
 			{
-				if (length > blockAim)
-					violations.Add($"{path}: {length}-line /// block at line {first}, aim {blockAim} lines");
+				if (!names.Contains(element.Name, StringComparer.Ordinal))
+					continue;
+
+				if (element.Words > wordAim)
+					violations.Add($"{path}:{element.Line}: <{element.Name}> of {element.Words} words, aim {wordAim}");
+				else if (sentenceAim is { } sentences && element.Sentences > sentences)
+					violations.Add($"{path}:{element.Line}: <{element.Name}> of {element.Sentences} sentences, aim {sentences}");
 			}
 		}
 
 		return violations;
 	}
 
+	/// <summary>Finds the runs of <c>//</c> comment lines of every source file whose words pass an aim.</summary>
+	/// <param name="aim">The most words a run may hold.</param>
+	/// <returns>One line per run, naming the file, the first line and the words.</returns>
 	internal static List<string> InlineCommentRunsPastAim(int aim)
 	{
 		List<string> violations = [];
@@ -279,15 +301,94 @@ internal static partial class DocumentationModel
 		foreach (string file in SourceFiles())
 		{
 			string path = RepoPath(file);
+			string text = File.ReadAllText(file);
 
-			foreach ((int first, int length) in LineRuns(CommentLines(file, SyntaxKind.SingleLineCommentTrivia)))
+			string[] lines = text.Split('\n');
+
+			foreach ((int first, int length) in LineRuns(CommentLinesOf(text, path, SyntaxKind.SingleLineCommentTrivia)))
 			{
-				if (length > aim)
-					violations.Add($"{path}: {length}-line // run at line {first}, aim {aim} lines");
+				int words = Enumerable.Range(first, length).Sum(line => WordCount(lines[line - 1].Trim().TrimStart('/')));
+
+				if (words > aim)
+					violations.Add($"{path}:{first}: // run of {words} words, aim {aim}");
 			}
 		}
 
 		return violations;
+	}
+
+	/// <summary>Finds the pages under docs and the package readmes whose words pass an aim, counted outside fences.</summary>
+	/// <param name="pageAim">The most words a page may hold.</param>
+	/// <param name="readmeAim">The most words a package readme may hold.</param>
+	/// <returns>One line per page or readme, naming the file and its words.</returns>
+	internal static List<string> PagesPastAim(int pageAim, int readmeAim)
+	{
+		List<string> violations = [];
+
+		foreach (string page in DocumentationFiles())
+		{
+			string path = RepoPath(page);
+
+			if (!path.StartsWith("docs/", StringComparison.Ordinal))
+				continue;
+
+			int words = WordsOutsideFences(File.ReadAllLines(page));
+
+			if (words > pageAim)
+				violations.Add($"{path}: page of {words} words, aim {pageAim}");
+		}
+
+		foreach (ProjectFile package in RepositoryModel.SourceProjects)
+		{
+			string readme = Path.Combine(RepositoryPaths.Root(), package.RelativeDirectory, "README.md");
+
+			if (!File.Exists(readme))
+				continue;
+
+			int words = WordsOutsideFences(File.ReadAllLines(readme));
+
+			if (words > readmeAim)
+				violations.Add($"{RepoPath(readme)}: package readme of {words} words, aim {readmeAim}");
+		}
+
+		return violations;
+	}
+
+	/// <summary>Tells whether the phrase scan reads a page without its fenced blocks.</summary>
+	/// <param name="repoPath">The path of the page below the repository root, with forward slashes.</param>
+	internal static bool IsFenceExempt(string repoPath) => s_fenceExemptPages.Contains(repoPath, StringComparer.Ordinal);
+
+	/// <summary>Finds the lines of the documents that a phrase pattern reads, with the fenced blocks of a page left out.</summary>
+	/// <param name="lines">The lines of the page.</param>
+	/// <returns>The lines outside a fence, with their numbers; a fence marker is no line of prose.</returns>
+	internal static IEnumerable<(string Text, int Line)> LinesOutsideFences(string[] lines)
+	{
+		bool fenced = false;
+
+		foreach ((string text, int line) in Lines(lines))
+		{
+			if (Fence().IsMatch(text))
+			{
+				fenced = !fenced;
+				continue;
+			}
+
+			if (!fenced)
+				yield return (text, line);
+		}
+	}
+
+	internal static int WordsOutsideFences(string[] lines) => LinesOutsideFences(lines).Sum(line => WordCount(line.Text));
+
+	/// <summary>Lists the source files that the library ships: the packages and the source they share.</summary>
+	internal static string[] LibrarySourceFiles()
+	{
+		return
+		[
+			.. new[] { "src", "shared" }
+				.SelectMany(folder => Walk(RepositoryPaths.Below(folder), "*.cs", SearchOption.AllDirectories))
+				.OrderBy(file => file, StringComparer.Ordinal),
+		];
 	}
 
 	private static string[] DocumentationFiles() =>
@@ -547,9 +648,11 @@ internal static partial class DocumentationModel
 	}
 
 	/// <summary>The lines of the comments of the given trivia kinds that start their line; strings and disabled text are not comments.</summary>
-	private static HashSet<int> CommentLines(string path, params SyntaxKind[] kinds)
+	private static HashSet<int> CommentLines(string path, params SyntaxKind[] kinds) => CommentLinesOf(File.ReadAllText(path), path, kinds);
+
+	private static HashSet<int> CommentLinesOf(string text, string path, params SyntaxKind[] kinds)
 	{
-		var source = SourceText.From(File.ReadAllText(path));
+		var source = SourceText.From(text);
 
 		SyntaxTree tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview), path);
 
@@ -624,10 +727,23 @@ internal static partial class DocumentationModel
 		{
 			foreach ((string name, Regex pattern) in phrases)
 			{
-				if (pattern.IsMatch(text))
-					yield return (name, line, text.Trim());
+				Match match = pattern.Match(text);
+
+				if (match.Success)
+					yield return (name, line, Excerpt(text, match));
 			}
 		}
+	}
+
+	// The words around a hit, so a violation names the phrase in its sentence and not the whole table row or paragraph that holds it.
+	private static string Excerpt(string text, Match match)
+	{
+		int start = Math.Max(0, match.Index - 70);
+		int end = Math.Min(text.Length, match.Index + match.Length + 90);
+
+		string excerpt = text[start..end].Trim();
+
+		return (start > 0 ? "..." : string.Empty) + excerpt + (end < text.Length ? "..." : string.Empty);
 	}
 
 	// A phrase can break across a line, so each run of consecutive prose lines is scanned as one text. A
@@ -648,5 +764,5 @@ internal static partial class DocumentationModel
 			yield return (string.Join(" ", Enumerable.Range(first, length).Select(line => textByLine[line])), first);
 	}
 
-	private static string RepoPath(string path) => Path.GetRelativePath(RepositoryPaths.Root(), path).Replace('\\', '/');
+	internal static string RepoPath(string path) => Path.GetRelativePath(RepositoryPaths.Root(), path).Replace('\\', '/');
 }

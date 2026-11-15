@@ -176,19 +176,24 @@ agent worktrees), a machine-owned manifest such as `PublicAPI.*.txt`, anything v
 ### Rules
 
 1. **Lead with one sentence.** A `<summary>` is one sentence, and a page's opening sentence says what its
-   subject does. A comment's second sentence states an invariant the caller needs, and it goes in `<remarks>`.
-2. **Only the non-obvious.** If the name and signature already say it, delete the doc; delete beats reword.
-   Never restate a type or parameter name, "gets or sets", or framework behavior.
-3. **No history or process.** State what the code does and what it guards against, never how it got there: no
-   "previously", "no longer", "legacy", "migrated" or "used to", and no review, plan, wave, phase or test id.
-4. **No filler or narration.** `DocumentationGuardTests` bans the padding, history and census phrases it lists,
-   such as "simply", "just", "note that" and "in order to". A comment never addresses the reader; a page may
-   say "you" where the imperative does not fit.
-5. **No walls of text.** A run that outgrows its [aim](#documentation-shape) by a wide margin is split. A comment
-   passage that needs a heading, a list or a second paragraph belongs on a page.
-6. **No census of a set that grows.** Never count one ("the three rules", "both packages") or list its members
-   outside the home a guard keeps in sync; name the family and link the home. A fixed pair, such as the two
-   tags of an element, is not a census.
+   subject does. Everything else goes in `<remarks>`, `<param>`, `<returns>` or `<exception>`.
+2. **Every public member says what its name does not.** Each public and protected member of a library project
+   has a `<summary>`, an `<inheritdoc/>` or an `<include>`, and `CS1591` reports the ones that lack it, at the
+   severity `.editorconfig` sets. A doc never restates the name: it states the unit, the bound, the default,
+   what `null` means, the wire name, the thread, or the concept in plainer terms, and when nothing more is
+   true it is the shortest honest line. An override or an implementation writes `<inheritdoc/>` and adds
+   `<remarks>` only for what it adds.
+3. **No history or process.** State what the code does and what it guards against, never how it got there.
+   `DocumentationGuardTests` bans the history words it lists, and a review catches the rest. No review, plan,
+   wave, phase or test id.
+4. **No filler or narration.** `DocumentationGuardTests` bans the padding phrases it lists. A comment never
+   addresses the reader; a page may say "you" where the imperative does not fit.
+5. **No walls of text.** A run past its [aim](#documentation-shape) is split. A `<remarks>` passage past its aim
+   becomes a list or moves to the guide that owns the topic, and the member keeps a one-line consequence and a
+   link.
+6. **No census of a set that grows.** Never count a family of this repository that grows, such as its packages,
+   projects, products or providers, or list its members outside the home a guard keeps in sync; name the
+   family and link the home. A set that a type fixes, such as the two tags of an element, is not a census.
 7. **Say it once.** A fact has one home: the code, the guide, or the readme that owns it. Every other mention
    states the consequence where it applies and links the home.
 8. **No drift-prone literals.** A version, count, default or id range is stated once, on the member, constant
@@ -198,35 +203,45 @@ agent worktrees), a machine-owned manifest such as `PublicAPI.*.txt`, anything v
    could describe any class is deleted.
 10. **No cross-part narration.** Do not walk the reader through a neighbor type or another page's topic; mention
     it only where the text is unreadable without it.
-11. **One term per concept.** Use the plain word, and the same word everywhere. A term this repository coins or
-    narrows is defined once, in the guide that owns the concept, and linked where a page first uses it.
+11. **One term per concept.** Use the plain word, and the same word everywhere: "the user" is whoever works at
+    the keyboard, and "the host" is the application code that calls the library. A term this repository coins
+    or narrows is defined once, in the guide that owns the concept, and linked where a page first uses it.
 12. **Examples are real.** A Before/After pair shows what the fix produces, a comparison labels which side to
     follow, and a measurement says what it counts. Prefer an example a test already pins.
+13. **Plain sentences.** Keep the subject and the verb, write the serial comma, break an "of" chain longer than
+    two links with a possessive or a compound noun, and prefer the plain verb to a coined sense of a common one.
 
-`docs/DocStyleGuide.md` shows the rules applied as before/after pairs.
+`docs/DocStyleGuide.md` owns the patterns that apply these rules, with a Before/After pair for each.
 
 ### Code comments
 
 - The Stanza rules `.editorconfig` enables lay out `///` comments, from the wrap width to the element order and
   the closing period. A reworded `///` block is re-wrapped by hand until `ZA0901` stops reporting it.
+- A summary opens by the kind of its member, as the style guide's table says: a property is a noun phrase, a
+  `bool` property opens with "Whether", a constructor with "Creates", an event with "Raised when" or "Raised
+  after", and a protected hook the base invokes with "Invoked when" or "Invoked after". No property summary
+  opens with "Gets", "Gets or sets" or "Indicates whether", and no constructor summary opens with "Initializes
+  a new instance".
+- An options member states its unit, and its default after a semicolon: `; defaults to <c>8</c>`.
 - Mark a language keyword with `<see langword="..."/>`. `ZA0912` does it for `null`, `true` and `false`; the
   others are written by hand. A bare `null` stays only where it is a wire term.
 - Documentation elements follow the order `ZA0913` enforces.
-- An `<exception>` names the condition as a fragment, never with "Thrown when".
-- A `cancellationToken` parameter reads "A token that can cancel the {operation}." An event reads
-  "Raised when/after", and a protected hook the base invokes reads "Invoked when/after".
+- An `<exception>` names the condition as a fragment, never with "Thrown when". Three or more conditions form a
+  bulleted list after one fragment that holds for each.
+- Three or more facts of `<remarks>` that stand alone form a `<list type="bullet">` of
+  `<item><description>` sentences. A `///` comment uses `<see>`, `<c>`, `<para>` and `<list>`, and never
+  Markdown syntax, `<b>`, `<i>` or `<br/>`.
+- A `cancellationToken` parameter reads "A token that can cancel the {operation}."
 - A fallback clause after a semicolon takes a comma: `otherwise, <see .../>`.
-- `CS1591` is not enforced, so a public member needs a doc only when it carries a fact its name and signature
-  do not.
 - A test needs no XML doc; its name states what it checks. A fixture or guard a reader cannot infer from its
   name earns one line.
-- When a fact outgrows `<remarks>`, it moves to the guide that owns it, and the member keeps a one-line
-  consequence and a link.
+- An inline comment states why the code next to it is correct, in full sentences, and names another member only
+  as the source of a fact.
 
 ### Pages
 
 - A page under `docs/` owns one topic and reads in one sitting. It leads with what the subject does, then a
-  command or an example, then the detail.
+  command or an example, then the detail. A page past its aim splits where the reader's task changes.
 - A guide names no other file unless the reader cannot follow the topic without it, and carries no history:
   no wave ids, no plan, no "how this came to be".
 
@@ -239,11 +254,13 @@ Pick the form by how the facts relate:
 | Share the same fields, such as a value and its effect | A table |
 | Depend on each other through `because`, `so` or `unless` | A short paragraph |
 | Describe behavior a reader could misread | A Before/After example |
+| State a failure mode the reader must not miss | A callout, at most one per section |
 
-- A bullet holds one fact as a complete sentence with a verb.
-- The bullets of one list share a grammatical shape, and either every bullet opens with a bold lead-in or none
-  does.
-- A list nests one level at most and never holds a single item.
+- A bullet holds one fact as a complete sentence with a verb, and never completes the sentence that introduces
+  the list.
+- A list holds two to about seven items and nests one level at most.
+- The bullets of one list share a shape. A bold lead-in is either the subject of its sentence or a whole
+  sentence followed by its explanation, and every bullet of the list has one or none does.
 - Instructions use the imperative. Behavior uses the present tense and the active voice.
 
 The DocFX site publishes `docs/`, and a package readme is shown on NuGet outside the repository, so links need
@@ -263,7 +280,8 @@ the few facts the signature does not carry. Install and a first successful comma
 - Show the call instead of describing it.
 - Never inventory types, members or options; the editor's member completion and the API reference are the
   inventory. A table a test keeps in sync with the code is the exception.
-- Keep the prose to about one screen, and link the guide that owns any deeper fact.
+- A package readme carries no callout, because NuGet does not render the callout syntax.
+- A readme keeps its prose within its aim and links the guide that owns any deeper fact.
 
 ### Living documentation
 
@@ -288,20 +306,27 @@ the few facts the signature does not carry. Install and a first successful comma
 ### Shape
 
 - New and rewritten Markdown is wrapped by hand at 110 columns; text a change does not touch is reflowed when it
-  is next edited. `///` comments wrap at `stanza_max_line_length`, by hand where `ZA0901` reports a block.
+  is next edited. `///` comments wrap at the documentation width that `.editorconfig` sets, by hand where
+  `ZA0901` reports a block.
 - A hand-wrapped run flows clause to clause: a line carries the clause that fills it even when that overshoots
   the width, and the mark closing the clause stays on the line. A wrapped line opens on a word, never on a mark
   or a list bullet.
-- US English. Write " - ", never a typographic dash such as an em or en dash.
+- US English. Write " - " for a single break, never a typographic dash such as an em or en dash, and set off an
+  aside with commas or parentheses rather than a pair of dashes.
 
 ## Documentation shape
 
-Length is judgment, not a quota. Write as short as the facts allow, and split a page that stops being a
-one-sitting read. The aims below guide a run's length; they are not limits:
+Length is judgment, not a quota. Write as short as the facts allow. The aims count words, so they hold at any
+wrap width; they are not limits:
 
-- An XML doc block aims for at most 8 `///` lines; an inline comment run aims for at most 6 `//` lines.
+- A `<summary>` aims for one sentence of at most 30 words. A `<param>`, `<returns>` or `<exception>` aims for
+  at most 40 words.
+- A `<remarks>` aims for at most 120 words.
+- An inline comment run aims for at most 60 words.
 - A paragraph aims for at most 100 words outside fences, tables and lists. A list item aims for at most 50 words.
 - A sentence aims for 25 words, and one past 50 is worth splitting.
+- A page under `docs/` aims for at most 4000 words, and a package readme for at most 400, each counted outside
+  fences.
 
 Protocol and type names often cannot be shortened, and no fact is cut to meet an aim. Split a run past its aim
 where the split reads better, and keep it whole where it does not.

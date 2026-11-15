@@ -136,16 +136,27 @@ command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists 
 Done when a drive on Linux with the inotify limit set low shows the failure naming the setting, and a drive on macOS that writes a few hundred
 files at once shows the tree listing them.
 
-### REPO-37 - Look through the `///` blocks past the length aim
+### REPO-37 - Run the documentation pass over the comments and pages
 **Value 45 · XL · docs · Repository**
 
-`DocumentationReportTests` lists the `///` blocks past the 8-line aim of AGENTS.md "Documentation shape", and about
-765 of them have not been read for what they repeat. Many hold one fact per tag, such as a member with several
-`<param>` and `<exception>` tags, and stay long, because no fact is cut to meet an aim. Read each of them, and cut or
-move what it repeats from the signature or from the guide that owns the topic.
+Depends on: REPO-10, so each block wraps once at its final width.
 
-Done when every block the report lists has been read, and each one left past the aim holds only facts its signature
-and its guide do not carry.
+AGENTS.md "Documentation" and `docs/DocStyleGuide.md` state the rules, and the tree does not follow them yet.
+`DocumentationReportTests` lists the runs past a length aim, counted in words, and the text that still says
+"a person" for "the user". `SummaryReportTests` lists the summaries that repeat the name of their member and
+the summaries that open as the signature does. A member without a summary is listed nowhere, because `CS1591`
+is off.
+
+Done when:
+
+- Every public and protected member of a library project has a `<summary>`, an `<inheritdoc/>` or an
+  `<include>` that states what its name does not.
+- `.editorconfig` sets `dotnet_diagnostic.CS1591.severity = warning` and `src/Directory.Build.props` adds
+  `CS1591` to `WarningsAsErrors`, so a member without a summary fails the build.
+- The term report and the opening report list no hit, and their checks move into `DocumentationGuardTests` and
+  `DocumentCommentGuardTests` as guards that fail.
+- Each run, page and readme that the reports list past an aim has been read, and each one left past its aim
+  holds only facts that its signature and its guide do not carry.
 
 ### REPO-11 - Check the nuget.org links after publication
 **Value 40 · S · docs · Repository**

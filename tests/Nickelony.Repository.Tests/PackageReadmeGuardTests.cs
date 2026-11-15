@@ -9,7 +9,7 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// Every package readme opens with the same header, so the NuGet page of each package reads alike: the title, a bold summary, the three badges
-/// and the paragraph that says what the package does.
+/// and the paragraph that says what the package does. A readme holds no callout, because NuGet does not render one.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -47,6 +47,44 @@ public sealed partial class PackageReadmeGuardTests
 				+ Environment.NewLine
 				+ string.Join(Environment.NewLine, violations)
 		);
+	}
+
+	[TestMethod]
+	public void NoPackageReadmeHoldsACallout()
+	{
+		List<string> violations = [];
+
+		foreach (ProjectFile package in RepositoryModel.SourceProjects)
+		{
+			string path = Path.Combine(RepositoryPaths.Root(), package.RelativeDirectory, "README.md");
+
+			if (File.Exists(path))
+				violations.AddRange(CalloutViolations(package.Name, File.ReadAllLines(path)));
+		}
+
+		Assert.IsEmpty(
+			violations,
+
+			"A package readme is shown on NuGet, which does not render the callout syntax, so it shows the marker as text. Write the warning as a sentence:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
+		);
+	}
+
+	/// <summary>Finds the lines of a readme that open a callout, such as a warning or a note.</summary>
+	/// <param name="packageName">The package the readme belongs to.</param>
+	/// <param name="lines">The lines of the readme.</param>
+	internal static List<string> CalloutViolations(string packageName, string[] lines)
+	{
+		List<string> violations = [];
+
+		for (int index = 0; index < lines.Length; index++)
+		{
+			if (Callout().IsMatch(lines[index]))
+				violations.Add($"{packageName}: line {index + 1} opens a callout.");
+		}
+
+		return violations;
 	}
 
 	private static List<string> HeaderViolations(string packageName, string[] lines)
@@ -105,6 +143,9 @@ public sealed partial class PackageReadmeGuardTests
 
 		return violations;
 	}
+
+	[GeneratedRegex(@"^\s*>\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	private static partial Regex Callout();
 
 	[GeneratedRegex(@"^\*\*[^*\s][^*]*\*\*")]
 	private static partial Regex BoldSummary();

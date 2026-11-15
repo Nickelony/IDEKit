@@ -189,7 +189,8 @@ dotnet_diagnostic.IDE0130.severity = none
 # so the IDE rules apply in the IDE and in format.ps1, not in the build.
 dotnet_diagnostic.IDE1006.severity = warning
 
-# A public member needs a doc only when the doc carries a fact its name and signature do not, as AGENTS.md says.
+# AGENTS.md gives every public and protected member of a library project a summary, an <inheritdoc/> or an
+# <include>. The severity is none while members lack one, because a warning would fail the build there.
 dotnet_diagnostic.CS1591.severity = none
 
 # Disabled so a fix does not hoist a constant array argument into a new static field.

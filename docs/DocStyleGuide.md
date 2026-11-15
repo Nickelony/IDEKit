@@ -204,7 +204,7 @@ is a complete sentence that opens with its condition or its value, and no item e
 completes the sentence above it.
 
 ```csharp
-// Before (src/CodeKit/Editor/Nickelony.CodeKit.Editor/Indentation/PasteReindentPlanner.cs)
+// Before
 /// The block then takes the target indentation, which is:
 /// </para>
 /// <list type="bullet">
@@ -216,7 +216,7 @@ completes the sentence above it.
 /// </item>
 /// </list>
 
-// After
+// After (src/CodeKit/Editor/Nickelony.CodeKit.Editor/Indentation/PasteReindentPlanner.cs)
 /// The block then takes a target indentation that depends on the caret:
 /// </para>
 /// <list type="bullet">
@@ -381,7 +381,7 @@ workspace watching, response mapping, and semantic-token decoding.
 
 ### Use one word for one concept
 
-The person at the keyboard is "the user", and the application code that calls the library is "the host". A
+"The user" is whoever works at the keyboard, and "the host" is the application code that calls the library. A
 second word for either makes the reader ask whether a second party exists.
 
 ```csharp
@@ -553,9 +553,12 @@ so a `Canceled` result means the file was not written, moved, or deleted.
 dotnet test .\Nickelony.slnx --filter TestCategory=Repository
 ```
 
-- `DocumentationGuardTests` fails the run on a banned phrase or a British spelling. `DocumentationReportTests`
-  reports the runs past an aim without failing; to list them, run `--filter TestCategory=RepositoryReport`
-  with `--logger "console;verbosity=detailed"`.
+- `DocumentationGuardTests` fails the run on a banned phrase or a British spelling, and it reads this page
+  without its fenced blocks, so a Before example can quote the phrase that its After fixes.
+  `DocumentCommentGuardTests` fails it on `///` markup that does not render. `DocumentationReportTests`
+  reports the runs past an aim without failing, and `SummaryReportTests` lists the summaries that repeat their
+  member's name; to list them, run `--filter TestCategory=RepositoryReport` with
+  `--logger "console;verbosity=detailed"`.
 - Rewording a `///` block can trip `warning ZA0901`, the documentation layout rule. Re-wrap the block by hand
   until the build stops reporting it.
 - No formatter touches Markdown, so a readme or a guide is wrapped by hand, and the guard checks its wording

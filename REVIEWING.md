@@ -65,7 +65,7 @@ A finding's severity weighs what it breaks against whether ordinary use reaches 
 | Names | the I, N, W, M and P rules |
 | Contracts | the C, K and L rules |
 | Tests | the T rules, and whether each test can fail |
-| Docs | the documentation rules of AGENTS.md, and whether each page states what the code does |
+| Docs | the documentation rules of AGENTS.md and the patterns of the [style guide](docs/DocStyleGuide.md), whether each doc states what the code does, and whether a summary says more than its member's name |
 | Host integration | each scenario of the guides, built from the docs and the samples alone: a step that fails as written is a defect |
 | Build and packaging | the commands of the "Build and verify" section of AGENTS.md, the public API baseline, and the metadata and readme of each package |
 | Performance | a measured cost on a document or a workspace a user edits |
