@@ -905,6 +905,9 @@ internal sealed class SampleTabs : IDisposable
 		_activePane = shown;
 		_panels.Follow(shown);
 
+		// The undo and redo commands act on the history of the pane that has the focus.
+		_documents.Undo.Tracker.ActiveHistory = shown is null ? null : _documents.Undo.GetHistory(SampleDocuments.UriOf(shown.FilePath));
+
 		// A tab the person chose is a place they went to, whether or not its editor took the keyboard focus.
 		History.HandleActivated(shown);
 

@@ -155,6 +155,7 @@
 
 	<Folder Name="/src/Toolkit/Undo/">
 		<Project Path="src/Toolkit/Undo/Nickelony.Toolkit.Undo/Nickelony.Toolkit.Undo.csproj" />
+		<Project Path="src/Toolkit/Undo/Nickelony.Toolkit.Undo.Commands/Nickelony.Toolkit.Undo.Commands.csproj" />
 	</Folder>
 
 	<Folder Name="/src/Toolkit/Windowing/">
@@ -334,6 +335,7 @@
 
 	<Folder Name="/tests/Toolkit/Undo/">
 		<Project Path="tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Tests/Nickelony.Toolkit.Undo.Tests.csproj" />
+		<Project Path="tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Commands.Tests/Nickelony.Toolkit.Undo.Commands.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Windowing/">

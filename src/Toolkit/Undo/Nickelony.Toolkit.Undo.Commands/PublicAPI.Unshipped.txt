@@ -1,0 +1,61 @@
+#nullable enable
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.Result.get -> TResult
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.Result.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.Entry.get -> Nickelony.Toolkit.Undo.IUndoEntry?
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.Entry.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.UndoableAnswer(TResult Result, Nickelony.Toolkit.Undo.IUndoEntry? Entry) -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Message.get -> string?
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Message.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Outcome.get -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Outcome.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.UndoCommandResult(Nickelony.Toolkit.Undo.UndoOutcome Outcome, string? Description, string? Message) -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions
+override Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.ToString() -> string!
+static Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.operator !=(Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? left, Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? right) -> bool
+static Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.operator ==(Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? left, Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? right) -> bool
+override Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.Equals(object? obj) -> bool
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.Equals(Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? other) -> bool
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.<Clone>$() -> Nickelony.Toolkit.Undo.Commands.UndoCommandOptions!
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.UndoCommandOptions() -> void
+Nickelony.Toolkit.Undo.Commands.UndoableCommandFactory
+static Nickelony.Toolkit.Undo.Commands.UndoableCommandFactory.Create<TArguments, TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, Nickelony.Toolkit.Undo.UndoHistory! history, System.Func<TArguments, Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>!>!>! handler) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.UndoCommandSet(Nickelony.Toolkit.Undo.UndoTracker! tracker, Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? options = null) -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.Dispatcher.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher?
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.UndoAsync.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.UndoAsync.get -> System.Func<Nickelony.Toolkit.Undo.UndoHistory!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>>?
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.RedoAsync.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.RedoAsync.get -> System.Func<Nickelony.Toolkit.Undo.UndoHistory!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>>?
+static Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.Default.get -> Nickelony.Toolkit.Undo.Commands.UndoCommandOptions!
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingDescription.get -> string?
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingDescription.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingEntryCount.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingEntryCount.get -> int
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Commands.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.CreateGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor) -> Nickelony.Toolkit.Undo.UndoGroup?
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Attach(Nickelony.Toolkit.Commands.CommandRunner! runner) -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Dispose() -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Description.get -> string?
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Description.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>
+override Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.ToString() -> string!
+static Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.operator !=(Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>? left, Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>? right) -> bool
+static Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.operator ==(Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>? left, Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>? right) -> bool
+override Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.GetHashCode() -> int
+override Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.Equals(object? obj) -> bool
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.Equals(Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>? other) -> bool
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.<Clone>$() -> Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>!
+Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>.Deconstruct(out TResult Result, out Nickelony.Toolkit.Undo.IUndoEntry? Entry) -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult
+override Nickelony.Toolkit.Undo.Commands.UndoCommandResult.ToString() -> string!
+static Nickelony.Toolkit.Undo.Commands.UndoCommandResult.operator !=(Nickelony.Toolkit.Undo.Commands.UndoCommandResult? left, Nickelony.Toolkit.Undo.Commands.UndoCommandResult? right) -> bool
+static Nickelony.Toolkit.Undo.Commands.UndoCommandResult.operator ==(Nickelony.Toolkit.Undo.Commands.UndoCommandResult? left, Nickelony.Toolkit.Undo.Commands.UndoCommandResult? right) -> bool
+override Nickelony.Toolkit.Undo.Commands.UndoCommandResult.GetHashCode() -> int
+override Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Equals(object? obj) -> bool
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Equals(Nickelony.Toolkit.Undo.Commands.UndoCommandResult? other) -> bool
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.<Clone>$() -> Nickelony.Toolkit.Undo.Commands.UndoCommandResult!
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Deconstruct(out Nickelony.Toolkit.Undo.UndoOutcome Outcome, out string? Description, out string? Message) -> void
+static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.UndoCommandId.get -> string!
+static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.RedoCommandId.get -> string!

@@ -97,6 +97,7 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests
           dotnet build tests/Toolkit/Theming/Nickelony.Toolkit.Theming.Tests
           dotnet build tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Tests
+          dotnet build tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Commands.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.Operations.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.Tasks.Tests
           dotnet build tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Tests
@@ -270,6 +271,10 @@ jobs:
       - name: Test Undo
         if: success() || failure()
         run: dotnet test tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Undo commands
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Commands.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Operations
         if: success() || failure()

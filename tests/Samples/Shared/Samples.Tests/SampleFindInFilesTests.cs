@@ -149,9 +149,10 @@ public sealed class SampleFindInFilesTests
 				// No tab shows the other file, so the replacement saved it.
 				Assert.AreEqual(closedOriginal.Replace("shout", "yell", StringComparison.Ordinal), File.ReadAllText(closedPath));
 
-				pane.Editor.Undo();
+				// The step spans the saved file as well, and its check reads that file, so the gesture finishes after it returns.
+				Assert.IsTrue(pane.Editor.Undo());
 
-				Assert.AreEqual(original, pane.Editor.Text);
+				await SampleTestHost.WaitUntilAsync(() => pane.Editor.Text == original, "The undo did not restore the text of the open document.");
 			}
 		);
 	}

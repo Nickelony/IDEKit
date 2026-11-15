@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>UI-framework-neutral bridge from Nickelony.Toolkit.Undo to the command runner: the undo and redo commands over the active history, titled with the next step, and the undo group of a command run.</Description>
+		<PackageTags>undo;redo;commands;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\..\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.Undo\Nickelony.Toolkit.Undo.csproj" />
+	</ItemGroup>
+</Project>

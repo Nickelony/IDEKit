@@ -58,6 +58,7 @@
 		<ProjectReference Include="..\..\src\Toolkit\DragAndDrop\Nickelony.Toolkit.DragAndDrop\Nickelony.Toolkit.DragAndDrop.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList\Nickelony.Toolkit.TreeList.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Files\Nickelony.Toolkit.TreeList.Files.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Undo\Nickelony.Toolkit.Undo.Commands\Nickelony.Toolkit.Undo.Commands.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\TreeList\Nickelony.Toolkit.TreeList.Wpf\Nickelony.Toolkit.TreeList.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\ColorPicker\Nickelony.Toolkit.ColorPicker.Wpf\Nickelony.Toolkit.ColorPicker.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\MessageBox\Nickelony.Toolkit.MessageBox\Nickelony.Toolkit.MessageBox.csproj" />

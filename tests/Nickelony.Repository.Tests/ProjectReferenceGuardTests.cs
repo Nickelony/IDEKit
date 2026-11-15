@@ -169,6 +169,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.Theming", []),
 		("Toolkit.Theming.{Engine}", []),
 		("Toolkit.Undo", ["Toolkit.AsyncCoordination"]),
+		("Toolkit.Undo.Commands", ["Toolkit.AsyncCoordination", "Toolkit.Commands", "Toolkit.Undo"]),
 		("Toolkit.Windowing", []),
 		("Toolkit.Windowing.{Engine}", ["Toolkit.Windowing"]),
 		("Toolkit.Windowing.Operations", ["Toolkit.Windowing", "Toolkit.Operations", "Toolkit.AsyncCoordination"]),

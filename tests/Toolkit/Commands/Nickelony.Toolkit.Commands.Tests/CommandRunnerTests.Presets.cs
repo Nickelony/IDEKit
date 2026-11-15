@@ -140,7 +140,7 @@ public sealed partial class CommandRunnerTests
 		CommandDescriptor rotate = TestCommands.Rotate(() => [1]);
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1))
 		);
 
@@ -156,7 +156,7 @@ public sealed partial class CommandRunnerTests
 		CommandDescriptor read = TestCommands.Rotate(() => [1], CommandKind.Query);
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			CommandDescriptor.Preset("rooms.peek", read, new TestCommands.RotateRoomsArguments(0))
 		);
 

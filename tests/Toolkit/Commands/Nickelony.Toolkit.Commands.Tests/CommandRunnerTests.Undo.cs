@@ -8,7 +8,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 
 			TestCommands.WithHandler(
 				"rooms.rotate",
@@ -37,7 +37,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1))
 		);
 
@@ -52,7 +52,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			TestCommands.Parameterless("view.read", (_, _) => Task.FromResult(1), CommandKind.Query)
 		);
 
@@ -68,7 +68,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			TestCommands.Parameterless("window.show", (_, _) => Task.FromResult(1), CommandKind.Interactive)
 		);
 
@@ -83,7 +83,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			TestCommands.WithHandler("rooms.rotate", (_, _, _) => throw new InvalidOperationException("Half done."))
 		);
 
@@ -100,7 +100,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			TestCommands.Rotate(() => s_noSelection)
 		);
 
@@ -114,7 +114,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_ARunThatEndsBeforeItsHandlerStarts_OpensNoUndoStep()
 	{
 		var history = new RecordingUndoHistory();
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoScopeFactory = history.Factory }, TestCommands.Rotate(() => [1]));
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoGroupFactory = history.Factory }, TestCommands.Rotate(() => [1]));
 
 		await runner.RunAsync(TestCommands.Request("missing"));
 		await runner.RunAsync(TestCommands.Request("rooms.rotate"));
@@ -127,7 +127,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_AFactoryThatReturnsNull_RunsTheCommandWithNoUndoStep()
 	{
 		var history = new RecordingUndoHistory { OptsOut = true };
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoScopeFactory = history.Factory }, TestCommands.Rotate(() => [1]));
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoGroupFactory = history.Factory }, TestCommands.Rotate(() => [1]));
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1}"""));
 
@@ -142,7 +142,7 @@ public sealed partial class CommandRunnerTests
 		int started = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 
 			TestCommands.WithHandler(
 				"rooms.rotate",
@@ -168,7 +168,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_AScopeThatThrowsWhenClosed_TurnsACompletedRunIntoFailed()
 	{
 		var history = new RecordingUndoHistory { FailureOnClose = new InvalidOperationException("The step is corrupt.") };
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoScopeFactory = history.Factory }, TestCommands.Rotate(() => [1]));
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoGroupFactory = history.Factory }, TestCommands.Rotate(() => [1]));
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1}"""));
 
@@ -186,7 +186,7 @@ public sealed partial class CommandRunnerTests
 		var failure = new InvalidOperationException("Half done.");
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			TestCommands.WithHandler("rooms.rotate", (_, _, _) => throw failure)
 		);
 
@@ -209,7 +209,7 @@ public sealed partial class CommandRunnerTests
 		var running = new TaskCompletionSource();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 
 			TestCommands.WithHandler(
 				"rooms.long",
@@ -243,7 +243,7 @@ public sealed partial class CommandRunnerTests
 		CommandDescriptor rotate = TestCommands.Rotate(() => [1]);
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 			rotate,
 			CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1))
 		);

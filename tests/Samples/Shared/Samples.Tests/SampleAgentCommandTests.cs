@@ -180,7 +180,7 @@ public sealed class SampleAgentCommandTests
 
 				Assert.AreEqual("print(1)\nprint(2)\n", pane.Editor.Text);
 
-				JsonElement undone = Answer(await RunAsync(workbench, SampleCommandIds.Undo, new DocumentArguments(pane.FilePath)));
+				JsonElement undone = Answer(await RunAsync(workbench, SampleCommandIds.UndoDocument, new DocumentArguments(pane.FilePath)));
 
 				Assert.AreEqual("prnt(1)\nprint(2)\n", pane.Editor.Text);
 				Assert.AreEqual(pane.Editor.Text.Length, undone.GetProperty("textLength").GetInt32());
@@ -250,7 +250,7 @@ public sealed class SampleAgentCommandTests
 			{
 				workbench.Tabs.ActivePane = workbench.LuaPane();
 
-				CommandRunResult result = await RunAsync(workbench, SampleCommandIds.Undo, new DocumentArguments());
+				CommandRunResult result = await RunAsync(workbench, SampleCommandIds.UndoDocument, new DocumentArguments());
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
 			}

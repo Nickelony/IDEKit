@@ -188,5 +188,56 @@ oldest entries beyond a budget that the entries estimate, and it keeps the newes
 - **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches
   the UI marshals.
 
+## Other contexts of the toolkit
+
+The histories of the other packages live in the same tracker, so one undo order serves all of them:
+
+- **A tree of files.** `FileOperationService` takes an `UndoHistory` and records each operation in it, and the
+  [tree list guide](TreeListGuide.md#undo) describes what refuses an undo.
+- **An editor document.** `DocumentHistoryTracker` keeps one history for each document that a view shows, and an
+  `EditorUndoRecorder` mirrors the undo stack of the editor into it. The
+  [document views guide](DocumentViewsGuide.md#undo-and-redo-of-a-document) owns the rules, and its
+  [workspace edit section](DocumentViewsGuide.md#undoing-an-edit-across-files) shows a rename that undoes across files as
+  one step.
+
+## The command bridge
+
+`Nickelony.Toolkit.Undo.Commands` registers `edit.undo` and `edit.redo` over the active history of a tracker. The undo
+package references no command package, and the command runner references no undo package.
+
+```csharp
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Undo.Commands;
+
+using var commands = new UndoCommandSet(tracker, new UndoCommandOptions { Dispatcher = dispatcher });
+
+var runner = new CommandRunner(
+    new CommandCatalog([.. yourCommands, .. commands.Commands]),
+    new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = commands.CreateGroup }
+);
+
+commands.Attach(runner);
+
+tracker.ActiveHistory = history; // the host sets it as the focus moves
+```
+
+- **The commands follow the active history.** Their availability reads `CanUndo` and `CanRedo`, and the title of a menu item
+  or a palette entry is "Undo Rename symbol", from `WithContextTitle`.
+- **A command run is one step.** `CreateGroup` is the `UndoGroupFactory` of the runner: it opens a group named by the title
+  of the command without a trailing ellipsis, and it opens none for the undo and redo commands, so they record nothing. A query opens none either, as the
+  runner decides.
+- **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names the
+  blocking step of a refusal. A canceled run ends as canceled, and a failed run throws, so `Ran` reports it.
+- **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for
+  each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again.
+- **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history, such as one
+  that first has the views of a document publish what they hold back.
+- **A command can return its inverse.** `UndoableCommandFactory.Create` takes a handler that answers an `UndoableAnswer` with
+  the result and the entry that takes the change back, records the entry in the group of the run, and answers the caller
+  with the result alone.
+
+A host that finds a refusal can offer the escapes of the [spanning entry](#several-histories) on its own commands, such as
+`UndoHereOnlyAsync` and `DiscardNewest`, because the choice is the host's.
+
 The [undo history design](UndoHistoryDesign.md) records the decisions behind the model, the editor adapters
 and the bridge to the command runner, and the reasons for each.

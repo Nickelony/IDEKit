@@ -99,7 +99,7 @@ public sealed partial class CommandRunnerTests
 	public async Task Ran_IsRaisedAfterTheUndoStepClosed()
 	{
 		var history = new RecordingUndoHistory();
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoScopeFactory = history.Factory }, OutcomeCommands(() => [1]));
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoGroupFactory = history.Factory }, OutcomeCommands(() => [1]));
 
 		runner.Ran += (_, e) => history.Note($"ran {e.Request.CommandId}");
 

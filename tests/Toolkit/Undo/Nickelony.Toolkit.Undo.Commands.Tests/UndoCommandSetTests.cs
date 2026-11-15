@@ -1,0 +1,364 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Nickelony.Toolkit.Commands;
+
+namespace Nickelony.Toolkit.Undo.Commands.Tests;
+
+[TestClass]
+public sealed class UndoCommandSetTests
+{
+	private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } };
+
+	public required TestContext TestContext { get; set; }
+
+	private static IUndoEntry Entry(string description, List<string> log) =>
+		UndoEntryFactory.Create(description, () => log.Add($"undo {description}"), () => log.Add($"redo {description}"));
+
+	private static CommandRunner CreateRunner(UndoCommandSet undoCommands, IEnumerable<CommandDescriptor>? extra = null)
+	{
+		var runner = new CommandRunner(
+			new CommandCatalog([.. extra ?? [], .. undoCommands.Commands]),
+			new CommandRunnerOptions { UndoGroupFactory = undoCommands.CreateGroup }
+		);
+
+		undoCommands.Attach(runner);
+
+		return runner;
+	}
+
+	[TestMethod]
+	public void Commands_HaveTheIdsOfTheSet_AndAreUnavailableWithoutAnActiveHistory()
+	{
+		using var undoCommands = new UndoCommandSet(new UndoTracker());
+
+		Assert.AreSequenceEqual([UndoCommandSet.UndoCommandId, UndoCommandSet.RedoCommandId], undoCommands.Commands.Select(command => command.Id));
+		Assert.AreEqual("Nothing to undo", undoCommands.Commands[0].GetUnavailableReason());
+		Assert.AreEqual("Nothing to redo", undoCommands.Commands[1].GetUnavailableReason());
+	}
+
+	[TestMethod]
+	public void TheTitles_NameTheNextStepOfTheActiveHistory()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		using var undoCommands = new UndoCommandSet(tracker);
+
+		tracker.ActiveHistory = history;
+		history.Record(Entry("Rename symbol", log));
+
+		Assert.AreEqual("Undo Rename symbol", undoCommands.Commands[0].GetContextTitle());
+		Assert.IsNull(undoCommands.Commands[0].GetUnavailableReason());
+		Assert.AreEqual("Nothing to redo", undoCommands.Commands[1].GetUnavailableReason());
+		Assert.IsNull(undoCommands.Commands[1].GetContextTitle());
+	}
+
+	[TestMethod]
+	public async Task UndoAndRedo_RunTheActiveHistory_AndAnswerInData()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		tracker.ActiveHistory = history;
+		history.Record(Entry("Mute", log));
+
+		CommandRunResult undone = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, undone.Outcome, undone.Message);
+
+		UndoCommandResult? answer = undone.Value?.Deserialize<UndoCommandResult>(s_json);
+
+		Assert.AreEqual(UndoOutcome.Applied, answer?.Outcome);
+		Assert.AreEqual("Mute", answer?.Description);
+
+		CollectionAssert.AreEqual(new[] { "undo Mute" }, log);
+		Assert.AreEqual("Redo Mute", undoCommands.Commands[1].GetContextTitle());
+
+		CommandRunResult redone = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.RedoCommandId), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, redone.Outcome, redone.Message);
+		CollectionAssert.AreEqual(new[] { "undo Mute", "redo Mute" }, log);
+	}
+
+	[TestMethod]
+	public async Task ARefusedUndo_ComesBackAsTheAnswer_WithTheBlockingStep()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory first = tracker.CreateHistory("a.lua");
+		UndoHistory second = tracker.CreateHistory("b.lua");
+
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			first.Record(Entry("here", log));
+			second.Record(Entry("there", log));
+		}
+
+		second.Record(Entry("Typing", log));
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		tracker.ActiveHistory = first;
+
+		CommandRunResult result = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
+
+		StringAssert.Contains(result.Value?.GetRawText(), "refused");
+		StringAssert.Contains(result.Value?.GetRawText(), "Typing");
+
+		Assert.IsTrue(first.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task AFailedUndo_EndsTheRunAsFailed()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		history.Record(UndoEntryFactory.Create("Broken", () => throw new InvalidOperationException("disk gone"), () => { }));
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		tracker.ActiveHistory = history;
+
+		CommandRunResult result = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
+		StringAssert.Contains(result.Message, "disk gone");
+	}
+
+	[TestMethod]
+	public async Task ACanceledUndo_EndsTheRunAsCanceled()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		history.Record(Entry("Mute", log));
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		tracker.ActiveHistory = history;
+
+		using CancellationTokenSource source = new();
+		await source.CancelAsync();
+
+		CommandRunResult result = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), source.Token);
+
+		Assert.AreEqual(CommandRunOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(log);
+	}
+
+	[TestMethod]
+	public async Task ACommandRun_RecordsEveryEntryOfTheRunAsOneStepNamedByItsTitle()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory first = tracker.CreateHistory("a.lua");
+		UndoHistory second = tracker.CreateHistory("b.lua");
+
+		List<string> log = [];
+
+		CommandDescriptor rename = CommandDescriptor
+			.CreateWithoutResult(
+				"edit.rename",
+				CommandKind.Action,
+
+				(_, _) =>
+				{
+					first.Record(Entry("here", log));
+					second.Record(Entry("there", log));
+
+					return Task.CompletedTask;
+				}
+			)
+			.WithTitle("Rename symbol");
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands, [rename]);
+
+		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest("edit.rename"), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
+
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, first.UndoDescriptions.ToArray());
+		CollectionAssert.AreEqual(new[] { "Rename symbol" }, second.UndoDescriptions.ToArray());
+
+		tracker.ActiveHistory = first;
+
+		_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+
+		CollectionAssert.AreEqual(new[] { "undo there", "undo here" }, log);
+	}
+
+	[TestMethod]
+	public async Task TheUndoAndRedoCommands_RecordNothingThemselves()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		history.Record(Entry("Mute", []));
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		tracker.ActiveHistory = history;
+
+		_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+
+		Assert.IsFalse(history.CanUndo);
+		CollectionAssert.AreEqual(new[] { "Mute" }, history.RedoDescriptions.ToArray());
+
+		Assert.IsNull(undoCommands.CreateGroup(undoCommands.Commands[0]));
+		Assert.IsNull(undoCommands.CreateGroup(undoCommands.Commands[1]));
+	}
+
+	[TestMethod]
+	public void TheGroupOfACommand_IsNamedByItsTitleWithoutATrailingEllipsis()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		using var undoCommands = new UndoCommandSet(tracker);
+
+		CommandDescriptor rename = CommandDescriptor
+			.CreateWithoutResult("edit.rename", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask)
+			.WithTitle("Rename symbol...");
+
+		CommandDescriptor untitled = CommandDescriptor.CreateWithoutResult("edit.untitled", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask);
+
+		using (undoCommands.CreateGroup(rename))
+			history.Record(Entry("child", []));
+
+		using (undoCommands.CreateGroup(untitled))
+			history.Record(Entry("child", []));
+
+		CollectionAssert.AreEqual(new[] { "edit.untitled", "Rename symbol" }, history.UndoDescriptions.ToArray());
+	}
+
+	[TestMethod]
+	public void ManyChangesOfTheHistory_NotifyTheRunnerOncePerTurnOfTheDispatcher()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		QueueingDispatcher dispatcher = new();
+
+		using var undoCommands = new UndoCommandSet(tracker, new UndoCommandOptions { Dispatcher = dispatcher });
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		List<string?> notified = [];
+
+		runner.StateChanged += (_, e) => notified.Add(e.CommandId);
+
+		tracker.ActiveHistory = history;
+
+		for (int index = 0; index < 5; index++)
+			history.Record(Entry($"Typing {index}", []));
+
+		Assert.IsEmpty(notified);
+
+		dispatcher.RunQueued();
+
+		Assert.AreSequenceEqual([UndoCommandSet.UndoCommandId, UndoCommandSet.RedoCommandId], notified);
+	}
+
+	[TestMethod]
+	public async Task AnUndoOptionOfTheHost_RunsInsteadOfTheHistory()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		history.Record(Entry("Mute", log));
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+
+			new UndoCommandOptions
+			{
+				UndoAsync = async (target, cancellationToken) =>
+				{
+					log.Add("prepare");
+					return await target.UndoAsync(cancellationToken);
+				},
+			}
+		);
+
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		tracker.ActiveHistory = history;
+
+		_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+
+		CollectionAssert.AreEqual(new[] { "prepare", "undo Mute" }, log);
+	}
+
+	[TestMethod]
+	public async Task AnUndoableCommand_RecordsItsEntryInTheGroupOfTheRun_AndAnswersTheResult()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		CommandDescriptor mute = UndoableCommandFactory
+			.Create<MuteArguments, string>(
+				id: "audio.mute",
+				kind: CommandKind.Action,
+				history,
+				handler: (_, _, _) => Task.FromResult(new UndoableAnswer<string>("muted", Entry("Set volume", log)))
+			)
+			.WithTitle("Mute");
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands, [mute]);
+
+		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest("audio.mute"), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
+		StringAssert.Contains(ran.Value?.GetRawText(), "muted");
+		CollectionAssert.AreEqual(new[] { "Mute" }, history.UndoDescriptions.ToArray());
+	}
+
+	public sealed record MuteArguments;
+
+	private sealed class QueueingDispatcher : IUiDispatcher
+	{
+		private readonly Queue<Action> _queued = [];
+
+		public bool CheckAccess() => true;
+
+		public void VerifyAccess() { }
+
+		public void Invoke(Action callback) => callback();
+
+		public TResult Invoke<TResult>(Func<TResult> callback) => callback();
+
+		public Task InvokeAsync(Action callback)
+		{
+			callback();
+			return Task.CompletedTask;
+		}
+
+		public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal) => _queued.Enqueue(callback);
+
+		public IDisposable Schedule(TimeSpan delay, Action callback) => throw new NotSupportedException();
+
+		public void RunQueued()
+		{
+			while (_queued.TryDequeue(out Action? callback))
+				callback();
+		}
+	}
+}

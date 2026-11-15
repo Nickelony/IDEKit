@@ -272,8 +272,8 @@ to a parameter with a default, and sets a flag when it cut.
 
 ### One run is one undo step
 
-`CommandRunnerOptions.UndoScopeFactory` opens the undo step of a run. The runner calls it with the descriptor that
-the request named, which for a preset is the preset, and it disposes the scope it returns when the run ends. The order
+`CommandRunnerOptions.UndoGroupFactory` opens the undo group of a run. The runner calls it with the descriptor that
+the request named, which for a preset is the preset, and it disposes the group it returns when the run ends. The order
 of one run is:
 
 1. The runner binds the arguments. A run that cannot bind, or whose command is missing, ends here and opens no step.
@@ -282,7 +282,7 @@ of one run is:
 3. The factory opens the step, for an `Action` or `Interactive` command. A factory that returns `null` opts the command
    out, and a factory that throws ends the run as `Failed` before the handler starts.
 4. The handler runs.
-5. The runner disposes the scope once, whatever the outcome, and then raises `Ran`.
+5. The runner disposes the group once, whatever the outcome, and then raises `Ran`.
 
 ```csharp
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -298,7 +298,7 @@ var uiRunner = new CommandRunner(
     new CommandRunnerOptions
     {
         Dispatcher = dispatcher,
-        UndoScopeFactory = descriptor =>
+        UndoGroupFactory = descriptor =>
         {
             steps.Add($"open {descriptor.Id}");
 
@@ -325,14 +325,15 @@ and a host with a pump of its own passes the `SynchronizationContextDispatcher` 
 that runs the pump. A console program has no pump, so the example throws `InvalidOperationException` there.
 
 The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong to the
-step, so the user can undo them. A host that wants a command to be atomic rolls back inside the handler. A scope that
+step, so the user can undo them. A host that wants a command to be atomic rolls back inside the handler. A group that
 throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted, and when the run had already
 failed, the exception is an `AggregateException` of both faults.
 
-A host that keeps [undo histories](UndoGuide.md) passes `BeginGroup` of its `UndoTracker` here, so one command is one undo
-of everything it records: the typing it makes, the [workspace edits](DocumentViewsGuide.md#undoing-an-edit-across-files)
-it applies across files, renames included, and the operations of a tree. The command that undoes a step opens no scope
-itself.
+A host that keeps [undo histories](UndoGuide.md) passes `UndoCommandSet.CreateGroup` of
+[`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) here, or `BeginGroup` of its `UndoTracker`, so one
+command is one undo of everything it records: the typing it makes, the
+[workspace edits](DocumentViewsGuide.md#undoing-an-edit-across-files) it applies across files, renames included, and the
+operations of a tree. The command that undoes a step opens no group itself.
 
 Without the factory, each edit of a command pushes an undo step of its own, and one command takes several undos to
 revert. The runner holds no queue, so overlapping runs open overlapping steps, and a queue in the runner would
@@ -340,8 +341,8 @@ deadlock an interactive handler that waits for a dialog which runs an action. A 
 serializes the calls it makes itself. The [agent bridge](#one-action-at-a-time) serializes its own, and a key press or a
 menu click during an agent's action still overlaps it.
 
-The [undo history design](UndoHistoryDesign.md#4-the-command-bridge) decides the package that supplies the
-factory and registers the undo and redo commands.
+The [undo guide](UndoGuide.md#the-command-bridge) describes the package that supplies the factory and registers the undo
+and redo commands.
 
 ### One run at a time
 

@@ -118,8 +118,8 @@ Nickelony.Toolkit.Commands.CommandRunnerOptions.Operations.get -> Nickelony.Tool
 Nickelony.Toolkit.Commands.CommandRunnerOptions.Operations.init -> void
 Nickelony.Toolkit.Commands.CommandRunnerOptions.ReportFault.get -> System.Action<System.Exception!>?
 Nickelony.Toolkit.Commands.CommandRunnerOptions.ReportFault.init -> void
-Nickelony.Toolkit.Commands.CommandRunnerOptions.UndoScopeFactory.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, System.IDisposable?>?
-Nickelony.Toolkit.Commands.CommandRunnerOptions.UndoScopeFactory.init -> void
+Nickelony.Toolkit.Commands.CommandRunnerOptions.UndoGroupFactory.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, System.IDisposable?>?
+Nickelony.Toolkit.Commands.CommandRunnerOptions.UndoGroupFactory.init -> void
 Nickelony.Toolkit.Commands.CommandUnavailableException
 Nickelony.Toolkit.Commands.CommandUnavailableException.CommandUnavailableException(string! reason) -> void
 Nickelony.Toolkit.Commands.CommandUnavailableException.CommandUnavailableException(string! reason, System.Exception? innerException) -> void

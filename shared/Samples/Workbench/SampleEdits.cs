@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.Samples;
 
@@ -62,11 +63,12 @@ internal sealed class SampleEdits
 				),
 
 			CommandDescriptor
-				.Create<DocumentArguments, ChangedDocument>(SampleCommandIds.Undo, CommandKind.Action, (arguments, _, _) => UndoAsync(arguments))
-				.WithTitle("Undo")
+				.Create<DocumentArguments, ChangedDocument>(SampleCommandIds.UndoDocument, CommandKind.Action, (arguments, _, _) => UndoAsync(arguments))
+				.WithTitle("Undo document")
 				.WithCategory("Edit")
 				.WithDescription(
-					"Undoes the last change of an open document, such as the last edit.replaceText. One command run is one undo step, and the file stays unsaved."
+					"Undoes the last step of the history of one open document, such as the last edit.replaceText, when the document has the newest step of the "
+						+ "workspace. One command run is one undo step, and the file stays unsaved. Prefer edit.undo, which undoes the step of the history that has the focus."
 				),
 
 			CommandDescriptor
@@ -276,16 +278,20 @@ internal sealed class SampleEdits
 		return await PublishChangeAsync(pane);
 	}
 
-	private Task<ChangedDocument> UndoAsync(DocumentArguments arguments)
+	private async Task<ChangedDocument> UndoAsync(DocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
+		UndoHistory history = _documents.Undo.GetHistory(SampleDocuments.UriOf(pane.FilePath));
 
-		if (!pane.Editor.CanUndo)
+		if (!history.CanUndo)
 			throw new CommandUnavailableException($"{pane.Title} has nothing to undo.");
 
-		pane.Editor.Undo();
+		UndoResult undone = await _documents.Undo.UndoAsync(history);
 
-		return PublishChangeAsync(pane);
+		if (undone.Outcome != UndoOutcome.Applied)
+			throw new CommandUnavailableException($"{pane.Title} cannot undo: {undone.Message}");
+
+		return await PublishChangeAsync(pane);
 	}
 
 	// The check needs the store to hold what the editor shows, or it would compare the text from before the last pause in typing.

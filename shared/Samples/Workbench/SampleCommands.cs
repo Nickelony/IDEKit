@@ -9,6 +9,7 @@ using Nickelony.Toolkit.Commands.Surface;
 using Nickelony.Toolkit.Operations;
 using Nickelony.Toolkit.Settings.KeyBindings;
 using Nickelony.Toolkit.Undo;
+using Nickelony.Toolkit.Undo.Commands;
 
 namespace Nickelony.Samples;
 
@@ -19,6 +20,8 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed partial class SampleCommands : IDisposable
 {
+	private readonly UndoCommandSet _undoCommands;
+
 	private static readonly IReadOnlyList<ContextMenuEntry> s_editorContextMenu =
 	[
 		SampleCommandIds.Cut,
@@ -132,6 +135,17 @@ internal sealed partial class SampleCommands : IDisposable
 		_tasks = tasks;
 		_explorer = explorer;
 
+		_undoCommands = new UndoCommandSet(
+			documents.Undo.Tracker,
+
+			new UndoCommandOptions
+			{
+				Dispatcher = dispatcher,
+				UndoAsync = documents.Undo.UndoAsync,
+				RedoAsync = documents.Undo.RedoAsync,
+			}
+		);
+
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
 
@@ -155,10 +169,12 @@ internal sealed partial class SampleCommands : IDisposable
 			new CommandRunnerOptions
 			{
 				Dispatcher = dispatcher,
-				UndoScopeFactory = BeginUndoGroup,
+				UndoGroupFactory = _undoCommands.CreateGroup,
 				Operations = Operations,
 			}
 		);
+
+		_undoCommands.Attach(Runner);
 
 		editorContext.Runner = Runner;
 		Runner.Ran += (_, e) => HandleCommandRan(e);
@@ -508,8 +524,22 @@ internal sealed partial class SampleCommands : IDisposable
 
 	// The command that the rename window runs once it has collected the new name. The command that opens the window is Interactive, and this
 	// one is an Action that a script or a replay can run, because a command never opens a window itself.
-	// One run of a command is one undo step of everything it records: the typing it makes, the workspace edits it applies and the operations of the tree.
-	private UndoGroup BeginUndoGroup(CommandDescriptor descriptor) => _documents.Undo.Tracker.BeginGroup(descriptor.Title ?? descriptor.Id);
+	private async Task UndoHereOnlyAsync()
+	{
+		UndoHistory history = _documents.Undo.Tracker.ActiveHistory ?? throw new CommandUnavailableException("There is no step to undo.");
+		UndoResult result = await history.UndoHereOnlyAsync();
+
+		if (result.Outcome != UndoOutcome.Applied)
+			throw new CommandUnavailableException(result.Message ?? "The step cannot be cut.");
+	}
+
+	private void DiscardStep()
+	{
+		UndoHistory history = _documents.Undo.Tracker.ActiveHistory ?? throw new CommandUnavailableException("There is no step to discard.");
+
+		history.DiscardNewest("the step that was discarded");
+		_statusBar.Report("Discarded the newest step without running it");
+	}
 
 	private CommandDescriptor CreateRenameToCommand()
 	{
@@ -838,8 +868,45 @@ internal sealed partial class SampleCommands : IDisposable
 				availability: _tabs.FindKeepReason
 			),
 
+			.. _undoCommands.Commands.Select(
+				(descriptor, index) => new SampleCommand(descriptor, Caption: index == 0 ? "_Undo" : "_Redo", Menu: "_Edit", RunsAnywhere: true)
+			),
+
+			Command(
+				id: SampleCommandIds.UndoHereOnly,
+				caption: "Undo in this _file only",
+				menu: "_Edit",
+				run: UndoHereOnlyAsync,
+				runsAnywhere: true,
+
+				description: "Undoes the part of the newest step that belongs to the history that has the focus, when the step is blocked by newer steps of another file and "
+					+ "each of its changes touches one file. The rest of the step stays below the steps that blocked it.",
+
+				availability: () => _documents.Undo.Tracker.ActiveHistory is { CanUndo: true } ? null : "There is no step to undo"
+			),
+
+			Command(
+				id: SampleCommandIds.DiscardStep,
+				caption: "Discard the _blocked step",
+				menu: "_Edit",
+
+				run: () =>
+				{
+					DiscardStep();
+					return Task.CompletedTask;
+				},
+
+				runsAnywhere: true,
+
+				description: "Drops the newest step of the history that has the focus without running it, and ends the steps before it, because they were made for the "
+					+ "state that the step changed. The steps above it stay.",
+
+				availability: () => _documents.Undo.Tracker.ActiveHistory is { CanUndo: true } ? null : "There is no step to discard"
+			),
+
 			Command(
 				id: SampleCommandIds.Cut,
+				beginsGroup: true,
 				caption: "Cu_t",
 				menu: "_Edit",
 				run: () => _tabs.RequirePane().Editor.Cut(),

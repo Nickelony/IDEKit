@@ -3,18 +3,18 @@
 The undo package keeps one history per context, such as a document, a tree or a level, and joins the histories so
 that the typing of an editor, a move in an explorer, a rename across files and a delete that cascades through an
 object graph undo and redo in the order they were made, each user action as one step. This note records the
-decisions behind it and the reasons: the model, the adapters that mirror the undo stack of each editor engine, the
-bridge to the command runner, and the work that remains.
+decisions behind it and the reasons: the model, the adapters that mirror the undo stack of each editor engine, and the
+bridge to the command runner. The [undo guide](UndoGuide.md) owns the usage.
 
 ## 1. Why one history
 
-Each undo model does something the others cannot, and the first three are public:
+Each undo model does something the others cannot:
 
 | Model | It does | It cannot |
 | --- | --- | --- |
-| `UndoHistory` of the tree list | Records async entries newest first, keeps a maximum depth, serializes runs, and empties both lists at a barrier. | Group entries, merge them, keep a history per context or mark a saved point. |
-| `WorkspaceEditHistory` | Applies a workspace edit and takes it back across every file it changed as one async step, and refuses once a file changed. | Redo a step, restore a deleted or overwritten file, or order a step against the typing that followed it. |
-| `CommandRunnerOptions.UndoScopeFactory` | Lets a command open one undo step of the host. | Record anything: the host writes the step. |
+| A list of async entries for a tree | Records async entries newest first, keeps a maximum depth, serializes runs, and empties both lists at a barrier. | Group entries, merge them, keep a history per context or mark a saved point. |
+| A list of workspace edit steps | Applies a workspace edit and takes it back across every file it changed as one async step, and refuses once a file changed. | Redo a step, restore a deleted or overwritten file, or order a step against the typing that followed it. |
+| A seam of the command runner that opens one undo step | Lets a command open one undo step of the host. | Record anything: the host writes the step. |
 | The `UndoStack` of an editor engine | Groups the changes of one update, joins a later update to the last group and marks the original file. | Describe a step, undo asynchronously or span documents. |
 | `UndoManager` of Tomb Editor | Groups entries, asks each entry whether it is still valid, and builds the redo entry before the undo runs. | Undo asynchronously, keep a history per context or mark a saved point. |
 
@@ -99,7 +99,7 @@ The tracker holds the histories, so a spanning entry can find its members:
 - **Removing a history disposes its entries**, and a spanning entry leaves every history it was on, because it
   cannot undo as a whole.
 - **`ActiveHistory` is the one that the focus selects.** The host sets it, and the tracker raises
-  `ActiveHistoryChanged`. The commands of the bridge act on it (section 4).
+  `ActiveHistoryChanged`. The commands of the command set act on it (section 4).
 - **`RunCompleted` reports every undo and redo with its result**, so a key press that reaches a history without a
   command run still tells the host about a refusal.
 
@@ -297,7 +297,7 @@ for it.
   token of the caller reaches only the checks and the children before the first change.
 - **A failure sets a barrier.** The entry may have changed part of the state, and the older entries were made for
   the state before, so each history it was on empties both lists, loses the saved point and keeps the message as
-  the description of the barrier. The result carries the message and the exception, and the bridge makes the
+  the description of the barrier. The result carries the message and the exception, and the command set makes the
   command fail so that a host hears it through the channels it already watches.
 - **`RecordBarrier(description)` is for an operation that cannot be reverted**, such as a permanent delete, and
   empties both lists of the history it names. The description is what the host shows when the list ends there:
@@ -337,7 +337,7 @@ as many entries as the user picked. `NextUndoDescription` and `NextRedoDescripti
   pushes, belongs to the running entry and is no step of its own, so the playback of an adapter records no new
   step. `UndoTracker.RunningEntry` names the entry that the run moves, so a recorder can ask before it records.
 - **`Changed` is raised on the thread that changed the lists, outside the lock.** A handler that touches the UI
-  marshals, and a bridge coalesces the notifications it forwards (section 4).
+  marshals, and the command set coalesces the notifications it forwards (section 4).
 
 ## 3. The editor adapters
 
@@ -492,27 +492,34 @@ The editor bindings keep one public object, `UndoGroupDescriptor`, which the edi
 
 ## 4. The command bridge
 
-`Nickelony.Toolkit.Undo.Commands` references `Nickelony.Toolkit.Undo` and `Nickelony.Toolkit.Commands`, and the
-undo package references no command package, so an application without the command runner uses it as the tree list
-does:
+`UndoCommandSet` of `Nickelony.Toolkit.Undo.Commands` references `Nickelony.Toolkit.Undo` and
+`Nickelony.Toolkit.Commands`, and the undo package references no command package, so an application without the command
+runner uses it as the tree list does:
 
-- **It registers `edit.undo` and `edit.redo`** over the active history. Their availability reads `CanUndo` and
-  `CanRedo`, and the reason is "Nothing to undo". The titles come from `WithContextTitle`, such as
+- **It registers `edit.undo` and `edit.redo`** over the active history, and binds no key: an editor routes its own
+  gesture through the recorder (section 3.3), and a tree list keeps its own key handler. Their availability reads
+  `CanUndo` and `CanRedo`, and the reason is "Nothing to undo". The titles come from `WithContextTitle`, such as
   "Undo Rename symbol".
 - **It forwards changes in a coalesced form.** A history raises `Changed` for every keystroke, and
-  `NotifyStateChanged` of the runner would then run for every key. The bridge posts one notification per turn of
+  `NotifyStateChanged` of the runner would then run for every key. The set posts one notification per turn of
   the dispatcher for each command, because the titles and the availability are read again from the history at that
   time.
-- **It supplies the undo group of a run.** `CommandRunnerOptions.UndoGroupFactory` is the seam, and the bridge
-  writes the function that a host wrote by hand: it opens a group named by the title of the command, and opts the
-  two undo commands out so they record nothing. A `Query` command opens no group, and a run that is `Unavailable`
-  opens none either, as the runner already decides.
+- **It supplies the undo group of a run.** `CommandRunnerOptions.UndoGroupFactory` is the seam, and
+  `UndoCommandSet.CreateGroup` is the function that a host wrote by hand: it opens a group named by the title of the
+  command without a trailing ellipsis, and opts the two undo commands out so they record nothing. A `Query` command opens no group, and a run
+  that is `Unavailable` opens none either, as the runner already decides.
 - **A command that returns its inverse records it.** `UndoableCommandFactory.Create` takes a handler that returns
-  its answer with an entry, unwraps the answer for the caller, and records the entry in the group of the run, so
-  an agent that runs the command sees only the typed answer.
-- **The commands answer in data.** `Applied`, `Refused` and `NothingToApply` come back as the answer of the
-  command, `Canceled` ends the run as `Canceled`, and `Failed` throws, so the run ends as `Failed` and `Ran`
-  reports it.
+  an `UndoableAnswer` with the entry, unwraps the answer for the caller, and records the entry in the group of the
+  run, so an agent that runs the command sees only the typed answer.
+- **The commands answer in data.** `Applied`, `Refused` and `NothingToApply` come back as the `UndoCommandResult`
+  of the command, which names the blocking step of a refusal. `Canceled` ends the run as `Canceled`, and `Failed`
+  throws, so the run ends as `Failed` and `Ran` reports it.
+- **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history,
+  such as one that first has the views of a document publish the typing they hold back.
+- **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command that
+  cuts the step. A host that wants "undo in this file only" or "discard the blocked step" calls `UndoHereOnlyAsync`
+  and `DiscardNewest` from commands of its own, because it decides whether the choice is a menu item, a dialog or
+  a status line.
 
 `Nickelony.Toolkit.Commands` keeps the seam and takes no reference to the undo package. The seam opens a group and
 is named for it, because a history is the list of one context and no word of the command runner means that.
@@ -750,8 +757,8 @@ Names follow the vocabulary of the conventions, and three need a row where they 
   the size of the state for each step, and an undo of an old snapshot overwrites changes that a later entry made
   to other parts. A capture of the part that changed keeps the idea at the size of the change.
 - **Inverse-only commands.** A command that returns its inverse is the cheapest to write, and it has no redo, no
-  check against the state at undo time, and no merge. The bridge keeps it as a way to record an entry, and the
-  entry stays two-directional.
+  check against the state at undo time, and no merge. `UndoableCommandFactory` keeps it as a way to record an entry,
+  and the entry stays two-directional.
 - **One undo stack per document and no spanning entry.** It is the engine's model, and a rename across files is
   then as many steps as files, with nothing that orders them against the typing around them.
 - **One linear stack for the application.** An undo in one editor would take back a change made in another that
@@ -772,60 +779,3 @@ Names follow the vocabulary of the conventions, and three need a row where they 
   state with one object and no factory.
 - **Keep the three models and add an interface.** A published model replaced after publication breaks a compiled
   host, so the models move onto the history before the first release.
-
-## 9. The work, until a guide takes this note over
-
-This section is the plan of the change. It is deleted by the commit that completes the guide of the package, and
-the rest of the note stays as the rationale.
-
-### 9.1 Where each existing model goes
-
-| Model | After the change |
-| --- | --- |
-| `CommandRunnerOptions.UndoScopeFactory` | Stays as the seam and is renamed `UndoGroupFactory`. |
-| The `UndoStack` of an engine | Stays the executor of text undo, mirrored by the recorder of section 3. |
-
-### 9.2 Build order
-
-The change lands in commits that each build and pass. Each commit updates the `PublicAPI` baselines it changes,
-the guides, readmes and guard rows that its change makes wrong, and the vocabulary rows it needs, so no step is
-left to a later commit that only writes documentation.
-
-5. **The command bridge**, with the rename of the seam to `UndoGroupFactory` in `Nickelony.Toolkit.Commands` and
-   its guide, the titles and the availability of the two commands in both samples, and the sample's own
-   `edit.undo`, which undoes one named document, renamed `edit.undoDocument` before the bridge registers
-   `edit.undo`. Until this step the sample's factory opens the group through the old name of the seam.
-
-### 9.3 What the tests pin
-
-- **Groups:** nesting, the order of a run, a group that spans histories, a flow that the ambient value does not
-  reach and the handle that joins it, the rules of the slot (a closed group counts as none), and a nested
-  dispatcher frame.
-- **Checks:** a group that combines `Blocked` and `Obsolete`, a check that awaits, and a check and a disposal that
-  hop to the dispatcher of each child.
-- **Capture:** a capture with a check, a comparer and a merge key, and a capture that is disposed without `Commit`.
-- **Merge:** a drag by key, no merge across the saved point or an undo, and a run of typing through the adapter.
-- **Histories and spanning entries:** a spanning entry that refuses behind a newer entry, redoes only at the top,
-  and leaves every history at an eviction; the undo of the blocker followed by the spanning undo; each escape;
-  the duplicate key, the rekey and the removal of a history.
-- **Barrier and failure:** a failed child, a canceled child before and after the first change, an entry that
-  fails and changes nothing, a canceled or refused file undo that causes no barrier, a barrier inside an open
-  group, and the loss of the saved point.
-- **The saved point:** the return to it by undo and by redo, the loss at an eviction, and the loss when a record
-  clears the redo list that holds it.
-- **Concurrent entries:** two runs that queue on one history, runs on two histories that do not, spanning runs in
-  creation order, a record during a run, a redo run with a record in flight, and an entry that awaits on a pool
-  thread.
-- **Depth and disposal:** `MaxDepth` zero, `MaxEstimatedBytes`, and the disposal of an entry on each way out of a
-  history.
-- **The adapters:** typing, two undos in a row, a continued group, a playback that the recorder did not start,
-  a clear of the engine stack, a document changed outside the recorder, eviction by `SizeLimit`, a replaced
-  `Document` and `UndoStack`, split views of one document, a view that opens after an apply and one that closes
-  before an undo, a store release while the history holds a spanning entry, and the memory of the snapshots over
-  a large file.
-- **Cascades:** a deletion that restores the object before its links, and a link whose owner is gone.
-- **Files and workspace edits:** the outcomes of a file operation mapped to refusal, cancellation and failure, a
-  rename across files that refuses while typing sits above it, a deleted text file restored from kept content, and
-  a binary file or a large file that records a barrier.
-- **The bridge:** the titles and the availability of the two commands, the group that a run opens, the opt-out
-  of the two commands, and the coalescing of the notifications.

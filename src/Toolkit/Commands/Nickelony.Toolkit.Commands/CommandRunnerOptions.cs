@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.Commands;
 
-/// <summary>Configures how a <see cref="CommandRunner"/> reaches the host: the thread that runs handlers and the undo step of a run.</summary>
+/// <summary>Configures how a <see cref="CommandRunner"/> reaches the host: the thread that runs handlers and the undo group of a run.</summary>
 public sealed record CommandRunnerOptions
 {
 	/// <summary>The dispatcher of the thread that runs handlers, or <see langword="null"/> to run them on the calling thread.</summary>
@@ -12,15 +12,15 @@ public sealed record CommandRunnerOptions
 	/// </remarks>
 	public IUiDispatcher? Dispatcher { get; init; }
 
-	/// <summary>Opens the undo step of a run, or <see langword="null"/> when the host keeps no undo history.</summary>
+	/// <summary>Opens the undo group of a run, or <see langword="null"/> when the host keeps no undo history.</summary>
 	/// <remarks>
-	/// The runner disposes the returned scope
+	/// The runner disposes the returned group
 	/// once after the handler ends, whatever the outcome, and a function that returns <see langword="null"/> opts the command out. With a dispatcher
 	/// the function and the disposal run on its thread; without one the function may be called from several threads at once.
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#one-run-is-one-undo-step">commands guide</see> owns
 	/// the order and what the step covers.
 	/// </remarks>
-	public Func<CommandDescriptor, IDisposable?>? UndoScopeFactory { get; init; }
+	public Func<CommandDescriptor, IDisposable?>? UndoGroupFactory { get; init; }
 
 	/// <summary>The tracker that shows each run as an operation with a cancel request, or <see langword="null"/> to track none.</summary>
 	/// <remarks>

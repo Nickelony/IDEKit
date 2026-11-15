@@ -335,7 +335,7 @@ public sealed class SampleEditorCommandTests
 					SampleCommandIds.ReplaceInFiles,
 					SampleCommandIds.AcceptOutsideChanges,
 					SampleCommandIds.RejectOutsideChanges,
-					SampleCommandIds.Undo,
+					SampleCommandIds.UndoDocument,
 				];
 
 				foreach (string id in guarded)

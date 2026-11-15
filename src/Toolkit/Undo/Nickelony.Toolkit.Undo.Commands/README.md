@@ -1,0 +1,64 @@
+# Nickelony.Toolkit.Undo.Commands
+
+**The undo and redo commands of a command runner** in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. The package registers `edit.undo` and `edit.redo` over the active history of a `Nickelony.Toolkit.Undo` tracker, titles them with the next step, and opens the undo group of every command run.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Undo.Commands.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Undo.Commands)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The package references `Nickelony.Toolkit.Undo` and `Nickelony.Toolkit.Commands`, and `Nickelony.Toolkit.Undo` references no command package, so an application without a command runner takes the history alone.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.Undo.Commands --prerelease
+```
+
+```csharp
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Undo;
+using Nickelony.Toolkit.Undo.Commands;
+
+var tracker = new UndoTracker();
+UndoHistory level = tracker.CreateHistory("level");
+
+tracker.ActiveHistory = level;
+
+using var undoCommands = new UndoCommandSet(tracker);
+
+CommandDescriptor mute = CommandDescriptor
+    .CreateWithoutResult(
+        "audio.mute",
+        CommandKind.Action,
+        (context, cancellationToken) =>
+        {
+            level.Record(UndoEntryFactory.Create("Set volume", () => { }, () => { }));
+            return Task.CompletedTask;
+        }
+    )
+    .WithTitle("Mute");
+
+var runner = new CommandRunner(
+    new CommandCatalog([mute, .. undoCommands.Commands]),
+    new CommandRunnerOptions { UndoGroupFactory = undoCommands.CreateGroup }
+);
+
+undoCommands.Attach(runner);
+
+await runner.RunAsync(new CommandRunRequest("audio.mute"));
+await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId)); // Undo Mute
+```
+
+## Remarks
+
+- **The commands follow the active history.** Their availability reads `CanUndo` and `CanRedo`, and a menu shows "Undo Mute" through `WithContextTitle`. The host sets `UndoTracker.ActiveHistory` as the focus moves.
+- **A run is one step.** `CreateGroup` opens a group named by the title of the command without a trailing ellipsis, so every entry recorded in the run joins one step, and it opens none for the undo and redo commands.
+- **The answer is data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, a canceled one ends the run as canceled, and a failed one ends it as failed.
+- **A command can return its inverse.** `UndoableCommandFactory` records the entry that the handler answers with, and the caller sees only the typed answer.
+- **Notifications are coalesced.** A history raises `Changed` for every keystroke, and the set tells the runner once for each turn of the dispatcher in `UndoCommandOptions`.
+
+The [undo guide](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoGuide.md#the-command-bridge) owns the rules, and the [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#one-run-is-one-undo-step) the group of a run.
+
+## License
+
+MIT © 2018-2026 Kewin Kupilas.

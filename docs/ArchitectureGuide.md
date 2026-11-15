@@ -447,7 +447,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The undo and redo of an application, with one history per context, groups that one user action fills, entries that
   span several histories, a saved point and barriers, is in `Nickelony.Toolkit.Undo`, which references only the async
   coordination for the dispatcher contract. A host with no code editor and no command runner takes it alone, and the
-  [undo guide](UndoGuide.md) owns the model.
+  [undo guide](UndoGuide.md) owns the model. `Nickelony.Toolkit.Undo.Commands` registers the undo and redo commands over
+  the active history and supplies the undo group of a command run, so the history references no command package and the
+  command runner keeps its seam without referencing the history.
 - The state of the long operations an application runs, with their progress and cancel requests, is in
   `Nickelony.Toolkit.Operations` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per run, and a
   host that shows progress for work of its own takes the package alone.

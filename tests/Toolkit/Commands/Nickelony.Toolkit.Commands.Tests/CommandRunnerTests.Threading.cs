@@ -63,7 +63,7 @@ public sealed partial class CommandRunnerTests
 		int handlerThread = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
 
 			TestCommands.Parameterless(
 				"view.reset",
@@ -104,7 +104,7 @@ public sealed partial class CommandRunnerTests
 		int handlerEndedOn = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
 
 			TestCommands.Parameterless(
 				"view.reset",
@@ -234,7 +234,7 @@ public sealed partial class CommandRunnerTests
 		int handlerThread = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
 
 			TestCommands.Parameterless(
 				"view.reset",
@@ -271,7 +271,7 @@ public sealed partial class CommandRunnerTests
 		int callerResumedOn = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
 
 			TestCommands.Parameterless(
 				"view.reset",
@@ -311,7 +311,7 @@ public sealed partial class CommandRunnerTests
 		int started = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
 
 			TestCommands.Parameterless(
 				"view.reset",
@@ -368,7 +368,7 @@ public sealed partial class CommandRunnerTests
 		var release = new TaskCompletionSource();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
 
 			TestCommands.Parameterless(
 				"view.reset",
@@ -408,7 +408,7 @@ public sealed partial class CommandRunnerTests
 		var release = new TaskCompletionSource();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
 
 			TestCommands.WithHandler(
 				"rooms.rotate",
@@ -457,7 +457,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
 
 			TestCommands.WithHandler(
 				"rooms.rotate",

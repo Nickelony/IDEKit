@@ -73,26 +73,6 @@ socket queues the connection, so a ninth relay there may wait for a session inst
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 
-### UNDO-1 - One undo and redo history for an IDE, an editor and any application
-**Value 80 · XL · design · Nickelony.Toolkit.Undo (a new group with a .Commands bridge)**
-
-`Nickelony.Toolkit.Undo` holds the history that serves every context (the [undo guide](docs/UndoGuide.md)), and public
-models and the engine stacks still stand beside it. Replacing a public model after publication breaks a compiled
-host, so each public model moves onto the history before publication:
-
-- **`CommandRunnerOptions.UndoScopeFactory`** lets a command open one undo step of the host.
-
-The open work follows [`docs/UndoHistoryDesign.md`](docs/UndoHistoryDesign.md), which settles the bridge:
-
-- **A bridge to the command runner**, `Nickelony.Toolkit.Undo.Commands` as `Nickelony.Toolkit.QuickPick.Commands`
-  is for the quick pick, registers the undo and redo commands, enables them from the active history, titles them
-  with the description of the next entry, supplies the undo group of a command run through
-  `CommandRunnerOptions.UndoGroupFactory`, which is the renamed `UndoScopeFactory`, and records a command that
-  returns its inverse as an entry. The undo package references no command package, so an application without the
-  command runner uses it as the tree list does.
-
-Done when the bridge titles the undo and redo commands from the active history in both sample heads.
-
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**
 
