@@ -899,7 +899,7 @@ binding surface and a sample.
   AvalonDock drag, a tab panel that never reorders, an area close, every fact marked measured or read from
   source; packages `Nickelony.CodeKit.Documents.Views.Docking`, `.Docking.AvalonDock.Wpf` and
   `.Docking.Dock.Avalonia`; AvalonDock 5.0.2 as the floor). Section 4 lists the model change 6.33 makes first.
-- [ ] **6.33 new** Docking adapters (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
+- [x] **6.33 new** Docking adapters (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
   floating windows): the model change of 6.32 in `Nickelony.CodeKit.Documents.Views`, and an adapter package
   per engine over AvalonDock and Dock that keeps the editor layout and the library's layout in step both ways,
   with floating windows. Done when both samples dock their editor groups and panels in the library of their
@@ -909,8 +909,10 @@ binding surface and a sample.
   areas, splits of any number of parts, `Arrange`, whole-group moves, `Capture` and `Restore`, the close of a
   set), `c5108e2c0` (`Nickelony.CodeKit.Documents.Views.Docking` with headless replay tests) and `09e3a9c80`
   (`Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` over Dock 12.1.0.13; the Avalonia sample docks
-  its groups and panels and restores them, driven live with real input). Open: the AvalonDock adapter (step
-  3) and the WPF half of step 5, on AvalonDock 5.0.2, which D22 allows now.
+  its groups and panels and restores them, driven live with real input). Open: the AvalonDock adapter (step 3)
+  and the WPF half of step 5, on AvalonDock 5.0.2, which D22 allows now. The AvalonDock adapter and the WPF
+  half of step 5 landed as `fc3442528`, `1da9b125a`, `937c1696f`, `9b34d3c28`, `266ec1049`, `baf047548`,
+  `d780ad787` (gate m80); AvalonDock keeps its generic light theme in a dark host.
 - [x] **6.34 (MSGBOX-2, THEMING-1)** The Avalonia message box takes a `TopLevel?` owner, and a helper follows
   a change of the contrast preference (triage of 2026-11-13). The owner parameter changes type, so it lands
   before 1.0. Status: `e6187d4ff` (`TopLevel?` owner through a `MessageBoxOwner` alias;
