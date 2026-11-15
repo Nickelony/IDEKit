@@ -821,6 +821,9 @@ new CommandRunnerOptions { UndoScopeFactory = descriptor => history.BeginStep(de
   opened.
 - **`Changed` tells a command surface when `CanUndo` may have changed.** It is raised on the thread that changed the history.
 
+The [undo history design](UndoHistoryDesign.md#3-the-editor-adapters) decides how a step across files joins
+the undo stack of each editor.
+
 ## Reviewing a change
 
 A person decides hunk by hunk what a change does to one or more documents. `ChangeReviewSession` of the

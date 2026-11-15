@@ -264,3 +264,6 @@ types that copy items between them.
 with a label, a check whether it can be undone now, and the two directions. Recording clears the redo list, and the
 history drops its oldest entries beyond `MaxDepth`. An operation that cannot be reverted calls `RecordBarrier`, which
 empties both lists, because an undo of an older entry would act on a state that is gone.
+
+The [undo history design](UndoHistoryDesign.md) decides one history, with groups and scopes, for the tree
+list, the workspace edits and the command runner.

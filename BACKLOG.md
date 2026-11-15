@@ -109,8 +109,8 @@ change. A leaf package holds one history for all of them:
   command that returns its inverse as an entry. The history itself references no command package, so an
   application without the command runner uses it as the tree list does.
 
-A design note in `docs/` settles the scope model, the editor adapters and the place of each existing model
-before code, and the owner reads it first.
+[`docs/UndoHistoryDesign.md`](docs/UndoHistoryDesign.md) settles the scope model, the editor adapters and the
+place of each existing model, and the owner reads it before any code.
 
 Done when the history has tests over groups, merges, scopes, barriers, the saved point and concurrent async
 entries, the tree list and the workspace edit history record their steps in it, a rename across files undoes and

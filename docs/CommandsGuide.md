@@ -339,6 +339,9 @@ deadlock an interactive handler that waits for a dialog which runs an action. A 
 serializes the calls it makes itself. The [agent bridge](#one-action-at-a-time) serializes its own, and a key press or a
 menu click during an agent's action still overlaps it.
 
+The [undo history design](UndoHistoryDesign.md#4-the-command-bridge) decides the package that supplies the
+factory and registers the undo and redo commands.
+
 ### One run at a time
 
 A command that two runs must not share, such as a build or a process, is declared with `WithSingleRun`. While a run of it
