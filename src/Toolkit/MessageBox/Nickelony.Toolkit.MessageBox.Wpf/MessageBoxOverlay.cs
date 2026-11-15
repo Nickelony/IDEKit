@@ -78,7 +78,14 @@ public sealed partial class MessageBoxOverlay : Control
 	}
 
 	// The focused element has used a key it understands by the time the key bubbles up to here, so the overlay keeps the rest from the owner.
-	private void HandleKeyDown(object sender, KeyEventArgs e) => e.Handled = true;
+	private void HandleKeyDown(object sender, KeyEventArgs e)
+	{
+		Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+		bool isChord = (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) != ModifierKeys.None;
+
+		if (!LetsThrough(key, isChord))
+			e.Handled = true;
+	}
 
 	private sealed class MessageBoxOverlayAutomationPeer(MessageBoxOverlay owner) : FrameworkElementAutomationPeer(owner)
 	{

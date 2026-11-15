@@ -25,6 +25,10 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// The overlay swallows the pointer over the owner, cycles Tab within the box, answers Escape as the cancel button does and Enter
 /// as the focused button, or the default one, does, and reports itself to automation as a dialog named by <see cref="Caption"/>.
 /// </para>
+/// <para>
+/// A key that no element of the box used stays in the box, except the keys that type text and move the focus: an engine turns an unhandled key
+/// into text input and into navigation after the key event, so a handled key would stop a text field and Tab.
+/// </para>
 /// </remarks>
 public sealed partial class MessageBoxOverlay
 {
@@ -35,6 +39,51 @@ public sealed partial class MessageBoxOverlay
 			return;
 
 		(content.DefaultButton ?? (content.Buttons.Count > 0 ? content.Buttons[0] : null))?.Focus();
+	}
+
+	/// <summary>
+	/// Reports whether a key that no element of the box used takes its normal course, which the keys that type text and move the focus do.
+	/// </summary>
+	/// <param name="key">The key that was pressed.</param>
+	/// <param name="isChord">Whether Control, Alt or the Windows key is down, which makes the key a shortcut and no text.</param>
+	private static bool LetsThrough(Key key, bool isChord)
+	{
+		if (isChord)
+			return false;
+
+		return key
+			is Key.Tab
+				or Key.Space
+				or Key.Back
+				or Key.Delete
+				or Key.Insert
+				or Key.Home
+				or Key.End
+				or Key.PageUp
+				or Key.PageDown
+				or Key.Left
+				or Key.Right
+				or Key.Up
+				or Key.Down
+				or Key.ImeProcessed
+				or Key.DeadCharProcessed
+				or (>= Key.D0 and <= Key.D9)
+				or (>= Key.A and <= Key.Z)
+				or (>= Key.NumPad0 and <= Key.NumPad9)
+				or (>= Key.Multiply and <= Key.Divide)
+				or Key.OemSemicolon
+				or Key.OemPlus
+				or Key.OemComma
+				or Key.OemMinus
+				or Key.OemPeriod
+				or Key.OemQuestion
+				or Key.OemTilde
+				or Key.OemOpenBrackets
+				or Key.OemPipe
+				or Key.OemCloseBrackets
+				or Key.OemQuotes
+				or Key.Oem8
+				or Key.OemBackslash;
 	}
 
 	/// <summary>Answers a key of the box, and reports whether the key was used.</summary>

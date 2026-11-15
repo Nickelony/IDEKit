@@ -190,12 +190,37 @@ public sealed class MessageBoxPresentationTests
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.A), "A key that no element uses stays in the box.");
+			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.F5), "A key that no element uses stays in the box.");
 			Assert.IsFalse(outcome.IsCompleted);
 
 			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.Escape));
 
 			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxWindowTestHelpers.Await(outcome));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	[DataRow(Key.A)]
+	[DataRow(Key.D5)]
+	[DataRow(Key.Space)]
+	[DataRow(Key.Back)]
+	[DataRow(Key.Left)]
+	[DataRow(Key.OemComma)]
+	public void TheOverlay_LetsTheKeysThatTypeAndMoveTheFocusTakeTheirCourse(Key key)
+	{
+		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+
+		try
+		{
+			_ = Present(owner, MessageBoxPresentationMode.Overlay, out _);
+
+			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
+
+			Assert.IsFalse(MessageBoxWindowTestHelpers.RaiseKey(overlay, key), "An engine needs the key unhandled to type the text and to move the focus.");
 		}
 		finally
 		{

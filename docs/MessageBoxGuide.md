@@ -93,6 +93,9 @@ gives each preset button the keys it answers, and the box answers by those roles
   Its keys are `MessageBoxOverlayBackground` for the dimming layer, which is translucent so the owner stays readable, and
   `MessageBoxOverlayFrameBackground`, `MessageBoxOverlayFrameBorderBrush` and `MessageBoxOverlayCaptionForeground`
   for the frame and the caption. A host that needs another frame retemplates it as it retemplates the content.
+- **The overlay keeps a key that no element of the box used inside the box**, except the keys that type text and move the
+  focus. A shortcut or a function key never reaches the owner window, while Tab and the arrows move the focus within the
+  box, and a text field of the box takes its typing.
 - **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
   `Topmost`, `ShowTitleBarIcon`, `OwnerHandle` and `WindowStyleOverrideKey`. The overlay centers itself in its owner.
 - **The sound of a WPF box plays in both presentations.**
