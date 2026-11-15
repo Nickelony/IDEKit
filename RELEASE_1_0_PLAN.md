@@ -1040,8 +1040,8 @@ renamed or moved public member joins the break list of 10.4.
   9.17.
 - [x] **9.22 (COLOR-1)** The lookless color picker: the model, the parts and the compact popup, after 9.6; the
   hue ring, the eyedropper and the dialog are COLOR-3. Status: `0d498e1e9`, `257a9b3b9`, `723be63c9`,
-  `9d28f96d0`, `d9118a7f7` (gate m82); the square and the slider have no UI Automation peer yet, and a
-  translucent color shows without a checkerboard.
+  `9d28f96d0`, `d9118a7f7` (gate m82); the checkerboard behind translucent colors and the UI Automation peers
+  of the square and the slider landed as `b64581951` and `4ba88a8b2`.
 - [x] **9.23 (DOCKING-1)** The robust restore and the named layouts, with the AvalonDock half of 6.33. Status:
   `af853facb` (gate m80).
 - [x] **9.24 (TREELIST-14)** The spike that proves the solution view of TREELIST-13 can come later without a
