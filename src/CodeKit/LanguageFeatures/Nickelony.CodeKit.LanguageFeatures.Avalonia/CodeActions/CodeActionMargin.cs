@@ -5,9 +5,9 @@ using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.CodeKit.Editor.LineStatus;
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.Toolkit.Colors;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 

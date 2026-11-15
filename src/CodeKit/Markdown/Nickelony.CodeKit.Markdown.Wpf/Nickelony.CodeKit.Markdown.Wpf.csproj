@@ -20,7 +20,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor.Wpf\Nickelony.CodeKit.Editor.Wpf.csproj" />
 		<ProjectReference Include="..\..\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
-		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.Colors\Nickelony.Toolkit.Colors.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.Markdown\Nickelony.CodeKit.Markdown.csproj" />
 	</ItemGroup>
 

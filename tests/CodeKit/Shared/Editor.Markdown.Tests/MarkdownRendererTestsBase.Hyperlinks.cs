@@ -1,13 +1,13 @@
 #if AVALONIA
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 using SharedControl = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 
 #else
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;

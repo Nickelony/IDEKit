@@ -242,8 +242,8 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticTagColoriz
 static Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! rulesProvider, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? spansProvider = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition!
 static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.DesignFontSize.get -> double
 static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool
-static Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions.ToBrush(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> Avalonia.Media.Immutable.ImmutableSolidColorBrush!
-static Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions.ToColor(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> Avalonia.Media.Color
+static Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions.ToBrush(this Nickelony.Toolkit.Colors.ArgbColor color) -> Avalonia.Media.Immutable.ImmutableSolidColorBrush!
+static Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions.ToColor(this Nickelony.Toolkit.Colors.ArgbColor color) -> Avalonia.Media.Color
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextAreaExtensions.TryGetOffsetFromPoint(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextAreaExtensions.TryGetTextOffsetFromPoint(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Point point, out int offset) -> bool

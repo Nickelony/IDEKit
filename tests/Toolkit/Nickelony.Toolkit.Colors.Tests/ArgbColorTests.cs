@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Editor.Tests;
+namespace Nickelony.Toolkit.Colors.Tests;
 
 [TestClass]
 public sealed class ArgbColorTests

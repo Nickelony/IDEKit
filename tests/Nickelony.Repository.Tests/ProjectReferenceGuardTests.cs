@@ -26,7 +26,7 @@ public sealed class ProjectReferenceGuardTests
 	[
 		("CodeKit.Text", ["Toolkit.TextDiff"]),
 		("CodeKit.Text.Roslyn", ["CodeKit.Text"]),
-		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.WorkspaceState"]),
+		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.Colors", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.WorkspaceState"]),
 		("CodeKit.Editor.Commands", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.LanguageFeatures", "Toolkit.Commands", "Toolkit.LocalPaths"]),
 		("CodeKit.Editor.Tasks", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths", "Toolkit.Tasks"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.LocalPaths"]),
@@ -45,8 +45,8 @@ public sealed class ProjectReferenceGuardTests
 			]
 		),
 
-		("CodeKit.Markdown", ["CodeKit.Text", "CodeKit.Editor"]),
-		("CodeKit.TextMate", ["CodeKit.Editor"]),
+		("CodeKit.Markdown", ["CodeKit.Text", "Toolkit.Colors"]),
+		("CodeKit.TextMate", ["Toolkit.Colors"]),
 		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.FileWatching", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
 		("Toolkit.QuickPick.Files", ["Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.QuickPick.Commands", ["Toolkit.Commands", "Toolkit.QuickPick"]),
@@ -96,6 +96,7 @@ public sealed class ProjectReferenceGuardTests
 				"CodeKit.Editor",
 				"Toolkit.AsyncCoordination",
 				"Toolkit.AsyncCoordination.{Engine}",
+				"Toolkit.Colors",
 				"Toolkit.LocalPaths",
 				"Toolkit.TextDiff",
 				"Toolkit.Theming.{Engine}",
@@ -113,13 +114,14 @@ public sealed class ProjectReferenceGuardTests
 				"CodeKit.LanguageFeatures.Controllers",
 				"Toolkit.AsyncCoordination",
 				"Toolkit.AsyncCoordination.{Engine}",
+				"Toolkit.Colors",
 				"Toolkit.LocalPaths",
 				"Toolkit.Theming.{Engine}",
 			]
 		),
 
-		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Markdown", "Toolkit.Theming.Avalonia"]),
-		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}"]),
+		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor.{Engine}", "CodeKit.Markdown", "Toolkit.Colors", "Toolkit.Theming.Avalonia"]),
+		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}", "Toolkit.Colors"]),
 
 		(
 			"CodeKit.Documents.Views.{Engine}",
@@ -129,6 +131,7 @@ public sealed class ProjectReferenceGuardTests
 				"CodeKit.Editor.{Engine}",
 				"CodeKit.Documents.Views",
 				"Toolkit.AsyncCoordination.{Engine}",
+				"Toolkit.Colors",
 				"Toolkit.LocalPaths",
 				"Toolkit.TextDiff",
 				"Toolkit.Theming.{Engine}",
@@ -138,6 +141,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.KeyBindings", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.KeyBindings.{Engine}", ["Toolkit.KeyBindings"]),
 		("Toolkit.FuzzyMatching", []),
+		("Toolkit.Colors", []),
 		("Toolkit.QuickPick", ["Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.Theming.{Engine}"]),
 		("Toolkit.AsyncCoordination", []),

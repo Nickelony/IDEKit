@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Themes;
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.TextMate;
+using Nickelony.Toolkit.Colors;
 
 namespace Nickelony.Samples;
 

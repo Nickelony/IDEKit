@@ -1,6 +1,6 @@
 using System.Text;
 using Nickelony.CodeKit.Editor.Diff;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Controls;

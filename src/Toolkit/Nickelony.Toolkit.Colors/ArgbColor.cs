@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Editor.Media;
+namespace Nickelony.Toolkit.Colors;
 
 /// <summary>Describes a color as 8-bit alpha, red, green, and blue channels, independent of any UI toolkit.</summary>
 /// <remarks>

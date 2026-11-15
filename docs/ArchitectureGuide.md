@@ -312,10 +312,11 @@ them to each file. The two editor bindings share their identical source through 
 
 ### Shared primitives
 
-A primitive that several slices share sits in a slice of its own, even when that slice holds one type:
-`Editor.Media` holds the color that highlighting and the Markdown themes both use. Folding it into one
-consumer's slice would make every other consumer depend on that slice, and a one-type namespace costs a host
-one `using`; `Nickelony.CodeKit.Text.Validation` is the same case for the numeric checks that the options
+A primitive that several slices share sits in a slice of its own, even when that slice holds one type, and one that
+several packages share sits in a leaf. `Nickelony.Toolkit.Colors` holds the color that highlighting, the TextMate
+themes and the Markdown themes all use. Folding it into one consumer would make every other consumer depend on that
+package, and a leaf that references nothing costs a host one reference and one `using`.
+`Nickelony.CodeKit.Text.Validation` is the same case inside a package, for the numeric checks that the options
 records of several packages share.
 
 `Editor.Notifications` is the same case for `IChangeNotificationSource`, which line status, bookmarks and the
@@ -332,9 +333,6 @@ them from here instead of keeping its own.
 `Nickelony.Toolkit.AsyncCoordination.Teardown` holds `StopGate`, which admits an owner's operations until the owner
 stops. It gates the teardown of an owner and no request, so it stays out of `Requests`, and the document store and
 the view coordinator both take it from here.
-
-`Editor.Media` mirrors the namespace of the same name in the editor bindings on purpose, because it holds the neutral
-counterpart of a binding type (`ArgbColor`), and the namespace tells a reader which side a file uses.
 
 ## One home for a rule
 

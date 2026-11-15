@@ -3,7 +3,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Media;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 using static Nickelony.CodeKit.Markdown.Avalonia.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;

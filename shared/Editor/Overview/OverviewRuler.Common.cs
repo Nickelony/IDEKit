@@ -1,10 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Editor.LineStatus;
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Toolkit.Colors;
 #if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Document;

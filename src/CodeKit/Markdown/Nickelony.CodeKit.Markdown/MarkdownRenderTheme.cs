@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Text.Validation;
+using Nickelony.Toolkit.Colors;
 
 namespace Nickelony.CodeKit.Markdown;
 

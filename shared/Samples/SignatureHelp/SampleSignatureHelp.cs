@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.Toolkit.Colors;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit;

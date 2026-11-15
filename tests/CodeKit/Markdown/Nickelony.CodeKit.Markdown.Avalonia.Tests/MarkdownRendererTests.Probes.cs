@@ -5,7 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 using static Nickelony.CodeKit.Markdown.Avalonia.Tests.MarkdownRendererTestHelpers;
 using EditorControl = AvaloniaEdit.TextEditor;
 

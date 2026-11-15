@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Editor.Highlighting;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 #if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Highlighting;

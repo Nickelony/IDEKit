@@ -3,9 +3,9 @@ Nickelony.CodeKit.TextMate.TextMateScopeResolver
 Nickelony.CodeKit.TextMate.TextMateScopeResolver.Resolve(System.Collections.Generic.IReadOnlyList<string!>? scopes) -> Nickelony.CodeKit.TextMate.TextMateTokenStyle
 Nickelony.CodeKit.TextMate.TextMateScopeResolver.TextMateScopeResolver(Nickelony.CodeKit.TextMate.TextMateTokenTheme! theme, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.TextMate.TextMateTokenStyle
-Nickelony.CodeKit.TextMate.TextMateTokenStyle.Deconstruct(out Nickelony.CodeKit.Editor.Media.ArgbColor? Foreground, out bool IsBold, out bool IsItalic, out bool IsUnderline, out bool IsStrikethrough) -> void
+Nickelony.CodeKit.TextMate.TextMateTokenStyle.Deconstruct(out Nickelony.Toolkit.Colors.ArgbColor? Foreground, out bool IsBold, out bool IsItalic, out bool IsUnderline, out bool IsStrikethrough) -> void
 Nickelony.CodeKit.TextMate.TextMateTokenStyle.Equals(Nickelony.CodeKit.TextMate.TextMateTokenStyle other) -> bool
-Nickelony.CodeKit.TextMate.TextMateTokenStyle.Foreground.get -> Nickelony.CodeKit.Editor.Media.ArgbColor?
+Nickelony.CodeKit.TextMate.TextMateTokenStyle.Foreground.get -> Nickelony.Toolkit.Colors.ArgbColor?
 Nickelony.CodeKit.TextMate.TextMateTokenStyle.Foreground.init -> void
 Nickelony.CodeKit.TextMate.TextMateTokenStyle.HasFormatting.get -> bool
 Nickelony.CodeKit.TextMate.TextMateTokenStyle.IsBold.get -> bool
@@ -17,7 +17,7 @@ Nickelony.CodeKit.TextMate.TextMateTokenStyle.IsStrikethrough.init -> void
 Nickelony.CodeKit.TextMate.TextMateTokenStyle.IsUnderline.get -> bool
 Nickelony.CodeKit.TextMate.TextMateTokenStyle.IsUnderline.init -> void
 Nickelony.CodeKit.TextMate.TextMateTokenStyle.TextMateTokenStyle() -> void
-Nickelony.CodeKit.TextMate.TextMateTokenStyle.TextMateTokenStyle(Nickelony.CodeKit.Editor.Media.ArgbColor? Foreground, bool IsBold, bool IsItalic, bool IsUnderline, bool IsStrikethrough) -> void
+Nickelony.CodeKit.TextMate.TextMateTokenStyle.TextMateTokenStyle(Nickelony.Toolkit.Colors.ArgbColor? Foreground, bool IsBold, bool IsItalic, bool IsUnderline, bool IsStrikethrough) -> void
 Nickelony.CodeKit.TextMate.TextMateTokenTheme
 Nickelony.CodeKit.TextMate.TextMateTokenTheme.<Clone>$() -> Nickelony.CodeKit.TextMate.TextMateTokenTheme!
 Nickelony.CodeKit.TextMate.TextMateTokenTheme.Equals(Nickelony.CodeKit.TextMate.TextMateTokenTheme? other) -> bool

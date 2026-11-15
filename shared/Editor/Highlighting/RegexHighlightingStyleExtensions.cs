@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Highlighting;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 #if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Highlighting;

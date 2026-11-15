@@ -2,14 +2,14 @@
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using System.Windows.Media;
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.Toolkit.Colors;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 

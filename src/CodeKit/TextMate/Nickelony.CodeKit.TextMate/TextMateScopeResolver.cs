@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 
 namespace Nickelony.CodeKit.TextMate;
 

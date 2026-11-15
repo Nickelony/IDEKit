@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 
 namespace Nickelony.CodeKit.TextMate;
 

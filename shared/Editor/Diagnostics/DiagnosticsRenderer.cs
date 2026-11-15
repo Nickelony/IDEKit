@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Diagnostics;
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Toolkit.Colors;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Media;

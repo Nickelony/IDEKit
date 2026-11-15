@@ -418,15 +418,15 @@ Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.Rules.init -> void
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.SpanStyle.get -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle!
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.<Clone>$() -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle!
-Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Deconstruct(out Nickelony.CodeKit.Editor.Media.ArgbColor? Foreground, out bool IsBold, out bool IsItalic) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Deconstruct(out Nickelony.Toolkit.Colors.ArgbColor? Foreground, out bool IsBold, out bool IsItalic) -> void
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Equals(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? other) -> bool
-Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Foreground.get -> Nickelony.CodeKit.Editor.Media.ArgbColor?
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Foreground.get -> Nickelony.Toolkit.Colors.ArgbColor?
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Foreground.init -> void
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.IsBold.get -> bool
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.IsBold.init -> void
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.IsItalic.get -> bool
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.IsItalic.init -> void
-Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.RegexHighlightingStyle(Nickelony.CodeKit.Editor.Media.ArgbColor? Foreground = null, bool IsBold = false, bool IsItalic = false) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.RegexHighlightingStyle(Nickelony.Toolkit.Colors.ArgbColor? Foreground = null, bool IsBold = false, bool IsItalic = false) -> void
 Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>
 Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.RuleSetCache(System.Func<TRuleSet!>! build, System.Func<int>? cacheVersion = null) -> void
@@ -541,20 +541,6 @@ Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.LineStatusInvalid
 Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.QueueInvalidation() -> void
 Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.SetSource(Nickelony.CodeKit.Editor.Notifications.IChangeNotificationSource! source) -> void
 Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.UpdateSubscription(bool connected) -> void
-Nickelony.CodeKit.Editor.Media.ArgbColor
-Nickelony.CodeKit.Editor.Media.ArgbColor.A.get -> byte
-Nickelony.CodeKit.Editor.Media.ArgbColor.A.init -> void
-Nickelony.CodeKit.Editor.Media.ArgbColor.ArgbColor() -> void
-Nickelony.CodeKit.Editor.Media.ArgbColor.ArgbColor(byte A, byte R, byte G, byte B) -> void
-Nickelony.CodeKit.Editor.Media.ArgbColor.B.get -> byte
-Nickelony.CodeKit.Editor.Media.ArgbColor.B.init -> void
-Nickelony.CodeKit.Editor.Media.ArgbColor.Deconstruct(out byte A, out byte R, out byte G, out byte B) -> void
-Nickelony.CodeKit.Editor.Media.ArgbColor.Equals(Nickelony.CodeKit.Editor.Media.ArgbColor other) -> bool
-Nickelony.CodeKit.Editor.Media.ArgbColor.G.get -> byte
-Nickelony.CodeKit.Editor.Media.ArgbColor.G.init -> void
-Nickelony.CodeKit.Editor.Media.ArgbColor.GetLuma() -> double
-Nickelony.CodeKit.Editor.Media.ArgbColor.R.get -> byte
-Nickelony.CodeKit.Editor.Media.ArgbColor.R.init -> void
 Nickelony.CodeKit.Editor.Navigation.EditorFocusMode
 Nickelony.CodeKit.Editor.Navigation.EditorFocusMode.Focus = 0 -> Nickelony.CodeKit.Editor.Navigation.EditorFocusMode
 Nickelony.CodeKit.Editor.Navigation.EditorFocusMode.LeaveUnchanged = 1 -> Nickelony.CodeKit.Editor.Navigation.EditorFocusMode
@@ -717,7 +703,6 @@ override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.GetHashCode() -
 override Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.GetHashCode() -> int
-override Nickelony.CodeKit.Editor.Media.ArgbColor.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Navigation.NavigationLocation.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.GetHashCode() -> int
@@ -856,13 +841,6 @@ static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconOperations.GetTopWithin
 static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconOperations.Place(double boundsLeft, double boundsTop, double boundsWidth, double boundsHeight, double fontScale, double marginWidth) -> Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement
 static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.operator !=(Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement left, Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement right) -> bool
 static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.operator ==(Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement left, Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement right) -> bool
-static Nickelony.CodeKit.Editor.Media.ArgbColor.Black.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
-static Nickelony.CodeKit.Editor.Media.ArgbColor.Blend(Nickelony.CodeKit.Editor.Media.ArgbColor first, Nickelony.CodeKit.Editor.Media.ArgbColor second, double ratio) -> Nickelony.CodeKit.Editor.Media.ArgbColor
-static Nickelony.CodeKit.Editor.Media.ArgbColor.FromRgb(byte r, byte g, byte b) -> Nickelony.CodeKit.Editor.Media.ArgbColor
-static Nickelony.CodeKit.Editor.Media.ArgbColor.TryParse(string? text, out Nickelony.CodeKit.Editor.Media.ArgbColor color) -> bool
-static Nickelony.CodeKit.Editor.Media.ArgbColor.White.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
-static Nickelony.CodeKit.Editor.Media.ArgbColor.operator !=(Nickelony.CodeKit.Editor.Media.ArgbColor left, Nickelony.CodeKit.Editor.Media.ArgbColor right) -> bool
-static Nickelony.CodeKit.Editor.Media.ArgbColor.operator ==(Nickelony.CodeKit.Editor.Media.ArgbColor left, Nickelony.CodeKit.Editor.Media.ArgbColor right) -> bool
 static Nickelony.CodeKit.Editor.Navigation.NavigationLocation.operator !=(Nickelony.CodeKit.Editor.Navigation.NavigationLocation left, Nickelony.CodeKit.Editor.Navigation.NavigationLocation right) -> bool
 static Nickelony.CodeKit.Editor.Navigation.NavigationLocation.operator ==(Nickelony.CodeKit.Editor.Navigation.NavigationLocation left, Nickelony.CodeKit.Editor.Navigation.NavigationLocation right) -> bool
 static Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.operator !=(Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan left, Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan right) -> bool
@@ -928,8 +906,6 @@ static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinu
 ~override Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.ToString() -> string
 ~override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.ToString() -> string
-~override Nickelony.CodeKit.Editor.Media.ArgbColor.Equals(object obj) -> bool
-~override Nickelony.CodeKit.Editor.Media.ArgbColor.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Navigation.NavigationLocation.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Equals(object obj) -> bool
@@ -951,14 +927,14 @@ Nickelony.CodeKit.Editor.Overview.ILineColorSource
 Nickelony.CodeKit.Editor.Overview.ILineColorSource.GetLineColors(int lineIndex) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Overview.LineColorRun>?
 Nickelony.CodeKit.Editor.Overview.ILineColorSource.LineColorsChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs!>?
 Nickelony.CodeKit.Editor.Overview.LineColorRun
-Nickelony.CodeKit.Editor.Overview.LineColorRun.Color.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Color.get -> Nickelony.Toolkit.Colors.ArgbColor
 Nickelony.CodeKit.Editor.Overview.LineColorRun.Color.init -> void
-Nickelony.CodeKit.Editor.Overview.LineColorRun.Deconstruct(out int StartColumn, out int Length, out Nickelony.CodeKit.Editor.Media.ArgbColor Color) -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Deconstruct(out int StartColumn, out int Length, out Nickelony.Toolkit.Colors.ArgbColor Color) -> void
 Nickelony.CodeKit.Editor.Overview.LineColorRun.Equals(Nickelony.CodeKit.Editor.Overview.LineColorRun other) -> bool
 Nickelony.CodeKit.Editor.Overview.LineColorRun.Length.get -> int
 Nickelony.CodeKit.Editor.Overview.LineColorRun.Length.init -> void
 Nickelony.CodeKit.Editor.Overview.LineColorRun.LineColorRun() -> void
-Nickelony.CodeKit.Editor.Overview.LineColorRun.LineColorRun(int StartColumn, int Length, Nickelony.CodeKit.Editor.Media.ArgbColor Color) -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.LineColorRun(int StartColumn, int Length, Nickelony.Toolkit.Colors.ArgbColor Color) -> void
 Nickelony.CodeKit.Editor.Overview.LineColorRun.StartColumn.get -> int
 Nickelony.CodeKit.Editor.Overview.LineColorRun.StartColumn.init -> void
 Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs
@@ -975,7 +951,7 @@ Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColoredLineCount.init -> voi
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColumns.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColumns.init -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.MinimapOptions() -> void
-Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.get -> Nickelony.Toolkit.Colors.ArgbColor
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.init -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.FirstLineIndex.get -> int

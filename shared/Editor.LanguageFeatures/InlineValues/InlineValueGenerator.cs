@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Editor.Media;
 using System.Text;
 using Nickelony.CodeKit.LanguageFeatures.InlineValues;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.Colors;
 #if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Document;

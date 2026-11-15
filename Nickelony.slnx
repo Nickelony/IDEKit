@@ -54,6 +54,7 @@
 
 	<Folder Name="/src/Toolkit/">
 		<Project Path="src/Toolkit/Nickelony.Toolkit.AtomicFiles/Nickelony.Toolkit.AtomicFiles.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.Colors/Nickelony.Toolkit.Colors.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileAssociation/Nickelony.Toolkit.FileAssociation.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileEnumeration/Nickelony.Toolkit.FileEnumeration.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileSearch/Nickelony.Toolkit.FileSearch.csproj" />
@@ -214,6 +215,7 @@
 
 	<Folder Name="/tests/Toolkit/">
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests/Nickelony.Toolkit.AtomicFiles.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.Colors.Tests/Nickelony.Toolkit.Colors.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests/Nickelony.Toolkit.FileAssociation.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests/Nickelony.Toolkit.FileEnumeration.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileSearch.Tests/Nickelony.Toolkit.FileSearch.Tests.csproj" />

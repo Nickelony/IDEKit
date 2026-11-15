@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
+using Nickelony.Toolkit.Colors;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Media;

@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 
 namespace Nickelony.CodeKit.Editor.Overview;
 

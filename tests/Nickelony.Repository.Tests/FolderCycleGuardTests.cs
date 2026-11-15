@@ -59,6 +59,7 @@ public sealed class FolderCycleGuardTests
 		("Nickelony.Toolkit.Commands.Surface.Wpf", "The adapter holds its source at the package root."),
 		("Nickelony.Toolkit.Commands.Surface.Avalonia", "The adapter holds its source at the package root."),
 		("Nickelony.Toolkit.AtomicFiles", "The leaf holds its source at the package root."),
+		("Nickelony.Toolkit.Colors", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.TextFiles", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.TextDiff", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.WorkspaceState", "The leaf holds its source at the package root."),

@@ -493,17 +493,6 @@ administrator.
 
 Done when a run that may create links passes those tests.
 
-### V2-3 - Move `ArgbColor` to a neutral color package
-**Value 30 · M · design · Nickelony.CodeKit.Editor**
-
-`ArgbColor` is an `Editor.Media` type, so `TextMate` and `Markdown` reference all of `Editor` for it. A
-neutral `Nickelony.Toolkit.Colors` would let both drop the reference. The move is a namespace and package
-change for the editor packages that name the type. COLOR-1 needs a neutral color value too, so this move before
-publication gives the picker `ArgbColor` from `Nickelony.Toolkit.Colors`; otherwise the picker carries a color
-type of its own beside `ArgbColor` until the move.
-
-Done when `TextMate` and `Markdown` do not reference `Editor`.
-
 ### THEMING-4 - One property word and one state position in every resource key
 **Value 30 · M · design · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 

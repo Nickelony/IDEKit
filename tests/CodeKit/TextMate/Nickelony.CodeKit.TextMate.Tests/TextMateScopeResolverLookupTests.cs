@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Editor.Media;
+using Nickelony.Toolkit.Colors;
 using static Nickelony.CodeKit.TextMate.Tests.TextMateThemeTestHelpers;
 
 namespace Nickelony.CodeKit.TextMate.Tests;
