@@ -47,6 +47,24 @@ internal static class TestPolling
 		}
 	}
 
+	/// <summary>
+	/// Polls <paramref name="condition"/> as <see cref="UntilAsync"/> does, but evaluates it on the synchronization context of the caller instead of a
+	/// pool thread, so a condition that reads state which the caller's thread owns never overlaps a change of that state.
+	/// </summary>
+	/// <param name="failureMessage">The assertion message used when the timeout elapses.</param>
+	public static async Task UntilOnCallerContextAsync(Func<bool> condition, TimeSpan timeout, string? failureMessage = null)
+	{
+		var stopwatch = Stopwatch.StartNew();
+
+		while (!condition())
+		{
+			if (stopwatch.Elapsed >= timeout)
+				Assert.Fail(failureMessage ?? "Condition was not reached within the timeout.");
+
+			await Task.Delay(s_pollInterval).ConfigureAwait(true);
+		}
+	}
+
 	/// <summary>Polls <paramref name="predicate"/> at a fixed short interval until it holds or <paramref name="timeout"/> elapses.</summary>
 	/// <returns><see langword="true"/> when the condition held; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>

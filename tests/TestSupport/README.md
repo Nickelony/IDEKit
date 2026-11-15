@@ -275,6 +275,21 @@ watch supervisor. The QuickPick.Files suite has no snapshot tracker to record, a
 - `RecordingFileSnapshotTracker` counts the calls a supervisor makes to its snapshot tracker and answers scripted
   snapshots. With `PublishesCaptures` a finished capture replaces the tracked snapshot, as the real tracker does.
 
+## Owner thread
+
+A component that belongs to one thread, such as `TreeListController`, gets its loads and its source changes back on
+the thread that created it through the captured synchronization context. A test host installs no context, so a
+continuation resumes on any pool thread, and the component then runs on several threads at once, which a UI thread never
+does. A test project that drives such a component aliases `TestClassAttribute` to `OwnerThreadTestClassAttribute` in its
+project file, so each test runs on a thread that pumps a `FakePumpedUiThread` context while the test awaits.
+
+- A host builds its component with a `SynchronizationContextDispatcher`, so a change that a pool thread raises is posted
+  to the owner thread.
+- A test waits with `TestPolling.UntilOnCallerContextAsync`, which evaluates its condition on the owner thread, and
+  never blocks that thread with `SpinWait` or `Wait` on work that returns to it.
+- Work that opts out of the context, such as `ConfigureAwait(false)` or `Task.Run`, still runs on the pool, as it
+  does under a toolkit.
+
 ## Choosing a wait
 
 - A negative assertion waits out `TestPolling.AbsenceWindow` when its flow exposes no quiescence observation.
