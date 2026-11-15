@@ -288,4 +288,37 @@ internal static class CompletionWindowTestHelpers
 
 		return eventArgs;
 	}
+
+	/// <summary>Raises a left-button click on the realized item container at the given index.</summary>
+	/// <param name="completionWindow">The completion window.</param>
+	/// <param name="index">The index of the item to click.</param>
+	internal static void RaiseItemContainerClick(CompletionPopup completionWindow, int index) =>
+		_ = RaiseItemContainerPointerReleased(completionWindow, index);
+
+	/// <summary>Raises the double tap that follows two clicks on the realized item container at the given index.</summary>
+	/// <param name="completionWindow">The completion window.</param>
+	/// <param name="index">The index of the item to tap.</param>
+	internal static void RaiseItemContainerDoubleTapped(CompletionPopup completionWindow, int index)
+	{
+		ListBox listBox = completionWindow.CompletionList.ListBox;
+
+		completionWindow.CompletionList.UpdateLayout();
+		DispatcherTestHelpers.PumpUntil(() => listBox.ContainerFromIndex(index) is not null);
+
+		ListBoxItem container =
+			listBox.ContainerFromIndex(index) as ListBoxItem ?? throw new InvalidOperationException("The item container was not realized.");
+
+		var release = new PointerReleasedEventArgs(
+			source: container,
+			pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
+			rootVisual: container,
+			rootVisualPosition: default,
+			timestamp: 0UL,
+			properties: default,
+			modifiers: KeyModifiers.None,
+			initialPressMouseButton: MouseButton.Left
+		);
+
+		container.RaiseEvent(new TappedEventArgs(InputElement.DoubleTappedEvent, release) { Source = container });
+	}
 }

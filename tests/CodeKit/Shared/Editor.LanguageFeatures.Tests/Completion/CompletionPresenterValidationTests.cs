@@ -39,6 +39,7 @@ public sealed class CompletionPresenterValidationTests
 		CompletionPresentationOptions options = CompletionPresentationOptions.Default;
 
 		Assert.IsTrue(options.AcceptOnCommitCharacters);
+		Assert.IsFalse(options.AcceptOnSingleClick);
 		Assert.AreEqual(TimeSpan.FromMilliseconds(250.0), options.CommitResolveTimeout);
 #if !AVALONIA
 		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.TooltipResolveDelay);

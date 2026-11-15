@@ -561,7 +561,6 @@ the view. The two bindings differ where the engines do:
 | Host | A `Popup` window of its own, which the popup places itself against the work area of the monitor that holds the line, so a window on a second monitor, at any scaling, is placed against its own monitor | A `Popup` in the overlay layer of the editor's window, which the engine flips and slides inside the window, so the popup never leaves the window |
 | Font | The system message font, so a host that wants the editor's font sets it in `ConfigureWindow` | The font of the application, which a host sets in `ConfigureWindow` the same way |
 | Window moves | The popup places itself again, and checks its line again when the window resizes | The popup moves with its window, and checks its line again when the window resizes |
-| A click on an item | Selects it, and a double click inserts it | Selects it, and inserts it when the `CompletionAcceptAction` of the editor's options asks for it, which a release of the pointer does by default |
 
 While the popup is open, the text area offers each preview key press to its list before any command binding runs:
 
@@ -569,6 +568,9 @@ While the popup is open, the text area offers each preview key press to its list
 - Esc closes the popup.
 - Every other key, typed characters and Backspace included, reaches the editor, and the caret it moves filters the
   list by the text between the start of the range and the caret.
+
+A click on an item selects it and a double click inserts it, in both bindings. Setting
+`CompletionPresentationOptions.AcceptOnSingleClick` makes a single click insert it instead.
 
 The commit characters of the selected item insert it as the character is typed, through the policy that
 `CompletionPresentationOptions.AcceptOnCommitCharacters` turns on.
@@ -583,7 +585,7 @@ The popup closes by these rules:
 | The text area replaces its document; the controller dismisses the presenter for the same event | `CompletionPopupSession` |
 | The text area loses the keyboard focus, or its window deactivates or minimizes, checked after the pending input | `CompletionPopupSession` |
 | The text area unloads, or the line scrolls out of view | `CompletionPopupSession` |
-| An item is inserted by Enter, Tab, a double click or a commit character; the popup closes before the item completes | `CompletionPopup` |
+| An item is inserted by Enter, Tab, a click or a commit character; the popup closes before the item completes | `CompletionPopup` |
 | The filtered list is empty and `DismissWhenEmpty` is on | `CompletionPresenter` |
 
 ## Completion window sizing and tooltips

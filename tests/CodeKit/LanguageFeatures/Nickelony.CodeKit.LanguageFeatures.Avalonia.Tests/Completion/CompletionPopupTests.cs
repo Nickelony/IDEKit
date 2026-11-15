@@ -184,6 +184,36 @@ public sealed class CompletionPopupTests
 	}
 
 	[TestMethod]
+	public void DoubleTapOnAnItem_InsertsTheItemOnceAndClosesThePopup()
+	{
+		using ShownPopup shown = Show(text: "al", startOffset: 0, endOffset: 2, itemTexts: ["alpha"]);
+
+		var item = (RecordingCompletionData)shown.Popup.CompletionList.CompletionData[0];
+		shown.Popup.CompletionList.ListBox.SelectedItem = item;
+
+		CompletionWindowTestHelpers.RaiseItemContainerDoubleTapped(shown.Popup, 0);
+
+		Assert.AreEqual(1, item.CompleteCount);
+		Assert.IsFalse(shown.Popup.IsOpen);
+		Assert.AreEqual("alpha", shown.Editor.Text);
+	}
+
+	[TestMethod]
+	public void InsertionRequest_AfterTheClose_InsertsNothing()
+	{
+		using ShownPopup shown = Show(text: "al", startOffset: 0, endOffset: 2, itemTexts: ["alpha"]);
+
+		var item = (RecordingCompletionData)shown.Popup.CompletionList.CompletionData[0];
+		shown.Popup.CompletionList.ListBox.SelectedItem = item;
+
+		shown.Popup.Close();
+		shown.Popup.CompletionList.RequestInsertion(EventArgs.Empty);
+
+		Assert.AreEqual(0, item.CompleteCount);
+		Assert.AreEqual("al", shown.Editor.Text);
+	}
+
+	[TestMethod]
 	public void InsertionRequest_CompletesTheSelectedItemOverTheRange_AfterClosing()
 	{
 		using ShownPopup shown = Show(text: "al", startOffset: 0, endOffset: 2, itemTexts: ["alpha"]);

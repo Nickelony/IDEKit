@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.CodeCompletion;
@@ -234,6 +235,25 @@ internal static class CompletionWindowTestHelpers
 				"<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
 					+ $"<Border Width=\"{width.ToString(CultureInfo.InvariantCulture)}\" Height=\"10\" /></DataTemplate>"
 			);
+	}
+
+	/// <summary>Raises a left-button click on the realized item container at the given index.</summary>
+	/// <param name="completionWindow">The completion window.</param>
+	/// <param name="index">The index of the item to click.</param>
+	internal static void RaiseItemContainerClick(CompletionPopup completionWindow, int index)
+	{
+		ListBox listBox = completionWindow.CompletionList.ListBox;
+
+		completionWindow.Frame.UpdateLayout();
+		DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(index) is not null);
+
+		var container =
+			listBox.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem
+			?? throw new InvalidOperationException("The item container was not realized.");
+
+		listBox.RaiseEvent(
+			new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent, Source = container }
+		);
 	}
 
 	// Applies the shared inline-based item template used by the click tests and waits for the second item

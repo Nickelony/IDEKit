@@ -99,6 +99,13 @@ public sealed record CompletionPresentationOptions
 	/// </remarks>
 	public bool AcceptOnCommitCharacters { get; init; } = true;
 
+	/// <summary>Whether a single click on an item inserts it, <see langword="false"/> by default, where a double click inserts it.</summary>
+	/// <remarks>
+	/// A click selects the item whichever way the option is set, and the list never takes the keyboard focus from the editor. Enter,
+	/// Tab and the commit characters insert the selected item either way.
+	/// </remarks>
+	public bool AcceptOnSingleClick { get; init; }
+
 	/// <summary>How long a commit by Enter or Tab waits for the resolve of an item that needs one; defaults to 250 milliseconds.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>

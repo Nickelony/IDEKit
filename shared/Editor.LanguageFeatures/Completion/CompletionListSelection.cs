@@ -30,21 +30,24 @@ internal static class CompletionListSelection
 	/// <summary>Selects the item a click landed on and scrolls it into view.</summary>
 	/// <param name="listBox">The completion-list list box that received the click.</param>
 	/// <param name="e">The click event.</param>
+	/// <returns><see langword="true"/> when the click landed on an item; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// The completion list keeps the text area's keyboard focus, so the click selects the item explicitly; selecting a different
 	/// item raises SelectionChanged, which schedules the tooltip update.
 	/// </remarks>
-	internal static void SelectClickedItem(ListBox listBox, PointerClickArgs e)
+	internal static bool SelectClickedItem(ListBox listBox, PointerClickArgs e)
 	{
 		object? item = CompletionSeam.FindClickedItem(listBox, e);
 
 		if (item is null)
-			return;
+			return false;
 
 		if (!ReferenceEquals(listBox.SelectedItem, item))
 			listBox.SelectedItem = item;
 
 		listBox.ScrollIntoView(item);
+
+		return true;
 	}
 
 	/// <summary>Replaces the items of the window's list.</summary>

@@ -178,8 +178,12 @@ public sealed partial class CompletionPopup
 	}
 
 	// The popup closes before the item completes, because the completion may push an input handler of its own, and closing afterwards would pop it.
+	// A request that reaches a closed popup inserts nothing: the Avalonia list raises one for each of its two handlers of a double tap.
 	private void HandleInsertionRequested(object? sender, EventArgs e)
 	{
+		if (_isClosed)
+			return;
+
 		Close();
 
 		if (CompletionList.SelectedItem is { } item && TextArea.Document is { } document)

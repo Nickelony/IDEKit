@@ -73,6 +73,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	private readonly CompletionWindowOptions _windowOptions;
 	private readonly bool _filtersList;
 	private readonly TimeSpan _commitResolveTimeout;
+	private readonly bool _acceptOnSingleClick;
 	private readonly Action<CompletionPopup>? _configureWindow;
 	private readonly Func<CompletionItem, ICompletionData>? _completionItemFactory;
 	private readonly CompletionItemAdapterHooks? _itemAdapterHooks;
@@ -127,6 +128,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_windowOptions = presentation.WindowOptions;
 		_filtersList = presentation.FiltersList;
 		_commitResolveTimeout = presentation.CommitResolveTimeout;
+		_acceptOnSingleClick = presentation.AcceptOnSingleClick;
 
 		presentation.WindowOptions.Validate(nameof(presentation));
 		WindowPresenter = new CompletionWindowPresenter(textArea);
@@ -418,12 +420,21 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	// The click handler selects the clicked item explicitly, because the list never takes the keyboard focus from the editor and so cannot
 	// select an item by itself; the selection change is also what schedules the tooltip update. The handler is harmless when the native
-	// input path already selected the item.
+	// input path already selected the item. A double click inserts through the engine's own list, so only the single-click option inserts here.
 	private void ConfigureItemClick(CompletionPopup completionWindow)
 	{
 		ListBox listBox = completionWindow.CompletionList.ListBox;
 		_itemClickSubscription?.Dispose();
-		_itemClickSubscription = CompletionSeam.SubscribeItemClick(listBox, CompletionListSelection.SelectClickedItem);
+
+		_itemClickSubscription = CompletionSeam.SubscribeItemClick(
+			listBox,
+
+			(box, e) =>
+			{
+				if (CompletionListSelection.SelectClickedItem(box, e) && _acceptOnSingleClick)
+					completionWindow.CompletionList.RequestInsertion(e);
+			}
+		);
 	}
 
 	// Both list-box handlers of a window must not outlive it: a closed or replaced window's list box can

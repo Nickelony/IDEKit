@@ -25,7 +25,8 @@ public sealed partial class CompletionPopup
 	{
 		TextArea = textArea;
 
-		CompletionList = new CompletionList { CompletionAcceptAction = textArea.Options.CompletionAcceptAction, Focusable = false };
+		// The list inserts on a double tap, like the list of the WPF engine does on a double click. A single click is the presenter's option.
+		CompletionList = new CompletionList { CompletionAcceptAction = CompletionAcceptAction.DoubleTapped, Focusable = false };
 
 		// The list draws the frame of the popup, so the style class of the theme goes on it.
 		CompletionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterWindowStyleClass);
