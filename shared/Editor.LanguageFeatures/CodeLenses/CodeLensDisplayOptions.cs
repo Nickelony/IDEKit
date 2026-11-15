@@ -16,6 +16,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// </summary>
 public sealed record CodeLensDisplayOptions
 {
+	private const double MaxFontScale = 2.0;
+
+	private readonly double _fontScale = 0.9;
+
 	/// <summary>The options the factory uses when the host passes none.</summary>
 	public static CodeLensDisplayOptions Default { get; } = new();
 
@@ -24,6 +28,27 @@ public sealed record CodeLensDisplayOptions
 	/// of the key <see cref="LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground"/>.
 	/// </summary>
 	public TextRunStyle? Style { get; init; }
+
+	/// <summary>The size of the lens text as a multiple of the editor's font size; defaults to <c>0.9</c>.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is zero, negative, not finite, or above <c>2</c>.</exception>
+	/// <remarks>
+	/// The lens row is as tall as the scaled text needs and never shorter than the editor's line height times this scale, so <c>1.0</c> gives a row
+	/// of one editor line and a smaller scale gives a smaller row. The text is centered in its row.
+	/// </remarks>
+	public double FontScale
+	{
+		get => _fontScale;
+		init =>
+			_fontScale = double.IsFinite(value) && value is > 0.0 and <= MaxFontScale
+				? value
+				: throw new ArgumentOutOfRangeException(nameof(FontScale), value, $"The value must be finite, greater than zero and at most {MaxFontScale}.");
+	}
+
+	/// <summary>The source of the font family of the lens text, or <see langword="null"/> or blank for the font family of the editor.</summary>
+	/// <remarks>
+	/// The value is a font family source string (for example <c>Segoe UI</c>) that the binding passes to its own <c>FontFamily</c> constructor.
+	/// </remarks>
+	public string? FontFamily { get; init; }
 
 	/// <summary>
 	/// Called on the thread of the text view with the lenses on show each time they change, or <see langword="null"/> to report nothing.

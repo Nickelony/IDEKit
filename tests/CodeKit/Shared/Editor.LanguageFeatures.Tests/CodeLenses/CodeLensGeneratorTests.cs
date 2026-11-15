@@ -11,6 +11,9 @@ using AvaloniaEdit.Rendering;
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
+using Canvas = Avalonia.Controls.Canvas;
+using StackPanel = Avalonia.Controls.StackPanel;
+using TextBlock = Avalonia.Controls.TextBlock;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -21,7 +24,10 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows.Media;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
+using Canvas = System.Windows.Controls.Canvas;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
+using StackPanel = System.Windows.Controls.StackPanel;
+using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -40,10 +46,19 @@ public sealed class CodeLensGeneratorTests
 
 	private static CodeLens Lens(int offset, string? title = "2 references") => new(new TextRange(offset, 0), title);
 
-	private static (TextEditor Editor, CodeLensGenerator Generator, HostWindow Window) CreateHosted(Action<TextEditor>? configureEditor = null)
+	private static (TextEditor Editor, CodeLensGenerator Generator, HostWindow Window) CreateHosted(
+		Action<TextEditor>? configureEditor = null,
+		double? fontScale = null,
+		string? fontFamilySource = null
+	)
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source, configureEditor);
 		var generator = new CodeLensGenerator(editor.TextArea.TextView);
+
+		if (fontScale is { } scale)
+			generator.FontScale = scale;
+
+		generator.FontFamilySource = fontFamilySource;
 
 		editor.TextArea.TextView.ElementGenerators.Add(generator);
 
@@ -75,12 +90,12 @@ public sealed class CodeLensGeneratorTests
 	}
 
 	[TestMethod]
-	public void ALensLine_IsExactlyOneRowTallerThanAPlainLine_AndItsTextStartsOneRowDown() =>
+	public void ALensLine_AtAScaleOfOne_IsExactlyOneRowTallerThanAPlainLine_AndItsTextStartsOneRowDown() =>
 		AssertTheRowAddsExactlyOneLineHeight(configureEditor: null);
 
 #if AVALONIA
 	[TestMethod]
-	public void ALensLine_OfAFontWithALineGap_IsExactlyOneRowTallerThanAPlainLine()
+	public void ALensLine_OfAFontWithALineGap_AtAScaleOfOne_IsExactlyOneRowTallerThanAPlainLine()
 	{
 		// Avalonia adds the line gap of the font to a line that holds an inline object, so only a font that has one shows whether the row accounts for it.
 		var font = new FontFamily("Consolas");
@@ -99,7 +114,7 @@ public sealed class CodeLensGeneratorTests
 
 	private static void AssertTheRowAddsExactlyOneLineHeight(Action<TextEditor>? configureEditor)
 	{
-		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(configureEditor);
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(configureEditor, fontScale: 1.0);
 
 		using (window)
 		{
@@ -112,6 +127,151 @@ public sealed class CodeLensGeneratorTests
 
 			Assert.AreEqual(expected: plain * 2.0, actual: line.Height, delta: 0.5, message: "The row adds one line height, whatever gap the engine puts around a line.");
 			Assert.AreEqual(expected: plain, actual: textTop, delta: 0.5, message: "The text starts where the row ends.");
+		}
+	}
+
+	[TestMethod]
+	public void TheRow_AtTheDefaultScale_IsSmallerThanALine_AndItsTitleIsCenteredInIt()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted();
+
+		using (window)
+		{
+			Assert.AreEqual(0.9, generator.FontScale);
+
+			RowMeasurement row = MeasureTheRow(editor, generator);
+
+			Assert.AreEqual(expected: editor.FontSize * 0.9, actual: row.Title.FontSize, delta: 0.01, message: "The title is drawn at 90 percent of the editor font.");
+			Assert.AreEqual(expected: Math.Max(row.TitleHeight, row.PlainHeight * 0.9), actual: row.BandHeight, delta: 0.5, message: "The row is as tall as the scaled title needs.");
+			Assert.IsLessThan(row.PlainHeight - 0.5, row.BandHeight, "The row is shorter than a line of the editor.");
+			Assert.AreEqual(expected: row.BandHeight + row.PlainHeight, actual: row.LineHeight, delta: 0.5, message: "The text keeps its own line below the row.");
+			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5, message: "The title sits on the vertical middle of its row.");
+		}
+	}
+
+	[TestMethod]
+	public void TheRow_AtAScaleOfOne_IsOneEditorLineTall_AndItsTitleIsCenteredInIt()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(fontScale: 1.0);
+
+		using (window)
+		{
+			RowMeasurement row = MeasureTheRow(editor, generator);
+
+			Assert.AreEqual(expected: editor.FontSize, actual: row.Title.FontSize, delta: 0.01);
+			Assert.AreEqual(expected: row.PlainHeight, actual: row.BandHeight, delta: 0.5, message: "The row is one editor line tall.");
+			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5, message: "The title sits on the vertical middle of its row, whatever height the engine measures its text at.");
+		}
+	}
+
+	[TestMethod]
+	public void TheRow_OfACustomFontFamily_DrawsTheTitleInThatFamily_AndCentersIt()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(fontFamilySource: "Consolas");
+
+		using (window)
+		{
+			RowMeasurement row = MeasureTheRow(editor, generator);
+
+#if AVALONIA
+			Assert.AreEqual("Consolas", row.Title.FontFamily.Name);
+#else
+			Assert.AreEqual("Consolas", row.Title.FontFamily.Source);
+#endif
+			Assert.AreEqual(expected: Math.Max(row.TitleHeight, row.PlainHeight * 0.9), actual: row.BandHeight, delta: 0.5);
+			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5);
+		}
+	}
+
+	[TestMethod]
+	public void TheRow_GrowsAndShrinksWithTheScale_AndKeepsItsTitleCentered()
+	{
+		(TextEditor editor, CodeLensGenerator generator, HostWindow window) = CreateHosted(fontScale: 0.5);
+
+		using (window)
+		{
+			RowMeasurement small = MeasureTheRow(editor, generator);
+
+			generator.FontScale = 2.0;
+
+			RowMeasurement large = MeasureTheRow(editor, generator);
+
+			Assert.IsGreaterThan(small.BandHeight + 1.0, large.BandHeight, "A larger scale makes a taller row.");
+			Assert.AreEqual(expected: large.BandHeight / 2.0, actual: large.TitleCenter, delta: 0.5);
+			Assert.AreEqual(expected: small.BandHeight / 2.0, actual: small.TitleCenter, delta: 0.5);
+		}
+	}
+
+	private static RowMeasurement MeasureTheRow(TextEditor editor, CodeLensGenerator generator)
+	{
+		double plain = VisualLineOf(editor, 1).Height;
+
+		generator.SetLenses([Lens(Source.IndexOf("local function b", StringComparison.Ordinal))]);
+
+		VisualLine line = VisualLineOf(editor, 2);
+		var textLine = line.TextLines[0];
+
+		double textTop = line.GetTextLineVisualYPosition(textLine, VisualYPosition.TextTop) - line.VisualTop;
+		double baseline = line.GetTextLineVisualYPosition(textLine, VisualYPosition.Baseline) - line.VisualTop;
+
+		var row = (Canvas)line.Elements.OfType<InlineObjectElement>().Single().Element;
+		StackPanel panel = row.Children.OfType<StackPanel>().Single();
+		var title = (TextBlock)panel.Children[0];
+
+		// The row stands on the baseline of its line with its own baseline offset, so its top is that many pixels above the baseline.
+		double rowTop = baseline - TextBlock.GetBaselineOffset(row);
+		double titleTop = rowTop + Canvas.GetTop(panel);
+
+		return new RowMeasurement(
+			title,
+			TitleHeight: panel.DesiredSize.Height,
+			TitleCenter: titleTop + (panel.DesiredSize.Height / 2.0),
+			BandHeight: textTop,
+			LineHeight: line.Height,
+			PlainHeight: plain
+		);
+	}
+
+	private sealed record RowMeasurement(TextBlock Title, double TitleHeight, double TitleCenter, double BandHeight, double LineHeight, double PlainHeight);
+
+	[TestMethod]
+	public void CodeLensDisplayOptions_DefaultToANinetyPercentScaleAndTheFontOfTheEditor()
+	{
+		Assert.AreEqual(0.9, CodeLensDisplayOptions.Default.FontScale);
+		Assert.IsNull(CodeLensDisplayOptions.Default.FontFamily);
+		Assert.AreEqual(1.0, (CodeLensDisplayOptions.Default with { FontScale = 1.0 }).FontScale);
+		Assert.AreEqual(2.0, (CodeLensDisplayOptions.Default with { FontScale = 2.0 }).FontScale);
+	}
+
+	[TestMethod]
+	[DataRow(0.0)]
+	[DataRow(-0.5)]
+	[DataRow(2.01)]
+	[DataRow(double.NaN)]
+	[DataRow(double.PositiveInfinity)]
+	public void CodeLensDisplayOptions_RejectAFontScaleOutOfRange(double scale) =>
+		Assert.Throws<ArgumentOutOfRangeException>(() => _ = new CodeLensDisplayOptions { FontScale = scale });
+
+	[TestMethod]
+	public void Create_PassesTheFontScaleAndFamilyOfTheDisplayOptionsToTheGenerator()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source);
+
+		using (window)
+		{
+			using CodeLensController controller = CodeLensControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider: new ScriptedProvider(),
+				tryRunAsync: (_, _) => Task.FromResult(true),
+				display: new CodeLensDisplayOptions { FontScale = 0.75, FontFamily = "Consolas" },
+				options: CodeLensControllerOptions.Default with { SettleDelay = TimeSpan.Zero }
+			);
+
+			CodeLensGenerator generator = editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>().Single();
+
+			Assert.AreEqual(0.75, generator.FontScale);
+			Assert.AreEqual("Consolas", generator.FontFamilySource);
 		}
 	}
 

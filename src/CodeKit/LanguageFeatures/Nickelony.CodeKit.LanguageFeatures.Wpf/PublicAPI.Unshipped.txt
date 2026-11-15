@@ -298,6 +298,10 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions!
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.CodeLensDisplayOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.FontFamily.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.FontFamily.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.FontScale.get -> double
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.FontScale.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.LensesShown.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.LensesShown.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses.CodeLensDisplayOptions.Style.get -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle?

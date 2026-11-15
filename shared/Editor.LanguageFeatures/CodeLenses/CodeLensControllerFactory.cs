@@ -83,6 +83,12 @@ public static partial class CodeLensControllerFactory
 		if (display?.Style is { } style)
 			generator.Style = style;
 
+		if (display is not null)
+		{
+			generator.FontScale = display.FontScale;
+			generator.FontFamilySource = display.FontFamily;
+		}
+
 		CodeLensController? controller = null;
 		TextDocument? document = null;
 

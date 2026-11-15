@@ -27,6 +27,7 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using LogicalDirection = System.Windows.Documents.LogicalDirection;
+using TextElement = System.Windows.Documents.TextElement;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 
@@ -35,11 +36,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// <summary>Draws the code lenses of a document as a line of text above the line of their declaration, without changing the text.</summary>
 /// <remarks>
 /// <para>
-/// A line that holds lenses grows by one row of the editor's line height, and the row above the text shows the lenses of the line
-/// side by side, starting above the first character that is not whitespace. The row belongs to the visual line, so a line number keeps standing
-/// next to the text of its line and no line is added to the document. The row paints the background of the editor behind its lenses, so a highlight
-/// of the line, such as its selection, stops at the text. The row hides what the layers behind it draw in that band too, such as an indent guide.
-/// A click on a lens that carries a command raises <see cref="LensActivated"/>.
+/// A line that holds lenses grows by a row, and the row above the text shows the lenses of the line side by side, starting above the first character
+/// that is not whitespace. The lens text is smaller than the editor's, by <see cref="CodeLensDisplayOptions.FontScale"/>, and centered in a row
+/// that is as tall as that text needs. The row belongs to the visual line, so a line number keeps standing next to the text of its line and no line
+/// is added to the document. The row paints the background of the editor behind its lenses, so a highlight of the line, such as its selection,
+/// stops at the text. The row hides what the layers behind it draw in that band too, such as an indent guide. A click on a lens that carries
+/// a command raises <see cref="LensActivated"/>.
 /// </para>
 /// <para>
 /// The generator anchors each lens to the document it was set for, so an edit moves the lens with the text until the next answer replaces the lenses.
@@ -65,6 +67,9 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 
 	// The style that the host assigned, which outranks the style of the key.
 	private TextRunStyle? _style;
+
+	private double _fontScale = CodeLensDisplayOptions.Default.FontScale;
+	private string? _fontFamilySource;
 
 	// The document the segments are anchored to; a null document anchors nothing.
 	private TextDocument? _document;
@@ -92,6 +97,28 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		set
 		{
 			_style = value;
+			_textView.Redraw();
+		}
+	}
+
+	/// <summary>The size of the lens text as a multiple of the editor's font size.</summary>
+	internal double FontScale
+	{
+		get => _fontScale;
+		set
+		{
+			_fontScale = value;
+			_textView.Redraw();
+		}
+	}
+
+	/// <summary>The source of the lens font family, or <see langword="null"/> or blank for the family of the editor.</summary>
+	internal string? FontFamilySource
+	{
+		get => _fontFamilySource;
+		set
+		{
+			_fontFamilySource = value;
 			_textView.Redraw();
 		}
 	}
@@ -167,7 +194,9 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 			yield return segment.Lens;
 	}
 
-	// The row is two lines tall and sits on the baseline of the text below it, so the lenses fill the upper line and the text keeps the lower one.
+	// The row is as tall as the scaled title needs and sits on the baseline of the text below it, so the lenses fill the band above the text and the
+	// text keeps its own line. The title is centered in the band by its measured height, which is not the editor's line height: the engine of
+	// Avalonia measures a text block shorter than the line of the editor, so a title placed at the top of the band sits high.
 	private Canvas CreateRow(IReadOnlyList<CodeLens> lenses)
 	{
 		double lineHeight = _textView.DefaultLineHeight;
@@ -177,7 +206,17 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 
 		foreach (CodeLens lens in lenses)
 		{
-			var block = new TextBlock { Text = lens.Title, Foreground = style.Foreground, Margin = new Thickness(left: 0.0, top: 0.0, right: 16.0, bottom: 0.0) };
+			var block = new TextBlock
+			{
+				Text = lens.Title,
+				Foreground = style.Foreground,
+				FontSize = TextElement.GetFontSize(_textView) * _fontScale,
+				FontWeight = TextElement.GetFontWeight(_textView),
+				FontStretch = TextElement.GetFontStretch(_textView),
+				Margin = new Thickness(left: 0.0, top: 0.0, right: 16.0, bottom: 0.0),
+			};
+
+			block.FontFamily = string.IsNullOrWhiteSpace(_fontFamilySource) ? TextElement.GetFontFamily(_textView) : new FontFamily(_fontFamilySource);
 
 			if (style.IsItalic)
 #if AVALONIA
@@ -200,25 +239,31 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 			panel.Children.Add(block);
 		}
 
+		// The row is attached after it is built, so the title is measured here, with the font set on it above, to learn what it needs.
+		panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+		double titleHeight = panel.DesiredSize.Height;
+		double rowHeight = Math.Max(titleHeight, lineHeight * _fontScale);
+
 		// The gap that the engine adds to a line that holds an inline object is taken out, half of it above the row.
 		double halfGap = LineGapOf(_textView) / 2.0;
 
-		var row = new Canvas { Width = 0.0, Height = (lineHeight * 2.0) - (halfGap * 2.0), UseLayoutRounding = false };
+		var row = new Canvas { Width = 0.0, Height = rowHeight + lineHeight - (halfGap * 2.0), UseLayoutRounding = false };
 
 		// The highlights of the line, such as its selection, are as tall as the whole visual line, so the lens row hides the part of them that
 		// lies behind it under the background of the editor.
 		if (_textView.GetService(typeof(TextEditor)) is TextEditor { Background: { } background })
 		{
-			var backdrop = new Border { Background = background, Width = RowBackgroundReach * 2.0, Height = lineHeight };
+			var backdrop = new Border { Background = background, Width = RowBackgroundReach * 2.0, Height = rowHeight };
 
 			Canvas.SetLeft(backdrop, -RowBackgroundReach);
 			Canvas.SetTop(backdrop, -halfGap);
 			row.Children.Add(backdrop);
 		}
 
-		Canvas.SetTop(panel, -halfGap);
+		Canvas.SetTop(panel, -halfGap + ((rowHeight - titleHeight) / 2.0));
 		row.Children.Add(panel);
-		TextBlock.SetBaselineOffset(row, lineHeight + _textView.DefaultBaseline - halfGap);
+		TextBlock.SetBaselineOffset(row, rowHeight + _textView.DefaultBaseline - halfGap);
 
 		return row;
 	}

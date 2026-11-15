@@ -1146,11 +1146,15 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
 );
 ```
 
-- A line that holds lenses grows by one row of the editor's line height, and the row shows the lenses of the line side by
-  side, above the first character of the line that is not whitespace. The row belongs to the visual line, so a line number
-  keeps standing next to the text of its line, the document gains no line, and the caret crosses the row in the same key
-  press that moves it over the next character. The row paints the background of the editor, so a selection or another
-  highlight of the line stops at the text.
+- A line that holds lenses grows by a row, and the row shows the lenses of the line side by side, above the first
+  character of the line that is not whitespace. The row belongs to the visual line, so a line number keeps standing next to
+  the text of its line, the document gains no line, and the caret crosses the row in the same key press that moves it over
+  the next character. The row paints the background of the editor, so a selection or another highlight of the line stops
+  at the text.
+- A lens is drawn smaller than the editor text, as Visual Studio Code draws it: `CodeLensDisplayOptions.FontScale` is the
+  share of the editor font size and defaults to `0.9`, and `FontFamily` names another family, or leaves the editor's with
+  `null`. The row is as tall as the scaled text needs, and never shorter than the editor's line height times the scale. The
+  text is centered in the row by its measured height, so a scale of `1.0` gives a row of one editor line.
 - A lens without text draws nothing until the provider resolves it, and the controller shows the list again as each lens
   gains its text. `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once.
 - A click on a lens that carries a command passes the command to the callback, which maps it to the host's command pipeline.
@@ -1161,8 +1165,8 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   text replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the lenses on show, and an
   empty answer removes them.
 - A provider that implements `IFeatureRefreshSource` makes the controller ask again at once when the server asks for new lenses.
-- `CodeLensDisplayOptions.Style` draws the lenses; the default is text in the color of the key `CodeLensControllerFactoryLensForeground`, and `LensesShown` reports the lenses on show
-  each time they change.
+- `CodeLensDisplayOptions.Style` draws the lenses; the default is text in the color of the key
+  `CodeLensControllerFactoryLensForeground`, and `LensesShown` reports the lenses on show each time they change.
 - When the editor replaces its document, the controller removes the lenses and asks nothing more, so a host recreates it, as
   the [document rule](#one-controller-per-document) says.
 - A host with its own editor drives `CodeLensController` directly: it supplies the text, the display and the command run
