@@ -210,17 +210,22 @@ Tomb Editor detects QWERTY, QWERTZ and AZERTY by mapping scan codes through `Map
 (`TombEditor/KeyboardLayout.cs`) and picks its default chords for the layout it finds. A stroke names its key
 either by character, the default, or by position, and a position is named by the `KeyCode` that US QWERTY puts
 there, as the `code` of a browser keyboard event does; Visual Studio Code writes such a binding `ctrl+[KeyW]`.
-Dispatch carries both the key that the layout produced and the position, from `PhysicalKey` on Avalonia and from
-`MapVirtualKeyEx` under the active layout on WPF. A character binding suits a shortcut named after a letter, as
+A key press carries the key that the layout produced, when the platform reports one, and the position, from
+`PhysicalKey` on Avalonia and from the scan code under the active layout on WPF, so a dead key or a key with no
+`KeyCode` can still fire a binding by position. A character binding suits a shortcut named after a letter, as
 Ctrl+Z is on every layout; a position binding suits a spatial one, such as WASD, the number row or the console key.
 
-[`docs/KeyPositionDesign.md`](docs/KeyPositionDesign.md) settles the text form, the matching rule, the
-conflict rule (`Ctrl+[Z]` and `Ctrl+Y` collide under QWERTZ only, so the detector reads the active layout)
-and the character that the key binding editor shows for a position, and is reviewed before code.
+[`docs/KeyPositionDesign.md`](docs/KeyPositionDesign.md) settles the text form (`Ctrl+[W]`), the matching rule
+(one reading per press, settled per context tier, the character reading first), the conflict rule (`Ctrl+[Z]`
+and `Ctrl+Y` collide under QWERTZ only, so validation reads the active layout and a read-only collision query
+reports the rest), the schema version that makes an older reader refuse the document, and the text that the
+key binding editor shows for a position and for the punctuation key of a character stroke.
 
 Done when a WASD chord bound by position fires on the same keys under QWERTY, AZERTY and QWERTZ in tests that
-simulate each layout, the settings round-trip the text form, the detector reports a conflict that one layout
-causes, and both samples bind a positional chord.
+simulate each layout, a dead key and a key with no `KeyCode` fire a binding by position, the settings
+round-trip the text form and refuse a document of the earlier schema version, the detector reports a conflict
+that one layout causes, a character stroke of a punctuation key shows its layout label, and both samples bind a
+positional chord.
 
 ### EDITOR-233 - Mark invisible and bidirectional control characters
 **Value 60 · M · feature · Nickelony.CodeKit.Editor and the editor bindings**
@@ -665,6 +670,18 @@ builds a new `FlowDocument` from the whole log text on each update and colors a 
 
 Done when the sample shows a channel for the host and one for each language server session, a level filter hides the lines below it, the
 follow toggle pauses on a scroll up and resumes at the end, and a channel never holds more than its bound.
+
+### KEYS-38 - Match a character stroke by the symbol that the press types
+**Value 45 · M · feature · Nickelony.Toolkit.KeyBindings**
+
+A character stroke names a key, not a symbol: `Ctrl+Slash` is the key that the platform calls `Slash`, which on Windows is
+the `#` key of a German layout, and the user who wants the symbol `/` reaches it through Shift or AltGr on that layout. A third kind of
+stroke names the symbol that the press types, so `Ctrl+/` follows the layout that types a slash and fires on the press whose
+`KeySymbol` or translated character is that symbol, whatever key and modifier produce it. The kind joins the text form, the document form and
+the conflict rule of [`docs/KeyPositionDesign.md`](docs/KeyPositionDesign.md), and the key binding editor can capture it.
+
+Depends on KEYS-37. Done when a binding by symbol fires on the layouts that type the symbol by different keys, tests simulate
+such layouts, the settings round-trip the form and the sample binds one.
 
 ## Plan for 1.2
 
