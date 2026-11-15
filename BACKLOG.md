@@ -220,20 +220,6 @@ administrator.
 
 Done when a run that may create links passes those tests.
 
-### REPO-45 - Judge the scroll frame of the sample editor against its own baseline
-**Value 35 · S · test · Nickelony.Samples**
-
-`SampleEditorLookPerformanceTests.AFortyLineScrollFrame_StaysWithinItsBudget_WithAndWithoutTheModernLook` asserts that
-a frame stays under a fixed 50 ms. In a run of the whole solution it failed in the WPF sample suite at 59.2 ms and in
-the Avalonia sample suite at 50.7 ms, and each suite passes when run alone, so the test measures the load of the
-machine as well as the look. The remarks tell the reader to rerun a failing test alone, which leaves a red solution run
-that no change caused. The look is the subject, so the test compares the frame with the modern look against the frame
-with the classic look measured in the same run, and fails on a ratio that only a look that makes a frame cost a
-multiple reaches.
-
-Done when the assertion is a ratio of the two measurements, a run of the solution tests under load shows no failure
-of the test, and the remarks no longer tell the reader to rerun it.
-
 ### REPO-10 - Adopt the 120-column documentation width
 **Value 20 · S · docs · Repository**
 
