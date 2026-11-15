@@ -1636,6 +1636,14 @@ internal sealed class SampleWindow : Window
 			case SampleDialogKind.MessageBoxAsOverlay:
 				await ShowSampleMessageBoxAsync(MessageBoxPresentationMode.Overlay);
 				break;
+
+			case SampleDialogKind.MessageBoxWithPrompt:
+				Workbench.StatusBar.Report(await SampleMessageBoxes.AskForFileNameAsync(this));
+				break;
+
+			case SampleDialogKind.MessageBoxWithForm:
+				Workbench.StatusBar.Report(await SampleMessageBoxes.SignInAsync(this));
+				break;
 		}
 	}
 

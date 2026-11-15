@@ -211,7 +211,10 @@ bridge.
 ## Message boxes
 
 **View > Message box in a window** and **View > Message box as an overlay** show one lookless message box in its two
-presentations, and **View > Toggle theme** restyles it between Light and Dark. The Avalonia head selects the `HighContrast`
+presentations, and **View > Toggle theme** restyles it between Light and Dark. **View > Message box with a prompt** asks
+for the name of a file in a window, and refuses a name that no file can have with a message below the field.
+**View > Message box with a form in an overlay** holds a sign-in form of two fields of the host and accepts it once both
+are filled in; the status line reports each answer. The Avalonia head selects the `HighContrast`
 variant while the platform asks for high contrast, and `NICKELONY_SAMPLE_HIGH_CONTRAST` selects it without the platform
 asking. The WPF head merges the Dark dictionary of the package for the dark theme and merges none under high contrast,
 where WPF loads the Classic dictionary by itself.

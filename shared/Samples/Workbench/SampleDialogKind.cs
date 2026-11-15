@@ -35,4 +35,10 @@ internal enum SampleDialogKind
 
 	/// <summary>A message box that shows as an overlay inside the main window.</summary>
 	MessageBoxAsOverlay,
+
+	/// <summary>A message box that asks for the name of a file, and refuses a name that no file can have.</summary>
+	MessageBoxWithPrompt,
+
+	/// <summary>A message box that holds a form of two fields of the host as an overlay, and accepts it once both fields are filled.</summary>
+	MessageBoxWithForm,
 }

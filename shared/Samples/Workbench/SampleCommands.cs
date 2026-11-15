@@ -1662,6 +1662,24 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command(
+				id: SampleCommandIds.MessageBoxWithPrompt,
+				caption: "Message box with a _prompt",
+				menu: "_View",
+				run: () => RequestDialog(SampleDialogKind.MessageBoxWithPrompt),
+				kind: CommandKind.Interactive,
+				runsAnywhere: true
+			),
+
+			Command(
+				id: SampleCommandIds.MessageBoxWithForm,
+				caption: "Message box with a _form in an overlay",
+				menu: "_View",
+				run: () => RequestDialog(SampleDialogKind.MessageBoxWithForm),
+				kind: CommandKind.Interactive,
+				runsAnywhere: true
+			),
+
+			Command(
 				id: SampleCommandIds.StartLuaServer,
 				caption: "Start the _Lua language server...",
 				menu: "_Language",

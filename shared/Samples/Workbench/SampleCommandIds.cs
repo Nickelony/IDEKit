@@ -112,6 +112,8 @@ internal static class SampleCommandIds
 	internal const string KeyBindings = "view.keyBindings";
 	internal const string MessageBoxInWindow = "view.messageBoxInWindow";
 	internal const string MessageBoxAsOverlay = "view.messageBoxAsOverlay";
+	internal const string MessageBoxWithPrompt = "view.messageBoxWithPrompt";
+	internal const string MessageBoxWithForm = "view.messageBoxWithForm";
 	internal const string StartLuaServer = "language.startLuaServer";
 	internal const string UseInProcessLua = "language.useInProcessLua";
 	internal const string StartRoslynServer = "language.startRoslynServer";
