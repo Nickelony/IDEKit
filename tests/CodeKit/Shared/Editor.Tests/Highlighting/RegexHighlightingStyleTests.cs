@@ -3,7 +3,7 @@ using Avalonia.Media;
 using AvaloniaEdit.Highlighting;
 using Nickelony.CodeKit.Editor.Avalonia.Highlighting;
 using Nickelony.CodeKit.Editor.Highlighting;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using FontStyles = Avalonia.Media.FontStyle;
 using FontWeights = Avalonia.Media.FontWeight;
 
@@ -15,7 +15,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Highlighting;
 using Nickelony.CodeKit.Editor.Highlighting;
 using Nickelony.CodeKit.Editor.Wpf.Highlighting;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
 

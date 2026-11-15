@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using Nickelony.CodeKit.Editor.CharacterMarks;
 using Nickelony.CodeKit.Editor.Scanning;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Media;

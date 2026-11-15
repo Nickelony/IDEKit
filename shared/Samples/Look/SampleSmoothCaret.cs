@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Controls;

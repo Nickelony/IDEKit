@@ -15,7 +15,7 @@ rules are in the [editor sharing guide](EditorSharingGuide.md). A running versio
 The neutral package `Nickelony.CodeKit.TextMate` holds the token theme model and the scope-ranking rule
 engine: `TextMateTokenTheme` and `TextMateTokenThemeRule` declare a theme, and `TextMateScopeResolver`
 ranks its rules and returns a `TextMateTokenStyle`, an `ArgbColor` with font traits. It references only
-`Nickelony.Toolkit.Colors` and the logging abstractions, so a host with another UI toolkit converts the style itself.
+`Nickelony.Toolkit.ColorSpaces` and the logging abstractions, so a host with another UI toolkit converts the style itself.
 Each binding declares its own types in the one namespace that names it.
 
 - A colorizer translates TextMate tokenization into the engine's visual-line runs and applies

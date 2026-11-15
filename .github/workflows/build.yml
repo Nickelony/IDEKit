@@ -93,7 +93,7 @@ jobs:
           dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.TreeList.Tests
           dotnet build tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests
-          dotnet build tests/Toolkit/Nickelony.Toolkit.Colors.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests
           dotnet build tests/Toolkit/Theming/Nickelony.Toolkit.Theming.Tests
           dotnet build tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.Operations.Tests
@@ -254,9 +254,9 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests --no-build --filter "$TEST_FILTER"
 
-      - name: Test Colors
+      - name: Test ColorSpaces
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Colors.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Theming
         if: success() || failure()

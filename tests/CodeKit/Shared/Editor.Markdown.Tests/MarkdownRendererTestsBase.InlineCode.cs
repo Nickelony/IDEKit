@@ -1,13 +1,13 @@
 #if AVALONIA
 using Avalonia.Controls;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using SharedControl = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 
 #else
 using System.Windows.Controls;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;

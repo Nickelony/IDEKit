@@ -1,0 +1,25 @@
+#nullable enable
+Nickelony.Toolkit.ColorSpaces.ArgbColor
+Nickelony.Toolkit.ColorSpaces.ArgbColor.A.get -> byte
+Nickelony.Toolkit.ColorSpaces.ArgbColor.A.init -> void
+Nickelony.Toolkit.ColorSpaces.ArgbColor.ArgbColor() -> void
+Nickelony.Toolkit.ColorSpaces.ArgbColor.ArgbColor(byte A, byte R, byte G, byte B) -> void
+Nickelony.Toolkit.ColorSpaces.ArgbColor.B.get -> byte
+Nickelony.Toolkit.ColorSpaces.ArgbColor.B.init -> void
+Nickelony.Toolkit.ColorSpaces.ArgbColor.Deconstruct(out byte A, out byte R, out byte G, out byte B) -> void
+Nickelony.Toolkit.ColorSpaces.ArgbColor.Equals(Nickelony.Toolkit.ColorSpaces.ArgbColor other) -> bool
+Nickelony.Toolkit.ColorSpaces.ArgbColor.G.get -> byte
+Nickelony.Toolkit.ColorSpaces.ArgbColor.G.init -> void
+Nickelony.Toolkit.ColorSpaces.ArgbColor.GetLuma() -> double
+Nickelony.Toolkit.ColorSpaces.ArgbColor.R.get -> byte
+Nickelony.Toolkit.ColorSpaces.ArgbColor.R.init -> void
+override Nickelony.Toolkit.ColorSpaces.ArgbColor.GetHashCode() -> int
+static Nickelony.Toolkit.ColorSpaces.ArgbColor.Black.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+static Nickelony.Toolkit.ColorSpaces.ArgbColor.Blend(Nickelony.Toolkit.ColorSpaces.ArgbColor first, Nickelony.Toolkit.ColorSpaces.ArgbColor second, double ratio) -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+static Nickelony.Toolkit.ColorSpaces.ArgbColor.FromRgb(byte r, byte g, byte b) -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+static Nickelony.Toolkit.ColorSpaces.ArgbColor.TryParse(string? text, out Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> bool
+static Nickelony.Toolkit.ColorSpaces.ArgbColor.White.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
+static Nickelony.Toolkit.ColorSpaces.ArgbColor.operator !=(Nickelony.Toolkit.ColorSpaces.ArgbColor left, Nickelony.Toolkit.ColorSpaces.ArgbColor right) -> bool
+static Nickelony.Toolkit.ColorSpaces.ArgbColor.operator ==(Nickelony.Toolkit.ColorSpaces.ArgbColor left, Nickelony.Toolkit.ColorSpaces.ArgbColor right) -> bool
+~override Nickelony.Toolkit.ColorSpaces.ArgbColor.Equals(object obj) -> bool
+~override Nickelony.Toolkit.ColorSpaces.ArgbColor.ToString() -> string

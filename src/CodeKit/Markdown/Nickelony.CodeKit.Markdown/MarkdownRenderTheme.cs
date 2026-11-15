@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Text.Validation;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.Markdown;
 

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Document;

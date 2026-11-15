@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 using List = System.Windows.Documents.List;

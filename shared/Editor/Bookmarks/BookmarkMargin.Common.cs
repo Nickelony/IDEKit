@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Bookmarks;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia;
 using AvaloniaEdit.Rendering;

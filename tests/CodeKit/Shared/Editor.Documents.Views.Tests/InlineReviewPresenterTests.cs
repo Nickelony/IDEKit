@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Editor.Diff;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextDiff;
 using Nickelony.Toolkit.TextFiles;

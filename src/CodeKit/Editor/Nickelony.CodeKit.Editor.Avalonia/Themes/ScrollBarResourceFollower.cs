@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using Avalonia.Media;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 

@@ -1,8 +1,8 @@
-# Nickelony.Toolkit.Colors
+# Nickelony.Toolkit.ColorSpaces
 
 **A color value for any application**: eight-bit alpha, red, green and blue channels with hexadecimal parsing, luma and blending, independent of any UI toolkit.
 
-[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Colors.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Colors)
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.ColorSpaces.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.ColorSpaces)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
@@ -11,11 +11,11 @@ The package references nothing, so a theme, an option record or a syntax highlig
 ## Getting started
 
 ```sh
-dotnet add package Nickelony.Toolkit.Colors --prerelease
+dotnet add package Nickelony.Toolkit.ColorSpaces --prerelease
 ```
 
 ```csharp
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 
 bool parsed = ArgbColor.TryParse("#80FF8800", out ArgbColor orange);   // alpha first, as in WPF and Avalonia
 

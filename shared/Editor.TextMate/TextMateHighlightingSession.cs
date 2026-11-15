@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.Overview;
 using Nickelony.CodeKit.TextMate;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using TextMateSharp.Grammars;
 using TextMateSharp.Model;
 using ModelRange = TextMateSharp.Model.Range;

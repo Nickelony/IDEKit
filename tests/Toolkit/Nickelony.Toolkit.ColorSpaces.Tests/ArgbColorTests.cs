@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.Colors.Tests;
+namespace Nickelony.Toolkit.ColorSpaces.Tests;
 
 [TestClass]
 public sealed class ArgbColorTests

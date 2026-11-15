@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.Brackets;
 using Nickelony.CodeKit.Editor.Scanning;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;

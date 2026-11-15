@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Document;

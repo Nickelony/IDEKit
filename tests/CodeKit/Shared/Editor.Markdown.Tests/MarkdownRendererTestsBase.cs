@@ -1,7 +1,7 @@
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Media;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using SharedControl = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 #else
 using System.Windows;
 using System.Windows.Controls;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;

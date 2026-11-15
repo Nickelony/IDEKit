@@ -180,7 +180,7 @@ ratios are clamped on assignment, and `double.PositiveInfinity` expresses an unb
 
 `FlowDirection` is a `MarkdownFlowDirection`, which each binding converts to its toolkit's own enum.
 `Foreground`, `SurfaceBackground`, and `LinkForeground` are optional neutral
-`Nickelony.Toolkit.Colors.ArgbColor` values, and the font families are family-name strings: a null or blank
+`Nickelony.Toolkit.ColorSpaces.ArgbColor` values, and the font families are family-name strings: a null or blank
 body family selects each binding's own default font.
 
 `MarkdownRenderTheme.Default` sets no color. The emitters then refer to the keys of `MarkdownResourceKeys`

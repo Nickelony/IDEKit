@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia.Data;
 using Avalonia.Media;

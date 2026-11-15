@@ -9,7 +9,7 @@ resolver that turns a token's scope stack into a color and font traits the way V
 
 The `Nickelony.CodeKit.TextMate.Wpf` and `Nickelony.CodeKit.TextMate.Avalonia` convert the result to WPF and Avalonia
 brushes and text decorations, and a host can do the same for its own toolkit. The package depends on
-`Nickelony.Toolkit.Colors` and `Microsoft.Extensions.Logging.Abstractions`; it ships no tokenizer and no grammar data.
+`Nickelony.Toolkit.ColorSpaces` and `Microsoft.Extensions.Logging.Abstractions`; it ships no tokenizer and no grammar data.
 
 ## Getting started
 

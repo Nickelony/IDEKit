@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Editor.LineStatus;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Media;

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.TextMate;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Samples;
 

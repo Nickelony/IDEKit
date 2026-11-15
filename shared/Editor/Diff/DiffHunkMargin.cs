@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Editor.Diff;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIA
 using Avalonia;

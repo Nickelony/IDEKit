@@ -28,7 +28,7 @@ internal static class RepositoryModel
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/",
 		"src/Toolkit/Nickelony.Toolkit.AtomicFiles/",
-		"src/Toolkit/Nickelony.Toolkit.Colors/",
+		"src/Toolkit/Nickelony.Toolkit.ColorSpaces/",
 		"src/Toolkit/Nickelony.Toolkit.TextFiles/",
 		"src/Toolkit/Nickelony.Toolkit.TextDiff/",
 		"src/Toolkit/Nickelony.Toolkit.WorkspaceState/",

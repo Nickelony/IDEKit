@@ -309,7 +309,7 @@ them to each file. The two editor bindings share their identical source through 
 ### Shared primitives
 
 A primitive that several slices share sits in a slice of its own, even when that slice holds one type, and one that
-several packages share sits in a leaf. `Nickelony.Toolkit.Colors` holds the color that highlighting, the TextMate
+several packages share sits in a leaf. `Nickelony.Toolkit.ColorSpaces` holds the color that highlighting, the TextMate
 themes and the Markdown themes all use. Folding it into one consumer would make every other consumer depend on that
 package, and a leaf that references nothing costs a host one reference and one `using`.
 `Nickelony.CodeKit.Text.Validation` is the same case inside a package, for the numeric checks that the options

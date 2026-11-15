@@ -1,4 +1,4 @@
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia.Media;
 using Avalonia.Media.Immutable;

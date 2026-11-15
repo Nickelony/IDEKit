@@ -116,7 +116,7 @@ on the market serves both engines from one API and reads a host's theme keys: Av
 restyled through control themes but serves Avalonia alone, the PixiEditor picker themes each engine its own way,
 and the WPF pickers bring the look of their own control library. A Toolkit group gives one lookless picker:
 
-- **An engine-free model** in `Nickelony.Toolkit.Colors`, beside `ArgbColor`, holds the color in RGB, HSV and HSL
+- **An engine-free model** in `Nickelony.Toolkit.ColorSpaces`, beside `ArgbColor`, holds the color in RGB, HSV and HSL
   with an optional alpha, parses and formats hex, and keeps the hue of a gray or black color, so a slider does
   not jump back to red.
 - **Lookless parts** a template composes: a saturation and value square, a channel slider for the hue, the alpha
@@ -161,15 +161,6 @@ covers the include and the comments before writing one.
 Done when a dark and a light theme file of Visual Studio Code color the text, the tokens, the gutter, the
 selection, the find matches and the diagnostics in both sample heads, tests pin the include, the alpha, the
 defaults of each `type` and the error position, and the catalog lists the imported themes.
-
-### V2-13 - Name the color package for what it holds
-**Value 35 · S · design · Nickelony.Toolkit.Colors**
-
-`Nickelony.Toolkit.Colors` reads as a set of named colors, as the `Colors` class of WPF and Avalonia is, and in a
-Toolkit file the namespace hides that class. The package holds a color value and, with COLOR-1, its conversions
-between RGB, HSV and HSL, hex parsing and the intensity split, so `Nickelony.Toolkit.ColorSpaces` names it.
-
-Done when no package, namespace or folder carries the old name and the build and the guards pass.
 
 ### PROVIDER-59 - Confirm what a deleted watch root raises on Linux and macOS
 **Value 55 · M · verification · Nickelony.Lsp.Provider**

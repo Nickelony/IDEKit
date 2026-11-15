@@ -19,7 +19,7 @@
 		<ProjectReference Include="..\..\..\Toolkit\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
-		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.Colors\Nickelony.Toolkit.Colors.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

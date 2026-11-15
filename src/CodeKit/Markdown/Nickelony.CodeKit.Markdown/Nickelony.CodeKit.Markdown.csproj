@@ -12,7 +12,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
-		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.Colors\Nickelony.Toolkit.Colors.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

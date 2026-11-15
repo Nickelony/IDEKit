@@ -20,7 +20,7 @@
 		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Avalonia\Nickelony.Toolkit.AsyncCoordination.Avalonia.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
-		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.Colors\Nickelony.Toolkit.Colors.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

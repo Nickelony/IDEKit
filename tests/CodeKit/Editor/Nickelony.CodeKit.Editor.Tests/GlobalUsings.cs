@@ -17,4 +17,4 @@ global using Nickelony.CodeKit.Editor.Zoom;
 global using Nickelony.CodeKit.Text;
 global using Nickelony.CodeKit.Text.Editing;
 global using Nickelony.CodeKit.Text.Identifiers;
-global using Nickelony.Toolkit.Colors;
+global using Nickelony.Toolkit.ColorSpaces;

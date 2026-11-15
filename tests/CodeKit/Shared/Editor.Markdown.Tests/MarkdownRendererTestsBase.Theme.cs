@@ -4,7 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using EditorControl = AvaloniaEdit.TextEditor;
 using SharedControl = Avalonia.Controls.Control;
 
@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using Nickelony.Toolkit.Colors;
+using Nickelony.Toolkit.ColorSpaces;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 using SharedControl = System.Windows.FrameworkElement;
 

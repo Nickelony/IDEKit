@@ -54,11 +54,11 @@ Nickelony.CodeKit.Markdown.MarkdownRenderTheme.Equals(Nickelony.CodeKit.Markdown
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.FlowDirection.get -> Nickelony.CodeKit.Markdown.MarkdownFlowDirection
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.FlowDirection.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.Foreground.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderTheme.Foreground.get -> Nickelony.Toolkit.Colors.ArgbColor?
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.Foreground.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.HeadingFontSizeScales.get -> System.Collections.Generic.IReadOnlyList<double>!
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.HeadingFontSizeScales.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.LinkForeground.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderTheme.LinkForeground.get -> Nickelony.Toolkit.Colors.ArgbColor?
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.LinkForeground.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MarkdownRenderTheme() -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxCodeWidth.get -> double
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxCodeWidth.init -> void
@@ -69,7 +69,7 @@ Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxVisibleCodeBlockLines.init -> 
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxWidth.get -> double
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxWidth.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.SurfaceBackground.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderTheme.SurfaceBackground.get -> Nickelony.Toolkit.Colors.ArgbColor?
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.SurfaceBackground.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
 Nickelony.CodeKit.Markdown.MarkdownThickness
 Nickelony.CodeKit.Markdown.MarkdownThickness.Bottom.get -> double
 Nickelony.CodeKit.Markdown.MarkdownThickness.Bottom.init -> void
