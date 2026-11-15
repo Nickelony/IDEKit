@@ -16,6 +16,7 @@ dotnet add package Dock.Avalonia.Themes.Fluent
 ```
 
 ```csharp
+using Nickelony.CodeKit.Documents.Views.Docking;
 using Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 
 // The application adds DockFluentTheme to its styles. The host answers what a tab shows.

@@ -7,16 +7,12 @@ Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.DockedPanel(
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Equals(Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel? other) -> bool
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Id.get -> string!
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Id.init -> void
-Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Side.get -> Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide
+Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Side.get -> Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Side.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Size.get -> double
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Size.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Title.get -> string!
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanel.Title.init -> void
-Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide
-Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide.Bottom = 3 -> Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide
-Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide.Left = 1 -> Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide
-Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide.Right = 2 -> Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState!
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.DockedPanelState() -> void
@@ -25,7 +21,7 @@ Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.Id.get 
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.Id.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.IsVisible.get -> bool
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.IsVisible.init -> void
-Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.Side.get -> Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelSide
+Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.Side.get -> Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.Side.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.Size.get -> double
 Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.DockedPanelState.Size.init -> void

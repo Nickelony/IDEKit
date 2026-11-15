@@ -1,4 +1,8 @@
 #nullable enable
+Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide
+Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide.Bottom = 3 -> Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide
+Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide.Left = 1 -> Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide
+Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide.Right = 2 -> Nickelony.CodeKit.Documents.Views.Docking.DockedPanelSide
 Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot
 Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot!
 Nickelony.CodeKit.Documents.Views.Docking.DockingAreaSnapshot.Area.get -> Nickelony.CodeKit.Documents.Views.Tabs.EditorArea?

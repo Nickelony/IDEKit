@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
+namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>Says which edge of the editor area a panel stands on.</summary>
 public enum DockedPanelSide
