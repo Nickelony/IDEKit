@@ -432,6 +432,96 @@ the conflict rule of [`docs/KeyPositionDesign.md`](docs/KeyPositionDesign.md), a
 Done when a binding by symbol fires on the layouts that type the symbol by different keys, tests simulate
 such layouts, the settings round-trip the form and the sample binds one.
 
+### UNDO-2 - Name a history for people in a refusal message
+**Value 55 · S · feature · Nickelony.Toolkit.Undo**
+
+A refusal names the history that blocks a step by its key, so a host that keys its histories by a document URI,
+a tree or a level shows `'file:///c:/work/a.lua'` or the type name of the key to the user. `UndoTrackerOptions`
+takes a formatter from a key to a display name, and the messages of `UndoResult` and the escapes of a blocked step
+use it, so a host that has a title for each context gets the messages in those titles.
+
+Done when a refusal that names a history of the sample shows the file name, a test sets a formatter and reads the
+name in `Message` and in `BlockingHistory`, and a tracker without a formatter keeps today's text.
+
+### UNDO-3 - Say in an UndoResult whether the step was dropped
+**Value 50 · S · feature · Nickelony.Toolkit.Undo**
+
+A refusal keeps a blocked step and drops an obsolete one, and `UndoResult` carries the message of both alike, so a
+host that shows "Undo refused" cannot tell the user whether pressing it again can ever work. The result gains a
+flag for a step that left the history, and the command result and the status line of the sample read it.
+
+Done when each refusal sets the flag from what the history did, a test pins a blocked and an obsolete refusal, and
+the sample says that the step is gone.
+
+### UNDO-4 - Check a redo of a tree operation before it moves anything
+**Value 40 · S · design · Nickelony.Toolkit.TreeList.Files**
+
+`FileOperationUndoEntry` has a check for the undo and none for the redo, so the redo of a move of several items onto a
+name that was taken since runs, stops after a step and sets a barrier, where the undo answers blocked before it changes
+anything. The redo reads the destination names first and answers blocked with the name that is taken.
+
+Done when the redo of a move whose second destination was taken meanwhile is refused with that name and leaves every
+item where it is, and the steps of the entry stay on the redo list.
+
+### UNDO-5 - Report the size of the mirror, text and files entries
+**Value 40 · S · perf · Nickelony.CodeKit.Documents.Views**
+
+`UndoHistoryOptions.MaxEstimatedBytes` counts `EstimatedBytes`, and the mirror entry of an editor, the text entry of a
+document and the files entry of a workspace edit report none, so a history of large documents is bounded by its depth alone
+and a few steps of a megabyte file hold the memory of many. Each entry reports the size of the text it holds: the two
+snapshots of a mirror entry share their structure, so the entry reports what it adds, and the files entry reports the
+content it keeps for the files it changes.
+
+Done when a history with a byte budget drops the oldest entries of a large document, tests pin the estimate of each of
+the three entries, and the sample sets no budget.
+
+### UNDO-6 - Refuse a step whose check throws instead of failing it
+**Value 35 · S · design · Nickelony.Toolkit.Undo**
+
+A check that throws ends the run as `Failed`, drops the step and records a barrier in every history it was on, although a
+check changes nothing. A check that cannot read a file because the disk is not ready would end the history of the
+document. The run refuses with the message of the exception and keeps the step, as it does for a blocked check, and
+reports the fault to the tracker.
+
+Done when a throwing check leaves the step on its list with a refusal that carries the message, and a test pins the
+fault report.
+
+### UNDO-7 - Remove the histories that GetHistory made for files that were never opened
+**Value 30 · S · perf · Nickelony.CodeKit.Documents.Views**
+
+`DocumentHistoryTracker.GetHistory` creates a history for each file that a workspace edit touches or a host asks about,
+and one that no view ever opened keeps no entry and stays in the tracker for the life of the host. A history that holds
+nothing and has no recorder is removed when the operation that asked for it ends.
+
+Done when an edit over a thousand files that no view opens leaves no empty history behind, and a test pins that a history
+with an entry stays.
+
+### UNDO-8 - Join the keystrokes of a linked range into one typing run
+**Value 30 · M · feature · Nickelony.CodeKit.Documents.Views.Wpf/Avalonia**
+
+A keystroke inside the linked ranges of a snippet or a linked rename edits several places in one update, so the
+recorder finds no single-character change and each keystroke is a step of its own, where plain typing is one step. The
+recorder joins the updates that insert or delete the same character at the same relative place of each linked range.
+
+Done when typing a word into a snippet placeholder with linked copies undoes in one step in both bindings.
+
+### UNDO-9 - Drop or generate the API sketch of the undo design note
+**Value 25 · S · docs · Nickelony.Toolkit.Undo**
+
+Section 7 of `docs/UndoHistoryDesign.md` repeats the signatures of the public surface, and each change of the surface
+makes it wrong until someone edits it by hand. The section links the API reference and the baseline files, or a guard
+test compares the sketch with `PublicAPI.Unshipped.txt`.
+
+Done when no signature of the note can differ from the code without a test failing, or the note holds none.
+
+### UNDO-10 - Create an undoable command that takes no arguments
+**Value 20 · S · feature · Nickelony.Toolkit.Undo.Commands**
+
+`UndoableCommandFactory.Create` takes an arguments type and a result type, so a command with no arguments needs a record that
+holds nothing. An overload for a handler without arguments builds the same descriptor.
+
+Done when a command with no arguments registers through the overload, runs, and records its entry in the group of the run.
+
 ## Plan for 1.2
 
 Rich editor surfaces: the inline widget host, the preview of a workspace edit, folding, snippets and the
