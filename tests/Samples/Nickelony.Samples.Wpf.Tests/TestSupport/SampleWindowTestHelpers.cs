@@ -1,5 +1,7 @@
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using AvalonDock.Controls;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
@@ -18,13 +20,19 @@ internal static class SampleWindowTestHelpers
 			&& controller.GetRowSnapshot(controller.FindRowIndex(parent)) is { IsExpanded: true };
 	}
 
-	/// <summary>Finds the group of tabs that shows the editor of the pane.</summary>
+	/// <summary>Finds the group of tabs that shows the editor of the pane, which is the document pane of AvalonDock that holds it.</summary>
+	/// <remarks>
+	/// The dock makes the controls of a new pane from queued work and puts the selected document in the tree of its pane, so the queue runs once
+	/// first, and the editor of a tab that is not shown has no group.
+	/// </remarks>
 	internal static object? TabGroupOf(SamplePane pane)
 	{
-		for (DependencyObject? parent = LogicalTreeHelper.GetParent(pane.Editor); parent is not null; parent = LogicalTreeHelper.GetParent(parent))
+		Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, static () => { });
+
+		for (DependencyObject? parent = pane.Editor; parent is not null; parent = VisualTreeHelper.GetParent(parent) ?? LogicalTreeHelper.GetParent(parent))
 		{
-			if (parent is TabControl tabs)
-				return tabs;
+			if (parent is LayoutDocumentPaneControl control)
+				return control.Model;
 		}
 
 		return null;

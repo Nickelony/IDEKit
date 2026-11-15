@@ -36,7 +36,8 @@ internal static partial class SampleTestHost
 	}
 
 	/// <summary>
-	/// Disposes the workbench of the window, closes the window and waits until it is gone, so no watcher or timer outlives the test.
+	/// Stops the dock of the window, disposes the workbench of the window, closes the window and waits until it is gone, so no watcher, timer or
+	/// queued reconcile outlives the test.
 	/// </summary>
 	/// <remarks>
 	/// The window asks about unsaved text before it closes, and the test may have set the answer to Cancel, so the answers discard the text.
@@ -44,6 +45,8 @@ internal static partial class SampleTestHost
 	/// </remarks>
 	internal static async Task CloseWindowAsync(SampleWindow window)
 	{
+		window.StopDock();
+
 		await window.Workbench.DisposeAsync();
 
 		if (!window.IsVisible)
@@ -59,4 +62,7 @@ internal static partial class SampleTestHost
 
 		await WaitUntilAsync(() => closed, "The window did not close.");
 	}
+
+	// The dock makes the controls of its documents and panels when its manager loads and lays out, so one pass of the idle queue puts them in the tree.
+	static partial void Settle(SampleWindow window) => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, static () => { });
 }
