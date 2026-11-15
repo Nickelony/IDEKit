@@ -1,0 +1,471 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using AvalonDock;
+using AvalonDock.Controls;
+using AvalonDock.Layout;
+using AvalonDock.Themes;
+using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
+
+/// <summary>
+/// Shows the editor groups of an <see cref="EditorLayout"/> as the document panes of an AvalonDock manager, with floating windows and drop overlays,
+/// and hosts the panels of an application around them.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The layout owns the editor area and the library is a view of it: a drag of a tab, a float, a dock back, a splitter drag and a close are proposals
+/// that the <see cref="DockingSynchronizer"/> turns into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab, the
+/// order of use and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window closes as one
+/// operation.
+/// </para>
+/// <para>
+/// The presenter turns the document navigator of AvalonDock off, so Ctrl+Tab stays with the key bindings of the host. A reconcile waits while a
+/// floating window is dragged or a mouse button is held, because the move loop of the window system pumps the dispatcher while the library
+/// is half done. A presenter belongs to the UI thread.
+/// </para>
+/// </remarks>
+public sealed class EditorAvalonDockPresenter : IDisposable
+{
+	private static readonly TimeSpan GesturePoll = TimeSpan.FromMilliseconds(40);
+
+	private static readonly ControlTemplate s_paneTemplate = (ControlTemplate)new ResourceDictionary
+	{
+		Source = new Uri("/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;component/Themes/EditorDock.xaml", UriKind.Relative),
+	}["EditorDocumentPaneTemplate"];
+
+	private readonly EditorLayout _layout;
+	private readonly EditorAvalonDockPresenterHooks _hooks;
+	private readonly DockingManager _manager;
+	private readonly AvalonDockEditorTarget _target;
+	private readonly AvalonDockPanelLayout _panels;
+	private readonly DockingSynchronizer _synchronizer;
+	private readonly DockingCloseCoalescer _coalescer;
+	private readonly ILogger _logger;
+	private readonly DispatcherTimer _gesturePoll;
+	private readonly List<Action> _unsubscribe = [];
+	private readonly Dictionary<Window, Action> _windowCleanups = [];
+	private readonly HashSet<LayoutDocumentPane> _tracked = [];
+
+	private LayoutRoot _root;
+	private IDisposable? _gestureHold;
+	private bool _isDisposed;
+
+	/// <param name="layout">The layout that owns the editor area.</param>
+	/// <param name="closer">The closer that applies the close rules and asks about unsaved text.</param>
+	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
+	/// <param name="hooks">The host's answers for the title, the content and the unsaved marker of a tab.</param>
+	/// <param name="logger">Receives a reconcile of the library that failed, or <see langword="null"/> to log nothing.</param>
+	/// <exception cref="ArgumentNullException">An argument other than <paramref name="logger"/> is <see langword="null"/>.</exception>
+	public EditorAvalonDockPresenter(EditorLayout layout, EditorTabCloser closer, IUiDispatcher dispatcher, EditorAvalonDockPresenterHooks hooks, ILogger? logger = null)
+	{
+		ArgumentNullException.ThrowIfNull(layout);
+		ArgumentNullException.ThrowIfNull(closer);
+		ArgumentNullException.ThrowIfNull(dispatcher);
+		ArgumentNullException.ThrowIfNull(hooks);
+
+		_layout = layout;
+		_hooks = hooks;
+		_logger = logger ?? NullLogger.Instance;
+
+		_manager = new DockingManager
+		{
+			AllowMixedOrientation = true,
+			ShowNavigator = false,
+			Theme = new GenericTheme(),
+			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(),
+			Layout = new LayoutRoot(),
+		};
+
+		_root = _manager.Layout;
+		_target = new AvalonDockEditorTarget(_manager, hooks);
+		_panels = new AvalonDockPanelLayout(_manager, _target.Area);
+		_synchronizer = new DockingSynchronizer(layout, _target, dispatcher, logger);
+		_coalescer = new DockingCloseCoalescer(closer, dispatcher);
+		_gesturePoll = new DispatcherTimer(DispatcherPriority.Background) { Interval = GesturePoll };
+		_gesturePoll.Tick += HandleGesturePoll;
+
+		Subscribe();
+
+		_manager.Loaded += HandleManagerLoaded;
+		_unsubscribe.Add(() => _manager.Loaded -= HandleManagerLoaded);
+
+		_synchronizer.Realize();
+	}
+
+	/// <summary>The control to place in the window of the application.</summary>
+	public DockingManager Root => _manager;
+
+	/// <summary>
+	/// Gives each document the title and the markers that the host answers now, which a change of a tab that the layout does not report needs.
+	/// </summary>
+	public void Refresh() => _target.Refresh(_layout.Groups.SelectMany(static group => group.Tabs), _synchronizer.Map);
+
+	/// <summary>Finds the tab whose header holds an element, such as the source of a mouse event.</summary>
+	/// <param name="element">The element, which may stand anywhere in the tree of the manager or of a floating window.</param>
+	/// <returns>The tab, or <see langword="null"/> when the element stands in no header of a tab.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
+	public EditorTab? TabOfHeader(DependencyObject element)
+	{
+		ArgumentNullException.ThrowIfNull(element);
+
+		for (DependencyObject? current = element; current is not null; current = Parent(current))
+		{
+			if (current is LayoutDocumentTabItem { Model: LayoutDocument document })
+				return _synchronizer.Map.TabOf(document);
+		}
+
+		return null;
+	}
+
+	private static object? FindSetterValue(Style style, DependencyProperty property)
+	{
+		for (Style? current = style; current is not null; current = current.BasedOn)
+		{
+			if (current.Setters.OfType<Setter>().FirstOrDefault(setter => setter.Property == property) is { } found)
+				return found.Value;
+		}
+
+		return null;
+	}
+
+	private static DependencyObject? Parent(DependencyObject element) =>
+		element is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
+
+	/// <summary>Adds a panel around the editor area and shows it.</summary>
+	/// <param name="panel">The panel.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="panel"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">A panel with the same id was added before.</exception>
+	public void AddPanel(DockedPanel panel)
+	{
+		ArgumentNullException.ThrowIfNull(panel);
+
+		if (_panels.Contains(panel.Id))
+			throw new ArgumentException($"A panel with the id '{panel.Id}' exists.", nameof(panel));
+
+		_panels.Add(panel);
+	}
+
+	/// <summary>Shows a panel that was hidden.</summary>
+	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.</param>
+	public void ShowPanel(string id) => _panels.SetVisible(id, isVisible: true);
+
+	/// <summary>Hides a panel, which keeps its content and its place for the next <see cref="ShowPanel"/>.</summary>
+	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.</param>
+	public void HidePanel(string id) => _panels.SetVisible(id, isVisible: false);
+
+	/// <summary>Tells whether a panel is shown.</summary>
+	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel.</param>
+	/// <returns><see langword="true"/> when the panel exists and is shown; otherwise, <see langword="false"/>.</returns>
+	public bool IsPanelVisible(string id) => _panels.IsVisible(id);
+
+	/// <summary>Reads where each panel stands, how much room it takes, whether it floats and whether it is shown, in the format of AvalonDock.</summary>
+	/// <returns>
+	/// The text that AvalonDock writes for its layout, which a host saves and hands to <see cref="RestorePanels"/> at its next start. It names the
+	/// document panes too, and a restore ignores them.
+	/// </returns>
+	public string CapturePanels() => _panels.Capture();
+
+	/// <summary>Puts the panels where a saved layout names them.</summary>
+	/// <param name="state">The text that <see cref="CapturePanels"/> returned.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// A panel that the application added is matched to the saved one by its id and keeps its content. A saved panel that the application does not offer
+	/// is dropped, a panel that the saved layout lacks is added at its own side, and the minimum sizes of the panels are set again. The tabs of the
+	/// editor area never come from the text: they stay as the layout has them.
+	/// </para>
+	/// <para>
+	/// A text that AvalonDock cannot read throws, and the layout stays as it was.
+	/// </para>
+	/// </remarks>
+	public void RestorePanels(string state)
+	{
+		ArgumentNullException.ThrowIfNull(state);
+
+		_panels.Restore(state);
+
+		// The restore replaced the root of the library, so the editor area is shown in it again.
+		_synchronizer.Reconcile();
+	}
+
+	/// <summary>Stops following the layout and the library.</summary>
+	public void Dispose()
+	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+
+		_gesturePoll.Stop();
+
+		foreach (Action unsubscribe in _unsubscribe)
+			unsubscribe();
+
+		foreach (Action detach in _windowCleanups.Values.ToArray())
+			detach();
+
+		_gestureHold?.Dispose();
+		_synchronizer.Dispose();
+	}
+
+	// Every edit of the library is a proposal. The events of one operation raise one reconcile after the operation returned, and a close is canceled and
+	// rerun through the closer, because the question about unsaved text is asynchronous and the flag of the library is not.
+	private void Subscribe()
+	{
+		_manager.DocumentClosing += HandleDocumentClosing;
+		_manager.LayoutChanged += HandleLayoutChanged;
+		_manager.ActiveContentChanged += HandleChanged;
+		_manager.LayoutFloatingWindowControlCreated += HandleWindowCreated;
+		_manager.LayoutFloatingWindowControlClosed += HandleWindowClosed;
+		_manager.PreviewMouseLeftButtonUp += HandleMouseUp;
+
+		_unsubscribe.Add(() => _manager.DocumentClosing -= HandleDocumentClosing);
+		_unsubscribe.Add(() => _manager.LayoutChanged -= HandleLayoutChanged);
+		_unsubscribe.Add(() => _manager.ActiveContentChanged -= HandleChanged);
+		_unsubscribe.Add(() => _manager.LayoutFloatingWindowControlCreated -= HandleWindowCreated);
+		_unsubscribe.Add(() => _manager.LayoutFloatingWindowControlClosed -= HandleWindowClosed);
+		_unsubscribe.Add(() => _manager.PreviewMouseLeftButtonUp -= HandleMouseUp);
+
+		SubscribeRoot(_root);
+
+		_unsubscribe.Add(() => UnsubscribeRoot(_root));
+
+		if (_hooks.ContextMenuOf is not null)
+			SubscribeTabMenu();
+	}
+
+	private void SubscribeRoot(LayoutRoot root)
+	{
+		root.Updated += HandleChanged;
+		root.ElementAdded += HandleElementAdded;
+		root.ElementRemoved += HandleElementRemoved;
+
+		foreach (LayoutDocumentPane pane in root.Descendents().OfType<LayoutDocumentPane>())
+			Track(pane);
+	}
+
+	private void UnsubscribeRoot(LayoutRoot root)
+	{
+		root.Updated -= HandleChanged;
+		root.ElementAdded -= HandleElementAdded;
+		root.ElementRemoved -= HandleElementRemoved;
+
+		foreach (LayoutDocumentPane pane in _tracked.ToArray())
+			Untrack(pane);
+	}
+
+	// A reorder of the tabs of a pane moves a child of the pane and raises no event of the root, so each pane is followed on its own.
+	private void HandleElementAdded(object? sender, LayoutElementEventArgs e)
+	{
+		foreach (LayoutDocumentPane pane in e.Element.Descendents().OfType<LayoutDocumentPane>().Prepend(e.Element as LayoutDocumentPane).OfType<LayoutDocumentPane>())
+			Track(pane);
+
+		Request();
+	}
+
+	private void HandleElementRemoved(object? sender, LayoutElementEventArgs e)
+	{
+		if (e.Element is LayoutDocumentPane pane)
+			Untrack(pane);
+
+		Request();
+	}
+
+	private void Track(LayoutDocumentPane pane)
+	{
+		if (_tracked.Add(pane))
+			pane.Children.CollectionChanged += HandlePaneChildrenChanged;
+	}
+
+	private void Untrack(LayoutDocumentPane pane)
+	{
+		if (_tracked.Remove(pane))
+			pane.Children.CollectionChanged -= HandlePaneChildrenChanged;
+	}
+
+	private void HandlePaneChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e) => Request();
+
+	private void HandleChanged(object? sender, EventArgs e) => Request();
+
+	// The style of the pane is the one that the theme of the library gives, with the template of the adapter in place of its own, because the panel
+	// of the tab strip of the library reorders the model. The manager has the style from the moment its own style is applied.
+	private void HandleManagerLoaded(object sender, RoutedEventArgs e)
+	{
+		if (_manager.DocumentPaneControlStyle is not { } baseStyle || baseStyle.Setters.OfType<Setter>().Any(static setter => ReferenceEquals(setter.Value, s_paneTemplate)))
+			return;
+
+		var style = new Style(typeof(LayoutDocumentPaneControl), baseStyle);
+
+		style.Setters.Add(new Setter(Control.TemplateProperty, s_paneTemplate));
+
+		// The header holds no text that a screen reader can read as the name of the tab, so the tab takes the title of its document as its name.
+		if (FindSetterValue(baseStyle, ItemsControl.ItemContainerStyleProperty) is Style containerStyle)
+		{
+			var named = new Style(typeof(TabItem), containerStyle);
+
+			named.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LayoutDocument.Title))));
+			style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, named));
+		}
+
+		_manager.DocumentPaneControlStyle = style;
+	}
+
+	// A release of the left button ends a splitter drag, whose sizes the library keeps without any event.
+	private void HandleMouseUp(object sender, MouseButtonEventArgs e) => Request();
+
+	// The restore of a layout replaces the root, so the events of the old one stop and the new one is followed.
+	private void HandleLayoutChanged(object? sender, EventArgs e)
+	{
+		UnsubscribeRoot(_root);
+
+		_root = _manager.Layout;
+
+		SubscribeRoot(_root);
+
+		// None of the objects the map knew stands in the new root, so no group or window is read as closed by the library.
+		_synchronizer.Map.Clear();
+		_target.Adopt();
+
+		Request();
+	}
+
+	private void Request()
+	{
+		if (_isDisposed || _target.IsRealizing)
+			return;
+
+		// A reconcile that arrives during a gesture waits for it, because the library is half done and the move loop of a window pumps the dispatcher.
+		if (IsGestureActive() && _gestureHold is null)
+		{
+			_gestureHold = _synchronizer.Hold();
+			_gesturePoll.Start();
+		}
+
+		_synchronizer.RequestReconcile();
+	}
+
+	private bool IsGestureActive() =>
+		Mouse.LeftButton == MouseButtonState.Pressed || _manager.FloatingWindows.Any(static window => window.IsDragging);
+
+	private void HandleGesturePoll(object? sender, EventArgs e)
+	{
+		if (IsGestureActive())
+			return;
+
+		_gesturePoll.Stop();
+		_gestureHold?.Dispose();
+		_gestureHold = null;
+	}
+
+	private void HandleDocumentClosing(object? sender, DocumentClosingEventArgs e)
+	{
+		if (_target.IsRealizing || _synchronizer.Map.TabOf(e.Document) is not { } tab)
+			return;
+
+		e.Cancel = true;
+
+		_ = ReportFaultAsync(_coalescer.CloseAsync(tab));
+	}
+
+	// A close that the library asked for runs in the background, so a fault of it, such as a hook that throws, has no caller to reach and is logged.
+	private async Task ReportFaultAsync(Task<EditorTabCloseResult> close)
+	{
+		try
+		{
+			_ = await close.ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_logger.LogError(exception, "A close that the library asked for failed, so the tabs it names stay open.");
+		}
+	}
+
+	// A window that opens gets the attachments of the host. A window that a person resizes, moves or maximizes through the window system raises no
+	// event of the library, so its own events ask for the reconcile that reads the new bounds, which the next change of the layout would otherwise undo.
+	private void HandleWindowCreated(object? sender, LayoutFloatingWindowControlCreatedEventArgs e)
+	{
+		LayoutFloatingWindowControl host = e.LayoutFloatingWindowControl;
+
+		if (_windowCleanups.ContainsKey(host))
+			return;
+
+		void HandleBoundsChanged(object? source, EventArgs changed) => Request();
+
+		var dragging = DependencyPropertyDescriptor.FromProperty(LayoutFloatingWindowControl.IsDraggingProperty, typeof(LayoutFloatingWindowControl));
+
+		void HandleDragging(object? source, EventArgs changed)
+		{
+			if (host.IsDragging)
+			{
+				_gestureHold ??= _synchronizer.Hold();
+				_gesturePoll.Start();
+			}
+			else
+			{
+				Request();
+			}
+		}
+
+		host.LocationChanged += HandleBoundsChanged;
+		host.SizeChanged += (source, changed) => Request();
+		host.StateChanged += HandleBoundsChanged;
+		dragging.AddValueChanged(host, HandleDragging);
+
+		IDisposable? attachment = _hooks.AttachWindow?.Invoke(host);
+
+		void Detach()
+		{
+			if (!_windowCleanups.Remove(host))
+				return;
+
+			host.LocationChanged -= HandleBoundsChanged;
+			host.StateChanged -= HandleBoundsChanged;
+			dragging.RemoveValueChanged(host, HandleDragging);
+
+			attachment?.Dispose();
+		}
+
+		_windowCleanups[host] = Detach;
+
+		host.Closed += (_, _) => Detach();
+	}
+
+	private void HandleWindowClosed(object? sender, LayoutFloatingWindowControlClosedEventArgs e) => Request();
+
+	private void SubscribeTabMenu()
+	{
+		var menu = new ContextMenu();
+
+		menu.Opened += (_, _) => FillTabMenu(menu);
+
+		_manager.DocumentContextMenu = menu;
+	}
+
+	// The menu of AvalonDock is one object for every tab, so it is filled with the items of the host's menu each time it opens.
+	private void FillTabMenu(ContextMenu menu)
+	{
+		menu.Items.Clear();
+
+		if (menu.DataContext is not LayoutItem { LayoutElement: LayoutDocument document }
+			|| _synchronizer.Map.TabOf(document) is not { } tab
+			|| _hooks.ContextMenuOf?.Invoke(tab) is not { } source)
+		{
+			return;
+		}
+
+		foreach (object item in source.Items.Cast<object>().ToArray())
+		{
+			source.Items.Remove(item);
+			_ = menu.Items.Add(item);
+		}
+	}
+}

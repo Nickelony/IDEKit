@@ -785,6 +785,53 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
+	public void ATabThatTheHostFloatsWhileAReconcileIsPending_StaysFloatedWhenTheLibraryShowedItInItsOldPane()
+	{
+		using var logger = new RecordingLogger();
+		using var scene = new DockingTestHost(logger);
+
+		_ = scene.Open("a");
+
+		EditorTab b = scene.Open("b");
+
+		scene.Settle();
+
+		// A library event that changed nothing is pending when the host floats the tab, so the reconcile that runs next reads a library that still
+		// shows the tab in its pane.
+		scene.Synchronizer.RequestReconcile();
+		_ = scene.Layout.Float(b);
+
+		scene.Settle();
+
+		_ = Assert.ContainsSingle(scene.Layout.FloatingAreas);
+		Assert.AreEqual("[*a] | window [*b]", scene.ShowLayout());
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+		Assert.IsFalse(logger.HasEntryAtLeast(LogLevel.Error), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
+	public void AStripOrderThatTheHostGivesWhileAReconcileIsPending_IsNotUndoneByTheLibraryThatStillShowsTheOldOrder()
+	{
+		using var scene = new DockingTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		_ = scene.Open("b");
+
+		EditorTab c = scene.Open("c");
+
+		scene.Settle();
+
+		scene.Synchronizer.RequestReconcile();
+		scene.Layout.Move(c, a.Group!, 0);
+
+		scene.Settle();
+
+		Assert.AreEqual("[c a b]", scene.ShowLayout().Replace("*", string.Empty, StringComparison.Ordinal));
+		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
+	}
+
+	[TestMethod]
 	public void TheOnlyTabOfAShownGroupThatTheHostFloatsWhileAReconcileIsPending_FloatsWithoutAFault()
 	{
 		using var logger = new RecordingLogger();

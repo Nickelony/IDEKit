@@ -1,0 +1,185 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using AvalonDock;
+using AvalonDock.Core;
+using AvalonDock.Core.Serialization;
+using AvalonDock.Layout;
+using AvalonDock.Serializer.Xml;
+
+namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
+
+/// <summary>Holds the panels of an application as anchorables around the editor area, and saves and restores them through the serializer of AvalonDock.</summary>
+/// <remarks>
+/// <para>
+/// A panel stands on the edge its <see cref="DockedPanel.Side"/> names until a person moves it. The frame is a row of the left pane, the center and
+/// the right pane, and the center is a column of the editor area and the bottom pane. AvalonDock owns the rest: a person floats, hides, auto-hides
+/// and resizes a panel, and the serializer keeps that. A restore reattaches the content of each panel by its id, drops what the application does not
+/// offer, recreates the panels that the saved layout lacks, and sets the minimum sizes again, because the application owns them.
+/// </para>
+/// </remarks>
+internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutDocumentPaneGroup> area)
+{
+	private readonly List<DockedPanel> _panels = [];
+
+	internal bool Contains(string id) => _panels.Exists(panel => panel.Id == id);
+
+	internal void Add(DockedPanel panel)
+	{
+		_panels.Add(panel);
+
+		var anchorable = new LayoutAnchorable
+		{
+			ContentId = panel.Id,
+			Title = panel.Title,
+			Content = panel.Content,
+			CanClose = false,
+			CanFloat = true,
+			CanDockAsTabbedDocument = false,
+		};
+
+		Place(anchorable, panel);
+		ApplyMinimums();
+	}
+
+	internal bool IsVisible(string id) => Find(id) is { IsHidden: false };
+
+	internal void SetVisible(string id, bool isVisible)
+	{
+		if (Find(id) is not { } anchorable || anchorable.IsHidden != isVisible)
+			return;
+
+		if (isVisible)
+			anchorable.Show();
+		else
+			anchorable.Hide();
+	}
+
+	internal string Capture()
+	{
+		using var writer = new StringWriter();
+
+		new XmlLayoutSerializer(manager).Serialize(writer);
+
+		return writer.ToString();
+	}
+
+	internal void Restore(string state)
+	{
+		var serializer = new XmlLayoutSerializer(manager);
+
+		serializer.LayoutSerializationCallback += HandleLayoutSerializationCallback;
+
+		try
+		{
+			using var reader = new StringReader(state);
+
+			serializer.Deserialize(reader);
+		}
+		finally
+		{
+			serializer.LayoutSerializationCallback -= HandleLayoutSerializationCallback;
+		}
+
+		foreach (DockedPanel panel in _panels.Where(panel => Find(panel.Id) is null).ToArray())
+		{
+			var anchorable = new LayoutAnchorable
+			{
+				ContentId = panel.Id,
+				Title = panel.Title,
+				Content = panel.Content,
+				CanClose = false,
+				CanFloat = true,
+				CanDockAsTabbedDocument = false,
+			};
+
+			Place(anchorable, panel);
+		}
+
+		ApplyMinimums();
+	}
+
+	// The tabs of the editor area never come from a saved layout, because the editor layout owns them, and a panel that the application does not
+	// offer any more is dropped instead of left as an empty pane. A panel that it offers gets its content again by its id.
+	private void HandleLayoutSerializationCallback(object? sender, LayoutSerializationCallbackEventArgs e)
+	{
+		if (e.Model is ISerializableLayoutDocument || _panels.Find(panel => panel.Id == e.Model.ContentId) is not { } known)
+		{
+			e.Cancel = true;
+			return;
+		}
+
+		e.Content = known.Content;
+	}
+
+	private LayoutAnchorable? Find(string id) => manager.Layout.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(anchorable => anchorable.ContentId == id);
+
+	// Sets the minimum size of each docked pane from the panels it holds, so the minimums of the application hold after each load, whatever a saved
+	// layout carries.
+	private void ApplyMinimums()
+	{
+		foreach (LayoutAnchorablePane pane in manager.Layout.Descendents().OfType<LayoutAnchorablePane>())
+		{
+			DockedPanel[] held = [.. pane.Children.OfType<LayoutAnchorable>().Select(anchorable => _panels.Find(panel => panel.Id == anchorable.ContentId)).OfType<DockedPanel>()];
+
+			if (held.Length == 0)
+				continue;
+
+			pane.DockMinWidth = held.Max(static panel => panel.MinWidth);
+			pane.DockMinHeight = held.Max(static panel => panel.MinHeight);
+		}
+	}
+
+	private void Place(LayoutAnchorable anchorable, DockedPanel panel)
+	{
+		LayoutPanel root = manager.Layout.RootPanel;
+
+		root.Orientation = Orientation.Horizontal;
+
+		LayoutAnchorablePane? beside = _panels
+			.Where(other => other.Side == panel.Side && other.Id != panel.Id)
+			.Select(other => Find(other.Id)?.Parent as LayoutAnchorablePane)
+			.FirstOrDefault(pane => pane is not null && pane.FindParent<LayoutFloatingWindow>() is null);
+
+		if (beside is not null)
+		{
+			beside.Children.Add(anchorable);
+			return;
+		}
+
+		double size = double.IsFinite(panel.Size) && panel.Size > 0 ? panel.Size : 250;
+
+		switch (panel.Side)
+		{
+			case DockedPanelSide.Left:
+				root.Children.Insert(0, new LayoutAnchorablePane(anchorable) { DockWidth = new GridLength(size) });
+				break;
+
+			case DockedPanelSide.Right:
+				root.Children.Add(new LayoutAnchorablePane(anchorable) { DockWidth = new GridLength(size) });
+				break;
+
+			default:
+				Center().Children.Add(new LayoutAnchorablePane(anchorable) { DockHeight = new GridLength(size) });
+				break;
+		}
+	}
+
+	// The column that holds the editor area above the bottom pane, made on the first panel that stands at the bottom.
+	private LayoutPanel Center()
+	{
+		LayoutDocumentPaneGroup group = area();
+
+		if (group.Parent is LayoutPanel { Orientation: Orientation.Vertical } existing)
+			return existing;
+
+		var center = new LayoutPanel { Orientation = Orientation.Vertical };
+
+		if (group.Parent is { } parent)
+			parent.ReplaceChild(group, center);
+
+		center.Children.Add(group);
+
+		return center;
+	}
+}

@@ -26,6 +26,7 @@ Nickelony.CodeKit.Documents.Views.Docking.DockingMap.AreaOf(object? key) -> Nick
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.Bind(Nickelony.CodeKit.Documents.Views.Tabs.EditorArea! area, object! key) -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.Bind(Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup! group, object! key) -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.Bind(Nickelony.CodeKit.Documents.Views.Tabs.EditorTab! tab, object! key) -> void
+Nickelony.CodeKit.Documents.Views.Docking.DockingMap.Clear() -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.DockingMap() -> void
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.GroupOf(object? key) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorGroup?
 Nickelony.CodeKit.Documents.Views.Docking.DockingMap.KeyOf(Nickelony.CodeKit.Documents.Views.Tabs.EditorArea! area) -> object?

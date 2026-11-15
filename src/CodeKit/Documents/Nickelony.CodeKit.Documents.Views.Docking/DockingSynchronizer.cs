@@ -121,7 +121,12 @@ public sealed class DockingSynchronizer : IDisposable
 			DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
 
 			if (!wanted.Matches(_target.Describe()))
+			{
 				_target.Realize(wanted, Map);
+
+				// The target bound the objects it made, so the snapshot of what the library shows names them.
+				wanted = DockingSnapshotBuilder.Build(_layout, Map);
+			}
 
 			_synced = wanted;
 		}
@@ -199,12 +204,17 @@ public sealed class DockingSynchronizer : IDisposable
 			return;
 		}
 
-		_applier.Apply(shown, _synced);
+		// A library that shows what it was last made to show has proposed nothing, so a difference is a change of the layout, which wins.
+		if (_synced is null || !_synced.Matches(shown))
+			_applier.Apply(shown, _synced);
 
 		DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
 
 		if (!wanted.Matches(shown))
+		{
 			_target.Realize(wanted, Map);
+			wanted = DockingSnapshotBuilder.Build(_layout, Map);
+		}
 
 		_synced = wanted;
 	}
@@ -212,9 +222,8 @@ public sealed class DockingSynchronizer : IDisposable
 	private void ShowLayout()
 	{
 		Map.Prune(_layout);
-		DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
-		_target.Realize(wanted, Map);
-		_synced = wanted;
+		_target.Realize(DockingSnapshotBuilder.Build(_layout, Map), Map);
+		_synced = DockingSnapshotBuilder.Build(_layout, Map);
 	}
 
 	private void ShowLayoutAfterFault(Exception fault)

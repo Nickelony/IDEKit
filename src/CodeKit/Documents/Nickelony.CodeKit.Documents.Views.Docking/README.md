@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references `Nickelony.CodeKit.Documents.Views`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing`, and no UI-framework package and no docking library. A host takes an engine package over a library, such as `Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia`, which brings this one. A package for another library implements `IDockingTarget` over it.
+The package references `Nickelony.CodeKit.Documents.Views`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing`, and no UI-framework package and no docking library. A host takes an engine package over a library, such as `Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` or `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf`, which brings this one. A package for another library implements `IDockingTarget` over it.
 
 ## Getting started
 

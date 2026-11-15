@@ -24,7 +24,9 @@ library into operations of the layout and makes the library equal the layout aga
 
 A change of the layout reaches the library through `Realize` without a reconcile. A library edit that arrives
 while a reconcile is pending or held waits for it, because that reconcile reads the library first and repairs
-it afterward. A `Realize` that a hold refuses asks for the reconcile that runs when the last hold ends. A group
+it afterward. A library that shows what it was last made to show has proposed nothing, so a reconcile that finds
+it so applies no proposal, and a change that the host made to the layout meanwhile reaches the library instead of
+being undone by it. A `Realize` that a hold refuses asks for the reconcile that runs when the last hold ends. A group
 or a floating area that the layout gained after the library last drew, and a group that the layout moved, keeps
 its place in the layout through the reconcile, because the library shows no pane or window for it yet, or the
 place it had before.
@@ -53,6 +55,9 @@ synchronizer.Realize();   // show the layout once the wiring is done
 
 - **Panes, documents and windows are matched by object.** `DockingMap` pairs each library object with a group, a tab or a floating
   area by reference, because the id of an element that a drop creates is the library's and not ours.
+- **A library that replaces its whole arrangement clears the map.** `DockingMap.Clear` drops every pair, so the next
+  reconcile finds each group and floating area without a library object and keeps it at its place in the layout
+  instead of reading the missing object as a close.
 - **A snapshot of the layout carries both sides.** `DockingPaneSnapshot.Group` and `DockingTabSnapshot.Tab` name the layout element, and
   `Key` names the library object that already stands for it, or is `null` while the library has none.
 - **A size that is not a number reads as an equal share.** A snapshot of the library may carry the proportion of a dock that no layout
@@ -125,3 +130,62 @@ window.Content = dock.Root;
 - **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host. The
   switch is `DockSettings.SelectorEnabled`, which holds for the whole process, and `Dispose` restores the value
   that the presenter found.
+
+## The AvalonDock adapter
+
+`Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` is the engine package over `Dirkster.AvalonDock` 5.x.
+`EditorAvalonDockPresenter` wires the surface above, and its `Root`, the `DockingManager`, goes into the window of the
+application.
+
+```csharp
+var dock = new EditorAvalonDockPresenter(
+    layout,
+    closer,
+    UiDispatcher.FromCurrent(),
+    new EditorAvalonDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab], AttachWindow = AttachKeys }
+);
+
+dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = explorer, Side = DockedPanelSide.Left });
+
+window.Content = dock.Root;
+```
+
+- **The model of the layout.** One `LayoutDocumentPaneGroup` in the center of the root panel holds the root node of
+  the main area, and each floating area is a `LayoutDocumentFloatingWindow` whose root group holds the root node of
+  that area. A group is a `LayoutDocumentPane`, a split is a nested group of the split's orientation, and a tab is a
+  `LayoutDocument` that the presenter makes once and whose `Content` is the element that `ContentOf` answers. The
+  element stays the same while the tab changes group or window.
+- **The groups of the library are edited in place.** A floating window follows its root group, so the presenter changes
+  the children of that group and never replaces it. A window is made by floating the first document of its area, which
+  is the only path of the library that makes the control, and the presenter then shapes the window to the arrangement
+  of the area.
+- **A reorder and a drop are proposals.** The root of AvalonDock raises `Updated` only when an element changes its
+  parent, so the presenter also follows the children of each document pane, and a reorder, a drop, a float and a dock
+  back all reach the reconcile.
+- **The tab strip never reorders the model.** The panel of AvalonDock moves the selected tab of an overflowing strip to
+  the front, which fights the strip order of the layout and loops against the pin border. The presenter gives the pane
+  a template with a strip that scrolls instead, and keeps the style of the theme for everything else.
+- **A tab header shows what the library lacks.** A pin in front of the title of a pinned tab, the title of a preview tab
+  in italics and a marker behind the title of a tab with unsaved text come from the tab and from `IsModifiedOf`. Each
+  tab item takes the title as its automation name.
+- **A close goes through the closer.** The presenter cancels each close of a document and runs it through the
+  `EditorTabCloser`. The close command of a floating window closes its documents one at a time in one turn, so a
+  `DockingCloseCoalescer` makes them one close and the person is asked once for each unsaved document.
+- **A reconcile waits while a window is dragged or a mouse button is held.** The move loop of the window system pumps
+  the dispatcher, and a reconcile there would read a half-floated window.
+- **A floating window is the host's to attach.** `AttachWindow` hands each window as it opens to the host, which attaches
+  its key bindings, and the handle it returns is disposed when the window closes. A window that a person moves, resizes
+  or maximizes asks for a reconcile through its own events, and its bounds go through `Nickelony.Toolkit.Windowing.Wpf`.
+- **The presenter applies `GenericTheme`.** With `Application.ThemeMode` set, the overlay window of AvalonDock found no
+  template and a drag ended the process, so the manager merges the generic dictionary of the library into its own
+  resources and into those of each window it opens. A host replaces `Root.Theme` with a theme of its own.
+- **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
+- **Panels are anchorables of the library.** A panel stands on its side until a person moves it, and AvalonDock owns its
+  size, auto-hide and floating. `CapturePanels` returns the text that the serializer of AvalonDock writes, which holds
+  the document panes as well, and `RestorePanels` loads it, so the host saves the text beside the `EditorLayoutState` of
+  `EditorLayout.Capture`.
+- **A restore is robust.** `RestorePanels` reattaches each panel to its content by its id, drops a saved panel that the
+  application does not offer, adds a panel that the saved text lacks on its own side, sets the minimum size of each pane
+  from the panels it holds, ignores every document of the text, and throws for text that AvalonDock cannot read while the
+  layout stays as it was. The editor area is shown again in the new root of the library through a cleared map, so a
+  floating window of the layout opens again.

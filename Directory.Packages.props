@@ -38,6 +38,14 @@
 		<PackageVersion Include="Dock.Avalonia" Version="[12.1.0.13,13.0.0)" />
 		<PackageVersion Include="Dock.Model.Avalonia" Version="[12.1.0.13,13.0.0)" />
 		<PackageVersion Include="Dock.Avalonia.Themes.Fluent" Version="12.1.0.13" />
+		<!--
+			The models and controls of AvalonDock appear in the public surface of the AvalonDock adapter, so it states a bounded range. The floor is the
+			release that the adapter is built and tested against, and the first of the 5.x line that offers net8.0-windows. The serializer is a package of its
+			own in that line. Re-run the live drive of the adapter before the floor moves, because the measurements of docs/DockingDesign.md hold for
+			that release only.
+		-->
+		<PackageVersion Include="Dirkster.AvalonDock" Version="[5.0.2,6.0.0)" />
+		<PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="[5.0.2,6.0.0)" />
 		<PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
 		<PackageVersion Include="Avalonia.Headless" Version="12.1.4" />
 		<PackageVersion Include="Avalonia.Skia" Version="12.1.4" />

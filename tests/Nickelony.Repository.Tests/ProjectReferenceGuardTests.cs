@@ -70,6 +70,18 @@ public sealed class ProjectReferenceGuardTests
 			]
 		),
 
+		(
+			"CodeKit.Documents.Views.Docking.AvalonDock.Wpf",
+
+			[
+				"CodeKit.Documents.Views",
+				"CodeKit.Documents.Views.Docking",
+				"Toolkit.AsyncCoordination",
+				"Toolkit.Windowing",
+				"Toolkit.Windowing.Wpf",
+			]
+		),
+
 		("CodeKit.Documents.Views.TreeList", ["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TreeList.Files"]),
 		("Toolkit.Subprocess", ["Toolkit.Subprocess.Windows"]),
 		("Toolkit.Subprocess.Windows", []),

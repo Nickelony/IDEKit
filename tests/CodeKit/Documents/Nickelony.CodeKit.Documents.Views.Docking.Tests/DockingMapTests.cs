@@ -34,6 +34,32 @@ public sealed class DockingMapTests
 	}
 
 	[TestMethod]
+	public void Clear_DropsEveryPair()
+	{
+		var layout = new EditorLayout();
+		var map = new DockingMap();
+
+		EditorTab tab = layout.Open(DockingTestHost.Uri("a"));
+
+		var pane = new object();
+		var document = new object();
+		var window = new object();
+
+		map.Bind(tab.Group!, pane);
+		map.Bind(tab, document);
+		map.Bind(layout.MainArea, window);
+
+		map.Clear();
+
+		Assert.IsNull(map.KeyOf(tab.Group!));
+		Assert.IsNull(map.KeyOf(tab));
+		Assert.IsNull(map.KeyOf(layout.MainArea));
+		Assert.IsNull(map.GroupOf(pane));
+		Assert.IsNull(map.TabOf(document));
+		Assert.IsNull(map.AreaOf(window));
+	}
+
+	[TestMethod]
 	public void BindingAgain_ReplacesThePairOnBothSides()
 	{
 		var layout = new EditorLayout();
