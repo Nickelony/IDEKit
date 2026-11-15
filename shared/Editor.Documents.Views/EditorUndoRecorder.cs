@@ -416,7 +416,8 @@ public sealed class EditorUndoRecorder : IDisposable
 		}
 
 		// The engine cannot play the group in halves. When the history keeps the owner apart from the continuation, because a save, a later step or
-		// a spanning step stands between them, the owner degrades to a text entry. When no owner is left, its group is gone from the history.
+		// a spanning step stands between them, the owner degrades to a text entry, and so does every earlier entry of this recorder, because the epoch
+		// that ends the playback of the owner ends it for all of them. When no owner is left, its group is gone from the history and nothing degrades.
 		if (owner is not null)
 			BumpEpoch();
 

@@ -273,18 +273,16 @@ public sealed class EditorUndoOwnershipTests
 		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Insert(0, "ab");
-		pane.History.MarkSaved();
+
+		// The owner leaves the history through the depth before the continuation arrives, so no step holds its group.
+		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", textBefore: "abkeep ", textAfter: "abkeep "));
+		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", textBefore: "abkeep ", textAfter: "abkeep "));
+
+		CollectionAssert.AreEqual(new[] { "Other", "Other" }, pane.History.UndoDescriptions.ToArray());
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
 
-		// The owner leaves the history through the depth, and the continuation stays.
-		pane.Editor.Document.Insert(7, "x");
-
-		CollectionAssert.AreEqual(new[] { "Typing", "Edit" }, pane.History.UndoDescriptions.ToArray());
-		Assert.AreEqual("ABkeep x", pane.Editor.Text);
-
-		await UndoAsync(rig, pane);
-
+		CollectionAssert.AreEqual(new[] { "Edit", "Other" }, pane.History.UndoDescriptions.ToArray());
 		Assert.AreEqual("ABkeep ", pane.Editor.Text);
 
 		await UndoAsync(rig, pane);
@@ -304,13 +302,14 @@ public sealed class EditorUndoOwnershipTests
 
 		RenameAcrossBoth(rig, a, b, bOffset: 5);
 
+		// The barrier removes the spanning step that holds the group before the continuation arrives.
+		a.History.RecordBarrier("the file changed while it was closed");
+
+		Assert.IsFalse(b.History.CanUndo);
+
 		Continue(b, () => b.Editor.Document.Replace(0, 4, "BETA"));
 
 		Assert.AreEqual("BETA new", b.Editor.Text);
-		CollectionAssert.AreEqual(new[] { "Edit", "Rename symbol" }, b.History.UndoDescriptions.ToArray());
-
-		a.History.RecordBarrier("the file changed while it was closed");
-
 		CollectionAssert.AreEqual(new[] { "Edit" }, b.History.UndoDescriptions.ToArray());
 
 		await UndoAsync(rig, b);

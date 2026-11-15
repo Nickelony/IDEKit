@@ -38,8 +38,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views the histories follow.</param>
 	/// <param name="historyOptions">The options of each history that is created, or <see langword="null"/> for the defaults.</param>
 	/// <param name="reportFault">
-	/// Receives the exception of an entry whose disposal or merge threw, or of a recorder that threw as the recording
-	/// came to it, or <see langword="null"/> to ignore it.
+	/// Receives the exception of an entry whose disposal or merge threw, or of a recorder that threw as the recording came to it, on the thread
+	/// that ran it, which for a grant is the thread that released the recording, or <see langword="null"/> to ignore it.
 	/// </param>
 	/// <param name="openOptions">
 	/// The options that open a file again when an entry undoes the text of a document that the store does not track,
