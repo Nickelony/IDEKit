@@ -150,8 +150,28 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
+	public void CreateTaskbarProgress_OnThePlatformWithoutNativeHandles_IsNotShownAndDoesNotThrow()
+	{
+		Window window = NewWindow();
+		window.Show();
+
+		try
+		{
+			using TaskbarProgressHandle progress = window.CreateTaskbarProgress();
+
+			progress.Set(TaskbarProgressState.Normal, 0.5);
+			Assert.IsFalse(progress.IsShown);
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
 	public void Extensions_OfNoWindow_Throw()
 	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CreateTaskbarProgress());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetNativeWindow());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetBounds());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).FitToScreens(default));

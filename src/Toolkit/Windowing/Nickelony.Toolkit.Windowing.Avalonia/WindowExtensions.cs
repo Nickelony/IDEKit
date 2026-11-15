@@ -5,7 +5,9 @@ using Avalonia.Platform;
 
 namespace Nickelony.Toolkit.Windowing.Avalonia;
 
-/// <summary>Fits an Avalonia <see cref="Window"/> to the screens that exist now and asks for the attention of the user.</summary>
+/// <summary>
+/// Fits an Avalonia <see cref="Window"/> to the screens that exist now, asks for the attention of the user and shows progress on its taskbar button.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The extensions work in the physical pixels of the virtual desktop, which is what <see cref="WindowBounds"/> holds, so a host stores the bounds
@@ -60,6 +62,22 @@ public static class WindowExtensions
 	{
 		ArgumentNullException.ThrowIfNull(window);
 		return WindowAttentionHandle.Request(window.GetNativeWindow() ?? new NativeWindow(Handle: 0, NativeWindowKind.Unknown));
+	}
+
+	/// <summary>Creates the progress that the taskbar button of the window shows.</summary>
+	/// <param name="window">The window.</param>
+	/// <returns>
+	/// The handle, which the caller disposes when the window stops showing the progress; it is not shown for a window without a native handle
+	/// or on a desktop that has no taskbar progress yet.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Call it on the UI thread, after the window is shown.
+	/// </remarks>
+	public static TaskbarProgressHandle CreateTaskbarProgress(this Window window)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+		return TaskbarProgressHandle.Create(window.GetNativeWindow() ?? new NativeWindow(Handle: 0, NativeWindowKind.Unknown));
 	}
 
 	/// <summary>Reads the bounds of the frame of a window in the pixels of the virtual desktop.</summary>

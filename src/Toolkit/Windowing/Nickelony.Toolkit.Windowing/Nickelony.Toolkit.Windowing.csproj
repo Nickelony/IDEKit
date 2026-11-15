@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Where a window opens and how it asks for attention, for any desktop application: a plan that fits saved window bounds to the screens that exist now, and a request for the attention of the user that flashes the taskbar button on Windows, bounces the Dock icon on macOS and sets the urgency hint on X11.</Description>
+		<Description>Where a window opens and how it asks for attention, for any desktop application: a plan that fits saved window bounds to the screens that exist now, a request for the attention of the user that flashes the taskbar button on Windows, bounces the Dock icon on macOS and sets the urgency hint on X11, and the progress that the taskbar button of a window shows on Windows.</Description>
 		<PackageTags>window;multi-monitor;taskbar;dock;attention;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

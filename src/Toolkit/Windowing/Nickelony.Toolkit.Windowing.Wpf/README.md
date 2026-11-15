@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.Windowing.Wpf
 
-**The WPF adapter of the windowing package:** it fits a `Window` to the monitors that exist now, reads its bounds in the pixels of the virtual desktop, and flashes its taskbar button to ask for the attention of the user.
+**The WPF adapter of the windowing package:** it fits a `Window` to the monitors that exist now, reads its bounds in the pixels of the virtual desktop, flashes its taskbar button to ask for the attention of the user, and shows progress on that button.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Windowing.Wpf.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Windowing.Wpf)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -25,6 +25,10 @@ settings.MainWindowBounds = window.GetBounds();
 
 // when a long task ends in a window that is in the background
 using var attention = window.RequestAttention();    // flashes until the window comes to the front
+
+// while a long task runs
+using var progress = window.CreateTaskbarProgress();
+progress.Set(TaskbarProgressState.Normal, 0.4);
 ```
 
 ## Remarks

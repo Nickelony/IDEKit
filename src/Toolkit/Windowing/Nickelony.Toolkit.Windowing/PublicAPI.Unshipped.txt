@@ -22,6 +22,16 @@ Nickelony.Toolkit.Windowing.ScreenDescriptor.IsPrimary.init -> void
 Nickelony.Toolkit.Windowing.ScreenDescriptor.ScreenDescriptor(Nickelony.Toolkit.Windowing.WindowBounds WorkingArea, bool IsPrimary = false) -> void
 Nickelony.Toolkit.Windowing.ScreenDescriptor.WorkingArea.get -> Nickelony.Toolkit.Windowing.WindowBounds
 Nickelony.Toolkit.Windowing.ScreenDescriptor.WorkingArea.init -> void
+Nickelony.Toolkit.Windowing.TaskbarProgressHandle
+Nickelony.Toolkit.Windowing.TaskbarProgressHandle.Dispose() -> void
+Nickelony.Toolkit.Windowing.TaskbarProgressHandle.IsShown.get -> bool
+Nickelony.Toolkit.Windowing.TaskbarProgressHandle.Set(Nickelony.Toolkit.Windowing.TaskbarProgressState state, double fraction = 0) -> void
+Nickelony.Toolkit.Windowing.TaskbarProgressState
+Nickelony.Toolkit.Windowing.TaskbarProgressState.Error = 3 -> Nickelony.Toolkit.Windowing.TaskbarProgressState
+Nickelony.Toolkit.Windowing.TaskbarProgressState.Indeterminate = 1 -> Nickelony.Toolkit.Windowing.TaskbarProgressState
+Nickelony.Toolkit.Windowing.TaskbarProgressState.None = 0 -> Nickelony.Toolkit.Windowing.TaskbarProgressState
+Nickelony.Toolkit.Windowing.TaskbarProgressState.Normal = 2 -> Nickelony.Toolkit.Windowing.TaskbarProgressState
+Nickelony.Toolkit.Windowing.TaskbarProgressState.Paused = 4 -> Nickelony.Toolkit.Windowing.TaskbarProgressState
 Nickelony.Toolkit.Windowing.WindowAttentionHandle
 Nickelony.Toolkit.Windowing.WindowAttentionHandle.Dispose() -> void
 Nickelony.Toolkit.Windowing.WindowAttentionHandle.IsInForce.get -> bool
@@ -81,6 +91,7 @@ static Nickelony.Toolkit.Windowing.NativeWindow.operator !=(Nickelony.Toolkit.Wi
 static Nickelony.Toolkit.Windowing.NativeWindow.operator ==(Nickelony.Toolkit.Windowing.NativeWindow left, Nickelony.Toolkit.Windowing.NativeWindow right) -> bool
 static Nickelony.Toolkit.Windowing.ScreenDescriptor.operator !=(Nickelony.Toolkit.Windowing.ScreenDescriptor? left, Nickelony.Toolkit.Windowing.ScreenDescriptor? right) -> bool
 static Nickelony.Toolkit.Windowing.ScreenDescriptor.operator ==(Nickelony.Toolkit.Windowing.ScreenDescriptor? left, Nickelony.Toolkit.Windowing.ScreenDescriptor? right) -> bool
+static Nickelony.Toolkit.Windowing.TaskbarProgressHandle.Create(Nickelony.Toolkit.Windowing.NativeWindow window) -> Nickelony.Toolkit.Windowing.TaskbarProgressHandle!
 static Nickelony.Toolkit.Windowing.WindowAttentionHandle.Request(Nickelony.Toolkit.Windowing.NativeWindow window) -> Nickelony.Toolkit.Windowing.WindowAttentionHandle!
 static Nickelony.Toolkit.Windowing.WindowBounds.operator !=(Nickelony.Toolkit.Windowing.WindowBounds left, Nickelony.Toolkit.Windowing.WindowBounds right) -> bool
 static Nickelony.Toolkit.Windowing.WindowBounds.operator ==(Nickelony.Toolkit.Windowing.WindowBounds left, Nickelony.Toolkit.Windowing.WindowBounds right) -> bool

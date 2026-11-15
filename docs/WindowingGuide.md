@@ -1,10 +1,11 @@
 # Windowing guide
 
-`Nickelony.Toolkit.Windowing` decides where a window opens and asks the desktop for the attention of the user. A
-window saved on a monitor that is unplugged still opens where the user can reach it, and a long task that ends in a
-background window flashes its taskbar button, bounces its Dock icon or marks it urgent. This guide owns the fit rules
-and the platform behavior of the request for attention. `Nickelony.Toolkit.Windowing.Wpf` and
-`Nickelony.Toolkit.Windowing.Avalonia` apply both to a `Window`.
+`Nickelony.Toolkit.Windowing` decides where a window opens, asks the desktop for the attention of the user and shows
+progress on the taskbar button. A window saved on a monitor that is unplugged still opens where the user can reach it,
+a long task that ends in a background window flashes its taskbar button, bounces its Dock icon or marks it urgent, and
+a task that runs shows how far it is on the button. This guide owns the fit rules and the platform behavior of the
+request for attention and of the progress. `Nickelony.Toolkit.Windowing.Wpf` and `Nickelony.Toolkit.Windowing.Avalonia`
+apply them to a `Window`.
 
 The core package references no UI framework and no other package. A toolkit needs a UI framework to read the bounds
 of its window, to list its screens and to give a native handle, so the two adapters are packages of their own and a
@@ -23,10 +24,15 @@ settings.MainWindowBounds = window.GetBounds();
 
 // when a long task ends in a window that is in the background
 using WindowAttentionHandle attention = window.RequestAttention();
+
+// while a long task runs, after the window is shown
+using TaskbarProgressHandle progress = window.CreateTaskbarProgress();
+
+progress.Set(TaskbarProgressState.Normal, 0.4);
 ```
 
 A host with another toolkit calls `WindowFitPlanner.Plan` with the screens and the bounds it reads itself, and
-`WindowAttentionHandle.Request` with the native handle.
+`WindowAttentionHandle.Request` and `TaskbarProgressHandle.Create` with the native handle.
 
 The floating areas of the editor layout keep their place as `WindowBounds` too, so a layout that is saved and restored
 reopens each window through the same fit (see the [document views guide](DocumentViewsGuide.md#tabs-and-editor-groups)).
@@ -88,6 +94,49 @@ until the request is disposed:
 - **The request runs on the UI thread.** AppKit calls only from the main thread, so the host requests and disposes on
   the thread of its user interface.
 - **Disposing is safe to repeat.** The request is taken back once.
+
+## Showing progress on the taskbar
+
+`TaskbarProgressHandle.Set` takes a `TaskbarProgressState` and a fraction, and the taskbar button of the window shows
+them until the handle is disposed:
+
+| State | The button shows |
+| --- | --- |
+| `None` | No progress. |
+| `Indeterminate` | A bar that runs on while the amount of work is unknown. |
+| `Normal` | The fraction done as a bar in the normal color. |
+| `Error` | The fraction done in the error color, for work that failed. |
+| `Paused` | The fraction done in the paused color, for work that waits. |
+
+- **Windows shows the progress through the taskbar list of the shell.** macOS and the desktops of Linux show nothing
+  yet, so `IsShown` is `false` there, and `Set` does nothing.
+- **A fraction is clamped to the range from 0 to 1.** A value that is not a number counts as 0, and `None` and
+  `Indeterminate` ignore the fraction.
+- **Create the handle after the window is shown.** The shell ignores a call made before the taskbar button exists.
+- **The handle runs on the UI thread.** The taskbar list of the shell is a single-threaded object.
+- **Disposing clears the progress.** A handle that is disposed throws `ObjectDisposedException` from `Set`.
+
+### The operations of a tracker
+
+`Nickelony.Toolkit.Windowing.Operations` mirrors an `OperationTracker` of
+[`Nickelony.Toolkit.Operations`](OperationsGuide.md) onto the handle, so a host writes no code for the common case:
+
+```csharp
+using var synchronizer = new TaskbarProgressSynchronizer(tracker, progress, dispatcher);
+```
+
+| The tracker runs | The button shows |
+| --- | --- |
+| No operation | No progress. |
+| Operations that report no fraction | The indeterminate bar. |
+| Operations of which some report a fraction | The mean of those fractions, in the normal color. |
+
+- **A failed or canceled operation leaves no mark.** It is not running, so the button clears when the last running
+  operation ends. A host that wants the error color sets it through the handle.
+- **Changes that arrive together share one update.** Each change of the tracker queues a refresh on the dispatcher,
+  and the refresh reads the operations that run then, so a high rate of reports costs one call per turn of the
+  dispatcher.
+- **The synchronizer lives on the UI thread.** Disposing it stops the mirroring and clears the progress it showed.
 
 ## Which processes hold a file
 

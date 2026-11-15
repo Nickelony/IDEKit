@@ -70,7 +70,7 @@ Source: `TombEditor/Features/Dialogs/Operation/*`.
 A dialog that runs work with a progress value, a colored log that copies its lines, a cancel that the work
 observes, a close that requests the cancel instead of leaving the work running, and a failure path that tells a
 cancellation from an error, and that mirrors its progress on the owner's taskbar button because the dialog has
-none of its own. It is the WPF face of the operation tracker and pairs with WINDOW-1.
+none of its own. It is the WPF face of the operation tracker, and `TaskbarProgressSynchronizer` mirrors that tracker onto the owner's taskbar button.
 
 ### Custom window chrome and its WPF workarounds
 Value 40 · S · `Nickelony.Toolkit.Windowing.Wpf` and `Nickelony.Toolkit.Theming.Wpf`

@@ -122,6 +122,7 @@ internal static class SampleCommandIds
 	internal const string TaskCheckFile = "task.checkFile";
 	internal const string TaskWatch = "task.watch";
 	internal const string TaskStopWatch = "task.stopWatch";
+	internal const string ShowProgress = "task.showProgress";
 	internal const string ReadDocument = "document.read";
 	internal const string ReadSelection = "selection.read";
 	internal const string ReplaceText = "edit.replaceText";

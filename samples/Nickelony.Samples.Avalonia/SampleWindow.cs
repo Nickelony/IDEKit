@@ -35,6 +35,9 @@ using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Avalonia;
 using Nickelony.Toolkit.TreeList.Files;
+using Nickelony.Toolkit.Windowing;
+using Nickelony.Toolkit.Windowing.Avalonia;
+using Nickelony.Toolkit.Windowing.Operations;
 using DockSide = Avalonia.Controls.Dock;
 
 namespace Nickelony.Samples.Avalonia;
@@ -110,6 +113,8 @@ internal sealed class SampleWindow : Window
 	private IDisposable? _chordCancellation;
 
 	private IDisposable? _themeSubscription;
+	private TaskbarProgressHandle? _taskbarProgress;
+	private TaskbarProgressSynchronizer? _taskbarProgressSynchronizer;
 	private bool _isClosing;
 
 	/// <param name="workbench">The workbench that owns the editors; the window disposes it when it closes.</param>
@@ -161,6 +166,9 @@ internal sealed class SampleWindow : Window
 		Subscribe();
 
 		Deactivated += (_, _) => Workbench.Autosave.HandleFocusLost();
+
+		// The taskbar button exists once the window is shown, so the progress of the operations starts then.
+		Opened += (_, _) => ShowTaskbarProgress();
 
 		// The workbench may hold a notice from its start, which no event carried to this window.
 		if (Workbench.StatusBar.Message.Length > 0)
@@ -223,6 +231,8 @@ internal sealed class SampleWindow : Window
 
 	protected override void OnClosed(EventArgs e)
 	{
+		_taskbarProgressSynchronizer?.Dispose();
+		_taskbarProgress?.Dispose();
 		_dock.Dispose();
 		_nativeMenuSubscription?.Dispose();
 		Workbench.Commands.KeyBindings.RepeatGate?.Dispose();
@@ -270,6 +280,15 @@ internal sealed class SampleWindow : Window
 			else
 				_isClosing = false;
 		}
+	}
+
+	private void ShowTaskbarProgress()
+	{
+		if (_taskbarProgressSynchronizer is not null)
+			return;
+
+		_taskbarProgress = this.CreateTaskbarProgress();
+		_taskbarProgressSynchronizer = new TaskbarProgressSynchronizer(Workbench.Operations, _taskbarProgress, Workbench.Dispatcher);
 	}
 
 	private static ListBox CreateList() => new() { FontFamily = new("Consolas, Menlo, monospace"), FontSize = 12 };

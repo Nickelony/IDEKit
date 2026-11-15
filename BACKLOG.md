@@ -244,18 +244,6 @@ Both work on both engines under the same options and theme keys as the other mes
 Done when the prompt returns the entered text, rejects text the callback refuses with its message, and cancels on
 Escape, and a host content of two fields validates and returns in both sample heads.
 
-### WINDOW-1 - Show the progress of an operation on the taskbar button of Windows
-**Value 50 · M · feature · Nickelony.Toolkit.Windowing**
-
-`WindowAttentionHandle` flashes a window's taskbar button, but nothing shows progress there, so Tomb Editor keeps
-a `TaskbarProgress` of its own over the Windows taskbar list. The package sets a progress value and a state
-(normal, paused, error, indeterminate) on a window through the taskbar list, and reports that a platform shows
-nothing elsewhere until WINDOW-2. A binding to `Nickelony.Toolkit.Operations` shows the progress of the running
-operations without host code.
-
-Done when the progress and each state show on the taskbar of Windows, an operation of the tracker drives it in both
-sample heads, and other platforms report that they show nothing.
-
 ### DOCKING-1 - Restore a saved AvalonDock layout robustly, and keep named layouts
 **Value 45 · M · feature · Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf**
 
@@ -906,7 +894,7 @@ Done when 20 parallel runs of the solution tests show none of the three, and the
 
 macOS has no progress member for the dock tile, so an application draws a bar in a custom view of its dock tile,
 and on Linux KDE and other desktops read the progress of a launcher entry over D-Bus, which needs a D-Bus client.
-Both extend WINDOW-1 behind its value and state.
+Both extend `TaskbarProgressHandle` behind its state and fraction.
 
 Done when the progress and each state show on the dock of macOS and on a KDE panel.
 

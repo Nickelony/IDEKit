@@ -4,7 +4,9 @@ using System.Windows.Media;
 
 namespace Nickelony.Toolkit.Windowing.Wpf;
 
-/// <summary>Fits a WPF <see cref="Window"/> to the monitors that exist now and asks for the attention of the user.</summary>
+/// <summary>
+/// Fits a WPF <see cref="Window"/> to the monitors that exist now, asks for the attention of the user and shows progress on its taskbar button.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The extensions work in the physical pixels of the virtual desktop, which is what <see cref="WindowBounds"/> holds, so a host stores the bounds
@@ -40,6 +42,19 @@ public static class WindowExtensions
 	{
 		ArgumentNullException.ThrowIfNull(window);
 		return WindowAttentionHandle.Request(window.GetNativeWindow());
+	}
+
+	/// <summary>Creates the progress that the taskbar button of the window shows.</summary>
+	/// <param name="window">The window.</param>
+	/// <returns>The handle, which the caller disposes when the window stops showing the progress.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Call it on the UI thread of the window, after the window is shown.
+	/// </remarks>
+	public static TaskbarProgressHandle CreateTaskbarProgress(this Window window)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+		return TaskbarProgressHandle.Create(window.GetNativeWindow());
 	}
 
 	/// <summary>Reads the bounds of the frame of a window in the pixels of the virtual desktop.</summary>

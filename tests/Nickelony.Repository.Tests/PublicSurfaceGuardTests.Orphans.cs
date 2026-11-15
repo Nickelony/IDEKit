@@ -453,16 +453,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Operations: OperationSnapshot",
-			"scenario: A progress surface of a host shows the title, the progress and the state of each running operation from its snapshot (OperationsGuide)."
-		),
-
-		(
-			"Toolkit.Operations: ChangedEventArgs",
-			"scenario: A host handler of the Changed event of an operation tracker reads the snapshot of the operation that changed (OperationsGuide)."
-		),
-
-		(
 			"Toolkit.Commands: StartedEventArgs",
 			"scenario: A host handler of the Started event of the command runner reads the request and the operation id of a run that is about to start (CommandsGuide)."
 		),
@@ -555,11 +545,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.AtomicFiles: FileHolder",
 			"scenario: A host lists the name and the identifier of each program that holds the file whose move or delete Windows refused (AtomicFilesGuide)."
-		),
-
-		(
-			"Toolkit.Windowing.Wpf: WindowExtensions",
-			"extension: A WPF host fits its main window to the monitors that exist now at start, reads the bounds at close, and flashes the taskbar button when a task ends in the background (WindowingGuide)."
 		),
 
 		(

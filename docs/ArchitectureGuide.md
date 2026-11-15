@@ -424,11 +424,13 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `AtomicFiles`. The stores that keep the key-binding overrides and the quick-pick recent items in such a file are the
   packages `Nickelony.Toolkit.Settings.KeyBindings` and `Nickelony.Toolkit.Settings.QuickPick`, because `KeyBindings`
   and `QuickPick` reference no settings package and a host takes the store only when it keeps the document in a file.
-- The fit of window bounds to the screens that exist now and the request for the attention of the user are in
-  `Nickelony.Toolkit.Windowing`, which references no UI framework. `Nickelony.Toolkit.Windowing.Wpf` and
+- The fit of window bounds to the screens that exist now, the request for the attention of the user and the progress of the
+  taskbar button are in `Nickelony.Toolkit.Windowing`, which references no UI framework. `Nickelony.Toolkit.Windowing.Wpf` and
   `Nickelony.Toolkit.Windowing.Avalonia` are the adapters that read the bounds and the screens of a `Window` and give its
   native handle, because a toolkit needs its UI framework for those and the fit rules, which depend on none, exist once in
   the core. It is a `Toolkit` package because an application with no code editor places windows too.
+  `Nickelony.Toolkit.Windowing.Operations` mirrors an `OperationTracker` onto the progress of the button, and it is a package
+  of its own because the core takes no other package, and a host that shows progress by hand takes no tracker.
 - The run of a tool as a task, with variables such as `${file}`, and the problem matchers that turn the lines of its output
   into problems with a file, a place, a severity and a code, are in `Nickelony.Toolkit.Tasks`, over `Subprocess`, the
   local-path rules and the callback containment of the async coordination. The records name no editor type, so a host

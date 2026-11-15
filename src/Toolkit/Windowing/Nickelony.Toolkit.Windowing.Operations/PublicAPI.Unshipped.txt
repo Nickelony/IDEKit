@@ -1,0 +1,4 @@
+#nullable enable
+Nickelony.Toolkit.Windowing.Operations.TaskbarProgressSynchronizer
+Nickelony.Toolkit.Windowing.Operations.TaskbarProgressSynchronizer.Dispose() -> void
+Nickelony.Toolkit.Windowing.Operations.TaskbarProgressSynchronizer.TaskbarProgressSynchronizer(Nickelony.Toolkit.Operations.OperationTracker! tracker, Nickelony.Toolkit.Windowing.TaskbarProgressHandle! taskbar, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher) -> void

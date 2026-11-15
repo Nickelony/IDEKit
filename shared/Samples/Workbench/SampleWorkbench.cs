@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Documents.Views.TreeList;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.DragDrop;
+using Nickelony.Toolkit.Operations;
 using Nickelony.Toolkit.TreeList;
 #if AVALONIA
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -40,6 +41,8 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	)
 	{
 		Files = files;
+		Dispatcher = dispatcher;
+
 		_documents = documents;
 
 		StatusBar = statusBar;
@@ -146,6 +149,12 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	}
 
 	internal SampleFiles Files { get; }
+
+	/// <summary>The dispatcher of the UI thread, which the windows hand to what updates them from another thread.</summary>
+	internal UiDispatcher Dispatcher { get; }
+
+	/// <summary>Tracks each command run as an operation, which the taskbar button of a window shows as progress.</summary>
+	internal OperationTracker Operations => Commands.Operations;
 
 	/// <summary>The status message and the signals that the items of the status bar may have changed.</summary>
 	internal SampleStatusBar StatusBar { get; }

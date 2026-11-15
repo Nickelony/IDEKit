@@ -107,8 +107,24 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
+	public void CreateTaskbarProgress_OfAShownWindow_IsShownUntilItIsDisposed()
+	{
+		RunOnWindow(window =>
+		{
+			TaskbarProgressHandle progress = window.CreateTaskbarProgress();
+
+			progress.Set(TaskbarProgressState.Normal, 0.5);
+			Assert.IsTrue(progress.IsShown);
+
+			progress.Dispose();
+			Assert.IsFalse(progress.IsShown);
+		});
+	}
+
+	[TestMethod]
 	public void Extensions_OfNoWindow_Throw()
 	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CreateTaskbarProgress());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetNativeWindow());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetBounds());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).FitToScreens(default));

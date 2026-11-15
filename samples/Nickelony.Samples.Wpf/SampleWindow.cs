@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -29,6 +30,9 @@ using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
 using Nickelony.Toolkit.TreeList.Wpf;
+using Nickelony.Toolkit.Windowing;
+using Nickelony.Toolkit.Windowing.Operations;
+using Nickelony.Toolkit.Windowing.Wpf;
 
 namespace Nickelony.Samples.Wpf;
 
@@ -40,6 +44,7 @@ namespace Nickelony.Samples.Wpf;
 /// The window lays out WPF controls over the workbench, whose collaborators own every feature, so the Avalonia head shows the same menus and rows.
 /// The window chrome takes the Fluent light or dark theme of the editor theme.
 /// </remarks>
+[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The window disposes the taskbar progress when it closes.")]
 internal sealed class SampleWindow : Window
 {
 	private ResourceDictionary? _messageBoxDark;
@@ -94,7 +99,11 @@ internal sealed class SampleWindow : Window
 	private readonly List<(SampleCommand Command, MenuItem Item)> _menuItems = [];
 
 	private IDisposable? _chordCancellation;
+	private TaskbarProgressHandle? _taskbarProgress;
+	private TaskbarProgressSynchronizer? _taskbarProgressSynchronizer;
+
 	private bool _isClosing;
+	private bool _isClosed;
 
 	/// <param name="workbench">The workbench that owns the editors; the window disposes it when it closes.</param>
 	internal SampleWindow(SampleWorkbench workbench)
@@ -136,6 +145,9 @@ internal sealed class SampleWindow : Window
 		Subscribe();
 
 		Deactivated += (_, _) => Workbench.Autosave.HandleFocusLost();
+
+		// The taskbar button exists once the window is shown, so the progress of the operations starts then.
+		ContentRendered += (_, _) => ShowTaskbarProgress();
 
 		// The workbench may hold a notice from its start, which no event carried to this window.
 		if (Workbench.StatusBar.Message.Length > 0)
@@ -216,8 +228,23 @@ internal sealed class SampleWindow : Window
 
 	protected override void OnClosed(EventArgs e)
 	{
+		_isClosed = true;
+
+		_taskbarProgressSynchronizer?.Dispose();
+		_taskbarProgress?.Dispose();
 		_chordCancellation?.Dispose();
+
 		base.OnClosed(e);
+	}
+
+	private void ShowTaskbarProgress()
+	{
+		// The content renders after a window that closes at once has closed, and a closed window has no handle to give.
+		if (_isClosed || _taskbarProgressSynchronizer is not null)
+			return;
+
+		_taskbarProgress = this.CreateTaskbarProgress();
+		_taskbarProgressSynchronizer = new TaskbarProgressSynchronizer(Workbench.Operations, _taskbarProgress, Workbench.Dispatcher);
 	}
 
 	private static ListBox CreateList() => new() { FontFamily = new("Consolas"), BorderThickness = new Thickness(0) };

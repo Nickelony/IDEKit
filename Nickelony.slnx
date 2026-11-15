@@ -146,6 +146,7 @@
 	<Folder Name="/src/Toolkit/Windowing/">
 		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia/Nickelony.Toolkit.Windowing.Avalonia.csproj" />
 		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/Nickelony.Toolkit.Windowing.csproj" />
+		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Operations/Nickelony.Toolkit.Windowing.Operations.csproj" />
 		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Wpf/Nickelony.Toolkit.Windowing.Wpf.csproj" />
 	</Folder>
 
@@ -309,6 +310,7 @@
 
 	<Folder Name="/tests/Toolkit/Windowing/">
 		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia.Tests/Nickelony.Toolkit.Windowing.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Operations.Tests/Nickelony.Toolkit.Windowing.Operations.Tests.csproj" />
 		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Tests/Nickelony.Toolkit.Windowing.Tests.csproj" />
 		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Wpf.Tests/Nickelony.Toolkit.Windowing.Wpf.Tests.csproj" />
 	</Folder>

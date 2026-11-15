@@ -346,6 +346,7 @@ public sealed class TypeNameGuardTests
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),
 		("LanguageServerFeatureProviderState", "A State word of the table: the condition of one owner."),
 		("OperationState", "A State word of the table: where one operation stands, which is its condition and not the classification of a finished call."),
+		("TaskbarProgressState", "A State word of the table, as Windows names the progress state of a taskbar button: what the button shows, which is its condition and not a classification."),
 		("MessageBoxButtons", "The Windows and Windows Forms name of the preset button sets of a message box."),
 		("MessageBoxDefaultButton", "Names the property the value sets: which preset button answers Enter."),
 		("MessageBoxIcon", "The Windows and Windows Forms name of the icons of a message box."),

@@ -13,4 +13,15 @@ public sealed class EnumValueStabilityTests
 
 	[TestMethod]
 	public void NativeWindowKind_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(4, Enum.GetValues<NativeWindowKind>());
+
+	[TestMethod]
+	[DataRow(TaskbarProgressState.None, 0)]
+	[DataRow(TaskbarProgressState.Indeterminate, 1)]
+	[DataRow(TaskbarProgressState.Normal, 2)]
+	[DataRow(TaskbarProgressState.Error, 3)]
+	[DataRow(TaskbarProgressState.Paused, 4)]
+	public void TaskbarProgressState_Member_KeepsItsValue(TaskbarProgressState state, int value) => Assert.AreEqual(value, (int)state);
+
+	[TestMethod]
+	public void TaskbarProgressState_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(5, Enum.GetValues<TaskbarProgressState>());
 }

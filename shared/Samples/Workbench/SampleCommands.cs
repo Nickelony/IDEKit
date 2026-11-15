@@ -7,6 +7,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;
+using Nickelony.Toolkit.Operations;
 using Nickelony.Toolkit.Settings.KeyBindings;
 
 namespace Nickelony.Samples;
@@ -143,7 +144,19 @@ internal sealed partial class SampleCommands : IDisposable
 			.. editorContext.CreateCommands(),
 		]);
 
-		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = BeginEditStep });
+		Operations = new OperationTracker(dispatcher);
+
+		Runner = new CommandRunner(
+			Catalog,
+
+			new CommandRunnerOptions
+			{
+				Dispatcher = dispatcher,
+				UndoScopeFactory = BeginEditStep,
+				Operations = Operations,
+			}
+		);
+
 		documents.EditHistory.Changed += (_, _) => dispatcher.Post(() => Runner.NotifyStateChanged(SampleCommandIds.UndoWorkspaceEdit));
 		editorContext.Runner = Runner;
 		Runner.Ran += (_, e) => HandleCommandRan(e);
@@ -214,6 +227,9 @@ internal sealed partial class SampleCommands : IDisposable
 
 	/// <summary>Runs the commands of <see cref="Catalog"/> for a key, a menu item, the palette and a window.</summary>
 	internal CommandRunner Runner { get; }
+
+	/// <summary>Tracks each run of <see cref="Runner"/> as an operation, which the taskbar button of a window shows as progress.</summary>
+	internal OperationTracker Operations { get; }
 
 	/// <summary>The entries of the context menu of an editor, which the menu lists each time it opens.</summary>
 	internal IReadOnlyList<ContextMenuEntry> EditorContextMenu => s_editorContextMenu;
@@ -633,6 +649,18 @@ internal sealed partial class SampleCommands : IDisposable
 			description,
 			availability
 		);
+	}
+
+	// The steps of a command that only passes the time, so the progress of an operation can be watched on the taskbar button of the window.
+	private static async Task ReportProgressAsync(CommandContext context, CancellationToken cancellationToken)
+	{
+		const int Steps = 20;
+
+		for (int step = 1; step <= Steps; step++)
+		{
+			await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false);
+			context.Report(step / (double)Steps, $"Step {step} of {Steps}");
+		}
 	}
 
 	private string? FindBookmarkTitle()
@@ -1740,6 +1768,20 @@ internal sealed partial class SampleCommands : IDisposable
 				runsAnywhere: true,
 				description: "Stops the watch task and its tool; the problems of its last complete pass stay in the Problems tab.",
 				availability: () => _tasks.IsWatching ? null : "The watch task is not running"
+			),
+
+			Described(
+				ToSampleCommand(
+					created: CommandDescriptor.CreateWithoutResult(id: SampleCommandIds.ShowProgress, kind: CommandKind.Action, handler: ReportProgressAsync),
+					caption: "Show pro_gress",
+					menu: "_Run",
+					beginsGroup: false,
+					runsAnywhere: true,
+					description: "Reports its progress for a few seconds as an operation of the tracker, and the taskbar button of the window shows the fraction done on Windows. It can be canceled.",
+					availability: null
+				),
+
+				descriptor => descriptor.WithSingleRun()
 			),
 
 			Command(
