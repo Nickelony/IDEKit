@@ -1,14 +1,14 @@
 # Fuzzy matching guide
 
 `Nickelony.Toolkit.FuzzyMatching` scores text against a query for any list that filters as the user types. `FuzzyMatcher` is the
-subsequence matcher of the quick open of VS Code, `WordMatcher` is the word matcher of its command palette, and
+subsequence matcher scored like VS Code's Quick Open, `WordMatcher` is the word matcher of its Command Palette, and
 `ApproximateMatcher` finds a query that has a typo. The package references nothing, and
 the [quick pick](QuickPickGuide.md) builds its filter modes on it.
 
 ## Score a list
 
-A host constructs the matcher when the text changes and scores every candidate with it, because the query is
-prepared once:
+A host constructs the matcher when the query changes and scores every candidate with it, because the constructor
+prepares the query once:
 
 ```csharp
 using Nickelony.Toolkit.FuzzyMatching;
@@ -25,17 +25,18 @@ foreach (MatchRange range in match.LabelRanges)                  // F, m, t and 
 - **A score of `0` means no match.** `Score` returns a positive number for a match, and the number has no unit, so
   it ranks candidates and is not a percentage. An empty query, or one of whitespace, matches nothing, and `IsEmpty`
   tells a host to show every candidate instead.
-- **`Score` allocates nothing for a candidate of ordinary length.** `Score(label, description, out kind)` also
-  reports the `FuzzyMatchKind` without building ranges, and the overload with `out extent` adds the span from the
-  first to the last matched character of the label and of the description, which is what the tie-break below
-  needs. `TryMatch` builds the ranges to highlight and carries the kind in `FuzzyMatch.Kind`, so a host calls it
-  for the candidates it shows and `Score` for the rest.
+- **`Score` allocates nothing for a candidate of ordinary length.** The overload with `out kind` reports the
+  `FuzzyMatchKind` without building ranges. The overload with `out extent` also reports the span from the first to
+  the last matched character of the label and of the description, which the tie-break below needs. `TryMatch`
+  builds the ranges to highlight and carries the kind in `FuzzyMatch.Kind`, so a host calls it for the candidates
+  it shows and `Score` for the rest.
 - **A matcher is immutable and safe to call from several threads.**
-- **The matcher only scores.** It orders nothing, so a caller compares the kind first and the score second, and
-  breaks a tie between equal scores as VS Code does: by the compactness of the match, the length of the label, the
-  distance of the match, the length of the text and the label. `FuzzyCandidateComparer<T>` applies that order to a
-  list of any type, given a function that reads a `FuzzyCandidate` (the texts, the score, the kind and the extent)
-  from an item, and takes an optional tiebreak of the host that runs between the score and the other rules.
+- **The matcher only scores.** It orders nothing, so a caller compares the kind first and the score second. A tie
+  between equal scores breaks as VS Code breaks it: by the compactness of the match, the length of the label, a match
+  in the label, the distance of the match, the length of the text, and the label that sorts first, ignoring case.
+  `FuzzyCandidateComparer<T>` applies that order to a list of any type, given a function that reads a
+  `FuzzyCandidate` (the texts, the score, the kind and the extent) from an item, and takes an optional tiebreak of
+  the host that runs between the score and the other rules.
 - **A host can bring its own matcher.** `IFuzzyMatcher` is what the quick pick asks of a matcher, and `FuzzyMatcher`
   implements it. A host-written matcher builds its `FuzzyMatch` and `FuzzyMatchExtent` with their public constructors.
 - **Ranges cut a text into runs.** `HighlightSplitter.Split` cuts a text into plain and bold runs at the ranges of a
@@ -66,12 +67,14 @@ character that continues a run, and a character whose case equals the query's. S
 `xhr` finds `XMLHttpRequest`.
 
 A match falls into one `FuzzyMatchKind`, from a match that needs the description up to a label that starts with the
-query and, in `FuzzyMatchMode.Path`, a query equal to the whole path. That order holds as written for a query of one
-piece. A piece adds no band for a match that needs the description, one band for a match in the label, and twice that
-for a match at the start of the label, and the kind classifies the sum of the bands of every piece, as the scorer of
-VS Code sums them. So a query of several pieces reaches `LabelPrefix` when its summed bands do, as when two pieces
-each match inside the label. A score alone does not keep the kinds apart, because a long match of a description can
-outscore a short match of a label, so a host that ranks matches compares the kind first and the score second.
+query and, in `FuzzyMatchMode.Path`, a query equal to the whole path. For a query of one piece, the kinds rank the
+matches in that order.
+
+A piece adds no band for a match that needs the description, one band for a match in the label, and twice that for a
+match at the start of the label. The kind classifies the sum of the bands of every piece, as the scorer of VS Code sums
+them, so a query of several pieces reaches `LabelPrefix` when its summed bands do, as when two pieces each match inside
+the label. A score alone does not keep the kinds apart, because a long match of a description can outscore a short
+match of a label, so a host that ranks matches compares the kind first and the score second.
 
 The scores follow the fuzzy scorer of VS Code, so a host that lists files or symbols ranks them the way that
 editor does. The remarks of `FuzzyMatcher` name the differences: how a description joins the label, the trailing
@@ -83,16 +86,16 @@ editor does. The remarks of `FuzzyMatcher` name the differences: how a descripti
 returns the matched characters as ranges. A match is the first of three forms that holds, all ignoring case:
 
 1. The query is a prefix of the text.
-2. Each character of the query matches the next character of a word, or the first character of a later word, where
-   a word is a run that a space or a tab ends.
+2. The first character of the query matches the start of a word, and each later character matches the next character
+   of the text or the start of a later word. A word start is a space or a tab, or the character after one.
 3. The query is a contiguous substring of the text.
 
 The search for word starts backtracks, so a step budget bounds it. A text that exhausts the budget has no
 word-start match, and the substring form can still match it. A query longer than the cap that the
-`WordMatcher` remarks name skips the word-start form, because the search recurses once per query character, so it
-matches only as a prefix or a substring. A call that finds no match allocates nothing for a query and a text of up
-to 256 characters each, so a host can try every candidate on every keystroke. A longer one rents a buffer from the
-shared pool, which allocates only the first time a thread needs a buffer of that size.
+`WordMatcher` remarks name skips the word-start form, because that search recurses once per query character. Such a query matches
+only as a prefix or a substring. A call that finds no match allocates nothing for a query and a text of up to 256
+characters each, so a host can try every candidate on every keystroke. A longer query or text rents its buffers from
+the shared array pool, which reuses them across calls.
 
 ## Match a query with a typo
 
@@ -111,28 +114,28 @@ MatchRange where = best.Range;                                   // offset 0, le
 - **The distance counts edits.** Substituting a character, deleting one from the text and inserting one of the
   query each cost 1.
 - **Where the occurrence starts matters.** A start at the beginning of the text or right after a whitespace
-  character is free, and a start inside a word costs 1, so `map` in `level map` is at distance 0 and `ap` is at
-  distance 1.
+  character is free, and a start after any other character costs 1, so `map` in `level map` is at distance 0 and
+  `ap` is at distance 1.
 - **The text after the occurrence is free.** `lev` in `level map` is at distance 0.
 - **The best occurrence always exists.** `Find` never reports "no match": a query with nothing in common with the
   text is at a distance of about its length, so the host compares the distance with its threshold.
 - **An empty query or an empty text has a fixed result.** An empty query is at distance 0, and an empty text is at
   the length of the query, both with an empty range at offset 0.
-- **A range can be empty.** It is empty at offset 0 for a query whose best occurrence costs its whole length as
-  well, so a host that highlights the range paints nothing for it. `default(ApproximateMatch)` is the result for
-  an empty query, so it is not a "no match" value.
+- **A range can be empty.** It is empty at offset 0 when no occurrence costs less than the length of the query, so
+  the distance is that length, and a host that highlights the range paints nothing for it. An empty query returns
+  `default(ApproximateMatch)`, so that value does not mean no match.
 - **The first end wins.** Where several end positions share the lowest distance, the earliest is the end of the
   range, so `ab` in `ab ab` is the first word.
 - **The last start wins.** Where several alignments that end there share the distance, the range starts at the
   latest start, which is the shortest range. `abc` in `aabc` is at distance 1 as the range `abc`, not as `aabc`
   with its first character deleted.
 - **The case choice is the host's.** `Find` takes `StringComparison.Ordinal` or
-  `StringComparison.OrdinalIgnoreCase` and throws for a culture-sensitive value, so the result never depends on
-  the culture of the thread.
+  `StringComparison.OrdinalIgnoreCase` and throws for any other value, so the result never depends on the culture of
+  the thread.
   - Both compare one UTF-16 unit at a time, and `OrdinalIgnoreCase` agrees with `string.Equals` for every pair of
     units that are not surrogates.
   - A character outside the Basic Multilingual Plane, such as a Deseret letter, matches only in its exact case.
 - **A range counts UTF-16 units.** It can end between the halves of a surrogate pair.
-- **The search is quadratic in time and linear in the query in memory.** It allocates nothing for a query of
-  ordinary length, and a host that searches a very long text with a very long query pays the product of the two
-  lengths.
+- **The search takes time proportional to the product of the two lengths.** Its memory is proportional to the query,
+  and it allocates nothing for a query of ordinary length. A host that searches a very long text with a very long
+  query pays for that product.
