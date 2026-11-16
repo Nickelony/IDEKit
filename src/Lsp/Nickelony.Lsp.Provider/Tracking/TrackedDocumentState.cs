@@ -54,9 +54,7 @@ internal sealed class TrackedDocumentState
 	// Whether the host ever stated a version for this document, which tells a document the host numbers from one it does not.
 	private bool _hostStatedVersion;
 
-	/// <summary>
-	/// Initializes a new instance of the <see cref="TrackedDocumentState"/> class from an initial-state payload.
-	/// </summary>
+	/// <summary>Creates the state of a tracked document from an initial-state payload.</summary>
 	/// <param name="initialState">The initial tracked-document state.</param>
 	internal TrackedDocumentState(TrackedDocumentDescriptor initialState)
 	{
