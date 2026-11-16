@@ -212,7 +212,7 @@ calls itself the safe way to edit. A command that finds, changes or moves answer
 `find.inFiles` or the document after `edit.format`, and a command that cannot do its work ends as unavailable with the
 reason, so the status line is never the only place a failure shows. Each run shows in the **Output** tab, so you can
 watch what the agent does. The
-[commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#the-agent-bridge) describes the
+[agent bridge](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#the-agent-bridge) describes the
 bridge.
 
 ## Message boxes

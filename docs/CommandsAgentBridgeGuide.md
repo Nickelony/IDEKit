@@ -1,14 +1,16 @@
 # Agent bridge
 
-This page owns the agent bridge, the MCP server that serves a runner's commands to a local AI agent, with its approval, its shutdown and its threat model; the [commands guide](CommandsGuide.md) owns the rules of a command.
+This page owns the agent bridge, the MCP server that serves a runner's commands to a local AI agent, with its
+approval, its shutdown, and its threat model. The [commands guide](CommandsGuide.md) owns the rules of a
+command.
 
 ## The agent bridge
 
-`Nickelony.Toolkit.Commands.Mcp` lets a local AI agent list, describe and run the commands of a running application.
-It is an [MCP](https://modelcontextprotocol.io) server that offers the tools of
-[What an agent sees](CommandsAgentToolsGuide.md#what-an-agent-sees), and it stays off until the host starts it. The host decides which
-commands an agent reaches, and `Start` demands the decision: it takes a rule with no default, so reaching every
-command is a visible `_ => true` in the host's code and never an accident.
+`Nickelony.Toolkit.Commands.Mcp` lets a local AI agent list, describe and run the commands of a running
+application. It is an [MCP](https://modelcontextprotocol.io) server that offers the tools listed on the [agent
+tools](CommandsAgentToolsGuide.md#what-an-agent-sees) page, and it stays off until the host starts it. The
+host decides which commands an agent reaches, and `Start` demands the decision: it takes a rule with no
+default, so reaching every command is a visible `_ => true` in the host's code and never an accident.
 
 ```csharp
 using Nickelony.Toolkit.Commands.Mcp;
@@ -30,8 +32,8 @@ whether a command needs the user and not whether an agent may run it. The rule h
 
 - It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state and
   stays cheap.
-- A command it rejects is `NotFound` in the list, in a description and in a run, with the text of a command that does
-  not exist, so an agent cannot probe for the ids a host hides.
+- A command it rejects is left out of the list, and a description or a run of it answers `NotFound` with the
+  text of a command that does not exist, so an agent cannot probe for the ids a host hides.
 - The logger passed to `Start` records an attempt to reach a rejected command as a warning.
 - A rule that throws ends the call as `Failed`, so the command stays out of reach.
 
@@ -42,12 +44,14 @@ the user turns it on.
 
 ### Watch the agents
 
-The server raises three events, each on a thread-pool thread, so a handler that shows anything marshals to its UI thread.
-`AgentConnected` and `AgentDisconnected` carry the number of the session in an `AgentConnectedEventArgs` and an
-`AgentDisconnectedEventArgs`, the same number in both, so a host shows that an agent is attached and tells the user when it
-leaves. `AcceptLoopStopped` carries the exception in an `AcceptLoopStoppedEventArgs` when the accept loop ended after an
-unexpected error and not by a disposal. The server object then still looks running and is disposable, but no agent can
-connect, so a host disposes it and starts another. The audit trail of the runs stays `CommandRunner.Ran`.
+The server raises three events, each on a thread-pool thread, so a handler that shows anything marshals to its
+UI thread. `AgentConnected` and `AgentDisconnected` carry the number of the session in an
+`AgentConnectedEventArgs` and an `AgentDisconnectedEventArgs`, the same number in both, so a host shows that
+an agent is attached and tells the user when it leaves. The audit trail of the runs stays `CommandRunner.Ran`.
+
+`AcceptLoopStopped` carries the exception in an `AcceptLoopStoppedEventArgs` when the accept loop ended after
+an unexpected error and not by a disposal. The server object then still looks running and is disposable, but
+no agent can connect, so a host disposes it and starts another.
 
 ### One action at a time
 
@@ -60,10 +64,12 @@ runner holds no queue, so a key press or a menu click during an agent's action s
 
 Disposing the `CommandMcpServer` stops accepting agents, ends the sessions, cancels the token of every command
 that an agent started, and waits for the accept loop and the sessions. `CommandMcpServerOptions.ShutdownGrace`
-bounds the whole wait: five seconds by default, and from a tick to one day. A host that must exit quickly
-shortens it, and a host whose commands cancel slowly lengthens it. A handler that ignores its token keeps
-running after the wait, the bridge does not reach it, and the logger of `Start` records a warning that a
-session was still running a command.
+bounds the whole wait: five seconds by default, and from one tick to one day. A host that must exit quickly
+shortens it, and a host whose commands cancel slowly lengthens it.
+
+> [!WARNING]
+> A handler that ignores its token keeps running after the wait, because the bridge cannot reach it. The
+> logger of `Start` records a warning that a session was still running a command.
 
 A session runs until its pipe is closed, its `AgentDisconnected` handler returned and it logged its last line.
 A disposal that finishes within the grace therefore leaves no session running, starts none and logs nothing
@@ -93,37 +99,46 @@ var options = new CommandMcpServerOptions
 
 The policy is fixed, so an agent can expect it:
 
-- **Only `run_command` and `query_command` ask.** `list_commands` and `describe_command` change nothing and never ask. A
-  command that the rule rejects, an interactive command, a preset and an `Action` sent to `query_command` are refused before
-  any question, so the user never sees them. An allowance covers a command whichever of the two tools runs it.
-- **A command is asked once for each session.** An `AllowForSession` holds until the agent disconnects and covers every
-  later call for that command, with any arguments. Each session keeps its own allowances. An `AllowOnce` lets the calls
-  that waited for that question run when their arguments equal those the user saw, and is not remembered, so the
-  next call asks again. A script of `run_script` is asked once for each command call, because its question grants the
-  run that follows it.
-- **Concurrent calls share a question.** A call for a command that is already being asked waits for that answer, and the
-  callback runs once. The arguments the callback sees are those of the call that raised the question. A call with
-  other arguments that waited for an `AllowOnce` answer asks for itself, because the user did not see its arguments.
-- **A refusal holds the question back for a short time.** A `Refuse` ends the call as `Refused`, and the same command
-  in the same session answers `Refused` without a question until `RefusalCooldown` has passed, so an agent that
-  retries at once raises one dialog and not one for each call. The answer names the seconds that remain. Another
-  command and another session are asked as before, and `TimeSpan.Zero` turns the cooldown off.
-- **A missing answer, a fault and a canceled question are never remembered.** An answer that does not arrive within
-  `ApprovalTimeout` and a callback that throws end the call as `Refused`, and the next call for the command asks again.
+- **Only `run_command` and `query_command` ask.** `list_commands` and `describe_command` change nothing and
+  never ask. An allowance covers a command whichever of the two tools runs it.
+- **Refused calls never ask.** The bridge refuses a command that the rule rejects, an interactive command, a
+  preset, and an `Action` sent to `query_command` before any question, so the user never sees them.
+- **A command is asked once for each session.** An `AllowForSession` holds until the agent disconnects, covers
+  every later call for that command with any arguments, and each session keeps its own allowances.
+- **An `AllowOnce` answer is not remembered.** It lets the calls that waited for that question run when their
+  arguments equal those the user saw, so the next call asks again.
+- **A script asks for each command call.** A script of `run_script` is asked once for each command call,
+  because its question grants the run that follows it.
+- **Concurrent calls share a question.** A call for a command that is already being asked waits for that
+  answer, and the callback runs once.
+- **A question shows the arguments of its first call.** The arguments the callback sees are those of the call
+  that raised the question. A call with other arguments that waited for an `AllowOnce` answer asks for itself,
+  because the user did not see its arguments.
+- **A refusal holds the question back for a short time.** A `Refuse` ends the call as `Refused`, and the same
+  command in the same session answers `Refused` without a question until `RefusalCooldown` has passed. So an
+  agent that retries at once raises one dialog, not one for each call.
+- **The cooldown names the time left.** The answer names the seconds that remain. Another command and another
+  session are asked as before, and `TimeSpan.Zero` turns the cooldown off.
+- **A missing answer, a fault and a canceled question are never remembered.** An answer that does not arrive
+  within `ApprovalTimeout` and a callback that throws end the call as `Refused`, and the next call asks again.
   The text says so, and a thrown exception never reaches the agent.
-- **The wait is bounded even for a callback that ignores its token.** The token is canceled at the bound, when every call
-  that waits for the answer is canceled and when the session ends, so a dialog can close itself.
-- **The question comes before the turn of the actions.** A question nobody answers holds no other agent's action back.
-- **The server instructions name the policy**, the bound and the cooldown, so an agent waits for the user and does
-  not retry at once.
+- **The wait is bounded even for a callback that ignores its token.** The token is canceled at the bound, when
+  every call that waits for the answer is canceled and when the session ends, so a dialog can close itself.
+- **The question comes before the turn of the actions.** A question nobody answers holds no other agent's
+  action back.
+- **The server instructions name the policy.** They give the bound and the cooldown, so an agent waits for the
+  user and does not retry at once.
 
-The callback starts on the thread that runs the handlers of the runner (`CommandRunner.InvokeOnHandlerThreadAsync`),
-where a host shows its dialog; a runner without a dispatcher has it called on a bridge thread. It never runs twice
-at once, because the sessions share one turn. A question that arrives while a dialog is open waits for it for at
-most `ApprovalTimeout`, and then has the whole bound for its own answer. A dialog that ignores its token and closes
-late keeps the turn until it returns, so the user never sees two questions over each other. The callback shows
-`ClientName` as the claim of the client and never as proof of who asks: the client chooses it, and the bridge only
-cuts it to one short line.
+The callback starts on the thread that runs the handlers of the runner
+(`CommandRunner.InvokeOnHandlerThreadAsync`), where a host shows its dialog. A runner without a dispatcher has
+it called on a bridge thread. It never runs twice at once, because the sessions share one turn.
+
+A question that arrives while a dialog is open waits for it for at most `ApprovalTimeout`, and then has the
+whole bound for its own answer. A dialog that ignores its token and closes late keeps the turn until it
+returns, so the user never sees two questions over each other.
+
+The callback shows `ClientName` as the claim of the client, never as proof of who asks: the client chooses it,
+and the bridge only cuts it to one short line.
 
 ### Connecting an agent
 
@@ -177,9 +192,9 @@ args = ["--mcp-relay"]
   `dotnet`. An installed application names its installed path when it runs from elsewhere.
 - **`RelayArguments`** is `--mcp-relay` and must match the flag that the entry point checks. The list may be empty for
   a host that relays without a flag.
-- **`Shell`** is a `CommandMcpShellKind`, `Posix`, `PowerShell` or `CommandPrompt`, that picks the quoting of the
-  command lines. It defaults to PowerShell on Windows and a POSIX shell elsewhere, and a word is quoted only when the
-  shell would split it.
+- **`Shell`** takes a `CommandMcpShellKind` (`Posix`, `PowerShell` or `CommandPrompt`), which picks the
+  quoting of the command lines. It defaults to PowerShell on Windows and a POSIX shell elsewhere, and a word
+  is quoted only when the shell would split it.
 
 An agent may change its configuration format, so a client that rejects an entry sends the user to the documentation
 of the agent. Gemini CLI asks for a server name without an underscore, so a bridge name with `_` is a poor fit for it.
@@ -213,12 +228,14 @@ of the samples does, and take an optional version so an edit fails when the docu
   string and other private data out of the message of an exception it throws.
 - **What steers an agent.** An agent obeys what it reads, and a document, a command answer or a description can tell it
   to run something. A narrow reach is the defense, because a hostile text can ask only for what the rule exposes.
-- **What asks first.** With `ApproveAsync` set, the user answers for each command before the agent runs it for the first
-  time in a session, and a missing answer is never remembered while a refusal is remembered only for a short
-  cooldown ([Ask the user first](#ask-the-user-first)). The approval names a command and not a call, so it does not limit the
-  arguments, and a client name is a claim: an approval is as good as the dialog's text and the user reading it. A
-  command whose handler runs other commands through the runner, such as `editor.runCommand`, carries the approval to
-  each of them, so its handler limits the commands it runs ([the editor commands](CommandsAgentToolsGuide.md#the-editor-commands)).
+- **What asks first.** With `ApproveAsync` set, the user answers for each command before the agent runs it for
+  the first time in a session. A missing answer is never remembered, while a refusal is remembered only for a
+  short cooldown ([Ask the user first](#ask-the-user-first)).
+- **An approval names a command, not a call.** It does not limit the arguments, and a client name is a claim:
+  an approval is as good as the dialog's text and the user reading it.
+- **A command that runs commands carries the approval.** A command whose handler runs other commands through
+  the runner, such as `editor.runCommand`, carries the approval to each of them, so its handler limits the
+  commands it runs ([the editor commands](CommandsAgentToolsGuide.md#the-editor-commands)).
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
   machine cannot reach it. The pipe refuses other users, and on Windows an elevated host and an
   unelevated client of the same user do not reach each other. The bridge refuses interactive commands and presets.
