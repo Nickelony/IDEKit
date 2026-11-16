@@ -257,6 +257,66 @@ today, so an imported theme could color the whole application.
 Done when an imported theme colors the tree list, the tabs, the quick pick and the message box in both sample
 heads, and a test pins each mapped key.
 
+### EDITOR-237 - Resolve embedded and injected grammars from a set the host gives
+**Value 55 · M · feature · Nickelony.CodeKit.TextMate.Wpf/Avalonia**
+
+`TextMateGrammarReader` loads one grammar file and resolves no other scope, so a Markdown fence, an HTML script or style
+block and a template that embeds another language color only their own scopes, where Visual Studio Code colors the embedded
+language too. A host gives a set of grammars by scope name, and the registry resolves an included scope and an injection
+grammar through it.
+
+Done when a Markdown file with a fenced `lua` block and an HTML file with a `script` block color the embedded text in both
+sample heads, and a test pins the resolution of an included scope that the set lacks.
+
+### EDITOR-236 - Fall back from a semantic token to the TextMate scopes of its type
+**Value 50 · M · feature · Nickelony.CodeKit.Themes**
+
+A theme without `semanticTokenColors` leaves a semantic token unstyled, so the TextMate colors show through and a
+function that the server names reads like plain text. Visual Studio Code maps a token type to TextMate scopes with
+`semanticTokenScopes` and colors the token by the first scope the theme styles. `SemanticTokenStyleSet.Resolve` takes the
+same map and the token theme, and a host that builds no map takes the default one of the editor.
+
+Done when a theme with only `tokenColors` colors a function, a type and a parameter token in both sample heads, and a test
+pins the map and the order of the scopes.
+
+### EDITOR-238 - Show the target of a hyperlink on hover in rendered Markdown
+**Value 35 · S · feature · Nickelony.CodeKit.Markdown**
+
+A link whose text names one site can lead to another, and the rendered text shows only the label. A tooltip or a status
+text with the target on hover, the way a browser shows it, lets the person see where a link goes before they activate it,
+and the host can turn it off.
+
+Done when hovering a link in a hover popup and in a chat answer shows its target in both sample heads, and a test pins that
+a link with no openable target shows none.
+
+### THEMING-10 - Read `tokenColors` given as the path of a theme file
+**Value 30 · S · feature · Nickelony.CodeKit.Themes**
+
+`"tokenColors": "<path>"` ends the whole read with an issue and loses the editor colors with it, where Visual Studio Code
+loads the JSON theme file that the path names. The reader resolves the path against the folder of the file, as it does an
+`include`, and reports a path that cannot be read as an issue at the member.
+
+Done when a theme whose `tokenColors` is a path reads with the rules of the named file and a test pins a missing file and a
+cycle.
+
+### THEMING-12 - Raise `Changed` from the Avalonia `MotionPreference` when the Windows setting changes
+**Value 20 · S · feature · Nickelony.Toolkit.Theming.Avalonia**
+
+The WPF `MotionPreference` raises `Changed` when the person turns animations off in Windows, and the Avalonia one raises it
+only when the host sets its override, so a running animation keeps going until the host asks again.
+
+Done when changing the setting in Windows raises `Changed` once in the Avalonia sample head, and the two bindings expose
+the same members.
+
+### THEMING-11 - Read a `.tmTheme` property list as a token theme
+**Value 20 · M · feature · Nickelony.CodeKit.Themes**
+
+Visual Studio Code loads a `.tmTheme` file as a token theme, and many themes ship only in that form. The reader parses the
+property list into the same token rules as `tokenColors`, so such a theme imports as a `ColorTheme` with the default editor
+colors of its kind, and a path in `tokenColors` can name one.
+
+Done when a `.tmTheme` file imports with its rules in both sample heads and a test pins its scope selectors and font styles.
+
 ### EDITOR-234 - Mark letters that imitate Latin letters
 **Value 55 · M · feature · Nickelony.CodeKit.Editor**
 

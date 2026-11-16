@@ -9,12 +9,12 @@ namespace Nickelony.Toolkit.Theming;
 /// </summary>
 /// <typeparam name="TTheme">The reference theme type carried by the catalog.</typeparam>
 /// <remarks>
-/// <see langword="null"/> themes and themes with blank names are skipped. The default selection
-/// is a theme name or alias, and the matching theme comes first; a selection that matches no theme,
-/// such as a blank one, leaves the first ordered theme in front. The rest are ordered
-/// by name with an ordinal, case-insensitive comparison, so a host that shows the names must re-sort
-/// them with a display comparer. A duplicate lookup name resolves to the first ordered theme, and duplicate themes
-/// are kept rather than rejected. The immutable catalog is safe to read from any thread.
+/// <see langword="null"/> themes
+/// and themes with a blank or <see langword="null"/> name are skipped. The default selection is a theme name or alias,
+/// and the matching theme comes first; a selection that matches no theme, such as a blank one, leaves the first ordered
+/// theme in front. The rest are ordered by name with an ordinal, case-insensitive comparison, so a host that shows
+/// the names must re-sort them with a display comparer. A duplicate lookup name resolves to the first ordered theme,
+/// and duplicate themes are kept rather than rejected. The immutable catalog is safe to read from any thread.
 /// </remarks>
 public sealed class ThemeCatalog<TTheme>
 	where TTheme : class
@@ -49,7 +49,7 @@ public sealed class ThemeCatalog<TTheme>
 			// Names and aliases are normalized at capture: the ordering, default selection, and lookup
 			// index all consume the same trimmed values, so a stray space cannot create a theme that is
 			// unreachable through its own name.
-			string name = hooks.GetName(theme).Trim();
+			string name = (hooks.GetName(theme) ?? string.Empty).Trim();
 
 			if (string.IsNullOrWhiteSpace(name))
 				continue;

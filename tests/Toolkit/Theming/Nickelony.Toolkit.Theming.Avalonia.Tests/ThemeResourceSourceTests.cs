@@ -125,10 +125,67 @@ public sealed class ThemeResourceSourceTests
 	private static WeakReference CreateDroppedSource(Border owner) => new(new ThemeResourceSource<IBrush>(owner, Key, s_fallback));
 
 	[TestMethod]
+	public void TheSubscription_AfterTheSourceWasCollected_EndsAtTheNextChangeOfTheResource()
+	{
+		var resource = new RecordingObservable();
+
+		WeakReference dropped = CreateDroppedSource(resource);
+
+		GC.Collect();
+		GC.WaitForPendingFinalizers();
+		GC.Collect();
+
+		Assert.IsFalse(dropped.IsAlive);
+		Assert.IsFalse(resource.IsDisposed, "Nothing has told the subscription that the source is gone.");
+
+		resource.Push(Brushes.Blue);
+
+		Assert.IsTrue(resource.IsDisposed, "The change that finds no source ends the subscription.");
+	}
+
+	[TestMethod]
+	public void TheSubscription_WhileTheSourceLives_StaysAndDeliversTheChange()
+	{
+		var resource = new RecordingObservable();
+		var source = new ThemeResourceSource<IBrush>(resource, s_fallback);
+
+		resource.Push(Brushes.Blue);
+
+		Assert.AreSame(Brushes.Blue, source.Value);
+		Assert.IsFalse(resource.IsDisposed);
+
+		GC.KeepAlive(source);
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference CreateDroppedSource(RecordingObservable resource) => new(new ThemeResourceSource<IBrush>(resource, s_fallback));
+
+	[TestMethod]
 	public void Constructor_WithANullOwnerOrKey_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new ThemeResourceSource<IBrush>(null!, Key, s_fallback));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new ThemeResourceSource<IBrush>(new Border(), null!, s_fallback));
+	}
+
+	// Stands for the resource of an element: it records the observer of the source and whether the subscription ended.
+	private sealed class RecordingObservable : IObservable<object?>
+	{
+		private IObserver<object?>? _observer;
+
+		public bool IsDisposed { get; private set; }
+
+		public void Push(object? value) => _observer!.OnNext(value);
+
+		public IDisposable Subscribe(IObserver<object?> observer)
+		{
+			_observer = observer;
+			return new Subscription(this);
+		}
+
+		private sealed class Subscription(RecordingObservable owner) : IDisposable
+		{
+			public void Dispose() => owner.IsDisposed = true;
+		}
 	}
 
 	// Puts one key in the resources of the application, as a host's override does, and removes it again.

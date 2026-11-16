@@ -19,8 +19,8 @@ namespace Nickelony.Toolkit.Theming.Avalonia;
 /// <para>
 /// <see cref="Value"/> is the fallback while no resource answers the key or the resource has another type,
 /// which covers the time before the owner is attached to a visual root and a host that never included a theme.
-/// The element reaches the source weakly, so a source that nothing references is collected and needs no cleanup.
-/// The source must be used on the UI thread.
+/// The element reaches the source weakly, so a source that nothing references is collected, and its subscription ends
+/// at the next change of the resource after that. The source must be used on the UI thread.
 /// </para>
 /// </remarks>
 public sealed class ThemeResourceSource<T>
@@ -35,9 +35,12 @@ public sealed class ThemeResourceSource<T>
 	/// <paramref name="owner"/>, <paramref name="key"/> or <paramref name="fallback"/> is <see langword="null"/>.
 	/// </exception>
 	public ThemeResourceSource(Control owner, string key, T fallback)
+		: this(Observe(owner, key), fallback) { }
+
+	// The seam of the constructor: the stream of values that the resource takes, which a test replaces.
+	internal ThemeResourceSource(IObservable<object?> resource, T fallback)
 	{
-		ArgumentNullException.ThrowIfNull(owner);
-		ArgumentNullException.ThrowIfNull(key);
+		ArgumentNullException.ThrowIfNull(resource);
 
 		if (fallback is null)
 			throw new ArgumentNullException(nameof(fallback));
@@ -48,15 +51,17 @@ public sealed class ThemeResourceSource<T>
 		// The observable lives as long as the owner, so the callback reaches the source weakly and a source that nothing references is released.
 		var weak = new WeakReference<ThemeResourceSource<T>>(this);
 
-		_ = owner
-			.GetResourceObservable(key)
-			.Subscribe(
-				new AnonymousObserver<object?>(value =>
-				{
-					if (weak.TryGetTarget(out ThemeResourceSource<T>? target))
-						target.Accept(value);
-				})
-			);
+		IDisposable? subscription = null;
+
+		subscription = resource.Subscribe(
+			new AnonymousObserver<object?>(value =>
+			{
+				if (weak.TryGetTarget(out ThemeResourceSource<T>? target))
+					target.Accept(value);
+				else
+					subscription?.Dispose();
+			})
+		);
 	}
 
 	/// <summary>
@@ -66,6 +71,14 @@ public sealed class ThemeResourceSource<T>
 
 	/// <summary>The resolved resource, or the fallback while no resource answers.</summary>
 	public T Value { get; private set; }
+
+	private static IObservable<object?> Observe(Control owner, string key)
+	{
+		ArgumentNullException.ThrowIfNull(owner);
+		ArgumentNullException.ThrowIfNull(key);
+
+		return owner.GetResourceObservable(key);
+	}
 
 	// Avalonia reports UnsetValue before the owner is attached and the value on attach, so UnsetValue is no answer.
 	private void Accept(object? resolved)

@@ -26,6 +26,13 @@ public sealed class ThemeCatalogTests
 	}
 
 	[TestMethod]
+	public void Constructor_AThemeWhoseNameIsNull_IsSkippedLikeAThemeWithABlankName()
+	{
+		ThemeCatalog<TestTheme> catalog = CreateCatalog([new TestTheme(null!), Theme("  "), Theme("Alpha")], "Alpha");
+		Assert.AreSequenceEqual(["Alpha"], [.. catalog.Themes.Select(static theme => theme.Name)]);
+	}
+
+	[TestMethod]
 	public void Constructor_NullThemesCollection_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
