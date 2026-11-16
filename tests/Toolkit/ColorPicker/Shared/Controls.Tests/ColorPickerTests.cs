@@ -405,7 +405,7 @@ public sealed class ColorPickerTests
 	[TestMethod]
 	public void Enter_InTheSquareAndTheSlidersCommits_AndEscapeAnywhereCancels()
 	{
-		var picker = new ColorPicker { Color = s_blue };
+		var picker = new ColorPicker { Color = s_blue, IsInPopup = true };
 
 		int commits = 0;
 		int cancels = 0;
@@ -422,6 +422,49 @@ public sealed class ColorPickerTests
 
 		Assert.AreEqual(2, commits);
 		Assert.AreEqual(2, cancels);
+	}
+
+	[TestMethod]
+	public void AnInlinePickerWithNoChange_LeavesEnterAndEscapeToTheDialogAroundIt()
+	{
+		var picker = new ColorPicker { Color = s_blue };
+
+		int commits = 0;
+		int cancels = 0;
+
+		picker.ColorCommitted += (_, _) => commits++;
+		picker.ColorCanceled += (_, _) => cancels++;
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		Assert.IsFalse(picker.HandleKeyInput(Key.Enter, isControlHeld: false, picker.SquarePart));
+		Assert.IsFalse(picker.HandleKeyInput(Key.Escape, isControlHeld: false, picker.HexFieldPart));
+		Assert.AreEqual(0, commits);
+		Assert.AreEqual(0, cancels);
+	}
+
+	[TestMethod]
+	public void AnInlinePickerWithAChange_TakesEnterAndEscapeUntilTheEditEnds()
+	{
+		var picker = new ColorPicker { Color = s_blue };
+
+		int commits = 0;
+
+		picker.ColorCommitted += (_, _) => commits++;
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		picker.HexFieldPart!.Text = "#00FF00";
+
+		Assert.IsTrue(picker.ApplyField(picker.HexFieldPart));
+		Assert.IsTrue(picker.HandleKeyInput(Key.Escape, isControlHeld: false, picker.SquarePart), "A live color that differs from the committed one is an edit.");
+		Assert.AreEqual(s_blue, picker.LiveColor);
+		Assert.IsFalse(picker.HandleKeyInput(Key.Escape, isControlHeld: false, picker.SquarePart), "The cancel restored the color, so nothing is left to end.");
+
+		picker.HexFieldPart.Text = "#0000";
+
+		Assert.IsTrue(picker.HandleKeyInput(Key.Escape, isControlHeld: false, picker.HexFieldPart), "Text that no refresh wrote is an edit.");
+		Assert.AreEqual(0, commits);
 	}
 
 	[TestMethod]

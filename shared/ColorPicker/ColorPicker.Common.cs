@@ -63,6 +63,7 @@ public sealed partial class ColorPicker
 	internal const string CancelPartName = "PART_Cancel";
 
 	private readonly List<IDisposable> _partSubscriptions = [];
+	private readonly Dictionary<TextBox, string> _shownTexts = [];
 
 	private CheckerboardSource? _checkerboard;
 	private HsvColor _live = new(Hue: 0.0, Saturation: 0.0, Value: 0.0);
@@ -220,6 +221,7 @@ public sealed partial class ColorPicker
 			subscription.Dispose();
 
 		_partSubscriptions.Clear();
+		_shownTexts.Clear();
 
 		SquarePart = find(SquarePartName) as ColorSquare;
 		HueSliderPart = find(HueSliderPartName) as ColorSlider;
@@ -377,13 +379,28 @@ public sealed partial class ColorPicker
 		e.Handled = true;
 	}
 
+	/// <summary>Whether a popup shows the picker, so Enter and Escape always end the edit.</summary>
+	internal bool IsInPopup { get; set; }
+
+	/// <summary>
+	/// Whether a person changed something that Enter would commit: a live value, or the text of a field.
+	/// </summary>
+	private bool HasPendingEdit =>
+		LiveColor != Color || LiveIntensity != Intensity || _shownTexts.Any(shown => shown.Key.Text != shown.Value);
+
 	/// <summary>Treats Enter and Escape in the picker as the end of the edit.</summary>
 	/// <param name="key">The key that was pressed.</param>
 	/// <param name="isControlHeld">Whether Ctrl was held.</param>
 	/// <param name="source">The element that holds the focus.</param>
-	/// <returns><see langword="true"/> when the picker took the key, so the event is handled.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the picker took the key, so the event is handled; a picker outside a popup
+	/// that holds no change leaves both keys to the host.
+	/// </returns>
 	internal bool HandleKeyInput(Key key, bool isControlHeld, object? source)
 	{
+		if (!IsInPopup && !HasPendingEdit)
+			return false;
+
 		if (key == Key.Escape)
 		{
 			Cancel();
@@ -507,12 +524,14 @@ public sealed partial class ColorPicker
 		SetFieldText(IntensityFieldPart, LiveIntensity.ToString("0.##", CultureInfo.CurrentCulture));
 	}
 
-	private static void SetFieldText(TextBox? field, string text)
+	private void SetFieldText(TextBox? field, string text)
 	{
 		if (field is null)
 			return;
 
 		field.Text = text;
+		_shownTexts[field] = text;
+
 		ColorPickerSeam.SetInvalid(field, false);
 	}
 

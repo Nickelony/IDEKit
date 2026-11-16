@@ -128,6 +128,9 @@ The host reads the committed color and listens to the other two events:
   A double click on a swatch commits it, because the choice is final there.
 - **A field applies on Enter and on losing the focus.** A text that does not parse keeps the field in its error
   state and leaves the live color alone, and Escape restores the text of the committed color.
+- **A picker outside a popup takes Enter and Escape only while it holds an edit.** An edit is a live color or intensity
+  that differs from the committed one, or a field text that no refresh wrote. With none, both keys reach the host, so the
+  default and cancel buttons of a dialog around the picker work. In a popup the keys always end the edit.
 - **A committed color is pushed to the recent list.** The list is a `ColorPalette` that the picker owns and the host
   reads and fills, so the recent colors survive a restart. It keeps a bounded number of colors, newest first.
 - **The host sets `Color` to open the picker on a color.** The assignment resets the live color and keeps the hue of

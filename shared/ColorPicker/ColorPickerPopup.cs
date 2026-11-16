@@ -91,10 +91,10 @@ public sealed class ColorPickerPopup : IDisposable
 		_isEnding = false;
 		_focusBeforeOpen = ColorPickerSeam.GetFocusedElement(_target);
 
+		Picker.IsInPopup = true;
+
 		ColorPickerSeam.Place(Popup, anchor);
-
 		Popup.IsOpen = true;
-
 		ColorPickerSeam.FocusLater(Picker);
 	}
 
@@ -153,6 +153,8 @@ public sealed class ColorPickerPopup : IDisposable
 		// The event of a close can come after the popup opened again, and it belongs to the close that came before.
 		if (Popup.IsOpen)
 			return;
+
+		Picker.IsInPopup = false;
 
 		// A popup that closes with no answer was dismissed by a click outside or a loss of the window focus, which commits.
 		if (!_isEnding)
