@@ -5,28 +5,38 @@ namespace Nickelony.Lsp.Provider;
 /// and reports dropped batches.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// This is an internal helper of the provider composition: the workspace change dispatcher builds its forwarding on it.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Buffered changes are replayed only when the caller invokes <see cref="ReplayBufferedAsync"/>;
 /// <see cref="DispatchAsync"/> never drains the buffered set, so a caller that wants guaranteed ordering must replay
 /// the buffered changes before forwarding new ones. A batch that fails a dispatch attempt stays ahead of changes
 /// that were buffered while the attempt was in flight, so a re-buffered delete cannot cancel against a newer create
 /// for the same path.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Disposal drops undelivered state: an incoming change set is discarded instead of being buffered or forwarded,
 /// and buffered changes are not replayed. It stops admitting operations first, and releases the forwarding
 /// gate only after the last operation in flight has left, so a late operation never observes a disposed gate.
 /// It does not wait for those operations, so a callback that an operation invokes may dispose the forwarder:
 /// the release then follows the exit of that operation.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// With an overflow hook, the buffer holds at most <see cref="DefaultMaxBufferedPaths"/> distinct paths. Past the limit
 /// it hands every buffered change to the hook and empties, so a prolonged outage costs one rescan of the roots
 /// that own the paths instead of a buffer that grows with every changed path.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class WorkspaceChangeForwarder : IDisposable
 {
@@ -42,10 +52,11 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	private readonly Action<IReadOnlyList<FileChange>>? _reportOverflow;
 	private readonly int _maxBufferedPaths;
 
-	// Buffered changes use the shared two-coalescer component: the replay buffer holds batches that failed a
-	// dispatch attempt (they keep their original order and stay ahead of changes that arrived while the attempt was
-	// in flight), and the pending buffer holds changes buffered while forwarding was not allowed. Keeping them apart
-	// prevents a re-buffered delete from canceling against a newer create for the same path.
+	// Buffered changes use the shared two-coalescer component: the replay buffer holds batches that failed a dispatch
+	// attempt (they keep their original order and stay ahead of changes that arrived while the attempt was in flight), and
+	// the pending buffer holds changes buffered while forwarding was not allowed.
+
+	// Keeping them apart prevents a re-buffered delete from canceling against a newer create for the same path.
 	private readonly FileChangeBuffer _bufferedChanges;
 	private readonly SemaphoreSlim _forwardingGate = new(1, 1);
 
@@ -157,23 +168,31 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	/// <see langword="true"/> when the batch was forwarded immediately; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// The change set is buffered when the startup callback reports no usable
 	/// connection or throws, or when a recoverable live connection failure occurs. A startup throw is a connection gap:
 	/// it must not escape into the watcher that dispatched the batch, and the changes must not be lost.
 	/// When forwarding is not currently allowed, the change set is ignored. A change set that arrives after disposal
 	/// was requested is dropped.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A cancellation of the caller's token buffers the batch while the owner is alive and rethrows, whether it ends
 	/// the connection start, the wait for the forwarding gate or the send.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A recoverable failure re-buffers the whole batch, so a notification that was already delivered
 	/// before the failure can be delivered again by a later replay. The batches this helper forwards are idempotent
 	/// notification sets and the forwarding callback reports no per-notification progress, so the replay unit stays
 	/// the whole batch.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	internal async Task<bool> DispatchAsync(
 		IReadOnlyList<FileChange> changes,

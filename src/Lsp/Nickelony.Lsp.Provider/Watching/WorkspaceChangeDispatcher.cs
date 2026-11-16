@@ -121,22 +121,30 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// Forwards a coalesced batch of already-normalized external workspace changes to the language server.
 	/// </summary>
 	/// <remarks>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// Batch entries are already normalized local paths: the workspace watcher and the snapshot tracker normalize
 	/// every path before queuing it, so the batch is not re-normalized here.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A path is forwarded when its owning supervisor is the delivering supervisor (longest prefix wins
 	/// when roots nest), so overlapping watchers produce one notification: the outer root's watcher observes a nested
 	/// root's subtree too, but the nested root's own watcher is the single forwarder for its paths.
-	/// </para>
-	/// <para>
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A non-owned path is still forwarded and tracked while the owning supervisor's
 	/// workspace file watcher is inactive - not started yet, or being recovered - so a root that is temporarily
 	/// unwatched stays covered by the delivering watcher instead of losing its changes. Once the owning supervisor's
 	/// watcher is active again, its recovery reconciliation owns the missed-change detection. A path outside every root
 	/// is forwarded as delivered.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	internal async Task DispatchWorkspaceChangesAsync(
 		FileWatchSupervisor deliveringSupervisor,
@@ -422,8 +430,8 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	private void HandleNegotiatedCapabilitiesChanged(object? sender, EventArgs e) => SyncRegisteredWatching(startAdded: true);
 
 	/// <summary>
-	/// Starts the watch of each folder that the registered watchers need and the profile does not watch,
-	/// and disposes the watch of a folder that no registered watcher needs any more.
+	/// Starts the watch of each folder that a registered watcher needs and the profile does not watch,
+	/// and disposes the watch of a folder that no watcher needs.
 	/// </summary>
 	/// <param name="startAdded">
 	/// Whether a watch that joins starts in the background when the roots already started; a caller that starts

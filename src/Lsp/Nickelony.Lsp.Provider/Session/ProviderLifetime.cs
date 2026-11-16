@@ -6,25 +6,40 @@ namespace Nickelony.Lsp.Provider;
 /// Claims a provider's one teardown, tells its collaborators that disposal has begun, and releases the callers
 /// that wait for the teardown.
 /// </summary>
-/// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The first disposal caller claims the teardown with <see cref="TryBegin"/>. A later caller
 /// waits on <see cref="Completed"/> instead of returning while the teardown continues, so a returned dispose call means
 /// disposal finished.
-/// </para>
-/// <para>
-/// <see cref="Signal"/> cancels <see cref="Token"/>, and <see cref="IsDisposed"/> reads that token,
-/// so a collaborator that observes one observes the other. A callback registered on the token
-/// that throws is logged and does not escape <see cref="Signal"/>, so the teardown that follows still runs.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="Signal"/> cancels <see cref="Token"/>, and <see cref="IsDisposed"/> reads that token, so a collaborator
+/// that observes one observes the other.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A callback registered on the token that throws is logged and does not escape <see cref="Signal"/>, so the teardown
+/// that follows still runs.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The token source is never disposed on purpose: linking a request token against the token of a disposed source throws
 /// <see cref="ObjectDisposedException"/> where the documented disposal fallback should surface instead.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <c>ClientLifetime</c> of the Client package claims a disposal the same way, and the two
 /// stay separate copies on purpose. They differ in who runs the teardown: <c>ClientLifetime</c> runs it and releases
 /// its token source afterwards, whereas this type leaves the teardown to its caller and never disposes its source.
-/// </para>
-/// </remarks>
+/// </description>
+/// </item>
+/// </list>
 [SuppressMessage(
 	"Design",
 	"CA1001:Types that own disposable fields should be disposable",

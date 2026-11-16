@@ -4,24 +4,35 @@ namespace Nickelony.Lsp.Provider;
 /// Counts the consecutive request timeouts of the newest connection generation and decides when a timeout-driven
 /// restart is due.
 /// </summary>
-/// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A settlement from a superseded connection generation is ignored: only a generation at least as new as the tracked
 /// one may clear the streak and the once-per-generation restart latch. A late success from a replaced connection
 /// cannot mask consecutive timeouts on the active one.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A timeout on a newer generation than the tracked one starts a streak for that generation, and a timeout on an older
 /// one is ignored. A restart is due once per generation, when the streak reaches the threshold; a zero threshold
 /// disables the restart.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Timeouts of requests that waited together count as one. A timeout whose request started before the last
-/// counted timeout is not counted, so the requests that one document change sends at once, such as a diagnostics
-/// pull and a semantic tokens request, add one to the streak when a slow server answers neither. A server that answers
-/// nothing still reaches the threshold, because each later request starts after the last counted timeout.
-/// </para>
-/// </remarks>
+/// counted timeout is not counted, so the requests that one document change sends at once, such as a diagnostics pull
+/// and a semantic tokens request, add one to the streak when a slow server answers neither.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A server that answers nothing still reaches the threshold, because each later request starts after the last
+/// counted timeout.
+/// </description>
+/// </item>
+/// </list>
 internal sealed class RequestTimeoutCounter
 {
 	private readonly object _syncRoot = new();
