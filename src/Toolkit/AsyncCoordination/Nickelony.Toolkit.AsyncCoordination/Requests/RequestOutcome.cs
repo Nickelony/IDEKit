@@ -30,9 +30,11 @@ public enum RequestOutcome
 	Canceled = 2,
 
 	/// <summary>
-	/// The request was replaced by a newer request or an owner invalidation before its result could be published;
-	/// its compute delegate may have been canceled first or may never have started.
+	/// The request was replaced by a newer request or an owner invalidation before its result could be published.
 	/// </summary>
+	/// <remarks>
+	/// Its compute delegate may have been canceled first or may never have started.
+	/// </remarks>
 	Superseded = 3,
 
 	/// <summary>

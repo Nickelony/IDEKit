@@ -18,11 +18,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Teardown;
 /// </para>
 /// <para>
 /// A stop waits for every in-flight operation, so a stop requested from inside one of them can never complete.
-/// <see cref="Admit"/> marks the asynchronous flow of the operation, and <see cref="TryStop"/> throws for a caller
-/// whose flow carries the mark of an operation still in flight. The mark reaches everything the operation starts,
-/// a <see cref="Task.Run(Action)"/> included, and everything that runs on a thread while the marked
-/// code is on its stack. A stop requested after the operation completed is not affected. An owner that hands work
-/// to a dispatcher that may not flow the execution context wraps it with <see cref="Carry"/>.
+/// How the flow of an operation carries that rule is described at <see cref="Admit"/>.
 /// </para>
 /// </remarks>
 public sealed class StopGate<TOperation>
@@ -85,6 +81,16 @@ public sealed class StopGate<TOperation>
 	/// <para>
 	/// The mark stays in the flow that continues the caller's asynchronous method. It does not reach the caller
 	/// of that method.
+	/// </para>
+	/// <para>
+	/// <see cref="TryStop"/> throws for a caller whose flow carries the mark of an operation
+	/// still in flight. The mark reaches everything the operation starts, a <see cref="Task.Run(Action)"/> included,
+	/// and everything that runs on a thread while the marked code is on its stack. A stop requested after the operation
+	/// completed is not affected.
+	/// </para>
+	/// <para>
+	/// An owner that hands work to a dispatcher that may not flow the execution context wraps
+	/// it with <see cref="Carry"/>.
 	/// </para>
 	/// </remarks>
 	public void Admit(TOperation operation, object owner)

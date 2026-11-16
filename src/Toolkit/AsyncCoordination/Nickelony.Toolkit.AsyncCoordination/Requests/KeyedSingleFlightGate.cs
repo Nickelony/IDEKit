@@ -9,20 +9,18 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// <typeparam name="TResult">The result of the work.</typeparam>
 /// <remarks>
 /// <para>
-/// A caller that asks for a key while its work runs joins the flight and awaits the same task, so a download that three
-/// views start at once downloads once. A caller that asks after the work ended starts it again, because the gate keeps
+/// A caller that asks for a key while its work runs joins the flight and awaits the same task, so three views
+/// that start one download share it. A caller that asks after the work ended starts it again, because the gate keeps
 /// no result.
 /// </para>
 /// <para>
-/// A caller that stops waiting, because its token was canceled, leaves the flight and the work
-/// goes on for the callers that remain. The work is canceled, through the token it receives, only when the last
-/// caller has left, and the next caller then starts it afresh. A caller that asks with a token that is already canceled
-/// starts nothing.
+/// A caller whose token is canceled leaves the flight, and the work goes on for the callers that remain.
+/// The work is canceled, through the token it receives, only when the last caller has left, and the next caller
+/// starts it afresh. A caller that asks with a canceled token starts nothing.
 /// </para>
 /// <para>
 /// The first caller starts the work on its own thread, up to the first <see langword="await"/> of the work.
-/// The work receives a token of its own, never a token of a caller, because a caller that cancels must not cancel
-/// the work of the others.
+/// The work receives a token of its own, never a caller's, so no caller cancels the work of the others.
 /// </para>
 /// </remarks>
 public sealed class KeyedSingleFlightGate<TKey, TResult>

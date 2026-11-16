@@ -17,12 +17,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// An exception of an <see cref="Invoke(Action)"/> callback reaches its caller instead.
 /// </para>
 /// <para>
-/// <see cref="Dispose"/> stops
-/// the thread after it ran the work that was queued before the call. From then on <see cref="Post"/>
-/// and <see cref="Schedule"/> drop the callback without a fault, <see cref="InvokeAsync"/> returns a canceled task
-/// and <see cref="Invoke"/> throws <see cref="OperationCanceledException"/>, as <see cref="IUiDispatcher"/> allows.
-/// A scheduled callback whose delay ends after the disposal is dropped the same way, and so is the continuation
-/// of an <see langword="await"/> that completes after the disposal, so the rest of that method never runs.
+/// After <see cref="Dispose"/>, the dispatcher refuses work as <see cref="Dispose"/> describes.
 /// </para>
 /// </remarks>
 public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
@@ -122,9 +117,18 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 	/// Stops the thread after it ran the work that was queued before the call, and waits for it to end.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The call is idempotent. Called on the dispatcher thread by a callback, it stops the thread
 	/// without waiting for itself, and the callback returns first. The wait for another thread ends after five seconds,
 	/// so work that never returns does not hang the caller.
+	/// </para>
+	/// <para>
+	/// From then on, <see cref="Post"/> and <see cref="Schedule"/>
+	/// drop the callback without a fault, <see cref="InvokeAsync"/> returns a canceled task,
+	/// and <see cref="Invoke"/> throws <see cref="OperationCanceledException"/>, as <see cref="IUiDispatcher"/> allows.
+	/// A scheduled callback whose delay ends after the disposal is dropped the same way, and so is the continuation
+	/// of an <see langword="await"/> that completes after the disposal, so the rest of that method never runs.
+	/// </para>
 	/// </remarks>
 	public void Dispose()
 	{
@@ -150,10 +154,9 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 		}
 	}
 
-	// Adding after CompleteAdding throws InvalidOperationException, and adding after the queue is disposed throws ObjectDisposedException, which
-	// derives from it. The dispatcher reads either as a thread that is shutting down, so it posts through a context that lets the exception out.
-	// An await captures the context the thread runs under, and the runtime rethrows a fault of a continuation's post on the thread pool, which ends
-	// the process, so that context drops the continuation instead.
+	// Adding after CompleteAdding throws InvalidOperationException, and so does adding after the disposal, as ObjectDisposedException derives
+	// from it. The dispatcher's own context lets that exception out, so the dispatcher drops the callback. An await's context drops the
+	// continuation instead, because the runtime rethrows a fault of a continuation's post on the thread pool, which ends the process.
 	private sealed class QueueSynchronizationContext(DedicatedThreadDispatcher owner, bool dropsAfterDisposal) : SynchronizationContext
 	{
 		public override void Post(SendOrPostCallback d, object? state)

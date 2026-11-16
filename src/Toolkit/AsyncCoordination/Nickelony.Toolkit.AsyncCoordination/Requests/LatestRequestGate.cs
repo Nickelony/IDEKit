@@ -64,10 +64,13 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Mints the request identifier and its cancellation source, installs the source
-	/// as the current one, and hands the superseded source to the caller, all inside one critical section,
-	/// so the identifier rule, the supersede, and the new request's token are never observed half-applied.
+	/// Mints the request identifier and its source, installs the source as the current one, and hands the superseded
+	/// source to the caller, all inside one critical section.
 	/// </summary>
+	/// <remarks>
+	/// The critical section keeps the identifier rule, the supersede and the new request's token
+	/// from being observed half-applied.
+	/// </remarks>
 	private AdmitResult CreateAdmission()
 	{
 		var requestCancellation = new CancellationTokenSource();
@@ -138,10 +141,10 @@ public sealed class LatestRequestGate
 
 	/// <summary>Invalidates all outstanding requests after the supplied predicate accepted the invalidation.</summary>
 	/// <param name="canInvalidate">
-	/// Runs synchronously under the gate lock, so the decision is atomic with the invalidation;
-	/// it must be side-effect-free and must not call back into the gate. When it returns <see langword="false"/>,
-	/// nothing is invalidated and any outstanding request keeps its state; a request admitted after an accepted
-	/// invalidation is not affected by it.
+	/// Runs under the gate lock, so the decision is atomic with the invalidation; it must be side-effect-free
+	/// and must not call back into the gate. When it returns <see langword="false"/>, nothing is invalidated
+	/// and any outstanding request keeps its state; a request admitted after an accepted invalidation is not affected
+	/// by it.
 	/// </param>
 	internal void InvalidateIf(Func<bool> canInvalidate) => InvalidateCore(canInvalidate);
 
@@ -283,9 +286,9 @@ public sealed class LatestRequestGate
 	/// <typeparam name="TState">The type of the host-supplied request state.</typeparam>
 	/// <typeparam name="TResult">The type of the computed result.</typeparam>
 	/// <param name="canAdmit">
-	/// Runs synchronously under the gate lock, so the admission decision is atomic with the supersede;
-	/// it must be side-effect-free and must not call back into the gate. When it returns <see langword="false"/>,
-	/// no delegate runs, nothing is superseded or canceled, and any outstanding request keeps its state.
+	/// Runs under the gate lock, so the admission decision is atomic with the supersede; it must be side-effect-free
+	/// and must not call back into the gate. When it returns <see langword="false"/>, no delegate runs,
+	/// nothing is superseded or canceled, and any outstanding request keeps its state.
 	/// </param>
 	/// <param name="state">The state captured for this request.</param>
 	/// <param name="computeAsync">
@@ -413,12 +416,9 @@ public sealed class LatestRequestGate
 		}
 		finally
 		{
-			// The run's sources belong to the run, so both are released when the run completes: the
-			// linked source registers on the caller token, and the run's own source backs the token the
-			// compute delegate received. A host-driven request's source belongs to the gate and is never disposed,
-			// because its handle exposes only the token. The field is cleared before the source is disposed, so a cancel
-			// that arrives afterwards finds nothing to cancel; one that captured the source immediately before this cleanup
-			// absorbs the disposal race.
+			// Both sources belong to the run and are released here. The linked source registers on the caller's token, and the run's own
+			// source backs the delegate's token. A host-driven source is never disposed: its handle exposes only the token. The field is
+			// cleared first, so a later cancel finds nothing, and a cancel that captured it just before absorbs the race.
 			linkedCancellation?.Dispose();
 
 			lock (_sync)
@@ -450,13 +450,11 @@ public sealed class LatestRequestGate
 			return requestId == _latestRequestId;
 	}
 
-	/// <summary>
-	/// Decides whether a run failure still belongs to its run: a failure callback was supplied,
-	/// the failure is not a cancellation, no newer request or invalidation replaced the run, and the run's token
-	/// was not canceled.
-	/// </summary>
+	/// <summary>Decides whether a run failure still belongs to its run.</summary>
 	/// <remarks>
 	/// It runs as an exception filter, so a failure that is not reportable unwinds without entering a catch block.
+	/// A failure belongs to its run when a failure callback was supplied, the failure is not a cancellation,
+	/// no newer request or invalidation replaced the run, and the run's token was not canceled.
 	/// </remarks>
 	private bool ShouldReportFailure(Action<Exception>? onFailure, Exception exception, long requestId, CancellationToken cancellationToken)
 	{

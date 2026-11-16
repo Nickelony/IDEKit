@@ -61,8 +61,8 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
 - **`SynchronizationContextDispatcher` refuses a thread with no context** or with only the base
   `SynchronizationContext` type, which posts to the thread pool.
 - **`DedicatedThreadDispatcher` owns a thread for a host that has none to marshal to.** A console host or a test
-  creates it, passes it to the component that wants an `IUiDispatcher`, and disposes it to stop the thread, which first
-  runs the work queued before the call and then rejects later work as `IUiDispatcher` allows.
+  creates it, passes it to the component that wants an `IUiDispatcher`, and disposes it to stop the thread after the
+  work queued before the call runs.
 - **A WPF or Avalonia host takes its dispatcher from an adapter package.** It takes `UiDispatcher` from
   `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, and any other host
   implements `IUiDispatcher` over its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.

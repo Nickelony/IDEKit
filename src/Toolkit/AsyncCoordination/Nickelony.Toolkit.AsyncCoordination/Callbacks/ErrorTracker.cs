@@ -8,20 +8,12 @@ namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 /// </summary>
 /// <remarks>
 /// <para>
-/// An exception that escapes a handler, a timer or a task nobody awaits
-/// is reported to the tracker, which keeps the first report of each error and counts the ones that follow, so a loop
-/// that fails a hundred times a second fills one entry and not the list. Two reports are the same error when the whole
-/// text of their exceptions is, which includes the stack trace. The list holds a bounded number of different errors,
-/// and an error past the bound is only counted.
+/// An exception that escapes a handler, a timer or a task nobody awaits is reported to the tracker. It keeps the first
+/// report of each error and counts the ones that follow, so a loop that fails a hundred times a second fills one entry.
+/// Two reports are the same error when the whole text of their exceptions, stack trace included, is the same.
 /// </para>
 /// <para>
-/// A host wires the tracker to the places
-/// where an exception ends: <see cref="Report"/> is an <see cref="Action{T}"/> of an exception, so it fits
-/// the <c>reportFault</c> parameter of <see cref="CallbackContainment"/> and <see cref="TaskFaultObserver"/>,
-/// and a handler of <c>TaskScheduler.UnobservedTaskException</c>,
-/// <c>AppDomain.UnhandledException</c> or the unhandled-exception
-/// event of a UI framework calls it. The same exception reported twice, such as one that a dispatcher caught
-/// and that then faults its task, counts once.
+/// The list holds a bounded number of different errors, and an error past the bound is only counted.
 /// </para>
 /// <para>
 /// The tracker is safe to use from any thread. <see cref="ErrorReported"/> is raised outside its lock, on the thread
@@ -96,8 +88,17 @@ public sealed class ErrorTracker
 	/// <param name="exception">The exception that ended without a handler.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="exception"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
+	/// A host passes this method to each place where an exception ends, such as the <c>reportFault</c>
+	/// parameter of <see cref="CallbackContainment"/> and <see cref="TaskFaultObserver"/>,
+	/// or a handler of <c>TaskScheduler.UnobservedTaskException</c> or <c>AppDomain.UnhandledException</c>.
+	/// The same exception reported twice, such as one that a dispatcher caught and that then faults its task,
+	/// counts once.
+	/// </para>
+	/// <para>
 	/// A cancellation is no error, but this method records whatever it is given: a caller that wants cancellations left
 	/// out passes the exception of a task through <see cref="ObserveAsync"/>.
+	/// </para>
 	/// </remarks>
 	public void Report(Exception exception)
 	{

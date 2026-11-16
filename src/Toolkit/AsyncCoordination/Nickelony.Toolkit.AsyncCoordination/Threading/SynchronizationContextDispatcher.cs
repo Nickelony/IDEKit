@@ -5,19 +5,18 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host uses it on a thread that has a pump but no WPF or Avalonia dispatcher to adapt, such as a Windows Forms form,
-/// a console host with a pump of its own, or a test. The dispatcher thread is the creating thread,
-/// and its <see cref="SynchronizationContext.Current"/> carries the work to it, so a continuation
-/// that an <see langword="await"/> on that thread resumes returns through the same context.
-/// The context must run what it receives on the creating thread. A context that runs posted work on another thread,
+/// A host uses it on a thread that has a pump but no WPF
+/// or Avalonia dispatcher, such as a Windows Forms form, a console host with a pump, or a test. The dispatcher thread
+/// is the creating thread. Its <see cref="SynchronizationContext.Current"/> carries the work to it, so a continuation
+/// that an <see langword="await"/> on that thread resumes through the same context, and that context
+/// must run what it receives on the creating thread. A context that runs posted work on another thread,
 /// such as a pool-backed subclass, makes <see cref="CheckAccess"/> report the wrong thread.
 /// </para>
 /// <para>
-/// A synchronization
-/// context has one queue, so the priority of <see cref="Post"/> changes nothing. A context that rejects
+/// A context has one queue, so the priority of <see cref="Post"/> changes nothing. A context that rejects
 /// a post because its thread is shutting down makes <see cref="Post"/>
-/// and <see cref="Schedule"/> drop the callback without a fault, <see cref="InvokeAsync"/> return a canceled
-/// task and <see cref="Invoke"/> throw <see cref="OperationCanceledException"/>. A context that accepts a post
+/// and <see cref="Schedule"/> drop the callback without a fault, <see cref="InvokeAsync"/> return a canceled task,
+/// and <see cref="Invoke"/> throw <see cref="OperationCanceledException"/>. A context that accepts a post
 /// and never runs it leaves a task pending and a blocked <see cref="Invoke"/> waiting, because nothing reports a thread
 /// that stopped pumping.
 /// </para>
