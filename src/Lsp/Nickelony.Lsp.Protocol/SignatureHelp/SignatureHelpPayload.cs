@@ -14,7 +14,11 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(SignatureHelpPayloadJsonConverter))]
 public sealed class SignatureHelpPayload
 {
-	/// <summary>The index of the active signature, or <see langword="null"/> when the server omitted it.</summary>
+	/// <summary>
+	/// The index of the active signature,
+	/// or <see langword="null"/> when the server omitted it, sent <see langword="null"/>, or sent a value
+	/// that is not an integer.
+	/// </summary>
 	[JsonPropertyName("activeSignature")]
 	public int? ActiveSignature { get; init; }
 
@@ -24,7 +28,10 @@ public sealed class SignatureHelpPayload
 	[JsonPropertyName("activeParameter")]
 	public SignatureHelpActiveParameterPayload ActiveParameter { get; init; }
 
-	/// <summary>The signatures the server offers, or <see langword="null"/> when the server omitted the list.</summary>
+	/// <summary>
+	/// The signatures the server offers, or <see langword="null"/> when the server
+	/// omitted the list, sent <see langword="null"/>, or sent a value that is not an array.
+	/// </summary>
 	[JsonPropertyName("signatures")]
 	public IReadOnlyList<SignatureInformationPayload>? Signatures { get; init; }
 }

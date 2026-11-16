@@ -234,8 +234,8 @@ throws `OperationCanceledException`.
 `SettingsSnapshotCache` holds the host settings as one serialized snapshot. The
 `workspace/didChangeConfiguration` push and the server's `workspace/configuration` requests share that
 snapshot. The settings factory runs synchronously under the snapshot lock, and a `workspace/configuration`
-request runs it on the JSON-RPC read loop. So the host factory must be cheap, non-blocking, and must not
-re-enter the client.
+request that finds no cached snapshot runs it on the JSON-RPC read loop. So the host factory must be cheap,
+non-blocking, and must not re-enter the client.
 
 `ProtocolSender.PushSettingsAsync` refreshes the snapshot from the factory before it sends. It contains a
 factory fault by logging it and skipping the push. The initialize handshake does not contain it: the same

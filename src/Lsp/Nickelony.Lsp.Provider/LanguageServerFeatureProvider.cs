@@ -67,9 +67,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </summary>
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
 	/// <param name="workspaceRootFolderPaths">
-	/// The root folders of the current workspace, which every entry watches for external changes;
-	/// the first is the primary root. An empty list models a folderless provider, so the host discovers external
-	/// changes itself.
+	/// The root folders of the current workspace, each watched for external changes; the first is the primary root.
+	/// An empty list models a folderless provider: no root is watched, so the host discovers external changes itself.
 	/// </param>
 	/// <param name="serverExecutablePath">
 	/// The language server executable path. A <see langword="null"/> or whitespace-only path leaves the language

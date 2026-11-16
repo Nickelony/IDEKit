@@ -12,7 +12,8 @@ namespace Nickelony.Lsp.Client;
 /// <item>
 /// <description>
 /// The transport owns each resource it creates until it returns the connection. When <see cref="ConnectAsync"/> throws
-/// or is canceled, it releases them. After it returns, the client disposes the connection during teardown.
+/// or is canceled, it must release them. After it returns, the client owns the connection and disposes
+/// it during teardown.
 /// </description>
 /// </item>
 /// <item>

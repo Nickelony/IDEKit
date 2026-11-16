@@ -14,7 +14,11 @@ namespace Nickelony.Lsp.Client;
 /// </description>
 /// </item>
 /// <item>
-/// <description>A request is reported once, and a later entry needs a server message since the last one.</description>
+/// <description>
+/// A request is reported once. After the first entry, a request that waited past the bound
+/// is reported only when the server sent a message since, so a server that stopped answering produces one entry
+/// and not one per request.
+/// </description>
 /// </item>
 /// <item>
 /// <description>

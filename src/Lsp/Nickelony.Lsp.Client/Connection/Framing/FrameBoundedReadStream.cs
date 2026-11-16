@@ -15,7 +15,8 @@ namespace Nickelony.Lsp.Client;
 /// </para>
 /// <para>
 /// The stream also fails on a <c>Content-Length</c> it cannot compare with the bound, because the message handler reads
-/// some forms differently and could let a larger frame through. The session fails on:
+/// some forms differently and could let a larger frame through. It accepts the plain form only: the name in any letter
+/// case, then digits with optional spaces or tabs around them. The session fails on:
 /// <list type="bullet">
 /// <item><description>A sign, or a value that is not digits.</description></item>
 /// <item><description>More than <see cref="MaxLengthDigits"/> digits after the leading zeros.</description></item>

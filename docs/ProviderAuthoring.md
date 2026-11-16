@@ -9,7 +9,7 @@ server. The host hands the profile to the sealed `LanguageServerFeatureProvider`
 feature; the LuaLS-backed `Nickelony.Lsp.Lua` is the verified reference implementation.
 
 When several languages share one server binary, one factory serves them all and a language selector carries what
-differs: `Nickelony.Lsp.Roslyn` serves C# and Visual Basic this way: see [Sharing a
+differs. `Nickelony.Lsp.Roslyn` serves C# and Visual Basic this way; see [Sharing a
 server across languages](#sharing-a-server-across-languages).
 
 ## Package shape
