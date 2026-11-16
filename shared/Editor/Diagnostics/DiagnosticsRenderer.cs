@@ -32,20 +32,46 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
 /// <summary>Renders diagnostic underlines in a text view.</summary>
 /// <remarks>
-/// <see cref="ApplySegments"/> anchors
-/// each segment to the document the view shows, so an underline follows the edits made after it until the next
-/// <see cref="ApplySegments"/> replaces the set: an insertion before a segment moves it, and a deletion
-/// over it shrinks it, or removes its underline when the deletion
-/// covers it whole. A document replaced in the view draws nothing until the next <see cref="ApplySegments"/>.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <see cref="ApplySegments"/> anchors each segment to the document the view shows,
+/// so an underline follows the edits made after it until the next <see cref="ApplySegments"/> replaces the set.
+/// An insertion before a segment moves it, and a deletion over it shrinks it, or removes its underline
+/// when the deletion covers it whole.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A document replaced in the view draws nothing until the next <see cref="ApplySegments"/>.</description>
+/// </item>
+/// <item>
+/// <description>
 /// The colors of the underlines are the keys <see cref="EditorResourceKeys.DiagnosticsRendererErrorBrush"/>,
 /// <see cref="EditorResourceKeys.DiagnosticsRendererWarningBrush"/>,
 /// <see cref="EditorResourceKeys.DiagnosticsRendererInformationBrush"/> and
-/// <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>, which the text view resolves,
-/// so a switch of the theme variant repaints the view. A pen that the host assigns outranks its key,
-/// and its thickness is the host's. The renderer draws in <see cref="KnownLayer.Selection"/> by default,
-/// and <see cref="Layer"/> describes when to change it. The renderer is single-threaded, so call its members
-/// from the thread that owns the view. <see cref="GeometryOptions"/> sets the shape of the underline of each severity
-/// and the layout of a squiggle, and leaves the colors and the thickness to the pens.
+/// <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>, which the text view resolves, so a theme variant
+/// switch repaints the view.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A pen that the host assigns outranks its key, and its thickness is the host's.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The renderer draws in <see cref="KnownLayer.Selection"/> by default, and <see cref="Layer"/> describes
+/// when to change it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The renderer is single-threaded, so call its members from the thread that owns the view.</description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="GeometryOptions"/> sets the shape of the underline of each severity and the layout of a squiggle,
+/// and leaves the colors and the thickness to the pens.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class DiagnosticsRenderer : IBackgroundRenderer
 {
@@ -456,9 +482,12 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		Vector scrollOffset = textView.ScrollOffset;
 
 		// Invariant: the rectangles that the view reports for the applied segments are a function of exactly these inputs, so a geometry
-		// built for a key that matches is the geometry this pass would build. The view replaces its visual-line collection whenever it
-		// lays out again (text, font, wrapping, size, and flow changes all do), but it moves the scroll offset before that, so the
-		// offset is part of the key. A document change moves the anchored segments, and a new applied set advances the generation.
+		// built for a key that matches is the geometry this pass would build. A document change moves the anchored segments, and a new
+		// applied set advances the generation.
+
+		// The view replaces its visual-line collection whenever it lays out again (text, font, wrapping, size, and flow changes all do),
+		// but it moves the scroll offset before that, so the offset is part of the key.
+
 		// The pens are not inputs: the geometry holds no pen, and every pass strokes it with the pen the renderer holds at that time.
 		var key = new UnderlineCacheKey(
 			visualLines,
@@ -630,8 +659,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>
 	/// Widens a rectangle narrower than <see cref="MinimumRenderableRectangleWidth"/> (an end-of-file diagnostic,
-	/// an empty line, or a thin glyph) so the underline stays visible; a rectangle that is already at least that wide
-	/// is returned unchanged.
+	/// an empty line, or a thin glyph) so the underline stays visible, and returns one at least that wide unchanged.
 	/// </summary>
 	/// <param name="rect">The rectangle measured for the diagnostic segment.</param>
 	/// <returns>The rectangle to draw.</returns>

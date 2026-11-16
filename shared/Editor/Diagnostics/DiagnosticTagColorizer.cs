@@ -27,26 +27,53 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// Fades the text that a diagnostic tags as unnecessary and strikes through the text that it tags as deprecated.
 /// </summary>
 /// <remarks>
-/// <para>
-/// <see cref="ApplySegments"/> anchors each tagged segment to the document the view shows, so the effect follows
-/// the edits made after it until the next <see cref="ApplySegments"/> replaces the set. A document replaced in the view
-/// draws nothing until then. Text that several segments tag the same way fades once.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <see cref="ApplySegments"/> anchors each tagged segment to the document the view shows,
+/// so edits move it until the next <see cref="ApplySegments"/> replaces the set. A document replaced in the view draws
+/// nothing until then, and text that several segments tag the same way fades once.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The fade scales the opacity of the foreground
-/// that the text already has, by the <see cref="EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity"/> resource,
-/// and a brush that is not a solid color keeps its look where the engine cannot scale it. The strike takes
-/// the <see cref="EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush"/> resource,
-/// and replaces any other decoration of the text. The colorizer resolves
-/// the resources through the text view and redraws it when one changes, so an override or a variant switch reaches
-/// the next pass. <see cref="ApplySegments"/> moves the colorizer behind the other line transformers of the view,
+/// that the text already has, by <see cref="EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity"/>.
+/// A brush that is not a solid color keeps its look where the engine cannot scale it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The strike takes <see cref="EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush"/> and replaces
+/// any other decoration of the text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The colorizer resolves the resources through the text view and redraws it when one changes, so an override
+/// or a variant switch reaches the next pass.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="ApplySegments"/> moves the colorizer behind the other line transformers of the view,
 /// because one that runs later sets the foreground again.
-/// </para>
-/// <para>
-/// The host adds the colorizer to the line transformers of the text view and removes it before the view
-/// is torn down, and the colorizer is single-threaded: call its members from the thread that owns the view.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The host adds the colorizer to the line transformers of the text view and removes it before the view is torn down.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The colorizer is single-threaded, so call its members from the thread that owns the view.</description>
+/// </item>
+/// <item>
+/// <description>
 /// <c>DiagnosticsControllerFactory</c> adds the colorizer to the view it underlines and sets the segments.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 {
