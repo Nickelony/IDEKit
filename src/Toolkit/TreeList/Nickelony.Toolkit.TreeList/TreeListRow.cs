@@ -49,7 +49,7 @@ public sealed record TreeListRow(int Index, object? Key, TreeListRowKind Kind, i
 
 	/// <summary>
 	/// The characters of <see cref="TreeListItemDescriptor.Label"/> that the filter matched, in ascending order,
-	/// which a window draws bold.
+	/// which the tree list draws bold.
 	/// </summary>
 	/// <remarks>
 	/// The list is empty while no text filters, and for a row that stays only because a row below it matches.
