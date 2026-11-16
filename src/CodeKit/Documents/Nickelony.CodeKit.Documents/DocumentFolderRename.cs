@@ -6,31 +6,51 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="SourceFolderPath">The folder path that is moved.</param>
 /// <param name="DestinationFolderPath">The path that receives the moved folder.</param>
 /// <param name="ReplaceExisting">
-/// Whether a folder that exists at the destination is replaced with everything below it by the move, so the documents
-/// follow the folder onto a path that an overwrite replaces; defaults to <see langword="false"/>.
+/// Whether a folder at the destination is replaced by the move, so the documents follow the folder onto a path
+/// that an overwrite replaces; defaults to <see langword="false"/>.
 /// </param>
 /// <remarks>
-/// <para>
-/// Every tracked descendant of the source folder
-/// is part of the operation: the folder move applies to the complete folder on disk, so each descendant's identity path
-/// is rebased onto the destination and each descendant's file stamp is validated against the stamp the store currently
-/// tracks before the move starts. A descendant whose file changed since the store last observed it stops the operation
-/// with <see cref="DocumentFolderRenameOutcome.ExternalFileConflict"/>.
-/// </para>
-/// <para>
-/// A replacing
-/// rename requires the source to be an existing folder, sets the destination folder aside, moves the source,
-/// and deletes the aside copy after the move succeeded, clearing the read-only attributes below it first
-/// when they refuse the delete. A copy that cannot be deleted stays beside the destination under a hidden name,
-/// the rename still succeeds, and <see cref="DocumentFolderRenameResult.LeftoverPath"/> names the copy.
-/// A failed move puts the destination back, so it survives; when that fails too, or the move
-/// leaves its own state unknown, the outcome is <see cref="DocumentFolderRenameOutcome.MoveStateUnknown"/>
-/// and the failure names the path that holds the replaced folder. A tracked document
-/// at or below the destination reports <see cref="DocumentFolderRenameOutcome.DestinationInUse"/>, and a destination
-/// that contains the source or lies inside it reports <see cref="DocumentFolderRenameOutcome.DestinationExists"/>,
-/// because replacing it would take the source with it. A rename that only changes the case of the folder
-/// replaces nothing.
-/// </para>
+/// Every tracked descendant of the source folder is part of the operation: the move applies to the complete
+/// folder on disk, so each descendant's identity path is rebased onto the destination, and its file stamp is validated
+/// against the tracked stamp before the move starts. A descendant whose file changed since the store last observed
+/// it stops the operation with <see cref="DocumentFolderRenameOutcome.ExternalFileConflict"/>. A tracked document
+/// at or below the destination reports <see cref="DocumentFolderRenameOutcome.DestinationInUse"/>. A replacing rename
+/// works as follows:
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// It requires the source to be an existing folder,
+/// and reports <see cref="DocumentFolderRenameOutcome.MoveFailed"/> otherwise.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// It sets the destination folder aside, moves the source, and deletes the aside copy after the move succeeded,
+/// clearing the read-only attributes below it first when they refuse the delete.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A copy that cannot be deleted stays beside the destination under a hidden name, the rename still succeeds,
+/// and <see cref="DocumentFolderRenameResult.LeftoverPath"/> names the copy.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A failed move puts the destination back, so it survives. When that fails too, or the move leaves
+/// its own state unknown, the outcome is <see cref="DocumentFolderRenameOutcome.MoveStateUnknown"/>, and the failure
+/// names the path that holds the replaced folder.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A destination that contains the source or lies
+/// inside it reports <see cref="DocumentFolderRenameOutcome.DestinationExists"/>, because replacing it would take
+/// the source with it.
+/// </description>
+/// </item>
+/// <item><description>A rename that only changes the case of the folder replaces nothing.</description></item>
+/// </list>
 /// </remarks>
 public sealed record DocumentFolderRenameRequest(string SourceFolderPath, string DestinationFolderPath, bool ReplaceExisting = false);
 
@@ -49,13 +69,16 @@ public enum DocumentFolderRenameOutcome
 	/// </summary>
 	NoChange = 2,
 
+	/// <summary>The source or destination path is <see langword="null"/>, blank, or cannot be normalized.</summary>
 	InvalidPath = 3,
 
+	/// <summary>A file operation holds a document in the folder, so nothing moved.</summary>
 	OperationInProgress = 4,
 
 	/// <summary>A tracked descendant's file stamp changed before the folder move.</summary>
 	ExternalFileConflict = 5,
 
+	/// <summary>The destination is occupied, or it contains the source or lies inside it.</summary>
 	DestinationExists = 6,
 
 	/// <summary>
@@ -78,6 +101,7 @@ public enum DocumentFolderRenameOutcome
 	/// </summary>
 	MoveStateUnknown = 10,
 
+	/// <summary>The rename was canceled before the folder moved.</summary>
 	Canceled = 11,
 }
 

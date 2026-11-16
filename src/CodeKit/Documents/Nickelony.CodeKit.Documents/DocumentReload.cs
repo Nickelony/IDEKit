@@ -28,13 +28,18 @@ public enum DocumentReloadOutcome
 	/// <summary>The logical content and persisted baseline were replaced with the current disk content.</summary>
 	Reloaded = 1,
 
+	/// <summary>
+	/// The file matches the tracked stamp, or the requested encoding decodes the same text, so nothing was adopted.
+	/// </summary>
 	Unchanged = 2,
 
+	/// <summary>The tracked document's version differs from the request's version.</summary>
 	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
 	StaleDocumentInstance = 4,
 
+	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 5,
 
 	/// <summary>Another operation is in progress, including a delete in flight.</summary>
@@ -46,6 +51,7 @@ public enum DocumentReloadOutcome
 	/// <summary>The file could not be read or decoded; <see cref="DocumentReloadResult.Failure"/> says why.</summary>
 	ReadFailed = 8,
 
+	/// <summary>The reload was canceled before the document changed.</summary>
 	Canceled = 9,
 
 	/// <summary>
@@ -60,8 +66,9 @@ public enum DocumentReloadOutcome
 	/// The file of the clean document is gone, so the reload kept its text and recorded the missing file.
 	/// </summary>
 	/// <remarks>
-	/// A later commit writes the file again. A document with unsaved changes reports <see cref="ExternalFileConflict"/>
-	/// for a missing file instead.
+	/// A later commit writes the file again. A document with unsaved changes never reports it: such a reload
+	/// reports <see cref="ExternalFileConflict"/> or <see cref="Unchanged"/> by the same stamp comparison
+	/// as any other dirty reload.
 	/// </remarks>
 	FileMissing = 12,
 }
@@ -72,7 +79,9 @@ public enum DocumentReloadOutcome
 /// <param name="Snapshot">
 /// The current tracked state; <see langword="null"/> only when the document was not found.
 /// </param>
-/// <param name="ObservedOnDiskStamp">The stamp obtained during the operation, when available.</param>
+/// <param name="ObservedOnDiskStamp">
+/// The stamp that the reload observed; <see langword="null"/> when it observed none.
+/// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentReloadResult(
 	DocumentReloadOutcome Outcome,

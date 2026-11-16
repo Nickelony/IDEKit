@@ -18,15 +18,19 @@ public enum DocumentDeleteOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
+	/// <summary>The file was deleted, and the document stopped being tracked.</summary>
 	Deleted = 1,
 
+	/// <summary>The tracked document's version differs from the request's version.</summary>
 	StaleDocument = 2,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
 	StaleDocumentInstance = 3,
 
+	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 4,
 
+	/// <summary>A delete or another disk operation holds the document.</summary>
 	OperationInProgress = 5,
 
 	/// <summary>The on-disk stamp did not match the expected stamp.</summary>
@@ -35,6 +39,7 @@ public enum DocumentDeleteOutcome
 	/// <summary>The delete did not complete because of an unexpected error.</summary>
 	DeleteFailed = 7,
 
+	/// <summary>The delete was canceled, so the file was not deleted.</summary>
 	Canceled = 8,
 
 	/// <summary>
@@ -51,11 +56,13 @@ public enum DocumentDeleteOutcome
 /// <see langword="null"/> when the document was not found.
 /// </param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp that closes the delete: the stamp reported by the file system after a successful
-/// delete (the default file system reports none), or the stamp observed when a conflict or failure was detected;
-/// <see langword="null"/> when none was observed.
+/// The stamp that closes the delete: the one the file system reports after a successful delete, or the stamp observed
+/// in a conflict or failure; <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
+/// <remarks>
+/// The default file system reports no stamp after a successful delete.
+/// </remarks>
 public sealed record DocumentDeleteResult(
 	DocumentDeleteOutcome Outcome,
 	DocumentRequestIdentity RequestedIdentity,

@@ -35,14 +35,17 @@ public sealed class DocumentStore : IDocumentStore
 	private readonly DocumentSnapshotReader _reader;
 	private readonly StoreTeardown _teardown;
 
-	/// <param name="fileSystem">The file-system implementation used for reads, writes, moves, and deletes.</param>
+	/// <summary>Creates a store that performs its file operations through a file system.</summary>
+	/// <param name="fileSystem">The file system that performs the reads, writes, moves, and deletes.</param>
 	/// <param name="options">
-	/// The options shared with the file system and the reload coordinator. The default follows the operating system -
-	/// case-insensitive on Windows and macOS, ordinal on other platforms. The same value must reach every component
-	/// of the layer when the file system's semantics differ from the operating system, for example a case-sensitive
-	/// volume on macOS; consumers that track the same identities read <see cref="Options"/>.
+	/// The options that the store and its consumers share; defaults to <see cref="DocumentStoreOptions.Default"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The default follows the operating system: case-insensitive on Windows and macOS, and ordinal on other platforms.
+	/// The same value must reach every component when the file system's rules differ from the operating system's,
+	/// as on a case-sensitive volume of macOS. Consumers that track the same identities read <see cref="Options"/>.
+	/// </remarks>
 	public DocumentStore(IDocumentFileSystem fileSystem, DocumentStoreOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);

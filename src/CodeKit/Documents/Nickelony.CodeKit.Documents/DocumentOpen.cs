@@ -18,8 +18,10 @@ public enum DocumentOpenOutcome
 	/// </summary>
 	Opened = 1,
 
+	/// <summary>The path is tracked, and its snapshot was returned without a reload.</summary>
 	AlreadyOpen = 2,
 
+	/// <summary>The path is <see langword="null"/>, blank, relative, or cannot be normalized.</summary>
 	InvalidPath = 3,
 
 	/// <summary>
@@ -34,6 +36,7 @@ public enum DocumentOpenOutcome
 	/// </remarks>
 	IsDirectory = 5,
 
+	/// <summary>The load failed, and the result's failure says why.</summary>
 	LoadFailed = 6,
 
 	/// <summary>
@@ -61,15 +64,14 @@ public sealed record DocumentOpenOptions
 	private readonly TextFileFormat _newFileFormat = s_defaultNewFileFormat;
 
 	/// <summary>
-	/// The open options a host uses when it has no more specific requirement: UTF-8 for a file
-	/// without a byte-order mark, and a missing path opens as a new document in UTF-8 without a byte-order mark
-	/// and with LF line terminators.
+	/// The default open options: UTF-8 for a file without a byte-order mark, and a new document
+	/// in UTF-8 without one, with LF line terminators.
 	/// </summary>
 	public static DocumentOpenOptions Default { get; } = new();
 
 	/// <summary>
-	/// The candidate encodings, in order of preference, for an existing file that has no byte-order mark.
-	/// The default is UTF-8.
+	/// The candidate encodings, in order of preference, for an existing file without a byte-order mark;
+	/// defaults to <see cref="TextEncoding.Utf8"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The list is empty or lists an encoding twice.</exception>
@@ -86,8 +88,8 @@ public sealed record DocumentOpenOptions
 	}
 
 	/// <summary>
-	/// The format to use when the requested path does not exist. The default is UTF-8 without a byte-order mark
-	/// and with LF line terminators.
+	/// The format of a new document, for a requested path that does not exist; defaults to UTF-8 without a byte-order
+	/// mark and with LF line terminators.
 	/// </summary>
 	/// <exception cref="ArgumentException">
 	/// The format asks for a byte-order mark that its encoding has none of.
@@ -98,11 +100,11 @@ public sealed record DocumentOpenOptions
 		init => _newFileFormat = ValidateNewFileFormat(value);
 	}
 
-	/// <summary>
-	/// <see langword="true"/> (the default) to open a missing path as a new empty document;
-	/// <see langword="false"/> to report <see cref="DocumentOpenOutcome.NotFound"/> instead, which hosts that require
-	/// an existing file (build tools, servers) use to surface a missing file as an error rather than as new content.
-	/// </summary>
+	/// <summary>Whether a missing path opens as a new empty document; defaults to <see langword="true"/>.</summary>
+	/// <remarks>
+	/// A host that requires an existing file, such as a build tool or a server, sets it to <see langword="false"/>,
+	/// so that a missing file reports <see cref="DocumentOpenOutcome.NotFound"/> instead of new content.
+	/// </remarks>
 	public bool CreateIfMissing { get; init; } = true;
 
 	private static ReadOnlyCollection<TextEncoding> ValidateNoBomEncodings(IReadOnlyList<TextEncoding> value)

@@ -55,10 +55,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The document is named <c>untitled:Untitled-1</c>, <c>untitled:Untitled-2</c> and so on, and takes the lowest
-	/// number that no tracked document holds, so a document that was saved to a file or released frees its number,
-	/// and the next untitled document takes it. State that a host keys by the <c>untitled</c> URI therefore outlives
-	/// its document unless the host drops it when the document leaves the store; the <see cref="DocumentKey"/> tells
-	/// two documents of one URI apart. The snapshot carries that name as its <see cref="DocumentSnapshot.DisplayName"/>
+	/// number that no tracked document holds, so a document that was saved or released frees its number
+	/// for the next untitled document. A host that keys state by the <c>untitled</c> URI must drop that state
+	/// when the document leaves the store, because the URI outlives the document. The <see cref="DocumentKey"/> tells
+	/// two documents of one URI apart. The snapshot carries the name as its <see cref="DocumentSnapshot.DisplayName"/>
 	/// and the missing stamp, and an operation that needs a file reports its <c>NotOnDisk</c> outcome.
 	/// A <see cref="SaveAsAsync"/> to a path gives the document its file and keeps its <see cref="DocumentKey"/>. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#untitled-documents">document store guide</see>
@@ -93,19 +93,44 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// A dirty document is never overwritten:
-	/// the reload reports <see cref="DocumentReloadOutcome.ExternalFileConflict"/> when the disk stamp differs
-	/// from the tracked stamp and <see cref="DocumentReloadOutcome.Unchanged"/> when it matches, whereas a request
-	/// that asks for an encoding reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>. A clean document
-	/// adopts a changed stamp as <see cref="DocumentReloadOutcome.Reloaded"/>. A clean document whose file is missing
-	/// keeps its text and records the missing stamp, which reports <see cref="DocumentReloadOutcome.FileMissing"/>;
-	/// a folder fails with <see cref="DocumentReloadOutcome.ReadFailed"/>. A reload and every other file
-	/// operation on the document, a delete included, exclude one another: the one that arrives
-	/// second reports <see cref="DocumentReloadOutcome.OperationInProgress"/>. A file whose bytes
-	/// no candidate encoding decodes fails the reload with <see cref="DocumentReloadOutcome.ReadFailed"/>
-	/// and the <c>InvalidEncoding</c> failure code, and a candidate that the process cannot resolve
-	/// fails it with the <c>EncodingUnavailable</c> failure code; either leaves the document as it was. A plain reload
-	/// of a file whose stamp the store tracks reports <see cref="DocumentReloadOutcome.Unchanged"/> without decoding.
+	/// <para>
+	/// A dirty document is never overwritten. The reload reports
+	/// <see cref="DocumentReloadOutcome.ExternalFileConflict"/> when the disk stamp differs from the tracked
+	/// stamp and <see cref="DocumentReloadOutcome.Unchanged"/> when it matches, and a request that asks for an encoding
+	/// reports <see cref="DocumentReloadOutcome.UnsavedChanges"/> instead.
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A clean document adopts a changed stamp as <see cref="DocumentReloadOutcome.Reloaded"/>.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A clean document whose file is missing keeps its text
+	/// and reports <see cref="DocumentReloadOutcome.FileMissing"/>.
+	/// </description>
+	/// </item>
+	/// <item><description>A folder fails with <see cref="DocumentReloadOutcome.ReadFailed"/>.</description></item>
+	/// <item>
+	/// <description>
+	/// Bytes that no candidate encoding decodes fail with <see cref="DocumentReloadOutcome.ReadFailed"/>
+	/// and the <c>InvalidEncoding</c> failure code, and an encoding the process cannot resolve fails
+	/// with the <c>EncodingUnavailable</c> failure code. Either leaves the document as it was.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A plain reload of a file whose stamp the store tracks reports <see cref="DocumentReloadOutcome.Unchanged"/>
+	/// without decoding.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// <para>
+	/// A reload and every other file
+	/// operation on the document, a delete included, exclude one another, so the one that arrives second
+	/// reports <see cref="DocumentReloadOutcome.OperationInProgress"/>.
+	/// </para>
 	/// </remarks>
 	Task<DocumentReloadResult> ReloadAsync(DocumentReloadRequest request, CancellationToken cancellationToken = default);
 
@@ -200,7 +225,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// The logical document key is preserved; attached-view synchronization belongs to the view layer above the store.
 	/// A rename whose expected source stamp is missing retargets the document identity without a file-system
 	/// move and keeps the missing stamp, so a not-yet-written document can be renamed and later saved at the new path.
-	/// The source is re-checked first: a file - or a folder - that appeared since the caller's snapshot
+	/// In that case, the source is re-checked first, and a file or folder that appeared since the caller's snapshot
 	/// reports <see cref="DocumentRenameOutcome.ExternalFileConflict"/>.
 	/// </remarks>
 	Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken = default);

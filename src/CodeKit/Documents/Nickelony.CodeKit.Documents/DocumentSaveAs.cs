@@ -24,17 +24,22 @@ public enum DocumentSaveAsOutcome
 	/// </summary>
 	SavedAs = 1,
 
+	/// <summary>The destination path is <see langword="null"/>, blank, or cannot be normalized.</summary>
 	InvalidPath = 2,
 
+	/// <summary>The tracked document's version differs from the request's version.</summary>
 	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
 	StaleDocumentInstance = 4,
 
+	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 5,
 
+	/// <summary>A delete or another file operation holds the document.</summary>
 	OperationInProgress = 6,
 
+	/// <summary>The destination path already holds a file or a folder.</summary>
 	DestinationExists = 7,
 
 	/// <summary>
@@ -55,8 +60,10 @@ public enum DocumentSaveAsOutcome
 	/// <summary>The write did not complete because of an unexpected error.</summary>
 	WriteFailed = 11,
 
+	/// <summary>The write may have completed, and its final state is unknown.</summary>
 	ReplacementStateUnknown = 12,
 
+	/// <summary>The save-as was canceled, so the destination was not written.</summary>
 	Canceled = 13,
 }
 

@@ -12,25 +12,16 @@ namespace Nickelony.CodeKit.Documents;
 /// that an overwrite replaces; defaults to <see langword="false"/>.
 /// </param>
 /// <remarks>
-/// <para>
-/// The expected source stamp protects the move from an external source-file change.
-/// A request whose expected stamp is missing retargets the document identity without a file-system
-/// move and keeps the missing stamp, so a later commit creates the file at the new path. The source is re-checked
-/// before the retarget, reporting <see cref="DocumentRenameOutcome.ExternalFileConflict"/> for a file
-/// or folder that appeared and <see cref="DocumentRenameOutcome.DestinationExists"/> for an existing destination,
+/// The expected source stamp protects the move from an external change to the source file. A request whose expected
+/// stamp is missing retargets the document identity without a file-system move, and keeps the missing stamp,
+/// so a later commit creates the file at the new path. In that case, the source is re-checked before the retarget:
+/// a file or folder that appeared reports <see cref="DocumentRenameOutcome.ExternalFileConflict"/>,
+/// and an existing destination reports <see cref="DocumentRenameOutcome.DestinationExists"/>,
 /// even with <paramref name="ReplaceExisting"/>.
-/// </para>
-/// <para>
-/// A replacing rename sets the destination file aside only after the source
-/// file proved current, moves the source, and deletes the aside copy after the move succeeded, clearing the read-only
-/// attribute first when that is what refuses the delete. A copy that cannot be deleted stays beside the destination
-/// under a hidden name, the rename still succeeds, and <see cref="DocumentRenameResult.LeftoverPath"/> names the copy.
-/// A failed move puts the destination back, so it survives; when that fails too, or the move
-/// leaves its own state unknown, the outcome is <see cref="DocumentRenameOutcome.MoveStateUnknown"/>
-/// and the failure names the path that holds the replaced file. A destination that a tracked
-/// document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination
-/// folder reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently.
-/// </para>
+/// A replacing rename sets the destination file aside, moves the source, and deletes the aside copy;
+/// a destination that a tracked document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#document-scope">document store guide</see>
+/// describes the order of those steps and each failure outcome.
 /// </remarks>
 public sealed record DocumentRenameRequest(
 	DocumentRequestIdentity Identity,
@@ -57,20 +48,25 @@ public enum DocumentRenameOutcome
 	/// </summary>
 	NoChange = 2,
 
+	/// <summary>The destination path is <see langword="null"/>, blank, or cannot be normalized.</summary>
 	InvalidPath = 3,
 
+	/// <summary>The tracked document's version differs from the request's version.</summary>
 	StaleDocument = 4,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
 	StaleDocumentInstance = 5,
 
+	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 6,
 
+	/// <summary>A file operation holds the document, so nothing moved.</summary>
 	OperationInProgress = 7,
 
 	/// <summary>The source file stamp did not match the expected stamp.</summary>
 	ExternalFileConflict = 8,
 
+	/// <summary>The destination holds a file or a folder that the rename does not replace.</summary>
 	DestinationExists = 9,
 
 	/// <summary>A tracked document already occupies the destination path.</summary>
@@ -86,11 +82,12 @@ public enum DocumentRenameOutcome
 	MoveFailed = 12,
 
 	/// <summary>
-	/// The move failed and its final state could not be established; for example, a case-only move whose rollback
-	/// move also failed, or a replaced file that could not be put back.
+	/// The move failed and its final state is unknown, as when a case-only move's rollback also fails or a replaced
+	/// file cannot be put back.
 	/// </summary>
 	MoveStateUnknown = 13,
 
+	/// <summary>The rename was canceled before the file moved.</summary>
 	Canceled = 14,
 
 	/// <summary>
@@ -110,16 +107,19 @@ public enum DocumentRenameOutcome
 /// The current document state; <see langword="null"/> when the document was not found or the request path was invalid.
 /// </param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp that closes the rename. After a successful move it is the stamp
-/// of the moved file (captured at the destination when the file system reports none, and the request's expected stamp
-/// when that capture fails; <see cref="FileStamp.Missing"/> when a missing source was retargeted). When a conflict
-/// or failure was detected it is the stamp observed then. It is <see langword="null"/> when none was observed.
+/// The stamp that closes the rename: the moved file's stamp after a successful move, or the stamp observed
+/// in a conflict or failure; <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 /// <param name="LeftoverPath">
 /// The path that still holds the replaced file when a replacing rename took place but the delete
 /// of the replaced copy failed; <see langword="null"/> when nothing was left behind.
 /// </param>
+/// <remarks>
+/// After a successful move, the stamp is the one the file system reports, or a capture at the destination
+/// when it reports none, or the request's expected stamp when that capture fails. A retarget of a missing source
+/// reports <see cref="FileStamp.Missing"/>.
+/// </remarks>
 public sealed record DocumentRenameResult(
 	DocumentRenameOutcome Outcome,
 	DocumentRequestIdentity RequestedIdentity,

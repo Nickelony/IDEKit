@@ -20,11 +20,13 @@ public enum DocumentReleaseOutcome
 	/// <summary>The document has unsaved changes, so the store still tracks it.</summary>
 	UnsavedChanges = 2,
 
+	/// <summary>The tracked document's version differs from the request's version.</summary>
 	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
 	StaleDocumentInstance = 4,
 
+	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 5,
 
 	/// <summary>

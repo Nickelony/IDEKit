@@ -30,17 +30,24 @@ public enum DocumentMutationOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
+	/// <summary>
+	/// The content or format differed, so the mutation changed the document and advanced its version.
+	/// </summary>
 	Changed = 1,
 
+	/// <summary>The document already held the request's content and format, so nothing changed.</summary>
 	NoChange = 2,
 
+	/// <summary>The tracked document's version differs from the request's version.</summary>
 	StaleDocument = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
 	StaleDocumentInstance = 4,
 
+	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 5,
 
+	/// <summary>A file operation holds the document, so the mutation was refused.</summary>
 	OperationInProgress = 6,
 
 	/// <summary>
@@ -59,8 +66,8 @@ public enum DocumentMutationOutcome
 public sealed record DocumentMutationResult(DocumentMutationOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot)
 {
 	/// <summary>
-	/// Indicates whether the document holds the requested state,
-	/// because the mutation changed it (<see cref="DocumentMutationOutcome.Changed"/>) or it already held
+	/// Whether the document holds
+	/// the requested state: the mutation changed it (<see cref="DocumentMutationOutcome.Changed"/>), or it already held
 	/// it (<see cref="DocumentMutationOutcome.NoChange"/>).
 	/// </summary>
 	public bool Applied => Outcome is DocumentMutationOutcome.Changed or DocumentMutationOutcome.NoChange;

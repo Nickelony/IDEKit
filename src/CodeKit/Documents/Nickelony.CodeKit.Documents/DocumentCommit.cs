@@ -20,18 +20,21 @@ public enum DocumentCommitOutcome
 	/// </summary>
 	Committed = 1,
 
+	/// <summary>The tracked document's version differs from the request's version.</summary>
 	StaleDocument = 2,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
 	StaleDocumentInstance = 3,
 
+	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 4,
 
+	/// <summary>A delete or another disk operation holds the document.</summary>
 	OperationInProgress = 5,
 
 	/// <summary>
-	/// The stamp expected by the commit disagrees with the store's state: it is validated against a fresh capture
-	/// when the commit writes, or against the tracked stamp for a clean no-op.
+	/// The file differs from the expected stamp; a write checks it against a fresh capture, and a clean no-op
+	/// against the tracked stamp.
 	/// </summary>
 	ExternalFileConflict = 6,
 
@@ -46,6 +49,7 @@ public enum DocumentCommitOutcome
 	/// </summary>
 	ReplacementStateUnknown = 8,
 
+	/// <summary>The commit was canceled, so the file was not written.</summary>
 	Canceled = 9,
 
 	/// <summary>
@@ -60,13 +64,15 @@ public enum DocumentCommitOutcome
 /// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp
-/// that closes the operation. After a successful write it is the resulting on-disk stamp, reported by the replacement
-/// or re-captured when the file system does not report one; a completed replacement whose stamp
-/// cannot be established reports <see cref="DocumentCommitOutcome.ReplacementStateUnknown"/>. Otherwise, it is the stamp
-/// observed when a conflict or failure was detected, and <see langword="null"/> when none was observed.
+/// The stamp that closes the operation: the stamp of a completed write, or the stamp observed in a conflict or failure;
+/// <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
+/// <remarks>
+/// After a successful write, the stamp is the one the replacement reports,
+/// or a fresh capture when the file system reports none. A completed write whose stamp cannot be captured
+/// reports <see cref="DocumentCommitOutcome.ReplacementStateUnknown"/>.
+/// </remarks>
 public sealed record DocumentCommitResult(
 	DocumentCommitOutcome Outcome,
 	DocumentRequestIdentity RequestedIdentity,

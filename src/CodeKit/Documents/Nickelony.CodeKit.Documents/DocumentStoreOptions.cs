@@ -14,6 +14,9 @@ public sealed record DocumentStoreOptions
 	private DocumentOpenOptions _openDefaults = DocumentOpenOptions.Default;
 	private DocumentIdentityPolicy _documentIdentity = new();
 
+	/// <summary>
+	/// The default options, which follow the operating system's identity rules and the default open options.
+	/// </summary>
 	public static DocumentStoreOptions Default { get; } = new();
 
 	/// <summary>The open options that an open without options of its own uses.</summary>

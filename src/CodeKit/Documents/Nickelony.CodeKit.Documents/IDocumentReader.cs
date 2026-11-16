@@ -19,7 +19,7 @@ public interface IDocumentReader
 	/// </remarks>
 	DocumentStoreOptions Options { get; }
 
-	/// <summary>The snapshots of every tracked document, whatever its folder or volume.</summary>
+	/// <summary>Returns the snapshots of every tracked document, whatever its folder or volume.</summary>
 	/// <returns>The tracked snapshots ordered by URI under the identity policy; otherwise, an empty list.</returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
@@ -29,7 +29,7 @@ public interface IDocumentReader
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> GetSnapshots();
 
-	/// <summary>The tracked document snapshots at or below a folder.</summary>
+	/// <summary>Returns the tracked document snapshots at or below a folder.</summary>
 	/// <param name="folderPath">
 	/// The folder path to inspect; a <see langword="null"/>, blank, or unnormalizable path returns an empty list.
 	/// </param>
@@ -43,6 +43,7 @@ public interface IDocumentReader
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath);
 
+	/// <summary>Returns the current snapshot of the document at a URI, when the store tracks one there.</summary>
 	/// <param name="documentUri">
 	/// The URI to look up; a <see langword="null"/> URI, or one the store does not track,
 	/// reports <see langword="false"/>.

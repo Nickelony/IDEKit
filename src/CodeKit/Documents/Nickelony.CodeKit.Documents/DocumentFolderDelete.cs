@@ -22,8 +22,10 @@ public enum DocumentFolderDeleteOutcome
 	/// <summary>The folder was recursively deleted and the tracked descendants were removed.</summary>
 	Deleted = 1,
 
+	/// <summary>The folder path is <see langword="null"/>, blank, or cannot be normalized.</summary>
 	InvalidPath = 2,
 
+	/// <summary>A document under the folder is held by another operation, so nothing was deleted.</summary>
 	OperationInProgress = 3,
 
 	/// <summary>A tracked descendant's file stamp changed before the folder deletion.</summary>
@@ -32,6 +34,7 @@ public enum DocumentFolderDeleteOutcome
 	/// <summary>The delete did not complete because of an unexpected error.</summary>
 	DeleteFailed = 5,
 
+	/// <summary>The delete was canceled, so the folder was not deleted.</summary>
 	Canceled = 6,
 }
 
