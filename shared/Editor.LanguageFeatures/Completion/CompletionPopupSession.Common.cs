@@ -20,7 +20,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <para>
 /// The session
 /// subscribes when the popup is shown and unsubscribes when it closes, and it closes the popup by the rules the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup">language-features guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionPopupGuide.md#the-completion-popup">language-features guide</see>
 /// lists. A rule that reads the state of the window runs after the pending input, so a focus change that the user's
 /// own click causes settles first.
 /// </para>

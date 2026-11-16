@@ -783,17 +783,17 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: IndicatorPressedEventArgs",
-			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesGuide)."
+			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesActionsGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: ICodeActionMenu",
-			"scenario: A host with another popup surface implements the menu and returns it from MenuFactory (EditorLanguageFeaturesGuide)."
+			"scenario: A host with another popup surface implements the menu and returns it from MenuFactory (EditorLanguageFeaturesActionsGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CodeActionMargin",
-			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesGuide)."
+			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesActionsGuide)."
 		),
 
 		(
@@ -803,7 +803,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CompletionItemAdapter",
-			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesGuide)."
+			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesCompletionGuide)."
 		),
 
 		(
@@ -816,22 +816,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionPopup",
-			"scenario: A host that styles the list or closes the popup that the ConfigurePopup hook hands over (EditorLanguageFeaturesGuide)."
+			"scenario: A host that styles the list or closes the popup that the ConfigurePopup hook hands over (EditorLanguageFeaturesCompletionGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: IndicatorPressedEventArgs",
-			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesGuide)."
+			"scenario: A host that shows its own popup handles IndicatorPressed on the margin of the presenter (EditorLanguageFeaturesActionsGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: ICodeActionMenu",
-			"scenario: A host with another popup surface implements the menu and returns it from MenuFactory (EditorLanguageFeaturesGuide)."
+			"scenario: A host with another popup surface implements the menu and returns it from MenuFactory (EditorLanguageFeaturesActionsGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CodeActionMargin",
-			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesGuide)."
+			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesActionsGuide)."
 		),
 
 		(
@@ -841,12 +841,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionItemAdapter",
-			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesGuide)."
+			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesCompletionGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionPopupPresenter",
-			"scenario: An Avalonia host shows the completion popup with it as the WPF twin does for tomb-gate4, and the binding parity guard keeps the surfaces equal (EditorLanguageFeaturesGuide)."
+			"scenario: An Avalonia host shows the completion popup with it as the WPF twin does for tomb-gate4, and the binding parity guard keeps the surfaces equal (EditorLanguageFeaturesCompletionGuide)."
 		),
 
 		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
@@ -937,22 +937,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolSnapshot",
-			"scenario: A host that draws its own outline or path of the caret reads the symbols and their line map from DocumentSymbolController.Snapshot (EditorLanguageFeaturesGuide)."
+			"scenario: A host that draws its own outline or path of the caret reads the symbols and their line map from DocumentSymbolController.Snapshot (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolControllerOptions",
-			"scenario: A host that waits longer or shorter after an edit before the symbols are asked for sets SettleDelay and passes it to DocumentSymbolControllerFactory.Create (EditorLanguageFeaturesGuide)."
+			"scenario: A host that waits longer or shorter after an edit before the symbols are asked for sets SettleDelay and passes it to DocumentSymbolControllerFactory.Create (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolControllerHooks",
-			"scenario: A host with its own editor builds DocumentSymbolController directly and supplies the text and the detach step through it (EditorLanguageFeaturesGuide)."
+			"scenario: A host with its own editor builds DocumentSymbolController directly and supplies the text and the detach step through it (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: SelectionRangeControllerHooks",
-			"scenario: A host with its own editor builds SelectionRangeController directly and supplies the text, the selection and the step that sets it through it (EditorLanguageFeaturesGuide)."
+			"scenario: A host with its own editor builds SelectionRangeController directly and supplies the text, the selection and the step that sets it through it (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
@@ -972,22 +972,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: SymbolPickedEventArgs",
-			"scenario: A host that runs its own navigation handles SymbolPicked on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesGuide)."
+			"scenario: A host that runs its own navigation handles SymbolPicked on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: SymbolPickedEventArgs",
-			"scenario: A host that runs its own navigation handles SymbolPicked on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesGuide)."
+			"scenario: A host that runs its own navigation handles SymbolPicked on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: HeaderClickedEventArgs",
-			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesGuide)."
+			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: HeaderClickedEventArgs",
-			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesGuide)."
+			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
@@ -1002,7 +1002,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: CompletionTriggerPolicy",
-			"scenario: A host with its own typing rules sets one on CompletionControllerOptions.Triggers (EditorLanguageFeaturesGuide)."
+			"scenario: A host with its own typing rules sets one on CompletionControllerOptions.Triggers (EditorLanguageFeaturesCompletionGuide)."
 		),
 
 		(

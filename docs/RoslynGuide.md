@@ -178,7 +178,7 @@ The Roslyn language server offers every code action with `data` and without an `
 when the client sends `codeAction/resolve`. The provider advertises the resolve support, keeps such an action, and
 sends the resolve request only for the action the user chooses. A quick fix such as the missing `using` of a
 `List<int>` therefore reaches the host as an action without an edit; the host's controller resolves it before it
-applies the edit (see the [editor language-features guide](EditorLanguageFeaturesGuide.md#code-actions)).
+applies the edit (see the [editor language-features guide](EditorLanguageFeaturesActionsGuide.md#code-actions)).
 
 The server also offers actions whose command is `roslyn.client.nestedCodeAction` or `roslyn.client.fixAllCodeAction`.
 Those commands are not in the server's `executeCommandProvider`: their arguments carry nested actions and fix-all
@@ -220,7 +220,7 @@ The profile turns that command into the edit of the item, so the host commits it
 - **The caret lands where the server puts it,** inside the body of the override. The edit names no caret when the
   server sends `-1`, and the caret stays after the text.
 - **The text keeps the indentation the server wrote,** because the item's insert mode is `AsIs`.
-- **The item resolves before it commits.** The default adapter of the [editor bindings](EditorLanguageFeaturesGuide.md#completion)
+- **The item resolves before it commits.** The default adapter of the [editor bindings](EditorLanguageFeaturesCompletionGuide.md#completion)
   waits for the resolve, up to its commit timeout, so a host with its own completion data resolves the item first and
   commits the resolved one. A commit that no resolve preceded, or that outlasted the timeout, inserts the listed item,
   which changes nothing beyond the word.
@@ -235,7 +235,7 @@ The server lists the reference count of each declaration as a lens, and sends th
 command is `roslyn.client.peekReferences`, with the document and the position of the declaration as arguments. It is not in the
 server's `executeCommandProvider`, because the client shows the references itself.
 
-- **The lens keeps the command,** so a click reaches the host's run hook of the [lens controller](EditorLanguageFeaturesGuide.md#code-lenses).
+- **The lens keeps the command,** so a click reaches the host's run hook of the [lens controller](EditorLanguageFeaturesActionsGuide.md#code-lenses).
   `ICodeActionCommandRunner` answers `false` for it, because the server executes nothing for it.
 - **`RoslynClientCommandReader.TryReadPeekReferences` reads the position** of the declaration from the command. A host then finds the
   references at that position through its own references feature, as the sample does.

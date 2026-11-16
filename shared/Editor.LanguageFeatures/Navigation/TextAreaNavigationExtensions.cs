@@ -45,7 +45,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 /// </para>
 /// <para>
 /// Every entry point runs on the thread that owns the text area. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesNavigationGuide.md#definition-navigation">guide</see>
 /// owns the caret placement, the thread marshaling and the cancellation rules.
 /// </para>
 /// </remarks>
@@ -82,7 +82,7 @@ public static class TextAreaNavigationExtensions
 	/// <para>
 	/// A single left press that holds exactly <paramref name="modifiers"/>
 	/// over the text of a line navigates through <see cref="CodeEditorDefinitionExtensions.GoToDefinitionAsync"/>. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesNavigationGuide.md#definition-navigation">guide</see>
 	/// lists the presses that stay plain clicks. A navigation that shows its target is a jump of the history attached
 	/// to the editor, as <see cref="CodeEditorDefinitionExtensions"/> says.
 	/// </para>

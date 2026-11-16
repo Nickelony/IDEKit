@@ -94,10 +94,10 @@ per-feature notes that do not belong on a signature.
   placeholder syntax implements `ISnippetExpander` and passes it to `CompletionInsertionResolver.Resolve`.
 - The library never rewrites snippet text on the wire. The editor bindings' default adapter inserts the
   expansion and starts a `SnippetSession`, which owns tabstop navigation and mirroring, while the commit's one
-  document update groups the undo ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
+  document update groups the undo ([snippet commits](EditorLanguageFeaturesCompletionGuide.md#snippet-commits)).
 - A host with its own completion data reads the insertion of an item from `CompletionInsertionResolver.Resolve`, whose
   `Placeholders` hold one `SnippetPlaceholder` per tabstop occurrence, and indents it to the line with
-  `CompletionInsertionPlanner.Plan` ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
+  `CompletionInsertionPlanner.Plan` ([snippet commits](EditorLanguageFeaturesCompletionGuide.md#snippet-commits)).
 - `SnippetSession.Create` turns an expansion into a session that follows the tabstops through the edits of a document,
   mirrors the repeats of a tabstop, and visits the tabstops by index. It returns `null` when the expansion has no
   tabstop besides the final one. `SnippetPlaceholderMapper.Map` carries the placeholders through a rewrite of the text.
@@ -182,7 +182,7 @@ A host runs the completion calls in this order:
 1. `CompletionSessionKernel.GetDirectiveAsync` filters the provider's items by the word at the caret. It never
    resolves an item. A host whose answer arrives after the user typed on passes it through
    `CompletionSessionKernel.TryRetarget`, which moves it onto the grown word or reports that the caret left the
-   word, so the host discards the answer ([late answers](EditorLanguageFeaturesGuide.md#answers-that-arrive-after-typing)).
+   word, so the host discards the answer ([late answers](EditorLanguageFeaturesCompletionPopupGuide.md#answers-that-arrive-after-typing)).
 2. `CompletionItem.ResolveAsync` runs the item's resolve callback when the host needs richer content. It
    returns the item unchanged when no callback is attached. The callback of the language-server provider also
    returns it unchanged, without a request, once the server restarted since it listed the item.
@@ -294,7 +294,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   and one whose actions carry commands implements `ICodeActionCommandRunner`; the language-server provider
   implements both explicitly, as it does the trigger-character contracts.
 - The controller of the editor tier calls the resolver and the command runner only for the action the user chose,
-  as the [editor language-features guide](EditorLanguageFeaturesGuide.md#code-actions) says.
+  as the [editor language-features guide](EditorLanguageFeaturesActionsGuide.md#code-actions) says.
 - A resolver returns the action unchanged when the document text differs from the text it was offered for, whether
   the document changed before the call or while the provider computed the edit.
 - The language-server provider also returns the action unchanged when the server restarted since it offered the
@@ -389,7 +389,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   keeps the kind string of each range that way.
 - A range carries no characters, because the editors fold whole lines. The language-server provider advertises
   `lineFoldingOnly` and ignores the character members of a range that a server sends anyway.
-- The ranges come in any order and may nest. The [folding controller](EditorLanguageFeaturesGuide.md#folding) drops
+- The ranges come in any order and may nest. The [folding controller](EditorLanguageFeaturesNavigationGuide.md#folding) drops
   the ranges that it cannot show and clamps a range that ends past the last line.
 - `ILanguageServerFeatureProvider` includes the contract, and the capability snapshot has no flag for it, because a
   host with a folding provider shows the folds unconditionally.
@@ -401,7 +401,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - A `DocumentHighlight` pairs a `TextRange` of the text of the request with a `DocumentHighlightKind`: `Text`, `Read`
   or `Write`. The language-server provider reads a kind the protocol does not number as `Text`, and leaves out an
   occurrence without a usable range.
-- The [highlight controller](EditorLanguageFeaturesGuide.md#document-highlights) asks once the caret rests, and the
+- The [highlight controller](EditorLanguageFeaturesDecorationsGuide.md#document-highlights) asks once the caret rests, and the
   capability snapshot has `SupportsDocumentHighlight`, so a host can hide the marks of a server that has none.
 
 ### Selection ranges
@@ -410,7 +410,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   innermost outward, and an empty list says that the provider has no range for the offset.
 - Each range of an answer holds the one before it. The language-server provider leaves out a step that repeats the one before it
   or does not hold it, and it ends the chain at a step without a usable range.
-- The [selection range controller](EditorLanguageFeaturesGuide.md#selection-ranges) steps along the chain, and the capability
+- The [selection range controller](EditorLanguageFeaturesNavigationGuide.md#selection-ranges) steps along the chain, and the capability
   snapshot has `SupportsSelectionRange`, so a host can hide the commands of a server that has none.
 
 ### Document links
@@ -425,7 +425,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   listed on the connection that is active.
 - The language-server provider leaves out a link without a usable range and a link whose target names no document. It keeps
   a link without a target for the resolve request.
-- The [link controller](EditorLanguageFeaturesGuide.md#document-links) underlines the links and opens one on a modifier
+- The [link controller](EditorLanguageFeaturesNavigationGuide.md#document-links) underlines the links and opens one on a modifier
   click, and the capability snapshot has `SupportsDocumentLinks`, so a host can hide the command of a server that has none.
 
 ### Inlay hints
@@ -443,7 +443,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   the hint controller as it is, and a source that has no hints implements the provider alone.
 - A server asks for new hints with `workspace/inlayHint/refresh`. The language-server provider forwards the request, and a
   server's registration of the feature, through `IFeatureRefreshSource`, which the hint controller listens to.
-- The [hint controller](EditorLanguageFeaturesGuide.md#inlay-hints) asks for the lines the editor shows, and the capability
+- The [hint controller](EditorLanguageFeaturesDecorationsGuide.md#inlay-hints) asks for the lines the editor shows, and the capability
   snapshot has `SupportsInlayHints`, so a host can hide the toggle of a server that has none.
 
 ### Inline completions
@@ -457,7 +457,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - `ILanguageServerFeatureProvider` extends the provider. The language-server provider sends
   `textDocument/inlineCompletion` only to a server that advertises `inlineCompletionProvider`, and the capability snapshot
   has `SupportsInlineCompletion`.
-- The [inline completion controller](EditorLanguageFeaturesGuide.md#inline-completions) asks after typing pauses, drops an
+- The [inline completion controller](EditorLanguageFeaturesActionsGuide.md#inline-completions) asks after typing pauses, drops an
   answer for text that has moved on, and accepts a suggestion, a word of it or a step to another suggestion.
 
 ### Code lenses
@@ -475,7 +475,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   answers `false` for another, so the host's run hook interprets a client command.
 - `ILanguageServerFeatureProvider` extends the provider. A server's `workspace/codeLens/refresh` reaches the controller
   through `IFeatureRefreshSource`.
-- The [lens controller](EditorLanguageFeaturesGuide.md#code-lenses) draws the lenses above their lines, and the
+- The [lens controller](EditorLanguageFeaturesActionsGuide.md#code-lenses) draws the lenses above their lines, and the
   capability snapshot has `SupportsCodeLenses`, so a host can hide what depends on a lens.
 
 ### Document colors
@@ -495,7 +495,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   sends no edit. A presentation with an edit it cannot place is left out whole.
 - `ILanguageServerFeatureProvider` extends the providers, so a host hands it to the color controller as it is. The
   capability snapshot has `SupportsDocumentColors`.
-- The [color controller](EditorLanguageFeaturesGuide.md#document-colors) draws a swatch in front of each color and writes the
+- The [color controller](EditorLanguageFeaturesDecorationsGuide.md#document-colors) draws a swatch in front of each color and writes the
   presentation the user chose.
 
 ### Linked editing
@@ -510,7 +510,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   text.
 - `ILanguageServerFeatureProvider` extends the provider, so a host hands it to the linked editing controller as it is.
   The capability snapshot has `SupportsLinkedEditing`.
-- The [linked editing controller](EditorLanguageFeaturesGuide.md#linked-editing) writes an edit of one range into the others
+- The [linked editing controller](EditorLanguageFeaturesActionsGuide.md#linked-editing) writes an edit of one range into the others
   as it is typed.
 
 ### Inline values
@@ -527,7 +527,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   range or with an empty text, and a lookup or an expression that names nothing looks up or evaluates the text of its range.
 - `ILanguageServerFeatureProvider` extends the provider, and a server's `workspace/inlineValue/refresh` reaches the
   controller through `IFeatureRefreshSource`. The capability snapshot has `SupportsInlineValues`.
-- The [inline value controller](EditorLanguageFeaturesGuide.md#inline-values) asks while a debugger is stopped, asks the
+- The [inline value controller](EditorLanguageFeaturesDecorationsGuide.md#inline-values) asks while a debugger is stopped, asks the
   host's debugger for the lookups and the expressions, and draws the values.
 
 ### Call and type hierarchy
@@ -545,7 +545,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   means something only to the connection that listed it.
 - `ILanguageServerFeatureProvider` extends the providers, so a host hands it to the hierarchy tree as it is. The
   capability snapshot has `SupportsCallHierarchy` and `SupportsTypeHierarchy`.
-- The [hierarchy tree](EditorLanguageFeaturesGuide.md#call-and-type-hierarchy) loads the levels for a view.
+- The [hierarchy tree](EditorLanguageFeaturesNavigationGuide.md#call-and-type-hierarchy) loads the levels for a view.
 
 ### Workspace symbols
 
@@ -623,7 +623,7 @@ the server asks for a refresh. Each set carries the version of the text it was c
 the host gave that text, so a consumer can tell how far the text has moved since; the version is `null` when the text
 has no number. `GetSemanticTokens` returns a `SemanticTokensSnapshot`, which holds the tokens and that version from one
 read, and `SemanticTokensUpdatedEventArgs` carries the same pair. The
-[editor language features guide](EditorLanguageFeaturesGuide.md#semantic-tokens) says which number the editor carries a
+[editor language features guide](EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens) says which number the editor carries a
 late set by. Hosts convert their own token models, and `Nickelony.Lsp.Provider` ships the shared protocol-token
 conversion.
 
@@ -654,7 +654,7 @@ The version is the number the host gave the text that the diagnostics were compu
 numbers no text. `GetDiagnostics` returns a `DiagnosticsSnapshot`, which holds the diagnostics and that
 version from one read, and `DiagnosticsUpdatedEventArgs` carries the same pair. The first delivery matters for a
 second editor of an open document, which would otherwise show nothing until the source publishes again. A
-[diagnostics controller](EditorLanguageFeaturesGuide.md#diagnostics) subscribes this way and pulls from a provider
+[diagnostics controller](EditorLanguageFeaturesDecorationsGuide.md#diagnostics) subscribes this way and pulls from a provider
 too.
 
 A consumer depends on the one interface of the feature it uses, so it mocks that interface alone. The aggregate
@@ -749,7 +749,7 @@ the two reads shows at worst until the next analysis, which the host's file watc
 `HandleProjectChanged`.
 
 An editor of one document takes the sets of the source through the `Subscribe` extension, or through a
-[diagnostics controller](EditorLanguageFeaturesGuide.md#diagnostics), which also says how the controller shows a
+[diagnostics controller](EditorLanguageFeaturesDecorationsGuide.md#diagnostics), which also says how the controller shows a
 set. The keys of the result are the URIs that the editors subscribe with. A host gives its `DocumentIdentityPolicy`
 to the `ProjectDiagnosticsSource`, to each diagnostics controller and to each `Subscribe` call, with no default, so the
 source and the editors agree on which spellings are one document.

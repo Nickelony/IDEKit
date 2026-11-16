@@ -29,7 +29,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// </para>
 /// <para>
 /// The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#semantic-tokens">guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens">guide</see>
 /// owns how a token set follows the edits, how it is drawn and ordered, and what a push redraws.
 /// </para>
 /// </remarks>

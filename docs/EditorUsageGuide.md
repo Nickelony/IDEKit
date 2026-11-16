@@ -306,7 +306,7 @@ editor.TextArea.LeftMargins.Insert(index, new FoldingChevronMargin { FoldingMana
 
 `DiagnosticsRenderer` is an `IBackgroundRenderer` that underlines the segments `ApplySegments` hands it and
 redraws its layer. A host that underlines language-feature diagnostics creates the renderer through the
-[diagnostics controller](EditorLanguageFeaturesGuide.md#diagnostics) of its LanguageFeatures binding, and a host
+[diagnostics controller](EditorLanguageFeaturesDecorationsGuide.md#diagnostics) of its LanguageFeatures binding, and a host
 that draws its own diagnostics projects them with `DiagnosticSegmentConversion.Project`:
 
 ```csharp

@@ -41,7 +41,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <para>
 /// This is the default completion
 /// data that the <see cref="CompletionPresenter"/> maps decision items to when the host supplies no item factory. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion">guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionGuide.md#completion">guide</see>
 /// owns the commit text, the snippet commit and the additional edits.
 /// </para>
 /// <para>

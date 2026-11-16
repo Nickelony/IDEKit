@@ -351,7 +351,7 @@ offsets of the visible part: the range tokens arrive through the same `SemanticT
 they were computed for, and the refresh of the whole document that follows replaces them. A range result never replaces the
 tokens of a full or delta result for the same or a newer version, and a range request for a text whose full or delta result is
 held sends nothing. The version is the host's version, as the
-[editor language features guide](EditorLanguageFeaturesGuide.md#semantic-tokens) describes.
+[editor language features guide](EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens) describes.
 
 The provider chooses the change payload from the negotiated `TextDocumentSyncKind` (incremental when
 accepted, full otherwise), keeps request-driven synchronization from triggering refreshes, and

@@ -299,7 +299,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   sets out.
 - **The completion popup and its tooltip exist in every binding.** Each binding hosts the list of its engine in a
   `CompletionPopup` that it owns, with the tooltip pipeline, the options and the hooks that go with it, so a Markdown
-  documentation renders in both. The [language-features guide](EditorLanguageFeaturesGuide.md#the-completion-popup)
+  documentation renders in both. The [language-features guide](EditorLanguageFeaturesCompletionPopupGuide.md#the-completion-popup)
   describes them.
 
 ## 5. Sharing source and documentation between bindings
@@ -426,7 +426,7 @@ Dependency-respecting order (each step builds on the previous):
    - The hover and signature-help presenters own how their popups anchor and close.
    - The completion controller and the presenter overload of the signature-help factory open on typed characters by
      default, through one internal typed-text observer that evaluates a character after its input applied
-     ([typing triggers](EditorLanguageFeaturesGuide.md#typing-triggers)).
+     ([typing triggers](EditorLanguageFeaturesCompletionGuide.md#typing-triggers)).
 8. Host wiring: key gestures, and which popup wins when two compete, stay host policy - the
    repository's `Nickelony.Toolkit.KeyBindings` package (with
    `Nickelony.Toolkit.KeyBindings.Wpf` for WPF hosts and `Nickelony.Toolkit.KeyBindings.Avalonia` for

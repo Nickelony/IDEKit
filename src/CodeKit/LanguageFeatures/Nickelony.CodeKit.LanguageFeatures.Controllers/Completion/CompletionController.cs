@@ -221,7 +221,7 @@ public sealed partial class CompletionController : IDisposable
 	/// A result
 	/// that completes after the user typed within the word is applied to the word at the caret now, so the list opens
 	/// filtered by the text typed since the request. A result that completes after the caret left the word is discarded
-	/// (<see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#answers-that-arrive-after-typing">answers that arrive after typing</see>).
+	/// (<see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionPopupGuide.md#answers-that-arrive-after-typing">answers that arrive after typing</see>).
 	/// </description>
 	/// </item>
 	/// <item>

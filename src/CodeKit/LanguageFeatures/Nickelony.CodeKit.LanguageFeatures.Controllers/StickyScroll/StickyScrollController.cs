@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 /// <para>
 /// The host reports the first visible line through <see cref="HandleViewportChanged"/>, and the controller recomputes the headers after each new
 /// answer of the symbol controller. The headers are the lines that the scopes around the first line below the pinned rows start on, as the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#sticky-scroll">language-features guide</see> says. The controller calls <see cref="StickyScrollControllerHooks.ShowHeaders"/>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesNavigationGuide.md#sticky-scroll">language-features guide</see> says. The controller calls <see cref="StickyScrollControllerHooks.ShowHeaders"/>
 /// only when the headers changed, so scrolling within one scope shows nothing new.
 /// </para>
 /// <para>

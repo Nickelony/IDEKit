@@ -308,7 +308,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// <para>
 	/// A popup whose list becomes
 	/// empty after filtering closes unless <see cref="CompletionPopupOptions.DismissWhenEmpty"/> is disabled. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#refreshing-an-open-popup">guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionPopupGuide.md#refreshing-an-open-popup">guide</see>
 	/// owns the handling of <see langword="null"/> entries, empty collections and the initial selection.
 	/// </para>
 	/// </remarks>
@@ -520,7 +520,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// The method applies the decision as the newest session state without re-checking request freshness,
 	/// so a host that calls it directly instead of through <see cref="CompletionController.RequestAsync"/>
 	/// must discard a superseded or canceled decision itself. The rest of the decision rules are in the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion-requests-and-decisions">guide</see>.
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionPopupGuide.md#completion-requests-and-decisions">guide</see>.
 	/// </para>
 	/// </remarks>
 	public bool ApplyDirective(CompletionSessionDirective directive)

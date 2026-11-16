@@ -71,7 +71,7 @@ like `.luarc.json~` does not trigger a reload.
   `Priority` ordering hints that agree with the protocol `sortText` order, and `completionItem/resolve` support.
   - Snippet insert texts (`insertTextFormat: 2`) pass through with their raw placeholder syntax and the shared
     `CompletionInsertTextFormat` marker, and the editor bindings insert them at commit, selecting the first
-    placeholder so Tab steps to the next ([snippet commits](EditorLanguageFeaturesGuide.md#snippet-commits)).
+    placeholder so Tab steps to the next ([snippet commits](EditorLanguageFeaturesCompletionGuide.md#snippet-commits)).
   - The server's list is projected unchanged: duplicate entries stay visible in response order, each carrying its own
     resolve round trip.
 - **Diagnostics** are per document, with their server messages (a blank message becomes

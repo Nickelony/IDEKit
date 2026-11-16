@@ -46,7 +46,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// <para>
 /// Every entry point runs on the thread that owns the editor,
 /// and it applies a within-document target only while the document still carries the captured snapshot. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesNavigationGuide.md#definition-navigation">guide</see>
 /// owns the caret placement, the thread marshaling, and the cancellation rules.
 /// </para>
 /// </remarks>
