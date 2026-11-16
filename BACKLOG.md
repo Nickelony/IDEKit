@@ -369,6 +369,30 @@ unmarked. The table also gains U+200E, U+200F, U+061C and U+00AD.
 Done when an emoji joiner sequence in a string draws whole under the default options, a character on the list is
 unmarked, and the four added characters are marked.
 
+### EDITOR-292 - Expose the Avalonia editor to UI Automation through a text pattern
+**Value 60 · L · feature · Nickelony.CodeKit.Editor.Avalonia**
+
+The WPF editor exposes a document with value, text and scroll patterns, and the Avalonia editor exposes nothing:
+UI Automation lists the tab with no document or edit element, so a screen reader and a test client can neither read
+nor set the text of an Avalonia document. The peer is missing in AvaloniaEdit, so the binding supplies one that
+reports the text and the lines of the document, the caret, the selection and the visible range, and raises the events
+that a text change and a caret move make.
+
+Done when a UI Automation client reads the text, the caret and the selection of an Avalonia editor in the sample, a
+test reads them from the peer, and a caret move raises a text selection change.
+
+### EDITOR-293 - Let a client invoke a row of the lists and a sticky heading
+**Value 40 · M · feature · Nickelony.CodeKit.Editor, Nickelony.CodeKit.LanguageFeatures**
+
+The Problems, References and Hierarchy rows offer only a selection pattern to UI Automation, and selecting one
+navigates nowhere, so a client cannot activate a row the way a double click does. The Hierarchy rows spell expansion as
+`[-]` and `[+]` text instead of an expand and collapse pattern, and the headings of the sticky scroll strip cannot be
+invoked at all. Each of these gets an invoke pattern that does what its click does, and the Hierarchy rows an expand
+and collapse pattern with the state of the node.
+
+Done when a client invokes a Problems, References or Hierarchy row and a sticky heading and the editor navigates to it,
+expands and collapses a Hierarchy row, and a test pins each pattern in both bindings.
+
 ### WS-69 - Leave online-only files alone in a search of many files
 **Value 45 · S · platform · Nickelony.Toolkit.FileSearch**
 
