@@ -53,10 +53,11 @@ public sealed record WorkspaceEditApplyResult(
 	/// they opened.
 	/// </summary>
 	/// <remarks>
-	/// The apply leaves these tracked, a canceled or partial apply included,
-	/// so a host that wants the store to forget what the apply loaded releases the ones
-	/// it saved or discarded through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>. A document the store tracked
-	/// before the apply is never listed, so it stays tracked for whatever else holds it.
+	/// The apply leaves these tracked,
+	/// a canceled or partial apply included, so a host that wants the store to forget what the apply loaded releases
+	/// the ones it saved or discarded through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>. A document the store
+	/// tracked before the apply is never listed, so it stays tracked for whatever else holds it. A file operation opens
+	/// the documents it needs as well, but it releases them once its file is written or moved, so it lists none.
 	/// </remarks>
 	public IReadOnlyList<DocumentUri> OpenedDocuments { get; init; } = [];
 

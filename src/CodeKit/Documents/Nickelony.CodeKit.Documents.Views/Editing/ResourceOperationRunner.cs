@@ -14,8 +14,9 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// The store changes files only through documents, so an operation opens its file first:
 /// a create writes the new document, a rename moves the document and rebases the identity its views hold, and a delete
 /// removes the document and closes its views. A file the store cannot load as text therefore fails its operation.
-/// A folder is told from a file by the failed open, and a folder rename or delete moves every tracked document
-/// below it with it.
+/// A folder is told from a file by the failed open, and a folder rename or delete moves every tracked
+/// document below it with it. A document that the operation opened because the store did not track it is released
+/// when the operation ends and the document is clean and unviewed, because the file already holds its text.
 /// </para>
 /// <para>
 /// Each operation reports how it ended and never throws for a refusal; a canceled token ends the operation as a failure
@@ -28,6 +29,9 @@ internal sealed class ResourceOperationRunner
 
 	private readonly DocumentOpenOptions _existingOnly;
 	private readonly DocumentOpenOptions _creating;
+
+	// The documents the running operation opened because the store did not track them, which the runner runs one operation at a time.
+	private readonly List<DocumentKey> _opened = [];
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow them.</param>
 	/// <param name="openOptions">
@@ -65,6 +69,31 @@ internal sealed class ResourceOperationRunner
 		{
 			return Failed(operation, DocumentOperationFailureCodes.Canceled, "The file operation was canceled.");
 		}
+		finally
+		{
+			await ReleaseOpenedAsync().ConfigureAwait(false);
+		}
+	}
+
+	// A file operation leaves its files written or moved, so a document it opened holds nothing the store must keep. Left tracked, it would answer a later
+	// open of the file with its old text and the host would never learn it was opened, because no result lists it. The document of a rename is found by its
+	// key, which the rename keeps.
+	private async Task ReleaseOpenedAsync()
+	{
+		if (_opened.Count == 0)
+			return;
+
+		DocumentKey[] opened = [.. _opened];
+
+		_opened.Clear();
+
+		foreach (DocumentKey documentKey in opened)
+		{
+			DocumentSnapshot? current = _coordinator.Documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == documentKey);
+
+			if (current is { IsDirty: false } && _coordinator.GetAttachedViews(current.DocumentUri).Count == 0)
+				_ = await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity), CancellationToken.None).ConfigureAwait(false);
+		}
 	}
 
 	private async Task<ResourceOperationResult> CreateAsync(CreateFile create, CancellationToken cancellationToken)
@@ -94,6 +123,8 @@ internal sealed class ResourceOperationRunner
 			return Failed(create, notCreated);
 
 		DocumentViewCoordinatorOpenResult opened = await _coordinator.OpenAsync(path, _creating, cancellationToken).ConfigureAwait(false);
+
+		RememberOpened(opened);
 
 		return
 			opened.Snapshot is { } created
@@ -318,6 +349,8 @@ internal sealed class ResourceOperationRunner
 	{
 		DocumentViewCoordinatorOpenResult open = await _coordinator.OpenAsync(path, _existingOnly, cancellationToken).ConfigureAwait(false);
 
+		RememberOpened(open);
+
 		return open switch
 		{
 			{ Outcome: DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen, Snapshot: { } snapshot } =>
@@ -332,6 +365,12 @@ internal sealed class ResourceOperationRunner
 				open.Failure ?? new DocumentOperationFailure(open.Outcome.ToString(), $"'{path}' could not be opened.")
 			),
 		};
+	}
+
+	private void RememberOpened(DocumentViewCoordinatorOpenResult open)
+	{
+		if (open is { Snapshot: { } snapshot, StoreResult.Outcome: DocumentOpenOutcome.Opened })
+			_opened.Add(snapshot.DocumentKey);
 	}
 
 	// The store moves and writes files but never makes the folders above them, which a language server takes for granted when it moves a file into

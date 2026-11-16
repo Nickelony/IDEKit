@@ -738,13 +738,15 @@ an edit only when `LanguageServerFeatureProviderOptions.ApplyResourceOperations`
 
 | Step | What the applier does |
 | --- | --- |
-| `CreateFile` | writes an empty file and tracks it, so a later text edit of the new file applies; an existing file is emptied with `Overwrite`, left alone with `IgnoreIfExists`, and otherwise fails the step. |
+| `CreateFile` | writes an empty file, so a later text edit of the new file applies; an existing file is emptied with `Overwrite`, left alone with `IgnoreIfExists`, and otherwise fails the step. |
 | `RenameFile` | moves the file or folder and rebases the tracked documents and their views; an existing destination file is replaced with `Overwrite`, left alone with `IgnoreIfExists`, and otherwise fails the step. |
 | `DeleteFile` | removes the file and closes its views; a folder needs `Recursive`, and a missing target is skipped with `IgnoreIfNotExists`. |
 
-A step reads the files through the store, so it opens them first, with `OpenOptions` when it is set. A file the store cannot
-load as text fails its step, and so does a file whose view holds edits the store lacks. A create or a rename makes the missing
-folders above its target. A text edit after a rename names the new URI, as the server sends it.
+A step reads the files through the store, so it opens them first, with `OpenOptions` when it is set. A file the
+store cannot load as text fails its step, and so does a file whose view holds edits the store lacks. A create or a
+rename makes the missing folders above its target. A text edit after a rename names the new URI, as the server sends
+it. A step releases the documents it opened once its file is written or moved, so `OpenedDocuments` lists the
+documents of the text steps alone, and a later open of a file the edit touched reads the file again.
 
 `ResourceOperations` of the result lists each step that ran, in order, as a `ResourceOperationResult` with an
 `Applied`, `Ignored` or `Failed` outcome and the failure of a failed one; the failed step is the last. For an edit with file

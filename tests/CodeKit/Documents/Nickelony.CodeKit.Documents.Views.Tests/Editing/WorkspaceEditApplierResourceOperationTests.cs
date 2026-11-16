@@ -33,7 +33,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	private static ResourceOperationResult Only(WorkspaceEditApplyResult result) => Assert.ContainsSingle(result.ResourceOperations);
 
 	[TestMethod]
-	public async Task ApplyAsync_ACreate_WritesAnEmptyFileTheStoreTracks()
+	public async Task ApplyAsync_ACreate_WritesAnEmptyFileAndLeavesNoDocumentTracked()
 	{
 		using var host = new TestHost();
 		string path = host.PathOf("created.lua");
@@ -46,8 +46,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
 		Assert.IsEmpty(result.Replacement!.TargetResults);
 		Assert.AreEqual(string.Empty, File.ReadAllText(path));
-		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot));
-		Assert.IsFalse(snapshot.IsDirty);
+		Assert.IsEmpty(host.Store.GetSnapshots());
+		Assert.IsEmpty(result.OpenedDocuments);
 	}
 
 	[TestMethod]
@@ -162,6 +162,72 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		Assert.IsFalse(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _));
 		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(moved), out _));
 		Assert.IsNotNull(view.LastIdentityChange);
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_FileOperationsOnFilesTheStoreDidNotTrack_LeaveNothingTrackedSoALaterOpenReadsTheFile()
+	{
+		using var host = new TestHost();
+
+		string third = host.PathOf("third.lua");
+		string moved = host.PathOf("moved.lua");
+		string made = host.PathOf("made.lua");
+
+		File.WriteAllText(third, "three");
+
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(
+				new WorkspaceEdit([
+					new RenameFile(TestDocumentUris.Of(host.Second), TestDocumentUris.Of(moved)),
+					new CreateFile(TestDocumentUris.Of(third)) { IgnoreIfExists = true },
+					new CreateFile(TestDocumentUris.Of(made)),
+				]),
+
+				TestContext.CancellationToken
+			);
+
+		Assert.HasCount(3, result.ResourceOperations);
+		Assert.IsTrue(result.ResourceOperations.All(static operation => operation.Outcome != ResourceOperationOutcome.Failed));
+		Assert.IsEmpty(host.Store.GetSnapshots());
+		Assert.IsEmpty(result.OpenedDocuments);
+
+		// A file another program changed since the edit is read again, instead of answered with the text the edit saw.
+		File.WriteAllText(third, "three, changed by another program");
+
+		DocumentViewCoordinatorOpenResult later = await host.Coordinator.OpenAsync(third, s_openOptions, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, later.Outcome);
+		Assert.AreEqual("three, changed by another program", later.Snapshot!.Content);
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_FileOperationsOnADocumentWithAViewOrUnsavedChanges_KeepItTracked()
+	{
+		using var host = new TestHost();
+		var view = new FakeDocumentView("view");
+
+		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, view);
+
+		DocumentSnapshot dirty = (await host.Coordinator.OpenAsync(host.Second, s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		await host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(dirty.Identity, "typed", dirty.FileFormat), TestContext.CancellationToken);
+
+		string movedFirst = host.PathOf("moved-first.lua");
+
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(
+				new WorkspaceEdit([
+					new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(movedFirst)),
+					new CreateFile(TestDocumentUris.Of(host.Second)) { IgnoreIfExists = true },
+				]),
+
+				TestContext.CancellationToken
+			);
+
+		Assert.IsTrue(result.ResourceOperations.All(static operation => operation.Outcome != ResourceOperationOutcome.Failed));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(movedFirst), out _));
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.Second), out DocumentSnapshot? kept));
+		Assert.AreEqual("typed", kept.Content);
 	}
 
 	[TestMethod]
