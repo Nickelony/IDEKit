@@ -40,7 +40,7 @@ public sealed class FileSearchQueryTests
 
 		Assert.IsEmpty(query.IncludeGlobs);
 		Assert.AreSequenceEqual([".git"], [.. query.ExcludeGlobs]);
-		Assert.IsTrue(query.UsesGitIgnore);
+		Assert.IsTrue(query.HonorGitIgnore);
 		Assert.IsFalse(query.MatchCase);
 	}
 }

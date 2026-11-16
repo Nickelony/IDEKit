@@ -268,7 +268,7 @@ public sealed partial class FileSearchOperationsTests
 		host.Write("build/b.txt", "needle");
 
 		SearchTestHost.SearchRun ignoring = await host.SearchAsync(new FileSearchQuery("needle"));
-		SearchTestHost.SearchRun reading = await host.SearchAsync(new FileSearchQuery("needle") { UsesGitIgnore = false });
+		SearchTestHost.SearchRun reading = await host.SearchAsync(new FileSearchQuery("needle") { HonorGitIgnore = false });
 
 		Assert.AreSequenceEqual(["a.txt"], ignoring.RelativePaths(host.Root));
 		Assert.AreSequenceEqual(["a.log", "a.txt", "build/b.txt"], reading.RelativePaths(host.Root));

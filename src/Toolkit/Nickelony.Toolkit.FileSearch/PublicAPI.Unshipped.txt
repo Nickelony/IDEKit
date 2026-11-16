@@ -101,8 +101,8 @@ Nickelony.Toolkit.FileSearch.FileSearchQuery.Pattern.get -> string!
 Nickelony.Toolkit.FileSearch.FileSearchQuery.Pattern.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery.UseRegex.get -> bool
 Nickelony.Toolkit.FileSearch.FileSearchQuery.UseRegex.init -> void
-Nickelony.Toolkit.FileSearch.FileSearchQuery.UsesGitIgnore.get -> bool
-Nickelony.Toolkit.FileSearch.FileSearchQuery.UsesGitIgnore.init -> void
+Nickelony.Toolkit.FileSearch.FileSearchQuery.HonorGitIgnore.get -> bool
+Nickelony.Toolkit.FileSearch.FileSearchQuery.HonorGitIgnore.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchQuery.Validate() -> string?
 Nickelony.Toolkit.FileSearch.FileSearchResult
 Nickelony.Toolkit.FileSearch.FileSearchResult.<Clone>$() -> Nickelony.Toolkit.FileSearch.FileSearchResult!

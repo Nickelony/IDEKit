@@ -96,7 +96,7 @@ public static class FileSearchOperations
 		var excludes = new PathGlobFilter(query.ExcludeGlobs, query.PathComparison);
 
 		PathGlobFilter? includes = query.IncludeGlobs.Count > 0 ? new PathGlobFilter(query.IncludeGlobs, query.PathComparison) : null;
-		GitIgnoreFilter? gitIgnore = query.UsesGitIgnore ? new GitIgnoreFilter(root, fileSystem, query.PathComparison) : null;
+		GitIgnoreFilter? gitIgnore = query.HonorGitIgnore ? new GitIgnoreFilter(root, fileSystem, query.PathComparison) : null;
 
 		var totals = new FileSearchProgress();
 		bool truncated = false;

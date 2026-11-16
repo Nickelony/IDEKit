@@ -60,10 +60,10 @@ public sealed record FileSearchQuery(string Pattern)
 	}
 
 	/// <summary>
-	/// Whether the <c>.gitignore</c> files below the root leave files
-	/// and folders out; <see langword="true"/> by default.
+	/// Whether the search leaves out the files and folders that the <c>.gitignore</c> files below the root list;
+	/// <see langword="true"/> by default.
 	/// </summary>
-	public bool UsesGitIgnore { get; init; } = true;
+	public bool HonorGitIgnore { get; init; } = true;
 
 	/// <summary>
 	/// The comparison that decides whether casing matters in a glob and a path; the rule of the current platform
