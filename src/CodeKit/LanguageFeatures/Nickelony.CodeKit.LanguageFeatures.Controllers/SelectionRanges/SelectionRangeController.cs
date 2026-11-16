@@ -10,8 +10,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges;
 /// <remarks>
 /// <para>
 /// <see cref="ExpandAsync"/> asks the provider for the chain of ranges that enclose the selection,
-/// and it selects the first one that is larger than the selection. The chain is kept, so the next expansion steps
-/// along it without another request, and <see cref="Shrink"/> restores the selection one step back at a time.
+/// and it selects the first one that is larger than the selection. The chain is kept, so the next expansion
+/// steps along it without another request, and <see cref="Shrink"/> restores the selection before each expansion,
+/// one step back at a time.
 /// </para>
 /// <para>
 /// The steps end when the user changes the selection, when an edit is reported through <see cref="HandleTextChanged"/>,
