@@ -13,8 +13,9 @@ namespace Nickelony.Lsp.Client;
 /// overlays the capability it names, so the provider reads one flag whether the server
 /// stated it statically or registered it. The registrations of one method combine, because a server may register
 /// a method once for each language: their lists unite and their flags OR, and the later registration decides the rest.
-/// The document selector of a registration is not applied, because the provider sends a request only for a document
-/// of its own language. A registration of any other method changes nothing.
+/// A capability that the server also stated statically counts as the first of those registrations, so a registration
+/// adds to it and its removal restores it. The document selector of a registration is not applied, because the provider
+/// sends a request only for a document of its own language. A registration of any other method changes nothing.
 /// </remarks>
 internal sealed class DynamicCapabilityMerger
 {
@@ -44,6 +45,9 @@ internal sealed class DynamicCapabilityMerger
 			StringComparer.Ordinal
 		);
 
+		// The static capabilities as JSON, read once and only when a registration needs them.
+		JsonObject? staticCapabilities = null;
+
 		if (server.DiagnosticProvider is { IsSupported: true } staticDiagnostics)
 			diagnosticIdentifiers.Add(staticDiagnostics.Identifier);
 
@@ -70,7 +74,8 @@ internal sealed class DynamicCapabilityMerger
 						)
 					)
 					{
-						overlays[registration.Method] = sameMethod = (honored, []);
+						staticCapabilities ??= SerializeStaticCapabilities(server);
+						overlays[registration.Method] = sameMethod = (honored, SeedWithStaticCapability(honored, staticCapabilities));
 					}
 
 					sameMethod.Registrations.Add(registration);
@@ -100,6 +105,40 @@ internal sealed class DynamicCapabilityMerger
 		}
 
 		return null;
+	}
+
+	// The server's own statement of a capability is the first registration of its method, as vscode-languageclient treats it, so a registration
+	// of a method that the server also stated adds to the static options instead of replacing them. A flag the server stated as false or
+	// left out seeds nothing.
+	private static List<DynamicCapabilityDescriptor> SeedWithStaticCapability(HonoredDynamicCapability honored, JsonObject? staticCapabilities)
+	{
+		if (
+			honored.ServerProperty is not { } serverProperty
+			|| staticCapabilities is null
+			|| !staticCapabilities.TryGetPropertyValue(serverProperty, out JsonNode? stated)
+			|| stated is null
+			|| stated.GetValueKind() is JsonValueKind.False or JsonValueKind.Null
+		)
+		{
+			return [];
+		}
+
+		using var document = JsonDocument.Parse(stated.ToJsonString());
+
+		return [new DynamicCapabilityDescriptor(Id: string.Empty, honored.Method, document.RootElement.Clone())];
+	}
+
+	private JsonObject? SerializeStaticCapabilities(ServerCapabilities server)
+	{
+		try
+		{
+			return JsonSerializer.SerializeToNode(server, _serializerOptions) as JsonObject;
+		}
+		catch (Exception exception) when (exception is JsonException or NotSupportedException)
+		{
+			_logger.LogWarning(exception, "Skipping the static capabilities of the server when a dynamic registration combines with them.");
+			return null;
+		}
 	}
 
 	// A server that registers one method for several languages sends one registration for each, and every one of them stands until it is

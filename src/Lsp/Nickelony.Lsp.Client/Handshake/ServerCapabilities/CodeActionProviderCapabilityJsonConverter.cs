@@ -6,9 +6,10 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Converts the <c>codeActionProvider</c> capability.</summary>
 /// <remarks>
-/// Reading accepts a boolean or an options object; writing always emits
-/// the boolean form. A non-boolean <c>resolveProvider</c> counts as not advertised, a non-array <c>codeActionKinds</c>
-/// reads as none, and an entry of it that is not a string is skipped.
+/// Reading accepts a boolean or an options object;
+/// writing emits the options object when the server advertised <c>resolveProvider</c> or <c>codeActionKinds</c>,
+/// and the boolean form otherwise. A non-boolean <c>resolveProvider</c> counts as not advertised,
+/// a non-array <c>codeActionKinds</c> reads as none, and an entry of it that is not a string is skipped.
 /// </remarks>
 internal sealed class CodeActionProviderCapabilityJsonConverter : JsonConverter<CodeActionProviderCapability>
 {
@@ -36,8 +37,31 @@ internal sealed class CodeActionProviderCapabilityJsonConverter : JsonConverter<
 	}
 
 	/// <inheritdoc/>
-	public override void Write(Utf8JsonWriter writer, CodeActionProviderCapability value, JsonSerializerOptions options) =>
-		writer.WriteBooleanValue(value.IsSupported);
+	public override void Write(Utf8JsonWriter writer, CodeActionProviderCapability value, JsonSerializerOptions options)
+	{
+		if (!value.IsSupported || (value.ResolveProvider is null && value.CodeActionKinds is null))
+		{
+			writer.WriteBooleanValue(value.IsSupported);
+			return;
+		}
+
+		writer.WriteStartObject();
+
+		if (value.CodeActionKinds is { } kinds)
+		{
+			writer.WriteStartArray("codeActionKinds");
+
+			foreach (string kind in kinds)
+				writer.WriteStringValue(kind);
+
+			writer.WriteEndArray();
+		}
+
+		if (value.ResolveProvider is { } resolveProvider)
+			writer.WriteBoolean("resolveProvider", resolveProvider);
+
+		writer.WriteEndObject();
+	}
 
 	private static CodeActionProviderCapability ReadObject(ref Utf8JsonReader reader)
 	{

@@ -10,4 +10,7 @@ internal sealed class InlayHintProviderCapabilityJsonConverter : ResolvableProvi
 
 	/// <inheritdoc/>
 	protected override bool IsSupported(InlayHintProviderCapability capability) => capability.IsSupported;
+
+	/// <inheritdoc/>
+	protected override bool? ResolveProvider(InlayHintProviderCapability capability) => capability.ResolveProvider;
 }

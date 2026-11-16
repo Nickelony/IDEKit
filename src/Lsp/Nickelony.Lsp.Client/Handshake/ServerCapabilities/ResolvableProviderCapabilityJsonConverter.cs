@@ -10,8 +10,9 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <typeparam name="TCapability">The capability value the converter reads and writes.</typeparam>
 /// <remarks>
-/// Reading accepts a boolean or an options object; writing always emits the boolean form.
-/// A non-boolean <c>resolveProvider</c> counts as not advertised.
+/// Reading accepts a boolean or an options object; writing emits the options object when the server advertised
+/// the <c>resolveProvider</c> flag, and the boolean form otherwise. A non-boolean <c>resolveProvider</c> counts
+/// as not advertised.
 /// </remarks>
 internal abstract class ResolvableProviderCapabilityJsonConverter<TCapability> : JsonConverter<TCapability>
 	where TCapability : struct
@@ -30,8 +31,19 @@ internal abstract class ResolvableProviderCapabilityJsonConverter<TCapability> :
 	}
 
 	/// <inheritdoc/>
-	public sealed override void Write(Utf8JsonWriter writer, TCapability value, JsonSerializerOptions options) =>
-		writer.WriteBooleanValue(IsSupported(value));
+	public sealed override void Write(Utf8JsonWriter writer, TCapability value, JsonSerializerOptions options)
+	{
+		if (IsSupported(value) && ResolveProvider(value) is { } resolveProvider)
+		{
+			writer.WriteStartObject();
+			writer.WriteBoolean("resolveProvider", resolveProvider);
+			writer.WriteEndObject();
+		}
+		else
+		{
+			writer.WriteBooleanValue(IsSupported(value));
+		}
+	}
 
 	/// <summary>Creates the capability value.</summary>
 	/// <param name="isSupported">Whether the server supports the feature.</param>
@@ -43,6 +55,11 @@ internal abstract class ResolvableProviderCapabilityJsonConverter<TCapability> :
 	/// <summary>Reports whether the capability value says that the server supports the feature.</summary>
 	/// <param name="capability">The capability value to read.</param>
 	protected abstract bool IsSupported(TCapability capability);
+
+	/// <summary>Reads the <c>resolveProvider</c> flag of the capability value.</summary>
+	/// <param name="capability">The capability value to read.</param>
+	/// <returns>The flag, or <see langword="null"/> when the server did not advertise it.</returns>
+	protected abstract bool? ResolveProvider(TCapability capability);
 
 	private TCapability ReadObject(ref Utf8JsonReader reader)
 	{

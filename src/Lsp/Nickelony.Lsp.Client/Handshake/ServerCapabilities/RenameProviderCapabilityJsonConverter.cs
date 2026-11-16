@@ -6,8 +6,9 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Converts the <c>renameProvider</c> capability.</summary>
 /// <remarks>
-/// Reading accepts a boolean or an options object; writing always emits the boolean form.
-/// A non-boolean <c>prepareProvider</c> counts as not advertised.
+/// Reading accepts a boolean or an options object; writing emits the options object when the server advertised
+/// the <c>prepareProvider</c> flag, and the boolean form otherwise. A non-boolean <c>prepareProvider</c> counts
+/// as not advertised.
 /// </remarks>
 internal sealed class RenameProviderCapabilityJsonConverter : JsonConverter<RenameProviderCapability>
 {
@@ -35,8 +36,19 @@ internal sealed class RenameProviderCapabilityJsonConverter : JsonConverter<Rena
 	}
 
 	/// <inheritdoc/>
-	public override void Write(Utf8JsonWriter writer, RenameProviderCapability value, JsonSerializerOptions options) =>
-		writer.WriteBooleanValue(value.IsSupported);
+	public override void Write(Utf8JsonWriter writer, RenameProviderCapability value, JsonSerializerOptions options)
+	{
+		if (value is { IsSupported: true, PrepareProvider: { } prepareProvider })
+		{
+			writer.WriteStartObject();
+			writer.WriteBoolean("prepareProvider", prepareProvider);
+			writer.WriteEndObject();
+		}
+		else
+		{
+			writer.WriteBooleanValue(value.IsSupported);
+		}
+	}
 
 	private static RenameProviderCapability ReadObject(ref Utf8JsonReader reader)
 	{

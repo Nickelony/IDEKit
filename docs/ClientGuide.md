@@ -172,7 +172,9 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   own language.
 - **The registrations of one method combine.** A server that registers a method once for each language gets the union
   of the trigger characters and the OR of the flags, and the later registration decides the rest. The legend of the
-  semantic tokens is the exception, because token data indexes into one legend, so the later legend stands.
+  semantic tokens is the exception, because token data indexes into one legend, so the later legend stands. A
+  capability the server also stated at `initialize` counts as the first registration, so a registration adds to it and
+  its unregistration restores it. A request that repeats an identifier keeps the last registration of it.
 - **A registration of a pull-diagnostic source or of the semantic-token provider raises the matching refresh event**,
   so the host asks for the new source at once.
 - **`NegotiatedCapabilitiesChanged` follows every change.** A registration or an unregistration that changed the

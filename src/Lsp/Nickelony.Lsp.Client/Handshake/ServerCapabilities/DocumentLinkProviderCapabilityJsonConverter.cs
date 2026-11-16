@@ -10,4 +10,7 @@ internal sealed class DocumentLinkProviderCapabilityJsonConverter : ResolvablePr
 
 	/// <inheritdoc/>
 	protected override bool IsSupported(DocumentLinkProviderCapability capability) => capability.IsSupported;
+
+	/// <inheritdoc/>
+	protected override bool? ResolveProvider(DocumentLinkProviderCapability capability) => capability.ResolveProvider;
 }

@@ -10,4 +10,7 @@ internal sealed class CodeLensProviderCapabilityJsonConverter : ResolvableProvid
 
 	/// <inheritdoc/>
 	protected override bool IsSupported(CodeLensProviderCapability capability) => capability.IsSupported;
+
+	/// <inheritdoc/>
+	protected override bool? ResolveProvider(CodeLensProviderCapability capability) => capability.ResolveProvider;
 }

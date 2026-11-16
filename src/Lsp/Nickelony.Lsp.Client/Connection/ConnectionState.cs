@@ -301,9 +301,12 @@ internal sealed class ConnectionState
 	/// </returns>
 	internal bool TryRegisterCapabilities(long connectionGeneration, IReadOnlyList<DynamicCapabilityDescriptor> registrations)
 	{
+		// One request can repeat an identifier, and the last registration of it stands, as one made in a later request does.
+		DynamicCapabilityDescriptor[] added = [.. registrations.Reverse().DistinctBy(registration => registration.Id).Reverse()];
+
 		return TryChangeRegistrations(
 			connectionGeneration,
-			current => [.. current.Where(existing => !registrations.Any(added => added.Id == existing.Id)), .. registrations]
+			current => [.. current.Where(existing => !added.Any(replacement => replacement.Id == existing.Id)), .. added]
 		);
 	}
 

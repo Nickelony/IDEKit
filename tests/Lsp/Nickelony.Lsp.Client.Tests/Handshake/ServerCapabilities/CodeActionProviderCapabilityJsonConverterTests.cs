@@ -53,10 +53,27 @@ public sealed class CodeActionProviderCapabilityJsonConverterTests
 		Assert.IsNull(WireJsonTestHelpers.Deserialize<CodeActionProviderCapability>(json).CodeActionKinds);
 
 	[TestMethod]
-	[DataRow(true, "true")]
-	[DataRow(false, "false")]
-	public void Write_NormalizesTheCapabilityToABoolean(bool isSupported, string expectedJson) =>
-		Assert.AreEqual(expectedJson, WireJsonTestHelpers.Serialize(new CodeActionProviderCapability(isSupported, ResolveProvider: true)));
+	[DataRow(true, null, "true")]
+	[DataRow(false, null, "false")]
+	[DataRow(false, true, "false")]
+	[DataRow(true, true, """{"resolveProvider":true}""")]
+	public void Write_KeepsTheResolveFlagAndOtherwiseWritesABoolean(bool isSupported, bool? resolveProvider, string expectedJson) =>
+		Assert.AreEqual(expectedJson, WireJsonTestHelpers.Serialize(new CodeActionProviderCapability(isSupported, resolveProvider)));
+
+	[TestMethod]
+	public void Write_KeepsTheKindsAndTheResolveFlag_SoReadingTheOutputGivesTheCapabilityBack()
+	{
+		var capability = new CodeActionProviderCapability(IsSupported: true, ResolveProvider: true) { CodeActionKinds = ["quickfix", "refactor"] };
+
+		string json = WireJsonTestHelpers.Serialize(capability);
+
+		Assert.AreEqual("""{"codeActionKinds":["quickfix","refactor"],"resolveProvider":true}""", json);
+
+		CodeActionProviderCapability read = WireJsonTestHelpers.Deserialize<CodeActionProviderCapability>(json);
+
+		Assert.AreEqual(true, read.ResolveProvider);
+		Assert.AreSequenceEqual(["quickfix", "refactor"], read.CodeActionKinds ?? []);
+	}
 
 	[TestMethod]
 	public void Read_LeavesTheReaderAfterTheValue_SoLaterMembersStillBind()

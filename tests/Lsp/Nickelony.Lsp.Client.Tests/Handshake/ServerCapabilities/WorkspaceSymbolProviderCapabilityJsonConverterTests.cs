@@ -23,10 +23,13 @@ public sealed class WorkspaceSymbolProviderCapabilityJsonConverterTests
 	}
 
 	[TestMethod]
-	[DataRow(true, "true")]
-	[DataRow(false, "false")]
-	public void Write_NormalizesTheCapabilityToABoolean(bool isSupported, string expectedJson) =>
-		Assert.AreEqual(expectedJson, WireJsonTestHelpers.Serialize(new WorkspaceSymbolProviderCapability(isSupported, ResolveProvider: true)));
+	[DataRow(true, null, "true")]
+	[DataRow(false, null, "false")]
+	[DataRow(false, true, "false")]
+	[DataRow(true, true, """{"resolveProvider":true}""")]
+	[DataRow(true, false, """{"resolveProvider":false}""")]
+	public void Write_KeepsTheResolveFlagAndOtherwiseWritesABoolean(bool isSupported, bool? resolveProvider, string expectedJson) =>
+		Assert.AreEqual(expectedJson, WireJsonTestHelpers.Serialize(new WorkspaceSymbolProviderCapability(isSupported, resolveProvider)));
 
 	[TestMethod]
 	public void Read_LeavesTheReaderAfterTheValue_SoLaterMembersStillBind()

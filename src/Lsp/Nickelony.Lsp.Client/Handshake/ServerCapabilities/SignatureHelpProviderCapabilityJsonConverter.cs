@@ -9,8 +9,9 @@ namespace Nickelony.Lsp.Client;
 /// or an options object.
 /// </summary>
 /// <remarks>
-/// Reading accepts a boolean or an options object; writing always emits the boolean form. A character list
-/// that is not an array of strings counts as empty, and an entry that is not a string is skipped.
+/// Reading accepts a boolean or an options object; writing emits the options object when the server named a character,
+/// and the boolean form otherwise. A character list that is not an array of strings counts as empty, and an entry
+/// that is not a string is skipped.
 /// </remarks>
 internal sealed class SignatureHelpProviderCapabilityJsonConverter : JsonConverter<SignatureHelpProviderCapability>
 {
@@ -27,8 +28,34 @@ internal sealed class SignatureHelpProviderCapabilityJsonConverter : JsonConvert
 	}
 
 	/// <inheritdoc/>
-	public override void Write(Utf8JsonWriter writer, SignatureHelpProviderCapability value, JsonSerializerOptions options) =>
-		writer.WriteBooleanValue(value.IsSupported);
+	public override void Write(Utf8JsonWriter writer, SignatureHelpProviderCapability value, JsonSerializerOptions options)
+	{
+		if (!value.IsSupported || (value.TriggerCharacters.Count == 0 && value.RetriggerCharacters.Count == 0))
+		{
+			writer.WriteBooleanValue(value.IsSupported);
+			return;
+		}
+
+		writer.WriteStartObject();
+
+		WriteCharacters(writer, "triggerCharacters", value.TriggerCharacters);
+		WriteCharacters(writer, "retriggerCharacters", value.RetriggerCharacters);
+
+		writer.WriteEndObject();
+	}
+
+	private static void WriteCharacters(Utf8JsonWriter writer, string propertyName, IReadOnlyList<string> characters)
+	{
+		if (characters.Count == 0)
+			return;
+
+		writer.WriteStartArray(propertyName);
+
+		foreach (string character in characters)
+			writer.WriteStringValue(character);
+
+		writer.WriteEndArray();
+	}
 
 	private static SignatureHelpProviderCapability ReadObject(ref Utf8JsonReader reader)
 	{

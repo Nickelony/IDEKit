@@ -292,6 +292,73 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_OfAMethodTheServerAlsoStatedStatically_CombinesTheStaticOptionsWithTheRegistration()
+	{
+		ConnectionState state = ReadyState(
+			WireJsonTestHelpers.Deserialize<InitializeResponse>(
+				"""
+				{ "capabilities": { "textDocumentSync": 2,
+				  "completionProvider": { "triggerCharacters": ["."], "resolveProvider": true },
+				  "codeActionProvider": { "codeActionKinds": ["quickfix"], "resolveProvider": true } } }
+				"""
+			)
+		);
+
+		state.TryRegisterCapabilities(
+			1,
+
+			[
+				Registration("1", "textDocument/completion", """{ "documentSelector": [{ "language": "x" }], "triggerCharacters": [":"] }"""),
+				Registration("2", "textDocument/codeAction", """{ "documentSelector": [{ "language": "x" }], "codeActionKinds": ["refactor"] }"""),
+			]
+		);
+
+		Assert.AreSequenceEqual([".", ":"], [.. state.Capabilities.CompletionTriggerCharacters]);
+		Assert.IsTrue(state.Capabilities.SupportsCompletionResolve);
+		Assert.AreSequenceEqual(["quickfix", "refactor"], [.. state.Capabilities.CodeActionKinds]);
+		Assert.IsTrue(state.Capabilities.SupportsCodeActionResolve);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1", "2"]));
+
+		Assert.AreSequenceEqual(["."], [.. state.Capabilities.CompletionTriggerCharacters]);
+		Assert.AreSequenceEqual(["quickfix"], [.. state.Capabilities.CodeActionKinds]);
+	}
+
+	[TestMethod]
+	public void TryRegisterCapabilities_OfAMethodTheServerStatedAsAFlag_TakesTheOptionsOfTheRegistration()
+	{
+		ConnectionState state = ReadyState(
+			WireJsonTestHelpers.Deserialize<InitializeResponse>("""{ "capabilities": { "textDocumentSync": 2, "workspaceSymbolProvider": true } }""")
+		);
+
+		state.TryRegisterCapabilities(1, [Registration("1", "workspace/symbol", """{ "resolveProvider": true }""")]);
+
+		Assert.IsTrue(state.Capabilities.SupportsWorkspaceSymbols);
+		Assert.IsTrue(state.Capabilities.SupportsWorkspaceSymbolResolve);
+	}
+
+	[TestMethod]
+	public void TryRegisterCapabilities_TwoRegistrationsWithOneIdentifierInOneRequest_LeaveTheLaterOne()
+	{
+		ConnectionState state = ReadyState();
+
+		state.TryRegisterCapabilities(
+			1,
+
+			[
+				Registration("1", "textDocument/completion", """{ "triggerCharacters": ["."] }"""),
+				Registration("1", "textDocument/completion", """{ "triggerCharacters": [":"] }"""),
+			]
+		);
+
+		Assert.AreSequenceEqual([":"], [.. state.Capabilities.CompletionTriggerCharacters]);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+
+		Assert.IsFalse(state.Capabilities.SupportsCompletion);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_OneMethodRegisteredTwice_WithAndWithoutOptions_KeepsTheOptionsOfEither()
 	{
 		ConnectionState state = ReadyState();

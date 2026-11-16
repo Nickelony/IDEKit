@@ -10,4 +10,7 @@ internal sealed class WorkspaceSymbolProviderCapabilityJsonConverter : Resolvabl
 
 	/// <inheritdoc/>
 	protected override bool IsSupported(WorkspaceSymbolProviderCapability capability) => capability.IsSupported;
+
+	/// <inheritdoc/>
+	protected override bool? ResolveProvider(WorkspaceSymbolProviderCapability capability) => capability.ResolveProvider;
 }
