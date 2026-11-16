@@ -133,6 +133,19 @@ public sealed class BracketOperationsTests
 	}
 
 	[TestMethod]
+	public void FindAtCaret_AnUnmatchedBracketAfterTheCaret_GivesWayToAMatchedOneBeforeIt()
+	{
+		IReadOnlyList<BracketToken> tokens = BracketOperations.Scan("(a)}", default);
+
+		Assert.AreEqual(2, BracketOperations.FindAtCaret(tokens, 3)!.Value.Offset);
+
+		// With nothing matched on either side, the bracket after the caret still wins.
+		IReadOnlyList<BracketToken> unmatched = BracketOperations.Scan("{)", default);
+
+		Assert.AreEqual(1, BracketOperations.FindAtCaret(unmatched, 1)!.Value.Offset);
+	}
+
+	[TestMethod]
 	public void FindAtCaret_ReturnsNullWhenTheCaretTouchesNoBracket()
 	{
 		IReadOnlyList<BracketToken> tokens = BracketOperations.Scan("(ab)", default);

@@ -104,7 +104,10 @@ public static class BracketOperations
 		return low;
 	}
 
-	/// <summary>Finds the bracket that a caret touches, preferring the one after the caret.</summary>
+	/// <summary>
+	/// Finds the bracket that a caret touches, preferring the one after the caret
+	/// unless only the one before it has a partner.
+	/// </summary>
 	/// <param name="tokens">The brackets of a text, in text order.</param>
 	/// <param name="caretOffset">The zero-based offset of the caret.</param>
 	/// <returns>
@@ -118,16 +121,18 @@ public static class BracketOperations
 		int index = FindFirstAtOrAfter(tokens, caretOffset - 1);
 
 		BracketToken? before = null;
+		BracketToken? after = null;
 
 		for (; index < tokens.Count && tokens[index].Offset <= caretOffset; index++)
 		{
 			if (tokens[index].Offset == caretOffset)
-				return tokens[index];
-
-			before = tokens[index];
+				after = tokens[index];
+			else
+				before = tokens[index];
 		}
 
-		return before;
+		// An unmatched bracket after the caret gives way to a matched one before it, because the caret then rests against a pair.
+		return after is { IsMatched: false } && before is { IsMatched: true } ? before : after ?? before;
 	}
 
 	private static BracketToken Close(

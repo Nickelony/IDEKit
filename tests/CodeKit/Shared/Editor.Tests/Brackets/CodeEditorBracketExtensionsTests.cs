@@ -104,6 +104,15 @@ public sealed class CodeEditorBracketExtensionsTests
 	}
 
 	[TestMethod]
+	public void MoveToMatchingBracket_AnUnmatchedBracketAfterTheCaret_UsesTheMatchedOneBeforeIt()
+	{
+		TextEditor editor = CreateEditor("(a)}", caret: 3);
+
+		Assert.IsTrue(editor.GetCodeEditor().MoveToMatchingBracket(s_luaLike));
+		Assert.AreEqual(1, editor.CaretOffset);
+	}
+
+	[TestMethod]
 	public void MoveToMatchingBracket_NullEditor_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorBracketExtensions.MoveToMatchingBracket(null!, s_luaLike));
 }

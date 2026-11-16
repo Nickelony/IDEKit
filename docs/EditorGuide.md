@@ -319,9 +319,9 @@ indentation, as the [editor conventions](#editor-conventions) state.
 - **A bracket can lack a partner.** A closer with no opener of its kind above it is unmatched, an opener that
   nothing closes is unmatched, and a closer that reaches past an opener of another kind leaves that opener unmatched.
   An unmatched bracket has a `PartnerOffset` of `-1`.
-- **A caret touches the bracket after it, or else the one before it.** `FindAtCaret` follows that rule, and
-  `FindFirstAtOrAfter` finds the first bracket of a line by a binary search, so a colorizer visits only the
-  brackets of the line it paints.
+- **A caret touches the bracket after it, or else the one before it.** `FindAtCaret` follows that rule, except that
+  an unmatched bracket after the caret gives way to a matched one before it. `FindFirstAtOrAfter` finds the first
+  bracket of a line by a binary search, so a colorizer visits only the brackets of the line it paints.
 - **The caret can jump to the partner.** `CodeEditorBracketExtensions.MoveToMatchingBracket` lands on the same side
   of the partner as the caret was on of the bracket it touched, so a second call goes back. A caret that touches no
   bracket, or one without a partner, stays.
