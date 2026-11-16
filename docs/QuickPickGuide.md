@@ -41,11 +41,11 @@ presenter.Dispose();
 controller.Dispose();
 ```
 
-The popup opens when the session opens and closes when it ends. `commandProvider` is the provider that [the
-command palette](QuickPickPaletteGuide.md#the-command-palette) builds, and `recentStore` is optional: without
-one, the controller keeps the recently used commands for its own life. The thread that creates the controller
-owns it, and a member that another thread calls throws, except `Dispose`, which hands its teardown to that
-thread, as [Drive the controller](#drive-the-controller) describes.
+The popup opens and closes with the session. `commandProvider` is the provider that [the command
+palette](QuickPickPaletteGuide.md#the-command-palette) builds, and `recentStore` is optional: without one, the
+controller keeps the recently used commands for its own life. The thread that creates the controller owns it,
+and the members that [Drive the controller](#drive-the-controller) describes throw on any other thread, except
+`RequestRefresh` and `Dispose`.
 
 The controller takes the `SynchronizationContext.Current`
 of that thread as its one route back to it, for its timers, the answers of its providers and every `await` of its
@@ -56,9 +56,9 @@ constructor throw, so a console host installs a pump of its own first.
 
 ## Modes
 
-A mode is an `IQuickPickProvider` that a host offers as a `QuickPickMode` under a prefix. A null prefix is the
-`Prefix` of the provider, which is the default prefix and no fixed address. The controller picks the mode from the
-text of the input:
+A mode is an `IQuickPickProvider` that a host offers as a `QuickPickMode` under a prefix. A `null` prefix uses
+the default `Prefix` of the provider, and a host overrides it by giving its own prefix. The controller picks the
+mode from the text of the input:
 
 | Text | Mode |
 | --- | --- |
@@ -66,9 +66,9 @@ text of the input:
 | Starts with `?`, while the help mode is on | The list of modes, one row per offered mode. Accepting a row types its prefix. |
 | Starts with no offered prefix | The mode with an empty prefix, or the list of modes when there is none. |
 
-A prefix may end in a space, such as `edt `, and is compared ordinally. The controller reads the prefix of each
-mode once, when it is created. A change of mode clears the rows at once, because they belong to the old mode, and
-cancels the preview of the old mode. While the help mode is on, a text that starts with `?` is a mode of its own, so
+A prefix may end in a space, such as `edt `, and is compared ordinally. The controller reads the prefix of
+each mode once, when it is created. A change of mode clears the rows at once, because they belong to the old
+mode, and cancels its preview. While the help mode is on, a text that starts with `?` is a mode of its own, so
 a host that shows the command mode by default clears the `>` before it types `?`.
 
 ### Choose the modes
@@ -89,7 +89,7 @@ commands, call `controller.Open(">")` on one controller or use two controllers, 
 recent items of a mode are kept under the prefix it was offered under.
 
 The list of modes is a mode of the controller, and a host localizes its hint and its empty row with
-`HelpModePlaceholder` and `HelpModeEmptyText` of the same options, which state their defaults on the members.
+`HelpModePlaceholder` and `HelpModeEmptyText`, which state their defaults on the members.
 
 ## Implement a provider
 
@@ -119,8 +119,8 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
 - **`GetItemsAsync` starts on the dispatcher thread and is reentrant.** The controller asks for a newer query
   before the task of an older one completes, and cancels the token of the older call.
   - The answer of a call that ignores its token is dropped.
-  - A provider that cancels its own work, such as a timed-out request, throws with a token of its own, and the
-    controller reports that as a failed query.
+  - A provider that cancels its own work, such as a timed-out request, throws `OperationCanceledException` for
+    a token of its own, and the controller reports that as a failed query, because the user did not cancel it.
 - **`AcceptAsync` is not reentrant.** A call starts after the task of the earlier call completed, so a slow
   action never runs twice at once.
 - **`GetFilterText` splits the query.** The controller ranks the items on the text that `GetFilterText` returns
@@ -128,13 +128,14 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   `file.cs:12`, returns the filter part only.
 - **`AcceptAsync` receives the whole query.** `QuickPickAcceptRequest.Query` holds the text after the mode's prefix.
 - **The members that describe the mode can throw.** The controller reads `Placeholder`, `FilterMode` and
-  `RecentGroup` on the dispatcher thread, reports a failure and uses a fallback, so none escapes the controller.
-  The list of modes reads `Name` and `Placeholder` of each mode the same way, and a mode whose `Name` throws is
-  listed under its prefix, so one failing mode never hides the others.
-- **An item identifies itself by its `Key`.** The key stays the same from query to query, so the controller keeps
-  the active item through a refresh and records the accepted item as recently used. The `Tag` of an item is the
-  provider's own payload, and the controller never reads it. A key that changed between two runs is listed in `FormerKeys`,
-  and the ranker counts a recent entry stored under a former key as a use of the item.
+  `RecentGroup` on the dispatcher thread, reports a failure and uses a fallback, so none escapes the
+  controller. The list of modes reads `Name` and `Placeholder` of each mode the same way, and a mode whose
+  `Name` throws is listed under its prefix, so one failing mode never hides the others.
+- **An item identifies itself by its `Key`.** The key stays the same from query to query, so the controller
+  keeps the active item through a refresh and records the accepted item as recently used. The `Tag` is the
+  provider's own payload, and the controller never reads it.
+- **A former key keeps the recent use.** A key that changed between two runs is listed in `FormerKeys`, and
+  the ranker counts a recent entry stored under a former key as a use of the item.
 - **`TrailingText` is the right edge of the row.** A command mode puts the shortcut of the command there, and the files
   and open editors modes put the unsaved text there. The row draws it dimmed, and a screen reader announces it after
   the description.
@@ -144,9 +145,9 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   of the provider, whose default the member states, cannot become active, and accepts nothing. An empty query shows no
   such row, and neither does a query whose answer failed.
 - **A group puts items under a separator.** Items with one `QuickPickGroup.Id` form a run. Runs are listed by
-  `QuickPickGroup.Order`, lowest first, and runs of equal order by the position of their first item. A group
-  without a `Label` draws no separator, and `ShowsCount` appends the number of items the run shows.
-  A WPF list exposes a separator and a message to automation as text and not as an item that a client can select.
+  `QuickPickGroup.Order`, lowest first, and runs of equal order by the position of their first item.
+- **A group without a `Label` draws no separator.** `ShowsCount` appends the number of items the run shows. A
+  WPF list exposes separators and messages to automation as text, not as an item that a client can select.
 - **`AcceptAsync` runs after the session closed.** The action may open the next session, such as a dialog or
   another quick pick.
 - **`Preview` and `CancelPreview` work as a pair.** The controller calls `Preview` when the active item changes.
@@ -156,24 +157,28 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   an accept, and after the typed text switched to another mode.
 - **`OnDeactivated` runs between `CancelPreview` and `AcceptAsync`.** A provider releases what it kept for the stay
   there, such as a request in flight.
-- **`QueryDebounceDelay` sets the rest before a query.** A mode that costs a request to a server returns a longer
-  delay than the controller's, and `null`, the default, keeps the delay of the controller.
-- **`InitialActiveKey` names the item that starts active.** The controller reads it when the first answer of a session
-  arrives and starts on that item, or on the first selectable item when no row has the key. Later answers keep the
-  active item, as they do without it, and `null`, the default, names none.
-- **A host hook runs on the dispatcher thread when it may touch the UI.** A provider calls a hook before its first
-  `await`, or after an `await` that resumes on the captured context (`.ConfigureAwait(true)`), and the doc of each hook
-  parameter says the thread it runs on ([C18](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)).
+- **`QueryDebounceDelay` sets how long typed text rests before a query.** A mode that costs a request to a
+  server returns a longer delay than the controller's, and `null`, the default, keeps the delay of the
+  controller.
+- **`InitialActiveKey` names the item that starts active.** The controller reads it when the first answer of a
+  session arrives and starts on that item, or on the first selectable item when no row has the key. Later
+  answers keep the active item, and `null`, the default, names none.
+- **A host hook that may touch the UI runs on the dispatcher thread.** The library calls it before its first
+  `await`, or after an `await` that resumes on the captured context (`.ConfigureAwait(true)`), and the doc of
+  each hook parameter names its thread ([C18](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)).
 
 A provider that keeps recent items returns a `RecentGroup`. The controller then records each accepted key and
 lists the recent items first under that group, in the order of use. A host that keeps the keys between runs
 passes an `IQuickPickRecentStore`, whose two asynchronous members load and save a document of keys per mode. The
 controller owns the order and the capacity (`MaxRecentCount`), so a store only reads and writes, as
 `JsonQuickPickRecentStore` of `Nickelony.Toolkit.Settings.QuickPick` does over a [settings file](SettingsGuide.md).
-A store that cannot read its document throws `InvalidDataException`, as the key-binding override store does. The
-controller reports it to its fault callback, lists without recent items and saves nothing, so the document it could
-not read stays as it is; a store that prefers a fresh start returns an empty document instead. A store that throws
-from a save is reported the same way and costs the recent items, nothing else.
+
+A store that cannot read its document throws `InvalidDataException`, as the key-binding override store does.
+The controller reports it to its fault callback, lists without recent items and saves nothing, so the document
+it could not read stays as it is. A store that prefers a fresh start returns an empty document instead. A save
+that throws is reported the same way. The keys stay in memory for the session, so the next accept saves the
+whole document again.
+
 The first query of a mode with recent items waits until the load ends. An accept never waits for a save, and a save
 that is still running when another accept arrives is followed by one save of the newest document, so a slow store
 skips the documents in between. Disposing the controller cancels a load in flight and lets a requested save finish,
@@ -224,24 +229,24 @@ below whatever the matcher is, and `Words` and `None` never call it.
 
   Rules 2 to 7 are the order of `FuzzyCandidateComparer<T>` in `Nickelony.Toolkit.FuzzyMatching`, which a host applies to
   a list of its own, with the recency as its tiebreak.
-- **`MaxItemCount` bounds the list after the ranking.** The ranker keeps the best `MaxItemCount` candidates of each
-  group, sorts those, and builds the highlight ranges of the listed rows only, so a loose query over many items costs
-  one score per item. A list of many items is ranked on a pool thread, and a newer query cancels the ranking between
-  two candidates.
+- **`MaxItemCount` bounds the list after the ranking.** The ranker keeps the best `MaxItemCount` candidates of
+  each group, sorts those, and builds the highlight ranges of the listed rows only, so a loose query over many
+  items costs one score per item. A list of many items is ranked on a pool thread, and a newer query cancels
+  the ranking between two candidates.
 
 The highlight ranges of an item are `MatchRange` values of `Nickelony.Toolkit.FuzzyMatching`, so a provider that filters by itself
 sets them with the type its own matcher returns.
 
 ## Drive the controller
 
-The controller presents nothing, so a host with its own window reads `State` when `Changed` is raised and calls
-the members below for the input of the user. Every member in the table runs on the dispatcher thread, which is the
-thread that created the controller.
+The controller presents nothing, so a host with its own window reads `State` when `Changed` is raised and
+calls the members below for the input of the user. Every member in the table runs on the dispatcher thread,
+which is the thread that created the controller, except `RequestRefresh`.
 
 | Member | Effect |
 | --- | --- |
 | `Open(text)` | Starts a session with the text, replacing an open one. The first query starts at once. |
-| `SetText(text)` | Changes the text, as typing does. The query starts after `QueryDebounceDelay`. |
+| `SetText(text)` | Changes the text, as typing does. The query starts after the `QueryDebounceDelay` of the mode, or of the controller when the mode sets none. |
 | `MoveActive(delta, wrap)` | Moves the active row over the enabled items, skipping separators. |
 | `SetActiveRow(index)` | Makes an enabled row active, as a click does. |
 | `AcceptAsync(opensToSide)` | Waits for the answer to the typed text, closes the session, then calls the provider. `opensToSide: true` sets `QuickPickAcceptRequest.OpensToSide` for the provider, as Ctrl+Enter or a Ctrl-click does in the window. |
@@ -260,9 +265,10 @@ thread that created the controller.
   from any thread, and the controller ranks and lists them like the answer.
   - Each call replaces the interim list of the earlier calls, and an empty list changes nothing.
   - A call after the answer applied, or for a query that a newer text superseded, is ignored.
-  - The first interim list of a session starts on `InitialActiveKey`, and a later one keeps the active item. The
-    answer starts on its first item unless the user made a row active while the interim lists were on screen, and
-    then it keeps that item. After `Refresh`, the first interim list keeps the item that is active.
+  - The first interim list of a session starts on `InitialActiveKey`, and a later one keeps the active item.
+    After `Refresh`, the first interim list keeps the item that is active.
+  - The answer starts on its first item unless the user made a row active while the interim lists were on
+    screen, and then it keeps that item.
   - `AcceptAsync` still waits for the answer, so an accept never takes an item of the interim list.
 - **Failures stay inside.** A provider, a store or a handler that throws is passed to the fault callback of the
   constructor, and the controller goes on.
@@ -277,25 +283,28 @@ thread that created the controller.
 
 ## The popup
 
-`QuickPickPresenter` of `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia` shows a `QuickPickBox` in
-a popup, placed against a host element, which is a `UIElement` in WPF and a `Control` in Avalonia. The box is a text box over
-a virtualized list in a frame. The popup needs no editor, so a host places it against any element of its window. The
-presenter takes optional `QuickPickPresenterHooks`, and a host reaches the box through `QuickPickPresenter.Box`:
+`QuickPickPresenter` of `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia` shows a
+`QuickPickBox` in a popup, placed against a host element, which is a `UIElement` in WPF and a `Control` in
+Avalonia. The box is a text box over a virtualized list in a frame. The presenter takes optional
+`QuickPickPresenterHooks`, and a host reaches the box through `QuickPickPresenter.Box`:
 
 - **The keys.** Up and Down move the active row and wrap, Page Up and Page Down move it by
   `QuickPickBox.MaxVisibleRows` rows without wrapping, Enter accepts, Ctrl+Enter accepts with
-  `QuickPickAcceptRequest.OpensToSide`, and Esc ends the session. A click on a row accepts it, with `OpensToSide` when Ctrl
-  is held. On macOS the Avalonia presenter reads Cmd for both.
-- **The rows.** The matched characters of the label and of the description are bold. A host that draws its own list
-  reads `QuickPickRow.AccessibleName` for the text a screen reader announces and `HighlightSplitter.Split` of
-  `Nickelony.Toolkit.FuzzyMatching` for the bold and plain runs of a text. The description, the detail, the trailing text, the separators and the empty row are
+  `QuickPickAcceptRequest.OpensToSide`, and Esc ends the session.
+- **The clicks.** A click on a row accepts it, with `OpensToSide` when Ctrl is held. On macOS the Avalonia
+  presenter reads Cmd for both.
+- **The rows.** The matched characters of the label and of the description are bold. A host that draws its own
+  list reads `HighlightSplitter.Split` of `Nickelony.Toolkit.FuzzyMatching` for the bold and plain runs of a
+  text.
+- **The dimmed parts.** The description, the detail, the trailing text, the separators and the empty row are
   drawn at reduced opacity, and a disabled item is dimmed as a whole.
-- **The hooks.** `ResolveIcon` maps the `IconKey` of an item to an image for the default row. A hook that throws
-  leaves the row without an icon, and `ReportFault` receives the exception.
+- **The hooks.** `ResolveIcon` maps the `IconKey` of an item to an image for the default row. A hook that
+  throws leaves the row without an icon, and `ReportFault` receives the exception.
 - **The placement.** The box hangs from the top of the host at `TopOffset` and is centered on it, and a host
   narrower than the box gets a box that fits.
-- **Screen readers.** The name of the input is the placeholder of the active mode, and the name of a row is its
-  label, description and trailing text, separated by commas.
+- **Screen readers.** The name of the input is the placeholder of the active mode, and the name of a row is
+  its label, description and trailing text, separated by commas. A host that draws its own list reads
+  `QuickPickRow.AccessibleName` for that text.
 - **The end of a session.** The session also ends when the popup loses the keyboard focus, when the window of
   the host deactivates, and when the toolkit closes the popup. The focus then returns to the element that held
   it before the popup opened.
@@ -326,10 +335,10 @@ element can reduce.
 
 ### The template of a row
 
-The default theme draws the rows with one layout for each `QuickPickRowKind`: an item with its icon, label, description,
-detail and trailing text, a separator, and the message of an empty list. The presenter wraps each `QuickPickRow` in a
-`QuickPickRowModel` and hands the model to the layout as its data context, and a host sets `QuickPickBox.ItemTemplate` to draw
-every row with a template of its own, which reads the model the same way. The model reads as follows:
+The default theme draws the rows with one layout for each `QuickPickRowKind`: an item with its icon, label,
+description, detail and trailing text, a separator, and the message of an empty list. The presenter wraps each
+`QuickPickRow` in a `QuickPickRowModel` and hands the model to the layout as its data context, and a host sets
+`QuickPickBox.ItemTemplate` to draw every row with a template of its own. The model reads as follows:
 
 - **`Text`** is the label of an item, the text of a separator or the message, and `TextRuns` cuts the label at its highlight
   ranges into plain and bold runs.
