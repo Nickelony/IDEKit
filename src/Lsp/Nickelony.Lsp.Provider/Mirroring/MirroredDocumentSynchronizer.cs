@@ -34,7 +34,7 @@ internal sealed class MirroredDocumentSynchronizer
 	private long _hostTextStamp;
 
 	// The documents whose skipped update has not finished its retry, which a save waits for.
-	private readonly OwedUpdateRetries _owedRetries;
+	private readonly OwedRetryTracker _owedRetries;
 
 	private readonly ProviderContext _context;
 	private readonly ILanguageServerClient? _client;
@@ -64,7 +64,7 @@ internal sealed class MirroredDocumentSynchronizer
 		_testHooks = context.TestHooks;
 
 		_newestHostTexts = new(_documents.Comparer);
-		_owedRetries = new OwedUpdateRetries(_documents.Comparer);
+		_owedRetries = new OwedRetryTracker(_documents.Comparer);
 	}
 
 	/// <summary>
@@ -260,7 +260,7 @@ internal sealed class MirroredDocumentSynchronizer
 		HostText hostText
 	)
 	{
-		var debt = new OwedUpdateRetries.Debt();
+		var lease = new OwedRetryTracker.RetryLease();
 
 		try
 		{
@@ -269,7 +269,7 @@ internal sealed class MirroredDocumentSynchronizer
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			DocumentMirrorOutcome? outcome = await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content, retryDebt: debt).ConfigureAwait(false);
+			DocumentMirrorOutcome? outcome = await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content, retryLease: lease).ConfigureAwait(false);
 
 			if (outcome == DocumentMirrorOutcome.SkippedWhileUnavailable)
 				await RetrySkippedUpdateAsync(documentUri, hostText).ConfigureAwait(false);
@@ -278,7 +278,7 @@ internal sealed class MirroredDocumentSynchronizer
 		{
 			reservation.Complete();
 			ForgetHostText(documentUri, hostText);
-			_owedRetries.Settle(documentUri, debt);
+			_owedRetries.Settle(documentUri, lease);
 		}
 	}
 
@@ -470,14 +470,14 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </returns>
 	/// <remarks>
 	/// The update's reservation completes once the update has joined the scheduler. An update that the lane skipped
-	/// records the retry it owes in <paramref name="retryDebt"/> before the lane moves on to the next operation.
+	/// records the retry it owes in <paramref name="retryLease"/> before the lane moves on to the next operation.
 	/// </remarks>
 	private async Task<DocumentMirrorOutcome?> SynchronizeLatestDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
 		DocumentUri documentUri,
 		long? hostVersion,
 		string content,
-		OwedUpdateRetries.Debt retryDebt
+		OwedRetryTracker.RetryLease retryLease
 	)
 	{
 		if (_context.Disposal.IsDisposed)
@@ -514,7 +514,7 @@ internal sealed class MirroredDocumentSynchronizer
 					outcome = result.Outcome;
 
 					if (outcome == DocumentMirrorOutcome.SkippedWhileUnavailable)
-						_owedRetries.Owe(documentUri, retryDebt);
+						_owedRetries.Owe(documentUri, retryLease);
 				},
 
 				reservation

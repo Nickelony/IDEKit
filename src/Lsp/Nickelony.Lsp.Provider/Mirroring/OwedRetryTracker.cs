@@ -5,11 +5,11 @@ namespace Nickelony.Lsp.Provider;
 /// after that update waits for the retry instead of overtaking it.
 /// </summary>
 /// <remarks>
-/// A skipped update completes its call-order reservation before it runs, so a later call
-/// has already joined the document's lane when the skip is known. The update records its debt from inside the lane,
+/// A skipped update completes its call-order reservation before it runs, so a later call has already joined
+/// the document's lane when the skip is known. The update records its owed retry from inside the lane,
 /// before the lane moves on, and settles it once the retry ends.
 /// </remarks>
-internal sealed class OwedUpdateRetries(IEqualityComparer<DocumentUri> comparer)
+internal sealed class OwedRetryTracker(IEqualityComparer<DocumentUri> comparer)
 {
 	private readonly object _gate = new();
 	private readonly Dictionary<DocumentUri, Entry> _entries = new(comparer);
@@ -24,16 +24,16 @@ internal sealed class OwedUpdateRetries(IEqualityComparer<DocumentUri> comparer)
 	}
 
 	/// <summary>
-	/// Records that the update of a call owes a retry for a document; a debt is recorded at most once.
+	/// Records that the update of a call owes a retry for a document; a lease records it at most once.
 	/// </summary>
-	internal void Owe(DocumentUri documentUri, Debt debt)
+	internal void Owe(DocumentUri documentUri, RetryLease lease)
 	{
 		lock (_gate)
 		{
-			if (debt.IsOwed)
+			if (lease.IsOwed)
 				return;
 
-			debt.IsOwed = true;
+			lease.IsOwed = true;
 
 			if (!_entries.TryGetValue(documentUri, out Entry? entry))
 			{
@@ -46,16 +46,16 @@ internal sealed class OwedUpdateRetries(IEqualityComparer<DocumentUri> comparer)
 	}
 
 	/// <summary>
-	/// Ends the debt of a call, if it recorded one, and releases the calls that wait when it was the last debt.
+	/// Ends the owed retry of a call, if it recorded one, and releases the calls that wait when it was the last one.
 	/// </summary>
-	internal void Settle(DocumentUri documentUri, Debt debt)
+	internal void Settle(DocumentUri documentUri, RetryLease lease)
 	{
 		lock (_gate)
 		{
-			if (!debt.IsOwed || debt.IsSettled)
+			if (!lease.IsOwed || lease.IsSettled)
 				return;
 
-			debt.IsSettled = true;
+			lease.IsSettled = true;
 
 			if (--_entries[documentUri].Count > 0)
 				return;
@@ -68,7 +68,7 @@ internal sealed class OwedUpdateRetries(IEqualityComparer<DocumentUri> comparer)
 	}
 
 	/// <summary>The retry that one update call owes, if any.</summary>
-	internal sealed class Debt
+	internal sealed class RetryLease
 	{
 		internal bool IsOwed { get; set; }
 		internal bool IsSettled { get; set; }
