@@ -621,6 +621,37 @@ the exit grace. The restart then waits, bounded, for `QueuedDisposalTask` before
 Done when a test with a server that holds a fixed port through its exit grace shows the restart connecting to the new
 server, or a measurement shows the race cannot occur and the entry is deleted.
 
+### WINDOW-3 - Verify the WPF fit on monitors of different DPI
+**Value 35 · S · platform · Nickelony.Toolkit.Windowing.Wpf**
+
+`FitToScreens` creates the window handle at the DPI of the primary monitor and then places it with `SetWindowPos`
+at the saved pixel size. A move onto a monitor of another DPI may send `WM_DPICHANGED`, which WPF answers with a
+suggested, rescaled size, so the size that a host saved on a secondary monitor could drift at each start. The
+drift has not been reproduced, because it needs two monitors of different DPI.
+
+Done when a drive on such hardware saves the bounds of a window on the secondary monitor, restarts it three
+times and reads the same size each time, or a second `SetWindowPos` of the size after the DPI change fixes the drift.
+
+### MSGBOX-4 - Copy the text of a message box on Ctrl+C
+**Value 30 · S · feature · Nickelony.Toolkit.MessageBox**
+
+The Win32 message box copies its caption, text and buttons to the clipboard on Ctrl+C, and the box of this
+package does not. Ctrl+C on a box that holds the focus puts the same text on the clipboard in both engines, and a
+host that shows a prompt with an input leaves the keys of the input alone.
+
+Done when Ctrl+C copies the caption, the text and the button captions in the window and the overlay presentation of
+both engines, and a focused input still copies its own selection.
+
+### DRAGDROP-1 - Announce the drop hint through a live region
+**Value 30 · M · feature · Nickelony.Toolkit.DragAndDrop**
+
+The hint beside the pointer and the refusal text are drawn only, so a screen reader hears neither the reason a drop
+is refused nor the effect a drop would have. A live region on the hint of the indicator raises a UI Automation
+notification when the text changes, in both engines, without moving the focus.
+
+Done when a UI Automation client listening during a drag receives the text of the hint of a refusal and of an
+accepted drop in both sample heads.
+
 ### UNDO-7 - Remove the histories that GetHistory made for files that were never opened
 **Value 30 · S · perf · Nickelony.CodeKit.Documents.Views**
 
