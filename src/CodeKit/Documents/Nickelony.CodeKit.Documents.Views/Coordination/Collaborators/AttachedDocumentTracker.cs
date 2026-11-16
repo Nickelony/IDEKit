@@ -10,16 +10,15 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The tracker has no lock of its own: the view tracker passes the lock that orders the registrations,
+/// The tracker has no lock of its own. The view tracker passes the lock that orders the registrations,
 /// every member requires the caller to hold it, and a debug build asserts that. A change is queued under the lock
 /// that changes the registrations, so the queue order is the operation order.
 /// </para>
 /// <para>
-/// A document is keyed by its document key, which a rename keeps. The attachment that first
-/// uses a key queues its open, and the detachment of its last attachment queues its close, so the queue holds one open,
-/// then the content changes, renames and saves, then one close for each attachment of a document. A snapshot changes
-/// an attached document only when its version is newer than the one the tracker holds, so a late operation cannot move
-/// the document backwards.
+/// A document is keyed by its document key, which a rename keeps. The attachment that first uses a key queues its open,
+/// and the detachment of its last attachment queues its close, so the queue holds one open, then the content changes,
+/// renames and saves, then one close for each attachment of a document. A snapshot changes an attached document
+/// only when its version is newer than the tracked one, so a late operation cannot move the document backwards.
 /// </para>
 /// </remarks>
 internal sealed class AttachedDocumentTracker

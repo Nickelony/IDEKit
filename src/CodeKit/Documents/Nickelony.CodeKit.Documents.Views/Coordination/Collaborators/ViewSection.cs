@@ -3,15 +3,14 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// One dispatched section of a coordinator operation: the code that reads, checks and calls views as a single step,
-/// and the steps that follow the calls of a view that has not completed.
+/// One dispatched section of a coordinator operation: the code that reads, checks and calls views as a single step.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The section code starts every view call inside a dispatched action of the coordinator's dispatcher,
-/// and a call to a view with a dispatcher of its own starts on that dispatcher. A call that completed by the time
-/// it returned runs its continuation at once, in the same action, so a view that completes synchronously keeps
-/// the whole section atomic. A call that has not completed is awaited outside the dispatcher, and its continuation runs
+/// The section code starts every view call inside a dispatched action of the coordinator's dispatcher, and a call
+/// to a view with a dispatcher of its own starts on that dispatcher. A call that completed by the time it returned runs
+/// its continuation at once, in the same action, so a view that completes synchronously keeps the whole section atomic.
+/// A call that has not completed is awaited outside the dispatcher, and the steps that follow it run
 /// in a new dispatched action, so the coordinator's state is never touched off the coordinator's dispatcher.
 /// </para>
 /// <para>

@@ -3,28 +3,36 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>
-/// Routes the actions of a coordinator operation to the dispatcher that may run them: the coordinator's own steps
-/// to the coordinator's dispatcher, and a call to a view with a dispatcher of its own to that dispatcher.
-/// </summary>
+/// <summary>Routes the steps and view calls of a coordinator operation to the dispatcher that runs them.</summary>
 /// <remarks>
 /// <para>
-/// A view that implements <see cref="IDocumentDispatcherView"/> and whose dispatcher is not the thread that runs
-/// the coordinator's step is remote. Every call to a remote view starts as one action on its dispatcher, and the task
-/// it returns completes after the view's own task completed, so <see cref="ViewSection"/> treats it as a call
-/// that completes later: the step continues in a new action of the coordinator's dispatcher. A call to any other view
-/// starts inline in the coordinator's action.
+/// The coordinator's own steps run on the coordinator's dispatcher, so its state is read and changed only in actions
+/// of that dispatcher.
 /// </para>
-/// <para>
-/// The coordinator's state is therefore read and changed only in actions of the coordinator's dispatcher, and a remote
-/// dispatcher runs nothing but view code.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A view that implements <see cref="IDocumentDispatcherView"/> and whose dispatcher is not the thread
+/// that runs the coordinator's step is remote. Every call to a remote view starts as one action on its dispatcher,
+/// and the step continues in a new action of the coordinator's dispatcher once the view's task completes,
+/// so <see cref="ViewSection"/> treats that call as one that completes later.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A call to any other view starts inline in the coordinator's action, and a remote dispatcher runs
+/// nothing but view code.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A remote dispatcher that refuses the action, as the dispatcher of a closed window does, fails that view's
-/// call and no other: the call then completes with the result that its caller built for a refusal,
+/// call and no other. The call then completes with the result that its caller built for a refusal,
 /// which carries <see cref="DocumentViewOperationFailureCodes.ViewDispatcherUnavailable"/>, instead of faulting
 /// the operation.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class ViewDispatcher
 {
@@ -84,8 +92,8 @@ internal sealed class ViewDispatcher
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="call">The call, which touches only the members of <paramref name="view"/>.</param>
 	/// <returns>
-	/// The task of the call, which is the task of an action on the view's dispatcher when the view is remote.
-	/// The result is <see langword="null"/> when the call ran, and the failure that says so when the dispatcher
+	/// The task of the call, which runs as an action on the view's dispatcher when the view is remote.
+	/// The result is <see langword="null"/> when the call ran, and the failure when the dispatcher
 	/// of <paramref name="view"/> refused it.
 	/// </returns>
 	internal ValueTask<DocumentOperationFailure?> StartAsync(IDocumentView view, Func<ValueTask> call)

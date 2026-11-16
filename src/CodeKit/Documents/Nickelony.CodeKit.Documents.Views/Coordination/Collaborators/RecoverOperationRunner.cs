@@ -98,10 +98,10 @@ internal sealed class RecoverOperationRunner
 		Certain,
 	}
 
-	// Runs a store operation that recovers the document from a conflict with its file. The operation is blocked
-	// only by pending edits and conflicts. When it took effect, the views are refreshed from its snapshot; otherwise,
-	// the report is composed from the current view state instead of claiming a clean result. An operation that wrote the
-	// logical text also queues the save of the attached document.
+	// Runs a store operation that recovers the document from a conflict with its file. The operation is blocked only by
+	// pending edits and conflicts. When it took effect, the views are refreshed from its snapshot. Otherwise, the report is
+	// composed from the current view state instead of claiming a clean result. An operation that wrote the logical text also
+	// queues the save of the attached document.
 	private Task<DocumentViewCoordinatorDocumentResult<TStoreResult>> RunRecoveryAsync<TStoreResult>(
 		DocumentUri documentUri,
 		Func<Task<TStoreResult>> executeStoreAsync,

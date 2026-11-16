@@ -99,8 +99,10 @@ internal sealed class ViewTracker
 
 		/// <summary>
 		/// Whether a different view instance duplicated an existing view id, so the caller closes the new attachment.
-		/// A second open of the same instance must not close the registration the first call created.
 		/// </summary>
+		/// <remarks>
+		/// A second open of the same instance must not close the registration that the first call created.
+		/// </remarks>
 		internal bool CloseDuplicateAttachment { get; }
 
 		/// <summary>Reports a view that was registered as <paramref name="entry"/>.</summary>

@@ -91,14 +91,12 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
-	// A view blocks a store operation when it is marked unsynchronized, still has pending edits or a conflict,
-	// or throws while reporting that state. The recovery operations (commit, reload, and conflict resolution)
-	// ignore the unsynchronized state, so a view whose only outstanding problem is a prior synchronization
-	// failure is retried instead of blocking the operation. The state of a view is read where its members may run,
-	// so a view with a dispatcher of its own answers in a later action of the section, and the issues are complete
-	// once the steps ordered after this call (Then) run. The issues are not normalized; callers normalize them when
-	// they compose a result. A recorded failure and a throwing probe carry their detail; pending edits or a conflict
-	// report none. Runs inside a dispatched action.
+	// A view blocks a store operation when it is marked unsynchronized, has pending edits or a conflict, or throws while
+	// reporting that state. The recovery operations (commit, reload and conflict resolution) ignore the unsynchronized state,
+	// so a view whose only problem is a prior synchronization failure is retried instead of blocking them. A view with its own
+	// dispatcher answers in a later action of the section, so the issues are complete once the steps ordered after this call
+	// (Then) run. The issues are not normalized, and callers normalize them when they compose a result. A recorded failure and
+	// a throwing probe carry their detail, while pending edits or a conflict report none. Runs inside a dispatched action.
 	internal void CollectBlockingViewIssues(
 		ViewSection section,
 		IEnumerable<IDocumentView> views,
@@ -173,14 +171,13 @@ internal sealed class ViewSynchronizer
 		return blockingIssues.Count > 0 ? blockingIssues : null;
 	}
 
-	// Refreshes the views that fell behind the snapshot or whose synchronization failed earlier, and collects
-	// the views whose refresh did not succeed when a collector is supplied. A view whose synchronization failed
-	// earlier is retried even when its recorded version is current, because a successful refresh clears the
-	// unsynchronized state. A view that acquired pending edits or a conflict after the pre-check is skipped
-	// rather than handed the snapshot, which would overwrite its unpublished buffer, and is reported through the
-	// collector so the operation does not claim it synchronized. The probe and the refresh of a view are one call where the view's members
-	// may run, so typing on the view's own thread cannot land between them. Runs inside a dispatched action, and the refresh of a view that
-	// completes later records its result in a later action of the section.
+	// Refreshes the views that fell behind the snapshot or whose synchronization failed earlier, and collects the views whose
+	// refresh did not succeed when a collector is supplied. A view whose synchronization failed earlier is retried even when
+	// its recorded version is current, because a successful refresh clears the unsynchronized state. A view that acquired
+	// pending edits or a conflict after the pre-check is skipped rather than handed the snapshot, because that would overwrite
+	// its unpublished buffer, and the collector reports it so the operation does not claim it synchronized. The probe and the
+	// refresh of a view are one call where the view's members may run, so typing on that thread cannot land between them. Runs
+	// inside a dispatched action, and a refresh that completes later records its result in a later action of the section.
 	internal void RefreshPeerViews(
 		ViewSection section,
 		IEnumerable<IDocumentView> views,
@@ -268,10 +265,9 @@ internal sealed class ViewSynchronizer
 		return ValueTask.FromResult(new UnpublishedProbe(kind, failure));
 	}
 
-	// Names the state a view holds that the snapshot refresh must not overwrite - a conflict, or unpublished
-	// edits - or returns null when it holds none. A view that throws while reporting that state is treated as
-	// holding it, reported as Failed, and the probe failure is returned for the caller to record. Runs where the
-	// members of the view may run.
+	// Names the state a view holds that the snapshot refresh must not overwrite, a conflict or unpublished edits, or returns
+	// null when it holds none. A view that throws while reporting that state is treated as holding it, reported as Failed, and
+	// the probe failure is returned for the caller to record. Runs where the members of the view may run.
 	private static DocumentViewSynchronizationIssueKind? ProbeUnpublishedState(IDocumentView view, out DocumentOperationFailure? failure)
 	{
 		try
@@ -290,11 +286,10 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
-	// Refreshes the attached views from the snapshot through the dispatcher and returns the
-	// views that are not in sync with the resulting document state, with the failure each reported;
-	// an empty list means every attached view synchronized. A view that has pending edits, a conflict,
-	// or a recorded synchronization failure when the report is composed counts as unsynchronized,
-	// including one that acquired that state while the operation ran: the report covers view state,
+	// Refreshes the attached views from the snapshot through the dispatcher and returns the views that are not in sync with
+	// the resulting document state, with the failure each reported. An empty list means every attached view synchronized. A
+	// view that has pending edits, a conflict or a recorded synchronization failure when the report is composed counts as
+	// unsynchronized, including one that acquired that state while the operation ran, because the report covers view state and
 	// not only failures.
 	internal async Task<IReadOnlyList<DocumentViewSynchronizationIssue>> RefreshViewsAndCollectUnsynchronizedAsync(
 		DocumentUri documentUri,
@@ -345,11 +340,10 @@ internal sealed class ViewSynchronizer
 		return issues;
 	}
 
-	// Asks every peer view attached to the document to acknowledge the mutation through the dispatch
-	// delegate and returns the views that did not apply it, with the failure each reported. A failed
-	// acknowledgment is also recorded as unsynchronized view state. A peer that already follows a newer
-	// snapshot is left alone, because another operation refreshed it between the store call of the mutation and
-	// this action.
+	// Asks every peer view attached to the document to acknowledge the mutation through the dispatch delegate and returns the
+	// views that did not apply it, with the failure each reported. A failed acknowledgment is also recorded as unsynchronized
+	// view state. A peer that already follows a newer snapshot is left alone, because another operation refreshed it between
+	// the store call of the mutation and this action.
 	internal async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeDocumentViewsAsync(DocumentMutationResult result)
 	{
 		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
@@ -506,12 +500,11 @@ internal sealed class ViewSynchronizer
 		return ComposeSynchronization(await AcknowledgeIdentityChangesAsync(documentUri, oldDocumentKey, snapshot).ConfigureAwait(false));
 	}
 
-	// Asks every peer view attached to the document to acknowledge the identity change through the
-	// dispatcher and updates the recorded registration for each view that acknowledged. Returns
-	// the views that failed to acknowledge, with the failure each reported. Peers are matched by the
-	// old document key rather than the document URI. A rename vacates the URI, so a concurrent open at
-	// the vacated path registers a different document under the same URI, and a URI-only match
-	// would rekey that unrelated view with the renamed document's snapshot.
+	// Asks every peer view attached to the document to acknowledge the identity change through the dispatcher and updates the
+	// recorded registration for each view that acknowledged. Returns the views that failed to acknowledge, with the failure
+	// each reported. Peers are matched by the old document key rather than the document URI. A rename vacates the URI, so a
+	// concurrent open at the vacated path registers a different document under the same URI, and a URI-only match would rekey
+	// that unrelated view with the renamed document's snapshot.
 	private async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeIdentityChangesAsync(
 		DocumentUri documentUri,
 		DocumentKey oldDocumentKey,

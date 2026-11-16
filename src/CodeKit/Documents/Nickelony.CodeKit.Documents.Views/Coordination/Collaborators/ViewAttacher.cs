@@ -8,24 +8,43 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Attaches a view to a document the store opened, so the coordinator tracks the view from then on.</summary>
 /// <remarks>
 /// <para>
-/// The registration check, the check that the store still tracks the opened document instance,
-/// the view's open and the registration itself run in one dispatched action. A dispatcher that serializes
-/// its actions therefore cannot interleave a concurrent open of the same view instance, or a release
-/// of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
+/// The registration check, the check that the store still tracks the opened document instance, the view's open
+/// and the registration run in one dispatched action, so a dispatcher that serializes its actions cannot interleave
+/// a concurrent open of the same view instance, or a release of the document, between them. A document that the store
+/// stopped tracking refuses the attach before the view opens.
 /// </para>
 /// <para>
-/// A view whose open completes later keeps the attach closed in three ways.
+/// A view whose open completes later keeps the attach closed in these ways:
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The attach holds a claim on the view instance, so a second attach of the instance waits for it instead of opening
-/// the view again. The registration action checks again that the store still tracks the document,
-/// and closes the view that opened on a document that is gone. A change that reached the store while the view opened,
-/// which found no registration to refresh, is applied to the view by a refresh once it registered. A token canceled
-/// meanwhile ends the wait at once: the attach closes a view it was opening before it ends its claim, and an attach
-/// that waits for the claim stops waiting and leaves the view alone.
-/// </para>
+/// the view again.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The registration action checks the store again and closes the view when it opened on a document that is gone.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A change that reached the store while the view opened found no registration to refresh, so a refresh applies
+/// it once the view has registered.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A token canceled meanwhile ends the wait at once: the attach closes a view that it was still opening
+/// before it ends its claim, and an attach that waits for the claim leaves the view alone.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
-/// The apply subscription follows the registration outside the coordinator's lock. A detach that wins the race
-/// between the two is detected by identity and undone through the registration's own forwarder, so it never strips
-/// the handler of a later re-attach.
+/// The apply subscription follows the registration outside the coordinator's lock. A detach that wins that race
+/// is detected by identity and undone through the registration's own forwarder, so it never strips the handler
+/// of a later re-attach.
 /// </para>
 /// </remarks>
 internal sealed class ViewAttacher
@@ -54,12 +73,10 @@ internal sealed class ViewAttacher
 		_synchronizer = synchronizer;
 	}
 
-	// Finds the open result that rejects the view before the document is loaded, or null when the view may
-	// attach, with the failure to report when the view could not report its id or state. The view-id read and
-	// the state probe run through the dispatcher; duplicate detection uses the view ids captured at
-	// registration, so no view member is read while the coordinator's lock is held. That lock is never held
-	// across an await, so taking it inside dispatched code is safe. State-based unavailability (an existing
-	// document, pending edits, or a conflict) carries no failure, since the host can inspect the view itself.
+	// Returns the open result that rejects the view before the document loads, or null when the view may attach. A view that cannot report its
+	// id or state gets a failure. The id read and the state probe run through the dispatcher, and duplicate detection uses the ids captured at
+	// registration, so no view member is read while the coordinator's lock is held. That lock is never held across an await. A state-based
+	// rejection carries no failure, since the host can inspect the view itself.
 	internal async Task<DocumentViewCoordinatorOpenResult?> FindRejectionAsync(IDocumentView view)
 	{
 		DocumentViewCoordinatorOpenOutcome? rejection = null;
@@ -193,10 +210,13 @@ internal sealed class ViewAttacher
 	}
 
 	/// <summary>
-	/// Determines whether an open failure propagates to the caller instead of being mapped to a result:
-	/// a disposal always propagates, and the phase that runs the store open also keeps the store's invalid-open-options
-	/// argument-error contract.
+	/// Determines whether an open failure propagates to the caller instead of being mapped to a result.
 	/// </summary>
+	/// <remarks>
+	/// A disposal always propagates. An <see cref="ArgumentException"/> propagates
+	/// too when <paramref name="preserveArgumentError"/> is set, which the phase that runs the store open does to keep
+	/// the store's invalid-open-options argument-error contract.
+	/// </remarks>
 	private static bool RethrowsOpenFailure(Exception exception, bool preserveArgumentError) =>
 		exception is ObjectDisposedException || (preserveArgumentError && exception is ArgumentException);
 
@@ -290,12 +310,9 @@ internal sealed class ViewAttacher
 					return new DocumentViewCoordinatorOpenResult(DocumentViewCoordinatorOpenOutcome.ViewInUse, snapshot, StoreResult: openResult);
 				}
 
-				// The view is already registered: the result reports the snapshot of the document the
-				// view is attached to (or null when that document is not tracked), matching the
-				// short-circuit in FindRejectionAsync. A concurrent open can register the instance
-				// while the store open runs, so this branch is reached even with a serializing delegate.
-				// Only a delegate that does not serialize its actions can register it after this call's
-				// view.Open already ran.
+				// The view is already registered, so the result reports the snapshot of its document, or null when that document is not tracked. The result
+				// matches the short-circuit in FindRejectionAsync. A concurrent open can register the instance while the store open runs, so this branch is
+				// reached even with a serializing delegate. Only a delegate that does not serialize its actions can register it after view.Open already ran.
 				return new DocumentViewCoordinatorOpenResult(
 					DocumentViewCoordinatorOpenOutcome.AlreadyOpen,
 					GetRegisteredViewSnapshot(view),
@@ -307,10 +324,8 @@ internal sealed class ViewAttacher
 
 			if (result.Outcome == DocumentViewOpenOutcome.AlreadyOpen)
 			{
-				// The view reports that it is already attached. When a concurrent attach registered the same
-				// instance concurrently - possible when the dispatcher does not serialize its actions -
-				// the open is a no-op reported as AlreadyOpen; otherwise, the view is attached elsewhere
-				// and stays untouched.
+				// The view reports that it is already attached. A concurrent attach can register the same instance when the dispatcher does not serialize its
+				// actions, and then the open is a no-op reported as AlreadyOpen; otherwise, the view is attached elsewhere and stays untouched.
 				if (_views.Contains(view))
 				{
 					return new DocumentViewCoordinatorOpenResult(
@@ -389,10 +404,10 @@ internal sealed class ViewAttacher
 		}
 	}
 
-	// Performs the dispatched registration step for a successfully opened document: under one dispatched action it checks for an
-	// existing registration, checks that the store still tracks the opened document instance, invokes the view's open, and, when the view
-	// accepted the document with a usable id, registers the attachment. A view whose open completes later registers in the action that
-	// resumes after it, which checks the store again. Returns the state the attach path branches on afterwards.
+	// Performs the dispatched registration step for a successfully opened document. Under one dispatched action it checks for an existing
+	// registration and that the store still tracks the document instance, invokes the view's open, and registers the attachment when the view
+	// accepted the document with a usable id. A view whose open completes later registers in the action that resumes after it, which checks the
+	// store again. Returns the state the attach path branches on afterwards.
 	private async Task<ViewAttachResult> RegisterAttachedViewAsync(IDocumentView view, DocumentSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		while (true)
@@ -472,10 +487,9 @@ internal sealed class ViewAttacher
 		}
 	}
 
-	// Registers a view whose open returned. A view that opened inside the action registers on the snapshot it opened with. One that opened later
-	// registers after a second look at the store, because the document can be gone, and a change that reached the store meanwhile found no
-	// registration to refresh, so the view is refreshed now that it is registered and every later change reaches it. Runs inside a dispatched
-	// action.
+	// Registers a view whose open returned. A view that opened inside the action registers on the snapshot it opened with. A view that opened later
+	// registers after a second look at the store, because the document can be gone. A change that reached the store meanwhile found no
+	// registration to refresh, so the view is refreshed once it is registered. Runs inside a dispatched action.
 	private ViewAttachResult RegisterOpenedView(ViewSection section, IDocumentView view, DocumentSnapshot opened, DocumentViewOpenResult openResult)
 	{
 		DocumentSnapshot current = opened;
@@ -506,10 +520,10 @@ internal sealed class ViewAttacher
 		return ViewAttachResult.Created(openResult, viewId, entry, snapshot: current);
 	}
 
-	// A replacement that reached the store after the open returned its snapshot found the document without this view to refresh, so the view
-	// opens on the snapshot the store holds when the registration action runs. A dispatched replacement runs its store call and its refresh
-	// in one action, so none can fall between this read and the registration. Returns null when the store does not track the opened
-	// document instance at its id: a release, a delete, a move or a reopen at the path ran after the open. Runs inside a dispatched action.
+	// A replacement that reached the store after the open returned found the document without this view to refresh, so the view opens on the
+	// snapshot the store holds when the registration action runs. A dispatched replacement runs its store call and its refresh in one action, so
+	// none can fall between this read and the registration. Returns null when the store no longer tracks the opened instance at its id, because a
+	// release, delete, move or reopen at the path ran after the open.
 	private DocumentSnapshot? FindNewestSnapshot(DocumentSnapshot opened)
 	{
 		if (!_documents.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current) || current.DocumentKey != opened.DocumentKey)
@@ -528,12 +542,10 @@ internal sealed class ViewAttacher
 		DocumentOpenResult openResult
 	)
 	{
-		// The event subscription is the one view member the attacher touches directly, and the accessor
-		// belongs to the view: subscribing outside the coordinator's lock keeps a blocking or marshaling accessor from
-		// stalling every other coordinator operation. The add runs on the thread that resumes this method, which is
-		// not necessarily the dispatch thread or the caller's thread for an asynchronous delegate, so event
-		// accessors must be usable from any thread. A raise between the registration above and the subscription
-		// is dropped; the same raise would have been ignored while the view was detached, so the contract holds.
+		// The event subscription is the one view member the attacher touches directly. Subscribing outside the coordinator's lock keeps a blocking or
+		// marshaling accessor from stalling other operations. The add runs on the thread that resumes this method, which is not necessarily the
+		// dispatch thread, so event accessors must be usable from any thread. A raise between the registration and the subscription is dropped, so
+		// the contract holds, because the same raise is ignored while the view is detached.
 		try
 		{
 			registration.Forwarder.Subscribe(view);
@@ -550,12 +562,10 @@ internal sealed class ViewAttacher
 			throw;
 		}
 
-		// The subscription and the registration must end in the same state. A concurrent
-		// DetachView can remove this registration after the dispatched action above and run
-		// its own removal before this add lands, and a concurrent re-attach can then register the same
-		// view again. The re-check therefore confirms that the live registration is the one this attach
-		// created rather than that some registration exists, and the undo removes the add through this
-		// registration's own forwarder, so it can never strip the re-attach's handler.
+		// The subscription and the registration must end in the same state. A concurrent DetachView can remove this registration after the dispatched
+		// action and before this add lands, and a concurrent re-attach can then register the same view again. The re-check therefore confirms that the
+		// live registration is this attach's, and the undo removes the add through this registration's own forwarder, so it never strips the
+		// re-attach's handler.
 		if (!_views.IsCurrent(view, registration))
 		{
 			try
@@ -568,9 +578,8 @@ internal sealed class ViewAttacher
 				// took effect, is abandoned with the detached view, and the attacher has no logger to report it.
 			}
 
-			// The concurrent detach won: the document was opened, but the view is not
-			// attached, so the result reports the same shape as an already-registered view - the
-			// (null) registered snapshot and the store result.
+			// The concurrent detach won: the document was opened, but the view is not attached. The result has the same shape as an already-registered
+			// view, with a null registered snapshot and the store result.
 			return new DocumentViewCoordinatorOpenResult(
 				DocumentViewCoordinatorOpenOutcome.AlreadyOpen,
 				GetRegisteredViewSnapshot(view),

@@ -6,7 +6,7 @@ using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Runs the publication of the views: the apply of an edit that a view raises, and the wait that a host asks
+/// Runs the publication of the views: the apply of each edit a view raises, and the wait that a host asks
 /// for until the store applied what the views published.
 /// </summary>
 /// <remarks>
@@ -159,12 +159,10 @@ internal sealed class PublicationRunner
 		}
 	}
 
-	// An event-driven apply has no synchronous completion channel back to the raising code. The publishing
-	// view learns the outcome through AcknowledgeApply (a replacement the store rejects is acknowledged with
-	// the current state). A failure thrown by the apply path itself is recorded as unsynchronized view
-	// state and blocks a delete and a folder delete until a successful refresh clears it. Callers
-	// that need the mutation result call ReplaceAsync directly. The replacement registers a coordinator
-	// operation, so a stop still waits for the fire-and-forget call.
+	// An event-driven apply has no synchronous completion channel back to the raising code, so the publishing view learns the
+	// outcome through AcknowledgeApply. A replacement that the store rejects is acknowledged with the current state. A failure
+	// thrown by the apply path itself is recorded as unsynchronized view state, and it blocks a delete and a folder delete
+	// until a successful refresh clears it.
 	private async Task HandleApplyRequestedAsync(IDocumentView sourceView, ApplyRequestedEventArgs eventArgs)
 	{
 		try
@@ -172,6 +170,8 @@ internal sealed class PublicationRunner
 			if (!_views.IsRegisteredAndNotStopping(sourceView))
 				return;
 
+			// Callers that need the mutation result call ReplaceAsync directly. The replacement registers a coordinator operation, so
+			// a stop still waits for the fire-and-forget call.
 			await ReplaceCoreAsync(eventArgs.Request, sourceView).ConfigureAwait(false);
 		}
 		catch (ObjectDisposedException) when (!_views.IsRegisteredAndNotStopping(sourceView))
