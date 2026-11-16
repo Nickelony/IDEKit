@@ -25,7 +25,14 @@ public sealed class PartialFileGuardTests
 	private static readonly string[] s_partSuffixes = ["Features", "Sources", "Disposal", "Common"];
 
 	// A part whose file name carries another suffix, keyed by the file path, with the contract that the part implements.
-	private static readonly AllowList s_otherParts = new("partial files with another suffix");
+	private static readonly AllowList s_otherParts = new(
+		"partial files with another suffix",
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider/Composite/CompositeLanguageServerFeatureProvider.Resolution.cs",
+			"The part implements the resolver contracts of the items a composite lists, with the walk over its members that serves them."
+		)
+	);
 
 	[TestMethod]
 	public void EveryPartOfATypeThatSpansFilesIsNamedByAContractOrTheEngineHalf()

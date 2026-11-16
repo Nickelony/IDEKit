@@ -76,7 +76,7 @@ internal sealed class DocumentCloser
 
 					async token =>
 					{
-						DiagnosticsHeldBeforeClose held = ReadHeldDiagnostics(documentUri);
+						ClosingDiagnosticsSnapshot held = ReadHeldDiagnostics(documentUri);
 						DocumentCloseResult closeResult = _documents.Close(documentUri, releaseAllOpenLeases);
 
 						if (closeResult.Outcome == DocumentCloseOutcome.Closed)
@@ -129,7 +129,7 @@ internal sealed class DocumentCloser
 	}
 
 	// Reads, before a close removes the record, whether the document holds diagnostics and the URI the host used for it.
-	private DiagnosticsHeldBeforeClose ReadHeldDiagnostics(DocumentUri documentUri) =>
+	private ClosingDiagnosticsSnapshot ReadHeldDiagnostics(DocumentUri documentUri) =>
 		new(_documents.GetDiagnostics(documentUri).Diagnostics.Count > 0, _documents.GetHostDocumentUri(documentUri));
 
 	/// <summary>Closes the server copy of one document evicted by idle-document trimming.</summary>
@@ -191,7 +191,7 @@ internal sealed class DocumentCloser
 		if (!_pendingCloses.TryClaim(documentUri))
 			return;
 
-		DiagnosticsHeldBeforeClose held = ReadHeldDiagnostics(documentUri);
+		ClosingDiagnosticsSnapshot held = ReadHeldDiagnostics(documentUri);
 		DocumentCloseResult closeResult = _documents.Close(documentUri);
 
 		if (closeResult.Outcome == DocumentCloseOutcome.BusyWithRequests)
@@ -231,7 +231,7 @@ internal sealed class DocumentCloser
 	/// </summary>
 	/// <param name="HeldDiagnostics">Whether the record held at least one diagnostic.</param>
 	/// <param name="HostDocumentUri">The URI the host used for the document.</param>
-	private readonly record struct DiagnosticsHeldBeforeClose(bool HeldDiagnostics, DocumentUri HostDocumentUri)
+	private readonly record struct ClosingDiagnosticsSnapshot(bool HeldDiagnostics, DocumentUri HostDocumentUri)
 	{
 		/// <summary>Tells the host that the document holds no diagnostics now, when it held some.</summary>
 		internal void AnnounceDropped(DocumentSignals signals)

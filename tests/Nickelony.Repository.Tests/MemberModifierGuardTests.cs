@@ -118,12 +118,12 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Provider/Composite/CompositeLanguageServerFeatureProvider.Features.cs: CompositeLanguageServerFeatureProvider.ResolveAsync",
+			"src/Lsp/Nickelony.Lsp.Provider/Composite/CompositeLanguageServerFeatureProvider.Resolution.cs: CompositeLanguageServerFeatureProvider.ResolveAsync",
 			"The explicit implementation of the optional resolver contract is the public entry point of the call, and its interface documents the check."
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Provider/Composite/CompositeLanguageServerFeatureProvider.Features.cs: CompositeLanguageServerFeatureProvider.TryRunAsync",
+			"src/Lsp/Nickelony.Lsp.Provider/Composite/CompositeLanguageServerFeatureProvider.Resolution.cs: CompositeLanguageServerFeatureProvider.TryRunAsync",
 			"The explicit implementation of the optional command-runner contract is the public entry point of the call, and its interface documents the check."
 		),
 

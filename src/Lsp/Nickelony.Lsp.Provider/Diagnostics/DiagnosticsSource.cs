@@ -173,7 +173,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// Raises <see cref="DiagnosticsUpdated"/> with no diagnostics for a document whose record closed.
 	/// </summary>
 	/// <param name="documentUri">The URI the host used for the document.</param>
-	public void RaiseDropped(DocumentUri documentUri) => _events.RaiseDiagnosticsUpdated(documentUri, [], version: null);
+	internal void RaiseDropped(DocumentUri documentUri) => _events.RaiseDiagnosticsUpdated(documentUri, [], version: null);
 
 	/// <summary>Cancels the in-flight pull for one document and drops the result id threaded for it.</summary>
 	/// <param name="documentUri">The document.</param>
