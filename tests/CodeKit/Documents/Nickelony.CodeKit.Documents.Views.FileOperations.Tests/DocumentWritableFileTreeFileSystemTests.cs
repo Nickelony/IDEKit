@@ -84,6 +84,25 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
+	public async Task Move_OfAFolderWhoseViewCannotEnterItsLease_FailsNamingTheLease_AndLeavesTheFolder()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string file = host.Write(Path.Combine("lib", "util.txt"), "util");
+		string lib = Path.Combine(host.Folder, "lib");
+		string library = Path.Combine(host.Folder, "library");
+
+		await host.OpenAsync(file, new FakePublishingView("view") { RefusesLease = true });
+
+		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(lib, library, overwrite: false)));
+
+		Assert.Contains("lease", failure.Message);
+		Assert.DoesNotContain("not published", failure.Message);
+		Assert.IsTrue(Directory.Exists(lib));
+		Assert.IsTrue(host.IsTracked(file));
+	}
+
+	[TestMethod]
 	public async Task Move_OfAFolderWithNoDocumentBelow_IsPlainDiskWork()
 	{
 		await using DocumentFileTestHost host = new();

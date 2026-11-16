@@ -133,7 +133,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 		DocumentDirectoryRenameResult? result =
 			_coordinator.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(sourcePath, destinationPath)).GetAwaiter().GetResult().StoreResult
-			?? throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: a view below it holds edits that it has not published.");
+			?? throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: a view below it could not enter its lease for the move.");
 
 		if (result.Outcome is not (DocumentDirectoryRenameOutcome.Renamed or DocumentDirectoryRenameOutcome.NoChange))
 			throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: {result.Failure?.Message ?? result.Outcome.ToString()}.");

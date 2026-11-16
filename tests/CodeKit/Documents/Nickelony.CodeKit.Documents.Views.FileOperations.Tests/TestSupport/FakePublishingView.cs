@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Documents.Views;
 namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
 // A view that holds typed text back until the coordinator asks it to publish, remembers the identity it was told, and records that it was closed.
-internal sealed class FakePublishingView(string viewId) : IDocumentPublishingView
+internal sealed class FakePublishingView(string viewId) : IDocumentPublishingView, IDocumentDeleteLeaseView
 {
 	private DocumentSnapshot? _synchronized;
 
@@ -21,12 +21,21 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 
 	public bool IsClosed { get; private set; }
 
+	/// <summary>Whether the view fails to enter its delete lease, as a view that cannot let go of its file does.</summary>
+	public bool RefusesLease { get; init; }
+
 	/// <summary>
 	/// The path the view was last told its document has, or <see langword="null"/> before it showed one.
 	/// </summary>
 	public string? DocumentPath => _synchronized?.DocumentUri.LocalPath;
 
 	public void Type(string text) => Text = text;
+
+	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
+		new(new DocumentViewDeleteLeaseResult(RefusesLease ? DocumentViewDeleteLeaseOutcome.Failed : DocumentViewDeleteLeaseOutcome.Entered));
+
+	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
+		new(new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Released));
 
 	public ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default)
 	{
