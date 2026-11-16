@@ -45,16 +45,16 @@ public static class FindPatternBuilder
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A CRLF is one line terminator. An anchoring <c>$</c> holds before a line feed and before a CRLF,
-	/// but never between its two characters, so a CRLF line ends where its characters end. <c>\n</c> outside a class
-	/// matches a whole CRLF, and a lone LF too.
+	/// A CRLF is one line terminator. An anchoring <c>$</c> becomes a lookaround that holds before a line
+	/// feed and before a CRLF, but never between its two characters, so a CRLF line ends where its characters end.
+	/// <c>\n</c> outside a class matches a whole CRLF, and a lone LF too.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
 	/// A pattern with a regular expression gets a guard at both ends, so a match never starts or ends between the CR
-	/// and the LF of one terminator; <c>.</c> and <c>\s</c> can match the CR, but never leave it behind alone.
-	/// Literal find text gets the guard only when it holds a line terminator.
+	/// and the LF of one terminator; <c>.</c> and a class such as <c>\s</c> can match the CR, but never leave
+	/// it behind alone. Literal find text gets the guard only when it holds a line terminator.
 	/// </description>
 	/// </item>
 	/// <item>
