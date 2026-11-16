@@ -1119,13 +1119,13 @@ bool mayClose = result.NotSaved.Count == 0;
 
 `DocumentDraftSynchronizer` writes the text of each document with unsaved changes to a `DocumentDraftStore` once the
 document has been quiet for `DocumentDraftSynchronizerOptions.WriteDelay`, and deletes the draft when the document is
-saved, closed clean or released. `FlushAsync` writes the pending drafts now, for a host that wants them as new as the
-text when the window loses the focus. `Dispose` stops the synchronizer and deletes nothing, so the drafts of a normal exit
-stay for the next start.
+saved or returns to its saved text. A close deletes only a draft that this synchronizer wrote in this run.
+`FlushAsync` writes the pending drafts now, for a host that wants them as new as the text when the window loses the
+focus. `Dispose` stops the synchronizer and deletes nothing, so the drafts of a normal exit stay for the next start.
 
 A draft that could not be written or deleted raises `DraftFailed` on a thread of the pool, with the failure code of the
 store, so the host marshals it to its UI thread before it shows anything. A document that opens clean leaves the
-draft it already has for the host to restore or delete.
+draft it already has for the host to restore or delete, and so does the close of that document's view.
 
 At the next start, the host lists the drafts and offers them back:
 
