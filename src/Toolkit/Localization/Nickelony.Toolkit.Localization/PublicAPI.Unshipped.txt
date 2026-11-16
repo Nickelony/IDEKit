@@ -40,6 +40,7 @@ Nickelony.Toolkit.Localization.LocalizationIssueKind.BrokenFile = 3 -> Nickelony
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingFile = 2 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingKey = 1 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingLanguage = 5 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
+Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingPluralRule = 6 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationScope
 Nickelony.Toolkit.Localization.Localizer
 Nickelony.Toolkit.Localization.Localizer.For(System.Type! type) -> Nickelony.Toolkit.Localization.ScopedLocalizer!

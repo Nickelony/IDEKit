@@ -23,6 +23,12 @@ public enum LocalizationIssueKind
 
 	/// <summary>The language requested has no files in the source.</summary>
 	MissingLanguage = 5,
+
+	/// <summary>
+	/// The loaded language has no plural rule, so <see cref="Localizer.GetPlural"/> selects the form
+	/// by the English rule.
+	/// </summary>
+	MissingPluralRule = 6,
 }
 
 /// <summary>Describes one issue that a localizer reports once.</summary>

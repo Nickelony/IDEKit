@@ -41,7 +41,7 @@ ScopedLocalizer own = localizer.For<SettingsViewModel>();      // TombEditor.Set
 
 ## Remarks
 
-- **A defect is reported once and never thrown.** A missing key, a missing or broken file, a missing language and an unfilled placeholder raise `IssueReported`, and the string shows the last segment of its key.
+- **A defect is reported once and never thrown.** A missing key, a missing or broken file, a missing language, a language with no plural rule and an unfilled placeholder raise `IssueReported`, and the string shows the last segment of its key.
 - **A key check fails the test, not the screen.** `LocalizationKeyCheck` compares the keys that `FindKeysInXaml` finds with the files of the loaded language.
 - **The type scopes the key.** `For<T>()` drops only the `ViewModel` suffix of a type name, and a key that starts with `~` is absolute.
 

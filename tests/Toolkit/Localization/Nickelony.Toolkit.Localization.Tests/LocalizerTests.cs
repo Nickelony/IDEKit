@@ -270,6 +270,41 @@ public sealed class LocalizerTests
 		await Task.WhenAll(readers).ConfigureAwait(false);
 	}
 
+	[TestMethod]
+	public void Indexer_BeforeALanguageIsLoaded_SaysThatNoLanguageIsLoaded()
+	{
+		var localizer = new Localizer(Source());
+		List<LocalizationIssue> issues = Collect(localizer);
+
+		Assert.AreEqual("Title", localizer["Editor.MainWindow.Title"]);
+
+		LocalizationIssue issue = Assert.ContainsSingle(issues);
+
+		Assert.AreEqual(LocalizationIssueKind.MissingKey, issue.Kind);
+		Assert.Contains("No language is loaded", issue.Message);
+	}
+
+	[TestMethod]
+	public void GetLoadedKeys_ARegionWhoseFilesExistOnlyForItsParent_HoldsNoKeysOfTheParent()
+	{
+		FakeLocalizationFileSource source = Source().With("pt", "Editor", """{ "MainWindow": { "Title": "Editor pt" } }""");
+		Localizer localizer = LoadedLocalizer(source, language: "pt-BR");
+
+		Assert.AreEqual("Editor pt", localizer["Editor.MainWindow.Title"], "The parent still answers the lookup.");
+		Assert.IsEmpty(localizer.GetLoadedKeys());
+	}
+
+	[TestMethod]
+	public void GetLoadedKeys_ALanguageWithFilesOfItsOwn_HoldsTheirKeys()
+	{
+		FakeLocalizationFileSource source = Source().With("pt", "Editor", """{ "MainWindow": { "Title": "Editor pt" } }""");
+		Localizer localizer = LoadedLocalizer(source, language: "pt");
+
+		_ = localizer["Editor.MainWindow.Title"];
+
+		Assert.AreSequenceEqual(["Editor.MainWindow.Title"], [.. localizer.GetLoadedKeys()]);
+	}
+
 	private static List<LocalizationIssue> Collect(Localizer localizer)
 	{
 		var issues = new List<LocalizationIssue>();

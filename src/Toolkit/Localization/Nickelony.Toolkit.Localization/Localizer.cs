@@ -206,7 +206,19 @@ public sealed class Localizer : INotifyPropertyChanged
 		ArgumentNullException.ThrowIfNull(key);
 
 		string absoluteKey = key.TrimStart(LocalizationScope.AbsoluteKeyMarker);
-		string form = PluralRules.Select(Language ?? _options.FallbackLanguage ?? "en", count);
+		string pluralLanguage = Language ?? _options.FallbackLanguage ?? "en";
+		string form = PluralRules.Select(pluralLanguage, count);
+
+		if (!PluralRules.HasRule(pluralLanguage))
+		{
+			Report(
+				new LocalizationIssue(
+					LocalizationIssueKind.MissingPluralRule,
+					$"The language '{pluralLanguage}' has no plural rule, so its counts take the English rule.",
+					Language: pluralLanguage
+				)
+			);
+		}
 
 		string pattern;
 
@@ -288,7 +300,11 @@ public sealed class Localizer : INotifyPropertyChanged
 				Report(
 					new LocalizationIssue(
 						Kind: LocalizationIssueKind.MissingKey,
-						Message: $"The key '{key}' does not name a file and a string.",
+
+						Message: state is null
+							? $"No language is loaded, so the key '{key}' cannot resolve."
+							: $"The key '{key}' does not name a file and a string.",
+
 						key,
 						Language: state?.Tag
 					)
@@ -394,7 +410,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		try
 		{
-			return CultureInfo.GetCultureInfo(languageTag);
+			return CultureInfo.GetCultureInfo(languageTag.Replace('_', '-'));
 		}
 		catch (CultureNotFoundException)
 		{
@@ -465,7 +481,8 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		internal HashSet<string> GetOwnKeys()
 		{
-			string own = Chain.Count > 0 ? Chain[0] : Tag;
+			// The chain holds only the languages that the source has, so its first entry is a parent when the language itself has no files.
+			string own = Tag.Replace('_', '-');
 			var keys = new HashSet<string>(StringComparer.Ordinal);
 
 			foreach (((string language, string file), IReadOnlyDictionary<string, string>? table) in _tables)

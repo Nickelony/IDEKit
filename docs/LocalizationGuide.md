@@ -63,10 +63,12 @@ A plural string is an object of forms in the file, named as the CLDR names them 
 { "Rooms": { "one": "{count} room", "other": "{count} rooms" } }
 ```
 
-`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the loaded language. The package knows the rules of
-the languages that applications ship most often, among them English, Polish, Russian, Czech, French, Portuguese and
-Arabic, and an unknown language takes the English rule. A form the file lacks falls back to `other`. The rules cover
-whole counts.
+`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the loaded language. The package carries the CLDR
+cardinal rules for whole counts, one rule per family of languages, such as the Slavic, Celtic, Semitic and Romance
+families, and a region tag takes the rule of its language. European Portuguese (`pt-PT` and the regions whose data
+follows it) has its own rule: `0` is `other` there and `one` in `pt` and `pt-BR`. A language with no rule takes the
+English rule and raises `MissingPluralRule` once, because the forms of its file would otherwise be chosen wrongly in
+silence. A form the file lacks falls back to `other`. The rules do not cover fractions.
 
 A placeholder is `{name}` or `{0}`, optionally followed by a format after a colon (`{size:N1}`), and a doubled brace is
 one brace. `Format` fills positional placeholders from an argument list and named ones from a dictionary, with the
@@ -85,6 +87,7 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | `BrokenFile` | A file cannot be read or is not valid JSON, so it holds no strings. |
 | `BadPlaceholder` | A placeholder stayed unfilled. |
 | `MissingLanguage` | The source has no files for the language that was requested. |
+| `MissingPluralRule` | The loaded language has no plural rule, so `GetPlural` selects by the English rule. |
 
 A string that cannot be resolved shows the last segment of its key. A handler that throws is contained.
 

@@ -76,6 +76,53 @@ public sealed class LocalizerPluralTests
 		Assert.AreEqual(expected, PluralRules.Select(language, count));
 
 	[TestMethod]
+	public void GetPlural_ALanguageWithNoPluralRule_ReportsItOnceAndTakesTheEnglishRule()
+	{
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource().With("xx", "App", English);
+
+		var localizer = new Localizer(source);
+		var issues = new List<LocalizationIssue>();
+
+		localizer.IssueReported += (_, e) => issues.Add(e.Issue);
+
+		Assert.IsTrue(localizer.LoadLanguage("xx"));
+		Assert.AreEqual("1 item", localizer.GetPlural("App.Items", 1));
+		Assert.AreEqual("2 items", localizer.GetPlural("App.Items", 2));
+		Assert.AreEqual("3 items", localizer.GetPlural("App.Items", 3));
+
+		LocalizationIssue issue = issues.Single();
+
+		Assert.AreEqual(LocalizationIssueKind.MissingPluralRule, issue.Kind);
+		Assert.AreEqual("xx", issue.Language);
+	}
+
+	[TestMethod]
+	public void GetPlural_ALanguageWithAPluralRule_ReportsNoIssue()
+	{
+		Localizer localizer = Load("pl");
+		var issues = new List<LocalizationIssue>();
+
+		localizer.IssueReported += (_, e) => issues.Add(e.Issue);
+
+		_ = localizer.GetPlural("App.Items", 3);
+
+		Assert.IsEmpty(issues);
+	}
+
+	[TestMethod]
+	public void GetPlural_EuropeanPortugueseZero_TakesTheOtherForm()
+	{
+		const string portuguese = """{ "Files": { "one": "{count} ficheiro", "other": "{count} ficheiros" } }""";
+
+		var localizer = new Localizer(new FakeLocalizationFileSource().With("pt-PT", "App", portuguese).With("pt-BR", "App", portuguese));
+
+		Assert.IsTrue(localizer.LoadLanguage("pt-PT"));
+		Assert.AreEqual("0 ficheiros", localizer.GetPlural("App.Files", 0));
+		Assert.IsTrue(localizer.LoadLanguage("pt-BR"));
+		Assert.AreEqual("0 ficheiro", localizer.GetPlural("App.Files", 0));
+	}
+
+	[TestMethod]
 	public void GetPlural_AFormTheFileLacks_FallsBackToOther() => Assert.AreEqual("inne 3", Load("pl").GetPlural("App.NoMany", 3));
 
 	[TestMethod]
@@ -117,6 +164,17 @@ public sealed class LocalizerPluralTests
 		localizer.LoadLanguage("en");
 
 		Assert.AreEqual("1.5 MB", localizer.Format("App.Size", 1.5));
+	}
+
+	[TestMethod]
+	[DataRow("pl-PL")]
+	[DataRow("pl_PL")]
+	public void Format_ATagWithAnUnderscore_IsFormattedWithTheCultureOfTheLanguage(string tag)
+	{
+		var localizer = new Localizer(new FakeLocalizationFileSource().With("pl", "App", """{ "Size": "{0:N1} MB" }"""));
+
+		Assert.IsTrue(localizer.LoadLanguage(tag));
+		Assert.AreEqual("1,5 MB", localizer.Format("App.Size", 1.5));
 	}
 
 	[TestMethod]
