@@ -6,28 +6,53 @@ namespace Nickelony.Lsp.Provider;
 /// Pulls the diagnostics of the whole workspace from a server that advertises them, and hands each document's
 /// report on.
 /// </summary>
-/// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The pull runs only when <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> is set,
 /// the profile has a mapping policy and the negotiated capabilities carry <c>workspaceDiagnostics</c>.
-/// It starts when the provider becomes ready and again when the server asks the client to pull,
-/// and a newer pull replaces the one that is running. The request takes no timeout, because a server may hold it open
-/// until it has something to report, so only disposal, a newer pull and the loss of the connection end it.
-/// </para>
-/// <para>
-/// A pull is a loop, because a server that holds the request open until something changes sends no refresh,
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// It starts when the provider becomes ready and again when the server asks the client to pull, and a newer pull
+/// replaces the one that is running.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The request takes no timeout, because a server may hold it open until it has something to report, so only disposal,
+/// a newer pull and the loss of the connection end it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The pull is a loop, because a server that holds the request open until something changes sends no refresh,
 /// so one answer would leave the list as old as the workspace was at that moment. The loop sends the next request
 /// a fixed delay after each answer, on the provider's clock, and gives up after a run of failures until a refresh
-/// or a new connection starts a pull. It ends when the connection changes, because the connection that replaces
+/// or a new connection starts a pull.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The loop ends when the connection changes, because the connection that replaces
 /// it starts its own. The loop is one observed background task, so it counts as pending until it ends.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A server that streams answers each batch in a <c>$/progress</c> notification, and the batches and the response apply
-/// in the order they arrive. The pull sends the result ids that the store yields, so the server can answer an unchanged
+/// in the order they arrive.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The pull sends the result ids that the store yields, so the server can answer an unchanged
 /// document without its diagnostics. What becomes of the report of a document, including one that the provider tracks,
 /// is up to the source that receives it.
-/// </para>
-/// </remarks>
+/// </description>
+/// </item>
+/// </list>
 internal sealed class WorkspaceDiagnosticsRunner
 {
 	// The pace of vscode-languageclient: it asks again this long after each answer, and stops after this many failures in a row.

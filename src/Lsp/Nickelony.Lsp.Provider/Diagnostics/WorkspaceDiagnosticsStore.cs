@@ -8,14 +8,34 @@ namespace Nickelony.Lsp.Provider;
 /// Holds what the server last said about each document that nothing tracks: its diagnostics and the result id
 /// of the report that carried them.
 /// </summary>
-/// <remarks>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A document is keyed by the URI the server sent, compared under the provider's document identity.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A reader lists only the documents that have diagnostics, but an entry also keeps the result id of an empty report,
-/// so the next pull can send it back. Dropping an entry drops its result id with it, so a pull never asks
-/// the server to compare a document against a report that the store does not hold. An entry belongs to the connection
-/// that reported it, because a restarted server never minted the ids of the one before and does not report a file
-/// it does not analyze now. One lock guards the table, and each call holds it only for the table operation.
-/// </remarks>
+/// so the next pull can send it back.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Dropping an entry drops its result id with it, so a pull never asks the server to compare a document
+/// against a report that the store does not hold.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An entry belongs to the connection that reported it, because a restarted server never minted the ids
+/// of the one before and does not report a file it does not analyze now.
+/// </description>
+/// </item>
+/// <item>
+/// <description>One lock guards the table, and each call holds it only for the table operation.</description>
+/// </item>
+/// </list>
 internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> comparer)
 {
 	private static readonly ReadOnlyCollection<WorkspaceDiagnostic> s_noDiagnostics = new([]);

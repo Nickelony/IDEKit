@@ -8,21 +8,35 @@ namespace Nickelony.Lsp.Provider;
 /// Pulls the diagnostics of tracked documents from a server that advertises pull diagnostics, and applies the reports
 /// it answers with.
 /// </summary>
-/// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A pull runs only against a server that advertises pull diagnostics, because a push server would receive a request
-/// it never advertised. A new pull for a document supersedes the previous one, and disposal drains them all.
-/// </para>
-/// <para>
+/// it never advertised.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A new pull for a document supersedes the previous one, and disposal drains them all.</description>
+/// </item>
+/// <item>
+/// <description>
 /// Each document keeps the last result id its report carried, so the next pull can answer an unchanged document
 /// without resending its diagnostics. The coordinator drops a document's id when its server copy goes away.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A server that registers several pull sources is pulled once per identifier, all at once, and each report is applied
-/// as it arrives, so the quick source shows before the slow one. A document keeps the result id and the last full
-/// report of each source, and the diagnostics it shows are the reports of all its sources together.
-/// </para>
-/// </remarks>
+/// as it arrives, so the quick source shows before the slow one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A document keeps the result id and the last full report of each source, and the diagnostics it shows are the reports
+/// of all its sources together.
+/// </description>
+/// </item>
+/// </list>
 internal sealed class DiagnosticsPullCoordinator
 {
 	private readonly ProviderContext _context;
@@ -303,10 +317,11 @@ internal sealed class DiagnosticsPullCoordinator
 	/// </param>
 	internal void ApplyReportCore(MirroredDocumentSnapshot document, DocumentDiagnosticReportPayload report, string? identifier = null)
 	{
-		// An unchanged report means the request's previousResultId still describes the document: the cache is
-		// already correct, and only the reported id needs to be threaded forward. The id is stored only while the
-		// request-time snapshot is still current: a change that landed while the pull was in flight makes the
-		// reported id describe older content, and storing it would make the next request send a stale
+		// An unchanged report means the request's previousResultId still describes the document: the cache is already correct,
+		// and only the reported id needs to be threaded forward.
+
+		// The id is stored only while the request-time snapshot is still current: a change that landed while the pull was in
+		// flight makes the reported id describe older content, and storing it would make the next request send a stale
 		// previousResultId. The full-report branch is protected the same way by the tracker's version fence.
 		if (report.IsUnchanged)
 		{
@@ -363,9 +378,9 @@ internal sealed class DiagnosticsPullCoordinator
 	private bool IsCurrentDocumentSnapshot(MirroredDocumentSnapshot document) =>
 		_context.Documents.GetDocumentSnapshot(document.DocumentUri) is { } current && current.Version == document.Version;
 
-	// A result id names a report of the session that issued it, so the state of an earlier session is never read: a server that numbers its
-	// ids from the start in every session would otherwise answer "unchanged" for a report it never made, and a source that the new session no
-	// longer registers would keep its last items in every merged report.
+	// A result id names a report of the session that issued it, so the state of an earlier session is never read.
+
+	// A server that numbers its ids from the start in every session would otherwise answer "unchanged" for a report it never made, and a source that the new session no longer registers would keep its last items in every merged report.
 	private DocumentPullState GetSources(DocumentUri documentUri)
 	{
 		long generation = _context.Client?.ConnectionGeneration ?? 0;

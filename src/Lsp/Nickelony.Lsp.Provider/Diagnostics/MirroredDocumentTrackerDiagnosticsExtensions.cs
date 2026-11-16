@@ -32,9 +32,12 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>
 	/// The cached diagnostic entries and the content snapshot the payload was parsed against; an empty list
-	/// and <see langword="null"/> when nothing is stored. Consumers that convert the offsets back to positions must use
-	/// the returned snapshot, because it can differ from the caller's current document text.
+	/// and <see langword="null"/> when nothing is stored.
 	/// </returns>
+	/// <remarks>
+	/// A caller that converts the offsets back to positions must use the returned snapshot, because it can differ
+	/// from the caller's current document text.
+	/// </remarks>
 	internal static (IReadOnlyList<DiagnosticEntry> Entries, string? SourceContent) GetDiagnosticsWithSourceContent(
 		this MirroredDocumentTracker documents,
 		DocumentUri documentUri

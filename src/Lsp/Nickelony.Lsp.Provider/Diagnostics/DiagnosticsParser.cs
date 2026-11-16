@@ -187,12 +187,13 @@ internal static class DiagnosticsParser
 
 		var positionRange = new TextPositionRange(new TextPosition(lineIndex, startCharacter), new TextPosition(endLineIndex, endCharacter));
 
-		// A position-only diagnostic (a legal zero-length range such as "expected ')' here") keeps its zero
-		// length: the exact span is the server's answer, and widening it would echo a range the server never
-		// published back to it in code-action requests. A malformed range instead falls back to the word or
-		// content anchor of its start position: an inverted range, whose zero length is fabricated, or a range
-		// that is reversed once clamped. That span is truthful, whereas clamping the end would fabricate a range
-		// the server never sent.
+		// A position-only diagnostic (a legal zero-length range such as "expected ')' here") keeps its zero length: the exact
+		// span is the server's answer, and widening it would echo a range the server never published back to it in code-action
+		// requests.
+
+		// A malformed range instead falls back to the word or content anchor of its start position: an inverted range, whose
+		// zero length is fabricated, or a range that is reversed once clamped. That span is truthful, whereas clamping the end
+		// would fabricate a range the server never sent.
 		if (!lineMap.TryGetOffsets(positionRange, out TextRange resolvedRange) || isInverted)
 		{
 			var anchorRange = new TextPositionRange(positionRange.Start, positionRange.Start);

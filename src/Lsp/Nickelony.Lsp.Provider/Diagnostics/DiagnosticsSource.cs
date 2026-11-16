@@ -8,22 +8,41 @@ namespace Nickelony.Lsp.Provider;
 /// Produces a language-server session's diagnostics from the payloads the server publishes and from the pull requests
 /// the provider sends.
 /// </summary>
-/// <remarks>
-/// <para>
-/// A published payload and a pulled report share one mapping and caching path,
-/// so both reach <see cref="DiagnosticsUpdated"/> through the mapping policy the provider supplies. The pull side
-/// is a <see cref="DiagnosticsPullCoordinator"/>, which runs only against a server that advertises pull diagnostics.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A published payload and a pulled report share one mapping and caching path, so both reach
+/// <see cref="DiagnosticsUpdated"/> through the mapping policy the provider supplies.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The pull side is a <see cref="DiagnosticsPullCoordinator"/>, which runs only against a server that advertises
+/// pull diagnostics.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A payload for a document that nothing tracks is dropped,
 /// unless <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> asks for it: it then reaches
-/// <see cref="WorkspaceDiagnosticsUpdated"/> through a <see cref="WorkspaceDiagnosticsStore"/>,
-/// with the positions the server gave. A <see cref="WorkspaceDiagnosticsRunner"/> feeds the same store from a server
-/// that answers <c>workspace/diagnostic</c>. The store also keeps the result id of each pulled report, so a document
-/// that the provider starts to track loses its diagnostics and its result id in one step, and the next pull
-/// after the host closes it asks the server for a full report.
-/// </para>
-/// </remarks>
+/// <see cref="WorkspaceDiagnosticsUpdated"/> through a <see cref="WorkspaceDiagnosticsStore"/>, with the positions
+/// the server gave.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A <see cref="WorkspaceDiagnosticsRunner"/> feeds the same store from a server
+/// that answers <c>workspace/diagnostic</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The store also keeps the result id of each pulled report, so a document that the provider starts to track
+/// loses its diagnostics and its result id in one step, and the next pull after the host closes it asks the server
+/// for a full report.
+/// </description>
+/// </item>
+/// </list>
 internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnosticsSource, IServerPayloadRefresher
 {
 	private readonly ProviderContext _context;
@@ -329,8 +348,12 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// </summary>
 	/// <returns>
 	/// The diagnostics to raise, or <see langword="null"/> when the payload is dropped:
-	/// the provider supplies no policy, the payload could not be parsed or is stale for the tracked version,
-	/// the provider is disposed, or a newer payload superseded it before it was stored.
+	/// <list type="bullet">
+	/// <item><description>The provider supplies no policy.</description></item>
+	/// <item><description>The payload could not be parsed, or it is stale for the tracked version.</description></item>
+	/// <item><description>The provider is disposed.</description></item>
+	/// <item><description>A newer payload superseded it before it was stored.</description></item>
+	/// </list>
 	/// </returns>
 	/// <remarks>
 	/// The returned list is the owned immutable snapshot the tracker caches, so it stays valid after the call returns.
