@@ -11,8 +11,9 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// which it sends anyway, so for those a flag gates presentation, not the request.
 /// </para>
 /// <para>
-/// The trigger characters tell
-/// a host which typed characters open completion and signature help. The concrete <c>LanguageServerFeatureProvider</c>
+/// The snapshot
+/// carries a flag for each feature a host can offer or hide. The trigger characters tell a host which typed characters
+/// open completion and signature help, which differ by server. The concrete <c>LanguageServerFeatureProvider</c>
 /// also answers them through <see cref="CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters"/>
 /// and <see cref="CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters"/>,
 /// which the editor controllers read, so a decorator or a fake of <see cref="ILanguageServerFeatureProvider"/> opens
