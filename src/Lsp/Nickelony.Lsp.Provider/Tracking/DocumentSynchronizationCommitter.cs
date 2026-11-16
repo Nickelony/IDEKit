@@ -20,9 +20,9 @@ namespace Nickelony.Lsp.Provider;
 /// <para>
 /// Content and version are committed when the directive is returned, before the caller sends the notification.
 /// A caller that fails to deliver it must mark the tracked state, so the next synchronization does not compute
-/// incremental ranges against content the server may not have: closed when the failure ends the session's
-/// view of the document, so the next synchronization emits a full open, or server content unknown when a cancellation
-/// aborted the send, so the next one emits a full-text change.
+/// incremental ranges against content the server may not have. Mark the document closed when the failure
+/// ends the session's view of it, so the next synchronization emits a full open. Mark the server content unknown
+/// when a cancellation aborted the send, so the next one emits a full-text change.
 /// </para>
 /// <para>
 /// The caller must serialize calls for the same document, because each change range is computed against the content

@@ -425,10 +425,10 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// A server that analyzes a whole workspace publishes diagnostics for files the host never opened,
-	/// or answers <c>workspace/diagnostic</c> with them, which the provider sends to a server that advertises
-	/// it and sends again after each answer, so a server that holds the request open until something changes keeps
-	/// the list current.
+	/// A server that analyzes a whole workspace publishes diagnostics for files
+	/// the host never opened, or answers <c>workspace/diagnostic</c> with them. The provider sends that request
+	/// to a server that advertises it, and sends it again after each answer, so a server that holds the request open
+	/// until something changes keeps the list current.
 	/// </description>
 	/// </item>
 	/// <item>

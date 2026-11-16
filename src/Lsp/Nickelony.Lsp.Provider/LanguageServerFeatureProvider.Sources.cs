@@ -35,11 +35,11 @@ public sealed partial class LanguageServerFeatureProvider
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The event is raised synchronously on the thread that applies the change: the thread that reads
-	/// the server's messages for a publication and for a streamed batch of a pull, with the back-pressure
-	/// that <see cref="DiagnosticsUpdated"/> describes; a thread-pool thread for the final answer
-	/// of a pull; and, for the empty set after the host opens the document, the thread that refreshes the document
-	/// or reads a payload for it.
+	/// The event is raised synchronously on the thread that applies the change. That is the thread
+	/// that reads the server's messages for a publication and for a streamed batch of a pull, with the back-pressure
+	/// that <see cref="DiagnosticsUpdated"/> describes. The final answer of a pull is raised on a thread-pool thread.
+	/// For the empty set after the host opens the document, the thread that refreshes the document or reads a payload
+	/// for it raises the event.
 	/// </description>
 	/// </item>
 	/// </list>

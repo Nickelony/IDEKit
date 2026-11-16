@@ -15,9 +15,9 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// <item>
 /// <description>
-/// An unresolvable URI, a target in a document that is no file and that the provider does not track,
-/// or a resource operation that the host did not opt in to fails the whole response closed, because a partial rename
-/// must not be produced from a target that cannot be represented.
+/// An unresolvable URI, a target in a document that is no file and that the provider does not track, or a resource
+/// operation that the host did not opt in to fails the whole response closed, because a partial rename must not come
+/// from a target that cannot be represented.
 /// </description>
 /// </item>
 /// <item>

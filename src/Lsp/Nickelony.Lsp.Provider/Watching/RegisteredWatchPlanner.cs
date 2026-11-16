@@ -6,11 +6,11 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Derives the folders and file patterns to watch for the file watchers that a server registered.</summary>
 /// <remarks>
 /// <para>
-/// A glob selects files by a path, and the watching engine selects them by a file-name
-/// pattern below a folder, so the plan over-approximates: the folder is the glob's leading literal folders
-/// below its base, the pattern is the glob's last segment, and the watch recurses whenever the glob holds a folder
-/// segment after the folder. <see cref="RegisteredFileWatcherFilter"/> still decides which of the watched changes reach
-/// the server.
+/// A glob selects files by a path, but the watching engine selects them by a file-name pattern
+/// below a folder, so the plan over-approximates. The folder is the glob's leading literal folders below its base,
+/// and the pattern is the glob's last segment. The watch recurses when a folder segment follows the literal folders,
+/// when the last segment is <c>**</c>, or when the pattern has no slash, because such a name matches at any depth.
+/// <see cref="RegisteredFileWatcherFilter"/> still decides which of the watched changes reach the server.
 /// </para>
 /// <para>
 /// A pattern that the profile's own watch already covers adds nothing, so it plans no watch.
