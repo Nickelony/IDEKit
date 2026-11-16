@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>Contains the outcome of one file operation of a workspace edit.</summary>
 /// <param name="Operation">The operation that ran.</param>

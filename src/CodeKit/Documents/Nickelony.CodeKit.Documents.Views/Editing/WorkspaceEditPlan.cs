@@ -1,7 +1,8 @@
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>
 /// Contains the replacements a language-server edit asks for on the documents the store tracks, and the parts

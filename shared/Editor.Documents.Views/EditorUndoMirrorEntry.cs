@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;

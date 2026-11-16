@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 #if AVALONIA

@@ -1,4 +1,3 @@
-using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileOperations;
 

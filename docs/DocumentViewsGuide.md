@@ -9,7 +9,9 @@ store owns the text, so a view shows a copy of it and publishes its edits back.
 Its `Nickelony.CodeKit.Documents.Views` namespace holds the view contract (`IDocumentView`), and its
 `Nickelony.CodeKit.Documents.Views.Coordination` namespace holds the coordinator (`DocumentViewCoordinator`) that
 synchronizes attached views with the tracked documents of `Nickelony.CodeKit.Documents`. A view author imports the
-first namespace and a host that runs the coordinator imports both.
+first namespace and a host that runs the coordinator imports both. `WorkspaceEditApplier` sits in
+`Nickelony.CodeKit.Documents.Views.Editing`, `DocumentHistoryTracker` in `Nickelony.CodeKit.Documents.Views.History` and
+`DocumentSynchronizer` in `Nickelony.CodeKit.Documents.Views.Synchronization`.
 
 The package is UI-framework-neutral: it depends on `Nickelony.CodeKit.Documents`,
 `Nickelony.CodeKit.LanguageFeatures`, `Nickelony.CodeKit.Text`, `Nickelony.Toolkit.LocalPaths` and
@@ -823,7 +825,7 @@ The [undo history design](UndoHistoryDesign.md#6-files-and-workspace-edits) reco
 
 ## Undo and redo of a document
 
-`DocumentHistoryTracker` of the `Nickelony.CodeKit.Documents.Views.Coordination` namespace keeps one [undo history](UndoGuide.md)
+`DocumentHistoryTracker` of the `Nickelony.CodeKit.Documents.Views.History` namespace keeps one [undo history](UndoGuide.md)
 for each document that a view shows, under the URI of the document, in an `UndoTracker` that the other contexts of the
 host join. `EditorUndoRecorder` of `Nickelony.CodeKit.Documents.Views.Wpf` and `Nickelony.CodeKit.Documents.Views.Avalonia`
 mirrors the undo stack of one editor into that history, so typing, a replacement from the store and a command sit in one

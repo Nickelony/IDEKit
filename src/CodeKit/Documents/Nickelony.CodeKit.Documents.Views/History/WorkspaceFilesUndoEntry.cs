@@ -1,9 +1,10 @@
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.History;
 
 /// <summary>
 /// The entry of the changes that a workspace edit made to files that no recording view carries: text,

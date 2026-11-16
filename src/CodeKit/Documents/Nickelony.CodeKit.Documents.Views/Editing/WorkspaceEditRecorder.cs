@@ -1,10 +1,12 @@
 using System.Text;
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>
 /// Turns the steps of one apply into the entries of its undo group: the text that no recorder carries,

@@ -1,8 +1,9 @@
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>
 /// Carries out the file operations of a language-server edit through a view coordinator, so the store and its views

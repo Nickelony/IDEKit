@@ -1,9 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Undo;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.History;
 
 /// <summary>
 /// Keeps one undo history for each document that a view shows, under the URI of the document, and follows the document

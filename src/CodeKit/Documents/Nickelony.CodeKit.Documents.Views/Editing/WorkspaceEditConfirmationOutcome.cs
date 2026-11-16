@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>Describes how the confirmation of an annotated language-server edit ended.</summary>
 /// <remarks>

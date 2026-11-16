@@ -1,8 +1,9 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>
 /// Contains the outcome of applying a language-server edit through a <see cref="WorkspaceEditApplier"/>.

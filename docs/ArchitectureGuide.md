@@ -245,8 +245,11 @@ serves two audiences or holds more than 30 public types, because one namespace t
 import the types of the others; `PublicTypeBoundGuardTests` counts the public types of every namespace.
 
 `Documents.Views` keeps its view contract and its failure codes in `Nickelony.CodeKit.Documents.Views`, the
-coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`, and the review of a
-change sits in `Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing options,
+coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`, the language-server workspace
+edit applier sits in `Nickelony.CodeKit.Documents.Views.Editing`, the undo history of the documents sits in
+`Nickelony.CodeKit.Documents.Views.History`, the mirror to a language server sits in
+`Nickelony.CodeKit.Documents.Views.Synchronization`, and the review of a change sits in
+`Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing options,
 theme and pipeline in `Nickelony.CodeKit.Markdown`, the content model in `Nickelony.CodeKit.Markdown.Model`,
 the render plan that the emitters read in `Nickelony.CodeKit.Markdown.Planning`, and the chat transcript with
 its streamed blocks in `Nickelony.CodeKit.Markdown.Transcripts`.

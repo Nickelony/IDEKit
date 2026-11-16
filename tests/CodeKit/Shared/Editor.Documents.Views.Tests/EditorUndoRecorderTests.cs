@@ -1,4 +1,3 @@
-using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.Undo;
 #if AVALONIA
 using AvaloniaEdit.Document;

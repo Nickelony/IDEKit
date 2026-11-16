@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Undo;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.History;
 
 /// <summary>
 /// The place of one editor recorder in the line of recorders that wait to record the history of a document.

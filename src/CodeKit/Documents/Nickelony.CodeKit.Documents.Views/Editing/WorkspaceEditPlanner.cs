@@ -6,7 +6,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>
 /// Turns the text edits of a language-server <see cref="WorkspaceEdit"/> into whole-content replacements

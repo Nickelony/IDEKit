@@ -1,8 +1,9 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>Holds the open, version and replacement choices of a <see cref="WorkspaceEditApplier"/>.</summary>
 public sealed record WorkspaceEditApplierOptions
@@ -57,7 +58,7 @@ public sealed record WorkspaceEditApplierOptions
 	/// </para>
 	/// <para>
 	/// The result names the documents that were committed and the commits that failed. A committed document is clean,
-	/// so the host releases it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>
+	/// so the host releases it through <see cref="Coordination.IDocumentViewCoordinator.ReleaseAsync"/>
 	/// when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
 	/// </para>
 	/// </remarks>

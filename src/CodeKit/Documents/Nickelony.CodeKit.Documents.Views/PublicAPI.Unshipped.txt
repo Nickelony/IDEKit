@@ -39,9 +39,9 @@ Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs.
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs.Kind.get -> Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs.OldDocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri?
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot!
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentSynchronizer
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentSynchronizer.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentSynchronizer.DocumentSynchronizer(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget! target, System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, bool>? includes = null) -> void
+Nickelony.CodeKit.Documents.Views.Synchronization.DocumentSynchronizer
+Nickelony.CodeKit.Documents.Views.Synchronization.DocumentSynchronizer.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.Synchronization.DocumentSynchronizer.DocumentSynchronizer(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget! target, System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, bool>? includes = null) -> void
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinator
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinator.AttachedDocumentChanged -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs!>?
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinator.AttachedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
@@ -163,62 +163,62 @@ Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator.ReplaceA
 Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator.ResolveExternalConflictAsync(Nickelony.CodeKit.Documents.DocumentConflictResolutionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorDocumentResult<Nickelony.CodeKit.Documents.DocumentConflictResolutionResult!>!>!
 Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator.SaveAsAsync(Nickelony.CodeKit.Documents.DocumentSaveAsRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorUnblockedResult<Nickelony.CodeKit.Documents.DocumentSaveAsResult!>!>!
 Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator.StopAsync() -> System.Threading.Tasks.Task!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplier
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplier.ApplyAsync(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit! edit, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplier.WorkspaceEditApplier(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? options = null) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.ChecksDocumentVersions.get -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.ChecksDocumentVersions.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync.get -> System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Equals(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? other) -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.OpenOptions.get -> Nickelony.CodeKit.Documents.DocumentOpenOptions?
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.OpenOptions.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Replacement.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Replacement.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.WorkspaceEditApplierOptions() -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Confirmation.get -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Confirmation.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlan! Plan, out Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult? Replacement, out System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!>! ViewSynchronization) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Equals(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult? other) -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Plan.get -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlan!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Plan.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Replacement.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult?
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Replacement.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.ViewSynchronization.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.ViewSynchronization.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.WorkspaceEditApplyResult(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlan! Plan, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult? Replacement, System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!>! ViewSynchronization) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome.Accepted = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome.Canceled = 5 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome.Declined = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome.NoHook = 4 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome.NotRequired = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditConfirmationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlan
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlan.Issues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlan.Succeeded.get -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlan.Targets.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind Kind, out Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult? OpenResult) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.DocumentUri.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.Equals(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue? other) -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.Kind.get -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.Kind.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.OpenResult.get -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult?
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.OpenResult.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.WorkspaceEditPlanIssue(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind Kind, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult? OpenResult = null) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind.DocumentChanged = 4 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind.DocumentNotTracked = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind.EditsConflict = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind.InvalidRange = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind.PendingEditsNotPublished = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssueKind
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplier
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplier.ApplyAsync(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit! edit, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplier.WorkspaceEditApplier(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions? options = null) -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.ChecksDocumentVersions.get -> bool
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.ChecksDocumentVersions.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync.get -> System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.ChangeAnnotationGroup!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.Equals(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions? other) -> bool
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.OpenOptions.get -> Nickelony.CodeKit.Documents.DocumentOpenOptions?
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.OpenOptions.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.Replacement.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.Replacement.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.WorkspaceEditApplierOptions() -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Confirmation.get -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Confirmation.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Deconstruct(out Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlan! Plan, out Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult? Replacement, out System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!>! ViewSynchronization) -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Equals(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult? other) -> bool
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Plan.get -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlan!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Plan.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Replacement.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult?
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Replacement.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.ViewSynchronization.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.ViewSynchronization.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.WorkspaceEditApplyResult(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlan! Plan, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult? Replacement, System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!>! ViewSynchronization) -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome.Accepted = 2 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome.Canceled = 5 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome.Declined = 3 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome.NoHook = 4 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome.NotRequired = 1 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditConfirmationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlan
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlan.Issues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlan.Succeeded.get -> bool
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlan.Targets.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind Kind, out Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult? OpenResult) -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.DocumentUri.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.Equals(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue? other) -> bool
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.Kind.get -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.Kind.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.OpenResult.get -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult?
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.OpenResult.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.WorkspaceEditPlanIssue(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind Kind, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorOpenResult? OpenResult = null) -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.DocumentChanged = 4 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.DocumentNotTracked = 0 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.EditsConflict = 2 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.InvalidRange = 1 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind.PendingEditsNotPublished = 3 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssueKind
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.AcknowledgeApplyAsync(Nickelony.CodeKit.Documents.DocumentMutationResult! result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult!>
 Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.AcknowledgeIdentityAsync(Nickelony.CodeKit.Documents.Views.DocumentViewIdentityChange! change, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.CodeKit.Documents.Views.DocumentViewIdentityResult!>
@@ -589,15 +589,15 @@ override Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizat
 override Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.ToString() -> string!
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.ToString() -> string!
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.ToString() -> string!
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.ToString() -> string!
 override Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.ToString() -> string!
@@ -645,13 +645,13 @@ static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizatio
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.Unsynchronized(System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue!>! issues) -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.operator ==(Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions!
-static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? left, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.operator ==(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? left, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult? left, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.operator ==(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult? left, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue? left, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue.operator ==(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue? left, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditPlanIssue? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions!
+static Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.operator !=(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions? left, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.operator ==(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions? left, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.operator !=(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult? left, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.operator ==(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult? left, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.operator !=(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue? left, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue.operator ==(Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue? left, Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditPlanIssue? right) -> bool
 static Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.operator !=(Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult? left, Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult.operator ==(Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult? left, Nickelony.CodeKit.Documents.Views.DocumentViewApplyResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult.operator !=(Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult? left, Nickelony.CodeKit.Documents.Views.DocumentViewDeleteLeaseResult? right) -> bool
@@ -669,24 +669,24 @@ static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftRestoreResult.opera
 static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions!
 static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.operator !=(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions.operator ==(Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? left, Nickelony.CodeKit.Documents.Views.Drafts.DocumentDraftSynchronizerOptions? right) -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.DocumentHistoryTracker(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.Undo.UndoHistoryOptions? historyOptions = null, System.Action<System.Exception!>? reportFault = null, Nickelony.CodeKit.Documents.DocumentOpenOptions? openOptions = null) -> void
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.DocumentHistoryTracker(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.Toolkit.Undo.UndoHistoryOptions? historyOptions = null, System.Action<System.Exception!>? reportFault = null, Nickelony.CodeKit.Documents.DocumentOpenOptions? openOptions = null) -> void
 virtual Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewCoordinatorResult<TStoreResult>.StoreResult.get -> TStoreResult?
 virtual Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.Dispose(bool disposing) -> void
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.IsReadOnly.get -> bool
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.IsReadOnly.set -> void
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ReadText() -> string!
 abstract Nickelony.CodeKit.Documents.Views.DocumentTextViewBase.ReplaceText(string! text) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.CommitsUnattachedDocuments.get -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.CommitsUnattachedDocuments.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.CommittedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.CommittedDocuments.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.FailedCommits.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.DocumentCommitResult!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.FailedCommits.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.OpenedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.OpenedDocuments.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.UncommittedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.UncommittedDocuments.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.CommitsUnattachedDocuments.get -> bool
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.CommitsUnattachedDocuments.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.CommittedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.CommittedDocuments.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.FailedCommits.get -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, Nickelony.CodeKit.Documents.DocumentCommitResult!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.FailedCommits.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.OpenedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.OpenedDocuments.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.UncommittedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.UncommittedDocuments.init -> void
 Nickelony.CodeKit.Documents.Views.Review.AppliedChange
 Nickelony.CodeKit.Documents.Views.Review.AppliedChange.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Review.AppliedChange!
 Nickelony.CodeKit.Documents.Views.Review.AppliedChange.AppliedChange(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string! TextBefore) -> void
@@ -789,33 +789,33 @@ static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult.operator !=(N
 static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult.operator ==(Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult? left, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession.StartAppliedAsync(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Documents.Views.Review.AppliedChange!>! changes, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession!>!
 static Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession.StartAsync(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Documents.Views.Review.ChangeProposal!>! proposals, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession!>!
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome.Applied = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome.Failed = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome.Ignored = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult!
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation! Operation, out Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Equals(Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? other) -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Failure.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Operation.get -> Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation!
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Operation.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Outcome.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.ResourceOperationResult(Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation! Operation, Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationOutcome Outcome, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.ResourceOperations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult!>!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplyResult.ResourceOperations.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome.Applied = 1 -> Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome.Failed = 3 -> Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome.Ignored = 2 -> Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult!
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation! Operation, out Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome Outcome, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Equals(Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult? other) -> bool
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Failure.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Operation.get -> Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation!
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Operation.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.ResourceOperationResult(Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation! Operation, Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome Outcome, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.ResourceOperations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.ResourceOperations.init -> void
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceExists = "ResourceExists" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceIsFolder = "ResourceIsFolder" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceNotFound = "ResourceNotFound" -> string!
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceNotLocal = "ResourceNotLocal" -> string!
-override Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.GetHashCode() -> int
-override Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.ToString() -> string!
-static Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? right) -> bool
-static Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult.operator ==(Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.ResourceOperationResult? right) -> bool
+override Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.ToString() -> string!
+static Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.operator !=(Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult? left, Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult? right) -> bool
+static Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.operator ==(Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult? left, Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult? right) -> bool
 override Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.Tabs.EditorAreaArrangement.ToString() -> string!
@@ -859,23 +859,23 @@ static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision.operator 
 static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.operator !=(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState.operator ==(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? left, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState? right) -> bool
 virtual Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestorer.Invoke(Nickelony.CodeKit.Documents.Views.Tabs.EditorTabState! tab, string! groupId) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTabRestoreDecision!
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.Tracker.get -> Nickelony.Toolkit.Undo.UndoTracker!
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.GetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.Toolkit.Undo.UndoHistory!
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.TryGetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! description, string! textBefore, string! textAfter) -> Nickelony.Toolkit.Undo.IUndoEntry!
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.ReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.Join(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Action<string?>! granted) -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentRecordingLease!
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentRecordingLease
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentRecordingLease.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentRecordingLease.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentRecordingLease.IsRecording.get -> bool
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentRecordingLease.Release(string? expectedText = null) -> void
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.UndoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
-Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker.RedoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Histories.get -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentHistoryTracker?
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Histories.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.UndoDescription.get -> string!
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.UndoDescription.init -> void
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.MaxKeptContentBytes.get -> long
-Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.MaxKeptContentBytes.init -> void
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.Tracker.get -> Nickelony.Toolkit.Undo.UndoTracker!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.GetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.TryGetHistory(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out Nickelony.Toolkit.Undo.UndoHistory? history) -> bool
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.CreateTextEntry(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! description, string! textBefore, string! textAfter) -> Nickelony.Toolkit.Undo.IUndoEntry!
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.ReadTextAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.Join(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Action<string?>! granted) -> Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease!
+Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease
+Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Dispose() -> void
+Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
+Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.IsRecording.get -> bool
+Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Release(string? expectedText = null) -> void
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.UndoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.RedoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.Histories.get -> Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker?
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.Histories.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.UndoDescription.get -> string!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.UndoDescription.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.MaxKeptContentBytes.get -> long
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.MaxKeptContentBytes.init -> void

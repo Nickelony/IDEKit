@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.FileSystem;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.History;
 
 // One change of a workspace edit that an undo takes back, in the form the undo needs: what the text was before, where a file was created or moved.
 // Every path is the local path of a file or folder, because the undo reaches nothing else.

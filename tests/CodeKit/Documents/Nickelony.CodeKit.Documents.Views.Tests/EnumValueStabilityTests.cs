@@ -1,5 +1,6 @@
 using System.Globalization;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.Editing;
 using Nickelony.CodeKit.Documents.Views.Review;
 using Nickelony.CodeKit.Documents.Views.Tabs;
 

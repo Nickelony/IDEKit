@@ -1,8 +1,9 @@
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Synchronization;
 
 /// <summary>
 /// Mirrors the documents that have an attached view to a synchronization target, such as a language server.
@@ -14,7 +15,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// detaches or a delete or a stop closes it. The target therefore holds one copy however many views show the document.
 /// A rename from an included URI to an excluded one closes the document, and the reverse opens it. Each open,
 /// update and rename passes the store version of the text, so an edit the target answers with names the version
-/// <see cref="WorkspaceEditApplier"/> compares.
+/// <see cref="Editing.WorkspaceEditApplier"/> compares.
 /// </para>
 /// <para>
 /// The synchronizer handles <see cref="IDocumentViewCoordinator.AttachedDocumentChanged"/>, which the coordinator

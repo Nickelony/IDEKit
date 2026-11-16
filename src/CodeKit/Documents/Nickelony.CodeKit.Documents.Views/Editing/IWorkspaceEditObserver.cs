@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Coordination;
+namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 // Sees each step of an apply when it ends: a run of text edits as the replacement left it, and a file operation as it ran. The steps arrive in the
 // order of the edit, and the observer runs on the thread that ended the step.
