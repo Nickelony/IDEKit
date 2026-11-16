@@ -66,19 +66,20 @@ character at a word start (after a space or one of `/ \ _ - . ' " :`), an upper-
 character that continues a run, and a character whose case equals the query's. So `uie` finds `IUiDispatcher` and
 `xhr` finds `XMLHttpRequest`.
 
-A match falls into one `FuzzyMatchKind`, from a match that needs the description up to a label that starts with the
-query and, in `FuzzyMatchMode.Path`, a query equal to the whole path. For a query of one piece, the kinds rank the
-matches in that order.
+A match falls into one `FuzzyMatchKind`, from a match that needs the description up to a label that starts
+with the query and, in `FuzzyMatchMode.Path`, a query equal to the whole path. For a query of one piece, the
+kinds rank the matches in that order.
 
-A piece adds no band for a match that needs the description, one band for a match in the label, and twice that for a
-match at the start of the label. The kind classifies the sum of the bands of every piece, as the scorer of VS Code sums
-them, so a query of several pieces reaches `LabelPrefix` when its summed bands do, as when two pieces each match inside
-the label. A score alone does not keep the kinds apart, because a long match of a description can outscore a short
-match of a label, so a host that ranks matches compares the kind first and the score second.
+A piece adds no band for a match that needs the description, one band for a match in the label, and twice that
+for a match at the start of the label. The kind classifies the sum of the bands of every piece, as the scorer
+of VS Code sums them, so a query of several pieces reaches `LabelPrefix` when its summed bands do, as when two
+pieces each match inside the label. A score alone does not keep the kinds apart, because a long match of a
+description can outscore a short match of a label, so a host that ranks matches compares the kind first and
+the score second.
 
 The scores follow the fuzzy scorer of VS Code, so a host that lists files or symbols ranks them the way that
-editor does. The remarks of `FuzzyMatcher` name the differences: how a description joins the label, the trailing
-`#` that the query keeps, the comparison of one UTF-16 unit at a time, and the bound on a pair.
+editor does. The remarks of `FuzzyMatcher` name the differences: how a description joins the label, the
+trailing `#` that the query keeps, the comparison of one UTF-16 unit at a time, and the bound on a pair.
 
 ## Match words
 
@@ -86,9 +87,9 @@ editor does. The remarks of `FuzzyMatcher` name the differences: how a descripti
 returns the matched characters as ranges. A match is the first of three forms that holds, all ignoring case:
 
 1. The query is a prefix of the text.
-2. The first character of the query matches the start of a word, and each later character matches the next character
-   of the text or the start of a later word. A word start is the first character of the text, a space or a tab, or the
-   character after a space or a tab.
+2. The first character of the query matches the start of a word, and each later character matches the next
+   character of the text or the start of a later word. A word start is the first character of the text, a
+   space or a tab, or the character after a space or a tab.
 3. The query is a contiguous substring of the text.
 
 The search for word starts backtracks, so a step budget bounds it. A text that exhausts the budget has no
