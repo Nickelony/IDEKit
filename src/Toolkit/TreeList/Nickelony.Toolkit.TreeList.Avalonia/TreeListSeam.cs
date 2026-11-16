@@ -293,7 +293,7 @@ internal static class TreeListSeam
 	{
 		view.KeyDown += (_, e) =>
 		{
-			InputModifiers modifiers = ReadModifiers(e.KeyModifiers);
+			InputModifiers modifiers = ReadModifiers(e.KeyModifiers, OperatingSystem.IsMacOS());
 
 			if (hooks.Key(new TreeListKeyInput(MapKey(e.Key, modifiers), Text: null, modifiers)))
 				e.Handled = true;
@@ -332,14 +332,18 @@ internal static class TreeListSeam
 	private static TreeListPointerInput ReadPointer(PointerEventArgs e, Element surface, bool isPrimary, int clickCount)
 	{
 		Point position = e.GetPosition(surface);
-		return new TreeListPointerInput(X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers), isPrimary, clickCount, Source: e);
+		return new TreeListPointerInput(X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers, OperatingSystem.IsMacOS()), isPrimary, clickCount, Source: e);
 	}
 
-	private static InputModifiers ReadModifiers(KeyModifiers keys)
+	// The modifier that toggles a selection is the command key of the platform: Control, and Command on macOS, where Avalonia reports it as Meta and
+	// the Control key stands for the secondary click. The two swap places there, so the engine-free code reads one meaning.
+	internal static InputModifiers ReadModifiers(KeyModifiers keys, bool isMacOS)
 	{
+		(KeyModifiers command, KeyModifiers other) = isMacOS ? (KeyModifiers.Meta, KeyModifiers.Control) : (KeyModifiers.Control, KeyModifiers.Meta);
+
 		InputModifiers modifiers = InputModifiers.None;
 
-		if (keys.HasFlag(KeyModifiers.Control))
+		if (keys.HasFlag(command))
 			modifiers |= InputModifiers.Control;
 
 		if (keys.HasFlag(KeyModifiers.Shift))
@@ -348,7 +352,7 @@ internal static class TreeListSeam
 		if (keys.HasFlag(KeyModifiers.Alt))
 			modifiers |= InputModifiers.Alt;
 
-		if (keys.HasFlag(KeyModifiers.Meta))
+		if (keys.HasFlag(other))
 			modifiers |= InputModifiers.Meta;
 
 		return modifiers;

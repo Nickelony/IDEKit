@@ -30,7 +30,7 @@ DragAndDropBehavior.SetDropPolicy(spare, new ListDropPolicy(options));
 ```
 
 A move is the default between lists of one runtime type, and the copy key of the platform copies when the source
-policy offers a copy. A pair of lists of different types, such as a `List<Step>` and an `ObservableCollection<Step>`,
+policy offers a copy: Control, and Option on macOS, where Command toggles the selection. A pair of lists of different types, such as a `List<Step>` and an `ObservableCollection<Step>`,
 takes `ListDropPolicy<T>`, which accepts every item that is a `T`.
 
 ## The behavior

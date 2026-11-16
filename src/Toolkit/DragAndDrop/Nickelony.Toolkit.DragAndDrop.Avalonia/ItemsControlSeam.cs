@@ -420,14 +420,18 @@ internal static class ItemsControlSeam
 	private static SourceInput Read(PointerEventArgs e, Element element, bool isPrimaryDown)
 	{
 		Point position = e.GetPosition(element);
-		return new SourceInput(X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers), isPrimaryDown, Source: e.Source, Event: e);
+		return new SourceInput(X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers, OperatingSystem.IsMacOS()), isPrimaryDown, Source: e.Source, Event: e);
 	}
 
-	private static InputModifiers ReadModifiers(KeyModifiers keys)
+	// The modifier that toggles a selection is the command key of the platform: Control, and Command on macOS, where Avalonia reports it as Meta and
+	// the Control key stands for the secondary click. The two swap places there, so the engine-free code reads one meaning.
+	internal static InputModifiers ReadModifiers(KeyModifiers keys, bool isMacOS)
 	{
+		(KeyModifiers command, KeyModifiers other) = isMacOS ? (KeyModifiers.Meta, KeyModifiers.Control) : (KeyModifiers.Control, KeyModifiers.Meta);
+
 		InputModifiers modifiers = InputModifiers.None;
 
-		if (keys.HasFlag(KeyModifiers.Control))
+		if (keys.HasFlag(command))
 			modifiers |= InputModifiers.Control;
 
 		if (keys.HasFlag(KeyModifiers.Shift))
@@ -436,7 +440,7 @@ internal static class ItemsControlSeam
 		if (keys.HasFlag(KeyModifiers.Alt))
 			modifiers |= InputModifiers.Alt;
 
-		if (keys.HasFlag(KeyModifiers.Meta))
+		if (keys.HasFlag(other))
 			modifiers |= InputModifiers.Meta;
 
 		return modifiers;

@@ -8,7 +8,7 @@ public enum InputModifiers
 	None = 0,
 
 	/// <summary>
-	/// The Control key; on macOS the adapters report the Command key here for selection and Option for copying.
+	/// The key that toggles a selection: the Control key, and on macOS the Command key, which the adapters report here.
 	/// </summary>
 	Control = 1,
 

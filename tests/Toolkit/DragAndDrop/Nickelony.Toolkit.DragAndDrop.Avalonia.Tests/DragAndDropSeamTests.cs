@@ -1,12 +1,23 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
 
 [TestClass]
 public sealed class DragAndDropSeamTests
 {
+	[TestMethod]
+	[DataRow(KeyModifiers.Control, false, InputModifiers.Control)]
+	[DataRow(KeyModifiers.Meta, false, InputModifiers.Meta)]
+	[DataRow(KeyModifiers.Meta, true, InputModifiers.Control)]
+	[DataRow(KeyModifiers.Control, true, InputModifiers.Meta)]
+	[DataRow(KeyModifiers.Alt | KeyModifiers.Shift, true, InputModifiers.Alt | InputModifiers.Shift)]
+	[DataRow(KeyModifiers.Alt | KeyModifiers.Meta, true, InputModifiers.Alt | InputModifiers.Control)]
+	public void ReadModifiers_ReportsTheCommandKeyOfThePlatformAsControl(KeyModifiers keys, bool isMacOS, InputModifiers expected) =>
+		Assert.AreEqual(expected, ItemsControlSeam.ReadModifiers(keys, isMacOS));
+
 	[TestMethod]
 	public void MovePreview_OpensThePreviewAtTheFirstPositionAndFollowsFromThere()
 	{

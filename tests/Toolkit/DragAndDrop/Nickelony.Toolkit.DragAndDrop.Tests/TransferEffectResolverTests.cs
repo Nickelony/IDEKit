@@ -5,7 +5,7 @@ public sealed class TransferEffectResolverTests
 {
 	private const TransferEffects All = TransferEffects.Move | TransferEffects.Copy | TransferEffects.Link;
 
-	private static readonly DragOptions s_options = DragOptions.Default;
+	private static readonly DragOptions s_options = DragOptions.ForPlatform(isMacOS: false);
 
 	[TestMethod]
 	[DataRow(All, InputModifiers.None, TransferEffects.Move, TransferEffects.Move)]
@@ -21,9 +21,17 @@ public sealed class TransferEffectResolverTests
 		Assert.AreEqual(expected, TransferEffectResolver.Resolve(allowed, modifiers, preferred, options: s_options));
 
 	[TestMethod]
+	public void ForPlatform_CopiesWithControlEverywhereButMacOs_WhereItCopiesWithOption()
+	{
+		Assert.AreEqual(InputModifiers.Control, DragOptions.ForPlatform(isMacOS: false).CopyModifier);
+		Assert.AreEqual(InputModifiers.Alt, DragOptions.ForPlatform(isMacOS: true).CopyModifier);
+		Assert.AreEqual(DragOptions.ForPlatform(OperatingSystem.IsMacOS()), DragOptions.Default);
+	}
+
+	[TestMethod]
 	public void Resolve_WithTheCopyModifierOfMacOs_UsesAlt()
 	{
-		DragOptions options = s_options with { CopyModifier = InputModifiers.Alt };
+		DragOptions options = DragOptions.ForPlatform(isMacOS: true);
 
 		Assert.AreEqual(
 			TransferEffects.Copy,

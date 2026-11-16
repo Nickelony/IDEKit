@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
@@ -7,6 +8,14 @@ namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 [TestClass]
 public sealed class TreeListSeamTests
 {
+	[TestMethod]
+	[DataRow(KeyModifiers.Control, false, InputModifiers.Control)]
+	[DataRow(KeyModifiers.Meta, true, InputModifiers.Control)]
+	[DataRow(KeyModifiers.Control, true, InputModifiers.Meta)]
+	[DataRow(KeyModifiers.Alt | KeyModifiers.Shift, true, InputModifiers.Alt | InputModifiers.Shift)]
+	public void ReadModifiers_ReportsTheCommandKeyOfThePlatformAsControl(KeyModifiers keys, bool isMacOS, InputModifiers expected) =>
+		Assert.AreEqual(expected, TreeListSeam.ReadModifiers(keys, isMacOS));
+
 	[TestMethod]
 	public void TheEditBox_ReportsTheComposition_FromThePreeditTextOfItsPresenter()
 	{

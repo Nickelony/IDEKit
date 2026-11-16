@@ -238,28 +238,9 @@ internal static class DragAndDropSeam
 			text,
 			X: position.X,
 			Y: position.Y,
-			Modifiers: ReadModifiers(e.KeyModifiers),
+			Modifiers: ItemsControlSeam.ReadModifiers(e.KeyModifiers, OperatingSystem.IsMacOS()),
 			AllowedEffects: ToTransferEffects(e.DragEffects)
 		);
-	}
-
-	private static InputModifiers ReadModifiers(KeyModifiers keys)
-	{
-		InputModifiers modifiers = InputModifiers.None;
-
-		if (keys.HasFlag(KeyModifiers.Control))
-			modifiers |= InputModifiers.Control;
-
-		if (keys.HasFlag(KeyModifiers.Shift))
-			modifiers |= InputModifiers.Shift;
-
-		if (keys.HasFlag(KeyModifiers.Alt))
-			modifiers |= InputModifiers.Alt;
-
-		if (keys.HasFlag(KeyModifiers.Meta))
-			modifiers |= InputModifiers.Meta;
-
-		return modifiers;
 	}
 
 	private static DragDropEffects ToDragDropEffects(TransferEffects effects)
