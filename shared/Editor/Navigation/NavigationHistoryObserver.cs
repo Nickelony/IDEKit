@@ -28,7 +28,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A move of the caret is reported as a place the person went to only while the text area
+/// A move of the caret is reported as a place the user went to only while the text area
 /// holds the keyboard focus: the caret of a background editor moves when an edit shifts it, and that is no navigation.
 /// The editor taking the focus is reported, and so is <see cref="HandleActivated"/>. A change of the document
 /// is reported to <see cref="NavigationHistory.HandleTextChanged"/> and recorded as an edit place when the text area
@@ -107,7 +107,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 	public bool ReportsTextChanges { get; set; } = true;
 
 	/// <summary>Reads the caret and the selection of the editor as a location of its document.</summary>
-	/// <returns>The location that a host passes to a step of the history as the place the person is at.</returns>
+	/// <returns>The location that a host passes to a step of the history as the place the user is at.</returns>
 	public NavigationLocation CreateLocation()
 	{
 		TextArea textArea = _editor.TextArea;
@@ -122,11 +122,10 @@ public sealed class NavigationHistoryObserver : IDisposable
 	}
 
 	/// <summary>
-	/// Reports the caret of the editor as a place the person went to, whether or not the editor holds
-	/// the keyboard focus.
+	/// Reports the caret of the editor as a place the user went to, whether or not the editor holds the keyboard focus.
 	/// </summary>
 	/// <remarks>
-	/// A host calls it when the editor becomes the one the person works in without taking the focus,
+	/// A host calls it when the editor becomes the one the user works in without taking the focus,
 	/// such as a click on its tab. While a step of the history is pending, the place becomes the starting point
 	/// and nothing is recorded.
 	/// </remarks>

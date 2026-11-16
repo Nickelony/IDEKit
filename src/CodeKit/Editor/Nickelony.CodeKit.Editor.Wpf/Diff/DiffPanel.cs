@@ -22,8 +22,8 @@ public sealed partial class DiffPanel : Control
 	}
 
 	/// <summary>
-	/// How the two texts are arranged;
-	/// a template triggers on it. The default is <see cref="DiffLayoutMode.SideBySide"/>.
+	/// How the two texts are arranged, and a template
+	/// triggers on it; defaults to <see cref="DiffLayoutMode.SideBySide"/>.
 	/// </summary>
 	public DiffLayoutMode Layout
 	{

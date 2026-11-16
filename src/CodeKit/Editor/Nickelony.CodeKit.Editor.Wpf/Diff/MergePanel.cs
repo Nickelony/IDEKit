@@ -33,8 +33,8 @@ public sealed partial class MergePanel : Control
 	}
 
 	/// <summary>
-	/// Whether the base shows as a third editor beside the two sides;
-	/// a template triggers on it. The default is <see langword="false"/>.
+	/// Whether the base shows as a third editor beside the two sides, and a template
+	/// triggers on it; defaults to <see langword="false"/>.
 	/// </summary>
 	public bool ShowBase
 	{
@@ -42,7 +42,7 @@ public sealed partial class MergePanel : Control
 		set => SetValue(ShowBaseProperty, value);
 	}
 
-	/// <summary>The caption above the incoming editor. The default is "Incoming".</summary>
+	/// <summary>The caption above the incoming editor; defaults to <c>Incoming</c>.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public string IncomingTitle
 	{
@@ -50,7 +50,7 @@ public sealed partial class MergePanel : Control
 		set => SetValue(IncomingTitleProperty, value ?? throw new ArgumentNullException(nameof(value)));
 	}
 
-	/// <summary>The caption above the current editor. The default is "Current".</summary>
+	/// <summary>The caption above the current editor; defaults to <c>Current</c>.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public string CurrentTitle
 	{
@@ -58,7 +58,7 @@ public sealed partial class MergePanel : Control
 		set => SetValue(CurrentTitleProperty, value ?? throw new ArgumentNullException(nameof(value)));
 	}
 
-	/// <summary>The caption above the base editor. The default is "Base".</summary>
+	/// <summary>The caption above the base editor; defaults to <c>Base</c>.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public string BaseTitle
 	{
@@ -66,7 +66,7 @@ public sealed partial class MergePanel : Control
 		set => SetValue(BaseTitleProperty, value ?? throw new ArgumentNullException(nameof(value)));
 	}
 
-	/// <summary>The caption above the result editor. The default is "Result".</summary>
+	/// <summary>The caption above the result editor; defaults to <c>Result</c>.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public string ResultTitle
 	{

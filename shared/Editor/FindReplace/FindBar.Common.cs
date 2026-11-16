@@ -144,7 +144,7 @@ public partial class FindBar
 	/// </summary>
 	/// <remarks>
 	/// A host that routes those strokes itself, for example through a key binding
-	/// service that lets a person rebind them, sets this to <see langword="false"/> and calls <see cref="Open"/>,
+	/// service that lets the user rebind them, sets this to <see langword="false"/> and calls <see cref="Open"/>,
 	/// <see cref="FindNext"/> and <see cref="FindPrevious"/>. Esc still closes the open bar.
 	/// </remarks>
 	public bool HandlesEditorKeys { get; set; } = true;
@@ -434,7 +434,7 @@ public partial class FindBar
 		}
 	}
 
-	/// <summary>Raised after a person changed the query, the replacement text or a switch of the bar.</summary>
+	/// <summary>Raised after the user changed the query, the replacement text or a switch of the bar.</summary>
 	public event EventHandler? InputChanged;
 
 	/// <summary>Shows the bar and moves the focus to its query box.</summary>
@@ -646,7 +646,7 @@ public partial class FindBar
 		Assign(() => SelectionScopeOn = false);
 	}
 
-	// Runs a change of the controls that must not count as an edit of the person.
+	// Runs a change of the controls that must not count as an edit of the user.
 	private void Assign(Action assignment)
 	{
 		bool wasAssigning = _isAssigning;

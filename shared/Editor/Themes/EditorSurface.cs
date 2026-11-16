@@ -99,7 +99,7 @@ public static class EditorSurface
 #endif // AVALONIA
 
 	/// <summary>
-	/// Gets the least height of a line of the editor as a multiple of its font size,
+	/// Returns the least height of a line of the editor as a multiple of its font size,
 	/// or <c>0</c> while the engine decides.
 	/// </summary>
 	/// <param name="editor">The editor to read.</param>

@@ -30,8 +30,8 @@ public sealed partial class DiffPanel : TemplatedControl
 	}
 
 	/// <summary>
-	/// How the two texts are arranged; a theme selects <c>:inline</c> for the inline layout.
-	/// The default is <see cref="DiffLayoutMode.SideBySide"/>.
+	/// How the two texts are arranged, and a theme selects <c>:inline</c> for the inline layout;
+	/// defaults to <see cref="DiffLayoutMode.SideBySide"/>.
 	/// </summary>
 	public DiffLayoutMode Layout
 	{
