@@ -1,6 +1,6 @@
 # Nickelony.CodeKit.Documents.Views.Docking
 
-**The library-neutral core of the docking adapters of the editor layout**: it turns each edit of a docking library into operations of the `EditorLayout`, and makes the library show the layout again, so floating windows and drop overlays keep the rules of pinned tabs, the preview tab and the question before unsaved text goes.
+**The library-neutral core of the docking adapters of the editor layout**: it turns each edit of a docking library into operations of the `EditorLayout`, and it makes the library show the layout again. Floating windows and drop overlays then keep the rules of pinned tabs, the preview tab, and the question before unsaved text goes.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Documents.Views.Docking.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Documents.Views.Docking)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
