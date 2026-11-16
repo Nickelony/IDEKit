@@ -131,6 +131,11 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
+			"Editor: Wpf only: LineStatus.LineStatusMarginBase.OnCreateAutomationPeer",
+			"A WPF margin is a plain framework element that has no automation peer unless it creates one, and an Avalonia margin is a control whose default peer reads its name."
+		),
+
+		(
 			"Editor: Wpf only: EditorResourceKeys.DarkThemeUri.get",
 			"A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."
 		),

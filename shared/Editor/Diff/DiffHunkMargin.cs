@@ -51,11 +51,11 @@ public sealed class DiffHunkMargin : LineStatusIconMarginBase
 	public DiffHunkMargin(Geometry icon, Func<DiffHunk, LineSpan> lines, Action<DiffHunk> activate)
 		: base(EditorResourceKeys.DiffPanelActionIconBrush, s_fallbackIconBrush)
 	{
-		AutomationProperties.SetName(this, "Diff hunks");
-
 		ArgumentNullException.ThrowIfNull(icon);
 		ArgumentNullException.ThrowIfNull(lines);
 		ArgumentNullException.ThrowIfNull(activate);
+
+		AutomationProperties.SetName(this, "Diff hunks");
 
 		_lines = lines;
 		_activate = activate;

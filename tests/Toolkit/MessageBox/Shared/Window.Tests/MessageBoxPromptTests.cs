@@ -405,6 +405,7 @@ public sealed class MessageBoxPromptTests
 				return new StackPanel { Children = { presenter, new Button { Content = "E894" } } };
 			}
 		);
+
 		field.ApplyTemplate();
 
 		return field.GetVisualDescendants().OfType<Button>().Single();

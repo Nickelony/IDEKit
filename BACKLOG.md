@@ -717,8 +717,8 @@ UI Automation reads the tool tabs of AvalonDock as `AvalonDock.Layout.LayoutAnch
 document tabs of AvalonDock, through a style. A style of the adapter for the tool tabs and the anchors, and a name for the
 close button in the Dock.Avalonia template, give each tab and each button the title of its panel, such as "Close Explorer".
 
-Done when each tab, anchor and close button of both heads reads its title through UI Automation, and a test reads
-each name from the peer.
+Done when each tab, anchor and close button reads its title through UI Automation in the WPF and the Avalonia sample, and
+a test reads each name from the peer.
 
 ### THEMING-20 - Let the selection of the Avalonia quick pick and tree list follow the accent of the host
 **Value 35 · S · feature · Nickelony.Toolkit.QuickPick.Avalonia, Nickelony.Toolkit.TreeList.Avalonia**

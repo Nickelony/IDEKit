@@ -10,7 +10,7 @@ using System.Windows.Controls;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif
+#endif // AVALONIA
 
 /// <summary>Covers the form that the sign-in box of the sample holds.</summary>
 [STATestClass]

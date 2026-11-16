@@ -52,8 +52,8 @@ public sealed partial class ColorPickerButton
 	public bool IsPickerOpen => PickerPopup?.IsOpen == true;
 
 	/// <summary>
-	/// The color as hex text in the format of the hex field of the picker, which a screen reader reads as the value of
-	/// the button.
+	/// The color as hex text in the format of the hex field of the picker, which a screen reader reads as the value
+	/// of the button.
 	/// </summary>
 	internal string AutomationValueText => Color.ToHex(includeAlpha: Picker.HasAlpha);
 
@@ -91,7 +91,8 @@ public sealed partial class ColorPickerButton
 	}
 
 	/// <summary>
-	/// Commits the live color and closes the popup, the way a click outside it does; does nothing while the popup is closed.
+	/// Commits the live color and closes the popup, the way a click outside it does; does nothing while the popup
+	/// is closed.
 	/// </summary>
 	internal void ClosePicker() => PickerPopup?.Close();
 
@@ -130,7 +131,6 @@ public sealed partial class ColorPickerButton
 	private void HandlePopupClosed(object? sender, EventArgs e)
 	{
 		MarkClosed();
-
 		PickerOpenChanged?.Invoke(this, EventArgs.Empty);
 	}
 

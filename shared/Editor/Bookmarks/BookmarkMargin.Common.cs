@@ -37,10 +37,10 @@ public partial class BookmarkMargin
 	public BookmarkMargin(IBookmarkSource bookmarkSource, IBookmarkToggler bookmarkToggler)
 		: base(EditorResourceKeys.BookmarkMarginIconBrush, s_fallbackIconBrush)
 	{
-		AutomationProperties.SetName(this, "Bookmarks");
-
 		ArgumentNullException.ThrowIfNull(bookmarkSource);
 		ArgumentNullException.ThrowIfNull(bookmarkToggler);
+
+		AutomationProperties.SetName(this, "Bookmarks");
 
 		_bookmarkSource = bookmarkSource;
 		_bookmarkToggler = bookmarkToggler;

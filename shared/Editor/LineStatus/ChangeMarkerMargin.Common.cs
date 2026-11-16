@@ -33,9 +33,9 @@ public sealed partial class ChangeMarkerMargin
 	/// <include file="../../docs/ChangeMarkerMargin.xml" path="doc/members/member[@name='ChangeMarkerMargin']/*"/>
 	public ChangeMarkerMargin(ILineStatusSource markerSource)
 	{
-		AutomationProperties.SetName(this, "Changes");
-
 		ArgumentNullException.ThrowIfNull(markerSource);
+
+		AutomationProperties.SetName(this, "Changes");
 
 		_markerSource = markerSource;
 

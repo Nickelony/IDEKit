@@ -33,13 +33,15 @@ public sealed class CommandSurfaceEmitterTests
 	private static ToggleState? ToggleStateOrNull(MenuItem item) =>
 		ControlAutomationPeer.CreatePeerForElement(item) is IToggleProvider toggle ? toggle.ToggleState : null;
 #else
-	private static ToggleState? ToggleStateOrNull(MenuItem item) =>
-		UIElementAutomationPeer.CreatePeerForElement(item).GetPattern(PatternInterface.Toggle) is System.Windows.Automation.Provider.IToggleProvider toggle
-			? toggle.ToggleState
-			: null;
+	private static ToggleState? ToggleStateOrNull(MenuItem item)
+	{
+		object? pattern = UIElementAutomationPeer.CreatePeerForElement(item).GetPattern(PatternInterface.Toggle);
+		return pattern is System.Windows.Automation.Provider.IToggleProvider toggle ? toggle.ToggleState : null;
+	}
 #endif // AVALONIA
 
-	private static ToggleState ToggleStateOf(MenuItem item) => ToggleStateOrNull(item) ?? throw new InvalidOperationException("The item has no toggle state.");
+	private static ToggleState ToggleStateOf(MenuItem item) =>
+		ToggleStateOrNull(item) ?? throw new InvalidOperationException("The item has no toggle state.");
 
 	private static string ShortcutOf(MenuItem item)
 	{
@@ -185,6 +187,7 @@ public sealed class CommandSurfaceEmitterTests
 		using var surface = new CommandSurface(runner);
 
 		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+
 		var wrap = (MenuItem)ChildrenOf((MenuItem)menu.Items[1]!).Last()!;
 		var save = (MenuItem)ChildrenOf((MenuItem)menu.Items[0]!).Last()!;
 

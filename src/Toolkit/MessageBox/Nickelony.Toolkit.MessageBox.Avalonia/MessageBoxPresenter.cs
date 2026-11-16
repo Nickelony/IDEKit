@@ -90,10 +90,13 @@ internal static partial class MessageBoxPresenter
 		// The overlay swallows the pointer and the keys, but automation reaches the content behind it, so the content is disabled while the box shows.
 		// A change of the current value leaves the binding or style of the host in place, and the host that had it disabled keeps it disabled.
 		InputElement? behind = (topLevel as ContentControl)?.Content as InputElement;
-		bool disabledBehind = behind is { IsEnabled: true };
+		bool disabledBehind = false;
 
-		if (disabledBehind)
-			behind!.SetCurrentValue(InputElement.IsEnabledProperty, false);
+		if (behind is { IsEnabled: true })
+		{
+			behind.SetCurrentValue(InputElement.IsEnabledProperty, false);
+			disabledBehind = true;
+		}
 
 		content.CloseHost = () =>
 		{
@@ -101,7 +104,7 @@ internal static partial class MessageBoxPresenter
 			layer.Children.Remove(overlay);
 
 			if (disabledBehind)
-				behind!.SetCurrentValue(InputElement.IsEnabledProperty, true);
+				behind?.SetCurrentValue(InputElement.IsEnabledProperty, true);
 
 			(previouslyFocused as IInputElement)?.Focus();
 		};

@@ -104,7 +104,6 @@ internal sealed class MessageBoxPromptInput
 		protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
 		{
 			base.OnApplyTemplate(e);
-
 			NameTemplateButtons();
 		}
 
@@ -120,7 +119,6 @@ internal sealed class MessageBoxPromptInput
 		public override void OnApplyTemplate()
 		{
 			base.OnApplyTemplate();
-
 			NameTemplateButtons(this);
 		}
 

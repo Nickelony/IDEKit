@@ -27,8 +27,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies what automation reads of the margins of the gutter: each margin of the editor has a peer and a name that
-/// says what the margin shows, so a client never falls back to the type of the margin as the name of an item.
+/// Verifies what automation reads of the margins of the gutter: each margin of the editor has a peer and a name
+/// that says what the margin shows, so a client never falls back to the type of the margin as the name of an item.
 /// </summary>
 [STATestClass]
 public sealed class EditorMarginAutomationTests
@@ -52,7 +52,6 @@ public sealed class EditorMarginAutomationTests
 	public void TheBookmarkMargin_IsNamedBookmarks()
 	{
 		var source = new StubLineStatusSource(() => null, []);
-
 		Assert.AreEqual("Bookmarks", NameOf(new BookmarkMargin(source, source)));
 	}
 

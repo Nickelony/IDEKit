@@ -82,6 +82,7 @@ public sealed partial class TreeListView : IDisposable
 
 	private int _lastFocusIndex = -1;
 	private object? _lastFocusKey;
+
 	private int _lastBoundRowCount = -1;
 	private int _lastShownParts;
 

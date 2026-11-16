@@ -5,8 +5,8 @@ using System.Windows.Controls;
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
 /// <summary>
-/// The list of the default template of a <see cref="QuickPickBox"/>, which tells automation that a group heading and a
-/// message are text and not items that a client can select.
+/// The list of the default template of a <see cref="QuickPickBox"/>, which tells automation that a group heading
+/// and a message are text and not items that a client can select.
 /// </summary>
 internal sealed class QuickPickRowList : ListBox
 {
