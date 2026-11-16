@@ -132,6 +132,10 @@ public sealed class LineEditPlannerTests
 	public void MoveDown_OfTheLastLine_ChangesNothing() => Assert.AreEqual(Unchanged, Run("a\nb|", LineEditKind.MoveDown));
 
 	[TestMethod]
+	public void MoveDown_OverTheEmptyLastLine_KeepsTheSelectionInsideTheText() =>
+		Assert.AreEqual("\nBarb[Bara]", Run("Barb[Bara\n]", LineEditKind.MoveDown));
+
+	[TestMethod]
 	public void MoveDown_IntoTheLastLineWithoutATerminator_KeepsTheTextWithoutOne() =>
 		Assert.AreEqual("b\r\na|", Run("a|\r\nb", LineEditKind.MoveDown));
 

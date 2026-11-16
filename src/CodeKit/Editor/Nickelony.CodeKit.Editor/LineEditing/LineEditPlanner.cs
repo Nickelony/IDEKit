@@ -237,7 +237,7 @@ public static class LineEditPlanner
 						? [new TextIncrementalEdit(TextRange.FromBounds(blockStart, stepEnd), returned)]
 						: [Insert(blockStart, returned), new TextIncrementalEdit(TextRange.FromBounds(blockEnd, stepEnd), string.Empty)];
 
-				return new LineEditPlan(edits, Shift(_selection, stepEnd - blockEnd));
+				return new LineEditPlan(edits, ShiftWithin(_selection, stepEnd - blockEnd, edits));
 			}
 
 			// The terminators differ, so the one after the stepped lines moves with them and the block's terminator moves behind the block.
@@ -256,7 +256,7 @@ public static class LineEditPlanner
 						new TextIncrementalEdit(TextRange.FromBounds(blockEnd, stepEnd + steppedTerminatorLength), blockTerminator),
 					];
 
-			return new LineEditPlan(mixedEdits, Shift(_selection, steppedLines.Length + steppedTerminatorLength));
+			return new LineEditPlan(mixedEdits, ShiftWithin(_selection, steppedLines.Length + steppedTerminatorLength, mixedEdits));
 		}
 
 		internal LineEditPlan? Join()
@@ -477,6 +477,20 @@ public static class LineEditPlanner
 			);
 		}
 
+		// A block that steps over the empty last line moves by the terminator of that step, which the text does not keep, so the shifted
+		// selection can end past the text; it stops at the end of the text the edits leave.
+		private EditorSelection ShiftWithin(EditorSelection selection, int amount, IReadOnlyList<TextIncrementalEdit> edits)
+		{
+			int length = _snapshot.TextLength + edits.Sum(edit => edit.NewText.Length - edit.Range.Length);
+
+			EditorSelection shifted = Shift(selection, amount);
+
+			return new EditorSelection(
+				Math.Min(shifted.CaretOffset, length),
+				TextRange.FromBounds(Math.Min(shifted.Selection.Offset, length), Math.Min(shifted.Selection.EndOffset, length))
+			);
+		}
+
 		private static TextIncrementalEdit Insert(int offset, string text) => new(new TextRange(offset, 0), text);
 
 		private static int TrailingTerminatorLength(string text)
@@ -575,13 +589,7 @@ public static class LineEditPlanner
 					return _snapshot.GetText(end, length);
 			}
 
-			return _fallbackTerminator switch
-			{
-				LineTerminatorStyle.Lf => "\n",
-				LineTerminatorStyle.CrLf => "\r\n",
-				LineTerminatorStyle.Cr => "\r",
-				_ => Environment.NewLine,
-			};
+			return LineTerminatorOperations.GetText(_fallbackTerminator ?? LineTerminatorStyle.None) ?? Environment.NewLine;
 		}
 	}
 }
