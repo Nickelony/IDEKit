@@ -118,8 +118,7 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// </summary>
 	/// <remarks>
 	/// A view whose own open had not completed receives <see cref="IDocumentView.CloseAsync"/> at once, so it closes
-	/// a document it adopts afterwards. A document the call loaded stays tracked,
-	/// except that <see cref="IDocumentViewCoordinator.CreateUntitledWithViewAsync"/> releases the one it created.
+	/// a document it adopts afterwards. A document the call loaded is released again, because no view shows it.
 	/// </remarks>
 	Canceled = 11,
 }

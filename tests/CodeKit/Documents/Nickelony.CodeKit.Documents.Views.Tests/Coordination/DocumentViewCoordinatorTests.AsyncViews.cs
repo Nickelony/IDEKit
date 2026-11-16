@@ -355,7 +355,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task OpenWithViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAndLeavesTheDocumentTracked()
+	public async Task OpenWithViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAndReleasesTheDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
@@ -376,7 +376,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(1, view.CloseCount);
 		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
-		Assert.ContainsSingle(fixture.Store.GetSnapshots());
+		Assert.IsEmpty(fixture.Store.GetSnapshots());
 
 		view.Resume(Open);
 	}

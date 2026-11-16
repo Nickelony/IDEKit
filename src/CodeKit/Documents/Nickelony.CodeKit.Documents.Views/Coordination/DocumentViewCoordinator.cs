@@ -162,7 +162,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		ArgumentNullException.ThrowIfNull(view);
 
 		return _operations.RunAsync(() =>
-			_attacher.OpenWithViewAsync(view, () => _store.OpenAsync(filePath, options, cancellationToken), cancellationToken)
+			OpenAndReleaseUnattachedAsync(view, () => _store.OpenAsync(filePath, options, cancellationToken), cancellationToken)
 		);
 	}
 
@@ -178,45 +178,19 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		ArgumentNullException.ThrowIfNull(initialText);
 		ArgumentNullException.ThrowIfNull(view);
 
-		return _operations.RunAsync(async () =>
-		{
-			DocumentSnapshot? created = null;
-			DocumentViewCoordinatorOpenResult result;
+		return _operations.RunAsync(() =>
+			OpenAndReleaseUnattachedAsync(
+				view,
 
-			try
-			{
-				result = await _attacher
-					.OpenWithViewAsync(
-						view,
+				() =>
+				{
+					cancellationToken.ThrowIfCancellationRequested();
+					return Task.FromResult(_store.CreateUntitled(initialText, options));
+				},
 
-						() =>
-						{
-							cancellationToken.ThrowIfCancellationRequested();
-
-							DocumentOpenResult untitled = _store.CreateUntitled(initialText, options);
-							created = untitled.Snapshot;
-
-							return Task.FromResult(untitled);
-						},
-
-						cancellationToken
-					)
-					.ConfigureAwait(false);
-			}
-			catch
-			{
-				if (created is not null)
-					await _destroy.ReleaseUnattachedAsync(created).ConfigureAwait(false);
-
-				throw;
-			}
-
-			// A document that no view shows would stay tracked with no one to release it.
-			if (result.Outcome != DocumentViewCoordinatorOpenOutcome.Opened && created is not null)
-				await _destroy.ReleaseUnattachedAsync(created).ConfigureAwait(false);
-
-			return result;
-		});
+				cancellationToken
+			)
+		);
 	}
 
 	/// <inheritdoc/>
@@ -258,7 +232,66 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		_attacher.Detach(view);
 
 		// The member is synchronous, so it does not wait for the close of a document whose last view this was.
-		_ = _attachedChanges.RaisePendingAsync();
+		_ = RaiseChangesOfDetachAsync();
+	}
+
+	// The registration is gone whatever the raise does, so a dispatcher that rejects the raise leaves the changes queued for the next operation
+	// instead of faulting the detach or leaving an unobserved task fault.
+	private async Task RaiseChangesOfDetachAsync()
+	{
+		try
+		{
+			await _attachedChanges.RaisePendingAsync().ConfigureAwait(false);
+		}
+		catch
+		{
+			// The next operation raises the queued changes again.
+		}
+	}
+
+	// Opens a document and attaches the view to it. The document that this call opened stays tracked only when a view shows it, because no one
+	// else holds it to release it.
+	private async Task<DocumentViewCoordinatorOpenResult> OpenAndReleaseUnattachedAsync(
+		IDocumentView view,
+		Func<Task<DocumentOpenResult>> openAsync,
+		CancellationToken cancellationToken
+	)
+	{
+		DocumentSnapshot? opened = null;
+		DocumentViewCoordinatorOpenResult result;
+
+		try
+		{
+			result = await _attacher
+				.OpenWithViewAsync(
+					view,
+
+					async () =>
+					{
+						DocumentOpenResult openResult = await openAsync().ConfigureAwait(false);
+
+						if (openResult.Outcome == DocumentOpenOutcome.Opened)
+							opened = openResult.Snapshot;
+
+						return openResult;
+					},
+
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+		}
+		catch
+		{
+			if (opened is not null)
+				await _destroy.ReleaseUnattachedAsync(opened).ConfigureAwait(false);
+
+			throw;
+		}
+
+		if (result.Outcome != DocumentViewCoordinatorOpenOutcome.Opened && opened is not null)
+			await _destroy.ReleaseUnattachedAsync(opened).ConfigureAwait(false);
+
+		return result;
 	}
 
 	/// <inheritdoc/>

@@ -42,8 +42,8 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
   view's `ViewId`. The coordinator tracks membership with the store's own identity policy
   (`IDocumentReader.Options`), so the coordinator and the store agree on which URIs are the same document.
 - **Attach and detach** - `OpenWithViewAsync` opens the document when it is not tracked yet and attaches the view to
-  it, which creates the registration, and `CreateUntitledWithViewAsync` does the same for a new untitled document
-  and releases that document again when the view does not end up attached.
+  it, which creates the registration, and `CreateUntitledWithViewAsync` does the same for a new untitled document.
+  Both release the document they loaded or created again when the view does not end up attached.
   `AttachViewAsync` attaches a further view to a document the store already tracks, named by its `DocumentUri`, which
   is how a split view or a preview joins an untitled document. `DetachView` removes the registration and the event
   subscription, and it does not close the view.
