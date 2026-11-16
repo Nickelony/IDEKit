@@ -31,7 +31,7 @@ namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 /// </item>
 /// </list>
 /// <see cref="LuaScriptToolOptions"/> bounds the time, the commands, the heap and the JSON of a script. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentToolsGuide.md#batch-commands-with-a-script">commands guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentToolsGuide.md#batch-commands-with-a-script">agent tools guide</see>
 /// covers the bounds.
 /// </remarks>
 public static class LuaScriptToolFactory
