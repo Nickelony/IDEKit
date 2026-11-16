@@ -12,7 +12,7 @@ namespace Nickelony.Samples;
 /// </summary>
 /// <remarks>
 /// The provider composes <see cref="RegexDiagnosticsProvider"/>, so the settings file keeps the checks that apply
-/// to any text, such as the markers and the trailing whitespace. The warning's related location is the first
+/// to any text, such as the markers and the trailing whitespace, and its own diagnostics follow them. The warning's related location is the first
 /// declaration, so a hover can go there.
 /// </remarks>
 internal sealed partial class LuaDiagnosticsProvider : IDiagnosticsProvider
