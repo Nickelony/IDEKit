@@ -347,7 +347,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - A `TextEdit`, `CreateFile`, `RenameFile` or `DeleteFile` carries the `ChangeAnnotation` that a server attached to it in
   `Annotation`, or `null`. An annotation has a label, an optional description and `NeedsConfirmation`.
   `WorkspaceEdit.AnnotationGroups` collects the annotated changes by label, in the order each label first appears, with the
-  documents each group touches, and `WorkspaceEdit.NeedsConfirmation` says whether any annotation asks the person first.
+  documents each group touches, and `WorkspaceEdit.NeedsConfirmation` says whether any annotation asks the user first.
   The model applies nothing: the [applier](DocumentViewsGuide.md#edits-that-need-confirmation) asks.
 
 ### Hover
