@@ -8,16 +8,14 @@ namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The interpreter calls a count hook every few instructions.
-/// The watcher reads the allocation of the executing thread there, which is cheap, and reads the size of the managed
-/// heap only after a few megabytes of allocation. A heap above the bound is collected once, and the script
-/// ends when it still lies above the bound, so garbage, such as the arrays that a growing
-/// table leaves behind, is not mistaken for growth.
+/// The interpreter calls the hook every few instructions. The watcher reads the thread's allocation there, and the heap
+/// only after a probe step of 8 MiB or a sixteenth of the bound, whichever is smaller. A heap above the bound
+/// is collected once, and the script ends only if it still lies above the bound, so garbage is not mistaken for growth.
 /// </para>
 /// <para>
-/// The bound is checked between instructions, so one instruction can pass it by what it allocates:
-/// a concatenation that doubles a string takes the heap to twice the string before the next check, and a few doublings
-/// can come between two checks. The heap therefore passes the bound by a small factor at most before the script ends.
+/// The bound is checked between instructions, so an instruction can pass it by allocating: a concatenation that doubles
+/// a string takes the heap to twice the string before the next check, and a few doublings can come between two checks.
+/// The heap passes the bound by a small factor at most before the script ends.
 /// </para>
 /// </remarks>
 internal sealed class LuaMemoryWatcher

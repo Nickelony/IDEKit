@@ -12,44 +12,27 @@ namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// The script sees one global table, <c>commands</c>, with a function for each command the agent can reach,
-/// keyed by its id: <c>commands["rooms.list"]({ level = 1 })</c> runs the command through the runner and the policy
-/// of the bridge and returns the answer as a Lua value.
+/// The script sees the table <c>commands</c>, with a function for each command the agent can reach, keyed by its id.
+/// Each function returns the answer as a Lua value, and a failure raises an error whose text starts with the outcome,
+/// which <c>pcall</c> catches.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A command that fails raises a Lua error whose text starts with its outcome, which <c>pcall</c> catches, so a script
-/// that does not catch it ends at the first failure.
-/// </description>
-/// </item>
-/// <item>
-/// <description>The script returns its result with <c>return</c>, which the tool sends as JSON.</description>
-/// </item>
-/// <item>
-/// <description>
-/// The interpreter opens the basic, string, table,
-/// math and bit libraries only, and removes <c>print</c>, <c>dofile</c>, <c>loadfile</c>,
-/// <c>require</c> and <c>collectgarbage</c>. A script reaches no file, no process and no clock
-/// except through a command.
+/// The interpreter opens the basic, string, table, math and bit libraries only, so a script reaches no file,
+/// process or clock except through a command.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The tool changes no command: each call of a script is a run that raises <see cref="CommandRunner.Ran"/>,
-/// and the approval of the user and the turn of the actions apply to each run as they do to a <c>run_command</c> call.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// <see cref="LuaScriptToolOptions"/> bounds a script: the time, the commands it calls, the growth of the heap
-/// and the JSON it sends. The time ends it inside the interpreter and inside the pattern functions, and the library
-/// functions that build a string (<c>string.rep</c>, <c>table.concat</c> and <c>string.gsub</c>) refuse a result
-/// above a fraction of the memory bound, so no single library call runs for long or allocates without a bound.
-/// A command that ignores its token is the one call the tool cannot cut short.
+/// Each call of a script is a run that raises <see cref="CommandRunner.Ran"/>, so the approval of the user and the turn
+/// of the actions apply to it.
 /// </description>
 /// </item>
 /// </list>
+/// <see cref="LuaScriptToolOptions"/> bounds the time, the commands, the heap and the JSON of a script. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#batch-commands-with-a-script">commands guide</see>
+/// covers the bounds.
 /// </remarks>
 public static class LuaScriptToolFactory
 {

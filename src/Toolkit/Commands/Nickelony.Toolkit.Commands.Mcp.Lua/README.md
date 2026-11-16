@@ -40,7 +40,11 @@ return total
 - **Each command is a function of the table `commands`, keyed by its id.** It takes the arguments as a table and returns the answer as a Lua value. A failure raises an error whose text starts with the outcome, and `pcall` catches it.
 - **The bridge keeps its policy.** A script reaches only the commands the rule of the host exposes, never an interactive command or a preset. Each call raises `CommandRunner.Ran`, asks the approval of the user, and waits for its turn among the actions.
 - **The interpreter has no way out.** It opens the basic, string, table, math and bit libraries, and removes `print`, `dofile`, `loadfile`, `require` and `collectgarbage`, so a script reaches no file, process or clock except through a command.
-- **A script is bounded.** `LuaScriptToolOptions` limits its run time, the commands it calls, how far the heap grows while it runs and the JSON it sends. The pattern functions check the time while they backtrack, and `string.rep`, `table.concat` and `string.gsub` refuse a result above a fraction of the memory bound before they allocate it. The tool cancels the commands in flight when the time ends, and a command that ignores its token is the one call it cannot cut short.
+- **A script is bounded.** `LuaScriptToolOptions` limits its run time, the commands it calls, how far the heap grows and the JSON it
+  sends. The tool cancels the commands in flight when the time ends, and a command that ignores its token is the one call it cannot
+  cut short.
+- **Library calls are bounded too.** The pattern functions check the time while they backtrack, and `string.rep`, `table.concat` and
+  `string.gsub` refuse a result above a fraction of the memory bound before they allocate it.
 
 The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#batch-commands-with-a-script) owns the rest.
 
