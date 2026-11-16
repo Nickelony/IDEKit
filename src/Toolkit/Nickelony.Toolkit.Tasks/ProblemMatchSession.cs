@@ -143,7 +143,8 @@ public sealed class ProblemMatchSession
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			// A line that the expression cannot decide within its match timeout is no match, and the run goes on with the next line.
+			// A line that the expression cannot decide within its match timeout is no match,
+			// and the run goes on with the next line.
 			return null;
 		}
 	}

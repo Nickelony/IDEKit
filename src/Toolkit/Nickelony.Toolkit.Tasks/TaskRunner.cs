@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.Tasks;
 /// <para>
 /// The runner expands the variables of the task, starts the tool through an <see cref="IProcessRunner"/>
 /// with both output streams redirected, and reads every line through the matchers while the tool runs.
-/// Standard input is closed, so a tool that reads it ends at once.
+/// Standard input is closed, so a tool that reads it sees the end of its input at once.
 /// </para>
 /// <para>
 /// A run that cannot start reports it in the result and publishes nothing, so a failed start leaves the problems
@@ -42,8 +42,8 @@ public sealed class TaskRunner
 	/// <returns>A task that produces the result of the run.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The task is a background task and none of its matchers holds the patterns of a cycle. The run is rejected
-	/// before anything is started.
+	/// The task is a background task, and none of its matchers has a <see cref="ProblemMatcher.Background"/> pair;
+	/// the run is rejected before anything starts.
 	/// </exception>
 	/// <remarks>
 	/// A token that is canceled is reported as <see cref="TaskRunOutcome.Canceled"/> after the tool and its descendants

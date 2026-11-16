@@ -39,9 +39,9 @@ namespace Nickelony.Toolkit.Tasks;
 /// </remarks>
 public static class TaskVariableExpander
 {
-	/// <summary>Replaces the variables of a string.</summary>
+	/// <summary>Replaces each defined variable of a string, and leaves an undefined one as written.</summary>
 	/// <param name="text">The string that may hold variables.</param>
-	/// <param name="context">The values the variables read.</param>
+	/// <param name="context">The context whose values the variables read.</param>
 	/// <returns>The expanded text and the names that nothing defined.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="text"/> or <paramref name="context"/> is <see langword="null"/>.

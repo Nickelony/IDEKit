@@ -77,18 +77,18 @@ public sealed record ProblemMatcher
 
 	/// <summary>
 	/// The severity of a problem whose pattern gives none, or gives a word that names no severity;
-	/// <see cref="ProblemSeverity.Error"/> by default.
+	/// defaults to <see cref="ProblemSeverity.Error"/>.
 	/// </summary>
 	public ProblemSeverity DefaultSeverity { get; init; } = ProblemSeverity.Error;
 
 	/// <summary>
-	/// How the file name of a problem is read; <see cref="ProblemFileLocationMode.Either"/> by default.
+	/// How the file name of a problem is read; defaults to <see cref="ProblemFileLocationMode.Either"/>.
 	/// </summary>
 	public ProblemFileLocationMode FileLocation { get; init; } = ProblemFileLocationMode.Either;
 
 	/// <summary>
-	/// The folder that a relative file name is relative to, or <see langword="null"/> for the folder that the session
-	/// is created with, which is the working directory of a task.
+	/// The folder that a relative file name is relative to; <see langword="null"/> uses the folder
+	/// that <see cref="CreateSession"/> receives, which a task sets to its working directory.
 	/// </summary>
 	public string? FileRootPath { get; init; }
 

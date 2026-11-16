@@ -58,8 +58,9 @@ Patterns =
   `severity`, `code`, or `message` is read as that field, and a `...Group` member of `ProblemPattern` names
   another group by name or number.
 - **A set replaces the one before it.** `ProblemsPublished` receives the problems of a run when the tool
-  exits, and of each cycle of a background task at its end line, so a host replaces the earlier problems of
-  the task as a whole. A canceled run publishes nothing.
+  exits, or of each cycle of a background task at its end line, so a host replaces the earlier problems of
+  the task as a whole. A canceled run publishes no set at its end, so the problems that the host held before
+  the cancellation stay, including the complete cycles of a background task.
 - **A watch tool has cycles.** A `BackgroundPatternPair` names the begin and the end line of a pass, and a
   `TaskDefinition` with `IsBackground` publishes at each end line.
 - **An undefined variable stops the run.** `RunAsync` returns `TaskRunOutcome.UnresolvedVariables` and starts
@@ -67,7 +68,7 @@ Patterns =
 - **The callbacks run on thread-pool threads.** They run one at a time, and a host that touches a UI marshals
   to its UI thread.
 
-The [tasks guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TasksGuide.md) covers the matcher model,
+The [tasks guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TasksGuide.md) owns the matcher model,
 the variables, and the background cycles.
 
 ## License

@@ -38,14 +38,14 @@ public sealed record TaskRunRequest
 	public Action<string>? OutputLineReceived { get; init; }
 
 	/// <summary>
-	/// Receives the problems of a run when it ends, or of each cycle of a background task at its end line;
+	/// Receives the problems of a run when its tool exits, or of each cycle of a background task at its end line;
 	/// <see langword="null"/> for none.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The set replaces the previous set of the task as a whole. A run that ends because its token
-	/// was canceled publishes nothing, because the output it read is incomplete, so the problems of the run
-	/// before it stay.
+	/// The set replaces the previous set of the task as a whole. A run that ends because its token was canceled
+	/// publishes no set at its end, because the output it read is incomplete, so the problems that the host held
+	/// before the cancellation stay, including the complete cycles that a background task published.
 	/// </para>
 	/// <para>
 	/// A task that is not a background task publishes once, when the tool exits,

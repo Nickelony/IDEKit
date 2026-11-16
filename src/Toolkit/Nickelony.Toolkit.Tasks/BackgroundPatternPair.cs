@@ -13,10 +13,12 @@ namespace Nickelony.Toolkit.Tasks;
 /// </remarks>
 public sealed record BackgroundPatternPair
 {
-	/// <summary>The pattern of the line that starts a cycle.</summary>
+	/// <summary>
+	/// The pattern that a line matches to start a cycle, which discards the problems of an open cycle.
+	/// </summary>
 	public required Regex Begin { get; init; }
 
-	/// <summary>The pattern of the line that ends a cycle.</summary>
+	/// <summary>The pattern that a line matches to end a cycle, which publishes the cycle when one is open.</summary>
 	public required Regex End { get; init; }
 
 	/// <summary>
