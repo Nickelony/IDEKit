@@ -188,6 +188,88 @@ public sealed class DocumentDraftSynchronizerTests
 	}
 
 	[TestMethod]
+	public async Task RenamingACleanDocument_LeavesTheDraftOfAnEarlierRunThatTheRestoreRefused()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+
+		// The earlier run typed into the file, wrote a draft and ended; another program then changed the file.
+		DocumentSnapshot earlier = (await host.Coordinator.OpenAsync(host.DocumentPath, cancellationToken: TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot typed = await TypeAsync(host, earlier, "typed in the earlier run");
+
+		await drafts.WriteAsync(typed, TestContext.CancellationToken);
+
+		await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(typed.Identity), TestContext.CancellationToken);
+		host.Store.Release(new DocumentReleaseRequest(Current(host).Identity));
+
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+		DocumentDraftRestoreResult restored = await new DocumentDraftRestorer(host.Coordinator).RestoreAsync(draft, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftRestoreOutcome.FileChanged, restored.Outcome);
+
+		await host.Coordinator.AttachViewAsync(restored.Snapshot!.DocumentUri, host.View, TestContext.CancellationToken);
+
+		// The user renames the clean document that shows the file next to the draft.
+		DocumentSnapshot clean = Current(host);
+
+		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await host.Coordinator.RenameAsync(
+			new DocumentRenameRequest(clean.Identity, clean.OnDiskStamp, Path.Combine(host.DirectoryPath, "renamed.txt")),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.StoreResult!.Outcome);
+
+		clock.RunPending();
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+
+		Assert.AreEqual("typed in the earlier run", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+	}
+
+	[TestMethod]
+	public async Task RenamingACleanDocument_DeletesTheDraftThisRunWrote()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "typed");
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		// A save that no event announced leaves the draft, and the rename that follows removes it.
+		DocumentCommitResult saved = await host.Store.CommitAsync(new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentCommitOutcome.Committed, saved.Outcome);
+
+		DocumentSnapshot clean = Current(host);
+
+		await host.Coordinator.RenameAsync(
+			new DocumentRenameRequest(clean.Identity, clean.OnDiskStamp, Path.Combine(host.DirectoryPath, "renamed.txt")),
+			TestContext.CancellationToken
+		);
+
+		clock.RunPending();
+
+		await TestPolling.UntilAsync(() => !Directory.EnumerateFiles(temp.Path, "*.draft.json").Any(), TestPolling.DefaultTimeout);
+	}
+
+	[TestMethod]
 	public async Task ClosingACleanView_DeletesTheDraftThisRunWrote()
 	{
 		await using var host = new CoordinatorTestHost();

@@ -10,17 +10,19 @@ namespace Nickelony.CodeKit.Documents.Views.Drafts;
 /// <summary>Keeps the draft of every document with unsaved changes current, so a crash loses no typing.</summary>
 /// <remarks>
 /// <para>
-/// A change of an attached document arms a timer
-/// for that document, and a quiet period of <see cref="DocumentDraftSynchronizerOptions.WriteDelay"/> writes its draft,
-/// so a burst of typing writes once. A save and a change that returns the document to its saved text delete
-/// the draft at once, and a close deletes only a draft that this synchronizer wrote in this run, because an earlier
-/// run's draft may be the only copy of that typing. The synchronizer writes what the store holds after the views
-/// published their pending edits, and it never touches the document or its file.
+/// A change of an attached document
+/// arms a timer for that document, and a quiet period of <see cref="DocumentDraftSynchronizerOptions.WriteDelay"/>
+/// writes its draft, so a burst of typing writes once. A save and a change that returns the document to its saved text
+/// delete the draft at once, and a close or a rename of a clean document deletes only a draft that this synchronizer
+/// wrote in this run, because an earlier run's draft may be the only copy of that typing. The synchronizer writes
+/// what the store holds after the views published their pending edits, and it never touches the document or its file.
 /// </para>
 /// <para>
-/// Create it on the thread of the dispatcher and keep it for the life of the coordinator.
-/// <see cref="Dispose"/> stops recording and deletes nothing, so the drafts of a normal exit stay for the next start;
-/// a host that wants them gone deletes them through the store.
+/// Create it on the thread of the dispatcher and keep it for the life of the coordinator,
+/// because the set of drafts it wrote lives in the instance: a second synchronizer leaves a draft of the first
+/// one after the text returned to the saved text, and the next start restores it. <see cref="Dispose"/> stops recording
+/// and deletes nothing, so the drafts of a normal exit stay for the next start; a host that wants them gone deletes
+/// them through the store.
 /// </para>
 /// </remarks>
 public sealed class DocumentDraftSynchronizer : IDisposable
@@ -135,10 +137,12 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 
 	private void HandleAttachedDocumentChanged(object? sender, AttachedDocumentChangedEventArgs e)
 	{
-		if (e.OldDocumentUri is { } oldDocumentUri)
-			Arm(oldDocumentUri, TimeSpan.Zero, DraftDeletionPolicy.Always);
-
 		DocumentSnapshot snapshot = e.Snapshot;
+
+		// A rename of a document with no unsaved changes takes no text away, so it deletes only a draft this run wrote, as a close does. A
+		// rename of a dirty one moves the draft to the new URI, where the write below replaces it.
+		if (e.OldDocumentUri is { } oldDocumentUri)
+			Arm(oldDocumentUri, TimeSpan.Zero, snapshot.IsDirty ? DraftDeletionPolicy.Always : DraftDeletionPolicy.OnlyWritten);
 
 		// A document that opens clean has no text to keep, and a draft from an earlier run stays until the host restores or deletes it.
 		if (e.Kind == AttachedDocumentChangeKind.Opened && !snapshot.IsDirty)
@@ -149,13 +153,14 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 			e.Kind == AttachedDocumentChangeKind.Edited
 			|| (e.Kind is AttachedDocumentChangeKind.Opened or AttachedDocumentChangeKind.ContentChanged or AttachedDocumentChangeKind.Renamed && snapshot.IsDirty);
 
-		// A close or an edit that left the text as it was takes no text away from the document, so it deletes only the draft this run wrote: any other
-		// draft is the only copy of the typing of an earlier run, which the host may still want to show next to the file.
-		Arm(
-			snapshot.DocumentUri,
-			waits ? _writeDelay : TimeSpan.Zero,
-			e.Kind is AttachedDocumentChangeKind.Closed or AttachedDocumentChangeKind.Edited ? DraftDeletionPolicy.OnlyWritten : DraftDeletionPolicy.Always
-		);
+		// A close, a rename of a clean document, or an edit that left the text as it was takes no text away from the document, so it deletes only
+		// the draft this run wrote: any other draft is the only copy of the typing of an earlier run, which the host may still want to show
+		// next to the file.
+		bool takesNoTextAway =
+			e.Kind is AttachedDocumentChangeKind.Closed or AttachedDocumentChangeKind.Edited
+			|| (e.Kind == AttachedDocumentChangeKind.Renamed && !snapshot.IsDirty);
+
+		Arm(snapshot.DocumentUri, waits ? _writeDelay : TimeSpan.Zero, takesNoTextAway ? DraftDeletionPolicy.OnlyWritten : DraftDeletionPolicy.Always);
 	}
 
 	private void Arm(DocumentUri documentUri, TimeSpan delay, DraftDeletionPolicy deletion)
