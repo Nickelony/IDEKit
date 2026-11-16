@@ -24,7 +24,7 @@
 		</member>
 
 		<member name="BookmarkMargin">
-			<summary>Initializes a new instance of the <see cref="BookmarkMargin" /> class.</summary>
+			<summary>Creates a margin that shows the bookmarks of a source and toggles them through a toggler.</summary>
 			<param name="bookmarkSource">The source that supplies the bookmarked lines.</param>
 			<param name="bookmarkToggler">The toggler that adds or removes the bookmark of a clicked line.</param>
 			<exception cref="ArgumentNullException">

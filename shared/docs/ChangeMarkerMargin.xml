@@ -11,7 +11,7 @@
 			  sized like a diff-view change bar and narrower than the default reserved width of the base class.
 			  The bar takes the brush of the key <see cref="EditorResourceKeys.ChangeMarkerMarginMarkerBrush" />,
 			  which the margin resolves through itself, so a switch of the theme variant repaints it. A host assigns
-			  <see cref="MarkerBrush" /> and <see cref="LineStatusMarginBase.MarginWidth" /> for its own identity.
+			  <see cref="MarkerBrush" /> and <see cref="LineStatusMarginBase.MarginWidth" /> to give the margin its own look.
 			  The type is sealed, so a different shape needs a margin derived from <see cref="LineStatusMarginBase" />.
 			</remarks>
 		</member>
@@ -30,7 +30,7 @@
 		</member>
 
 		<member name="ChangeMarkerMargin">
-			<summary>Initializes a new instance of the <see cref="ChangeMarkerMargin" /> class.</summary>
+			<summary>Creates a margin that draws the marked lines of a source.</summary>
 			<param name="markerSource">The source whose marked lines are rendered.</param>
 			<exception cref="ArgumentNullException">
 			  <paramref name="markerSource" /> is <see langword="null" />.

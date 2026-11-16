@@ -33,13 +33,13 @@
 		</member>
 
 		<member name="RejectNullValue">
-			<summary>
-			  Rejects <see langword="null" /> and accepts every other value, for the validation callback of a property
-			  whose type the framework already enforces, so a XAML or <c>SetValue</c> assignment cannot store a null
-			  that crashes the render pass.
-			</summary>
+			<summary>Rejects <see langword="null" /> and accepts every other value.</summary>
 			<param name="value">The value being assigned.</param>
 			<returns><see langword="true" /> when the value is not <see langword="null" />.</returns>
+			<remarks>
+			  Use it as the validation callback of a property whose type the framework already enforces, so a XAML or
+			  <c>SetValue</c> assignment cannot store a null that crashes the render pass.
+			</remarks>
 		</member>
 
 		<member name="QueueVisualInvalidation">
@@ -59,7 +59,7 @@
 
 		<member name="GetFontScale">
 			<summary>
-			  Gets the scale factor applied to the margin's marker and reserved width, derived from the margin's
+			  Returns the scale factor applied to the margin's marker and reserved width, derived from the margin's
 			  inherited font size relative to <see cref="DesignFontSize" />.
 			</summary>
 			<returns>
@@ -80,13 +80,13 @@
 
 		<member name="IsSourceSubscribed">
 			<summary>
-			  Gets a value indicating whether the margin is subscribed to the source's changed event
+			  Whether the margin is subscribed to the source's changed event
 			  while it has a text view.
 			</summary>
 		</member>
 
 		<member name="IsInvalidationQueued">
-			<summary>Gets a value indicating whether a coalesced visual invalidation is currently queued.</summary>
+			<summary>Whether a coalesced visual invalidation is currently queued.</summary>
 		</member>
 
 		<member name="SetNotifyingSource">
@@ -133,7 +133,7 @@
 
 		<member name="GetEffectiveMarginWidth">
 			<summary>
-			  Gets the width available to the marker: the margin's arranged width when it has one, otherwise the scaled
+			  Returns the width available to the marker: the margin's arranged width when it has one, otherwise the scaled
 			  reserved width used before the first arrange pass.
 			</summary>
 			<returns>The width available to the marker, in device-independent pixels.</returns>
@@ -141,7 +141,7 @@
 
 		<member name="GetMarkedLineNumbers">
 			<summary>
-			  Gets the one-based document line numbers that currently have a marker, in ascending order.
+			  Returns the one-based document line numbers that currently have a marker, in ascending order.
 			</summary>
 			<remarks>
 			  The margin queries this member during every render pass while it is visible,
