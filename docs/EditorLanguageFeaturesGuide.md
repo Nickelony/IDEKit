@@ -20,7 +20,7 @@ A helper stays in this package when it consumes a language-feature payload and w
 base package to reference `LanguageFeatures` (dependency inversion). Editor-neutral, payload-free helpers
 live in the base package; payload consumers live here.
 
-`SemanticTokensColorizer` and `ISemanticTokenStyleResolver` are the clearest case - they paint
+`SemanticTokensColorizer` and `ISemanticTokenStyleResolver` are the clearest case: they paint
 `Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken`.
 
 Presentation has two senses here, and the names keep them apart. A `...PresentationState` is what a feature
@@ -102,9 +102,9 @@ var marks = new WordDocumentHighlightProvider(configuration.WordPattern);
 ## Host wiring
 
 The controllers and presenters are hook-driven: they take hooks for the host's decisions, so a host wires them to
-its own editor state and themes. Host hooks are grouped in dedicated hook types - `HoverControllerHooks` and its
-siblings for each controller, and `CompletionPresenterHooks` or `CodeActionMenuHooks` for a presenter - so wiring
-stays declarative and new hooks can be added without growing the constructors.
+its own editor state and themes. Host hooks are grouped in dedicated hook types: `HoverControllerHooks` and its
+siblings for each controller, and `CompletionPresenterHooks` or `CodeActionMenuHooks` for a presenter. That keeps
+wiring declarative, and new hooks can be added without growing the constructors.
 
 The controllers and their factories take their arguments in the order of
 [CONVENTIONS K2](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#composition); a neutral
@@ -348,8 +348,8 @@ and calls `hover.RequestAsync()` itself.
 
 The controller asks its `IHoverPointerSource` for the document offset under the pointer when a request starts and
 again when a result is about to be shown. The source maps the tracked position on every read, so a result for a
-pointer that left or moved to another offset is discarded. A request while the source reports no offset - the
-pointer left, has not moved since the source was created, or rests in the blank space past the end of a row -
+pointer that left or moved to another offset is discarded. A request while the source reports no offset (the
+pointer left, has not moved since the source was created, or rests in the blank space past the end of a row)
 requests nothing and hides the popup.
 
 A host with a pen, touch, or synthetic pointer implements `IHoverPointerSource` over its own input and passes it
@@ -619,7 +619,7 @@ the editor, so the first open measures the font that the open popup draws:
 All numeric options are validated. The popup frame takes its colors and border from the keys of
 `LanguageFeaturesResourceKeys` that start with `CompletionPresenterPopup`, so a switch of the theme variant restyles an
 open popup and a host overrides a key to change the frame. `ConfigurePopup`
-runs before the presenter sizes the popup - on every open and on every in-place refresh - so an item
+runs before the presenter sizes the popup, on every open and on every in-place refresh, so an item
 template, a font or a border that the hook sets reaches the width, and a host that needs an exact width sets
 `MinWidth` and `MaxWidth` to it. On Avalonia the probe sits in the overlay layer of the editor's visual root
 for the duration of the measurement, because a list lays out its items only while it is attached.
@@ -746,8 +746,8 @@ The decision's item set is the shared session kernel's answer for the typed word
 re-filters and ranks the same collection for display. The default adapter exposes the item's `FilterText`
 as the engine's filter key, so both matchers read the same text.
 
-The split is deliberate - the kernel owns session decisions and the engine owns list presentation -
-which is why both filters must agree on the same key.
+The split is deliberate: the kernel owns session decisions, and the engine owns list presentation, which is why
+both filters must agree on the same key.
 
 ## Answers that arrive after typing
 
@@ -878,7 +878,7 @@ since, and `ChangesVersionOf` translates the number a source gives a text into a
   - A document replaced in the view shows no styling until the next push.
 - **A late set is carried through the typing since.** A source states the number that names the text the set describes,
   or none for a text without a number. The controller moves the set through the
-  changes recorded since that text, with the rules above, so the colors land on the right text while the person types
+  changes recorded since that text, with the rules above, so the colors land on the right text while the user types
   against a slow server.
   - The number is the `ChangeTracker.Version` of the text, unless `ChangesVersionOf` maps it. A source of the host's own,
     such as the sample's in-process tokenizer, is handed that version with the text it tokenizes.
