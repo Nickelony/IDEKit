@@ -786,8 +786,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			case TreeListRowKind.Item:
 				TreeListItemDescriptor descriptor = _hooks.DescribeItem(node.Item);
 
+				(int position, int size) = GetPositionInSet(index, node);
+
 				return new TreeListRow(index, Key: node.Key, Kind: TreeListRowKind.Item, Depth: node.Depth, descriptor)
 				{
+					PositionInSet = position,
+					SizeOfSet = size,
 					IsExpandable = IsExpandableInView(node),
 					IsExpanded = IsExpandedInView(node),
 					IsSelected = _selection.IsSelected(node.Key),
@@ -823,6 +827,19 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 					Descriptor: new TreeListItemDescriptor(_options.ErrorText) { Tooltip = node.Parent?.ErrorText }
 				);
 		}
+	}
+
+	// The siblings are the item rows under the parent, which the filter narrows. A placeholder is the only other kind
+	// that shares a parent with items, and it is always the first child.
+	private (int Position, int Size) GetPositionInSet(int index, RowNode<TItem, TKey> node)
+	{
+		if (Filter is { } filter)
+			return (filter.GetPositionInSet(index), filter.GetSizeOfSet(index));
+
+		List<RowNode<TItem, TKey>> siblings = node.Parent!.Children;
+		int placeholders = siblings.Count > 0 && siblings[0].Kind == TreeListRowKind.Placeholder ? 1 : 0;
+
+		return (node.IndexInParent + 1 - placeholders, siblings.Count - placeholders);
 	}
 
 	private TreeListRowSnapshot<TItem, TKey> CreateDetail(int index, RowNode<TItem, TKey> node)

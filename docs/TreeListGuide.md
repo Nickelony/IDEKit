@@ -231,7 +231,10 @@ shared source, so both answer the same way. The view is a lookless control that 
   a row that is no item or that the list does not show is no part of what a client reads. Neither toolkit has a UI
   Automation property for the level of a tree item, so the peers nest as the rows do: the peer of a row is a child of
   the peer of the nearest row on screen above it with a smaller depth, and a screen reader derives the level from
-  that nesting. A row whose parent has scrolled out of view stays directly under the list. The WPF list tells
+  that nesting. A row whose parent has scrolled out of view stays directly under the list. The WPF peer of a row
+  reports its position and the size of its set from `TreeListRow.PositionInSet` and `TreeListRow.SizeOfSet`, which
+  count the item rows under its parent that the list shows, so a scrolled list reads "6 of 12" for the sixth of twelve
+  siblings. The WPF list tells
   assistive technology that the focused row has the focus while the list has it. Avalonia names the control that holds
   the input focus as the focused element and lets no peer take that place, so its list keeps the focus and announces
   the change of selection of a row.

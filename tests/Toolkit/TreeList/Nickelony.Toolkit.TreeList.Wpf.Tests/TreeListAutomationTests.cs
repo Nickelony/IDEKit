@@ -113,7 +113,7 @@ public sealed class TreeListAutomationTests
 	}
 
 	[TestMethod]
-	public void ARow_ReportsItsPositionAmongItsSiblingsOnScreen()
+	public void ARow_ReportsItsPositionAmongItsSiblings()
 	{
 		using ViewTestHost host = new(Tree(), height: 220.0);
 
@@ -126,6 +126,50 @@ public sealed class TreeListAutomationTests
 
 		Assert.AreSequenceEqual([1, 1, 2, 2, 1, 3], [.. rows.Select(row => row.GetPositionInSet())]);
 		Assert.AreSequenceEqual([3, 2, 2, 3, 1, 3], [.. rows.Select(row => row.GetSizeOfSet())]);
+	}
+
+	[TestMethod]
+	public void ARowOfAListThatDoesNotFit_ReportsItsPositionAmongAllItsSiblings_NotAmongThoseOnScreen()
+	{
+		FakeViewNode[] folders = [new("src", [.. Enumerable.Range(0, 12).Select(index => new FakeViewNode($"file{index}"))])];
+
+		using ViewTestHost host = new(folders);
+
+		host.Controller.ToggleRow(0);
+		host.View.Refresh();
+
+		TreeListRowAutomationPeer[] rows = RowPeers(host);
+
+		Assert.IsLessThan(12, rows.Length, "The list has to hold more rows than the viewport shows.");
+		Assert.IsGreaterThan(2, rows.Length);
+
+		Assert.AreSequenceEqual(Enumerable.Range(0, rows.Length - 1).Select(index => index + 1), [.. rows.Skip(1).Select(row => row.GetPositionInSet())]);
+		Assert.IsTrue(rows.Skip(1).All(row => row.GetSizeOfSet() == 12));
+		Assert.AreEqual((1, 1), (rows[0].GetPositionInSet(), rows[0].GetSizeOfSet()));
+	}
+
+	[TestMethod]
+	public void ARowOfAScrolledList_ReportsItsPositionAmongAllItsSiblings_WhoseParentIsOutOfView()
+	{
+		FakeViewNode[] folders = [new("src", [.. Enumerable.Range(0, 12).Select(index => new FakeViewNode($"file{index}"))])];
+
+		using ViewTestHost host = new(folders);
+
+		host.Controller.ToggleRow(0);
+		host.View.HandleWheel(2);
+		host.View.Refresh();
+
+		TreeListRowAutomationPeer[] rows = RowPeers(host);
+
+		Assert.AreEqual(6, host.View.FirstVisibleRow);
+		Assert.AreEqual("file5", rows[0].GetName());
+		Assert.AreEqual((6, 12), (rows[0].GetPositionInSet(), rows[0].GetSizeOfSet()));
+
+		foreach (TreeListRowAutomationPeer row in rows)
+		{
+			int number = int.Parse(row.GetName()["file".Length..], System.Globalization.CultureInfo.InvariantCulture);
+			Assert.AreEqual((number + 1, 12), (row.GetPositionInSet(), row.GetSizeOfSet()), row.GetName());
+		}
 	}
 
 	[TestMethod]

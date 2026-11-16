@@ -11,6 +11,10 @@ internal sealed class FilteredRowList<TItem, TKey>
 	private readonly List<RowNode<TItem, TKey>> _rows = [];
 	private readonly List<int> _sizes = [];
 	private readonly List<IReadOnlyList<MatchRange>> _ranges = [];
+
+	private readonly List<int> _positions = [];
+	private readonly List<int> _setSizes = [];
+
 	private readonly Dictionary<RowNode<TItem, TKey>, int> _indexes = new(ReferenceEqualityComparer.Instance);
 
 	internal int Count => _rows.Count;
@@ -25,6 +29,14 @@ internal sealed class FilteredRowList<TItem, TKey>
 	/// below it.
 	/// </summary>
 	internal IReadOnlyList<MatchRange> GetMatchRanges(int index) => _ranges[index];
+
+	/// <summary>
+	/// Gets the one-based position of the row at an index among the rows that the filter keeps under the same parent.
+	/// </summary>
+	internal int GetPositionInSet(int index) => _positions[index];
+
+	/// <summary>Gets the number of rows that the filter keeps under the parent of the row at an index.</summary>
+	internal int GetSizeOfSet(int index) => _setSizes[index];
 
 	/// <summary>Gets the index of a node in the list, or -1 when the filter hides it.</summary>
 	internal int IndexOf(RowNode<TItem, TKey> node) => _indexes.GetValueOrDefault(node, -1);
@@ -48,6 +60,8 @@ internal sealed class FilteredRowList<TItem, TKey>
 		_rows.Clear();
 		_sizes.Clear();
 		_ranges.Clear();
+		_positions.Clear();
+		_setSizes.Clear();
 		_indexes.Clear();
 
 		FirstMatchIndex = -1;
@@ -57,6 +71,25 @@ internal sealed class FilteredRowList<TItem, TKey>
 
 		for (int index = 0; index < _rows.Count; index++)
 			_indexes[_rows[index]] = index;
+
+		CountSiblings();
+	}
+
+	// A row that the filter keeps counts only among the rows that the filter keeps under its parent.
+	private void CountSiblings()
+	{
+		Dictionary<RowNode<TItem, TKey>, int> kept = new(ReferenceEqualityComparer.Instance);
+
+		foreach (RowNode<TItem, TKey> row in _rows)
+		{
+			int position = kept.GetValueOrDefault(row.Parent!) + 1;
+
+			kept[row.Parent!] = position;
+			_positions.Add(position);
+		}
+
+		foreach (RowNode<TItem, TKey> row in _rows)
+			_setSizes.Add(kept[row.Parent!]);
 	}
 
 	private bool Visit(

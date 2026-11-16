@@ -333,6 +333,10 @@ Nickelony.Toolkit.TreeList.TreeListRow.Key.get -> object?
 Nickelony.Toolkit.TreeList.TreeListRow.Key.init -> void
 Nickelony.Toolkit.TreeList.TreeListRow.Kind.get -> Nickelony.Toolkit.TreeList.TreeListRowKind
 Nickelony.Toolkit.TreeList.TreeListRow.Kind.init -> void
+Nickelony.Toolkit.TreeList.TreeListRow.PositionInSet.get -> int
+Nickelony.Toolkit.TreeList.TreeListRow.PositionInSet.init -> void
+Nickelony.Toolkit.TreeList.TreeListRow.SizeOfSet.get -> int
+Nickelony.Toolkit.TreeList.TreeListRow.SizeOfSet.init -> void
 Nickelony.Toolkit.TreeList.TreeListRow.TreeListRow(int Index, object? Key, Nickelony.Toolkit.TreeList.TreeListRowKind Kind, int Depth, Nickelony.Toolkit.TreeList.TreeListItemDescriptor! Descriptor) -> void
 Nickelony.Toolkit.TreeList.TreeListRowKind
 Nickelony.Toolkit.TreeList.TreeListRowKind.Error = 3 -> Nickelony.Toolkit.TreeList.TreeListRowKind

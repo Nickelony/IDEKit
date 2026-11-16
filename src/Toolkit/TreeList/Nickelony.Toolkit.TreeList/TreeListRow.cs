@@ -14,6 +14,18 @@ public sealed record TreeListRow(int Index, object? Key, TreeListRowKind Kind, i
 	/// <summary>Whether the row shows an expander.</summary>
 	public bool IsExpandable { get; init; }
 
+	/// <summary>
+	/// The one-based position of the row among the item rows under its parent that the list shows,
+	/// whether or not they are on screen; 0 for a row that is no item.
+	/// </summary>
+	public int PositionInSet { get; init; }
+
+	/// <summary>
+	/// The number of item rows under the parent of the row that the list shows, whether or not they are on screen;
+	/// 0 for a row that is no item.
+	/// </summary>
+	public int SizeOfSet { get; init; }
+
 	/// <summary>Whether the row is expanded.</summary>
 	public bool IsExpanded { get; init; }
 
