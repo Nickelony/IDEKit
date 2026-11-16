@@ -34,7 +34,7 @@ reported success.
 - **The destination holds the old content or the complete new content.** A reader never sees a partial file.
 - **On Windows the name is absent for a moment.** The replace that keeps the old file's access control list, attributes,
   creation time and streams sets the old file aside before the new one takes its name, so a reader that opens the path
-  in that moment finds no file, and a watcher reports a delete and then a create of the one path. A reader retries a
+  in that moment finds no file, and a native watcher reports a delete and then a create of the one path. A reader retries a
   missing file or watches the folder. On a Unix-like system the publish is one rename and the name is never absent.
 - **The staged file is beside the destination**, so the publish never crosses a volume, which a replace and a
   move do not support.

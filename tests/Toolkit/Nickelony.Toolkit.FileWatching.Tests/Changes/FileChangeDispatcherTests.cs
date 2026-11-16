@@ -161,6 +161,49 @@ public sealed class FileChangeDispatcherTests
 	}
 
 	[TestMethod]
+	public async Task DispatchPendingAsync_OfADeleteAndACreateOfOnePathThatIsAFolderNow_KeepsTheDeleteAndTheCreate()
+	{
+		using TemporaryDirectory directory = new("dispatcher-");
+		using var fixture = new TestHost();
+
+		string folder = Path.Combine(directory.Path, "x");
+
+		_ = Directory.CreateDirectory(folder);
+
+		fixture.Queue(folder, FileChangeKind.Deleted);
+		fixture.Queue(folder, FileChangeKind.Created);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(folder, FileChangeKind.Deleted), new FileChange(folder, FileChangeKind.Created)],
+			[.. batch.Entries]
+		);
+	}
+
+	[TestMethod]
+	public async Task DispatchPendingAsync_OfADeleteAndACreateOfOnePathThatIsAFileNow_DeliversOneChange()
+	{
+		using TemporaryDirectory directory = new("dispatcher-");
+		using var fixture = new TestHost();
+
+		string file = Path.Combine(directory.Path, "x.txt");
+
+		File.WriteAllText(file, "x");
+
+		fixture.Queue(file, FileChangeKind.Deleted);
+		fixture.Queue(file, FileChangeKind.Created);
+
+		await fixture.Dispatcher.DispatchPendingAsync().WaitAsync(TestPolling.DefaultTimeout);
+
+		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
+
+		Assert.AreSequenceEqual([new FileChange(file, FileChangeKind.Changed)], [.. batch.Entries]);
+	}
+
+	[TestMethod]
 	public async Task DispatchPendingAsync_OfAReplacementThatOnlyChangesTheCasing_KeepsTheDeleteAndTheCreate()
 	{
 		using var fixture = new TestHost();

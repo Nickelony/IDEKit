@@ -48,7 +48,8 @@ public sealed class FileChangeBatch
 	/// <remarks>
 	/// A program that saves through a replace shows the file as deleted and created again, and the pair
 	/// means the file changed. Paths compare by ordinal, so a replacement that changes only the casing stays a delete
-	/// and a create.
+	/// and a create, and so does a pair whose path is a folder now, because the folder that took the place of the old
+	/// item changes what a tree lists.
 	/// </remarks>
 	internal FileChangeBatch FoldReplacements()
 	{
@@ -64,7 +65,12 @@ public sealed class FileChangeBatch
 				openDeletes ??= new Dictionary<string, int>(StringComparer.Ordinal);
 				openDeletes[change.FilePath] = folded?.Count ?? index;
 			}
-			else if (openDeletes is not null && openDeletes.Remove(change.FilePath, out int deleteIndex) && change.Kind == FileChangeKind.Created)
+			else if (
+				openDeletes is not null
+				&& openDeletes.Remove(change.FilePath, out int deleteIndex)
+				&& change.Kind == FileChangeKind.Created
+				&& !Directory.Exists(change.FilePath)
+			)
 			{
 				folded ??= [.. Entries.Take(index)];
 				folded[deleteIndex] = new FileChange(change.FilePath, FileChangeKind.Changed);
