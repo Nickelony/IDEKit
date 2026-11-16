@@ -442,7 +442,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The drag of the system, the reading of a drop, the lookless `DropLine`, `DropHighlight`, `DropHint` and
   `DragPreview`, and the preview window that follows the pointer are in `Nickelony.Toolkit.DragAndDrop.Wpf`
   and `Nickelony.Toolkit.DragAndDrop.Avalonia`.
-- The two packages are one source that both compile, with the key holder `DragAndDropResourceKeys`, a seam of
+- These packages are one source that both compile, with the key holder `DragAndDropResourceKeys`, a seam of
   each engine that is the one file naming the `DragDrop` class of the engine, and theme files that stay per
   engine. The Avalonia package references `Nickelony.Toolkit.Theming.Avalonia`.
 - The tree list views take them, and so does a host with another control. The [drag-and-drop
@@ -524,7 +524,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.FileAssociation`, and the icons of an application on Windows, macOS and Linux are
   written, and the icon of a file is looked up, in `Nickelony.Toolkit.NativeIcons`; the [shell integration
   guide](ShellIntegrationGuide.md) owns both.
-- The two packages are separate because a host that sets an association takes no PE parser and no image codec,
+- These packages are separate because a host that sets an association takes no PE parser and no image codec,
   and a host that writes an icon takes no registry or desktop-entry code.
 - The icon package keeps the writers, which only write files, in its root namespace and the work that asks or
   changes the running machine in `Nickelony.Toolkit.NativeIcons.Host`, because two audiences import them.
