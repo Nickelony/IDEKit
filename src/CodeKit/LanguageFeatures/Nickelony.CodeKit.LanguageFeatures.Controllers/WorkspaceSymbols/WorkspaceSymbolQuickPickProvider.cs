@@ -115,12 +115,12 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		IReadOnlyList<Exception> faults = merged.Faults;
 
 		// A server that loads its projects answers an empty list, so a search that found nothing waits for the load and asks again instead of
-		// showing that no symbol matches. The query stays pending meanwhile, which the quick pick shows as its busy state. The failures of
-		// the first pass still count, because the second answer replaces the entries and not what went wrong before.
+		// showing that no symbol matches. The query stays pending meanwhile, which the quick pick shows as its busy state.
 		if (merged.Entries.Count == 0 && await WaitForLoadingAsync(providers, cancellationToken).ConfigureAwait(true))
 		{
 			WorkspaceSymbolMergeResult second = await MergeAsync(merger, name, progress, cancellationToken).ConfigureAwait(true);
 
+			// The failures of the first pass still count, because the second answer replaces the entries and not what went wrong before.
 			faults = [.. faults, .. second.Faults];
 			merged = second;
 		}
