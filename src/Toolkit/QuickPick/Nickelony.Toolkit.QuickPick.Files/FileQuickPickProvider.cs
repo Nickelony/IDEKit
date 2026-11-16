@@ -46,8 +46,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// <param name="rootPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
 	/// <param name="pathComparison">
 	/// The comparison that decides which paths are one file and how a glob's casing reads.
-	/// Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the identity policy the host's document store uses,
-	/// so the list and the documents cannot disagree about which paths are one file.
+	/// Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the document store's identity policy, so the list
+	/// and the documents cannot disagree about which paths are one file.
 	/// </param>
 	/// <param name="openFileAsync">
 	/// Opens a file, with the line and column typed after its name,
@@ -59,7 +59,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">
-	/// Receives the diagnostics of the watchers that the default factory creates, such as a start,
+	/// Receives the diagnostics of the default factory's watchers, such as a start,
 	/// a root that cannot be watched, and a recovered failure; or <see langword="null"/> to log none. A host that sets
 	/// <see cref="FileQuickPickOptions.CreateWatcher"/> passes a logger to its own watchers.
 	/// </param>
