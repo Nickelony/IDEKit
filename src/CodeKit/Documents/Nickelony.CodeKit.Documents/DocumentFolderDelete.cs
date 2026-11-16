@@ -3,30 +3,30 @@ using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Requests deletion of a directory and the tracked documents it contains.</summary>
+/// <summary>Requests deletion of a folder and the tracked documents it contains.</summary>
 /// <remarks>
-/// The directory operation itself can remove untracked files as part of the recursive delete. Every tracked descendant
-/// of the directory is part of the operation: each descendant's file stamp is validated against the stamp
+/// The folder operation itself can remove untracked files as part of the recursive delete. Every tracked descendant
+/// of the folder is part of the operation: each descendant's file stamp is validated against the stamp
 /// the store currently tracks, and a descendant whose file changed since the store last observed it stops
 /// the operation with <see cref="DocumentFolderDeleteOutcome.ExternalFileConflict"/>. Deletion follows the policy
 /// on <see cref="IDocumentFileSystem.DeleteAsync"/>.
 /// </remarks>
 public sealed record DocumentFolderDeleteRequest(string FolderPath);
 
-/// <summary>Describes the outcome of deleting a directory and its tracked documents.</summary>
+/// <summary>Describes the outcome of deleting a folder and its tracked documents.</summary>
 public enum DocumentFolderDeleteOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The directory was recursively deleted and the tracked descendants were removed.</summary>
+	/// <summary>The folder was recursively deleted and the tracked descendants were removed.</summary>
 	Deleted = 1,
 
 	InvalidPath = 2,
 
 	OperationInProgress = 3,
 
-	/// <summary>A tracked descendant's file stamp changed before the directory deletion.</summary>
+	/// <summary>A tracked descendant's file stamp changed before the folder deletion.</summary>
 	ExternalFileConflict = 4,
 
 	/// <summary>The delete did not complete because of an unexpected error.</summary>
@@ -35,9 +35,9 @@ public enum DocumentFolderDeleteOutcome
 	Canceled = 6,
 }
 
-/// <summary>Contains the outcome of deleting a directory and its tracked documents.</summary>
-/// <param name="Outcome">The directory delete outcome.</param>
-/// <param name="FolderPath">The directory path supplied with the request.</param>
+/// <summary>Contains the outcome of deleting a folder and its tracked documents.</summary>
+/// <param name="Outcome">The folder delete outcome.</param>
+/// <param name="FolderPath">The folder path supplied with the request.</param>
 /// <param name="Snapshots">
 /// The current snapshots of the affected tracked descendants; for a successful delete, built from the state immediately
 /// before removal from tracking; empty when the path is invalid.

@@ -32,7 +32,7 @@ public static class FileUriConversion
 	/// are therefore escaped before the URI is parsed, which keeps path-to-URI-to-path round trips lossless.
 	/// A UNC path keeps its two leading separators as the URI authority, while drive-letter and rooted POSIX
 	/// paths are authority-less and carry exactly three slashes. Where a backslash is not a separator, as on Unix,
-	/// a backslash in a file name is escaped as <c>%5C</c> and never becomes a directory boundary.
+	/// a backslash in a file name is escaped as <c>%5C</c> and never becomes a folder boundary.
 	/// </remarks>
 	public static string FromPath(string filePath)
 	{

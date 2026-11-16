@@ -306,7 +306,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			// The probe lives in the temporary directory, which the system cleans.
+			// The probe lives in the temporary folder, which the system cleans.
 		}
 	}
 

@@ -8,13 +8,13 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// </summary>
 /// <remarks>
 /// The deletion policy is documented on <see cref="IDocumentFileSystem.DeleteAsync"/>.
-/// A delete validates the path kind, so a directory passed to a file delete,
-/// or a file passed to a directory delete, fails instead of succeeding silently. Permission failures are reported
+/// A delete validates the path kind, so a folder passed to a file delete,
+/// or a file passed to a folder delete, fails instead of succeeding silently. Permission failures are reported
 /// through the operation result where it can carry one and surface as <see cref="UnauthorizedAccessException"/>
 /// where it cannot. On Windows, a replace, a move or a file delete that fails with a sharing or lock violation,
 /// which leaves every file under its own name, runs again a bounded number of times after short delays.
-/// The operation's precondition is checked again before each retry. A directory delete is not retried,
-/// because a recursive delete that fails midway has already removed part of the tree.
+/// The operation's precondition is checked again before each retry. A folder delete is not retried, because a recursive
+/// delete that fails midway has already removed part of the tree.
 /// </remarks>
 public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 {
@@ -104,7 +104,7 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	/// <inheritdoc/>
 	/// <remarks>
 	/// A path that is absent after a matching stamp reports <see cref="FileDeleteOutcome.Deleted"/>
-	/// because the requested end state already holds; a path that exists as a directory reports
+	/// because the requested end state already holds; a path that exists as a folder reports
 	/// <see cref="FileDeleteOutcome.DeleteFailed"/> with <see cref="DocumentOperationFailureCodes.IsDirectory"/>.
 	/// </remarks>
 	public async Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default)

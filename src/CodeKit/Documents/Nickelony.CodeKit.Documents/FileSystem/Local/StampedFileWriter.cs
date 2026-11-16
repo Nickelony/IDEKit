@@ -147,7 +147,7 @@ internal sealed class StampedFileWriter
 			// A FileNotFoundException means the file the caller expected at the destination was removed between the stamp check and the
 			// publish; a write that expected the destination to be free instead has no free path once a file occupies it. Both are
 			// destination changes the host re-baselines against, so they are reported as an external conflict with the re-captured
-			// destination stamp. A missing destination directory is a genuine write failure - nothing was published and no tracked
+			// destination stamp. A missing destination folder is a genuine write failure - nothing was published and no tracked
 			// destination changed - so it keeps the WriteFailed code.
 			if (exception is FileNotFoundException || (!expectedStamp.Exists && observedOnDiskStamp is { Exists: true }))
 				return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
@@ -198,7 +198,7 @@ internal sealed class StampedFileWriter
 				return rejected;
 		}
 
-		// The destination is expected to be absent; a directory occupying the path cannot receive the temporary file, and the missing-file
+		// The destination is expected to be absent; a folder occupying the path cannot receive the temporary file, and the missing-file
 		// stamp shape does not distinguish it from a free path.
 		if (!expectedStamp.Exists && Directory.Exists(destinationPath))
 			return CreateDestinationDirectoryResult();
@@ -206,7 +206,7 @@ internal sealed class StampedFileWriter
 		return null;
 	}
 
-	// The shared expected-stamp decision: a directory where the caller expected no file is the deterministic destination-exists result, and
+	// The shared expected-stamp decision: a folder where the caller expected no file is the deterministic destination-exists result, and
 	// every other difference is an external conflict that carries the observed stamp. A null return means the destination still matches the
 	// expected stamp, so the write may publish.
 	private static FileReplacementResult? EvaluateExpectedStamp(FileStamp actualStamp, FileStamp expectedStamp)
@@ -235,7 +235,7 @@ internal sealed class StampedFileWriter
 			?? new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, actualStamp);
 	}
 
-	// The destination path is occupied by a directory where a missing file was expected: the temporary file cannot be moved onto it, and
+	// The destination path is occupied by a folder where a missing file was expected: the temporary file cannot be moved onto it, and
 	// the conflict is deterministic.
 	private static FileReplacementResult CreateDestinationDirectoryResult()
 	{
@@ -246,7 +246,7 @@ internal sealed class StampedFileWriter
 	}
 
 	// Resolves the result of a failed or partially applied replacement from the re-captured destination stamp, which is the only evidence
-	// available after the exception. A directory that occupies the expected free destination is a deterministic conflict; a destination that
+	// available after the exception. A folder that occupies the expected free destination is a deterministic conflict; a destination that
 	// appeared after the stamp check reported it missing is a deterministic conflict; an unchanged destination means the failed operation did
 	// not alter it; a destination that already carries the intended content means the replacement completed. Only a failed capture or an
 	// unrecognized state stays indeterminate.

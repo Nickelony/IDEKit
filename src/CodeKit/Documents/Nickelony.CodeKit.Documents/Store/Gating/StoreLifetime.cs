@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Owns the cancellation that every operation of a store observes until the store is disposed.</summary>
 /// <remarks>
-/// An operation that disposal waits for never links after <see cref="Dispose"/>. A directory operation
+/// An operation that disposal waits for never links after <see cref="Dispose"/>. A folder operation
 /// that is not yet admitted is not waited for, so it links through <see cref="CreateLinkedCancellationOrNull"/>
 /// and reports its canceled outcome when disposal already completed.
 /// </remarks>

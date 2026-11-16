@@ -183,8 +183,8 @@ internal sealed class OperationGate
 			_tracker.CompleteDestinationReservation(reservation);
 	}
 
-	/// <summary>Releases a directory operation's reservation and the opens that wait on it.</summary>
-	/// <param name="reservation">The reservation the directory operation held.</param>
+	/// <summary>Releases a folder operation's reservation and the opens that wait on it.</summary>
+	/// <param name="reservation">The reservation the folder operation held.</param>
 	internal void CompleteFolderOperation(FolderOperationReservation reservation)
 	{
 		lock (_syncRoot)

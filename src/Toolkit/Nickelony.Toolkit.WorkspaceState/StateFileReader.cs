@@ -40,7 +40,7 @@ internal static class StateFileReader
 		return new StateFileReadResult(await ReadIfPresentAsync(filePath, cancellationToken).ConfigureAwait(false), FromRecovery: false);
 	}
 
-	// Path.Exists is true for a file and for a directory, so only an absent path skips the open and a directory still reaches the open's
+	// Path.Exists is true for a file and for a folder, so only an absent path skips the open and a folder still reaches the open's
 	// failure. It only decides whether an open is worth attempting: a path that vanishes after the probe still ends in the open's own
 	// not-found handling, so the probe adds no race.
 	private static Task<WorkspaceStateReadResult<ReadOnlyMemory<byte>>> ReadIfPresentAsync(string filePath, CancellationToken cancellationToken)

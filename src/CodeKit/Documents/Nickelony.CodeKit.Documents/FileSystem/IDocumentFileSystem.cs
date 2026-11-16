@@ -20,7 +20,7 @@ public interface IDocumentFileSystem
 	/// <remarks>
 	/// An implementation returns
 	/// <see cref="FileReadResult.FromContent"/> for content it decoded or <see cref="FileReadResult.FromBytes"/>
-	/// for bytes the store decodes; missing files return <see cref="FileReadResult.Missing"/>, and a directory path
+	/// for bytes the store decodes; missing files return <see cref="FileReadResult.Missing"/>, and a folder path
 	/// must return <see cref="FileReadResult.Directory"/>.
 	/// </remarks>
 	Task<FileReadResult> ReadAsync(string path, CancellationToken cancellationToken = default);
@@ -30,7 +30,7 @@ public interface IDocumentFileSystem
 	/// <param name="cancellationToken">A token that can cancel the capture.</param>
 	/// <returns>
 	/// The current stamp, <see cref="FileStamp.Missing"/> when the file does not exist,
-	/// or <see cref="FileStamp.Directory"/> when the path exists as a directory instead of a file.
+	/// or <see cref="FileStamp.Directory"/> when the path exists as a folder instead of a file.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">The capture was canceled.</exception>
@@ -57,7 +57,7 @@ public interface IDocumentFileSystem
 	/// and removes that file on every path, so the caller supplies content, never a temporary path.
 	/// The default <see cref="LocalDocumentFileSystem"/> keeps the file only when it holds the only copy
 	/// of the new content, which the failure names, or when another process holds it open past the cleanup's retries.
-	/// The staging file is visible to a watcher on the destination directory; the default names it <c>.{guid}.tmp</c>,
+	/// The staging file is visible to a watcher on the destination folder; the default names it <c>.{guid}.tmp</c>,
 	/// which a host watcher ignores.
 	/// </remarks>
 	Task<FileReplacementResult> WriteFileAsync(
@@ -98,28 +98,28 @@ public interface IDocumentFileSystem
 		CancellationToken cancellationToken = default
 	);
 
-	/// <summary>Creates a directory and every missing directory above it.</summary>
-	/// <param name="path">The directory path to create.</param>
+	/// <summary>Creates a folder and every missing folder above it.</summary>
+	/// <param name="path">The folder path to create.</param>
 	/// <param name="cancellationToken">A token that can cancel the creation.</param>
 	/// <returns>
 	/// <see cref="FileDirectoryCreationOutcome.Created"/>, or <see cref="FileDirectoryCreationOutcome.AlreadyExists"/>
-	/// when the directory is present;
+	/// when the folder is present;
 	/// a path that exists as a file reports <see cref="FileDirectoryCreationOutcome.CreateFailed"/>
 	/// with <see cref="DocumentOperationFailureCodes.NotDirectory"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The store never calls it: a commit or a save-as into a missing directory fails with the write failure, so a host
-	/// provisions the directory through this member first when its file system is not the local disk.
+	/// The store never calls it: a commit or a save-as into a missing folder fails with the write failure, so a host
+	/// provisions the folder through this member first when its file system is not the local disk.
 	/// </remarks>
 	Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken = default);
 
-	/// <summary>Moves a directory without a source-stamp precondition.</summary>
-	/// <param name="sourcePath">The directory path to move.</param>
-	/// <param name="destinationPath">The destination directory path.</param>
+	/// <summary>Moves a folder without a source-stamp precondition.</summary>
+	/// <param name="sourcePath">The folder path to move.</param>
+	/// <param name="destinationPath">The destination folder path.</param>
 	/// <param name="identity">
 	/// The identity policy of the store that asks, which decides whether a destination that differs from the source
-	/// only by case names the same directory.
+	/// only by case names the same folder.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
@@ -142,7 +142,7 @@ public interface IDocumentFileSystem
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>
 	/// The deletion outcome; a path that is absent after a matching
-	/// stamp reports <see cref="FileDeleteOutcome.Deleted"/>, and a path that exists as a directory reports
+	/// stamp reports <see cref="FileDeleteOutcome.Deleted"/>, and a path that exists as a folder reports
 	/// <see cref="FileDeleteOutcome.DeleteFailed"/> with <see cref="DocumentOperationFailureCodes.IsDirectory"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
@@ -156,8 +156,8 @@ public interface IDocumentFileSystem
 	/// </remarks>
 	Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default);
 
-	/// <summary>Deletes a directory recursively.</summary>
-	/// <param name="path">The directory path to delete.</param>
+	/// <summary>Deletes a folder recursively.</summary>
+	/// <param name="path">The folder path to delete.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>
 	/// The deletion outcome; a path that is absent reports <see cref="FileDeleteOutcome.Deleted"/>,

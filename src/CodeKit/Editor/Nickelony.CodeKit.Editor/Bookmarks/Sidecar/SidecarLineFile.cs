@@ -54,7 +54,7 @@ internal static class SidecarLineFile
 
 		try
 		{
-			// Deleting a missing sidecar is a no-op, so no existence check is needed; a directory at
+			// Deleting a missing sidecar is a no-op, so no existence check is needed; a folder at
 			// the sidecar path fails and is reported as a failed operation, matching the write path.
 			fileSystem.Delete(sidecarPath);
 			return true;
@@ -106,8 +106,8 @@ internal static class SidecarLineFile
 	/// </summary>
 	/// <returns>
 	/// <see langword="true"/> when the sidecar was read or does not exist as a file;
-	/// <see langword="false"/> when the file path is blank or unusable, a directory occupies the sidecar path,
-	/// or the file operation failed.
+	/// <see langword="false"/> when the file path is blank or unusable, a folder occupies the sidecar path, or the file
+	/// operation failed.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="sidecarExtension"/> does not form a usable file extension.
@@ -267,7 +267,7 @@ internal static class SidecarLineFile
 
 	/// <summary>Builds the sidecar path by appending the normalized extension to the document path.</summary>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is blank or ends in a directory separator (so it names a directory),
+	/// <paramref name="filePath"/> is blank or ends in a directory separator (so it names a folder),
 	/// or <paramref name="sidecarExtension"/> does not form a usable file extension.
 	/// </exception>
 	/// <remarks>

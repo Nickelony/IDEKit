@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <remarks>
 /// Consumers that only inspect document state can depend on this interface
 /// instead of the full <see cref="IDocumentStore"/>. Snapshot lookups are point-in-time and do not wait
-/// for in-flight operations. A <see langword="null"/> URI, and a blank or unnormalizable directory path,
-/// is invalid input, which a lookup reports as not tracked instead of throwing.
+/// for in-flight operations. A <see langword="null"/> URI, and a blank or unnormalizable folder path, is invalid input,
+/// which a lookup reports as not tracked instead of throwing.
 /// </remarks>
 public interface IDocumentReader
 {
@@ -19,7 +19,7 @@ public interface IDocumentReader
 	/// </remarks>
 	DocumentStoreOptions Options { get; }
 
-	/// <summary>The snapshots of every tracked document, whatever its directory or volume.</summary>
+	/// <summary>The snapshots of every tracked document, whatever its folder or volume.</summary>
 	/// <returns>The tracked snapshots ordered by URI under the identity policy; otherwise, an empty list.</returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
@@ -29,18 +29,17 @@ public interface IDocumentReader
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> GetSnapshots();
 
-	/// <summary>The tracked document snapshots at or below a directory.</summary>
+	/// <summary>The tracked document snapshots at or below a folder.</summary>
 	/// <param name="folderPath">
-	/// The directory path to inspect; a <see langword="null"/>, blank, or unnormalizable path returns an empty list.
+	/// The folder path to inspect; a <see langword="null"/>, blank, or unnormalizable path returns an empty list.
 	/// </param>
 	/// <returns>
-	/// The tracked snapshots at or below the directory ordered by URI
-	/// under the identity policy; otherwise, an empty list.
+	/// The tracked snapshots at or below the folder ordered by URI under the identity policy; otherwise, an empty list.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// A document tracked at the exact directory path is included, matching the subtree operations: a directory rename
-	/// or delete reaches it too. A document that has no file, such as an untitled one, lies under no directory.
+	/// A document tracked at the exact folder path is included, matching the subtree operations: a folder rename
+	/// or delete reaches it too. A document that has no file, such as an untitled one, lies under no folder.
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath);
 

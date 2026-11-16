@@ -3,10 +3,10 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Deletes a local file under its expected stamp, or a directory recursively.</summary>
+/// <summary>Deletes a local file under its expected stamp, or a folder recursively.</summary>
 /// <remarks>
 /// A path that is absent after a matching stamp counts as deleted, because the requested end state already holds.
-/// A directory passed to a file delete and a file passed to a directory delete fail instead of succeeding silently.
+/// A folder passed to a file delete and a file passed to a folder delete fail instead of succeeding silently.
 /// </remarks>
 internal sealed class FileDeleter
 {
@@ -60,7 +60,7 @@ internal sealed class FileDeleter
 		}
 	}
 
-	// Checks a file delete before it runs, and again before each retry: the path must not be a directory, and the
+	// Checks a file delete before it runs, and again before each retry: the path must not be a folder, and the
 	// file must still match its expected stamp. A retry reads the hash only when the metadata changed, for the
 	// reason the move check gives. A null return means the delete may run.
 	private static async Task<FileDeleteResult?> CheckFileDeletePreconditionsAsync(
@@ -70,8 +70,8 @@ internal sealed class FileDeleter
 		CancellationToken cancellationToken
 	)
 	{
-		// A directory is not a file that is already absent: reporting it as deleted would claim a
-		// completed delete while the directory still occupies the path.
+		// A folder is not a file that is already absent: reporting it as deleted would claim a
+		// completed delete while the folder still occupies the path.
 		if (Directory.Exists(path))
 		{
 			return new FileDeleteResult(
@@ -97,7 +97,7 @@ internal sealed class FileDeleter
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			// A file is not a directory that is already absent: reporting it as deleted would claim a
+			// A file is not a folder that is already absent: reporting it as deleted would claim a
 			// completed delete while the file still occupies the path.
 			if (File.Exists(path))
 			{

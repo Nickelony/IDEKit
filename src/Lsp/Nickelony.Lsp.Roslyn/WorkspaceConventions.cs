@@ -25,7 +25,7 @@ internal static class WorkspaceConventions
 
 	/// <summary>The build inputs that affect how the Roslyn language server discovers and loads projects.</summary>
 	/// <remarks>
-	/// They are watched recursively because a solution or build-properties file can live in any directory
+	/// They are watched recursively because a solution or build-properties file can live in any folder
 	/// of the workspace tree, and the server reloads the affected projects when one changes.
 	/// </remarks>
 	private static readonly FileWatchSpecification[] s_buildWatchSpecifications =

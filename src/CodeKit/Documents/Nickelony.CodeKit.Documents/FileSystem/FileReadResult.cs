@@ -28,7 +28,7 @@ public sealed class FileReadResult
 	public static FileReadResult Missing { get; } =
 		new(content: string.Empty, fileFormat: default, onDiskStamp: FileStamp.Missing, rawBytes: null, isDirectory: false);
 
-	/// <summary>The result of a read of a path that exists as a directory instead of a file.</summary>
+	/// <summary>The result of a read of a path that exists as a folder instead of a file.</summary>
 	/// <remarks>
 	/// The result carries the missing-file stamp so a caller can reject the path instead of treating
 	/// it as a missing file, and sets <see cref="IsDirectory"/> so it can distinguish the two.
@@ -54,7 +54,7 @@ public sealed class FileReadResult
 
 	/// <summary>
 	/// The decoded content, or an empty string when the content was not decoded (a raw-bytes, missing,
-	/// or directory result).
+	/// or folder result).
 	/// </summary>
 	/// <remarks>
 	/// A caller obtains the text through <see cref="ResolveContent"/> so it does not miss <see cref="RawBytes"/>.

@@ -590,8 +590,8 @@ if (step is { Target: { } target } && await ShowAsync(target))
 - **Documents are keyed by `DocumentUri`.** An untitled document has places like a file. The
   `DocumentIdentityPolicy` of `NavigationHistoryOptions` decides which spellings are one document, so a
   case-sensitive volume keeps `File.lua` and `file.lua` apart. `HandleDocumentRenamed` covers a rename, a move
-  and a save as of an untitled document, `HandleFolder` moves the places below a directory, and
-  `HandleDocumentDeleted` and `HandleFolder` drop only the places of what is gone.
+  and a save as of an untitled document, `HandleFolderRenamed` moves the places below a folder, and
+  `HandleDocumentDeleted` and `HandleFolderDeleted` drop only the places of what is gone.
 - **Each list is bounded.** The back list, the forward list and the list of edit places keep `MaxPlaceCount`
   places (50 by default) each, and the oldest place leaves first.
 - **The last edit location has a list of its own.** `RecordEdit` takes the caret after an edit; an edit within
@@ -754,7 +754,7 @@ foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The n
   line, and the target is an `OutputFileTarget` or an `OutputWebTarget` with an `http` or `https` address.
 - **A file has a place when the output names one.** The scanner reads `File.cs(12,5)`, `File.cs(12)` and the range
   forms that MSBuild prints, a .NET stack frame `in /path/File.cs:line 12`, and `path:line` or `path:line:column` as a
-  compiler, a linter or an interpreter prints it. A path alone is a link too, when it is rooted or when it holds a directory
+  compiler, a linter or an interpreter prints it. A path alone is a link too, when it is rooted or when it holds a folder
   separator and a file extension. `OutputFileTarget.Position` is zero-based, though the tool printed it one-based, and
   is `null` when the output names no line.
 - **A path is a link only to a file that exists.** A rooted path is tried as written, and a relative one below each of

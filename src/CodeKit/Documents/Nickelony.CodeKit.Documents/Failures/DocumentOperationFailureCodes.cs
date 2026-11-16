@@ -19,10 +19,10 @@ public static class DocumentOperationFailureCodes
 	/// <summary>The document could not be read from disk during a reload or conflict resolution.</summary>
 	public const string ReadFailed = "ReadFailed";
 
-	/// <summary>A path exists as a directory where the operation requires a file.</summary>
+	/// <summary>A path exists as a folder where the operation requires a file.</summary>
 	public const string IsDirectory = "IsDirectory";
 
-	/// <summary>A path exists as a file where the operation requires a directory.</summary>
+	/// <summary>A path exists as a file where the operation requires a folder.</summary>
 	public const string NotDirectory = "NotDirectory";
 
 	/// <summary>The disk file changed in a way that conflicts with the caller's expectation.</summary>
@@ -54,12 +54,12 @@ public static class DocumentOperationFailureCodes
 	public const string DeleteFailed = "DeleteFailed";
 
 	/// <summary>
-	/// A directory could not be created for a reason other than a permission failure or a file at the path.
+	/// A folder could not be created for a reason other than a permission failure or a file at the path.
 	/// </summary>
 	public const string CreateDirectoryFailed = "CreateDirectoryFailed";
 
 	/// <summary>
-	/// A file or directory could not be accessed because of a permission failure, reported by the read, write, move,
+	/// A file or folder could not be accessed because of a permission failure, reported by the read, write, move,
 	/// and delete paths in place of the generic failure code.
 	/// </summary>
 	public const string AccessDenied = "AccessDenied";
@@ -121,7 +121,7 @@ public static class DocumentOperationFailureCodes
 		};
 	}
 
-	// A faulted directory operation reports an UnauthorizedAccessException as AccessDenied, like the
+	// A faulted folder operation reports an UnauthorizedAccessException as AccessDenied, like the
 	// read paths; any other exception keeps the operation's own failure code.
 	internal static string ClassifyFolderOperationFailure(Exception exception, string operationCode) =>
 		exception is UnauthorizedAccessException ? DocumentOperationFailureCodes.AccessDenied : operationCode;

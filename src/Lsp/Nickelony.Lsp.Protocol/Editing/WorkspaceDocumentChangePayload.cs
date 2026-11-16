@@ -127,8 +127,7 @@ public sealed record WorkspaceDocumentChangePayload
 /// the flag.
 /// </param>
 /// <param name="Recursive">
-/// Whether a delete operation should recurse into directories, or <see langword="null"/> when the server omitted
-/// the flag.
+/// Whether a delete operation should recurse into folders, or <see langword="null"/> when the server omitted the flag.
 /// </param>
 public readonly record struct WorkspaceResourceOperationOptionsPayload(
 	[property: JsonPropertyName("overwrite")] [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Overwrite = null,

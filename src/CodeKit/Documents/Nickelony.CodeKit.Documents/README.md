@@ -21,14 +21,14 @@ dotnet add package Nickelony.CodeKit.Documents --prerelease
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 
-string documentDirectory = Path.Combine(Path.GetTempPath(), "document-store", "documents");
-string documentPath = Path.Combine(documentDirectory, "notes.txt");
+string documentFolder = Path.Combine(Path.GetTempPath(), "document-store", "documents");
+string documentPath = Path.Combine(documentFolder, "notes.txt");
 
 IDocumentFileSystem fileSystem = new LocalDocumentFileSystem();
 
 // A commit writes a temporary file next to the target before replacing it, so the destination
-// directory must exist before the first write.
-await fileSystem.CreateDirectoryAsync(documentDirectory);
+// folder must exist before the first write.
+await fileSystem.CreateDirectoryAsync(documentFolder);
 
 await using var store = new DocumentStore(fileSystem);
 

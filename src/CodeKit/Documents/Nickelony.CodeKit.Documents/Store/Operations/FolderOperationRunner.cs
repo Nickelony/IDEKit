@@ -5,17 +5,17 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Runs a directory rename or a recursive delete over every tracked document under a directory.</summary>
+/// <summary>Runs a folder rename or a recursive delete over every tracked document under a folder.</summary>
 /// <remarks>
 /// <para>
-/// An operation publishes its directory reservation before it validates anything, so an open for a path in the subtree
+/// An operation publishes its folder reservation before it validates anything, so an open for a path in the subtree
 /// waits and a file rename into the subtree reports a busy destination from then on. It acquires the disk
 /// gate of every tracked descendant without waiting, registers as one admitted operation
 /// that holds them, and checks each descendant's stamp before the file system moves or deletes the tree.
 /// </para>
 /// <para>
 /// Every exit releases what the operation published, in the order the gates require: the plan's own reservations,
-/// then the operation and its gates, then the directory reservation. A release that throws does not skip the ones
+/// then the operation and its gates, then the folder reservation. A release that throws does not skip the ones
 /// after it.
 /// </para>
 /// </remarks>
@@ -37,9 +37,9 @@ internal sealed class FolderOperationRunner
 	/// <param name="testHooks">The hooks a test uses to hold the operation at its interleaving points.</param>
 	/// <param name="options">
 	/// The document store options whose identity policy decides whether two URIs name one document, and which paths lie
-	/// under a directory.
+	/// under a folder.
 	/// </param>
-	/// <param name="fileSystem">The file system that moves and deletes the directory.</param>
+	/// <param name="fileSystem">The file system that moves and deletes the folder.</param>
 	/// <param name="io">The file work that scans the descendant stamps and resolves the moved stamps.</param>
 	/// <param name="lifetime">The store lifetime, which an operation observes besides the caller's token.</param>
 	internal FolderOperationRunner(
@@ -64,14 +64,14 @@ internal sealed class FolderOperationRunner
 		_lifetime = lifetime;
 	}
 
-	/// <summary>Renames a directory and rebases every tracked document under it.</summary>
+	/// <summary>Renames a folder and rebases every tracked document under it.</summary>
 	/// <param name="request">The rename request.</param>
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>
 	/// <returns>The outcome and the snapshots of the affected documents.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal async Task<DocumentFolderRenameResult> RenameAsync(DocumentFolderRenameRequest request, CancellationToken cancellationToken)
 	{
-		// Only unnormalizable paths are invalid. A destination that normalizes to the source directory
+		// Only unnormalizable paths are invalid. A destination that normalizes to the source folder
 		// is a no-op that reports NoChange, compared on the normalized paths so equivalent spellings -
 		// a trailing separator or a "." segment - are covered. A case-only difference is a real rename
 		// handed to the file system, which completes it on a case-insensitive target via an intermediate rename.
@@ -83,9 +83,9 @@ internal sealed class FolderOperationRunner
 			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.InvalidPath, []);
 		}
 
-		// A destination that normalizes to the source directory is already at the requested location.
+		// A destination that normalizes to the source folder is already at the requested location.
 		// The result mirrors the file rename NoChange outcome and carries the current snapshots; it
-		// needs no directory reservation because nothing moves.
+		// needs no folder reservation because nothing moves.
 		lock (_syncRoot)
 		{
 			_operationGate.ThrowIfStopping();
@@ -167,7 +167,7 @@ internal sealed class FolderOperationRunner
 
 		// The move relocates the whole subtree, so the destination is scoped as a subtree, not
 		// per rebased document: any tracked document outside the moving set at or below the destination
-		// directory is a collision.
+		// folder is a collision.
 		HashSet<LogicalDocument> movingDocuments = [.. documents];
 
 		foreach (LogicalDocument tracked in _tracker.Documents)
@@ -182,10 +182,10 @@ internal sealed class FolderOperationRunner
 			}
 		}
 
-		// Another rename or recursive delete that covers the destination directory, or a rebased
+		// Another rename or recursive delete that covers the destination folder, or a rebased
 		// path, collected its subtree before this rename reserved anything, so both operations
 		// would run against the same subtree. Only this rename's own reservation is excluded: it
-		// covers the destination when the destination lies inside the source directory.
+		// covers the destination when the destination lies inside the source folder.
 		if (_tracker.FindFolderOperationUnder(destinationFolderId, except: ownOperation) is not null)
 			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 
@@ -197,7 +197,7 @@ internal sealed class FolderOperationRunner
 		foreach (DocumentUri destinationUri in destinationUris)
 		{
 			// A reserved destination, and an open that already holds a reservation for a destination descendant, would add a document while the
-			// directory move runs; the reservations created below exclude later opens.
+			// folder move runs; the reservations created below exclude later opens.
 			if (_tracker.IsDestinationUnavailable(destinationUri, except: ownOperation))
 				return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 		}
@@ -270,7 +270,7 @@ internal sealed class FolderOperationRunner
 		};
 	}
 
-	// Computes the rebase targets for a directory rename in document order. The runner validates, sets
+	// Computes the rebase targets for a folder rename in document order. The runner validates, sets
 	// up reservations, and executes with the same document list, so each step computes the targets from
 	// its own list instead of sharing a mutated capture; the computation is pure, so a repeated
 	// validation produces the same list instead of accumulating duplicates.
@@ -284,8 +284,8 @@ internal sealed class FolderOperationRunner
 		return destinationUris;
 	}
 
-	// Moves the path of a collected document from the source directory onto the destination. The collection used the same containment, by the case
-	// rule of the volume that holds each document, so a path outside the source directory is a bug of the caller.
+	// Moves the path of a collected document from the source folder onto the destination. The collection used the same containment, by the case
+	// rule of the volume that holds each document, so a path outside the source folder is a bug of the caller.
 	private string Rebase(string documentPath, string sourceFolderId, string destinationFolder)
 	{
 		if (!_comparer.TryGetRelativePath(documentPath, sourceFolderId, out string relativePath))
@@ -294,7 +294,7 @@ internal sealed class FolderOperationRunner
 		return Path.Combine(destinationFolder, relativePath);
 	}
 
-	/// <summary>Deletes a directory recursively and stops tracking every document under it.</summary>
+	/// <summary>Deletes a folder recursively and stops tracking every document under it.</summary>
 	/// <param name="request">The delete request.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The outcome and the snapshots of the removed documents.</returns>
@@ -411,7 +411,7 @@ internal sealed class FolderOperationRunner
 		};
 	}
 
-	// Owns the reservation/gate/registration skeleton shared by the directory rename and delete
+	// Owns the reservation/gate/registration skeleton shared by the folder rename and delete
 	// operations. Each stop reason (cancellation, disposal, a held gate, a changed descendant, a
 	// faulted step) maps through the plan, so no operation-specific result shape appears here.
 	private async Task<TResult> RunAsync<TResult>(
@@ -464,14 +464,14 @@ internal sealed class FolderOperationRunner
 			{
 				// Disposal cancels the lifetime token while this operation waits above; the documents
 				// are already released in that case, so the operation reports Canceled instead of
-				// moving or deleting a directory the store has stopped tracking.
+				// moving or deleting a folder the store has stopped tracking.
 				if (_operationGate.IsStopping)
 					return plan.CreateAbortResult(documents, AbortReason.Disposed, null, null);
 
-				// The operation applies to the whole directory on disk, so every tracked document in the
+				// The operation applies to the whole folder on disk, so every tracked document in the
 				// subtree is validated against its tracked stamp and, for a move, rebound onto the destination.
 				// The subtree is collected in URI order so failure and snapshot order stay deterministic; the
-				// directory reservation and drained subtree reservations prove no document can appear meanwhile.
+				// folder reservation and drained subtree reservations prove no document can appear meanwhile.
 				List<LogicalDocument> trackedDescendants = _tracker.CollectDescendants(folderId);
 
 				foreach (LogicalDocument trackedDocument in trackedDescendants)
@@ -534,7 +534,7 @@ internal sealed class FolderOperationRunner
 		}
 		finally
 		{
-			// Each release runs even when an earlier one throws, because an operation registration or a directory reservation that stays
+			// Each release runs even when an earlier one throws, because an operation registration or a folder reservation that stays
 			// published would make a later open wait for the subtree and a later disposal wait for the operation forever.
 			try
 			{
@@ -555,7 +555,7 @@ internal sealed class FolderOperationRunner
 		}
 	}
 
-	// The operation-specific steps of one directory operation, supplied to the shared runner. The
+	// The operation-specific steps of one folder operation, supplied to the shared runner. The
 	// runner owns the reservation/gate/registration skeleton; the plan owns only what differs between
 	// a rename and a delete.
 	private sealed class Plan<TResult>
@@ -565,8 +565,8 @@ internal sealed class FolderOperationRunner
 		/// Validates the captured descendants under the state lock and before the disk gates are taken.
 		/// </summary>
 		/// <remarks>
-		/// Receives the operation's own directory reservation, which a check
-		/// against the other active directory operations excludes. Returns the result that stops the operation,
+		/// Receives the operation's own folder reservation, which a check
+		/// against the other active folder operations excludes. Returns the result that stops the operation,
 		/// or <see langword="null"/> to proceed.
 		/// </remarks>
 		internal required Func<List<LogicalDocument>, FolderOperationReservation, TResult?> Validate { get; init; }
@@ -592,7 +592,7 @@ internal sealed class FolderOperationRunner
 		internal Action? ReleaseReservations { get; init; }
 	}
 
-	// A shared stop reason the directory runner maps through the operation's own result shape.
+	// A shared stop reason the folder runner maps through the operation's own result shape.
 	private enum AbortReason
 	{
 		Disposed,
@@ -646,9 +646,9 @@ internal sealed class FolderOperationRunner
 					return refused;
 			}
 
-			// The normalized directory ids are handed to the file system, so a case-sensitive file
+			// The normalized folder ids are handed to the file system, so a case-sensitive file
 			// system is not at the mercy of the caller's display spelling; this batch move passes both
-			// normalized directory ids, and a single rename moves to its normalized destination id the
+			// normalized folder ids, and a single rename moves to its normalized destination id the
 			// same way. The result and the rebased snapshots still echo the caller-supplied paths.
 			FileMoveResult move;
 
@@ -665,7 +665,7 @@ internal sealed class FolderOperationRunner
 			}
 			catch when (replaced is not null)
 			{
-				// A move that throws and a put-back that fails leave the replaced directory aside, which the result has to name.
+				// A move that throws and a put-back that fails leave the replaced folder aside, which the result has to name.
 				DocumentOperationFailure? putBackFailure = await replaced.RestoreAsync().ConfigureAwait(false);
 
 				if (putBackFailure is null)
@@ -709,7 +709,7 @@ internal sealed class FolderOperationRunner
 
 		lock (_syncRoot)
 		{
-			// The captured batch is complete: the directory reservation blocked new loads and writes
+			// The captured batch is complete: the folder reservation blocked new loads and writes
 			// inside the subtree for the whole operation, and in-flight subtree reservations were
 			// drained before the physical move. The rebased set is prepared before tracking is
 			// touched, so the identity update cannot fail midway and leave a partial rebase.
@@ -742,10 +742,10 @@ internal sealed class FolderOperationRunner
 		}
 	}
 
-	// Sets the directory at the destination of a replacing rename aside, once the source proved to be a directory. A rename that only
-	// changes the case of the directory replaces nothing, a destination that holds no directory is left to the move, and one that
+	// Sets the folder at the destination of a replacing rename aside, once the source proved to be a folder. A rename that only
+	// changes the case of the folder replaces nothing, a destination that holds no folder is left to the move, and one that
 	// contains the source or lies inside it is refused, because replacing it would take the source with it. Returns the result that
-	// stops the rename, or the aside directory the move has to settle; both are null when nothing stands in the way.
+	// stops the rename, or the aside folder the move has to settle; both are null when nothing stands in the way.
 	private async Task<(DocumentFolderRenameResult? Refused, ReplacedItem? Replaced)> SetDestinationAsideAsync(
 		DocumentFolderRenameRequest request,
 		List<LogicalDocument> documents,
@@ -757,7 +757,7 @@ internal sealed class FolderOperationRunner
 		if (_comparer.Equals(DocumentUri.FromLocalPath(sourceFolderId), DocumentUri.FromLocalPath(destinationFolderId)))
 			return (null, null);
 
-		// A source that is no directory is refused before the destination is touched, as the move would refuse it.
+		// A source that is no folder is refused before the destination is touched, as the move would refuse it.
 		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(sourceFolderId, cancellationToken).ConfigureAwait(false);
 
 		if (!sourceStamp.IsDirectory)
@@ -816,7 +816,7 @@ internal sealed class FolderOperationRunner
 		return (refused, null);
 	}
 
-	// Whether nothing exists at the path, neither a file nor a directory.
+	// Whether nothing exists at the path, neither a file nor a folder.
 	private async Task<bool> IsMissingAsync(string path, CancellationToken cancellationToken)
 	{
 		FileStamp stamp = await _fileSystem.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
@@ -830,7 +830,7 @@ internal sealed class FolderOperationRunner
 		CancellationTokenSource linkedCancellation
 	)
 	{
-		// The normalized directory id is handed to the file system, matching the file delete path.
+		// The normalized folder id is handed to the file system, matching the file delete path.
 		FileDeleteResult deletion = await _fileSystem.DeleteDirectoryAsync(folderId, linkedCancellation.Token).ConfigureAwait(false);
 
 		if (deletion.Outcome != FileDeleteOutcome.Deleted)
@@ -845,8 +845,8 @@ internal sealed class FolderOperationRunner
 
 		lock (_syncRoot)
 		{
-			// The captured batch is complete: the directory reservation blocked new loads and writes
-			// inside the directory for the whole operation, and in-flight subtree reservations were
+			// The captured batch is complete: the folder reservation blocked new loads and writes
+			// inside the folder for the whole operation, and in-flight subtree reservations were
 			// drained before the physical delete.
 			foreach (LogicalDocument document in documents)
 				_tracker.RemoveDocument(document.DocumentUri);
@@ -868,7 +868,7 @@ internal sealed class FolderOperationRunner
 	}
 
 	// Acquires every document's disk gate without waiting. On failure the caller releases the gates
-	// recorded so far; both directory operations share the acquire-and-roll-back shape.
+	// recorded so far; both folder operations share the acquire-and-roll-back shape.
 	private static bool TryAcquireGates(List<LogicalDocument> documents, List<SemaphoreSlim> acquiredGates)
 	{
 		foreach (LogicalDocument document in documents)

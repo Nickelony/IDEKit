@@ -7,8 +7,8 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// A glob selects files by a path, and the watching engine selects them by a file-name
-/// pattern below a folder, so the plan over-approximates: the folder is the glob's leading literal directories
-/// below its base, the pattern is the glob's last segment, and the watch recurses whenever the glob holds a directory
+/// pattern below a folder, so the plan over-approximates: the folder is the glob's leading literal folders
+/// below its base, the pattern is the glob's last segment, and the watch recurses whenever the glob holds a folder
 /// segment after the folder. <see cref="RegisteredFileWatcherFilter"/> still decides which of the watched changes reach
 /// the server.
 /// </para>

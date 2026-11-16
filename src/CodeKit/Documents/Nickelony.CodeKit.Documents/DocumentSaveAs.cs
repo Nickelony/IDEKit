@@ -45,7 +45,7 @@ public enum DocumentSaveAsOutcome
 
 	/// <summary>
 	/// The destination path is reserved by another operation: a file move or save-as destination reservation,
-	/// or a directory whose rename or recursive delete is in flight.
+	/// or a folder whose rename or recursive delete is in flight.
 	/// </summary>
 	DestinationBusy = 9,
 

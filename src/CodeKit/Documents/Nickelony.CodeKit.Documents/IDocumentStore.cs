@@ -34,9 +34,9 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// of the document while the supplied path is retained as <see cref="DocumentSnapshot.DisplayName"/>,
 	/// and only a fully qualified path is accepted: a relative path would bind
 	/// document identity to the process current directory. The open waits for any in-flight operation that covers
-	/// the path - a delete, a directory rename or recursive delete, a destination reservation, or an earlier open -
+	/// the path - a delete, a folder rename or recursive delete, a destination reservation, or an earlier open -
 	/// and then re-evaluates it. A missing path uses <see cref="DocumentOpenOptions.NewFileFormat"/>,
-	/// a directory is rejected with <see cref="DocumentOpenOutcome.IsDirectory"/>, and a started call that observes
+	/// a folder is rejected with <see cref="DocumentOpenOutcome.IsDirectory"/>, and a started call that observes
 	/// the store's disposal reports <see cref="DocumentOpenOutcome.Canceled"/>.
 	/// </remarks>
 	Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions? options = null, CancellationToken cancellationToken = default);
@@ -99,7 +99,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// that asks for an encoding reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>. A clean document
 	/// adopts a changed stamp as <see cref="DocumentReloadOutcome.Reloaded"/>. A clean document whose file is missing
 	/// keeps its text and records the missing stamp, which reports <see cref="DocumentReloadOutcome.FileMissing"/>;
-	/// a directory fails with <see cref="DocumentReloadOutcome.ReadFailed"/>. A reload and every other file
+	/// a folder fails with <see cref="DocumentReloadOutcome.ReadFailed"/>. A reload and every other file
 	/// operation on the document, a delete included, exclude one another: the one that arrives
 	/// second reports <see cref="DocumentReloadOutcome.OperationInProgress"/>. A file whose bytes
 	/// no candidate encoding decodes fails the reload with <see cref="DocumentReloadOutcome.ReadFailed"/>
@@ -200,7 +200,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// The logical document key is preserved; attached-view synchronization belongs to the view layer above the store.
 	/// A rename whose expected source stamp is missing retargets the document identity without a file-system
 	/// move and keeps the missing stamp, so a not-yet-written document can be renamed and later saved at the new path.
-	/// The source is re-checked first: a file - or a directory - that appeared since the caller's snapshot
+	/// The source is re-checked first: a file - or a folder - that appeared since the caller's snapshot
 	/// reports <see cref="DocumentRenameOutcome.ExternalFileConflict"/>.
 	/// </remarks>
 	Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken = default);
@@ -244,27 +244,27 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	Task<DocumentDeleteResult> DeleteAsync(DocumentDeleteRequest request, CancellationToken cancellationToken = default);
 
 	/// <summary>
-	/// Renames a directory: moves it and updates the document identities of the tracked documents below it.
+	/// Renames a folder: moves it and updates the document identities of the tracked documents below it.
 	/// </summary>
-	/// <param name="request">The directory-rename request.</param>
+	/// <param name="request">The folder-rename request.</param>
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>
 	/// <returns>The rename outcome with the current snapshots of the tracked descendants.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// Every tracked descendant is validated against the tracked stamp before the move
-	/// and rebased onto the destination afterwards. When the source directory does not exist and every tracked
+	/// and rebased onto the destination afterwards. When the source folder does not exist and every tracked
 	/// descendant is unsaved, the documents are retargeted without a move, as a file rename of an unsaved document
 	/// is, and anything at the destination reports <see cref="DocumentFolderRenameOutcome.DestinationExists"/>.
 	/// While the move runs, the source and destination subtrees are reserved,
 	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#directory-operations">document store guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#folder-operations">document store guide</see>
 	/// describes.
 	/// </remarks>
 	Task<DocumentFolderRenameResult> RenameFolderAsync(DocumentFolderRenameRequest request, CancellationToken cancellationToken = default);
 
-	/// <summary>Recursively deletes a directory and removes the tracked documents below it after success.</summary>
-	/// <param name="request">The directory-delete request.</param>
+	/// <summary>Recursively deletes a folder and removes the tracked documents below it after success.</summary>
+	/// <param name="request">The folder-delete request.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The delete outcome with the snapshots of the removed tracked descendants.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
@@ -272,9 +272,9 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <remarks>
 	/// Every tracked
 	/// descendant is validated before deletion and removed from tracking after success. Deletion uses the supplied
-	/// file system (see <see cref="IDocumentFileSystem"/>). While the delete runs, the directory subtree is reserved,
+	/// file system (see <see cref="IDocumentFileSystem"/>). While the delete runs, the folder subtree is reserved,
 	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#directory-operations">document store guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#folder-operations">document store guide</see>
 	/// describes.
 	/// </remarks>
 	Task<DocumentFolderDeleteResult> DeleteFolderAsync(DocumentFolderDeleteRequest request, CancellationToken cancellationToken = default);

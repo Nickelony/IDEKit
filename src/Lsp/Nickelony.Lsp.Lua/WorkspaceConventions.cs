@@ -28,8 +28,8 @@ internal static class WorkspaceConventions
 	/// <summary>The file names whose change refreshes the language-server settings.</summary>
 	/// <remarks>
 	/// Only the <c>.json</c> and <c>.jsonc</c> extensions are named, so a sidecar such as <c>.luarc.json.bak</c>
-	/// or an editor backup like <c>.luarc.json~</c> does not trigger a settings refresh. The provider compares a name
-	/// under the file case rule of its document identity and accepts it in any directory, while the root-only watch
+	/// or an editor backup like <c>.luarc.json~</c> does not trigger a settings refresh. The provider compares
+	/// a name under the file case rule of its document identity and accepts it in any folder, while the root-only watch
 	/// specification decides which paths reach it.
 	/// </remarks>
 	internal static IReadOnlyList<string> ConfigurationFileNames { get; } = [ConfigurationFilePrefix + "json", ConfigurationFilePrefix + "jsonc"];

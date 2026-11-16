@@ -180,7 +180,7 @@ The publish delay decides when typed text reaches the store:
 #### Merging another writer's change
 
 A view that holds pending edits moves onto text that another writer changed in two cases: the store rejects its
-publication as stale, or a rename, a save-as or a directory rename hands it a snapshot whose text changed
+publication as stale, or a rename, a save-as or a folder rename hands it a snapshot whose text changed
 meanwhile. The view then merges the two changes by line hunks against the text it last synchronized, and a line
 terminator counts as part of its line:
 
@@ -232,7 +232,7 @@ is created. These sealed results cover the operations:
 - **`DocumentViewCoordinatorDocumentResult<TStoreResult>`** is the result of a host replacement, release, commit,
   reload, conflict resolution and delete, which views can block. A blocked result carries the current snapshot as
   `BlockedSnapshot`.
-- **`DocumentViewCoordinatorFolderResult<TStoreResult>`** is the result of a directory rename and a directory
+- **`DocumentViewCoordinatorFolderResult<TStoreResult>`** is the result of a folder rename and a folder
   delete. A blocked result carries the source snapshots as `BlockedSnapshots`.
 - **`DocumentViewCoordinatorUnblockedResult<TStoreResult>`** is the result of a discard, a rename and a save-as,
   which views never block, so its `StoreResult` is never `null`.
@@ -320,7 +320,7 @@ Operations that destroy the document behind a view consult attached view state f
   dispatcher runs the views' own thread, typing cannot land between the check and the replacement.
 - Once the store changed the document, a host replacement returns its result even when the dispatcher faults
   afterwards, and it reports the views it could not refresh as `Unsynchronized`.
-- Delete and delete-directory report `Blocked` while a view has pending edits, a conflict, or an unsynchronized
+- Delete and delete-folder report `Blocked` while a view has pending edits, a conflict, or an unsynchronized
   failure.
 - A release reports `Blocked` while any view is attached to the document instance, whatever the view's state,
   because the view shows the document that the store would stop tracking.
@@ -331,10 +331,10 @@ Operations that destroy the document behind a view consult attached view state f
 - The recovery operations - commit, reload, and conflict resolution - block only on pending edits and conflicts
   and deliberately ignore a prior synchronization failure, so they can be retried and their post-operation refresh
   retries the failed synchronization.
-- Operations that only change the document identity or path - rename, save-as, and directory rename -
+- Operations that only change the document identity or path - rename, save-as, and folder rename -
   never block on view state. They cannot lose view edits, and the identity change is acknowledged
   afterwards; a view update failure is reported as `Unsynchronized`.
-- A directory rename still reports `Blocked` when a view rejects its delete lease (see
+- A folder rename still reports `Blocked` when a view rejects its delete lease (see
   [delete leases](#delete-leases)).
 
 The post-operation report covers view state, not only failures: a view that has pending edits or a conflict when
@@ -414,7 +414,7 @@ reporting, until a successful refresh or identity acknowledgment clears that sta
 
 ## Delete leases
 
-Delete operations (file and directory) and directory moves ask attached views that implement
+Delete operations (file and folder) and folder moves ask attached views that implement
 `IDocumentDeleteLeaseView` to enter a delete lease. A lease is a view-defined barrier, for example
 suspending live updates while the move runs. A view without the capability is skipped, because it cannot hold
 state that one of those operations would lose.
@@ -433,11 +433,11 @@ contribute edits but cannot block a delete, so they do not replace a view-define
 
 ## Identity changes
 
-Rename, save-as, and directory rename ask attached views to acknowledge the new identity through
+Rename, save-as, and folder rename ask attached views to acknowledge the new identity through
 `AcknowledgeIdentityAsync`; a view that cannot accept the change is reported as `Unsynchronized` on the result and
 is retained as [unsynchronized](#unsynchronized-state).
 
-A view that attached while a directory move was in flight is acknowledged as well, matched to its moved
+A view that attached while a folder move was in flight is acknowledged as well, matched to its moved
 document by its document key.
 
 The save-as of an untitled document is such a change: the view keeps its `DocumentKey` and receives the
@@ -463,7 +463,7 @@ overlap from leaving a view on older text or on a document the store stopped tra
   document the store no longer tracks.
 - A discard whose acknowledgment arrives after a newer snapshot reached a view leaves that view alone, so the
   restore cannot move it back.
-- A view that acknowledges a rename, a save-as or a directory rename follows the newest snapshot of the moved
+- A view that acknowledges a rename, a save-as or a folder rename follows the newest snapshot of the moved
   document afterwards, so a replacement that ran before the acknowledgment still reaches it.
 
 ## Views that complete later
@@ -564,11 +564,11 @@ keeps that typing, and the result reports it as an unsynchronized view with the 
 - A view that already has a document, pending edits or a conflict is `ViewUnavailable`; when a view member threw
   while the coordinator read the id or the state, the failure of the result carries the exception.
 - Any other unexpected exception of the open or attach phase is `OpenFailed` without a snapshot.
-- A file or directory delete that completes closes and detaches every attached view of the removed
+- A file or folder delete that completes closes and detaches every attached view of the removed
   documents, including a view that attached to a removed document while the delete ran. A view that the host
   attached to another document while the delete ran stays open. A delete issued with the URI that a rename vacated
   answers `DocumentNotFound` and closes no view of a document that the store still tracks under its new URI.
-- A directory rename leases and acknowledges only the captured views that still show the moved document: a view that
+- A folder rename leases and acknowledges only the captured views that still show the moved document: a view that
   the host detached, closed, or attached to another document while the rename ran is left alone, and
   `AcknowledgeIdentityAsync` of a view answers `Failed` for a change of another document key.
 - A view whose `CloseAsync` throws is still detached, and the result reports it as an `Unsynchronized` issue whose
@@ -1044,7 +1044,7 @@ coordinator's `AttachedDocumentChanged` event therefore reports documents, not v
 | --- | --- |
 | `Opened` | The first view of the document attaches. |
 | `ContentChanged` | An operation changes the text or the file format of the document, such as a publication, a reload, a discard or a new encoding. |
-| `Renamed` | A rename, a save-as or a directory rename gives the document another URI; `OldDocumentUri` names the old one, and the snapshot carries the current text, which can be new. |
+| `Renamed` | A rename, a save-as or a folder rename gives the document another URI; `OldDocumentUri` names the old one, and the snapshot carries the current text, which can be new. |
 | `Saved` | A commit, or a conflict resolution in favor of the editor text, writes the text of the document to its file; a commit of a document without unsaved changes writes nothing and raises none, and a save-as raises `Renamed` and no `Saved`. |
 | `Closed` | The last view of the document detaches, or a delete or a stop closes it. |
 | `Edited` | The user changes the text of a view that holds its edits back, as `IDocumentPublishingView.Edited` reports; the snapshot is the store's, which does not carry the edit yet. |

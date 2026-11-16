@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <param name="OldDocumentUri">The document URI the view was attached to before the change.</param>
 /// <param name="Snapshot">The snapshot after the change; it carries the new path, content, and version.</param>
 /// <remarks>
-/// <see cref="OldDocumentUri"/> identifies the view's document before a rename or directory move;
+/// <see cref="OldDocumentUri"/> identifies the view's document before a rename or folder move;
 /// <see cref="Snapshot"/> carries the new path, content, version, and preserved document key.
 /// </remarks>
 public sealed record DocumentViewIdentityChange(DocumentKey OldDocumentKey, DocumentUri OldDocumentUri, DocumentSnapshot Snapshot);

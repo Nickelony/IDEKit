@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
 /// Runs the operations that destroy the document behind a view: a host replacement, a release,
-/// a delete and a directory delete.
+/// a delete and a folder delete.
 /// </summary>
 /// <remarks>
 /// Each operation reads the state of the attached views first and reports <c>Blocked</c> when a view holds

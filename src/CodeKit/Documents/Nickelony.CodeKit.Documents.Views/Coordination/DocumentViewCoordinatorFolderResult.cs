@@ -3,9 +3,7 @@ using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>
-/// Contains the outcome of a coordinator operation on a directory and the documents tracked under it.
-/// </summary>
+/// <summary>Contains the outcome of a coordinator operation on a folder and the documents tracked under it.</summary>
 /// <typeparam name="TStoreResult">The store result type of the operation.</typeparam>
 /// <remarks>
 /// When attached views blocked the operation before the store was reached,
@@ -62,7 +60,7 @@ public sealed class DocumentViewCoordinatorFolderResult<TStoreResult> : Document
 	/// <summary>
 	/// Creates the result of an operation that attached views blocked before the document store was reached.
 	/// </summary>
-	/// <param name="sourceSnapshots">The snapshots of the tracked documents under the directory.</param>
+	/// <param name="sourceSnapshots">The snapshots of the tracked documents under the folder.</param>
 	/// <param name="viewSynchronization">The view-synchronization outcome, which reports the blocking views.</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="viewSynchronization"/> does not report <see cref="DocumentViewSynchronizationOutcome.Blocked"/>.

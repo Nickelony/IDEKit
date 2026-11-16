@@ -170,7 +170,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <summary>Applies one change of the workspace folders, raises the event for it and tells the server.</summary>
-	/// <param name="folderPath">The directory the change names.</param>
+	/// <param name="folderPath">The folder the change names.</param>
 	/// <param name="apply">
 	/// Applies the change to the roots and returns it, or <see langword="null"/> when it changes nothing.
 	/// </param>

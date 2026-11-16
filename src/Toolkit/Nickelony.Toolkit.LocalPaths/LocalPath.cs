@@ -121,23 +121,23 @@ public static class LocalPath
 		return normalizedRootPaths;
 	}
 
-	/// <summary>Determines whether a normalized path is a directory itself or lies beneath it.</summary>
+	/// <summary>Determines whether a normalized path is a folder itself or lies beneath it.</summary>
 	/// <param name="normalizedPath">The normalized path to test.</param>
 	/// <param name="normalizedFolder">
-	/// The normalized directory, which ends in a separator only when it is a drive root.
+	/// The normalized folder, which ends in a separator only when it is a drive root.
 	/// </param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <returns>
-	/// <see langword="true"/> when the path equals the directory or continues
+	/// <see langword="true"/> when the path equals the folder or continues
 	/// it past a directory separator; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedFolder"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A sibling that shares a name prefix with the directory is not beneath it. Both arguments must be normalized:
+	/// A sibling that shares a name prefix with the folder is not beneath it. Both arguments must be normalized:
 	/// a path that spells a separator with the alternate character, where the platform has one, does not continue
-	/// the directory.
+	/// the folder.
 	/// </remarks>
 	public static bool IsFolderOrDescendant(string normalizedPath, string normalizedFolder, LocalPathComparisonPolicy comparison)
 	{
@@ -147,7 +147,7 @@ public static class LocalPath
 		if (!normalizedPath.StartsWith(normalizedFolder, comparison.Comparison))
 			return false;
 
-		// A drive root already ends with a separator, and any other directory, a share root included, needs a separator right after it
+		// A drive root already ends with a separator, and any other folder, a share root included, needs a separator right after it
 		// so a sibling that shares its name prefix cannot match.
 		return normalizedPath.Length == normalizedFolder.Length
 			|| Path.EndsInDirectorySeparator(normalizedFolder)
@@ -155,26 +155,26 @@ public static class LocalPath
 	}
 
 	/// <summary>
-	/// Gets the part of a normalized path below a normalized directory, written with the separators of the platform.
+	/// Gets the part of a normalized path below a normalized folder, written with the separators of the platform.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
 	/// <param name="normalizedFolder">
-	/// The normalized directory, which ends in a separator only when it is a drive root.
+	/// The normalized folder, which ends in a separator only when it is a drive root.
 	/// </param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <param name="relativePath">
-	/// The path below the directory, which is empty when the path is the directory itself and when the method
+	/// The path below the folder, which is empty when the path is the folder itself and when the method
 	/// returns <see langword="false"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the path equals the directory
+	/// <see langword="true"/> when the path equals the folder
 	/// or lies beneath it, as <see cref="IsFolderOrDescendant"/> decides; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedFolder"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The policy decides which paths lie beneath the directory,
+	/// The policy decides which paths lie beneath the folder,
 	/// whereas <see cref="Path.GetRelativePath(string, string)"/> compares ordinally on a Unix-like system and walks
 	/// up with <c>..</c> instead of reporting a path outside. The remainder keeps the casing of the path.
 	/// </remarks>
@@ -203,20 +203,19 @@ public static class LocalPath
 	}
 
 	/// <summary>
-	/// Gets the part of a normalized path below a normalized directory, written with slashes on every platform.
+	/// Gets the part of a normalized path below a normalized folder, written with slashes on every platform.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
 	/// <param name="normalizedFolder">
-	/// The normalized directory, which ends in a separator only when it is a drive root.
+	/// The normalized folder, which ends in a separator only when it is a drive root.
 	/// </param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <param name="relativePath">
-	/// The path below the directory, which is empty when the path is the directory itself and when the method
+	/// The path below the folder, which is empty when the path is the folder itself and when the method
 	/// returns <see langword="false"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the path equals the directory
-	/// or lies beneath it; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the path equals the folder or lies beneath it; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedFolder"/> is <see langword="null"/>.
@@ -240,16 +239,12 @@ public static class LocalPath
 		return isBelow;
 	}
 
-	/// <summary>
-	/// Moves a normalized path from one directory onto another, keeping the part below the directory.
-	/// </summary>
-	/// <param name="normalizedPath">
-	/// The normalized path to move, which is the source directory or lies beneath it.
-	/// </param>
-	/// <param name="normalizedSourceFolder">The normalized directory that the path lies beneath.</param>
-	/// <param name="destinationFolder">The directory that takes its place, which is used as given.</param>
-	/// <param name="comparison">The policy that decides whether the path lies beneath the source directory.</param>
-	/// <returns>The destination directory joined with the part of the path below the source directory.</returns>
+	/// <summary>Moves a normalized path from one folder onto another, keeping the part below the folder.</summary>
+	/// <param name="normalizedPath">The normalized path to move, which is the source folder or lies beneath it.</param>
+	/// <param name="normalizedSourceFolder">The normalized folder that the path lies beneath.</param>
+	/// <param name="destinationFolder">The folder that takes its place, which is used as given.</param>
+	/// <param name="comparison">The policy that decides whether the path lies beneath the source folder.</param>
+	/// <returns>The destination folder joined with the part of the path below the source folder.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/>, <paramref name="normalizedSourceFolder"/> or <paramref name="destinationFolder"/>
 	/// is <see langword="null"/>.

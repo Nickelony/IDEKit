@@ -6,10 +6,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
 /// Runs the operations that no view state blocks, so the views follow the store: a discard, a rename,
-/// a save-as and a directory rename.
+/// a save-as and a folder rename.
 /// </summary>
 /// <remarks>
-/// A discard abandons the logical changes, and a rename, a save-as and a directory rename cannot lose view edits,
+/// A discard abandons the logical changes, and a rename, a save-as and a folder rename cannot lose view edits,
 /// so each acknowledges its result to the views afterwards and reports a view that did not follow.
 /// </remarks>
 internal sealed class FollowOperationRunner
@@ -128,7 +128,7 @@ internal sealed class FollowOperationRunner
 		CancellationToken cancellationToken
 	)
 	{
-		// Attached view state does not block a directory rename for the same reason it does not block
+		// Attached view state does not block a folder rename for the same reason it does not block
 		// a file rename: the move cannot lose view edits, and the identity changes are acknowledged
 		// afterwards.
 		return _operations.RunAsync(async () =>

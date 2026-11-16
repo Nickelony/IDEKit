@@ -36,7 +36,7 @@ the connection whose streams the protocol runs over.
 The client takes its transport as a constructor argument and asks it for a new connection on every session
 start. `StdioLanguageServerTransport` launches an executable as a child process and runs the protocol over its
 standard streams. Its `LanguageServerLaunchOptions` hold the launch settings: the arguments, the working
-directory (the executable's directory unless set), the environment variables, and the child-process lifetime
+directory (the executable's folder unless set), the environment variables, and the child-process lifetime
 guard.
 
 The guard is an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess` that `ChildProcessLifetimeGuardFactory`

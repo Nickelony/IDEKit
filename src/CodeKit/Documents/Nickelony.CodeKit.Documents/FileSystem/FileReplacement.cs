@@ -15,7 +15,7 @@ public enum FileReplacementOutcome
 	ExternalFileConflict = 2,
 
 	/// <summary>
-	/// A directory occupies the destination path where the replacement expected no file, so the temporary file
+	/// A folder occupies the destination path where the replacement expected no file, so the temporary file
 	/// cannot be moved onto it.
 	/// </summary>
 	DestinationExists = 3,

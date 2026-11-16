@@ -296,8 +296,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 		CancellationToken cancellationToken = default
 	);
 
-	/// <summary>Renames a directory and updates the identities of tracked documents below it.</summary>
-	/// <param name="request">The directory-rename request.</param>
+	/// <summary>Renames a folder and updates the identities of tracked documents below it.</summary>
+	/// <param name="request">The folder-rename request.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>The rename outcome with the view-synchronization result and the current snapshots.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
@@ -312,8 +312,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 		CancellationToken cancellationToken = default
 	);
 
-	/// <summary>Deletes a directory and its tracked documents.</summary>
-	/// <param name="request">The directory-delete request.</param>
+	/// <summary>Deletes a folder and its tracked documents.</summary>
+	/// <param name="request">The folder-delete request.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The delete outcome with the view-synchronization result and the current snapshots.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>

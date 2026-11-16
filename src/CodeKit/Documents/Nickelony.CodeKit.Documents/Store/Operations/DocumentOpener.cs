@@ -135,7 +135,7 @@ internal sealed class DocumentOpener
 		}
 	}
 
-	// Waits for a pending store operation - a delete, a destination reservation, a directory
+	// Waits for a pending store operation - a delete, a destination reservation, a folder
 	// operation, or an earlier open of the same path - to resolve. Returns false when the caller's
 	// token canceled the wait; the caller reports Canceled without inspecting the other outcome.
 	private static async Task<bool> TryWaitForResolutionAsync(Task pendingOperation, CancellationToken cancellationToken)
@@ -184,7 +184,7 @@ internal sealed class DocumentOpener
 		if (_tracker.TryGetOpenReservation(documentUri, out OpenReservation? existingReservation))
 			return new OpenLoopDirective { Reservation = existingReservation };
 
-		// The path is inside a directory whose rename or recursive delete is in flight: wait for it
+		// The path is inside a folder whose rename or recursive delete is in flight: wait for it
 		// to resolve, then re-evaluate. A load that resumes reads the post-operation state - a vacated
 		// source path after a rename is created as a new empty document when the file is gone.
 		if (_tracker.FindFolderOperationUnder(documentUri.LocalPath) is { } folderOperation)
@@ -238,7 +238,7 @@ internal sealed class DocumentOpener
 
 				if (file.IsDirectory)
 				{
-					// A directory is not a document: tracking it would produce a document whose writes and
+					// A folder is not a document: tracking it would produce a document whose writes and
 					// deletes can never succeed. The path is rejected with a dedicated outcome instead of
 					// being tracked as a new empty document for a missing file.
 					result = new DocumentOpenResult(DocumentOpenOutcome.IsDirectory, null);

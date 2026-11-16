@@ -2,13 +2,13 @@ using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Describes the outcome of deleting a file or directory.</summary>
+/// <summary>Describes the outcome of deleting a file or folder.</summary>
 public enum FileDeleteOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The file or directory is absent after the delete operation.</summary>
+	/// <summary>The file or folder is absent after the delete operation.</summary>
 	Deleted = 1,
 
 	/// <summary>The expected stamp did not match for a delete operation that validates a stamp.</summary>
@@ -20,7 +20,7 @@ public enum FileDeleteOutcome
 	Canceled = 4,
 }
 
-/// <summary>Contains the outcome of deleting a file or directory.</summary>
+/// <summary>Contains the outcome of deleting a file or folder.</summary>
 /// <param name="Outcome">The delete outcome.</param>
 /// <param name="ObservedOnDiskStamp">
 /// The stamp observed when a conflict or failure was detected, when available.

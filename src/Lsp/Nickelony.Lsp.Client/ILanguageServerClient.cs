@@ -215,7 +215,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken);
 
 	/// <summary>Adds a workspace folder and tells a server that asked for the notification.</summary>
-	/// <param name="folderPath">The absolute path of the directory to add.</param>
+	/// <param name="folderPath">The absolute path of the folder to add.</param>
 	/// <param name="cancellationToken">
 	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection
 	/// may still be sent.
@@ -248,7 +248,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken);
 
 	/// <summary>Removes a workspace folder and tells a server that asked for the notification.</summary>
-	/// <param name="folderPath">The absolute path of the directory to remove.</param>
+	/// <param name="folderPath">The absolute path of the folder to remove.</param>
 	/// <param name="cancellationToken">
 	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection
 	/// may still be sent.

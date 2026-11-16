@@ -88,7 +88,7 @@ internal sealed class DocumentRelocator
 						return OperationPreGateOutcome.DestinationInUse;
 					}
 
-					// A destination that is reserved, open, or inside a directory whose rename or recursive
+					// A destination that is reserved, open, or inside a folder whose rename or recursive
 					// delete is in flight cannot receive the move while that operation runs.
 					if (_tracker.IsDestinationUnavailable(destinationUri))
 						return OperationPreGateOutcome.DestinationBusy;
@@ -177,7 +177,7 @@ internal sealed class DocumentRelocator
 						return OperationPreGateOutcome.DestinationInUse;
 					}
 
-					// A destination that is reserved, open, or inside a directory whose rename or recursive
+					// A destination that is reserved, open, or inside a folder whose rename or recursive
 					// delete is in flight cannot receive the save while that operation runs.
 					if (_tracker.IsDestinationUnavailable(destinationUri))
 						return OperationPreGateOutcome.DestinationBusy;
@@ -382,7 +382,7 @@ internal sealed class DocumentRelocator
 	}
 
 	// Retargets a document whose source file does not exist. The source is re-checked: a file or
-	// directory that appeared since the caller's snapshot is an ExternalFileConflict (retargeting
+	// folder that appeared since the caller's snapshot is an ExternalFileConflict (retargeting
 	// would strand it under the vacated path), and an occupied destination is a collision, not a target.
 	private async Task<DocumentRenameResult> RenameMissingSourceAsync(
 		DocumentRenameRequest request,

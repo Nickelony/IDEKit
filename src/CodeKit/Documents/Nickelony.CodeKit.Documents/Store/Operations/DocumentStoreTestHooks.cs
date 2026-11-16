@@ -13,16 +13,16 @@ namespace Nickelony.CodeKit.Documents;
 internal sealed class DocumentStoreTestHooks
 {
 	/// <summary>
-	/// The hook invoked after a directory operation acquires its disk gates and before its post-gate setup runs;
+	/// The hook invoked after a folder operation acquires its disk gates and before its post-gate setup runs;
 	/// a test sets it to throw so the runner's gate-release path runs, or to observe the gates held before the setup
 	/// publishes any reservation. <see langword="null"/> in production.
 	/// </summary>
 	internal Action? FolderOperationPostGateSetup { get; set; }
 
 	/// <summary>
-	/// The hook invoked after a directory operation publishes its reservation and before it links
-	/// to the lifetime token; a test sets it to dispose the store, cancel the call or observe the published reservation
-	/// in that window. <see langword="null"/> in production.
+	/// The hook invoked after a folder operation publishes its reservation and before it links to the lifetime token;
+	/// a test sets it to dispose the store, cancel the call or observe the published reservation in that window.
+	/// <see langword="null"/> in production.
 	/// </summary>
 	internal Action? FolderOperationBeforeLifetimeLink { get; set; }
 

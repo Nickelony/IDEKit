@@ -7,13 +7,13 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
-/// The walk follows the watch specifications and includes hidden and system
-/// files because the file-system watcher observes them as well; every link is excluded because a symbolic link
-/// or a junction can loop or lead out of the root. A link is an entry with a link target, so a cloud-sync placeholder
-/// or a deduplicated file, which Windows marks with the reparse-point attribute and which has no link target,
-/// is walked like any other file; <see cref="FileSystemLinkProbe"/> tells the two apart. A file that a cloud
-/// provider keeps online only is listed from its metadata and never opened, so its fingerprint is zero
-/// and the walk downloads nothing. Enumeration problems such as a directory that disappears mid-walk are contained
+/// The walk follows the watch specifications
+/// and includes hidden and system files because the file-system watcher observes them as well; every link is excluded
+/// because a symbolic link or a junction can loop or lead out of the root. A link is an entry with a link target,
+/// so a cloud-sync placeholder or a deduplicated file, which Windows marks with the reparse-point attribute
+/// and which has no link target, is walked like any other file; <see cref="FileSystemLinkProbe"/> tells the two apart.
+/// A file that a cloud provider keeps online only is listed from its metadata and never opened, so its fingerprint
+/// is zero and the walk downloads nothing. Enumeration problems such as a folder that disappears mid-walk are contained
 /// and reported at debug level, so a walk does not throw for file-system races.
 /// </remarks>
 internal sealed class FileSnapshotWalker
@@ -259,7 +259,7 @@ internal sealed class FileSnapshotWalker
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
-			// Enumeration races (a directory removed mid-walk) and access failures are contained here so watcher
+			// Enumeration races (a folder removed mid-walk) and access failures are contained here so watcher
 			// start and recovery never fail because of file-system churn; the next walk picks the state up.
 			_logger.LogDebug(
 				exception,
@@ -341,7 +341,7 @@ internal sealed class FileSnapshotWalker
 		}
 	}
 
-	// Builds a file entry from the length and last write time that the directory enumeration reported. An unchanged
+	// Builds a file entry from the length and last write time that the folder enumeration reported. An unchanged
 	// file reuses its held fingerprint when the reuse rule allows it; any other file is opened and fingerprinted.
 	// On Windows the enumeration reads the directory index, which NTFS updates lazily for a file written through a
 	// handle that is still open, so a reuse candidate is confirmed with a stat of the file first, and ReadFileEntry

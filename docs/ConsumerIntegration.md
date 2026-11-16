@@ -321,7 +321,7 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
 - **The server executable is code the host picks.** `serverExecutablePath` becomes the file name of the process start
   as given, with no shell. A bare name is resolved by the operating system and the runtime, which search more than
   one place, among them `PATH` and the current directory of the process.
-- **A bare executable name also sets the working directory.** A name with no directory part makes the current
+- **A bare executable name also sets the working directory.** A name with no folder part makes the current
   directory the working directory of the server unless the launch settings name one.
 - **The provider checks almost nothing about the executable.** It rejects only a null or blank path and never checks
   that the file exists, who wrote it or what it is, so pass a fully qualified path that the host chose or its user

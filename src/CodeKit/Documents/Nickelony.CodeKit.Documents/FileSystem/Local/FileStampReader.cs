@@ -7,11 +7,11 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Reads a local file together with its stamp, and captures the stamp of a path.</summary>
 /// <remarks>
-/// The stamp of a read is built from the bytes that the read returned, so its length and hash describe
-/// the content the caller holds even when a concurrent writer changes the file meanwhile. A directory and a missing
-/// file are reported as states of their own, never as an empty file. The hash covers the whole file, where the content
-/// fingerprint of a watcher's <c>FileSnapshotEntry</c> samples a large one, because the store compares stamps
-/// before it overwrites a file and a missed change there would lose data.
+/// The stamp of a read is built from the bytes that the read returned, so its length and hash describe the content
+/// the caller holds even when a concurrent writer changes the file meanwhile. A folder and a missing file are reported
+/// as states of their own, never as an empty file. The hash covers the whole file, where the content fingerprint
+/// of a watcher's <c>FileSnapshotEntry</c> samples a large one, because the store compares stamps before it overwrites
+/// a file and a missed change there would lose data.
 /// </remarks>
 internal static class FileStampReader
 {
@@ -19,8 +19,8 @@ internal static class FileStampReader
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 
-		// A directory is not a missing file: reporting it as missing would let the store track a
-		// directory path as a new empty document whose later writes and deletes fail.
+		// A folder is not a missing file: reporting it as missing would let the store track a
+		// folder path as a new empty document whose later writes and deletes fail.
 		if (Directory.Exists(path))
 			return FileReadResult.Directory;
 
@@ -53,9 +53,9 @@ internal static class FileStampReader
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 
-		// A directory is not a missing file: reporting it as missing would let the store treat a path
-		// occupied by a directory as absent and retarget a document onto it. The directory stamp mirrors
-		// the directory read result so both capture paths surface the same state distinctly.
+		// A folder is not a missing file: reporting it as missing would let the store treat a path
+		// occupied by a folder as absent and retarget a document onto it. The folder stamp mirrors
+		// the folder read result so both capture paths surface the same state distinctly.
 		if (Directory.Exists(path))
 			return FileStamp.Directory;
 

@@ -98,7 +98,7 @@ probe each created or changed file before it dispatches the change:
 - The wait of a file starts at the first probe that finds it locked, and a change that arrives meanwhile does not
   restart it.
 - A deletion of a held path supersedes the held change, so the batch carries the deletion alone.
-- A missing file, a directory and a file that cannot be read for another reason are not locked, and neither is a file
+- A missing file, a folder and a file that cannot be read for another reason are not locked, and neither is a file
   that a cloud provider keeps online only, because opening it would download it.
 
 The default is zero, which probes nothing and dispatches a change as soon as its debounce ends. A host that passes
@@ -271,9 +271,9 @@ A walk follows the watch specifications and applies these rules:
 - It enumerates a wildcard filter with the runtime's simple matching. A literal filter that recurses enumerates
   every file and keeps the names that match, and a literal filter that does not recurse addresses one root-level
   file.
-- A file-system fault such as a directory that vanishes mid-walk is logged at debug level and does not fail the
+- A file-system fault such as a folder that vanishes mid-walk is logged at debug level and does not fail the
   capture.
-- It reads the length and the last write time of each file from the directory enumeration, so a file whose
+- It reads the length and the last write time of each file from the folder enumeration, so a file whose
   fingerprint it reads needs no stat of its own; on Windows a reuse candidate is confirmed with one stat, as
   [Fingerprint reuse](#fingerprint-reuse) says. A literal filter that does not recurse reads its one path with a
   stat.

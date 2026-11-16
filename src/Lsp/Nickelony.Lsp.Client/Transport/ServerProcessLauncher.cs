@@ -124,10 +124,10 @@ internal static class ServerProcessLauncher
 	}
 
 	/// <summary>
-	/// Resolves the working directory of one launch: the configured directory, or the directory of the executable.
+	/// Resolves the working directory of one launch: the configured folder, or the folder of the executable.
 	/// </summary>
 	/// <returns>
-	/// The working directory; the process current directory when the executable path has no directory part.
+	/// The working directory; the process current directory when the executable path has no folder part.
 	/// </returns>
 	private static string ResolveWorkingDirectory(string serverExecutablePath, LanguageServerLaunchOptions options)
 	{

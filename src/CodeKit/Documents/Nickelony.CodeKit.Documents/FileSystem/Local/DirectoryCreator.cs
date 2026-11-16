@@ -2,10 +2,10 @@ using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Creates a local directory and the missing directories above it.</summary>
+/// <summary>Creates a local folder and the missing folders above it.</summary>
 /// <remarks>
-/// A directory that already exists reports <see cref="FileDirectoryCreationOutcome.AlreadyExists"/>,
-/// because the requested end state holds. A path that exists as a file fails instead of succeeding silently.
+/// A folder that already exists reports <see cref="FileDirectoryCreationOutcome.AlreadyExists"/>, because the requested
+/// end state holds. A path that exists as a file fails instead of succeeding silently.
 /// </remarks>
 internal static class DirectoryCreator
 {
@@ -15,7 +15,7 @@ internal static class DirectoryCreator
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			// A file is not a directory that already exists: Directory.CreateDirectory would throw an IOException of its own, and the
+			// A file is not a folder that already exists: Directory.CreateDirectory would throw an IOException of its own, and the
 			// failure code names the cause.
 			if (File.Exists(path))
 			{

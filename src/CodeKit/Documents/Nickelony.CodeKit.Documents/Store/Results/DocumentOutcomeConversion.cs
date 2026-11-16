@@ -28,10 +28,10 @@ internal static class DocumentOutcomeConversion
 		};
 	}
 
-	/// <summary>Converts the outcome of a directory move onto the outcome of a directory rename.</summary>
+	/// <summary>Converts the outcome of a folder move onto the outcome of a folder rename.</summary>
 	/// <param name="outcome">The outcome the file system reported.</param>
 	/// <returns>
-	/// The matching directory rename outcome; <see cref="DocumentFolderRenameOutcome.MoveFailed"/> for a failure
+	/// The matching folder rename outcome; <see cref="DocumentFolderRenameOutcome.MoveFailed"/> for a failure
 	/// the rename does not name.
 	/// </returns>
 	internal static DocumentFolderRenameOutcome ToFolderRenameOutcome(FileMoveOutcome outcome)
@@ -46,10 +46,10 @@ internal static class DocumentOutcomeConversion
 		};
 	}
 
-	/// <summary>Converts the outcome of a directory delete onto the outcome of a recursive document delete.</summary>
+	/// <summary>Converts the outcome of a folder delete onto the outcome of a recursive document delete.</summary>
 	/// <param name="outcome">The outcome the file system reported.</param>
 	/// <returns>
-	/// The matching directory delete outcome; <see cref="DocumentFolderDeleteOutcome.DeleteFailed"/> for a failure
+	/// The matching folder delete outcome; <see cref="DocumentFolderDeleteOutcome.DeleteFailed"/> for a failure
 	/// the delete does not name.
 	/// </returns>
 	internal static DocumentFolderDeleteOutcome ToFolderDeleteOutcome(FileDeleteOutcome outcome)

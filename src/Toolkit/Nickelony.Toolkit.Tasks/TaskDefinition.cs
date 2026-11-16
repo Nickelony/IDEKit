@@ -43,7 +43,7 @@ public sealed record TaskDefinition
 	}
 
 	/// <summary>
-	/// The executable to run; a name without a directory is searched
+	/// The executable to run; a name without a folder is searched
 	/// as <see cref="Subprocess.ProcessRunRequest.FileName"/> says.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>

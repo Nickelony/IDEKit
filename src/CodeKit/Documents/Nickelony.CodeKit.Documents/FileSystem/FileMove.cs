@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Describes the outcome of moving a file or directory after validating the source when applicable.</summary>
+/// <summary>Describes the outcome of moving a file or folder after validating the source when applicable.</summary>
 public enum FileMoveOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -27,7 +27,7 @@ public enum FileMoveOutcome
 	Canceled = 6,
 }
 
-/// <summary>Contains the outcome of moving a file or directory.</summary>
+/// <summary>Contains the outcome of moving a file or folder.</summary>
 /// <param name="Outcome">The move outcome.</param>
 /// <param name="ObservedOnDiskStamp">
 /// The source stamp observed when a conflict was detected, or the resulting destination stamp after a successful move,

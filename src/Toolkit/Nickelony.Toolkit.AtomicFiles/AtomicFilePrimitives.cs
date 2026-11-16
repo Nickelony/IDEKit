@@ -37,7 +37,7 @@ public sealed record AtomicFilePrimitives
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A substitute answers for a path that names a directory,
+	/// A substitute answers for a path that names a folder,
 	/// and for one that cannot be probed, with <see langword="false"/>, as <see cref="File.Exists(string)"/> does.
 	/// </remarks>
 	public Func<string, bool> FileExists

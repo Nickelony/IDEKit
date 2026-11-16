@@ -212,10 +212,10 @@ documents that compare equal hash alike and sort next to each other. The order i
 does not follow the order of the paths on disk. The same policy gives the same instance on every access, and
 two policies with the same default and the same volumes are equal.
 
-The comparer also decides which local paths lie under a directory, so a directory operation reads each folder name
-by the rule of the volume that holds it. `IsFolderOrDescendant(path, directory)` says whether the path is the
-directory or continues it, and `TryGetRelativePath(path, directory, out relativePath)` returns the part below the
-directory in the casing of the path.
+The comparer also decides which local paths lie under a folder, so a folder operation reads each folder name
+by the rule of the volume that holds it. `IsFolderOrDescendant(path, folder)` says whether the path is the
+folder or continues it, and `TryGetRelativePath(path, folder, out relativePath)` returns the part below the
+folder in the casing of the path.
 
 ```csharp
 DocumentUriComparer comparer = identity.Comparer;
@@ -225,6 +225,6 @@ bool sameFolder = comparer.IsFolderOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL\Src
 bool variant = comparer.IsFolderOrDescendant(@"C:\wsl\SRC\A.cs", @"C:\wsl\Src");     // false: the volume tells them apart
 ```
 
-A directory above a nested volume holds the documents of that volume, and a directory inside a case-sensitive volume
+A folder above a nested volume holds the documents of that volume, and a folder inside a case-sensitive volume
 holds no case variant of its own name.
 

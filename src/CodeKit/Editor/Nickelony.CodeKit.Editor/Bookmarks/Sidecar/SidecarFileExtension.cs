@@ -43,7 +43,7 @@ internal static class SidecarFileExtension
 
 	/// <summary>
 	/// Determines whether a trimmed extension is usable: it must not resolve to the document
-	/// itself or to a different directory.
+	/// itself or to a different folder.
 	/// </summary>
 	private static bool IsUsable(string extension)
 	{

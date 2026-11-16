@@ -19,7 +19,7 @@ internal sealed class DocumentSnapshotReader
 	/// <param name="operationGate">The gate that reports whether the store began stopping.</param>
 	/// <param name="options">
 	/// The document store options whose identity policy orders the snapshots and decides which documents lie
-	/// under a directory.
+	/// under a folder.
 	/// </param>
 	internal DocumentSnapshotReader(object syncRoot, DocumentTracker tracker, OperationGate operationGate, DocumentStoreOptions options)
 	{
@@ -82,8 +82,8 @@ internal sealed class DocumentSnapshotReader
 		return snapshots;
 	}
 
-	/// <summary>Collects the snapshots of the documents at a directory path and below it.</summary>
-	/// <param name="folderPath">The directory path, in the caller's spelling.</param>
+	/// <summary>Collects the snapshots of the documents at a folder path and below it.</summary>
+	/// <param name="folderPath">The folder path, in the caller's spelling.</param>
 	/// <returns>
 	/// The snapshots sorted by URI under the identity policy; empty for a blank or unnormalizable path.
 	/// </returns>
@@ -92,7 +92,7 @@ internal sealed class DocumentSnapshotReader
 	{
 		_operationGate.EnsureNotStopping();
 
-		// Null and blank directory paths follow the same convention as the other path-accepting
+		// Null and blank folder paths follow the same convention as the other path-accepting
 		// members: they are treated as invalid input and return no snapshots instead of throwing.
 		if (string.IsNullOrWhiteSpace(folderPath))
 			return [];
@@ -102,8 +102,8 @@ internal sealed class DocumentSnapshotReader
 
 		// One pass under the lock avoids the LINQ buffers of a filter-order-project chain; the sort
 		// runs after the lock is released because it reads no store state. A document at the exact
-		// directory id is included - a subtree rename or delete reaches it - matching
-		// DocumentTracker.CollectDescendants and the directory reservation.
+		// folder id is included - a subtree rename or delete reaches it - matching
+		// DocumentTracker.CollectDescendants and the folder reservation.
 		List<DocumentSnapshot> snapshots = [];
 
 		lock (_syncRoot)

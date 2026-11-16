@@ -26,7 +26,7 @@ if (result.Outcome != AtomicWriteOutcome.Written)
 
 ## The guarantee
 
-`WriteAsync` creates `.{guid}.tmp` in the destination's directory, writes the content, flushes it to the
+`WriteAsync` creates `.{guid}.tmp` in the destination's folder, writes the content, flushes it to the
 physical device, and only then replaces or creates the destination. The flush is why the guarantee holds across a
 power loss and not only across a crash: without it, a destination can come back empty behind a write that
 reported success.
@@ -44,14 +44,14 @@ reported success.
   sets the old file aside as `.{guid}.bak` while it runs, and that file is removed or put back on every path by the
   same rules.
 - **`Written` does not promise that the directory entry is on disk.** The flush covers the content of the staged
-  file and not the directory, so a power loss right after a write can still bring back what the directory held
+  file and not the folder, so a power loss right after a write can still bring back what the folder held
   before: the old file, or no file for a create.
 - **Each write costs a device flush**, so the package does not suit a file that changes on every keystroke.
-- **The directory must exist.** The writer does not create it, and a write into a missing directory ends as
-  `Failed` with nothing staged. A path with no directory part, such as `level.map`, stages in the current
+- **The folder must exist.** The writer does not create it, and a write into a missing folder ends as
+  `Failed` with nothing staged. A path with no folder part, such as `level.map`, stages in the current
   directory.
-- **The write needs permission to create a file in the destination's directory.** The staged file lives there, so a
-  directory the process cannot write to ends the write as `Failed`, even when the destination file itself is
+- **The write needs permission to create a file in the destination's folder.** The staged file lives there, so a
+  folder the process cannot write to ends the write as `Failed`, even when the destination file itself is
   writable.
 
 The guarantee has one exception on Windows: a replace that fails after it moved the old file away, described in
@@ -77,10 +77,10 @@ started, as when a precondition throws it on a rerun before a retry.
 - **`Canceled` ends only a write that has not published.** The publish is not interrupted, so a token canceled
   after it started does not undo it. A token is observed until the publish starts and
   during each wait for a retry.
-- **`Failed` carries the exception.** It covers a destination that contradicts the mode or is a directory, a
-  missing directory, an authorization error, a sharing violation that outlasted the retries, a precondition that
+- **`Failed` carries the exception.** It covers a destination that contradicts the mode or is a folder, a
+  missing folder, an authorization error, a sharing violation that outlasted the retries, a precondition that
   threw an `IOException`, and an I/O error before the publish started. A destination that contradicts the mode
-  or is a directory is detected before a byte is staged.
+  or is a folder is detected before a byte is staged.
 - **`PublishStateUnknown` asks the caller to read the destination.** An I/O or platform error after the publish
   started that the writer cannot classify as a failure that published nothing ends this way.
 - **`Unknown`, the zero value of `AtomicWriteOutcome`, is never the outcome of `WriteAsync`.**
@@ -95,7 +95,7 @@ started, as when a precondition throws it on a rerun before a retry.
 | `ReplaceExisting` | Replaces a file and fails when none exists. |
 | `CreateNew` | Creates the file and fails when anything exists, leaving it intact. |
 
-- **A directory at the destination fails every mode**, because no staged file can replace one.
+- **A folder at the destination fails every mode**, because no staged file can replace one.
 - **`CreateNew` keeps a file that appears meanwhile.** The move never overwrites, so a write that loses the race to
   another writer ends as `Failed` with the other writer's file untouched.
 - **`ReplaceOrCreate` picks the replace or the move from one existence probe.** A destination that another
@@ -165,7 +165,7 @@ first.
 On Windows, the writer reads the access control list of the old file before it stages and creates the staged file with
 it, the inherited entries made explicit, so the new content is never readable through an entry that the old list lacks,
 even between the staging and the publish. The preservation is best effort: a list that cannot be read or applied
-leaves the staged file with the entries of its directory, and the write goes on.
+leaves the staged file with the entries of its folder, and the write goes on.
 
 `File.Replace` then carries the attributes and the access control entries of the old file over. The writer passes
 `ignoreMetadataErrors`, so a replace that cannot merge them still publishes the content, and the replacement can lack
@@ -298,8 +298,8 @@ var writer = new AtomicFileWriter(primitives);
   destination, in that order, and `ReplaceFile` takes the backup path after them. The default replace passes the
   backup path on Windows and ignores metadata merge errors, and the default move never overwrites.
 - **`FileExists` is what picks the replace or the move.** A substitute answers `false` for a path that names a
-  directory, as `File.Exists` does.
+  folder, as `File.Exists` does.
 - **A `null` operation throws `ArgumentNullException`.**
-- **Staging, the link resolution, the directory check and the Unix mode use the real file system.** Only the four
+- **Staging, the link resolution, the folder check and the Unix mode use the real file system.** Only the four
   operations are substituted, so a substitute cannot fake a link.
 - **Two instances are equal only when they hold the same delegates.**

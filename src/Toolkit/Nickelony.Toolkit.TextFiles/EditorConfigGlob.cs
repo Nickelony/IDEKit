@@ -7,11 +7,11 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <summary>Matches the path of a file against the glob of an <c>.editorconfig</c> section.</summary>
 /// <remarks>
 /// <para>
-/// The glob follows the specification: <c>*</c> matches any run of characters but <c>/</c>,
-/// <c>**</c> any run, <c>?</c> one character but <c>/</c>, <c>[abc]</c> and <c>[!abc]</c> a character
-/// of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer in the range, and a backslash
-/// makes the next character literal. A glob that has a <c>/</c> outside a set is relative to the directory
-/// of the <c>.editorconfig</c> file, and any other glob matches the name of a file at any depth below that directory.
+/// The glob follows the specification: <c>*</c> matches any run
+/// of characters but <c>/</c>, <c>**</c> any run, <c>?</c> one character but <c>/</c>, <c>[abc]</c> and <c>[!abc]</c>
+/// a character of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer in the range,
+/// and a backslash makes the next character literal. A glob that has a <c>/</c> outside a set is relative to the folder
+/// of the <c>.editorconfig</c> file, and any other glob matches the name of a file at any depth below that folder.
 /// </para>
 /// <para>
 /// The match is case-sensitive, because the specification does not define a case-insensitive one. A glob with a set
@@ -67,7 +67,7 @@ internal sealed partial class EditorConfigGlob
 
 	/// <summary>Determines whether a path matches the glob.</summary>
 	/// <param name="relativePath">
-	/// The path of the file relative to the directory of the <c>.editorconfig</c> file, with <c>/</c> separators.
+	/// The path of the file relative to the folder of the <c>.editorconfig</c> file, with <c>/</c> separators.
 	/// </param>
 	/// <returns><see langword="true"/> when the glob matches the whole path.</returns>
 	internal bool IsMatch(string relativePath)

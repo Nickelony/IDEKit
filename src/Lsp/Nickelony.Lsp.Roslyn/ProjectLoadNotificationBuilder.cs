@@ -101,7 +101,7 @@ internal static class ProjectLoadNotificationBuilder
 	}
 
 	/// <summary>Finds the one solution file at the top level of a root.</summary>
-	/// <param name="root">The root directory.</param>
+	/// <param name="root">The root folder.</param>
 	/// <returns>The solution file path, or <see langword="null"/> when the root holds none or more than one.</returns>
 	private static string? FindSingleSolution(string root)
 	{
@@ -122,7 +122,7 @@ internal static class ProjectLoadNotificationBuilder
 	}
 
 	/// <summary>Collects the project files under a root, shallower folders first, until a cap is reached.</summary>
-	/// <param name="root">The root directory.</param>
+	/// <param name="root">The root folder.</param>
 	/// <param name="projectFileExtensions">
 	/// The project file extension of each language, for example <c>.csproj</c>.
 	/// </param>

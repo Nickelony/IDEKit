@@ -9,19 +9,19 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// keeps the original.
 /// </summary>
 /// <remarks>
-/// The bytes are staged beside the destination and flushed to the physical device
-/// before the destination is touched, so after a crash or a power loss the destination holds either the old content
-/// or the complete new content. The staged file is removed on every path, except when it holds the only copy of the new
-/// content or another process keeps it open past the cleanup's retries. A Windows replace sets the old file aside
-/// beside the staged file while it runs, and the writer removes it when the write ends, or puts it back when the new
-/// content could not be moved into place; between those two moves the destination name is absent, so a reader
-/// that opens it then finds no file. On a Unix-like system the staged file is created with the permission bits
-/// of the file it replaces, so the new content is never readable by more users than the old content was, and the bits
-/// are preserved on a best-effort basis: the process's umask can narrow the created file, and the writer
-/// re-applies the bits after the publish and ignores a failure. On Windows the staged file is created with the access
-/// control list of the file it replaces, so no entry that the old list lacks reaches the staged content,
-/// and a list that cannot be read or applied leaves the staged file with the entries of its directory.
-/// The destination's directory must exist, and the writer does not create it. A destination that is a symbolic link
+/// The bytes are staged beside the destination
+/// and flushed to the physical device before the destination is touched, so after a crash or a power loss
+/// the destination holds either the old content or the complete new content. The staged file is removed on every path,
+/// except when it holds the only copy of the new content or another process keeps it open past the cleanup's retries.
+/// A Windows replace sets the old file aside beside the staged file while it runs, and the writer removes
+/// it when the write ends, or puts it back when the new content could not be moved into place; between those two
+/// moves the destination name is absent, so a reader that opens it then finds no file. On a Unix-like system the staged
+/// file is created with the permission bits of the file it replaces, so the new content is never readable by more users
+/// than the old content was, and the bits are preserved on a best-effort basis: the process's umask can narrow
+/// the created file, and the writer re-applies the bits after the publish and ignores a failure. On Windows the staged
+/// file is created with the access control list of the file it replaces, so no entry that the old list lacks reaches
+/// the staged content, and a list that cannot be read or applied leaves the staged file with the entries of its folder.
+/// The destination's folder must exist, and the writer does not create it. A destination that is a symbolic link
 /// is written through to the file it points at, and the link stays. Nothing coordinates two writers of one destination:
 /// the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened
 /// before the publish.
@@ -102,7 +102,7 @@ public sealed class AtomicFileWriter
 		}
 
 		// The staged file is created next to the destination so the publish step never crosses volumes, which File.Replace and File.Move
-		// do not support. A destination that is itself a volume root has no parent directory; the root is its own directory.
+		// do not support. A destination that is itself a volume root has no parent folder; the root is its own folder.
 		string directory =
 			Path.GetDirectoryName(publishPath)
 			?? Path.GetPathRoot(publishPath)
@@ -171,7 +171,7 @@ public sealed class AtomicFileWriter
 		}
 		catch (IOException exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
 		{
-			// A replace that finds no destination, or a staging or move into a missing directory, changed nothing.
+			// A replace that finds no destination, or a staging or move into a missing folder, changed nothing.
 			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
 		}
 		catch (IOException exception) when (SharingViolationRetry.IsSharingViolation(exception))
@@ -319,7 +319,7 @@ public sealed class AtomicFileWriter
 	private sealed class DestinationExistsException(IOException exception) : IOException(exception.Message, exception);
 
 	// A destination that already contradicts the mode fails before any byte is staged, with the exception a failed publish would carry. A
-	// directory contradicts every mode, because no staged file can replace or take the place of one.
+	// folder contradicts every mode, because no staged file can replace or take the place of one.
 	private IOException? CheckDestinationKind(string destinationPath, AtomicWriteMode mode)
 	{
 		if (Directory.Exists(destinationPath))
@@ -497,7 +497,7 @@ public sealed class AtomicFileWriter
 
 	// Returns the access control list of the destination, with the entries it inherits made explicit and its inheritance cut, so a file created with
 	// it holds exactly these entries. Only an existing file on Windows has one that is carried, and a failed read, including the read of a file that
-	// is absent, falls back to the entries that the directory grants instead of failing the write.
+	// is absent, falls back to the entries that the folder grants instead of failing the write.
 	private static FileSecurity? CaptureWindowsAccessControl(string destinationPath, bool destinationExists)
 	{
 		if (!destinationExists || !OperatingSystem.IsWindows())
@@ -519,7 +519,7 @@ public sealed class AtomicFileWriter
 	}
 
 	// Creates the staged file with the access control list, so the entries stand before any content is written; a list that the system refuses
-	// leaves the file to the entries of its directory.
+	// leaves the file to the entries of its folder.
 	[SupportedOSPlatform("windows")]
 	private static FileStream CreateWithAccessControl(string stagedPath, FileStreamOptions streamOptions, FileSecurity security)
 	{

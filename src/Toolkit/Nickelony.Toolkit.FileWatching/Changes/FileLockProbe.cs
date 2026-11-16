@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <remarks>
 /// The probe opens the file for reading and allows other readers, writers and deleters, so it fails
 /// with a sharing or lock violation only while a program holds the file without read sharing. A file that is missing,
-/// a directory and a file that the process may not read are not locked, because waiting does not change their answer.
+/// a folder and a file that the process may not read are not locked, because waiting does not change their answer.
 /// A file that a cloud provider keeps online only is not opened either, because opening it downloads it, and it counts
 /// as not locked.
 /// </remarks>

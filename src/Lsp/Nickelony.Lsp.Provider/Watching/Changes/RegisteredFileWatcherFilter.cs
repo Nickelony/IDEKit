@@ -78,7 +78,7 @@ internal sealed class RegisteredFileWatcherFilter
 		if (payload.BaseUri is null)
 			return new Watcher(glob, BaseDirectory: null, payload.Kind);
 
-		// A base that names no local directory selects nothing, so its watcher matches no change.
+		// A base that names no local folder selects nothing, so its watcher matches no change.
 		return
 			DocumentUri.TryParse(payload.BaseUri, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? baseUri)
 			&& baseUri.LocalPath is { } baseDirectory

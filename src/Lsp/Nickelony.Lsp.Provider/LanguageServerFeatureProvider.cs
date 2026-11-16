@@ -36,11 +36,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
 	/// <param name="workspaceRootFolderPaths">
-	/// The root
-	/// directories of the current workspace; every entry is watched for external changes. Entries may be nested,
+	/// The root folders of the current workspace; every entry is watched for external changes. Entries may be nested,
 	/// but a duplicate is rejected when <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/> treats two
 	/// normalized entries as one folder, by the case rule of the volume that holds them. Every entry must be a fully
-	/// qualified local directory path, and the first is the primary root of the session. An empty list models
+	/// qualified local folder path, and the first is the primary root of the session. An empty list models
 	/// a folderless provider: no root is watched, so external-change discovery is the host's responsibility.
 	/// </param>
 	/// <param name="serverExecutablePath">
@@ -587,12 +586,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// A case-only rename refers to the same document under this provider's
-	/// document identity when the volume that holds the file is case-insensitive (by default on Windows and macOS).
-	/// It sends nothing to the server and keeps the tracked text, and only the events of the document
-	/// carry the new spelling from then on, so a directory rename that only changes casing cannot be expressed
-	/// through this member there. On a volume that the identity declares case-sensitive, a case-only rename is a rename
-	/// like any other.
+	/// A case-only rename refers to the same document under this provider's document identity when the volume
+	/// that holds the file is case-insensitive (by default on Windows and macOS). It sends nothing to the server
+	/// and keeps the tracked text, and only the events of the document carry the new spelling from then on, so a folder
+	/// rename that only changes casing cannot be expressed through this member there. On a volume
+	/// that the identity declares case-sensitive, a case-only rename is a rename like any other.
 	/// </para>
 	/// <para>
 	/// The specification has no rename of an open document, so a rename between two served

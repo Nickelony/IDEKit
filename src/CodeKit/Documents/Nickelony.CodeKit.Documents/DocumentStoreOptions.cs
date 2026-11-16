@@ -34,7 +34,7 @@ public sealed record DocumentStoreOptions
 	/// <remarks>
 	/// Defaults to the operating system's case rule; declare the volumes whose semantics differ,
 	/// for example a case-sensitive volume on macOS. The store compares documents with the policy's comparer,
-	/// and decides which documents lie under a directory with the same comparer, so each part of a path is read
+	/// and decides which documents lie under a folder with the same comparer, so each part of a path is read
 	/// by the case rule of the volume that holds it.
 	/// </remarks>
 	public DocumentIdentityPolicy DocumentIdentity

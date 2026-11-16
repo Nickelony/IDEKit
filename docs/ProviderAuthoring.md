@@ -656,7 +656,7 @@ one, and never let an event for generation N affect generation N+1.
 The client makes fixed choices a candidate language server must fit:
 
 - The server process working directory defaults to the executable's folder; set `ServerWorkingDirectory` on
-  the profile's `Launch` to pin another directory (for example the workspace root).
+  the profile's `Launch` to pin another folder (for example the workspace root).
 - Positions are zero-based UTF-16 code units; see
   [Zero-based coordinates and UTF-16](#zero-based-coordinates-and-utf-16).
 - Diagnostics arrive by push and, when the server advertises it, by pull: the framework consumes

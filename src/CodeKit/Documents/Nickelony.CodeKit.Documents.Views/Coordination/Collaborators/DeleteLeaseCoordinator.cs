@@ -4,8 +4,8 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Enters and releases the delete lease that protects attached views from a file delete, a directory move,
-/// or a directory delete.
+/// Enters and releases the delete lease that protects attached views from a file delete, a folder move,
+/// or a folder delete.
 /// </summary>
 /// <param name="viewTracker">The tracker that records a release failure as unsynchronized view state.</param>
 /// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
@@ -301,7 +301,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		foreach (IDocumentView view in views)
 		{
 			// A view that does not implement the lease capability is skipped: it cannot hold state that
-			// a delete or directory move would lose, so there is nothing to lease.
+			// a delete or folder move would lose, so there is nothing to lease.
 			if (view is not IDocumentDeleteLeaseView leaseView)
 				continue;
 

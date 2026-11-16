@@ -175,7 +175,7 @@ is published. The flag on `roslyn-language-server` belongs to that tool and stay
 
 The workspace watchers, the snapshot trackers and the change buffers of the provider compare file paths under the
 `FileDefault` of `LanguageServerFeatureProviderOptions.DocumentIdentity`, whatever volumes the policy declares, while the
-documents, the lanes, the roots and the store's directory operations read the volume that holds each path. Below a
+documents, the lanes, the roots and the store's folder operations read the volume that holds each path. Below a
 case-insensitive default, a case-sensitive volume therefore coalesces two files that differ only by case into one change, and
 a watch specification matches their names without regard to case. The `Nickelony.Toolkit.FileWatching` types take one
 `LocalPathComparisonPolicy`, so the change either gives each root the policy of its volume or has the types take a path
@@ -408,7 +408,7 @@ skipped files, and the option reads them.
 
 `FileTreeSource` lists the files below one root folder. Visual Studio's Solution Explorer shows a solution as
 one tree: the solution at the top, solution folders that exist only in the solution file, a node per project,
-and below each project the folders and files of its directory, without `bin` and `obj`. A host that is not a
+and below each project the folders and files of its folder, without `bin` and `obj`. A host that is not a
 .NET IDE has the same shape when it holds several project folders; the file explorer of TombIDE shows one root
 folder today (`FileExplorerToolWindow.RootDirectoryPath`).
 
@@ -554,7 +554,7 @@ the changes arrive without a call of `RescanAsync`, and the limit leaves the gui
 
 A watcher checks that its root exists when a batch arrives, so a root that is removed or renamed while nothing changes
 below it is noticed only at the next change. A timer on the debounce interval that checks the root while the watcher is
-active would report it at once, at the cost of one directory probe for each tick.
+active would report it at once, at the cost of one folder probe for each tick.
 
 Done when a test renames the root of an idle watcher and the failure callback runs without a change, and the cost of
 the probe is stated in the guide.
@@ -1783,7 +1783,7 @@ Add the span overload when the host expansion loop grows or profiling justifies 
 Trigger: a hot host profile that shows the copies.
 
 `ViewTracker.GetPeers` still copies for each phase of a delete (blocking check, guard capture, sweep, report) and once
-per document of a directory delete and a directory rename. Capture once per operation if a hot host profile shows it.
+per document of a folder delete and a folder rename. Capture once per operation if a hot host profile shows it.
 
 ### EDITOR-16 - Indexed tracked-closing-text lookup
 **Value 10 · S · perf · watch · Nickelony.CodeKit.Editor.Wpf/Avalonia**

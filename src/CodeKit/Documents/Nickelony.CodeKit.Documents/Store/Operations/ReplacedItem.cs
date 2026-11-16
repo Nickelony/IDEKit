@@ -5,7 +5,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>
-/// The file or directory that a replacing rename sets aside beside its destination, so the move that follows can fail
+/// The file or folder that a replacing rename sets aside beside its destination, so the move that follows can fail
 /// without losing it.
 /// </summary>
 /// <remarks>
@@ -71,12 +71,12 @@ internal sealed class ReplacedItem
 		return (item, null);
 	}
 
-	/// <summary>Moves a directory out of the way of a replacing rename.</summary>
-	/// <param name="fileSystem">The file system that moves and deletes the directory.</param>
+	/// <summary>Moves a folder out of the way of a replacing rename.</summary>
+	/// <param name="fileSystem">The file system that moves and deletes the folder.</param>
 	/// <param name="identity">The identity policy of the store, which the move applies.</param>
-	/// <param name="path">The directory to set aside.</param>
+	/// <param name="path">The folder to set aside.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
-	/// <returns>The aside item, or the failed move when the directory could not be set aside.</returns>
+	/// <returns>The aside item, or the failed move when the folder could not be set aside.</returns>
 	internal static async Task<(ReplacedItem? Item, FileMoveResult? Failed)> SetFolderAsideAsync(
 		IDocumentFileSystem fileSystem,
 		DocumentIdentityPolicy identity,

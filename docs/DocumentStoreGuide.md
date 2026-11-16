@@ -43,13 +43,13 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
   spellings are one document.
 - **Stamp (`FileStamp`).** The captured disk state - existence, length, last-write time, and a SHA-256
   content hash - that requests use as a precondition and results report as an observation.
-- **Directory stamp.** `FileStamp.Directory` marks a path that exists as a directory rather than a file, so
-  a missing-source rename, a save-as destination, and a write onto an occupied path reject a directory
+- **Directory stamp.** `FileStamp.Directory` marks a path that exists as a folder rather than a file, so
+  a missing-source rename, a save-as destination, and a write onto an occupied path reject a folder
   instead of treating it as absent.
 - **Disk gate.** The per-document semaphore that serializes the operations touching one document's file,
   including the stamp capture of a reload of a document with unsaved changes.
 - **Reservation.** The store-internal claim on a path or subtree, held by an open, a destination, or a
-  directory operation. How each claim blocks a caller is covered in
+  folder operation. How each claim blocks a caller is covered in
   [concurrency and locking](#concurrency-and-locking).
 - **Snapshot.** A snapshot captures the logical content as an immutable string and builds line metadata on
   first line-oriented access, so creating one neither builds the line index nor scans the content, because the
@@ -65,7 +65,7 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
 Requests carry a `DocumentRequestIdentity` (document key, document URI, and expected version).
 The disk-mutating operations (`commit`, `rename`, `save-as`, `delete`) additionally carry the expected
 `FileStamp`. A conflict-resolution request carries the stamp it observed, a reload validates the tracked
-stamp, and a directory rename or delete validates each tracked descendant's stamp internally.
+stamp, and a folder rename or delete validates each tracked descendant's stamp internally.
 
 A stale expectation produces a result outcome such as `StaleDocument` or `ExternalFileConflict` instead
 of mutating a different state; a `null` document URI is an argument error.
@@ -110,14 +110,14 @@ await using var store = new DocumentStore(new LocalDocumentFileSystem(), options
 - **The quick-pick file list takes the `FileDefault` of the policy**, because it lists files and has no documents.
 
 Every decision about a path reads the volume that holds it: whether two spellings are one document, which tracked
-documents lie under a directory, and whether a move that only changes case is a rename. A directory that holds a
+documents lie under a folder, and whether a move that only changes case is a rename. A folder that holds a
 nested volume with another rule contains the documents of that volume, each read by the rule of its own volume.
 
 - **A case-only rename on a case-sensitive volume is a rename.** The document keeps its `DocumentKey` and takes a
   new identity, so the old spelling is free to open again.
 - **A case-only rename on a case-insensitive volume keeps the identity.** Either spelling finds the document, and
   the document takes the new spelling as its display name.
-- **A directory rename that gathers two documents into one identity is refused.** A case-sensitive volume can hold
+- **A folder rename that gathers two documents into one identity is refused.** A case-sensitive volume can hold
   two documents that differ only by case, and the case-insensitive volume that receives them would name them as one.
   The store then reports `DocumentFolderRenameOutcome.DestinationInUse` and moves nothing.
 
@@ -127,9 +127,9 @@ A document is a file or an [untitled document](#untitled-documents). A missing p
 can be saved there by default; set `CreateIfMissing` to `false` in the open options to report
 `DocumentOpenOutcome.NotFound` instead.
 
-A commit or a save-as into a directory that does not exist fails with the write failure, because the store never
-creates directories. A host provisions the destination first with `IDocumentFileSystem.CreateDirectoryAsync`, which
-creates the missing directories above the path. Its `FileDirectoryCreationResult` carries a
+A commit or a save-as into a folder that does not exist fails with the write failure, because the store never
+creates folders. A host provisions the destination first with `IDocumentFileSystem.CreateDirectoryAsync`, which
+creates the missing folders above the path. Its `FileDirectoryCreationResult` carries a
 `FileDirectoryCreationOutcome` of `Created`, or `AlreadyExists` when nothing changed. A file system that is not the
 local disk implements it over its own storage.
 
@@ -140,7 +140,7 @@ that the target encoding cannot hold (`WriteFailed` with the `InvalidEncoding` f
 
 Renaming a document whose expected source stamp is missing retargets the document identity
 without a file-system move, so a not-yet-saved document can be renamed and later saved at the new path.
-A directory rename does the same when the source directory does not exist on disk and tracked documents lie below
+A folder rename does the same when the source folder does not exist on disk and tracked documents lie below
 it: it retargets them without a move and reports `DestinationExists` when anything exists at the destination.
 
 A rename with `ReplaceExisting` sets the file at the destination aside under a short hidden sibling name
@@ -155,13 +155,13 @@ The delete of the aside copy goes through the file system's `DeleteAsync`, so a 
 it. A delete that the file system refuses clears the read-only attribute of the copy, and of everything below it for a
 folder, and runs once more. A delete that still fails does not fail the rename, because the move took the path:
 the result reports `Renamed` and its `LeftoverPath` names the copy, so a host can tell the user to remove it.
-A destination that another tracked document shows reports `DestinationInUse`, a destination directory reports
+A destination that another tracked document shows reports `DestinationInUse`, a destination folder reports
 `DestinationExists`, and a rename of an unsaved document never replaces anything.
 
-A directory rename accepts `ReplaceExisting` too, with the same set-aside order, put-back and `LeftoverPath` for the
-destination directory and everything below it. It requires the source to be an existing directory before it touches
-the destination, and reports `MoveFailed` otherwise. A destination that is an ancestor of the source or a directory inside it reports
-`DestinationExists`, and a rename that only changes the case of the directory replaces nothing.
+A folder rename accepts `ReplaceExisting` too, with the same set-aside order, put-back and `LeftoverPath` for the
+destination folder and everything below it. It requires the source to be an existing folder before it touches
+the destination, and reports `MoveFailed` otherwise. A destination that is an ancestor of the source or a folder inside it reports
+`DestinationExists`, and a rename that only changes the case of the folder replaces nothing.
 
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.
@@ -210,16 +210,16 @@ documents of one URI apart.
   file. A host that shows a save command for the document routes it to a save-as.
 - **Everything else works as for a file document.** A replacement and a discard track the dirty state, a
   release refuses a dirty document with `UnsavedChanges`, and a release of a clean one frees the name.
-- **A directory operation and a file change never reach it.** The directory queries and operations hold only
+- **A folder operation and a file change never reach it.** The folder queries and operations hold only
   documents that have a file, and the reload coordinator reloads paths, which name files.
 
-### Directory operations
+### Folder operations
 
-A directory rename or recursive delete reserves its source subtree (including the directory path itself)
+A folder rename or recursive delete reserves its source subtree (including the folder path itself)
 while it runs, and a rename reserves its destination subtree too, because the move brings files there.
 
 An open for a path in either subtree waits for the operation and then reads the post-operation state (the
-vacated path after a rename, the moved file at the destination). A file rename, save-as, or directory rename into
+vacated path after a rename, the moved file at the destination). A file rename, save-as, or folder rename into
 either subtree reports a busy destination. The operation awaits the in-flight loads and writes inside the source
 subtree before the physical move or delete. A load or write already in flight below the destination makes a
 rename report `DestinationBusy` instead, because the move would bring files there while it lands.
@@ -227,7 +227,7 @@ rename report `DestinationBusy` instead, because the move would bring files ther
 The operation validates every tracked descendant against the stamp the store currently tracks; a
 descendant whose file changed stops the operation with `ExternalFileConflict`.
 
-`FolderOperationRunner` runs a rename and a delete in one order: it publishes the directory reservation,
+`FolderOperationRunner` runs a rename and a delete in one order: it publishes the folder reservation,
 waits for the loads and writes already in flight, checks the destination (a rename only), takes every
 descendant's disk gate without waiting, validates the stamps, and then moves or deletes the tree. A gate that
 is held stops the operation with `OperationInProgress` before anything changes.
@@ -244,7 +244,7 @@ outcome enums stay per-operation deliberately: each names its own success and re
 enum would mix one operation's successes with another's. A shared result core would fit only some of the
 operations while lengthening every signature.
 
-Directory results differ by design: they report a `Snapshots` list and the directory path instead of one
+Folder results differ by design: they report a `Snapshots` list and the folder path instead of one
 identity, and logical mutations report neither a stamp nor a failure because they never touch disk.
 
 ### Open, replace, commit, and discard
@@ -281,7 +281,7 @@ failed open has none.
 | `OpenAsync`: `AlreadyOpen` | The path is tracked, and its snapshot is returned without a reload. |
 | `OpenAsync`: `InvalidPath` | The path is null, blank, relative, or cannot be normalized. |
 | `OpenAsync`: `NotFound` | The path is missing, and `CreateIfMissing` is `false`. |
-| `OpenAsync`: `IsDirectory` | The path is a directory, which cannot be tracked as a document. |
+| `OpenAsync`: `IsDirectory` | The path is a folder, which cannot be tracked as a document. |
 | `OpenAsync`: `LoadFailed` | The load failed; `Failure` says why, for example `InvalidEncoding` or `BinaryFile`. |
 | `OpenAsync`: `Canceled` | The token was canceled, or the store was disposed while the open was in flight. |
 | `Replace`: `Changed` | The content or format differs, and `Version` advances by one. |
@@ -333,7 +333,7 @@ DocumentReleaseResult released = store.Release(new DocumentReleaseRequest(snapsh
 | --- | --- |
 | `Release`: `Released` | The store stopped tracking the document, and `Snapshot` is its state before the removal. |
 | `Release`: `UnsavedChanges` | The document has unsaved changes and stays tracked, so the host commits or discards first. |
-| `Release`: `OperationInProgress` | A commit, reload, rename, save-as, delete, or directory operation holds the document. |
+| `Release`: `OperationInProgress` | A commit, reload, rename, save-as, delete, or folder operation holds the document. |
 
 The stale-version, stale-instance, and not-found outcomes read as they do for `Replace`. A release runs under the
 state lock and takes no disk gate, and it reports `OperationInProgress` while any operation holds the document's gate,
@@ -371,7 +371,7 @@ one of a file that another operation of the store is replacing.
 `IDocumentReader` exposes the read-only surface, so a consumer that only inspects document state can
 depend on a smaller contract than the full store. The store composes the reader with its logical-mutation and
 disk-persistence members; they stay together because they share the store's version, disk gate, and
-conflict state. The reader lists every tracked document with `GetSnapshots`, the documents under one directory with
+conflict state. The reader lists every tracked document with `GetSnapshots`, the documents under one folder with
 `GetSnapshotsUnderFolder`, and one document with `TryGetSnapshot`, which takes the `DocumentUri` of the document. The store is the public facade: it checks its arguments and disposal and hands each member to an
 internal collaborator, described under [Store collaborators](#store-collaborators).
 
@@ -379,8 +379,8 @@ internal collaborator, described under [Store collaborators](#store-collaborator
 
 The store's delete members follow the policy on [`IDocumentFileSystem.DeleteAsync`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Documents/Nickelony.CodeKit.Documents/FileSystem/IDocumentFileSystem.cs).
 A host that needs recoverable deletion (a trash folder or the Windows Shell recycle bin) supplies a
-`DocumentFileSystemDecorator` instead. A file delete on a directory reports `DeleteFailed` with the
-`IsDirectory` failure code, and a directory delete on a file reports `DeleteFailed` with `NotDirectory`.
+`DocumentFileSystemDecorator` instead. A file delete on a folder reports `DeleteFailed` with the
+`IsDirectory` failure code, and a folder delete on a file reports `DeleteFailed` with `NotDirectory`.
 
 ## Store collaborators
 
@@ -396,7 +396,7 @@ documents and the reservations, and `Results/` the helpers that build and map th
   has unsaved changes.
 - **`DocumentRelocator`** renames a document and saves it to another path.
 - **`DocumentDeleter`** deletes a document's file and stops tracking the document.
-- **`FolderOperationRunner`** renames or deletes a directory with every tracked document under it.
+- **`FolderOperationRunner`** renames or deletes a folder with every tracked document under it.
 - **`LogicalContentReplacer`** replaces or discards the logical content without touching the disk.
 - **`DocumentReleaser`** stops tracking a document that has no unsaved changes and that no operation holds.
 - **`DocumentSnapshotReader`** answers the read-only questions about the tracked documents.
@@ -424,7 +424,7 @@ disposal would wait for that operation. An open that loads a path is admitted as
 holds for a call from inside its read.
 
 `StampedFileWorker` does the reads of a reload and a conflict resolution, the stamped writes of a commit and a
-save-as, the stamp captures that follow a write or a move, and the descendant scan of a directory operation.
+save-as, the stamp captures that follow a write or a move, and the descendant scan of a folder operation.
 It holds no document state, so the store calls it outside the lock, and it captures the stamp of a write only
 after the write returned.
 
@@ -437,12 +437,12 @@ candidate sees the bytes.
 `StoreLifetime` owns the cancellation that every operation observes. `DisposeAsync` cancels it after it
 releases the state lock, because a callback registered on a linked token can run inline on the canceling thread,
 and disposes it once every captured reservation and operation has completed. The disposal cancels before it
-disposes also when nothing is in flight, so a reload in flight sees its token canceled. A directory operation
+disposes also when nothing is in flight, so a reload in flight sees its token canceled. A folder operation
 that is not yet admitted is not waited for, so it links with `CreateLinkedCancellationOrNull` and reports
 `Canceled` when the disposal already completed.
 
 Each document has a disk gate, a `SemaphoreSlim` with one permit. Commit, rename, save-as, delete, reload, and
-conflict resolution hold the gate of their document, and a directory operation holds the gate of every tracked
+conflict resolution hold the gate of their document, and a folder operation holds the gate of every tracked
 descendant. The gate is taken without waiting, under the state lock.
 
 A reload of a document with unsaved changes holds it from the stamp capture to the comparison, which runs under the lock, and it reports `Canceled` when the
@@ -453,21 +453,21 @@ disposal began meanwhile. `Replace` takes no gate, so only a delete in flight ma
 Reservations are claims under the same lock. A delete is keyed by document and the others by normalized path:
 
 - **Open.** The first open of a path loads it; a later open waits for that load and re-evaluates.
-- **Destination.** A rename, save-as, or directory rename holds its target paths until it completes.
-- **Directory.** A directory rename or delete holds its source subtree, and a rename its destination subtree, until it
+- **Destination.** A rename, save-as, or folder rename holds its target paths until it completes.
+- **Folder.** A folder rename or delete holds its source subtree, and a rename its destination subtree, until it
   completes.
-- **Delete.** A file delete holds its document and a directory delete each tracked descendant, until it
+- **Delete.** A file delete holds its document and a folder delete each tracked descendant, until it
   completes. A replacement and every gated operation on the document report `OperationInProgress`, and an open
   for the path waits.
 
-Only an open and a directory operation wait for a claim. A gated file operation returns `OperationInProgress`
+Only an open and a folder operation wait for a claim. A gated file operation returns `OperationInProgress`
 at once. A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
 `DestinationInUse` when another tracked document holds the path, and neither touches the disk.
-[Directory operations](#directory-operations) gives the subtree rules.
+[Folder operations](#folder-operations) gives the subtree rules.
 
 Releases run under the state lock, and completions resume waiters asynchronously. A file rename or save-as
-completes its destination reservation before it releases its gate. A directory operation completes its
-destination reservations, releases its gates in reverse acquisition order, and removes its directory
+completes its destination reservation before it releases its gate. A folder operation completes its
+destination reservations, releases its gates in reverse acquisition order, and removes its folder
 reservation last, and a release that throws does not skip the ones after it. A delete completes its reservation
 before it releases its gate.
 
@@ -508,9 +508,9 @@ a read returns.
 
 - A write whose destination appears after a missing-stamp check, or whose destination is removed between
   the check and the publish, reports `ExternalFileConflict`.
-- A directory where a missing file was expected reports `DestinationExists`.
-- A write of a not-yet-existing file into a directory that does not exist reports `Failed` with the
-  `WriteFailed` failure code, because the library never creates directories; a host creates the directory
+- A folder where a missing file was expected reports `DestinationExists`.
+- A write of a not-yet-existing file into a folder that does not exist reports `Failed` with the
+  `WriteFailed` failure code, because the library never creates folders; a host creates the folder
   before a commit or a save-as.
 - A token canceled before the destination is touched reports `Canceled`.
 - A throw after the destination may have been touched reports `ReplacementStateUnknown`.
@@ -526,7 +526,7 @@ the cleanup's retries, leaves the `.{guid}.tmp` file beside the destination, and
 during a case-only move leaves the file at `<sourcePath>.{guid}.rename`.
 A host that needs a clean tree removes them itself.
 
-The write flushes the staged bytes to the device before it publishes them, but it does not fsync the directory
+The write flushes the staged bytes to the device before it publishes them, but it does not fsync the folder
 that the publishing replace or move changes. A power loss shortly after a reported write can therefore leave the
 previous content at the destination, with the temporary file beside it.
 
@@ -540,7 +540,7 @@ A host that needs cheaper stamps keeps one stamp computation across every stamp-
 the store compares stamps across those sources: overriding a single member mixes stamp vocabularies and
 turns cross-source comparisons into spurious external conflicts.
 
-The store compares `FileStamp` values for equality and reads the existence and directory flags; it does not
+The store compares `FileStamp` values for equality and reads the existence and folder flags; it does not
 interpret the hash or timestamp, and it re-captures the stamp after a write when the write result does not
 report one. The full-content hash is deliberately not replaced by an mtime-plus-size fast path: it is what
 detects a rewrite that keeps the previous last-write time (a coarse timestamp or a network share).

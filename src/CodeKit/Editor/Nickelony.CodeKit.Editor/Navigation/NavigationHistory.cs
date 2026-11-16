@@ -196,14 +196,14 @@ public sealed class NavigationHistory
 		}
 	}
 
-	/// <summary>Moves the places of every document below a directory to the new path of the directory.</summary>
-	/// <param name="sourceFolderPath">The path the directory had.</param>
-	/// <param name="destinationFolderPath">The path the directory has now.</param>
+	/// <summary>Moves the places of every document below a folder to the new path of the folder.</summary>
+	/// <param name="sourceFolderPath">The path the folder had.</param>
+	/// <param name="destinationFolderPath">The path the folder has now.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">An argument is not a fully qualified local path.</exception>
 	/// <remarks>
-	/// A document belongs to the directory by the case rule of the volume that holds it. Only a <c>file</c> document
-	/// can lie below a directory.
+	/// A document belongs to the folder by the case rule of the volume that holds it. Only a <c>file</c> document
+	/// can lie below a folder.
 	/// </remarks>
 	public void HandleFolderRenamed(string sourceFolderPath, string destinationFolderPath)
 	{
@@ -239,8 +239,8 @@ public sealed class NavigationHistory
 		Remove(place => IsSameDocument(place.DocumentUri, documentUri));
 	}
 
-	/// <summary>Drops the places of every document below a directory that was deleted.</summary>
-	/// <param name="folderPath">The path of the deleted directory.</param>
+	/// <summary>Drops the places of every document below a folder that was deleted.</summary>
+	/// <param name="folderPath">The path of the deleted folder.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is not a fully qualified local path.

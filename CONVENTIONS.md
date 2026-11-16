@@ -168,8 +168,30 @@ Each concept below has one word in every package.
 | **W13** A "preset" is a command that runs another command with its arguments filled in (`CommandDescriptor.Preset`), so a key, a menu or a palette entry can run it. No alias, macro or shortcut takes that meaning. | review |
 | **W14** In `Nickelony.Toolkit.KeyBindings` and its adapters, a public type name says `KeyBinding` and never starts with `Command`, because `Nickelony.Toolkit.Commands` owns the word; the member that joins a key binding to its command is the `CommandId`. | `TypeNameGuardTests` |
 | **W15** In the provider, `WorkspaceChange...` names the forwarding of file changes to the server (`WorkspaceChangeForwarder`, `WorkspaceChangeDispatcher`), `...Lease` names the ownership of a tracked document, and `reference` names only LSP code navigation. | review |
-| **W16** A file-system folder is `Folder` in a name (`RootFolderPath`, `ReadDirectory`, `DestinationFolderPath`, `WorkingFolderPath`). A member that mirrors a BCL member keeps the BCL's word (`CreateDirectory`, `DirectoryExists`, `ProcessRunRequest.WorkingDirectory`, `IsDirectory` after `FileAttributes.Directory`), and a name that mirrors an LSP name keeps the LSP's (`IsFolder`). | review |
+| **W16** A file-system container is a folder in names and in prose (`RootFolderPath`, `DestinationFolderPath`, `RenameFolderAsync`, `CreateFolder`), because the user, the Windows shell, the LSP and VS Code's workspace API call it that. `Directory` stays only in the cases of [Directory in a name](#directory-in-a-name). | review |
 | **W17** A surface the library draws in a toolkit popup, over an editor or any other element, is a popup (`CompletionPopup`, `CompletionPopupPresenter`, `IsPopupOpen`), and "window" names only a top-level window (`Nickelony.Toolkit.Windowing`, the host's `Window`). | review |
+
+#### Directory in a name
+
+`Directory` stays only where the platform's own vocabulary fixes the word for the same thing in the same role:
+
+- **A primitive of a file-system seam whose System.IO or VS Code `FileSystemProvider` counterpart says directory.**
+  `CreateDirectory`, `DirectoryExists`, `ReadDirectory`, `MoveDirectoryAsync` and `DeleteDirectoryAsync` are
+  examples. The result, outcome and failure code named for that primitive keep the word too
+  (`FileDirectoryCreationResult`, `CreateDirectoryFailed`).
+- **The kind of an existing entry, and the outcome or failure code that reports it.** `IsDirectory` and
+  `NotDirectory` follow `FileAttributes.Directory`, VS Code's `FileType.Directory` and
+  `FileSystemError.FileNotADirectory`.
+- **A term of art.** The working directory (`WorkingDirectory`, as `ProcessStartInfo` has it), the base directory
+  that relative paths resolve against (`baseDirectory`, as `AppContext.BaseDirectory` and Roslyn have it), and the
+  subdirectories of a recursion option (`IncludeSubdirectories`).
+- **A name that a format or a specification spells.** The resource and data directories of a PE image,
+  `XDG_DATA_DIRS`, the `Directories` key of an icon theme, and `inode/directory`.
+
+A name that only resembles a BCL member is not a mirror. An operation of the document store or the explorer is a
+folder operation even when it ends in a `Directory.Move`, and a name that the LSP fixes keeps the LSP's word
+(`WorkspaceFolder`, `FileOperationDescriptor.IsFolder`). Prose says "folder" except where it quotes a kept name or
+a term of art.
 
 ## Member names
 
@@ -223,7 +245,7 @@ code shares, and any other verb keeps its plain English meaning.
 | **P1** A document's identity in a neutral model or a host-facing provider contract is its `DocumentUri`, never a `FilePath`, and a provider states which URIs it serves (the language-server provider serves the schemes of its profile, `file` by default, and ignores any other). A value the code treats as a file-system path, because it compares it under a path policy, opens it or maps it to a file URI, is a `FilePath`. A public property that holds such a path is named `FilePath`, or `{Role}Path` for a role (`RootFolderPath`, `DestinationPath`), and never a bare `Path`, which hides `System.IO.Path` inside its own type; the paths of a file watcher's changes are such values (`FileChange.FilePath`). A request that names a file holds a `FilePath` (`FileOpenRequest.FilePath`), and a request that names a document holds a `DocumentUri` (`DocumentRequestIdentity.DocumentUri`). A parameter that is the whole subject of one file-system operation takes the BCL's `path` (`IDocumentFileSystem.ReadAsync`). | review |
 | **P2** An `offset` is a zero-based index into a document's text in UTF-16 code units. A `lineNumber` is one-based, as `ITextLine` and the engines count lines, and a `lineIndex` is zero-based, as `TextPosition.Line` and the LSP count them; a `character` counts UTF-16 code units within its line. | review |
 | **P3** The token parameter that cancels a member's own work is `cancellationToken`, and a token with another job is named for that job, such as `lifetimeToken` for the lifetime of its owner. A member's `ILogger` parameter is `logger`. | `ParameterNameGuardTests`, where a row states the job of a token with another name |
-| **P4** `Normalized...` names the normalized form of a key. A rename of an identity key names the old key `old...` and the new one `new...` (`RenameDocument(oldDocumentUri, newDocumentUri, ...)`). An operation over file-system paths, whether a move, a document rename or a directory operation, names them `source...` and `destination...`, as the BCL's `File.Move` and `Directory.Move` do. | review |
+| **P4** `Normalized...` names the normalized form of a key. A rename of an identity key names the old key `old...` and the new one `new...` (`RenameDocument(oldDocumentUri, newDocumentUri, ...)`). An operation over file-system paths, whether a move, a document rename or a folder operation, names them `source...` and `destination...`, as the BCL's `File.Move` and `Directory.Move` do. | review |
 
 ## Namespaces
 

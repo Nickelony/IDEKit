@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents;
 /// A request whose expected stamp is missing retargets the document identity without a file-system
 /// move and keeps the missing stamp, so a later commit creates the file at the new path. The source is re-checked
 /// before the retarget, reporting <see cref="DocumentRenameOutcome.ExternalFileConflict"/> for a file
-/// or directory that appeared and <see cref="DocumentRenameOutcome.DestinationExists"/> for an existing destination,
+/// or folder that appeared and <see cref="DocumentRenameOutcome.DestinationExists"/> for an existing destination,
 /// even with <paramref name="ReplaceExisting"/>.
 /// </para>
 /// <para>
@@ -29,7 +29,7 @@ namespace Nickelony.CodeKit.Documents;
 /// leaves its own state unknown, the outcome is <see cref="DocumentRenameOutcome.MoveStateUnknown"/>
 /// and the failure names the path that holds the replaced file. A destination that a tracked
 /// document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination
-/// directory reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently.
+/// folder reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently.
 /// </para>
 /// </remarks>
 public sealed record DocumentRenameRequest(
@@ -78,7 +78,7 @@ public enum DocumentRenameOutcome
 
 	/// <summary>
 	/// The destination path is reserved by another operation: a file move or save-as destination reservation,
-	/// or a directory whose rename or recursive delete is in flight.
+	/// or a folder whose rename or recursive delete is in flight.
 	/// </summary>
 	DestinationBusy = 11,
 

@@ -683,6 +683,6 @@ stanza_doc_langwords = null, true, false
 stanza_markup_doc_reprint = members
 dotnet_diagnostic.ZA0903.severity = warning
 
-# The directory walk already skips bin and obj; this section also keeps an explicit path into them out of the run.
+# The folder walk already skips bin and obj; this section also keeps an explicit path into them out of the run.
 [**/{bin,obj}/**]
 stanza_markup_enabled = false

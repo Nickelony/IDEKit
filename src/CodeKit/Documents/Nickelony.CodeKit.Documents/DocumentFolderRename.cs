@@ -2,45 +2,45 @@ using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Requests a directory move and the document identity updates it implies.</summary>
-/// <param name="SourceFolderPath">The directory path that is moved.</param>
-/// <param name="DestinationFolderPath">The path that receives the moved directory.</param>
+/// <summary>Requests a folder move and the document identity updates it implies.</summary>
+/// <param name="SourceFolderPath">The folder path that is moved.</param>
+/// <param name="DestinationFolderPath">The path that receives the moved folder.</param>
 /// <param name="ReplaceExisting">
-/// Whether a directory that exists at the destination is replaced with everything below it by the move,
-/// so the documents follow the folder onto a path that an overwrite replaces; defaults to <see langword="false"/>.
+/// Whether a folder that exists at the destination is replaced with everything below it by the move, so the documents
+/// follow the folder onto a path that an overwrite replaces; defaults to <see langword="false"/>.
 /// </param>
 /// <remarks>
 /// <para>
-/// Every tracked descendant of the source directory is part
-/// of the operation: the directory move applies to the complete directory on disk, so each descendant's identity path
+/// Every tracked descendant of the source folder
+/// is part of the operation: the folder move applies to the complete folder on disk, so each descendant's identity path
 /// is rebased onto the destination and each descendant's file stamp is validated against the stamp the store currently
 /// tracks before the move starts. A descendant whose file changed since the store last observed it stops the operation
 /// with <see cref="DocumentFolderRenameOutcome.ExternalFileConflict"/>.
 /// </para>
 /// <para>
 /// A replacing
-/// rename requires the source to be an existing directory, sets the destination directory aside, moves the source,
+/// rename requires the source to be an existing folder, sets the destination folder aside, moves the source,
 /// and deletes the aside copy after the move succeeded, clearing the read-only attributes below it first
 /// when they refuse the delete. A copy that cannot be deleted stays beside the destination under a hidden name,
 /// the rename still succeeds, and <see cref="DocumentFolderRenameResult.LeftoverPath"/> names the copy.
 /// A failed move puts the destination back, so it survives; when that fails too, or the move
 /// leaves its own state unknown, the outcome is <see cref="DocumentFolderRenameOutcome.MoveStateUnknown"/>
-/// and the failure names the path that holds the replaced directory. A tracked document
+/// and the failure names the path that holds the replaced folder. A tracked document
 /// at or below the destination reports <see cref="DocumentFolderRenameOutcome.DestinationInUse"/>, and a destination
 /// that contains the source or lies inside it reports <see cref="DocumentFolderRenameOutcome.DestinationExists"/>,
-/// because replacing it would take the source with it. A rename that only changes the case of the directory
+/// because replacing it would take the source with it. A rename that only changes the case of the folder
 /// replaces nothing.
 /// </para>
 /// </remarks>
 public sealed record DocumentFolderRenameRequest(string SourceFolderPath, string DestinationFolderPath, bool ReplaceExisting = false);
 
-/// <summary>Describes the outcome of renaming a directory and its tracked documents.</summary>
+/// <summary>Describes the outcome of renaming a folder and its tracked documents.</summary>
 public enum DocumentFolderRenameOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The directory rename landed and the tracked descendants were rebased onto the destination.</summary>
+	/// <summary>The folder rename landed and the tracked descendants were rebased onto the destination.</summary>
 	Renamed = 1,
 
 	/// <summary>
@@ -53,7 +53,7 @@ public enum DocumentFolderRenameOutcome
 
 	OperationInProgress = 4,
 
-	/// <summary>A tracked descendant's file stamp changed before the directory move.</summary>
+	/// <summary>A tracked descendant's file stamp changed before the folder move.</summary>
 	ExternalFileConflict = 5,
 
 	DestinationExists = 6,
@@ -64,8 +64,8 @@ public enum DocumentFolderRenameOutcome
 	DestinationInUse = 7,
 
 	/// <summary>
-	/// Another operation reserves one of the destination identity paths, an in-flight directory rename or recursive
-	/// delete covers the destination, or a load or write is in flight below it.
+	/// Another operation reserves one of the destination identity paths, an in-flight folder rename or recursive delete
+	/// covers the destination, or a load or write is in flight below it.
 	/// </summary>
 	DestinationBusy = 8,
 
@@ -73,7 +73,7 @@ public enum DocumentFolderRenameOutcome
 	MoveFailed = 9,
 
 	/// <summary>
-	/// The move failed and its final state could not be established, or a replaced directory
+	/// The move failed and its final state could not be established, or a replaced folder
 	/// could not be put back; the tracked descendants keep their previous identities.
 	/// </summary>
 	MoveStateUnknown = 10,
@@ -81,16 +81,16 @@ public enum DocumentFolderRenameOutcome
 	Canceled = 11,
 }
 
-/// <summary>Contains the outcome of renaming a directory and its tracked documents.</summary>
-/// <param name="Outcome">The directory rename outcome.</param>
-/// <param name="SourceFolderPath">The source directory path supplied with the request.</param>
-/// <param name="DestinationFolderPath">The destination directory path supplied with the request.</param>
+/// <summary>Contains the outcome of renaming a folder and its tracked documents.</summary>
+/// <param name="Outcome">The folder rename outcome.</param>
+/// <param name="SourceFolderPath">The source folder path supplied with the request.</param>
+/// <param name="DestinationFolderPath">The destination folder path supplied with the request.</param>
 /// <param name="Snapshots">
 /// The current snapshots of the affected tracked descendants; empty when the path is invalid.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 /// <param name="LeftoverPath">
-/// The path that still holds the replaced directory when a replacing rename took place but the delete
+/// The path that still holds the replaced folder when a replacing rename took place but the delete
 /// of the replaced copy failed; <see langword="null"/> when nothing was left behind.
 /// </param>
 public sealed record DocumentFolderRenameResult(

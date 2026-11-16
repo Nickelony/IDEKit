@@ -35,7 +35,7 @@ public sealed record ProcessRunRequest
 	/// <remarks>
 	/// When <see cref="UseShellExecute"/> is <see langword="true"/>, the operating system
 	/// resolves the target (an executable, a file, or a URL); otherwise, the value names the executable.
-	/// A name without a directory, such as <c>dotnet</c>, is searched in the directory of the host's executable,
+	/// A name without a folder, such as <c>dotnet</c>, is searched in the folder of the host's executable,
 	/// the host's current directory, on Windows the system directories, and then the host's <c>PATH</c>, never one set
 	/// in <see cref="EnvironmentVariables"/> or the <see cref="WorkingDirectory"/>. Windows appends <c>.exe</c>
 	/// to a name without an extension.

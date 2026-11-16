@@ -1,17 +1,15 @@
 namespace Nickelony.CodeKit.Documents.Views;
 
-/// <summary>
-/// Represents a document view that can hold a delete lease for an in-flight delete or directory move.
-/// </summary>
+/// <summary>Represents a document view that can hold a delete lease for an in-flight delete or folder move.</summary>
 /// <remarks>
 /// <para>
 /// The coordinator enters the lease on every attached view that implements this interface
-/// before a file delete, a directory move, or a directory delete, and releases it afterwards. A view that implements
+/// before a file delete, a folder move, or a folder delete, and releases it afterwards. A view that implements
 /// only <see cref="IDocumentView"/> is skipped: it cannot hold state that one of those operations would lose,
 /// so it has nothing to lease.
 /// </para>
 /// <para>
-/// The leases of concurrent operations nest: a directory delete and a file delete inside it can each enter the lease
+/// The leases of concurrent operations nest: a folder delete and a file delete inside it can each enter the lease
 /// of one view, so a view counts its entries and lifts its barrier only when the last one is released.
 /// </para>
 /// <para>
@@ -22,9 +20,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// </remarks>
 public interface IDocumentDeleteLeaseView : IDocumentView
 {
-	/// <summary>
-	/// Enters the view's delete lease for an in-flight file delete, directory delete, or directory move.
-	/// </summary>
+	/// <summary>Enters the view's delete lease for an in-flight file delete, folder delete, or folder move.</summary>
 	/// <param name="cancellationToken">
 	/// A token that can cancel the entry, which the coordinator cancels when it stops.
 	/// </param>

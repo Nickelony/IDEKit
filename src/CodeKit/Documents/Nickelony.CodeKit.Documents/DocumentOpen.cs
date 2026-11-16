@@ -28,9 +28,9 @@ public enum DocumentOpenOutcome
 	/// </summary>
 	NotFound = 4,
 
-	/// <summary>The path exists as a directory, not a file.</summary>
+	/// <summary>The path exists as a folder, not a file.</summary>
 	/// <remarks>
-	/// A directory cannot be tracked as a document: every later write or delete through the store would fail for it.
+	/// A folder cannot be tracked as a document: every later write or delete through the store would fail for it.
 	/// </remarks>
 	IsDirectory = 5,
 

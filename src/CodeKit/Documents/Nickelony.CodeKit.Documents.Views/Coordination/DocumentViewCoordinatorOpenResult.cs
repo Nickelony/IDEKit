@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <remarks>
 /// <para>
 /// <see cref="Snapshot"/> is <see langword="null"/>
-/// when no document was loaded: the path is invalid, missing or a directory, or the load failed or was canceled.
+/// when no document was loaded: the path is invalid, missing or a folder, or the load failed or was canceled.
 /// It is also <see langword="null"/> when the view was unavailable or its id was already claimed before the load,
 /// and when an unexpected exception interrupted the open or attach or the store stopped tracking the document
 /// before the view attached (both reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
@@ -89,9 +89,9 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// </summary>
 	NotFound = 7,
 
-	/// <summary>The path exists as a directory, not a file.</summary>
+	/// <summary>The path exists as a folder, not a file.</summary>
 	/// <remarks>
-	/// A directory cannot be tracked as a document, so the open is rejected: nothing is loaded
+	/// A folder cannot be tracked as a document, so the open is rejected: nothing is loaded
 	/// and <see cref="DocumentViewCoordinatorOpenResult.Snapshot"/> is <see langword="null"/>.
 	/// </remarks>
 	IsDirectory = 8,

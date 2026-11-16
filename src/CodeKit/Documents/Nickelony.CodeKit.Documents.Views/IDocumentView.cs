@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// so closing must be safe for a view that never attached. While attached, the view receives <see cref="RefreshAsync"/>
 /// for unseen content or version updates, <see cref="AcknowledgeIdentityAsync"/> after an identity change,
 /// and <see cref="AcknowledgeApplyAsync"/> when a mutation published by the view or a coordinator-initiated
-/// discard becomes the document state. Delete operations and directory moves ask views that implement
+/// discard becomes the document state. Delete operations and folder moves ask views that implement
 /// <see cref="IDocumentDeleteLeaseView"/> to enter and always release a delete lease.
 /// </para>
 /// <para>
@@ -95,7 +95,7 @@ public interface IDocumentView
 	/// </remarks>
 	ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default);
 
-	/// <summary>Applies a document identity change, such as a rename or directory move, to the view.</summary>
+	/// <summary>Applies a document identity change, such as a rename or folder move, to the view.</summary>
 	/// <param name="change">The identity change to apply.</param>
 	/// <param name="cancellationToken">
 	/// A token that can cancel the acknowledgment, which the coordinator cancels when it stops.
@@ -132,7 +132,7 @@ public interface IDocumentView
 	/// the owner must call <c>IDocumentViewCoordinator.DetachView</c>.
 	/// </para>
 	/// <para>
-	/// Closing must be idempotent: a file or directory delete closes the views it captured even when the owner
+	/// Closing must be idempotent: a file or folder delete closes the views it captured even when the owner
 	/// already detached them, and the owner may have closed a view itself, so an implementation must tolerate a repeat
 	/// close without faulting or double-releasing resources.
 	/// </para>

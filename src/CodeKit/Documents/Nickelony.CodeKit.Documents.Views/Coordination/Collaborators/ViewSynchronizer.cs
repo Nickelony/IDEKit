@@ -536,7 +536,7 @@ internal sealed class ViewSynchronizer
 		return failedViewIssues;
 	}
 
-	// Acknowledges the identity change of every view of a renamed directory: the views captured before the
+	// Acknowledges the identity change of every view of a renamed folder: the views captured before the
 	// rename by the snapshot they were paired with, and the views that attached while the store call was in
 	// flight by the document key they report. Runs inside a dispatched action.
 	internal void AcknowledgeFolderRename(

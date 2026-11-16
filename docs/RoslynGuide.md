@@ -272,7 +272,7 @@ slash into a language session that a real server answers.
 
 ## Extensions
 
-The server loads an extension assembly that a host names with `--extension <full path>`, and writes its log to the directory that
+The server loads an extension assembly that a host names with `--extension <full path>`, and writes its log to the folder that
 `--extensionLogDirectory <directory>` names. The profile's `Launch` carries the launch arguments, so a host adds both and keeps the rest:
 
 ```csharp

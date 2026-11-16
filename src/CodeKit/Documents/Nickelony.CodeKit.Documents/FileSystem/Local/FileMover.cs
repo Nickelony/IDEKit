@@ -5,8 +5,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>
-/// Moves a local file or directory, and routes a case-only move on a case-insensitive volume
-/// through an intermediate path.
+/// Moves a local file or folder, and routes a case-only move on a case-insensitive volume through an intermediate path.
 /// </summary>
 /// <remarks>
 /// A file move checks its expected stamp and a free destination before it runs, and again before each retry.
@@ -160,7 +159,7 @@ internal sealed class FileMover
 		}
 	}
 
-	// Checks a directory move before it runs, and again before each retry: the source directory must exist, and a
+	// Checks a folder move before it runs, and again before each retry: the source folder must exist, and a
 	// destination other than the source's own case variant must be free. A null return means the move may run.
 	private static FileMoveResult? CheckDirectoryMovePreconditions(string sourcePath, string destinationPath, bool isCaseOnlyMove)
 	{
@@ -237,8 +236,8 @@ internal sealed class FileMover
 			&& comparer.Equals(DocumentUri.FromLocalPath(normalizedSource), DocumentUri.FromLocalPath(normalizedDestination));
 	}
 
-	// Moves a file or directory, routing a case-only move on a case-insensitive target through a temporary intermediate path
-	// so the destination can be recreated with its new spelling. The move and exists delegates keep the file and directory
+	// Moves a file or folder, routing a case-only move on a case-insensitive target through a temporary intermediate path
+	// so the destination can be recreated with its new spelling. The move and exists delegates keep the file and folder
 	// variants on the same implementation. The first move runs under the precondition check and the token, and returns the
 	// check's result when it rejects a retry. Once the file sits at the intermediate path, the move to the destination and the
 	// rollback each retry a sharing or lock violation in place without observing the token, because a cancellation there

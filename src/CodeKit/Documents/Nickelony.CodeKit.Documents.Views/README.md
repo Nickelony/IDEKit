@@ -36,12 +36,12 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 // of Nickelony.Toolkit.AsyncCoordination.Wpf or Nickelony.Toolkit.AsyncCoordination.Avalonia.
 IUiDispatcher dispatcher = hostDispatcher;
 
-string scriptDirectory = Path.Combine(Path.GetTempPath(), "document-store", "scripts");
-string scriptPath = Path.Combine(scriptDirectory, "main.lua");
+string scriptFolder = Path.Combine(Path.GetTempPath(), "document-store", "scripts");
+string scriptPath = Path.Combine(scriptFolder, "main.lua");
 
-// Create the destination directory first; the store stages every commit through a temporary file
+// Create the destination folder first; the store stages every commit through a temporary file
 // beside the target (https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#the-atomic-write).
-Directory.CreateDirectory(scriptDirectory);
+Directory.CreateDirectory(scriptFolder);
 
 IDocumentFileSystem fileSystem = new LocalDocumentFileSystem();
 await using var store = new DocumentStore(fileSystem);
@@ -116,8 +116,8 @@ shows a complete editor view and its publish delay.
 - **The dispatcher must serialize view access.** The dispatcher can be entered from arbitrary threads, concurrently, and again from inside a dispatched action, so a dispatcher whose views are not thread-safe or reentrancy-safe must serialize or queue the actions itself.
 - **The document store owns the draft.** A view owns only the interactive buffer it renders and its relationship members (`DocumentKey`, `HasPendingEdits`, `HasConflict`), and it publishes edits by raising `ApplyRequested`.
 - **Blocking is per operation.** The document-destroying operations and a host replacement report `Blocked` while a view holds state the operation would lose; the recovery operations ignore a prior synchronization failure so they can be retried; the identity-only operations never block on view state.
-- **A file or directory delete closes and detaches the views it captured.**
-  A view that implements `IDocumentDeleteLeaseView` gets a barrier around a delete or directory move,
+- **A file or folder delete closes and detaches the views it captured.**
+  A view that implements `IDocumentDeleteLeaseView` gets a barrier around a delete or folder move,
   and closing a view must be idempotent.
 - **Each document that a view shows has an undo history.** `DocumentHistoryTracker` keeps it under the URI of the document in an `UndoTracker`, follows the rename and the commit of the document, drops the typing entries when the last view closes, and puts text back through the store for an entry that no editor engine plays. The editor bindings ship the recorder that fills it; the [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#undo-and-redo-of-a-document) owns the rules.
 - **One undo takes back a language-server edit across files.** A `WorkspaceEditApplier` whose options carry a

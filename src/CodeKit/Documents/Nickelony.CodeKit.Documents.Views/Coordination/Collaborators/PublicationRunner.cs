@@ -162,7 +162,7 @@ internal sealed class PublicationRunner
 	// An event-driven apply has no synchronous completion channel back to the raising code. The publishing
 	// view learns the outcome through AcknowledgeApply (a replacement the store rejects is acknowledged with
 	// the current state). A failure thrown by the apply path itself is recorded as unsynchronized view
-	// state and blocks a delete and a directory delete until a successful refresh clears it. Callers
+	// state and blocks a delete and a folder delete until a successful refresh clears it. Callers
 	// that need the mutation result call ReplaceAsync directly. The replacement registers a coordinator
 	// operation, so a stop still waits for the fire-and-forget call.
 	private async Task HandleApplyRequestedAsync(IDocumentView sourceView, ApplyRequestedEventArgs eventArgs)

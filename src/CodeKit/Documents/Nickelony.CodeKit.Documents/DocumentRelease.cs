@@ -28,7 +28,7 @@ public enum DocumentReleaseOutcome
 	DocumentNotFound = 5,
 
 	/// <summary>
-	/// A file operation holds the document: a commit, a reload, a rename, a save-as, a delete, or a directory operation
+	/// A file operation holds the document: a commit, a reload, a rename, a save-as, a delete, or a folder operation
 	/// that covers it.
 	/// </summary>
 	OperationInProgress = 6,

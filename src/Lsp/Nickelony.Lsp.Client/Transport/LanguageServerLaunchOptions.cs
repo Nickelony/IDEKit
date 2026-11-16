@@ -49,14 +49,14 @@ public sealed record LanguageServerLaunchOptions
 	}
 
 	/// <summary>
-	/// The working directory for the language-server process, or <see langword="null"/> to use the directory containing
-	/// the server executable (the process current directory when the executable path has no directory part).
+	/// The working directory for the language-server process, or <see langword="null"/> to use the folder containing
+	/// the server executable (the process current directory when the executable path has no folder part).
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is empty or whitespace-only.</exception>
 	/// <remarks>
 	/// Servers that resolve configuration or support files relative
 	/// to the workspace root need <see cref="ServerWorkingDirectory"/> set to that root, because the process default
-	/// is the executable's own directory. The transport resolves the default on each connect.
+	/// is the executable's own folder. The transport resolves the default on each connect.
 	/// </remarks>
 	public string? ServerWorkingDirectory
 	{
@@ -147,7 +147,7 @@ public sealed record LanguageServerLaunchOptions
 	}
 
 	/// <summary>Validates one server working directory value.</summary>
-	/// <param name="value">The directory path to validate.</param>
+	/// <param name="value">The folder path to validate.</param>
 	/// <param name="propertyName">The property name used in the thrown exception.</param>
 	/// <exception cref="ArgumentException">The value is empty or whitespace-only.</exception>
 	private static string ValidateServerWorkingDirectory(string value, string propertyName)

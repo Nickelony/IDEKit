@@ -57,7 +57,7 @@ Some categories keep their own note next to their tests, because a decision appl
 - Each Roslyn live test writes a scratch C# project into a temporary folder that targets the framework of the SDK
   that `dotnet --version` reports, so the suite is inconclusive without a `dotnet` SDK as well
   (`tests/Lsp/Nickelony.Lsp.Roslyn.Tests/Integration/`).
-- `TemporaryDirectory.CreateCaseSensitive` gives a directory that holds two names differing only in case. A test
+- `TemporaryDirectory.CreateCaseSensitive` gives a folder that holds two names differing only in case. A test
   that uses it is inconclusive on a Windows without `fsutil` and on macOS, where the default volume ignores case.
 - The interactive-window-station category for hosted WPF tests is described below.
 - The `SyncedFolder` tests read a synced folder, as the next section describes.
@@ -229,7 +229,7 @@ A test that passes alone and fails under load holds a race. Remove the race; do 
 
 ## Soak tests
 
-A soak test runs several tasks at once over a real directory for a bounded time, then checks the invariants of the
+A soak test runs several tasks at once over a real folder for a bounded time, then checks the invariants of the
 contracts: the store soak of `Nickelony.CodeKit.Documents.Tests` and the coordinator soak of `Nickelony.CodeKit.Documents.Views.Tests`. A soak carries no
 category, so the default run and CI select it. It logs its seed, and each task derives its operations from the seed and
 its index. Set `NICKELONY_SOAK_SEED` to the logged value to repeat the operations of a failed run; the interleaving of the

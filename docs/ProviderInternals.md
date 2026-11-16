@@ -797,9 +797,9 @@ provider adds the part that talks to the server:
   a change sent before the server registered anything went out unfiltered. A configuration path still pushes the settings
   whether or not a watcher lists it.
 - `RegisteredWatchPlanner` widens the watching to the files a registered glob selects and the profile's
-  `FileWatchSpecification` list does not. It derives one folder per glob (the leading literal directories below the base
+  `FileWatchSpecification` list does not. It derives one folder per glob (the leading literal folders below the base
   folder, a workspace root or the absolute prefix) and one file-name pattern (the last segment, with `{a,b}` expanded, and
-  `*` for a `[` range), recursive when the glob holds a directory segment or no slash. A pattern the profile already
+  `*` for a `[` range), recursive when the glob holds a folder segment or no slash. A pattern the profile already
   watches below a root plans nothing.
 - The dispatcher keeps one `FileWatchSupervisor` per planned folder beside the root supervisors, started in the
   background once the roots started. It plans again on `NegotiatedCapabilitiesChanged`, on a change of the workspace

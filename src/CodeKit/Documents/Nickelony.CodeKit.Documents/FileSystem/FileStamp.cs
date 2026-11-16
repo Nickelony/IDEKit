@@ -21,16 +21,16 @@ public readonly record struct FileStamp(bool Exists, long? Length, DateTime? Las
 	/// <summary>The stamp for a file that does not exist.</summary>
 	public static FileStamp Missing => new(Exists: false, Length: null, LastWriteTimeUtc: null, ContentHash: null);
 
-	/// <summary>The stamp for a path that exists as a directory instead of a file.</summary>
+	/// <summary>The stamp for a path that exists as a folder instead of a file.</summary>
 	/// <remarks>
-	/// A directory is not a missing file:
+	/// A folder is not a missing file:
 	/// the stamp reports <see cref="Exists"/> as <see langword="false"/> like <see cref="Missing"/>,
 	/// and distinguishes itself through <see cref="IsDirectory"/> so a caller rejects the path instead of treating
 	/// it as a missing file.
 	/// </remarks>
 	public static FileStamp Directory => new(Exists: false, Length: null, LastWriteTimeUtc: null, ContentHash: null) { IsDirectory = true };
 
-	/// <summary>Whether the path exists as a directory instead of a file.</summary>
+	/// <summary>Whether the path exists as a folder instead of a file.</summary>
 	/// <remarks>
 	/// It is <see langword="false"/> for a path that does not exist.
 	/// <see cref="Directory"/> sets it while <see cref="Exists"/> stays <see langword="false"/>, so that stamp

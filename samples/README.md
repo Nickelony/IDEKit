@@ -11,7 +11,7 @@ dotnet run --project samples/Nickelony.Samples.Avalonia -- C:\path\to\a\folder
 ```
 
 The editor opens the folder that its first argument names, or the `Nickelony.Samples` folder of the temporary
-directory without one. It writes its starter files - a Lua script with a module in `lib`, a JSON settings file, a
+folder without one. It writes its starter files - a Lua script with a module in `lib`, a JSON settings file, a
 Markdown readme and a C# and a Visual Basic file - into the default folder, a new folder or an empty one.
 It leaves the files of a folder of your own as they are. A starter file that is already there keeps its text, so
 delete it to get the current template.
@@ -310,7 +310,7 @@ by those providers, never by both. The status line names what answers each langu
   because the sample records the version of the editor's change tracker beside each text version that the server receives.
 
 An archive extracts once into the `Nickelony.Samples.LuaLS` folder of the user's local application data
-directory, outside the workspace the server indexes. Each start restores a file of it that has gone missing, such
+folder, outside the workspace the server indexes. Each start restores a file of it that has gone missing, such
 as one a cleanup of the user's data removed, because a server that lacks one script rejects every request that
 needs it.
 

@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <para>
 /// An open and the reload reads classify a failed
 /// read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>. A commit and a save-as classify
-/// a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and the directory operations
+/// a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and the folder operations
 /// by <see cref="DocumentOperationFailureCodes.ClassifyFolderOperationFailure"/>.
 /// </para>
 /// </remarks>
@@ -35,7 +35,7 @@ internal sealed class StampedFileWorker
 	}
 
 	// Reads a tracked document's file under the lifetime-linked token, mapping a cancellation or a read
-	// failure (including a path that is a directory) onto the outcome both read paths consult. The
+	// failure (including a path that is a folder) onto the outcome both read paths consult. The
 	// caller decodes the read through DecodeContent so an encoding failure is reported after its own
 	// pre-adoption checks, matching the order each caller documents.
 	internal async Task<DocumentReadResult> ReadDocumentFileAsync(string filePath, CancellationToken cancellationToken)
@@ -47,7 +47,7 @@ internal sealed class StampedFileWorker
 
 			FileReadResult file = await _fileSystem.ReadAsync(filePath, linkedCancellation.Token).ConfigureAwait(false);
 
-			// A tracked file that was replaced by a directory is not a reloadable document: adopting it
+			// A tracked file that was replaced by a folder is not a reloadable document: adopting it
 			// as empty content would produce a document whose writes and deletes can never succeed.
 			if (file.IsDirectory)
 			{

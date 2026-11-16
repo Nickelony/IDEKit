@@ -228,7 +228,7 @@ already exited, and the process runs unguarded. A host that owns a container or 
 
 An application opened from the Finder or a desktop launcher gets the bare environment of the session, so its `PATH`
 lacks the folders where a terminal finds `dotnet`, `git`, `node` and a language server. `ProcessRunner` searches the
-`PATH` of the host process for a name without a directory, and never one that a request sets in `EnvironmentVariables`,
+`PATH` of the host process for a name without a folder, and never one that a request sets in `EnvironmentVariables`,
 so the host reads the environment of the login shell once and applies it to its own process:
 
 ```csharp

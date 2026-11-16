@@ -84,7 +84,7 @@ internal sealed class WorkspaceRoots
 	}
 
 	/// <summary>Adds a root unless the set already holds it.</summary>
-	/// <param name="folderPath">The root directory to add.</param>
+	/// <param name="folderPath">The root folder to add.</param>
 	/// <returns>The change that was applied, or <see langword="null"/> when the set already held the root.</returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
@@ -117,7 +117,7 @@ internal sealed class WorkspaceRoots
 	}
 
 	/// <summary>Removes a root when the set holds it.</summary>
-	/// <param name="folderPath">The root directory to remove.</param>
+	/// <param name="folderPath">The root folder to remove.</param>
 	/// <returns>The change that was applied, or <see langword="null"/> when the set did not hold the root.</returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.

@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 public interface IWorkspaceFolderTarget
 {
 	/// <summary>Adds a workspace folder.</summary>
-	/// <param name="folderPath">The absolute path of the directory to add.</param>
+	/// <param name="folderPath">The absolute path of the folder to add.</param>
 	/// <param name="cancellationToken">A token that can cancel waiting for the change to apply.</param>
 	/// <returns>
 	/// <see langword="true"/> when the folder joined the workspace; <see langword="false"/> when the workspace
@@ -30,7 +30,7 @@ public interface IWorkspaceFolderTarget
 	Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default);
 
 	/// <summary>Removes a workspace folder.</summary>
-	/// <param name="folderPath">The absolute path of the directory to remove.</param>
+	/// <param name="folderPath">The absolute path of the folder to remove.</param>
 	/// <param name="cancellationToken">A token that can cancel waiting for the change to apply.</param>
 	/// <returns>
 	/// <see langword="true"/> when the folder left the workspace; <see langword="false"/> when the workspace
