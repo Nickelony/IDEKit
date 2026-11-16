@@ -13,8 +13,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks;
 /// </summary>
 /// <remarks>
 /// <para>
-/// An answer that arrives after an edit is dropped, because its ranges describe text that is gone, so the shown links stay until the answer to
-/// the newest text arrives. A link outside the text of the request is left out of the shown ones. A request that fails keeps the shown links and
+/// An answer that arrives after an edit is dropped, because its ranges describe text that is gone, so the shown links stay until the
+/// newest answer arrives. A link outside the text of the request is left out of the shown ones. A request that fails keeps the shown links and
 /// logs the failure, an answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes them.
 /// </para>
 /// <para>
