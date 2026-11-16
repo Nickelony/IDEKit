@@ -275,10 +275,10 @@ transcript.Complete(answer);
   message completes and `StreamedMarkdown.HasDefinitions` is true, the view renders the whole text as one
   document, once, and its code blocks then show no insert, propose or copy buttons.
 - **A code block streams as plain text.** While a fenced block grows, the view shows its code in a monospace
-  block and adds the text that arrives to it, so a fence that never closes costs the view only the new text on each turn
-  and not the whole code again. The highlighted editor replaces the block when the closing fence
-  arrives. A host that follows the block itself reads `OpenBlockLength` and `ReadOpenBlock` of `StreamedMarkdown`,
-  whose copy costs the new text and not the whole block.
+  block and adds the text that arrives to it, so a fence that never closes costs the view only the new text on
+  each turn and not the whole code again. The highlighted editor replaces the block when the closing fence
+  arrives. A host that follows the block itself reads `OpenBlockLength` and `ReadOpenBlock` of
+  `StreamedMarkdown`, whose copy costs the new text and not the whole block.
 - **A code block offers actions.** `ChatCodeBlockHooks` gives the view the callbacks for insert and propose,
   and copy goes to the clipboard unless the host gives its own. The view shows a button for each callback the
   host gives.
