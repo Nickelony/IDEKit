@@ -343,7 +343,7 @@ Some mirrored pairs share an abstract base and keep only a thin per-binding subc
 keep one full file per binding and some files are one-sided (section 5.1).
 
 A test project cannot list the shared tree file by file the way the library projects do. A forgotten link
-would not fail the build - it would silently drop a test from one binding - so each test project includes
+would not fail the build; it would silently drop a test from one binding, so each test project includes
 the whole tree with one wildcard statement instead. `LinkBase="."` shows each file in the project folder of
 the same relative path, so a per-binding subclass sits beside its shared base:
 
@@ -550,7 +550,7 @@ The optional-integration packages follow the same levers, with new shared trees:
 - The model is public and exists once, so neither binding's public surface doubles, and the mapping decisions
   live in the builder rather than in either emitter. The package grants its internals to its test project
   only, so a binding reads the model as any host does.
-- The facade and the scroller keep forked code - their public surface and mechanism genuinely differ - but
+- The facade and the scroller keep forked code, because their public surface and mechanism genuinely differ, but
   share their common prose through `shared/docs/` fragments (for example `MarkdownRenderer.xml`).
 - The facade's common steps (line-terminator normalization, the whitespace test, the guarded render, and the
   plain-text fallback) run in the shared `MarkdownRenderPipeline`, and the fallback of a single failing block
