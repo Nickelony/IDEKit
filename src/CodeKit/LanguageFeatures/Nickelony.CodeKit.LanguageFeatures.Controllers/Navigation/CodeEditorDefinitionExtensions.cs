@@ -13,28 +13,41 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The navigation policy itself - which provider answers which probe, when a probe
-/// resolves to no navigation, and whether a location is applicable to the document the request was resolved from -
-/// lives in the neutral <see cref="DefinitionResolver"/>. This type owns what is specific to the editor:
-/// the thread-affinity check, the captured document snapshot, the staleness check of the asynchronous forms,
-/// the marshaling of the resolver calls back to the editor's thread, and the caret and scroll application.
+/// The navigation policy lives in the neutral <see cref="DefinitionResolver"/>. It decides which provider
+/// answers which probe, when a probe resolves to no navigation, and whether a location applies to the document
+/// the request was resolved from.
 /// </para>
 /// <para>
-/// A resolved in-document position moves the caret without selecting text. A location that names another document
-/// goes to the caller's optional cross-file callback, or is reported as not navigated when the callback is omitted,
-/// because opening the target document stays host-owned.
+/// This type owns the thread-affinity check, the captured document snapshot, the staleness check
+/// of the asynchronous forms, the marshaling of the resolver calls to the editor's thread, and the caret
+/// and scroll application.
 /// </para>
-/// <para>
-/// A navigation that shows its target is a jump of the history
-/// attached to the editor, which <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/> describes.
-/// A request that finds no location, a stale or canceled request and a callback that reports no navigation leave
+/// <list type="bullet">
+/// <item><description>A resolved in-document position moves the caret without selecting text.</description></item>
+/// <item>
+/// <description>
+/// A location that names another document goes to the caller's optional cross-file callback, or is reported
+/// as not navigated when the callback is omitted, because opening the target document stays host-owned.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A navigation that shows its target is a jump of the history attached to the editor,
+/// which <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/> describes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A request that finds no location, a stale or canceled request, and a callback that reports no navigation leave
 /// the history as it was.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// <para>
-/// Every entry point runs on the thread that owns
-/// the editor and applies a within-document target only while the document still carries the captured snapshot. The
+/// Every entry point runs on the thread that owns the editor,
+/// and it applies a within-document target only while the document still carries the captured snapshot. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see>
-/// owns the caret placement, the thread marshaling and the cancellation rules.
+/// owns the caret placement, the thread marshaling, and the cancellation rules.
 /// </para>
 /// </remarks>
 public static class CodeEditorDefinitionExtensions
@@ -512,13 +525,9 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 	}
 
-	// A target without an in-document start names another document, which the host opens through the callback, dispatched onto the editor's thread
-	// like the resolvers. An in-document target addresses the captured document, so it is applied only while that document still carries the snapshot
-	// the resolver evaluated, and the check and the application run as one dispatcher callback, so no edit can interleave. A cross-document target
-	// is not checked here, because its coordinates address the other document. Each callback checks the token first, so a navigation that a later
-	// click or a disposal canceled applies nothing, even when its resolver ignored the token. A navigation that applies its target is a jump of the
-	// history attached to the editor: the step begins in the callback that checks the token, before the host opens another document, and ends
-	// without a record when the host reports that it did not.
+	// A target without an in-document start names another document, and its coordinates are not checked, because they address that other document.
+	// The host opens that document through the callback, on the editor's thread like the resolvers. An in-document target is applied only while the
+	// captured document still carries the snapshot the resolver evaluated.
 	private static async Task<bool> ApplyTargetAsync(
 		CodeEditor editor,
 		DocumentUri documentUri,
@@ -531,6 +540,7 @@ public static class CodeEditorDefinitionExtensions
 		if (target is null)
 			return false;
 
+		// Each callback checks the token first, so a navigation that a later click or a disposal canceled applies nothing, even when its resolver ignored the token.
 		bool canceled = false;
 
 		if (target.DocumentStart is not { } start)
@@ -538,14 +548,13 @@ public static class CodeEditorDefinitionExtensions
 			if (tryNavigateCrossFileDefinitionAsync is null)
 				return false;
 
-			// The host callback is invoked on the editor's thread through a non-blocking hop, so a busy
-			// dispatcher cannot deadlock this continuation; the returned task is awaited afterwards. A
-			// callback that returns no task violates the delegate contract, which no caller can act on as a
-			// parameter error, so it is reported as an invalid operation; a callback that throws propagates
-			// to the caller, exactly like the resolver callbacks.
+			// The host callback is invoked on the editor's thread through a non-blocking hop, so a busy dispatcher cannot deadlock this
+			// continuation, and the returned task is awaited afterwards.
 			Task<bool>? navigation = null;
 			NavigationStep? jump = null;
 
+			// A navigation that applies its target is a jump of the history attached to the editor.
+			// The step begins in the callback that checks the token, before the host opens another document, and it ends without a record when the host reports that it did not.
 			try
 			{
 				await editor
@@ -564,6 +573,8 @@ public static class CodeEditorDefinitionExtensions
 				if (canceled)
 					throw new OperationCanceledException(cancellationToken);
 
+				// A callback that returns no task violates the delegate contract, which no caller can act on as a parameter error, so it is reported as an
+				// invalid operation. A callback that throws propagates to the caller, exactly like the resolver callbacks.
 				if (navigation is null)
 					throw new InvalidOperationException("The cross-file definition navigation callback returned a null task.");
 
@@ -615,14 +626,13 @@ public static class CodeEditorDefinitionExtensions
 
 	private static bool ApplyPosition(CodeEditor editor, TextPosition start)
 	{
-		// CreateCaretLocation clamps the line and column and creates a zero-length selection, so the
-		// caret is placed without selecting the line and typing after a definition navigation replaces nothing. The
-		// column addition saturates so a start character at int.MaxValue still clamps to the line end instead of
-		// overflowing into a negative column. The location names no document, because the caret is placed at once and
-		// the document URI is not inspected.
+		// CreateCaretLocation clamps the line and column and creates a zero-length selection, so the caret is placed without selecting the line, and
+		// typing after a definition navigation replaces nothing. The location names no document, because the caret is placed at once and the document URI
+		// is not inspected.
 		NavigationLocation navigationLocation = editor.CreateCaretLocation(
 			documentUri: null,
 			lineNumber: start.Line + 1,
+			// The column addition saturates, so a start character at int.MaxValue clamps to the line end instead of overflowing into a negative column.
 			column: (int)Math.Min((long)start.Character + 1, int.MaxValue)
 		);
 

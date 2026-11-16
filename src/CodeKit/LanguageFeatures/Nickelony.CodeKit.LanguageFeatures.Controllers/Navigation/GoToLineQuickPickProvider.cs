@@ -11,12 +11,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// <para>
 /// The text after the prefix is <c>line</c> or <c>line:column</c>,
 /// as <see cref="LineColumnQuery.TryParse"/> reads it, so a negative line counts from the end of the document.
-/// The mode lists one item that names the position, clamped to the document, and previews it: the caret moves
-/// and the position scrolls into view while the user types, and the view returns to where it was when the session
-/// ends without an accept. Text that is no position lists one dimmed item that tells the position of the caret
-/// before the preview and the range of lines, and it moves nothing, so a preview that an earlier valid text started
-/// is undone.
 /// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A valid text lists one item that names the position, clamped to the document, and previews it: the caret moves
+/// and the position scrolls into view while the user types.
+/// </description>
+/// </item>
+/// <item><description>The view returns to where it was when the session ends without an accept.</description></item>
+/// <item>
+/// <description>
+/// Text that is no position lists one dimmed item that tells the position of the caret before the preview
+/// and the range of lines. It moves nothing, so a preview that an earlier valid text started is undone.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
 /// The mode asks <c>getTarget</c> on the dispatcher thread each time it lists, and keeps the target it previewed
 /// in until the preview ends, so an editor that stops being the active one meanwhile still gets its view back.
