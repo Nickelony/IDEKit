@@ -55,8 +55,8 @@ public sealed class OperationHandle : IDisposable
 
 	/// <summary>Reports the progress of the running operation.</summary>
 	/// <param name="fraction">
-	/// The fraction done, clamped to the range from 0 to 1, or <see langword="null"/> while the amount of work
-	/// is unknown.
+	/// The fraction done, clamped to the range from 0 to 1, or <see langword="null"/> while the amount
+	/// of work is unknown; <see cref="double.NaN"/> counts as <see langword="null"/>.
 	/// </param>
 	/// <param name="message">The status line to show, or <see langword="null"/> to keep the previous one.</param>
 	public void Report(double? fraction, string? message = null)

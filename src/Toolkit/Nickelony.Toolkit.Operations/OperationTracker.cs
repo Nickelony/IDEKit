@@ -35,6 +35,7 @@ public sealed class OperationTracker
 	private long _lastId;
 	private bool _isDraining;
 
+	/// <summary>Creates a tracker with no operation running.</summary>
 	/// <param name="dispatcher">
 	/// The dispatcher that raises <see cref="Changed"/>, or <see langword="null"/> to raise it on the reporting thread.
 	/// </param>
