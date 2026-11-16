@@ -271,12 +271,14 @@ public sealed class MergeSession
 	/// <exception cref="ArgumentOutOfRangeException">An offset or a length is negative.</exception>
 	/// <remarks>
 	/// The inserted text belongs to the region that held <paramref name="offset"/>
-	/// before the change, or to the last region when the change appends to the text. A conflict that holds no text
-	/// there takes the inserted text instead when it is one of that conflict's renderings, which is what an undo
-	/// of its removal inserts. Lines inserted at the first character of a conflict, with nothing removed,
-	/// belong to the region before it, unless they are a rendering of the conflict or hold conflict marker lines.
-	/// A change that removes text touches every region it overlaps. A change in a region that is no conflict moves
-	/// the regions behind it and settles nothing.
+	/// before the change, or to the last region when the change appends to the text. A conflict that holds
+	/// no text there takes the inserted text instead when it is one of that conflict's renderings,
+	/// which is what an undo of its removal inserts. Whole lines inserted at the first character of a conflict,
+	/// with nothing removed, belong to the region before it, or to the text ahead of the first region when the conflict
+	/// is the first one. The part of the insertion that, with the conflict's lines, makes a rendering of the conflict
+	/// stays with the conflict, which is what an undo of a deletion of its first lines inserts; so does an insertion
+	/// that holds conflict marker lines. A change that removes text touches every region it overlaps.
+	/// A change in a region that is no conflict moves the regions behind it and settles nothing.
 	/// </remarks>
 	public bool ApplyChange(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
@@ -291,10 +293,16 @@ public sealed class MergeSession
 		if (regionCount == 0)
 			return false;
 
-		int target = FindTargetRegion(offset, removedLength, insertedLength, readText);
+		(int target, int lead) = FindTargetRegion(offset, removedLength, insertedLength, readText);
 		int removalEnd = offset + removedLength;
 
-		var touched = new SortedSet<int> { target };
+		var touched = new SortedSet<int>();
+
+		if (target >= 0)
+			touched.Add(target);
+
+		if (lead > 0 && target > 0)
+			touched.Add(target - 1);
 
 		for (int index = 0; index < regionCount && removedLength > 0; index++)
 		{
@@ -313,6 +321,8 @@ public sealed class MergeSession
 
 			if (index > target)
 				position += insertedLength;
+			else if (index == target && lead > 0)
+				position += lead;
 
 			_bounds[index] = position;
 		}
@@ -451,33 +461,59 @@ public sealed class MergeSession
 
 	// The inserted text belongs to the region that holds the offset. An empty conflict at the offset has no lines to hold it, so it takes the
 	// text only when the text is one of its renderings or has conflict marker lines, which is what an undo of its removal inserts.
-	// Whole lines inserted at the start of a conflict lie before its first line, so they belong to the region before it.
-	private int FindTargetRegion(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
+	// Lines inserted at the start of a conflict lie before its first line, so they belong to the region before it, or to the text ahead of
+	// the first region when the conflict is the first one. Lead is how many characters of the inserted text go to the region before the target.
+	private (int Target, int Lead) FindTargetRegion(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
+		if (offset < _bounds[0])
+			return (-1, 0);
+
 		for (int index = 0; index < _bounds.Count - 1; index++)
 		{
 			if (_bounds[index] <= offset && offset < _bounds[index + 1])
-				return GivesLinesToRegionBefore(index, offset, removedLength, insertedLength, readText) ? index - 1 : index;
+			{
+				int lead = GetLeadLength(index, offset, removedLength, insertedLength, readText);
+				return lead == insertedLength && lead > 0 ? (index - 1, 0) : (index, lead);
+			}
 
 			bool isEmptyConflictAtOffset = _bounds[index] == offset && _bounds[index + 1] == offset && Result.Segments[index].IsConflict;
 
 			if (isEmptyConflictAtOffset && insertedLength > 0 && BelongsToConflict(index, readText(new TextRange(offset, insertedLength))))
-				return index;
+				return (index, 0);
 		}
 
-		return _bounds.Count - 2;
+		return (_bounds.Count - 2, 0);
 	}
 
-	// Whole lines typed at column 1 of a conflict's first line sit before that line. Text that is a rendering of the conflict or holds marker
-	// lines, which is what an undo of a deletion inside the conflict inserts, stays with the conflict.
-	private bool GivesLinesToRegionBefore(int index, int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
+	// Whole lines typed at column 1 of a conflict's first line sit before that line. The text from the first line start of the insertion that
+	// leaves a rendering of the conflict stays with the conflict, so an undo that brings back a deleted first line, or marker lines, restores
+	// it and an undo that spans from the line before keeps that line out. Without such a start, text that holds marker lines stays with
+	// the conflict and other whole lines go before it.
+	private int GetLeadLength(int index, int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
-		if (index == 0 || offset != _bounds[index] || removedLength > 0 || insertedLength == 0 || !Result.Segments[index].IsConflict)
-			return false;
+		if (offset != _bounds[index] || removedLength > 0 || insertedLength == 0 || !Result.Segments[index].IsConflict)
+			return 0;
 
-		string inserted = readText(new TextRange(offset, insertedLength));
+		int conflictLength = _bounds[index + 1] - _bounds[index];
 
-		return inserted[^1] is '\n' or '\r' && !BelongsToConflict(index, inserted);
+		string combined = readText(new TextRange(offset, insertedLength + conflictLength));
+		string inserted = combined[..insertedLength];
+
+		if (inserted[^1] is not ('\n' or '\r'))
+			return 0;
+
+		var lines = new TextLineEnumerator(inserted);
+
+		while (lines.MoveNext())
+		{
+			if (TryFindRendering(index, combined[lines.StartOffset..], out _))
+				return lines.StartOffset;
+		}
+
+		if (TryFindRendering(index, combined[insertedLength..], out _))
+			return insertedLength;
+
+		return HasConflictMarker(inserted) ? 0 : insertedLength;
 	}
 
 	private void ThrowUnlessSegment(int segmentIndex)

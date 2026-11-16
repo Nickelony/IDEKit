@@ -336,6 +336,92 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
+	public void ApplyChange_AnUndoOfTheDeletionOfTheFirstLineOfAResolvedConflict_RestoresItInsideTheConflict()
+	{
+		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("a\nb\nc\n", "a\nX1\nX2\nc\n", "a\nP\nc\n")));
+		int conflict = document.Session.Result.Conflicts[0].Index;
+
+		document.Resolve(conflict, MergeResolution.AcceptCurrent);
+
+		Assert.AreEqual("a\nX1\nX2\nc\n", document.Text);
+
+		document.Replace(offset: 2, length: "X1\n".Length, newText: string.Empty);
+		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(conflict));
+
+		Assert.IsTrue(document.Replace(offset: 2, length: 0, newText: "X1\n"));
+
+		Assert.AreEqual(MergeConflictState.Current, document.Session.GetState(conflict));
+		Assert.AreEqual(new TextRange(2, "X1\nX2\n".Length), document.Session.GetResultRange(conflict));
+		Assert.AreEqual(new TextRange(0, 2), document.Session.GetResultRange(conflict - 1));
+
+		document.Resolve(conflict, MergeResolution.AcceptIncoming);
+
+		Assert.AreEqual("a\nP\nc\n", document.Text);
+	}
+
+	[TestMethod]
+	public void ApplyChange_ALineTypedAtTheStartOfAConflictThatIsTheFirstRegion_StaysOutOfTheConflict()
+	{
+		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("b\nc\n", "X\nc\n", "P\nc\n")));
+		int conflict = document.Session.Result.Conflicts[0].Index;
+		const string typed = "kept\n";
+
+		Assert.AreEqual(0, document.Session.GetResultRange(conflict).Offset);
+		Assert.IsFalse(document.Replace(offset: 0, length: 0, newText: typed));
+
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(conflict));
+		Assert.AreEqual(typed.Length, document.Session.GetResultRange(conflict).Offset);
+
+		Assert.IsFalse(document.Replace(offset: 2, length: 0, newText: "x"));
+
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(conflict));
+		Assert.AreEqual(typed.Length + 1, document.Session.GetResultRange(conflict).Offset);
+
+		document.Resolve(conflict, MergeResolution.AcceptCurrent);
+
+		Assert.AreEqual("kexpt\nX\nc\n", document.Text);
+		Assert.AreEqual(-1, document.Session.FindConflictAt(0));
+		Assert.AreEqual(conflict, document.Session.FindConflictAt(typed.Length + 1));
+	}
+
+	[TestMethod]
+	public void ApplyChange_ADeletionFromTheTextAheadOfTheFirstRegionIntoItsConflict_EditsTheConflictOnly()
+	{
+		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("b\nc\n", "X\nc\n", "P\nc\n")));
+		int conflict = document.Session.Result.Conflicts[0].Index;
+
+		document.Replace(offset: 0, length: 0, newText: "kept\n");
+
+		Assert.IsFalse(document.Replace(offset: 2, length: "pt\n<<<<<<< ours\n".Length, newText: string.Empty));
+
+		Assert.AreEqual("keX\n=======\nP\n>>>>>>> theirs\nc\n", document.Text);
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(conflict));
+	}
+
+	[TestMethod]
+	public void ApplyChange_AnUndoOfADeletionFromTheLineBeforeIntoTheMarkerLineOfAConflict_KeepsThatLineOutOfTheConflict()
+	{
+		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("a\nb\nc\n", "a\nX\nc\n", "a\nP\nc\n")));
+
+		int conflict = document.Session.Result.Conflicts[0].Index;
+
+		const string removed = "a\n<<<<<<< ours\n";
+		const string markers = "<<<<<<< ours\nX\n=======\nP\n>>>>>>> theirs\n";
+
+		document.Replace(offset: 0, length: removed.Length, newText: string.Empty);
+		document.Replace(offset: 0, length: 0, newText: removed);
+
+		Assert.AreEqual("a\n" + markers + "c\n", document.Text);
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(conflict));
+		Assert.AreEqual(new TextRange(0, 2), document.Session.GetResultRange(conflict - 1));
+		Assert.AreEqual(new TextRange(2, markers.Length), document.Session.GetResultRange(conflict));
+
+		document.Resolve(conflict, MergeResolution.AcceptCurrent);
+
+		Assert.AreEqual("a\nX\nc\n", document.Text);
+	}
+
+	[TestMethod]
 	public void ApplyChange_ADeletionAcrossTwoConflicts_EditsBoth()
 	{
 		var document = new FakeDocument(CreateSession());
