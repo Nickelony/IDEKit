@@ -8,14 +8,15 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The stream compares the announced content length with the bound as the header block passes, so the message handler
+/// The stream compares the announced content length with the bound as the header block passes, before it lets the content through, so the message handler
 /// never buffers more than the header block and the read that carried it. The header lines are <c>Content-Length: n</c>
 /// and <c>Content-Type</c>, each ended by a line feed. A blank line ends the block, and a header block that passes the
 /// bound without one fails the same way.
 /// </para>
 /// <para>
 /// The stream also fails on a <c>Content-Length</c> it cannot compare with the bound, because the message handler reads
-/// some forms differently and could let a larger frame through. It accepts the plain form only: the name in any letter
+/// some forms differently, such as a sign, other whitespace, a name in one letter case only, and the last of several
+/// lines, and could let a larger frame through. It accepts the plain form only: the name in any letter
 /// case, then digits with optional spaces or tabs around them. The session fails on:
 /// <list type="bullet">
 /// <item><description>A sign, or a value that is not digits.</description></item>

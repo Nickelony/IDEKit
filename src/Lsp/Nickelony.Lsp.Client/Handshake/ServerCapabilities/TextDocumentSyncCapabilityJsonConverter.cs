@@ -8,9 +8,9 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// <para>
 /// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag, the <c>save</c> option and the <c>willSave</c>
-/// and <c>willSaveWaitUntil</c> flags of the object form. A missing <c>change</c> member, an unrecognized numeric kind
-/// and a value of any other shape all read as <see cref="TextDocumentSyncKind.None"/>, which asks for neither the open
-/// nor the close.
+/// and <c>willSaveWaitUntil</c> flags of the object form. A missing <c>change</c> member or an unrecognized numeric
+/// kind reads as <see cref="TextDocumentSyncKind.None"/>, and so does a value of any other shape, which also reads
+/// as asking for neither the open nor the close.
 /// </para>
 /// <list type="bullet">
 /// <item>
