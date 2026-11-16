@@ -12,12 +12,13 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The histories live in <see cref="Tracker"/>, so the typing of an editor,
-/// a replacement of the store and a command sit in one order, and a host adds the histories of its other contexts,
-/// such as an explorer, to the same tracker. The class listens to the coordinator: a history follows the rename
-/// of its document, marks its saved point when the document is committed, and drops the entries that sit on it alone
-/// when the last view of the document closes, because typing history belongs to the open document. An entry that spans
-/// several histories stays, as a text entry that restores the text through the store, and the history stays with it.
+/// The histories live in <see cref="Tracker"/>, so the typing of an editor, a replacement of the store and a command
+/// sit in one order, and a host adds the histories of its other contexts, such as an explorer, to the same tracker.
+/// The class listens to the coordinator: a history follows the rename of its document, marks its saved
+/// point when the document is committed, saved as, reloaded from disk or discarded, and drops the entries
+/// that sit on it alone when the last view of the document closes, because typing history belongs to the open document.
+/// An entry that spans several histories stays, as a text entry that restores the text through the store,
+/// and the history stays with it.
 /// </para>
 /// <para>
 /// A history keeps the text its document had when the last view closed. A document that opens again with other text,
