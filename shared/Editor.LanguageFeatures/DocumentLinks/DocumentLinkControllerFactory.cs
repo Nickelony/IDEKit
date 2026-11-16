@@ -74,13 +74,13 @@ public static class DocumentLinkControllerFactory
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A click that holds the modifiers over a link opens it and is not passed on to the editor, and the definition
-	/// navigation of <c>AttachPointerNavigation</c> leaves that click to the link whichever of the two attached first,
-	/// so a Ctrl+click on a link opens the link and a Ctrl+click elsewhere navigates.
+	/// A click that holds the modifiers over a link opens it and is not passed on to the editor.
+	/// The definition navigation of <c>AttachPointerNavigation</c> leaves that click to the link whichever
+	/// of the two attached first, so a Ctrl+click on a link opens the link and a Ctrl+click elsewhere navigates.
 	/// </para>
 	/// <para>
-	/// When the text area replaces its document, the controller removes the links and asks
-	/// and shows nothing more, so a host recreates it, as <see cref="DocumentLinkController.HandleDocumentReplaced"/> says.
+	/// When the text area replaces its document, the controller removes the links and then neither asks
+	/// nor shows anything, so a host recreates it, as <see cref="DocumentLinkController.HandleDocumentReplaced"/> says.
 	/// </para>
 	/// </remarks>
 	public static DocumentLinkController Create(

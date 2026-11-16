@@ -26,21 +26,34 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 /// Underlines the links of a document while the editor renders the text view, and finds the link at an offset.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The colorizer anchors each link to the document it was set for, so an edit moves the underline with the text
-/// until the next answer replaces the links; a link whose text an edit deleted draws nothing and is found nowhere.
-/// A link that spans lines is underlined on each of them.
-/// </para>
-/// <para>
-/// The host removes the colorizer from the text view's line transformers before the view
-/// is torn down, and the colorizer is single-threaded: call its members from the thread that owns the view.
+/// until the next answer replaces the links.
+/// </description>
+/// </item>
+/// <item><description>A link whose text an edit deleted draws nothing and is found nowhere.</description></item>
+/// <item><description>A link that spans lines is underlined on each of them.</description></item>
+/// <item>
+/// <description>
+/// A link takes the color of the key <see cref="LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground"/>,
+/// which the text view resolves, so a switch of the theme variant redraws the links.
+/// A <see cref="Style"/> that the host assigns outranks the key.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The host removes the colorizer from the text view's line transformers before the view is torn down.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The colorizer is single-threaded: call its members from the thread that owns the view.
 /// The controller of <see cref="DocumentLinkControllerFactory"/> sets the links.
-/// </para>
-/// <para>
-/// A link is underlined and takes the color
-/// of the key <see cref="LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground"/>, which the text view resolves,
-/// so a switch of the theme variant redraws the links. A <see cref="Style"/> that the host assigns outranks the key.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 {
