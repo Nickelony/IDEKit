@@ -15,10 +15,10 @@ public enum WorkspaceStateReadOutcome
 	/// <summary>The file does not exist, so the workspace holds no such state yet.</summary>
 	Missing = 2,
 
-	/// <summary>
-	/// The file exists, but it could not be read or does not decode to the requested document,
-	/// for example because another version of the host wrote it in a form this one does not know.
-	/// </summary>
+	/// <summary>The file exists but could not be read or does not decode to the requested document.</summary>
+	/// <remarks>
+	/// For example, another version of the host may have written it in a form this one does not know.
+	/// </remarks>
 	Failed = 3,
 
 	/// <summary>The token was canceled before the read finished.</summary>

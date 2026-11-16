@@ -105,8 +105,8 @@ public sealed class WorkspaceStateStore
 	}
 
 	/// <summary>
-	/// Creates a store whose state folder is a folder of the application data of the user, named by a hash
-	/// of the root folder, as Visual Studio Code keeps the state of a workspace.
+	/// Creates a store whose state folder sits in the user's application data, named by a hash of the root folder,
+	/// as Visual Studio Code keeps workspace state.
 	/// </summary>
 	/// <param name="rootFolderPath">The fully qualified root folder of the workspace.</param>
 	/// <param name="userDataFolderPath">
@@ -304,20 +304,33 @@ public sealed class WorkspaceStateStore
 	/// </param>
 	/// <param name="update">
 	/// Receives the document, or <see langword="null"/> when the file does not exist,
-	/// and returns the document to write, or <see langword="null"/> to change nothing. It runs synchronously,
-	/// under the lock of the file, and again for each read that a concurrent write forces, so it keeps no state
-	/// of its own between calls. It runs on the calling thread or on a pool thread after the first await, so it touches
-	/// no object that a thread owns.
+	/// and returns the document to write, or <see langword="null"/> to change nothing.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the update.</param>
 	/// <returns>
-	/// <see cref="WorkspaceStateWriteOutcome.Written"/> when the file was published,
-	/// <see cref="WorkspaceStateWriteOutcome.Unchanged"/> when <paramref name="update"/>
-	/// returned <see langword="null"/>
-	/// or produced the content that the file holds, and <see cref="WorkspaceStateWriteOutcome.Failed"/> when the file
-	/// exists but does not decode, in which case the file stays and <paramref name="update"/> does not run.
-	/// <see cref="WorkspaceStateWriteOutcome.PublishStateUnknown"/> reports a publish that raised an error
-	/// of unknown effect.
+	/// The outcome, which is one of these:
+	/// <list type="bullet">
+	/// <item>
+	/// <description><see cref="WorkspaceStateWriteOutcome.Written"/> when the file was published.</description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="WorkspaceStateWriteOutcome.Unchanged"/> when <paramref name="update"/> returned
+	/// <see langword="null"/> or produced the content that the file holds.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="WorkspaceStateWriteOutcome.Failed"/> when the file exists but does not decode, in which case the file
+	/// stays and <paramref name="update"/> does not run.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="WorkspaceStateWriteOutcome.PublishStateUnknown"/> when a publish raised an error of unknown effect.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="typeInfo"/> or <paramref name="update"/> is <see langword="null"/>.
@@ -326,7 +339,10 @@ public sealed class WorkspaceStateStore
 	/// <paramref name="fileName"/> is blank, not a single portable file name, or ends in <c>.recovered</c>.
 	/// </exception>
 	/// <remarks>
-	/// An exception that <paramref name="update"/> throws propagates and writes nothing. The
+	/// An exception that <paramref name="update"/> throws
+	/// propagates and writes nothing. The update runs synchronously under the lock of the file, and again for each read
+	/// that a concurrent write forces, so it keeps no state of its own between calls. It runs on the calling
+	/// thread or on a pool thread after the first await, so it touches no object that a thread owns. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md#concurrent-saves">workspace state guide</see>
 	/// gives the locking inside the process and the limit between processes.
 	/// </remarks>

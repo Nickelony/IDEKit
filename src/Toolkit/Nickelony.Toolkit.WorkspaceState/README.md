@@ -10,7 +10,7 @@ documents by workspace-relative paths, and read and write named state files whol
 An application that opens a project folder remembers things about it: the open tabs, the layout, the bookmarks
 of each document. This package gives an application the choice between a hidden folder in the workspace and
 a per-user store keyed by the workspace, from the same code, and it references no editor package, so an
-application with no editor takes it as it is. The
+application with no editor can use it as it is. The
 [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md) says why that beats a sidecar
 file beside each document.
 

@@ -15,11 +15,11 @@ public enum WorkspaceStateWriteOutcome
 	/// </summary>
 	Unchanged = 2,
 
-	/// <summary>
-	/// The file was not written, and <see cref="WorkspaceStateWriteResult.Exception"/> says why. An update fails
-	/// this way when the file exists but does not decode, and then leaves it untouched. Otherwise the file holds
-	/// the content it held before.
-	/// </summary>
+	/// <summary>The file was not written, and <see cref="WorkspaceStateWriteResult.Exception"/> says why.</summary>
+	/// <remarks>
+	/// An update fails this way when the file exists but does not decode, and then leaves it untouched.
+	/// Otherwise the file holds the content it held before.
+	/// </remarks>
 	Failed = 3,
 
 	/// <summary>The token was canceled before the file was touched.</summary>
@@ -27,10 +27,12 @@ public enum WorkspaceStateWriteOutcome
 
 	/// <summary>
 	/// The publish raised an error that does not say whether it took effect, so a read tells what the file holds.
+	/// </summary>
+	/// <remarks>
 	/// When the replace removed the old file and the new content could not be moved onto it, the store keeps
 	/// the content beside the file as <c>{name}.recovered</c>. A read of a missing file reads it instead, so a later
 	/// save starts from the entries that it holds and removes it.
-	/// </summary>
+	/// </remarks>
 	PublishStateUnknown = 5,
 }
 
