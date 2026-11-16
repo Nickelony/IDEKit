@@ -240,6 +240,31 @@ public sealed class DocumentationPatternTests
 	}
 
 	[TestMethod]
+	public void ATableWithNoOuterPipesIsRead()
+	{
+		string[] lines = ["A | B", "--- | ---", "1 | 2", "1 | 2 | 3"];
+
+		Assert.AreEqual(1, PackageReadmeGuardTests.TableCount(lines));
+		Assert.HasCount(1, PackageReadmeGuardTests.TableViolations("README.md", lines));
+	}
+
+	[TestMethod]
+	public void ADelimiterRowWithAnotherCellCountThanItsHeaderIsFound()
+	{
+		string[] lines = ["| A | B |", "| --- |", "| 1 | 2 |"];
+
+		Assert.AreEqual(1, PackageReadmeGuardTests.TableCount(lines));
+		Assert.HasCount(1, PackageReadmeGuardTests.TableViolations("README.md", lines));
+	}
+
+	[TestMethod]
+	public void ARuleBelowALineWithAPipeButNoDelimiterPipeIsNoTable()
+	{
+		string[] lines = ["a | b", "---"];
+		Assert.AreEqual(0, PackageReadmeGuardTests.TableCount(lines));
+	}
+
+	[TestMethod]
 	public void ATableInsideAFenceIsNotRead()
 	{
 		string[] lines = ["```", "| A | B |", "|---|---|", "| 1 | 2 | 3 |", "```"];

@@ -400,7 +400,7 @@ internal static partial class DocumentationModel
 		];
 	}
 
-	private static string[] DocumentationFiles() =>
+	internal static string[] DocumentationFiles() =>
 		[.. Walk(RepositoryPaths.Root(), "*.md", SearchOption.AllDirectories).OrderBy(file => file, StringComparer.Ordinal)];
 
 	private static string[] SourceFiles()
