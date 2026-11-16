@@ -13,6 +13,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using AvaloniaEdit;
+using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.StickyScroll;
@@ -27,6 +28,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
@@ -308,6 +310,22 @@ public sealed class StickyScrollHostedTests
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.AreEqual(offset, scenario.TextView.ScrollOffset.Y, 0.5);
+	}
+
+	[TestMethod]
+	public void DocumentReplacedWhileScrolled_ClearsTheRowsWithoutThrowingFromTheScrollEvent()
+	{
+		using var scenario = new Scenario();
+
+		scenario.ScrollToLine(20);
+
+		// The host reuses the editor for another file, and the view raises its scroll event while it has no visual lines for the new document.
+		scenario.Editor.Document = new TextDocument(BuildText());
+		DispatcherTestHelpers.PumpUntilIdle();
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		// The symbols controller asks nothing for a replaced document, so the rows are gone.
+		Assert.IsEmpty(scenario.Strip.Headers);
 	}
 
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider

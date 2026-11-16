@@ -94,6 +94,10 @@ public static class StickyScrollControllerFactory
 		bool isDetached = false;
 		int revealCount = 0;
 
+		// The document whose visual lines the text view has built. A swap of the document raises ScrollOffsetChanged and VisualLinesChanged
+		// while the view holds the new document but has not built its visual lines for it, and a read of a line by visual top throws then.
+		TextDocument? readyDocument = textView.Document;
+
 		// Each step scrolls up past the rows the offset showed, and the rows at the new offset can be more, so the steps are bounded by the most rows.
 		int maxRevealSteps = (options ?? StickyScrollControllerOptions.Default).MaxLines + 1;
 
@@ -111,13 +115,22 @@ public static class StickyScrollControllerFactory
 
 		void HandleScrolled(object? sender, EventArgs e)
 		{
-			if (isDetached)
+			if (isDetached || textView.Document is null || !ReferenceEquals(textView.Document, readyDocument))
 				return;
 
 			SyncStyle();
 
 			if (textView.GetDocumentLineByVisualTop(textView.ScrollOffset.Y) is { } line)
 				controller?.HandleViewportChanged(line.LineNumber - 1);
+		}
+
+		// The view raises this once its visual lines are built for the new document, so the headers are read for the document the view shows.
+		void HandleViewDocumentChanged(object? sender, EventArgs e)
+		{
+			readyDocument = textView.Document;
+
+			// The view applies the scroll offset of the new document at its next layout.
+			dispatcher.Post(() => HandleScrolled(textView, EventArgs.Empty), UiDispatcherPriority.Background);
 		}
 
 		void HandleEditorStyleChanged()
@@ -216,6 +229,7 @@ public static class StickyScrollControllerFactory
 
 			textView.ScrollOffsetChanged -= HandleScrolled;
 			textView.VisualLinesChanged -= HandleScrolled;
+			textView.DocumentChanged -= HandleViewDocumentChanged;
 			textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
 			strip.HeaderClicked -= HandleHeaderClicked;
 
@@ -246,6 +260,7 @@ public static class StickyScrollControllerFactory
 
 		// A scroll that the text view applies at the next layout reports its offset only through the new visual lines.
 		textView.VisualLinesChanged += HandleScrolled;
+		textView.DocumentChanged += HandleViewDocumentChanged;
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
 		strip.HeaderClicked += HandleHeaderClicked;
 
