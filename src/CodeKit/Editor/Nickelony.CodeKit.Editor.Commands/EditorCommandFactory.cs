@@ -154,8 +154,8 @@ public sealed class EditorCommandFactory
 				.WithTitle("Read editor context")
 				.WithCategory("Editor")
 				.WithDescription(
-					"Reads what the person sees: the active document with its language, caret, selection with its text and the lines on screen, and every open "
-						+ "document with its unsaved state, version and diagnostics. Call it to learn what the person means by this or here. The version is the number "
+					"Reads what the user sees: the active document with its language, caret, selection with its text and the lines on screen, and every open "
+						+ "document with its unsaved state, version and diagnostics. Call it to learn what the user means by this or here. The version is the number "
 						+ "the application gives the text of a document, absent when it numbers none, and the one that a diagnostics answer names. The answer is "
 						+ "read-only, and a diagnostic can lag a recent edit by a moment. Lines and characters are zero-based, characters count UTF-16 code units, and "
 						+ "the end of a range is exclusive."
@@ -196,7 +196,7 @@ public sealed class EditorCommandFactory
 				.WithTitle("Select range")
 				.WithCategory("Editor")
 				.WithDescription(
-					"Selects a range of a document with the caret at its end and scrolls it into view, so the person sees what you mean. Lines and characters "
+					"Selects a range of a document with the caret at its end and scrolls it into view, so the user sees what you mean. Lines and characters "
 						+ "are zero-based, the end is exclusive, and a range outside the document or one that ends before it starts is an error."
 				),
 

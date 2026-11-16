@@ -153,6 +153,7 @@ public sealed class CommandMcpServerApprovalTests
 
 		Assert.AreEqual(true, denied.IsError);
 		Assert.StartsWith("Refused: ", denied.Text());
+		Assert.Contains("The user at the application did not allow the command", denied.Text());
 		Assert.Contains("rooms.rotate", denied.Text());
 		Assert.Contains("asks again", denied.Text());
 		Assert.AreEqual(0, commands.RotateRuns);
@@ -288,7 +289,7 @@ public sealed class CommandMcpServerApprovalTests
 		Assert.AreNotEqual(true, (await first.WaitAsync(s_timeout)).IsError);
 		await TestPolling.UntilAsync(() => probe.Asks.Count == 2, s_timeout);
 
-		Assert.IsFalse(second.IsCompleted, "the person saw the arguments of the first call only");
+		Assert.IsFalse(second.IsCompleted, "the user saw the arguments of the first call only");
 		Assert.AreEqual(1, commands.RotateRuns);
 		Assert.AreEqual(2, probe.Asks[1].Arguments!.Value.GetProperty("quarterTurns").GetInt32());
 
@@ -336,7 +337,7 @@ public sealed class CommandMcpServerApprovalTests
 		await TestPolling.UntilAsync(() => probe.Asks.Count == 1, s_timeout);
 
 		await session.SendAsync(
-			$$$"""{"jsonrpc":"2.0","method":"{{{FakeRawMcpClient.CancelMethod}}}","params":{"requestId":2,"reason":"The person interrupted the call."}}"""
+			$$$"""{"jsonrpc":"2.0","method":"{{{FakeRawMcpClient.CancelMethod}}}","params":{"requestId":2,"reason":"The user interrupted the call."}}"""
 		);
 
 		await TestPolling.UntilAsync(() => probe.Single().Token.IsCancellationRequested, s_timeout);
@@ -410,6 +411,7 @@ public sealed class CommandMcpServerApprovalTests
 
 		Assert.IsNotNull(client.ServerInstructions);
 		Assert.Contains("approves", client.ServerInstructions);
+		Assert.Contains("The user at the application approves the commands you run", client.ServerInstructions);
 		Assert.Contains("90 seconds", client.ServerInstructions);
 		Assert.Contains("Refused", client.ServerInstructions);
 		Assert.Contains("call it again to ask again", client.ServerInstructions);

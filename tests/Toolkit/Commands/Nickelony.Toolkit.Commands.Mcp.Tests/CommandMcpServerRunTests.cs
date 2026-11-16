@@ -316,7 +316,7 @@ public sealed class CommandMcpServerRunTests
 		await commands.WaitStarted.Task.WaitAsync(s_timeout);
 
 		await session.SendAsync(
-			$$$"""{"jsonrpc":"2.0","method":"{{{FakeRawMcpClient.CancelMethod}}}","params":{"requestId":2,"reason":"The person interrupted the call."}}"""
+			$$$"""{"jsonrpc":"2.0","method":"{{{FakeRawMcpClient.CancelMethod}}}","params":{"requestId":2,"reason":"The user interrupted the call."}}"""
 		);
 
 		await commands.WaitCanceled.Task.WaitAsync(s_timeout);
@@ -342,7 +342,7 @@ public sealed class CommandMcpServerRunTests
 		Assert.AreEqual(true, result.IsError);
 
 		Assert.AreEqual(
-			"Refused: The command 'window.settings' is interactive, which means it needs a person at the application, so an agent cannot run it.",
+			"Refused: The command 'window.settings' is interactive, which means it needs the user at the application, so an agent cannot run it.",
 			result.Text()
 		);
 

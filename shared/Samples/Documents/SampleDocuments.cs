@@ -559,7 +559,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		WorkspaceEditApplyResult applied = await _applier.ApplyAsync(edit);
 
 		if (applied.Confirmation is WorkspaceEditConfirmationOutcome.Declined or WorkspaceEditConfirmationOutcome.NoHook)
-			throw new InvalidOperationException("The person did not confirm the edit, so it changed nothing.");
+			throw new InvalidOperationException("The user did not confirm the edit, so it changed nothing.");
 
 		// A committed document is clean, so the store need not keep the ones the apply opened; a document whose commit failed or that stayed
 		// uncommitted keeps its text, and a document the store tracked before the apply stays tracked.

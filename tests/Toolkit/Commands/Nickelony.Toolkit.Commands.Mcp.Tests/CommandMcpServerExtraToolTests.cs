@@ -309,7 +309,7 @@ public sealed class CommandMcpServerExtraToolTests
 
 		FakeRawMcpClient.ProgressMessage notice = await session.ReadProgressAsync();
 
-		Assert.Contains("Waiting for the person", notice.Message!);
+		Assert.Contains("Waiting for the user", notice.Message!);
 		Assert.Contains("'a'", notice.Message!);
 
 		probe.Answer(true);

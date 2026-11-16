@@ -270,7 +270,7 @@ internal sealed class SampleReviews : IDisposable
 			IReadOnlyList<DocumentReviewDecision> decisions = Describe(session);
 
 			_statusBar.Report(
-				$"The person accepted {decisions.Sum(decision => decision.Accepted)} hunk(s) and rejected {decisions.Sum(decision => decision.Rejected)}; "
+				$"The user accepted {decisions.Sum(decision => decision.Accepted)} hunk(s) and rejected {decisions.Sum(decision => decision.Rejected)}; "
 					+ $"{decisions.Sum(decision => decision.Pending)} stayed undecided and were not applied"
 			);
 

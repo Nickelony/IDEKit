@@ -49,7 +49,7 @@ internal sealed class SampleQueries
 				.WithTitle("Read selection")
 				.WithCategory("Read")
 				.WithDescription(
-					"Reads the selection of an open document and the caret, to learn what the person selected. The answer is read-only. Coordinates in the answer are "
+					"Reads the selection of an open document and the caret, to learn what the user selected. The answer is read-only. Coordinates in the answer are "
 						+ "zero-based: an offset counts UTF-16 code units from the start of the text, so the first character is offset 0; lineIndex counts lines from 0; "
 						+ "character counts UTF-16 code units from the start of its line, from 0. The end of a range is exclusive. An empty selection has length 0 and "
 						+ "offset equal to caretOffset."

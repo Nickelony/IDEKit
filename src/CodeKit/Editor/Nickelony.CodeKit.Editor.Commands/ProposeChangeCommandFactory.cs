@@ -27,11 +27,11 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 				.WithTitle("Propose change")
 				.WithCategory("Editor")
 				.WithDescription(
-					"Proposes edits to one or more documents and waits while the person reviews them: each edit finds its old text, which must occur exactly "
-						+ "once, and the person accepts or rejects each changed hunk in a diff. Nothing changes until the person accepts a hunk, and an accepted hunk is "
+					"Proposes edits to one or more documents and waits while the user reviews them: each edit finds its old text, which must occur exactly "
+						+ "once, and the user accepts or rejects each changed hunk in a diff. Nothing changes until the user accepts a hunk, and an accepted hunk is "
 						+ "one undo step that leaves the document unsaved. The answer says how many hunks were accepted and rejected for each document, and the version of "
 						+ "the text after them, which a diagnostics answer names once the analysis has caught up. Prefer it to an "
-						+ "edit that applies at once when the person should see the change before it happens. The call returns only when the review closes, which can "
+						+ "edit that applies at once when the user should see the change before it happens. The call returns only when the review closes, which can "
 						+ "take minutes, and the application runs one action at a time, so every other action waits for it."
 				);
 		}
@@ -93,8 +93,8 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 	{
 		string message =
 			documentCount == 1
-				? "Waiting for the person to review the proposed change to 1 document."
-				: $"Waiting for the person to review the proposed change to {documentCount} documents.";
+				? "Waiting for the user to review the proposed change to 1 document."
+				: $"Waiting for the user to review the proposed change to {documentCount} documents.";
 
 		try
 		{
@@ -141,7 +141,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 		return new ProposedChangeReading(
 			files,
 			Resolved: pending == 0,
-			$"The person accepted {accepted} hunk(s) and rejected {rejected}; {pending} hunk(s) stayed undecided and were not applied."
+			$"The user accepted {accepted} hunk(s) and rejected {rejected}; {pending} hunk(s) stayed undecided and were not applied."
 		);
 	}
 }

@@ -86,7 +86,7 @@ internal sealed class SampleEdits
 				.WithTitle("Set selection")
 				.WithCategory("Edit")
 				.WithDescription(
-					"Selects a range of an open document and leaves the caret at its end, to show the person a range or to aim a command that acts on the "
+					"Selects a range of an open document and leaves the caret at its end, to show the user a range or to aim a command that acts on the "
 						+ "selection. It changes no text. Offsets are zero-based UTF-16 code units, as document.read reports them."
 				),
 		];

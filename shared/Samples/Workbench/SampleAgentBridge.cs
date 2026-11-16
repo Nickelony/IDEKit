@@ -35,9 +35,9 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 
 	// What the tools cannot say about this application: how its text is counted, and which way to edit.
 	private const string AgentInstructions =
-		"Offsets and lengths count UTF-16 code units from 0, as document.read reports them. Call editor.getContext to see what the person has open and selected, and use editor.goTo, editor.select and editor.revealLine to show them a place, with lines and characters counted from 0. Edit a document with edit.replaceText, which finds the "
+		"Offsets and lengths count UTF-16 code units from 0, as document.read reports them. Call editor.getContext to see what the user has open and selected, and use editor.goTo, editor.select and editor.revealLine to show them a place, with lines and characters counted from 0. Edit a document with edit.replaceText, which finds the "
 		+ "text to replace and needs no offsets, and read the document again with document.read before the next edit. An edit leaves the file unsaved, "
-		+ "so call file.save when the changes are final. Use editor.proposeChange instead when the person should accept "
+		+ "so call file.save when the changes are final. Use editor.proposeChange instead when the user should accept "
 		+ "or reject each change first. After an edit, call editor.getDiagnostics and compare its version with the version of the edit, because "
 		+ "the diagnostics of an older version are not yet the answer. Use editor.getDocumentSymbols and editor.searchWorkspaceSymbols to find "
 		+ "a place by name.";

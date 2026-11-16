@@ -67,10 +67,10 @@ internal sealed class CommandMcpToolSet(
 		string refusal =
 			refusalCooldown > TimeSpan.Zero
 				? $"If they refuse, the call returns Refused and the bridge asks no more about that command for {Duration(refusalCooldown)}, so do not call it again at once: "
-					+ "tell the person what you need instead. If they do not answer in time, the call returns Refused too, and a later call asks again."
+					+ "tell the user what you need instead. If they do not answer in time, the call returns Refused too, and a later call asks again."
 				: "If they refuse, or do not answer in time, the call returns Refused and does not run the command; call it again to ask again.";
 
-		return "The person at the application approves the commands you run: the first run_command or query_command call for a command asks them and waits up to "
+		return "The user at the application approves the commands you run: the first run_command or query_command call for a command asks them and waits up to "
 			+ Duration(timeout)
 			+ " for the answer. A command they approve for the session runs without another question for the rest of it, and one they approve once asks again on your next call. "
 			+ refusal
@@ -701,8 +701,8 @@ internal sealed class CommandMcpToolSet(
 					CommandMcpToolResultFactory.Refused,
 
 					approvals.RefusalCooldown > TimeSpan.Zero
-						? $"The person at the application did not allow the command '{id}', so it did not run. The bridge asks about it again only after {Duration(approvals.RefusalCooldown)}, so tell the person what you need instead of calling it again."
-						: $"The person at the application did not allow the command '{id}', so it did not run. Calling it again asks again."
+						? $"The user at the application did not allow the command '{id}', so it did not run. The bridge asks about it again only after {Duration(approvals.RefusalCooldown)}, so tell the user what you need instead of calling it again."
+						: $"The user at the application did not allow the command '{id}', so it did not run. Calling it again asks again."
 				);
 
 			case CommandMcpApprovalOutcome.CoolingDown:
@@ -710,7 +710,7 @@ internal sealed class CommandMcpToolSet(
 
 				return CommandMcpToolResultFactory.CreateError(
 					CommandMcpToolResultFactory.Refused,
-					$"The person at the application did not allow the command '{id}' a moment ago, so the bridge did not ask again and it did not run. A call asks again after {Duration(approvals.GetCooldownRemaining(id))}."
+					$"The user at the application did not allow the command '{id}' a moment ago, so the bridge did not ask again and it did not run. A call asks again after {Duration(approvals.GetCooldownRemaining(id))}."
 				);
 
 			case CommandMcpApprovalOutcome.TimedOut:
@@ -724,7 +724,7 @@ internal sealed class CommandMcpToolSet(
 			case CommandMcpApprovalOutcome.Canceled:
 				return CommandMcpToolResultFactory.CreateError(
 					nameof(CommandRunOutcome.Canceled),
-					"The question was canceled before the person answered."
+					"The question was canceled before the user answered."
 				);
 
 			default:
@@ -781,7 +781,7 @@ internal sealed class CommandMcpToolSet(
 			return $"is a preset, which fills in the arguments of another command for a key or a menu. {PresetAdvice(targetId)}";
 
 		return descriptor.Kind == CommandKind.Interactive
-			? "is interactive, which means it needs a person at the application, so an agent cannot run it."
+			? "is interactive, which means it needs the user at the application, so an agent cannot run it."
 			: null;
 	}
 

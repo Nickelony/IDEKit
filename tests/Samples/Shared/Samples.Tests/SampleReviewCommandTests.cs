@@ -12,7 +12,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the editor command that proposes a change for the person to review, with the review window replaced
+/// Covers the editor command that proposes a change for the user to review, with the review window replaced
 /// by a scripted decision.
 /// </summary>
 [STATestClass]

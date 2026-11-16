@@ -508,7 +508,7 @@ public sealed class SampleDocumentCommandTests
 				Assert.AreEqual(
 					"collapsed",
 					third.Rows[3].State,
-					"The main chunk is listed, and its own callers are asked for only when a person expands it."
+					"The main chunk is listed, and its own callers are asked for only when the user expands it."
 				);
 
 				HierarchyReading collapsed = Read<HierarchyReading>(

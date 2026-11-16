@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 /// of the protocol does.
 /// </summary>
 /// <remarks>
-/// The SDK client sends no cancellation notification when the token of a call is canceled, and agents do when a person
+/// The SDK client sends no cancellation notification when the token of a call is canceled, and agents do when the user
 /// interrupts a tool call. The SDK client also handles each incoming message on a task of its own and drops a progress
 /// notification that its handler reaches after the answer completed the call, so a test of the order or the arrival
 /// of progress reads the lines here.

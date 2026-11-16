@@ -105,7 +105,30 @@ public sealed class EditorCommandMcpTests
 
 		Assert.Contains("oldText", description);
 		Assert.Contains("occur once", description);
-		Assert.Contains("waits while the person reviews", description);
+		Assert.Contains("waits while the user reviews", description);
+		Assert.Contains("the user accepts or rejects each changed hunk", description);
+		Assert.Contains("when the user should see the change before it happens", description);
+	}
+
+	[TestMethod]
+	public async Task DescribeCommand_TheContextAndSelectCommands_NameTheUserWhoSeesTheEditor()
+	{
+		using EditorCommandTestHost host = CreateHost([]);
+		await using var bridge = EditorMcpTestHost.Start(host);
+
+		McpClient client = await bridge.ConnectAsync();
+
+		string context = EditorMcpTestHost.TextOf(
+			await EditorMcpTestHost.CallAsync(client, "describe_command", """{"id":"editor.getContext"}""")
+		);
+
+		string select = EditorMcpTestHost.TextOf(
+			await EditorMcpTestHost.CallAsync(client, "describe_command", """{"id":"editor.select"}""")
+		);
+
+		Assert.Contains("Reads what the user sees", context);
+		Assert.Contains("learn what the user means by this or here", context);
+		Assert.Contains("so the user sees what you mean", select);
 	}
 
 	[TestMethod]

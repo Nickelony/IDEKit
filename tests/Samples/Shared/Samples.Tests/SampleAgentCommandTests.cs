@@ -122,7 +122,7 @@ public sealed class SampleAgentCommandTests
 					.GetProperty("version")
 					.GetInt64();
 
-				pane.Editor.Text = "changed by a person";
+				pane.Editor.Text = "changed by the user";
 
 				CommandRunResult result = await RunAsync(
 					workbench,
@@ -131,7 +131,7 @@ public sealed class SampleAgentCommandTests
 				);
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
-				Assert.AreEqual("changed by a person", pane.Editor.Text);
+				Assert.AreEqual("changed by the user", pane.Editor.Text);
 			}
 		);
 	}

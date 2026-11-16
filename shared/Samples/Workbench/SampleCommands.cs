@@ -855,7 +855,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "_Close tab",
 				menu: "_File",
 				run: _operations.CloseTabAsync,
-				description: "Closes the tab of a document and answers the tab it closed. When no other tab shows the document and it has unsaved changes, the window asks the person what to do with them, so save with file.save first. A tab that stays open is unavailable, with the reason.",
+				description: "Closes the tab of a document and answers the tab it closed. When no other tab shows the document and it has unsaved changes, the window asks the user what to do with them, so save with file.save first. A tab that stays open is unavailable, with the reason.",
 				beginsGroup: true,
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
@@ -866,7 +866,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Close _other tabs",
 				menu: "_File",
 				run: _operations.CloseOtherTabsAsync,
-				description: "Closes the other tabs of the group that shows a document, and keeps that tab and the pinned tabs. Answers the tabs it closed, in the order they closed. A tab whose document has unsaved changes and no other tab asks the person first, so save with file.saveAll first; a tab that stays open ends the run as unavailable, with the reason.",
+				description: "Closes the other tabs of the group that shows a document, and keeps that tab and the pinned tabs. Answers the tabs it closed, in the order they closed. A tab whose document has unsaved changes and no other tab asks the user first, so save with file.saveAll first; a tab that stays open ends the run as unavailable, with the reason.",
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
 			),
@@ -876,7 +876,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Close tabs to the _right",
 				menu: "_File",
 				run: _operations.CloseTabsToTheRightAsync,
-				description: "Closes the tabs that follow the tab of a document in its group, the pinned ones excepted. Answers the tabs it closed. Unsaved changes ask the person first, as file.closeOtherTabs does.",
+				description: "Closes the tabs that follow the tab of a document in its group, the pinned ones excepted. Answers the tabs it closed. Unsaved changes ask the user first, as file.closeOtherTabs does.",
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
 			),
@@ -896,7 +896,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Close all _tabs",
 				menu: "_File",
 				run: _operations.CloseAllTabsAsync,
-				description: "Closes every tab of every group, the pinned ones excepted, and answers the tabs it closed. A document with unsaved changes asks the person first, and a tab that stays open ends the run as unavailable, with the reason.",
+				description: "Closes every tab of every group, the pinned ones excepted, and answers the tabs it closed. A document with unsaved changes asks the user first, and a tab that stays open ends the run as unavailable, with the reason.",
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
 			),

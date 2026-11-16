@@ -6,7 +6,7 @@ using Nickelony.CodeKit.Documents.Views.Layout;
 namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>
-/// Covers the layouts that a person saves by name, switches between and deletes, which the Layout menu
+/// Covers the layouts that the user saves by name, switches between and deletes, which the Layout menu
 /// of the window runs.
 /// </summary>
 [STATestClass]

@@ -253,7 +253,7 @@ internal sealed class CommandMcpApprovalGate
 
 	// A client that sent a progress token waits for a sign of life, and the user may take the whole bound to answer.
 	private string WaitingNotice(string commandId) =>
-		$"Waiting for the person at the application to approve the command '{commandId}', for up to {CommandMcpToolSet.Duration(Timeout)}.";
+		$"Waiting for the user at the application to approve the command '{commandId}', for up to {CommandMcpToolSet.Duration(Timeout)}.";
 
 	private async Task RunAskAsync(QuestionState ask, CommandMcpApprovalRequest request)
 	{

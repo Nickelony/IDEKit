@@ -187,7 +187,7 @@ public sealed class CommandMcpServerProgressTests
 
 		callback.Answer(true);
 
-		Assert.HasCount(3, await ReadProgressAsync(session, 3), "The steps follow the answer of the person.");
+		Assert.HasCount(3, await ReadProgressAsync(session, 3), "The steps follow the answer of the user.");
 
 		FakeRawMcpClient.AnswerMessage answer = await session.ReadAnswerAsync(requestId: 2);
 

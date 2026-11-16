@@ -5,8 +5,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
 /// <summary>
-/// Covers the command that proposes edits for the person to review: the unique text that names each edit,
-/// the line terminators of the document, what the host receives, what the person decided and the refusals
+/// Covers the command that proposes edits for the user to review: the unique text that names each edit,
+/// the line terminators of the document, what the host receives, what the user decided and the refusals
 /// before any review opens.
 /// </summary>
 [TestClass]
@@ -142,7 +142,7 @@ public sealed class EditorProposeChangeCommandTests
 		await TestPolling.UntilAsync(() => progress.Count >= 3, TimeSpan.FromSeconds(10));
 
 		Assert.IsFalse(running.IsCompleted);
-		Assert.IsTrue(progress.Messages.All(message => message == "Waiting for the person to review the proposed change to 1 document."));
+		Assert.IsTrue(progress.Messages.All(message => message == "Waiting for the user to review the proposed change to 1 document."));
 
 		review.SetResult([new DocumentReviewDecision(DocumentUri: s_first, Accepted: 1, Rejected: 0, Pending: 0)]);
 
@@ -174,7 +174,7 @@ public sealed class EditorProposeChangeCommandTests
 
 		await TestPolling.UntilAsync(() => progress.Count >= 1, TimeSpan.FromSeconds(10));
 
-		Assert.AreEqual("Waiting for the person to review the proposed change to 2 documents.", progress.Messages[0]);
+		Assert.AreEqual("Waiting for the user to review the proposed change to 2 documents.", progress.Messages[0]);
 
 		review.SetResult([]);
 		await running.WaitAsync(TimeSpan.FromSeconds(10));

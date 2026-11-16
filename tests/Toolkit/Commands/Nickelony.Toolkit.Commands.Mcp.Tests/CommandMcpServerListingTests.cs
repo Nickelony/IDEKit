@@ -200,7 +200,7 @@ public sealed class CommandMcpServerListingTests
 		CallToolResult preset = await client.CallAsync("describe_command", """{"id":"rooms.rotateClockwise"}""");
 
 		Assert.AreEqual(true, interactive.IsError);
-		Assert.StartsWith("Refused: The command 'window.settings' is interactive, which means it needs a person", interactive.Text());
+		Assert.StartsWith("Refused: The command 'window.settings' is interactive, which means it needs the user", interactive.Text());
 		Assert.AreEqual(true, preset.IsError);
 		Assert.StartsWith("Refused: The command 'rooms.rotateClockwise' is a preset", preset.Text());
 	}

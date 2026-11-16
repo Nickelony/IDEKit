@@ -5,7 +5,7 @@ using static Nickelony.Toolkit.Commands.Mcp.Lua.Tests.LuaScriptToolTestHost;
 namespace Nickelony.Toolkit.Commands.Mcp.Lua.Tests;
 
 /// <summary>
-/// Pins how a script and the approval of the person meet: the wait is not the time of the script, and a refusal
+/// Pins how a script and the approval of the user meet: the wait is not the time of the script, and a refusal
 /// is a Lua error.
 /// </summary>
 [TestClass]
@@ -42,7 +42,7 @@ public sealed class LuaScriptToolApprovalTests
 
 		Assert.AreNotEqual(true, result.IsError, TextOf(result));
 		Assert.AreEqual("42", TextOf(result));
-		Assert.IsFalse(tokenCanceled, "the script timeout must not close the dialog of the person");
+		Assert.IsFalse(tokenCanceled, "the script timeout must not close the dialog of the user");
 	}
 
 	[TestMethod]
