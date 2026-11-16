@@ -20,7 +20,7 @@ using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Docking;
 using Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Editing;

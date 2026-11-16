@@ -1,7 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Editor.Zoom;

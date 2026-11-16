@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>Carries a tab that left the layout.</summary>
 public sealed class TabClosedEventArgs : EventArgs

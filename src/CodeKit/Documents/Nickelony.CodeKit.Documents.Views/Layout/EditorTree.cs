@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>
 /// Holds the operations on the nodes of an area's arrangement that keep it normal: no split inside a split

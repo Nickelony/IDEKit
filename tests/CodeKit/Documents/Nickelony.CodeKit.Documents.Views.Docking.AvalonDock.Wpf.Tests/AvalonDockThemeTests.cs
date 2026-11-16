@@ -4,7 +4,7 @@ using System.Windows.Media;
 using AvalonDock;
 using AvalonDock.Layout;
 using AvalonDock.Themes;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 

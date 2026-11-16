@@ -5,7 +5,7 @@ using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Settings;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;

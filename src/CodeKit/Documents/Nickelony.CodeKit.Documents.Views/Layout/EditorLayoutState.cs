@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>
 /// The groups, tabs and windows of an <see cref="EditorLayout"/> as plain records that a host serializes

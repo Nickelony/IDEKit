@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Dock.Avalonia.Controls;
 using Dock.Model.Core;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.Windowing;
 using Nickelony.Toolkit.Windowing.Avalonia;
 

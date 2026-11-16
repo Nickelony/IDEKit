@@ -5,7 +5,7 @@ using System.Text;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.Windowing;
 
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>
 /// Holds the editor areas of a host, how their groups are arranged and the tabs of each, so a host draws tabs

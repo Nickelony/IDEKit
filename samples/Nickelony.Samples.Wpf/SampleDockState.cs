@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Nickelony.CodeKit.Documents.Views.Docking;
 using Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.WorkspaceState;
 
 namespace Nickelony.Samples.Wpf;

@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>Checks that an arrangement can be read, so a layout applies all of it or none of it.</summary>
 internal static class EditorArrangementValidation

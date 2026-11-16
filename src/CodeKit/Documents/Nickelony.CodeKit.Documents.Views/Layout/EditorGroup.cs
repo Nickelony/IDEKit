@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>One strip of tabs of an editor area, of which one tab is shown at a time.</summary>
 /// <remarks>

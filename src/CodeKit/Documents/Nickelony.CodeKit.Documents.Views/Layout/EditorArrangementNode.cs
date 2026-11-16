@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>A part of an <see cref="EditorAreaArrangement"/>: a group, or a split of nodes.</summary>
 /// <remarks>

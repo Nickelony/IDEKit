@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Windowing;
 
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>
 /// The shape that <see cref="EditorLayout.Arrange"/> gives the groups of a layout: the main area

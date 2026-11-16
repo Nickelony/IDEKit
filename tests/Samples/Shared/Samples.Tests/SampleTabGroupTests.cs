@@ -1,5 +1,5 @@
 using System.IO;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Commands.Surface;

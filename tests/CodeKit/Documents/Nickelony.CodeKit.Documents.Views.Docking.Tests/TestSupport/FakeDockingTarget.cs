@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Tests;

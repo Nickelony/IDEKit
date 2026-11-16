@@ -1,5 +1,5 @@
 using System.IO;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;

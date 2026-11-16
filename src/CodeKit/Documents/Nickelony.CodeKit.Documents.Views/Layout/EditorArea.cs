@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Windowing;
 
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>
 /// A root arrangement of groups with a place of its own: the area a host draws in its window, or a floating window

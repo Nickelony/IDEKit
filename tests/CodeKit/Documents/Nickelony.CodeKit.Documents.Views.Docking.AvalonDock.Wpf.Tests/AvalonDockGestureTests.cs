@@ -1,6 +1,6 @@
 using AvalonDock.Controls;
 using AvalonDock.Layout;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 

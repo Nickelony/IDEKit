@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>
 /// Two or more parts of an editor area side by side or one above the other, which a host lays out with a splitter

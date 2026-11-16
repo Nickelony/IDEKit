@@ -6,7 +6,7 @@ using System.Windows.Media;
 using AvalonDock;
 using AvalonDock.Controls;
 using AvalonDock.Layout;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.Windowing;
 using Nickelony.Toolkit.Windowing.Wpf;
 using AvalonOrientation = System.Windows.Controls.Orientation;

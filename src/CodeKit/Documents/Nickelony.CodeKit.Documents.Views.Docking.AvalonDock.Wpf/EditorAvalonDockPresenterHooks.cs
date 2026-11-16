@@ -1,5 +1,5 @@
 using System.Windows;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 

@@ -4,7 +4,7 @@ using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Settings;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests;
 

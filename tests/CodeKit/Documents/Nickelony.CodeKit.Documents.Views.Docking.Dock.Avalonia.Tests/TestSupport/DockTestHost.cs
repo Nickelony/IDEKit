@@ -7,7 +7,7 @@ using Dock.Model.Core;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 

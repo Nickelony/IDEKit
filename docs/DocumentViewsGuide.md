@@ -1162,7 +1162,7 @@ The [document store guide](DocumentStoreGuide.md#drafts) describes the draft fil
 
 ## Tabs and editor groups
 
-`EditorLayout` in the `Nickelony.CodeKit.Documents.Views.Tabs` namespace holds which documents an editor area shows
+`EditorLayout` in the `Nickelony.CodeKit.Documents.Views.Layout` namespace holds which documents an editor area shows
 and where: the **groups**, which are strips of tabs, the tabs of each group and how the groups are arranged. It makes
 no view and touches no control, so a host draws its tab strips from the layout and keeps the view of a tab in
 `EditorTab.Tag`:

@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Windowing;
 
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>The arrangement of one <see cref="EditorArea"/>.</summary>
 public sealed record EditorAreaArrangement

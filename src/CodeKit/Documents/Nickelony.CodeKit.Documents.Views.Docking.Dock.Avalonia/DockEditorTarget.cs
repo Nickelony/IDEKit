@@ -5,7 +5,7 @@ using Dock.Model.Avalonia;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
 using Dock.Model.Core;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.Windowing;
 using Nickelony.Toolkit.Windowing.Avalonia;
 using DockOrientation = Dock.Model.Core.Orientation;

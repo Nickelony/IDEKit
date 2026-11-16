@@ -177,7 +177,7 @@ is an adapter detail and sits in section 5. The model package names no library t
 one reference, to `Nickelony.Toolkit.Windowing`, a leaf with no references of its own.
 
 ```csharp
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 public enum EditorSplitKind { Right = 1, Down = 2, Left = 3, Up = 4 }   // the side the new group takes
 public enum EditorSplitOrientation { Columns = 1, Rows = 2 }

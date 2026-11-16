@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>Says how the children of an <see cref="EditorSplit"/> stand in relation to each other.</summary>
 public enum EditorSplitOrientation

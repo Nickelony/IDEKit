@@ -21,25 +21,25 @@ Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresent
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.AddPanel(Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel! panel) -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.CapturePanels() -> string!
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.EditorAvalonDockPresenter(Nickelony.CodeKit.Documents.Views.Tabs.EditorLayout! layout, Nickelony.CodeKit.Documents.Views.Tabs.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks! hooks, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.EditorAvalonDockPresenter(Nickelony.CodeKit.Documents.Views.Layout.EditorLayout! layout, Nickelony.CodeKit.Documents.Views.Layout.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks! hooks, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.HidePanel(string! id) -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.IsPanelVisible(string! id) -> bool
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.Refresh() -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.RestorePanels(string! state) -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.Root.get -> AvalonDock.DockingManager!
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.ShowPanel(string! id) -> void
-Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.TabOfHeader(System.Windows.DependencyObject! element) -> Nickelony.CodeKit.Documents.Views.Tabs.EditorTab?
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.TabOfHeader(System.Windows.DependencyObject! element) -> Nickelony.CodeKit.Documents.Views.Layout.EditorTab?
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.AttachWindow.get -> System.Func<System.Windows.Window!, System.IDisposable?>?
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.AttachWindow.init -> void
-Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContentOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!, System.Windows.UIElement!>!
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContentOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Layout.EditorTab!, System.Windows.UIElement!>!
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContentOf.init -> void
-Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContextMenuOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!, System.Windows.Controls.ContextMenu?>?
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContextMenuOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Layout.EditorTab!, System.Windows.Controls.ContextMenu?>?
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.ContextMenuOf.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.EditorAvalonDockPresenterHooks() -> void
-Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsModifiedOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!, bool>?
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsModifiedOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Layout.EditorTab!, bool>?
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsModifiedOf.init -> void
-Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.TitleOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Tabs.EditorTab!, string!>!
+Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.TitleOf.get -> System.Func<Nickelony.CodeKit.Documents.Views.Layout.EditorTab!, string!>!
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.TitleOf.init -> void
 Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys
 override Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.DockedPanel.Equals(object? obj) -> bool

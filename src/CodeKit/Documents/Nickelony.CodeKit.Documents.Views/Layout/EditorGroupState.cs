@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>The tabs of one group in an <see cref="EditorLayoutState"/>.</summary>
 public sealed record EditorGroupState

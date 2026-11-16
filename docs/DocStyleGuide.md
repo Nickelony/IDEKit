@@ -179,7 +179,7 @@ An `<exception>` reads as if "if" stood before it, as the .NET API docs write it
 sentence hides the case the reader is debugging, so three or more conditions become a bulleted list.
 
 ```csharp
-// Before (src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Tabs/EditorLayout.cs)
+// Before (src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Layout/EditorLayout.cs)
 /// <exception cref="ArgumentException">
 /// The arrangement cannot be read: a node is both a group and a split or neither, a split has fewer than two children or sizes
 /// that do not match them, a group or an area id is named twice, an id is empty, or the main area has bounds. The layout stays as it was.
@@ -385,7 +385,7 @@ workspace watching, response mapping, and semantic-token decoding.
 second word for either makes the reader ask whether a second party exists.
 
 ```csharp
-// Before (src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Tabs/EditorTab.cs)
+// Before (src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Layout/EditorTab.cs)
 /// Whether the next preview tab opened in the group replaces this tab, which holds the document a person looked at without choosing to keep it.
 
 // After

@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>Asks the host what a restored layout does with one saved tab.</summary>
 /// <param name="tab">The saved tab.</param>

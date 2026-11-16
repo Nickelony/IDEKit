@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>Converts between the groups of a layout and the plain records of an arrangement and a state.</summary>
 internal static class EditorLayoutStateConversion

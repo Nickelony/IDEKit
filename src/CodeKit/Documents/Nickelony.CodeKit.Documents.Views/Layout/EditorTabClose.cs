@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>Contains how a close of one or several tabs ended.</summary>
 /// <param name="Outcome">How the close ended.</param>

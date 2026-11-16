@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using AvalonDock.Controls;
 using AvalonDock.Layout;
-using Nickelony.CodeKit.Documents.Views.Tabs;
+using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.Windowing;
 using Nickelony.Toolkit.Windowing.Wpf;
 

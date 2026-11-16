@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.CodeKit.Documents.Views.Tabs;
+namespace Nickelony.CodeKit.Documents.Views.Layout;
 
 /// <summary>
 /// One tab of an <see cref="EditorGroup"/>: the document it shows, whether it is pinned and the host object
