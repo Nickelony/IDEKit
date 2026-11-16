@@ -246,6 +246,57 @@ public sealed partial class CompletionSessionKernelTests
 	}
 
 	[TestMethod]
+	public void TryRetarget_SameLengthEditBeforeTheWordOnItsLine_Declines()
+	{
+		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0));
+
+		// The text before the word changed while its length and the word's offset did not, so the items describe another receiver.
+		bool retargeted = new CompletionSessionKernel().TryRetarget(
+			directive: decision,
+			requestSnapshot: new StringTextSnapshot("string."),
+			snapshot: new StringTextSnapshot("number.re"),
+			caretOffset: 9,
+			retargeted: out _
+		);
+
+		Assert.IsFalse(retargeted);
+	}
+
+	[TestMethod]
+	public void TryRetarget_SameLengthEditOnAnEarlierLine_StillMovesTheDecisionToTheGrownWord()
+	{
+		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(9, 0));
+
+		bool retargeted = new CompletionSessionKernel().TryRetarget(
+			directive: decision,
+			requestSnapshot: new StringTextSnapshot("a\nstring."),
+			snapshot: new StringTextSnapshot("b\nstring.re"),
+			caretOffset: 11,
+			retargeted: out CompletionSessionDirective result
+		);
+
+		Assert.IsTrue(retargeted);
+		Assert.AreEqual(new TextRange(9, 2), result.ReplacementRange);
+	}
+
+	[TestMethod]
+	public void TryRetarget_LineBreakBeforeTheWordBecameACharacter_Declines()
+	{
+		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(2, 2));
+
+		// The word began its own line and now follows a member access: its offset and its text are unchanged, but the receiver is another.
+		bool retargeted = new CompletionSessionKernel().TryRetarget(
+			directive: decision,
+			requestSnapshot: new StringTextSnapshot("x\nre"),
+			snapshot: new StringTextSnapshot("x.re"),
+			caretOffset: 4,
+			retargeted: out _
+		);
+
+		Assert.IsFalse(retargeted);
+	}
+
+	[TestMethod]
 	public void TryRetarget_TextInsertedBeforeTheWord_Declines()
 	{
 		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0));

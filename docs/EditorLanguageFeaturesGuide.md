@@ -750,7 +750,7 @@ right after it arrive before the server answers. `RequestAsync` therefore compar
 at the caret when the answer arrives, using the kernel's `CompletionWordLocator`, as VS Code does:
 
 - **The answer stays valid** while the word at the caret starts where the answer's word started, reaches at least
-  as far as it did, and still begins with its text.
+  as far as it did, still begins with its text, and follows the same text on its line.
 - **It then opens on the word as it stands now**: the popup spans the text typed since the request, and the
   kernel filters the answer's items by that word again with its configured filter, so the list holds the items
   that match it, whichever filter the engine applies. An answer that no item matches any more is a `NoMatches`
@@ -758,7 +758,9 @@ at the caret when the answer arrives, using the kernel's `CompletionWordLocator`
 - **For example,** an answer for `string.` with `re` typed after it opens the items that match `re`, and with the
   caret moved back between `r` and `e` it opens those that match `r`.
 - **Any other change discards the answer.** A space or a line terminator after the word, a move to another word,
-  a move back into the word the answer was computed for, and an edit before the word fail the test.
+  a move back into the word the answer was computed for, and an edit before the word fail the test. An edit before
+  the word on its line fails it even when it keeps the length of the text, so `a.fo` replaced by `b.fo` discards
+  the answer for `a.fo`.
   `RequestAsync` reports `false` and leaves an open popup alone.
 - **A commit replaces the typed text too.** When an item's range ends before the caret, the commit replaces from the
   range start up to the caret and never past the live completion segment's end, so `string.` plus `re` and the

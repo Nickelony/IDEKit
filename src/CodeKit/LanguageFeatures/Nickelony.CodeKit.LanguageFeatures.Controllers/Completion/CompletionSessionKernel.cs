@@ -186,9 +186,10 @@ public sealed class CompletionSessionKernel
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The configured <see cref="CompletionWordLocator"/> finds the word at the caret now. The decision stays
-	/// valid when that word starts where the decision's replacement range starts, ends no earlier
-	/// than the range does, and begins with the text the range held in the request snapshot. The returned decision
+	/// The configured <see cref="CompletionWordLocator"/> finds the word
+	/// at the caret now. The decision stays valid when that word starts where the decision's replacement range starts,
+	/// ends no earlier than the range does, begins with the text the range held in the request snapshot,
+	/// and follows the text that stood before the range on its line in the request snapshot. The returned decision
 	/// then replaces the grown word and carries the items filtered again by it with the configured filter,
 	/// so a list opens filtered by the text typed since the request without a new request, because the filter
 	/// over a longer word only narrows the items. When no item matches the grown word, the returned decision
@@ -196,7 +197,8 @@ public sealed class CompletionSessionKernel
 	/// </para>
 	/// <para>
 	/// A caret that left the word, moved back into it, or sits in text that an edit before the word shifted
-	/// fails the test. A decision without a replacement range carries nothing to move and is returned unchanged.
+	/// or changed on the word's line fails the test. A decision without a replacement range carries nothing to move
+	/// and is returned unchanged.
 	/// </para>
 	/// </remarks>
 	public bool TryRetarget(
@@ -323,6 +325,7 @@ public sealed class CompletionSessionKernel
 				snapshot.GetText(range.Offset, range.Length),
 				StringComparison.Ordinal
 			)
+			|| !HasSameLinePrefix(requestSnapshot, snapshot, range.Offset)
 		)
 		{
 			retargeted = default;
@@ -344,6 +347,24 @@ public sealed class CompletionSessionKernel
 				};
 
 		return true;
+	}
+
+	// An answer lists the members of what stands before the word, so an edit that keeps the offset and the length of the word and changes the text
+	// before it on its line, or where the line begins, describes another receiver: an equal-length replacement of "a." by "b." is such an edit.
+	private static bool HasSameLinePrefix(ITextSnapshot requestSnapshot, ITextSnapshot snapshot, int wordOffset)
+	{
+		ITextLine requestLine = requestSnapshot.GetLineByOffset(wordOffset);
+
+		if (snapshot.GetLineByOffset(wordOffset).Offset != requestLine.Offset)
+			return false;
+
+		int prefixLength = wordOffset - requestLine.Offset;
+
+		return string.Equals(
+			requestSnapshot.GetText(requestLine.Offset, prefixLength),
+			snapshot.GetText(requestLine.Offset, prefixLength),
+			StringComparison.Ordinal
+		);
 	}
 
 	/// <summary>
