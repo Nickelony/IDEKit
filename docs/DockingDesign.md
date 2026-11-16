@@ -335,7 +335,7 @@ group comes first would have no honest value.
   flood `Changed`.
 
 Why the model needs it without AvalonDock or Dock: three columns of editors are one split of three parts, and
-a layout of binary splits can only say them as a nest of two that no person arranged, which the sizes of a
+a layout of binary splits can only say them as a nest of two that nobody arranged, which the sizes of a
 splitter drag then distort. The user who drags a splitter changes a size that must survive a redraw and a
 restart, so the layout keeps it.
 
@@ -671,7 +671,7 @@ float, a dock back and a restore with missing documents. Each adapter is driven 
   learn a group from the library as it learns a tab, so the observation cost of the chosen design remains with
   none of its benefit.
 - **Binary splits with a ratio.** Rejected: both libraries split with any number of parts, so a third pane
-  would become a nest that no person arranged, and the adapter would rotate that nest on every drop.
+  would become a nest that nobody arranged, and the adapter would rotate that nest on every drop.
 - **A wrapper that maps the keys of the host onto the brushes of the theme of the library.** Rejected: the
   brushes of a theme package are built from its own palette and renamed between releases, so the wrapper would
   copy values that it cannot read from a stable contract. A host picks a theme package for the chrome of the

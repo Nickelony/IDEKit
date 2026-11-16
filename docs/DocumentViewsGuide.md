@@ -1008,7 +1008,7 @@ includes the theme and overrides a key. The tints and icons of the diff, and of 
 `DiffPanel` keys of `EditorResourceKeys`, so one override colors both.
 
 `InlineReviewPresenter` of the same packages shows one document of a session inside the editor that holds it, so the
-person decides in the text itself:
+the user decides in the text itself:
 
 ```csharp
 using var presenter = new InlineReviewPresenter(editor, review, documentUri);
