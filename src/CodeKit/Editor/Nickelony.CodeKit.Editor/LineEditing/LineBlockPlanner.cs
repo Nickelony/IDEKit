@@ -41,8 +41,6 @@ internal static class LineBlockPlanner
 
 		var edits = new List<TextIncrementalEdit>();
 
-		int removedLength = 0;
-
 		for (int index = 0; index < units.Count; index++)
 		{
 			if (!repeated[index])
@@ -58,7 +56,6 @@ internal static class LineBlockPlanner
 
 			edits.Add(new TextIncrementalEdit(removed, string.Empty));
 
-			removedLength += removed.Length;
 			index = run;
 		}
 
@@ -66,7 +63,11 @@ internal static class LineBlockPlanner
 			return null;
 
 		int blockStart = snapshot.GetLineByNumber(units[0].First).Offset;
-		int blockEnd = snapshot.GetLineByNumber(units[^1].Last).EndOffset - removedLength;
+
+		// The block ends where its last kept unit ends. A removal takes the terminator before or after the unit it removes, and the two can differ
+		// in length, so the end maps through the removals instead of subtracting their total length.
+		int lastKept = Array.FindLastIndex(repeated, isRepeated => !isRepeated);
+		int blockEnd = MapThroughRemovals(edits, snapshot.GetLineByNumber(units[lastKept].Last).EndOffset);
 
 		return new LineEditPlan(edits, new EditorSelection(blockEnd, TextRange.FromBounds(blockStart, blockEnd)));
 	}

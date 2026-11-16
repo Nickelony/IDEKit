@@ -105,6 +105,18 @@ public sealed class LineEditPlannerOrderingTests
 		Assert.AreEqual("[a\r\nb]", Run("[a\r\na\r\nb]", LineEditKind.RemoveDuplicateLines));
 
 	[TestMethod]
+	public void RemoveDuplicateLines_WhenTheRemovedLineHasALongerTerminatorThanTheOneBeforeIt_KeepsTheBlockEndInsideTheText() =>
+		Assert.AreEqual("|\nx", Run("[\n\r\n]x", LineEditKind.RemoveDuplicateLines));
+
+	[TestMethod]
+	public void RemoveDuplicateLines_WhenTheRemovedLineHasACrlf_EndsTheBlockWhereTheKeptLinesEnd() =>
+		Assert.AreEqual("[ab]\nx", Run("[ab\nab\r\n]x", LineEditKind.RemoveDuplicateLines));
+
+	[TestMethod]
+	public void RemoveDuplicateLines_WhenTheKeptLineHasACrlf_NeverEndsTheBlockBetweenTheCrAndTheLf() =>
+		Assert.AreEqual("[ab]\r\nx", Run("[ab\r\nab\n]x", LineEditKind.RemoveDuplicateLines));
+
+	[TestMethod]
 	public void RemoveDuplicateLines_OfASelectionEndingAtALineStart_LeavesThatLineOut() =>
 		Assert.AreEqual("[a]\n", Run("[a\na\n]", LineEditKind.RemoveDuplicateLines));
 
