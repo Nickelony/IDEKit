@@ -18,16 +18,47 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 /// <summary>Provides the line numbers of document lines inserted or modified relative to a recorded baseline.</summary>
 /// <remarks>
-/// Until <see cref="SetBaseline"/> sets a baseline it is empty, so every line
-/// is reported as changed; line terminators are normalized before comparison (CRLF, LF, and lone CR compare equal),
-/// and deletion-only edits produce no marked line because only lines present in the current document are returned.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// Until <see cref="SetBaseline"/> sets a baseline, the baseline is empty, so every line is reported as changed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Line terminators are normalized before comparison, so CRLF, LF, and lone CR compare equal.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Deletion-only edits produce no marked line, because only lines present in the current document are returned.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="SetBaseline"/> may run on any thread and raises <see cref="Changed"/> on the calling thread,
 /// while <see cref="GetMarkedLineNumbers"/> reads the document and must run on the document's owner thread.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The tracker subscribes to a document on the first <see cref="GetMarkedLineNumbers"/> call
-/// that reads it, so edits made before that call raise no <see cref="Changed"/>. <see cref="Follow"/> sets the baseline
-/// from the saved text of a source instead of by hand. Disposal is optional and releases
-/// the source and document subscriptions and the maintained line view; after disposal the read returns an empty list
+/// that reads it, so edits made before that call raise no <see cref="Changed"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="Follow"/> sets the baseline from the saved text of a source instead of by hand.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Disposal is optional and releases
+/// the source and document subscriptions and the maintained line view. After disposal, the read returns an empty list,
 /// and <see cref="SetBaseline"/> throws <see cref="ObjectDisposedException"/>.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificationSource, IDisposable
 {
@@ -75,8 +106,8 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	internal int MarkedLinesComputationCount { get; private set; }
 
 	/// <summary>
-	/// Raised after <see cref="SetBaseline"/> replaces the comparison baseline, and after every document
-	/// change once the first <see cref="GetMarkedLineNumbers"/> call has attached the tracker to the document,
+	/// Raised after <see cref="SetBaseline"/> replaces the comparison baseline, and after a document
+	/// change once the first <see cref="GetMarkedLineNumbers"/> call attaches the tracker to the document,
 	/// because either can change the marked lines.
 	/// </summary>
 	/// <remarks>
@@ -113,11 +144,10 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		ArgumentNullException.ThrowIfNull(content);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-		// The baseline write precedes the revision bump, so a reader that captures the new revision
-		// is guaranteed to observe the new baseline. The revision guard is what invalidates the cached
-		// marked lines: the cache is documented as owner-thread-only, so this method - which may run on
-		// any thread - must not touch it, and a reader that misses the revision bump recomputes from the
-		// new baseline anyway.
+		// The baseline write precedes the revision bump, so a reader that captures the new revision is guaranteed to observe
+		// the new baseline. The revision guard invalidates the cached marked lines. The cache is owner-thread-only, so this
+		// method, which may run on any thread, must not touch it. A reader that misses the revision bump recomputes from the
+		// new baseline.
 		_baselineLines = TextLineSplitter.Split(content);
 		Interlocked.Increment(ref _revision);
 
@@ -241,11 +271,11 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		return changedLineNumbers.AsReadOnly();
 	}
 
-	/// <summary>
-	/// Returns the incrementally maintained line view of <paramref name="document"/>, attaching to the document
-	/// and rebuilding the view when the subscription is new, the view is dirty, or a version difference shows
-	/// that changes were not observed.
-	/// </summary>
+	/// <summary>Returns the incrementally maintained line view of <paramref name="document"/>.</summary>
+	/// <remarks>
+	/// The view attaches to the document and is rebuilt when the subscription is new, the view is dirty, or a version
+	/// difference shows that changes were not observed.
+	/// </remarks>
 	private List<string> EnsureDocumentLines(TextDocument document)
 	{
 		// The change subscription attaches lazily on the first read, and a version difference that

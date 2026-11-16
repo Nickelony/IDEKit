@@ -32,10 +32,10 @@ public abstract partial class LineStatusIconMarginBase
 	// The brush of the key of the margin, which the icon takes while no brush is assigned to IconBrush.
 	private readonly ThemeResourceSource<Brush> _themedIconBrush;
 
-	// The marker layout computed for the current marker properties, together with the stamp it was computed
-	// for. The stamp is bumped whenever a property the layout depends on changes, so a render pass that
-	// draws several markers reuses one computation instead of rereading the icon geometry, the margin width,
-	// and the font size per marked line. These fields are touched on the margin's dispatcher thread only.
+	// The marker layout for the current marker properties, and the stamp it was computed for. The stamp is bumped when
+	// a property the layout depends on changes, so a render pass that draws several markers reuses one computation
+	// instead of rereading the icon geometry, margin width and font size per marked line. These fields are touched on
+	// the margin's dispatcher thread only.
 	private MarkerLayout _markerLayout;
 
 	private Geometry? _cachedLayoutGeometry;
