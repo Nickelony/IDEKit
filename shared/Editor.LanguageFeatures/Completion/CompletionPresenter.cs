@@ -94,6 +94,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	private CompletionTooltipContent? _tooltipContent;
 
+	// Whether the presenter itself is closing the popup, as opposed to the user or the popup closing it.
+	private bool _isDismissing;
+
 	private bool _isDisposed;
 
 	/// <param name="textArea">The text area the presenter serves.</param>
@@ -176,7 +179,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// and the presentation state of the controller always describe the same popup. Use <see cref="Dismiss"/> to close
 	/// the popup and the tooltip, or <c>PopupPresenter.Close()</c> to close the shown popup; closing a shown
 	/// popup by either route raises <see cref="CompletionPopupPresenter.PopupClosed"/>, and this presenter then cancels
-	/// the scheduled request and the pending tooltip update.
+	/// the pending tooltip update and the scheduled request. A close that does not go through <see cref="Dismiss"/>
+	/// also invalidates the controller's requests, as <see cref="ICompletionPresenter"/> says.
 	/// </remarks>
 	public CompletionPopupPresenter PopupPresenter { get; }
 
@@ -198,8 +202,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// <summary>Dismisses the active completion popup and hides any completion tooltip.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
 	/// <remarks>
-	/// Dismissing does not invalidate in-flight requests: a completion result that was already requested
-	/// can still reopen a popup when the controller applies its decision afterwards. A host that treats
+	/// Dismissing does not invalidate in-flight requests:
+	/// a completion result that was already requested can still reopen a popup when the controller
+	/// applies its decision afterwards, whereas a popup that closes by itself invalidates them. A host that treats
 	/// the dismissal as the end of the completion session calls <see cref="CompletionController.InvalidateRequests"/>
 	/// (or <see cref="CompletionController.CancelInFlightRequest"/> when the provider should stop early)
 	/// together with this method.
@@ -221,7 +226,19 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		if (PopupPresenter.ActivePopup is CompletionPopup completionPopup)
 		{
 			completionPopup.IsTooltipOpen = false;
-			PopupPresenter.Close();
+
+			// This close belongs to the presenter's own pipeline, such as the replacement of a popup by an answer, which the controller applies
+			// as the newest decision, so it must not end the session the way a close by the user does.
+			_isDismissing = true;
+
+			try
+			{
+				PopupPresenter.Close();
+			}
+			finally
+			{
+				_isDismissing = false;
+			}
 
 			return;
 		}
@@ -235,8 +252,15 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	// A tracked popup can close itself through a commit, Escape, or focus loss, and DismissCore closes one
 	// through the popup presenter; both funnel through this single cleanup, so it runs exactly once per close. The
 	// popup presenter holds no popup afterwards, so stale popup or tooltip state must be cleared and the
-	// popup's list-box handlers must be detached.
-	private void HandleTrackedPopupClosed(object? sender, EventArgs e) => CompleteDismissCleanup();
+	// popup's list-box handlers must be detached. A close that the user or the popup caused ends the completion
+	// session, so the answer of a request in flight does not reopen the popup that is gone.
+	private void HandleTrackedPopupClosed(object? sender, EventArgs e)
+	{
+		CompleteDismissCleanup();
+
+		if (!_isDismissing)
+			_controller?.InvalidateRequests();
+	}
 
 	private void CompleteDismissCleanup()
 	{

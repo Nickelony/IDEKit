@@ -321,6 +321,7 @@ public sealed class StickyScrollHostedTests
 
 		// The host reuses the editor for another file, and the view raises its scroll event while it has no visual lines for the new document.
 		scenario.Editor.Document = new TextDocument(BuildText());
+
 		DispatcherTestHelpers.PumpUntilIdle();
 		DispatcherTestHelpers.PumpUntilIdle();
 

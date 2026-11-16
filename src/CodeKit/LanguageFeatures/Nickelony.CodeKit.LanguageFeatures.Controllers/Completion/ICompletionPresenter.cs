@@ -15,8 +15,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// <para>
 /// The presenter owns the popup lifecycle, its sizing and its tooltip, and the caller
 /// owns the presenter: the controller never disposes it, so the caller dismisses and disposes it after the controller.
-/// A presenter that closes its popup by itself calls <see cref="CompletionController.CancelScheduledRequest"/>,
-/// so no request fires for a popup that is gone.
+/// A presenter whose popup closes by itself, because the user pressed Escape, committed an item, moved the focus
+/// or scrolled the line away, calls <see cref="CompletionController.InvalidateRequests"/>, so neither a request
+/// that is scheduled nor the answer of one in flight reopens a popup that is gone. A close that the presenter
+/// performs while it applies a decision, such as the replacement of a popup by a newer answer,
+/// does not call it, because that decision is the newest state of the session.
 /// </para>
 /// </remarks>
 public interface ICompletionPresenter

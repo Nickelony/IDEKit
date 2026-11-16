@@ -588,6 +588,9 @@ The popup closes by these rules:
 | An item is inserted by Enter, Tab, a click or a commit character; the popup closes before the item completes | `CompletionPopup` |
 | The filtered list is empty and `DismissWhenEmpty` is on | `CompletionPresenter` |
 
+A close by any rule except the empty list ends the completion session: the presenter invalidates the controller's
+requests, so the answer of a request in flight does not reopen the popup.
+
 ## Completion popup sizing and tooltips
 
 The completion popup sizes to its items under its own item template, font and chrome, and the
