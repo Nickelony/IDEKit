@@ -40,8 +40,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 /// </item>
 /// <item>
 /// <description>
-/// A report needs the input to change the document or move the caret, and the character before the caret
-/// to be the typed one. Input that a handler consumed or replaced reports nothing, and so does a wrap of a selection,
+/// A report runs only when the input changed the document or moved the caret, and the character before the caret
+/// is the typed one. Input that a handler consumed or replaced reports nothing, and so does a wrap of a selection,
 /// which leaves the caret after the wrapped text.
 /// </description>
 /// </item>
