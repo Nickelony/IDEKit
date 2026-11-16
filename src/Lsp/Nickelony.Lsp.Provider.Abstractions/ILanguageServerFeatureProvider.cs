@@ -39,9 +39,15 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// mirrors arrive through <see cref="IDocumentSynchronizationTarget"/>.
 /// </para>
 /// <para>
-/// A resolver, such as <see cref="ICodeActionResolver"/>, is an opt-in sibling that a consumer reads with a type test,
-/// because resolving an item depends on the server that offered it. A feature added after publication follows the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#evolution-after-publication">evolution rules</see>.
+/// A resolver,
+/// such as <see cref="ICodeActionResolver"/> or <see cref="IInlayHintResolver"/>, is an opt-in sibling that a consumer
+/// reads with a type test, for example <c>provider as ICodeActionResolver</c>, because resolving an item
+/// depends on the server that offered it. The base interfaces do not grow after publication, because a new
+/// base interface would add abstract members to every implementer. A feature added later arrives as a sibling
+/// interface that the provider also implements, so a decorator or a fake that does not implement it stays valid,
+/// as the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#evolution-after-publication">evolution rules</see>
+/// allow.
 /// </para>
 /// <para>
 /// A document is identified by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/>. A call about a document
