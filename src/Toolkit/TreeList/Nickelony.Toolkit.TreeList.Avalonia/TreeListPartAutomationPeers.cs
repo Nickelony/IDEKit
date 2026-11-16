@@ -5,14 +5,11 @@ using Avalonia.VisualTree;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
-/// <summary>
-/// The text box of the template for the rename and the filter box, whose peer reports the list as its parent,
-/// so the peer that lists the box and the peer that the box names as its parent are the same one.
-/// </summary>
+/// <summary>The text box of the rename and the filter box, whose peer reports the list as its parent.</summary>
 /// <remarks>
 /// A client that walks from sibling to sibling asks the parent of a peer for its children. The stock peer
 /// names the panel of the template as its parent, and that panel lists the rows after the box, so the walk would return
-/// to the rows without end.
+/// to the rows without end. The peer that lists the box and the peer that the box names as its parent are the same one.
 /// </remarks>
 internal sealed class TreeListEditBox : TextBox
 {

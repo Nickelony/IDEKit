@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.TreeList.Avalonia;
 /// </summary>
 internal static class CopiedFilesText
 {
-	/// <summary>Builds the text for files.</summary>
+	/// <summary>Builds the clipboard text for files, with the word copy or cut on the first line.</summary>
 	/// <param name="paths">The full paths of the files and folders.</param>
 	/// <param name="isCut">Whether the files were cut.</param>
 	internal static string Format(IReadOnlyList<string> paths, bool isCut) =>

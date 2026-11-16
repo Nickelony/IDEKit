@@ -94,28 +94,38 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner)
 			RaisePropertyChangedEvent(ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty, before, after);
 	}
 
+	/// <inheritdoc/>
 	protected override AutomationControlType GetAutomationControlTypeCore() =>
 		Item is null ? AutomationControlType.Text : AutomationControlType.TreeItem;
 
+	/// <inheritdoc/>
 	protected override string GetClassNameCore() => nameof(TreeListRowElement);
 
+	/// <inheritdoc/>
 	protected override string? GetNameCore() => Element.Row?.Descriptor.Label ?? string.Empty;
 
+	/// <inheritdoc/>
 	protected override string? GetAutomationIdCore() => Item?.Key?.ToString() ?? string.Empty;
 
+	/// <inheritdoc/>
 	protected override bool IsKeyboardFocusableCore() => false;
 
+	/// <inheritdoc/>
 	protected override bool HasKeyboardFocusCore() => false;
 
 	// An element that shows no row is a spare of the list, so it is no part of what assistive technology reads.
+	/// <inheritdoc/>
 	protected override bool IsControlElementCore() => Element.Row is not null;
 
+	/// <inheritdoc/>
 	protected override bool IsContentElementCore() => Element.Row is not null;
 
 	// The pieces of a row are drawn text, which the name of the item already says. The rows that nest under this one are its children.
+	/// <inheritdoc/>
 	protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore() => [.. Element.Placement.Rows.Select(CreatePeerForElement)];
 
 	// The parent is read from the nesting each time, because Avalonia connects a peer to the parent that last listed it.
+	/// <inheritdoc/>
 	protected override AutomationPeer? GetParentCore() =>
 		Element.Placement.Parent is { } parent ? CreatePeerForElement(parent) : CreatePeerForElement(Element.View);
 

@@ -90,8 +90,8 @@ public sealed partial class TreeListRowElement : TemplatedControl
 	}
 
 	/// <summary>
-	/// What the decoration of the row makes of it; the list sets it, and a kind selects the pseudo-class of its name,
-	/// such as <c>:dimmed</c>.
+	/// The kind that the decoration of the row makes of it; the list sets it, and a kind selects the pseudo-class
+	/// of its name, such as <c>:dimmed</c>.
 	/// </summary>
 	public TreeListDecorationKind DecorationKind
 	{

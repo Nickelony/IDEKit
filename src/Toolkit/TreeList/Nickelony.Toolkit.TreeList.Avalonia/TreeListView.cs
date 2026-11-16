@@ -43,7 +43,7 @@ public sealed partial class TreeListView : TemplatedControl
 		HasNoMatchesProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.PseudoClasses.Set(":has-no-matches", view.HasNoMatches));
 	}
 
-	/// <summary>The height of every row; defaults to <c>22</c>.</summary>
+	/// <summary>The height of every row, in device-independent pixels; defaults to <c>22</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is not positive or not finite.</exception>
 	public double RowHeight
 	{
@@ -51,7 +51,7 @@ public sealed partial class TreeListView : TemplatedControl
 		set => SetValue(RowHeightProperty, value);
 	}
 
-	/// <summary>The indent of each level of the tree; defaults to <c>16</c>.</summary>
+	/// <summary>The indent of each level of the tree, in device-independent pixels; defaults to <c>16</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double IndentWidth
 	{
