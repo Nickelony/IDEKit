@@ -1,6 +1,6 @@
 # Nickelony.CodeKit.Editor.Avalonia
 
-**A cross-platform editor binding in the `Nickelony.CodeKit` family**: it binds the dependency-free
+**A cross-platform editor binding in the `Nickelony.CodeKit` family**: it binds the engine-free
 `Nickelony.CodeKit.Editor` contracts to an AvaloniaEdit `TextEditor`.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Editor.Avalonia.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Editor.Avalonia)

@@ -22,7 +22,7 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 
 - **Text model** - snapshots, ranges and positions, the offset-based edit kernel, identifier boundaries, and
   diagnostic spans, referencing only the text diff and text files leaves.
-- **Dependency-free editor primitives** - comment and string scanning, auto-closing, indentation, and
+- **Engine-free editor primitives** - comment and string scanning, auto-closing, indentation, and
   find/replace over the text model.
 - **Language-feature contracts** - completion, hover, signature help, code actions, diagnostics,
   document and workspace symbols, folding ranges, and snippet payloads as plain editor types.

@@ -95,7 +95,7 @@ One naming policy follows from that vocabulary:
 
 The neutral packages are the reusable half of every feature, consumed as-is by a binding.
 
-### `Nickelony.CodeKit.Text` (dependency-free)
+### `Nickelony.CodeKit.Text` (engine-free)
 
 The neutral text model and edit kernel, and the identifier and diagnostic
 primitives over them. The package README and `PublicAPI.*.txt` list the full surface; one exemplar per slice:
@@ -105,7 +105,7 @@ primitives over them. The package README and `PublicAPI.*.txt` list the full sur
 - **Diagnostics vocabulary** (`CodeKit.Text.Diagnostics`): `DiagnosticSegment`.
 - **Identifiers** (`CodeKit.Text.Identifiers`): `IdentifierOperations`.
 
-### `Nickelony.CodeKit.Editor` (Text only)
+### `Nickelony.CodeKit.Editor` (engine-free)
 
 The engine-free planners and contracts over the text model: the resolve/apply planners (auto-closing, line
 comments, formatting, indentation) and the contracts a binding implements. The package README and

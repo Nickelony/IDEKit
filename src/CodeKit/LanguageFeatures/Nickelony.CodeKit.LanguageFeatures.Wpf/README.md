@@ -9,7 +9,7 @@ describe.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-It builds on the dependency-free `Nickelony.CodeKit.Editor` contracts, `Nickelony.CodeKit.LanguageFeatures`,
+It builds on the engine-free `Nickelony.CodeKit.Editor` contracts, `Nickelony.CodeKit.LanguageFeatures`,
 `Nickelony.CodeKit.LanguageFeatures.Controllers` and the `Nickelony.CodeKit.Editor.Wpf` document and editing
 helpers. It targets `net8.0-windows` (WPF).
 

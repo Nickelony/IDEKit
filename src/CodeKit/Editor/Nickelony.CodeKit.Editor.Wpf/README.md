@@ -1,6 +1,6 @@
 # Nickelony.CodeKit.Editor.Wpf
 
-**A WPF editor binding in the `Nickelony.CodeKit` family**: it binds the dependency-free
+**A WPF editor binding in the `Nickelony.CodeKit` family**: it binds the engine-free
 `Nickelony.CodeKit.Editor` contracts to an AvalonEdit `TextEditor`.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Editor.Wpf.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Editor.Wpf)
