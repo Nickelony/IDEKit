@@ -23,8 +23,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// the minimum content width plus the chrome, because only the constructor sees those members together.
 /// </para>
 /// <para>
-/// The look of the popup and of the tooltip is a set of keys,
-/// which <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md">the theming guide</see> describes.
+/// The look of the popup and of the tooltip is a set of keys, which
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingEditorKeysGuide.md">the editor and drawn-surface keys guide</see>
+/// describes.
 /// </para>
 /// </remarks>
 public sealed record CompletionPresentationOptions

@@ -24,7 +24,7 @@ public sealed partial class LooklessParityGuardTests
 	private static readonly Regex s_declaredKey = DeclaredKey();
 
 	[TestMethod]
-	public void TheThemingGuideHasARowForEveryKeyOfAListedSurface_AndNoRowForAKeyThatNoHolderDeclares()
+	public void TheThemingEditorKeysGuideHasARowForEveryKeyOfAListedSurface_AndNoRowForAKeyThatNoHolderDeclares()
 	{
 		string[] holders =
 		[

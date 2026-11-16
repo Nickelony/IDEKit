@@ -76,8 +76,8 @@ Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
   provider failure inside a controller-owned pipeline is reported as a not-applied result instead of thrown.
 - A presenter takes its settings as one `presentation` argument, the `...PresentationOptions` record of its
   feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as `CompletionPresenterPopupBackground`,
-  which a host overrides in the resources of its application, as the [theming
-  guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists.
+  which a host overrides in the resources of its application, as the [editor and
+  drawn-surface keys](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingEditorKeysGuide.md) lists.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature payload.
 - The controllers whose request logic names no engine type come from
   `Nickelony.CodeKit.LanguageFeatures.Controllers`. This package adds the factories that read the control and

@@ -17,8 +17,8 @@ its sizing, its tooltip and the commit-character policy.
 
 A host observes popup closures through `PopupPresenter.PopupClosed`, so it needs no popup-tracking state of
 its own. A host with its own completion data implements `ICompletionData`, and it can supply item factories
-and display-text selectors. The look of the popup is a set of keys that a host restyles through the [theming
-guide](ThemingGuide.md).
+and display-text selectors. The look of the popup is a set of keys that a host restyles, which the [editor and
+drawn-surface keys](ThemingEditorKeysGuide.md) page lists.
 
 `CompletionControllerFactory.Create` takes the text area, the document URI, the provider, the presenter, a
 `CompletionControllerHooks` bag (the scope at the caret and the host context version), a

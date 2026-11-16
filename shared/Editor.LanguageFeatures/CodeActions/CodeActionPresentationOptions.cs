@@ -20,8 +20,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// and validate themselves, so a presentation that exists is valid.
 /// </para>
 /// <para>
-/// The look of the menu is a set of keys,
-/// which <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md">the theming guide</see> describes.
+/// The look of the menu is a set of keys, which
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingEditorKeysGuide.md">the editor and drawn-surface keys guide</see>
+/// describes.
 /// </para>
 /// </remarks>
 public sealed record CodeActionPresentationOptions

@@ -5,14 +5,19 @@ This page owns the keys that set the look of the text editor, the drawn surfaces
 
 ## The text editor and the drawn surfaces
 
-The engine colors its text editor from the colors of the system, and a style of another assembly never reaches an engine type
-by itself. `EditorSurface.ApplyStyle(editor)` therefore styles an editor, its text area and its text view with the keys that
-start with `EditorSurface`. WPF applies three keyed styles (`EditorResourceKeys.EditorSurfaceStyle`,
-`EditorSurfaceTextAreaStyle` and `EditorSurfaceTextViewStyle`), and Avalonia adds the style class
-`EditorResourceKeys.EditorSurfaceStyleClass`. A host that creates an editor of its own calls `EditorSurface.ApplyStyle(editor)`
-and never applies the styles or the class by hand, because the call also starts the followers that keep the current-line outline
-(every engine) and the scroll bars (Avalonia) in step with the keys. An editor that never asks keeps the look of the engine. The style also sets what the keys cannot hold: the selection gets no foreground and no border of its own, so the
-selected text keeps its syntax colors, and the lines get the height ratio 1.35.
+The engine colors its text editor from the colors of the system, and a style of another assembly never reaches
+an engine type by itself. `EditorSurface.ApplyStyle(editor)` therefore styles an editor, its text area and its
+text view with the keys that start with `EditorSurface`. WPF applies three keyed styles
+(`EditorResourceKeys.EditorSurfaceStyle`, `EditorSurfaceTextAreaStyle` and `EditorSurfaceTextViewStyle`), and
+Avalonia adds the style class `EditorResourceKeys.EditorSurfaceStyleClass`.
+
+A host that creates an editor of its own calls `EditorSurface.ApplyStyle(editor)` and never applies the styles
+or the class by hand, because the call also starts the followers that keep the current-line outline (every
+engine) and the scroll bars (Avalonia) in step with the keys. An editor that never asks keeps the look of the
+engine.
+
+The style also sets what the keys cannot hold. The selection gets no foreground and no border of its own, so
+the selected text keeps its syntax colors, and the lines get the height ratio 1.35.
 
 A style cannot build the pen of the current-line border, because a pen needs two keys that follow a variant. `ApplyStyle`
 therefore keeps the `CurrentLineBorder` of the text view in step with `EditorSurfaceCurrentLineOutlineBrush` and
@@ -23,35 +28,46 @@ styles of the scroll bar and the scroll viewer in the resources of the editor st
 colors that its scroll bar reads by name in the resources of the editor, so a scroll bar outside the editor keeps the look
 of the system. `EditorSurfaceScrollBarThickness` and the three `EditorSurfaceScrollBarThumbBackground` keys change them.
 
-The completion popup is an engine control that a presenter creates, so it takes the same route. The WPF popup applies two
-keyed styles with `SetResourceReference`, one for the border that frames the list and one for the tooltip
-(`LanguageFeaturesResourceKeys.CompletionPresenterPopupStyle` and `CompletionPresenterTooltipStyle`), and the Avalonia popup
-adds the style classes `CompletionPresenterPopupStyleClass` to the completion list and `CompletionPresenterTooltipStyleClass`
-to the tooltip. The keys that start with `CompletionPresenterPopup` give the frame its colors and border, and
-`CompletionPresenterTooltip` gives the tooltip its colors, border and padding. The side and the offset of the tooltip are the options `TooltipPlacement` and
-`TooltipHorizontalOffset` of `CompletionPresentationOptions`, because they decide layout. The code-action menu does the same
-with the keys that start with `CodeActionPresenterMenu`, the keyed style `CodeActionPresenterMenuStyle` in WPF and the style
-class `CodeActionPresenterMenuStyleClass` in Avalonia. The items of the menu keep the styling of the platform, so the highlight
-of an item follows the platform menu highlight.
+The completion popup is an engine control that a presenter creates, so it takes the same route. The WPF popup
+applies two keyed styles with `SetResourceReference`, one for the border that frames the list and one for the
+tooltip (`LanguageFeaturesResourceKeys.CompletionPresenterPopupStyle` and `CompletionPresenterTooltipStyle`).
+The Avalonia popup adds the style classes `CompletionPresenterPopupStyleClass` to the completion list and
+`CompletionPresenterTooltipStyleClass` to the tooltip.
 
-`BreadcrumbBar` and `StickyScrollStrip` are lookless controls that create their segments and rows themselves and show them in a
-host part of their template, so a test or a host reads the segments without a template. A segment of the bar and the list of
-its siblings are platform controls that the bar creates, so the bar styles them like the code-action menu: WPF applies the keyed
-styles `BreadcrumbBarSegmentStyle` and `BreadcrumbBarMenuStyle`, and Avalonia adds the style classes
-`BreadcrumbBarSegmentStyleClass` and `BreadcrumbBarMenuStyleClass`. A segment follows the foreground of the bar. The Avalonia
-strip is a layer of the text view, which gives it no logical parent, so the factory of the controller sets the text view as its
-parent and the strip gets its template and follows a switch of the variant.
+The keys that start with `CompletionPresenterPopup` give the frame its colors and border, and
+`CompletionPresenterTooltip` gives the tooltip its colors, border and padding. The side and the offset of the
+tooltip are the options `TooltipPlacement` and `TooltipHorizontalOffset` of `CompletionPresentationOptions`,
+because they decide layout.
+
+The code-action menu does the same with the keys that start with `CodeActionPresenterMenu`, the keyed style
+`CodeActionPresenterMenuStyle` in WPF and the style class `CodeActionPresenterMenuStyleClass` in Avalonia. The
+items of the menu keep the styling of the platform, so the highlight of an item follows the platform menu
+highlight.
+
+`BreadcrumbBar` and `StickyScrollStrip` are lookless controls that create their segments and rows themselves
+and show them in a host part of their template, so a test or a host reads the segments without a template. A
+segment of the bar and the list of its siblings are platform controls that the bar creates, so the bar styles
+them like the code-action menu.
+
+WPF applies the keyed styles `BreadcrumbBarSegmentStyle` and `BreadcrumbBarMenuStyle`, and Avalonia adds the
+style classes `BreadcrumbBarSegmentStyleClass` and `BreadcrumbBarMenuStyleClass`. A segment follows the
+foreground of the bar. The Avalonia strip is a layer of the text view, which gives it no logical parent, so
+the factory of the controller sets the text view as its parent, and the strip gets its template and follows a
+switch of the variant.
 
 Rendered Markdown is no control either. An emitter writes a resource reference to a key of `MarkdownResourceKeys` on each
 element it creates while the `MarkdownRenderTheme` sets no color, so the content follows the variant of the hover, the
 transcript or the preview that shows it, with no render. A color the theme sets is an explicit override.
 
-A renderer, a colorizer, a generator or a margin is no element and so cannot refer to a resource. It reads its brushes and
-pens through a `ThemeResourceSource<T>` of `Nickelony.Toolkit.Theming.Wpf` or `Nickelony.Toolkit.Theming.Avalonia`, which
-resolves the key through the control it draws on and raises one event when a switch of the variant or an override changes it.
-The surface keeps the value in a field and invalidates its layer on the event, so no draw call looks a resource up. A brush
-that a host assigns to the surface outranks the key, and assigning `null` returns to it. A pen is two keys, a brush and a
-thickness, and a pen whose thickness the geometry fixes, such as a squiggle, has the brush key alone.
+A renderer, a colorizer, a generator or a margin is no element and so cannot refer to a resource. It reads its
+brushes and pens through a `ThemeResourceSource<T>` of `Nickelony.Toolkit.Theming.Wpf` or
+`Nickelony.Toolkit.Theming.Avalonia`, which resolves the key through the control it draws on and raises one
+event when a switch of the variant or an override changes it.
+
+The surface keeps the value in a field and invalidates its layer on the event, so no draw call looks a
+resource up. A brush that a host assigns to the surface outranks the key, and assigning `null` returns to it.
+A pen is two keys, a brush and a thickness, and a pen whose thickness the geometry fixes, such as a squiggle,
+has the brush key alone.
 
 The source holds a fallback, so a host that never included an Avalonia theme still sees the surface. The fallback repeats the
 Light value of its key, and `LooklessParityGuardTests` compares each fallback in code with the Light entry of every engine.
