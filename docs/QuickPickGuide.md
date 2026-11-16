@@ -451,8 +451,9 @@ the casing of a glob.
   means, from the oldest to the newest. The recently opened group lists the accepted files first, then these files
   from the newest to the oldest, then the open documents, and it leaves out a path that no file or open document
   holds.
-- **The logger.** `FileQuickPickOptions.Logger` receives the diagnostics of the file watchers that the provider
-  creates, such as a start, a root that cannot be watched and a replacement after a failure.
+- **The logger.** The `logger` argument of the `FileQuickPickProvider` constructor receives the diagnostics of the
+  file watchers that the provider creates, such as a start, a root that cannot be watched and a replacement after a
+  failure.
 - **A file system of the host.** `FileQuickPickOptions.FileSystem` takes an `IFileTreeFileSystem` of
   `Nickelony.Toolkit.FileEnumeration` that lists the `FileTreeEntry` values of a folder and reads the attributes and
   the `.gitignore` files, and

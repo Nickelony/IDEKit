@@ -30,7 +30,7 @@ Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.Dispose() -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.EmptyText.get -> string!
-Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FileQuickPickProvider(System.Collections.Generic.IReadOnlyList<string!>! rootPaths, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, System.Func<Nickelony.Toolkit.QuickPick.Files.FileOpenRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! openFileAsync, System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>? listOpenTabs = null, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FileQuickPickProvider(System.Collections.Generic.IReadOnlyList<string!>! rootPaths, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, System.Func<Nickelony.Toolkit.QuickPick.Files.FileOpenRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! openFileAsync, System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>? listOpenTabs = null, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FilesChanged -> System.EventHandler?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.GetFilterText(string! query) -> string!
@@ -55,8 +55,6 @@ Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpensToSide.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.HonorGitIgnore.get -> bool
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.GetHistoryPaths.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!>?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.HonorGitIgnore.init -> void
-Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Logger.get -> Microsoft.Extensions.Logging.ILogger?
-Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Logger.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.GetHistoryPaths.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileSystem.get -> Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileSystem.init -> void

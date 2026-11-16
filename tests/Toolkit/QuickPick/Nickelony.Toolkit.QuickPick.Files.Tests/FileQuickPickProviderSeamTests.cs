@@ -238,7 +238,7 @@ public sealed class FileQuickPickProviderSeamTests
 			rootPaths: [folder.Path, missing],
 			pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,
 			openFileAsync: (_, _) => Task.CompletedTask,
-			options: new FileQuickPickOptions { Logger = logger }
+			logger: logger
 		);
 
 		await ItemsAsync(provider);
@@ -322,7 +322,6 @@ public sealed class FileQuickPickProviderSeamTests
 
 		Assert.IsFalse(options.HonorGitIgnore);
 		Assert.IsNull(options.GetHistoryPaths);
-		Assert.IsNull(options.Logger);
 		Assert.IsNull(options.FileSystem);
 		Assert.IsNull(options.CreateWatcher);
 	}

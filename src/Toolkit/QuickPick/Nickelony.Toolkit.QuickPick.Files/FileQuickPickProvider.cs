@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileWatching;
@@ -57,6 +58,12 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// or <see langword="null"/> for a host that lists none. It runs on the dispatcher thread.
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="logger">
+	/// Receives the diagnostics
+	/// of the file watchers that the default watcher factory creates, such as a start, a root that cannot be watched
+	/// and a failure it recovers from, or <see langword="null"/> to log none. A host that sets
+	/// <see cref="FileQuickPickOptions.CreateWatcher"/> passes a logger to its own watchers.
+	/// </param>
 	/// <param name="reportFault">
 	/// Receives each failure the provider contained: a watcher that failed or could not start,
 	/// a folder walk that threw, a handler of <see cref="FilesChanged"/>, or <paramref name="listOpenTabs"/>.
@@ -76,6 +83,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		Func<FileOpenRequest, CancellationToken, Task> openFileAsync,
 		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs = null,
 		FileQuickPickOptions? options = null,
+		ILogger? logger = null,
 		Action<Exception>? reportFault = null
 	)
 		: this(
@@ -83,6 +91,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 				rootPaths: rootPaths ?? throw new ArgumentNullException(nameof(rootPaths)),
 				pathComparison,
 				options: options ?? FileQuickPickOptions.Default,
+				logger,
 				reportFault: reportFault ?? Ignore
 			),
 
@@ -194,6 +203,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		IReadOnlyList<string> rootPaths,
 		LocalPathComparisonPolicy pathComparison,
 		FileQuickPickOptions options,
+		ILogger? logger,
 		Action<Exception> reportFault
 	)
 	{
@@ -213,7 +223,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 							watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 							onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
 							pathComparison,
-							logger: options.Logger
+							logger
 						)
 				),
 

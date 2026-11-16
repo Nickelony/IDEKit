@@ -44,7 +44,7 @@ controller.Open();
 - **A host with a document store passes the store's comparison.** Pass `store.Options.DocumentIdentity.FileDefault`, so the list and the documents agree on which paths are one file.
 - **`FilesChanged` is raised on a pool thread.** A host calls `QuickPickController.RequestRefresh` from its handler, which refreshes on the dispatcher thread.
 - **The list is bounded.** It holds at most `FileQuickPickOptions.MaxFileCount` files.
-- **The options bring a host in.** `HonorGitIgnore` keeps what the `.gitignore` files name out of the list, `EntryFilter` shows only the entries that a filter of the host shows at full strength, `GetHistoryPaths` adds the files the host opened by other means to the recently opened group, `Logger` receives the diagnostics of the watchers, and `FileSystem` with `CreateWatcher` lists a virtual or remote file system.
+- **The options bring a host in.** `HonorGitIgnore` keeps what the `.gitignore` files name out of the list, `EntryFilter` shows only the entries that a filter of the host shows at full strength, `GetHistoryPaths` adds the files the host opened by other means to the recently opened group, and `FileSystem` with `CreateWatcher` lists a virtual or remote file system.
 
 The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#files) owns the rows, the query grammar, the globs and the watcher recovery.
 

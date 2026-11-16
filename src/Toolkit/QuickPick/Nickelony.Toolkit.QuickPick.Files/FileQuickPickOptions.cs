@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.QuickPick;
@@ -114,18 +113,6 @@ public sealed record FileQuickPickOptions
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<string>>? GetHistoryPaths { get; init; }
-
-	/// <summary>
-	/// Receives the diagnostics of the file watchers that the list creates,
-	/// or <see langword="null"/> to log none; defaults to <see langword="null"/>.
-	/// </summary>
-	/// <remarks>
-	/// The logger goes to each watcher of the default factory, which logs its start, a root it cannot watch
-	/// and the failures it recovers from. A host that sets <see cref="CreateWatcher"/> passes a logger
-	/// to its own watchers. The failures the provider contains itself still go to the <c>reportFault</c> callback
-	/// of the provider.
-	/// </remarks>
-	public ILogger? Logger { get; init; }
 
 	/// <summary>
 	/// Reads the folders, the attributes and the <c>.gitignore</c> files of the list, or <see langword="null"/> to read

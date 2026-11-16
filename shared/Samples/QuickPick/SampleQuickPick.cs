@@ -123,9 +123,9 @@ internal sealed partial class SampleQuickPick : IDisposable
 				HonorGitIgnore = true,
 				EntryFilter = files.Visibility.Filter,
 				GetHistoryPaths = GetClosedPaths,
-				Logger = logger,
 			},
 
+			logger,
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 
