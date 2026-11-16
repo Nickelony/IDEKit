@@ -614,8 +614,8 @@ public sealed partial class SignatureHelpController : IDisposable
 			failure = exception;
 		}
 
-	// The continuation resumes on the captured context when the creating thread captured one; without a context it resumes on a thread-pool thread.
-	// The failure report and the in-flight bookkeeping, which touches the dispatcher-bound debounce timer, are therefore marshaled to the dispatcher explicitly.
+		// The continuation resumes on the captured context when the creating thread captured one; without a context it resumes on a thread-pool thread.
+		// The failure report and the in-flight bookkeeping, which touches the dispatcher-bound debounce timer, are therefore marshaled to the dispatcher explicitly.
 		bool stateClearedOnDispatcher = false;
 
 		try
