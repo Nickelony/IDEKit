@@ -708,6 +708,30 @@ host that shows a prompt with an input leaves the keys of the input alone.
 Done when Ctrl+C copies the caption, the text and the button captions in the window and the overlay presentation of
 WPF and Avalonia, and a focused input still copies its own selection.
 
+### DOCKING-20 - Name the dock tabs, the auto-hide anchors and the tab close buttons for assistive technology
+**Value 40 · M · feature · Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf, Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia**
+
+UI Automation reads the tool tabs of AvalonDock as `AvalonDock.Layout.LayoutAnchorable`, its auto-hide anchors as
+`AvalonDock.Controls.LayoutAnchorControl`, and the tab close buttons of Dock.Avalonia as
+`Avalonia.Controls.Shapes.Path`. The templates belong to the two docking libraries, and the adapter names only the
+document tabs of AvalonDock, through a style. A style of the adapter for the tool tabs and the anchors, and a name for the
+close button in the Dock.Avalonia template, give each tab and each button the title of its panel, such as "Close Explorer".
+
+Done when each tab, anchor and close button of both heads reads its title through UI Automation, and a test reads
+each name from the peer.
+
+### THEMING-20 - Let the selection of the Avalonia quick pick and tree list follow the accent of the host
+**Value 35 · S · feature · Nickelony.Toolkit.QuickPick.Avalonia, Nickelony.Toolkit.TreeList.Avalonia**
+
+The selected row of the quick pick uses a fixed blue in the light and dark themes, and the Fluent controls of the same
+window follow the system accent, so a window with a red accent shows a blue palette selection beside red tabs and
+headers. The explorer panel of the dark theme is a fixed `#252526` beside an editor that takes its color from the
+theme of the host. A key that names the accent, which a host maps to its own accent or leaves at the fixed color, keeps
+a host without Fluent readable.
+
+Done when a window with a custom accent shows the palette selection in that accent, a window without the accent
+keys shows the fixed colors, and both are pinned by a test.
+
 ### DRAGDROP-1 - Announce the drop hint through a live region
 **Value 30 · M · feature · Nickelony.Toolkit.DragAndDrop**
 
