@@ -174,8 +174,8 @@ public sealed partial class DiffPanel
 	}
 
 	/// <summary>
-	/// Whether the modified editor refuses input, which also turns off the revert icons.
-	/// The default is <see langword="false"/>.
+	/// Whether the modified editor refuses input; a revert icon then only raises <see cref="HunkActionRequested"/>
+	/// and leaves the text alone. The default is <see langword="false"/>.
 	/// </summary>
 	public bool IsModifiedReadOnly
 	{
@@ -367,7 +367,7 @@ public sealed partial class DiffPanel
 
 		if (action == DiffHunkActionKind.Stage)
 			StageHunk(hunk);
-		else
+		else if (!IsModifiedReadOnly)
 			RevertHunk(hunk);
 	}
 
