@@ -20,7 +20,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// after each change of that text. The coordinator calls every member on <see cref="Dispatcher"/>,
 /// and every member returns a completed task. A call to a view on the thread of the coordinator's
 /// own step is therefore synchronous, and a call to a view on another dispatcher completes later. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-on-their-own-dispatcher">document views guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#views-on-their-own-dispatcher">document views guide</see>
 /// describes the windows that this leaves.
 /// </para>
 /// <list type="bullet">

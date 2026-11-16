@@ -49,7 +49,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// It is also raised when a document is edited
 	/// in a view that holds its edits back. The coordinator raises the changes on its dispatcher, one at a time
 	/// and in the order the operations made them, and a handler fault never changes the outcome of an operation. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#mirroring-documents-to-a-language-server">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server">document views guide</see>
 	/// describes the kinds and the timing of the raise.
 	/// </remarks>
 	event EventHandler<AttachedDocumentChangedEventArgs>? AttachedDocumentChanged;
@@ -139,7 +139,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <para>
 	/// A document that the store tracked before the call,
 	/// or that a caller without a view opened meanwhile, stays tracked. A missing view throws synchronously. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reuse-and-closure">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure">document views guide</see>
 	/// lists the outcomes.
 	/// </para>
 	/// </remarks>
@@ -372,7 +372,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// Any attached view blocks the release,
 	/// whatever its state, because the view shows the document, so the host detaches or closes the views first. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#releasing-documents">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#releasing-documents">document views guide</see>
 	/// describes the release.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
@@ -435,7 +435,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// A host calls it before an operation that must see the text the user sees. Only a view that implements
 	/// <see cref="IDocumentPublishingView"/> can publish; another view with pending edits is reported. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#publishing-held-back-edits">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#publishing-held-back-edits">document views guide</see>
 	/// describes the publication, its cancellation and the snapshot.
 	/// </remarks>
 	Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(DocumentUri documentUri, CancellationToken cancellationToken = default);
@@ -462,7 +462,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// Repeated calls return the same completion task, and <c>DisposeAsync</c> delegates to this member.
 	/// The completion waits for active operations to finish before the dispatcher closes the registered views. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reuse-and-closure">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure">document views guide</see>
 	/// describes a stop requested from inside an operation and a dispatcher that faults.
 	/// </remarks>
 	Task StopAsync();

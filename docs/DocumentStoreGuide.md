@@ -347,7 +347,7 @@ path reads the file again as a new document with a new `DocumentKey`. The reload
 for the path, because the store tracks nothing at that path.
 
 The store does not know the views of a document. A host with a view coordinator releases through
-[`ReleaseAsync`](DocumentViewsGuide.md#releasing-documents), which refuses a document that has a view, and finds the
+[`ReleaseAsync`](DocumentViewsLifecycleGuide.md#releasing-documents), which refuses a document that has a view, and finds the
 documents to release with `GetSnapshots` of the reader, which lists every tracked document.
 
 ### Cancellation and disposal

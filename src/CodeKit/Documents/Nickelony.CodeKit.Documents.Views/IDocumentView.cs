@@ -54,7 +54,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// The coordinator does not serialize
 /// the calls to one view. When operations overlap, it can start a call before an earlier call of that view completed,
 /// so a view that completes later orders its own calls and ignores a snapshot older than the one it holds. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-that-complete-later">document views guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#views-that-complete-later">document views guide</see>
 /// states what the coordinator keeps closed while a call is pending.
 /// </description>
 /// </item>

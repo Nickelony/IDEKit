@@ -71,7 +71,7 @@ provider.OpenDocument(documentUri, editor.Text);
 For C# or Visual Basic, `RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp)` replaces the Lua profile.
 The host calls `UpdateDocument` when the text changes and `CloseDocument` when it closes the file. A host with a
 document store lets a `DocumentSynchronizer` make those calls
-([mirroring documents](DocumentViewsGuide.md#mirroring-documents-to-a-language-server)), and the
+([mirroring documents](DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server)), and the
 [consumer integration guide](ConsumerIntegration.md#construction-and-disposal) owns the lifecycle and disposal of the
 provider.
 

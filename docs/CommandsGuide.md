@@ -338,7 +338,7 @@ failed, the exception is an `AggregateException` of both faults.
 A host that keeps [undo histories](UndoGuide.md) passes `UndoCommandSet.CreateGroup` of
 [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) here, or `BeginGroup` of its `UndoTracker`, so one
 command is one undo of everything it records: the typing it makes, the
-[workspace edits](DocumentViewsGuide.md#undoing-an-edit-across-files) it applies across files, renames included, and the
+[workspace edits](DocumentViewsEditsGuide.md#undoing-an-edit-across-files) it applies across files, renames included, and the
 operations of a tree. The command that undoes a step opens no group itself.
 
 Without the factory, each edit of a command pushes an undo step of its own, and one command takes several undos to

@@ -144,7 +144,7 @@ A host with a view coordinator takes its hooks from `DocumentViewReloadHooksFact
 `Nickelony.CodeKit.Documents.Views`: they have the views publish their held-back edits, reload through the
 coordinator, resolve a conflict with the host's answer, and start the host's decision and failure callbacks on the
 dispatcher thread. A host can also receive each reload that changed the text, with the snapshots before and after,
-to [review the outside write](DocumentViewsGuide.md#an-outside-write-to-an-open-document).
+to [review the outside write](DocumentViewsHistoryGuide.md#an-outside-write-to-an-open-document).
 
 A reload that the views blocked reaches no store, so the hooks report it as `OperationInProgress` with the current
 snapshot, and a token canceled during the publication is reported as `Canceled`. A resolution counts as resolved
@@ -176,7 +176,7 @@ hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/
 `DocumentReplacementApplier` applies whole-content replacements to existing tracked documents through a
 replacement delegate, and it awaits each replacement before it attempts the next target. It is narrower than the
 Language Server Protocol's `WorkspaceEdit`: it does not create, rename, or delete resources or compute edits from
-scratch. The [document views guide](DocumentViewsGuide.md#language-server-edits) describes the applier that carries out
+scratch. The [document views guide](DocumentViewsEditsGuide.md#language-server-edits) describes the applier that carries out
 the file operations of an edit.
 
 ```csharp
@@ -189,7 +189,7 @@ DocumentReplacementResult result = await applier.ApplyAsync(targets);
 A delegate that refuses before it reaches the document returns `DocumentReplacementAttemptResult.Refused` with a
 failure whose code its own package owns, and the target is not applied with that failure. A host whose documents
 have views applies a language-server edit through the `Nickelony.CodeKit.Documents.Views` package instead, as the
-[document views guide](DocumentViewsGuide.md#language-server-edits) shows. Its applier replaces through the view
+[document views guide](DocumentViewsEditsGuide.md#language-server-edits) shows. Its applier replaces through the view
 coordinator, so the views follow each replacement.
 
 A prepared target names its document once, through the store's `Identity`, so a result reports each document
@@ -256,4 +256,4 @@ every draft in the folder. The store creates the folder when it writes the first
 
 `DocumentDraftSynchronizer`, `DocumentDraftRestorer` and `DocumentAutosaver` of
 `Nickelony.CodeKit.Documents.Views` keep the drafts current, offer them back and save the files, and the
-[document views guide](DocumentViewsGuide.md#autosave-and-drafts) describes them.
+[document views guide](DocumentViewsHistoryGuide.md#autosave-and-drafts) describes them.

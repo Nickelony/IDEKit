@@ -84,14 +84,14 @@ guide](ProviderDocumentsInternals.md#diagnostics-for-documents-nothing-tracks) o
 edit. Without it, an edit that holds a file operation is dropped whole, so a rename or code action yields no
 edit. With it, the edit lists the operations in `WorkspaceEdit.Changes` beside the text edits, in the order to
 apply them. A host that sets it applies the edit with `WorkspaceEditApplier`, as the [document views
-guide](DocumentViewsGuide.md#file-operations-in-an-edit) describes.
+guide](DocumentViewsEditsGuide.md#file-operations-in-an-edit) describes.
 
 `ConfirmAnnotatedEdits` tells the server that the host asks the user before it applies an edit whose change
 annotations ask for that. With it, the provider advertises `changeAnnotationSupport`, grouped on the label,
 and the edits it returns keep each annotation in `TextEdit.Annotation` and `ResourceOperation.Annotation`. A
 host that sets it also sets `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync`, because an applier with
 no such hook refuses an edit that needs confirmation. The [document views
-guide](DocumentViewsGuide.md#edits-that-need-confirmation) describes that path.
+guide](DocumentViewsEditsGuide.md#edits-that-need-confirmation) describes that path.
 
 `FileWatching`, a `FileWatcherOptions`, sets the debounce, the retry limit, and the buffer size of the watcher
 that follows each workspace root, as the [file-watching guide](FileWatchingGuide.md) describes.
@@ -147,7 +147,7 @@ the edit that the call returns. It calls `SaveDocument` after the write, so a se
 An editor host that keeps its documents in a `DocumentViewCoordinator` hands the provider to a
 `DocumentSynchronizer`. The synchronizer opens each document once, however many views show it, and it reports
 each commit as a save. The [document views
-guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes it. The synchronizer sends no
+guide](DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server) describes it. The synchronizer sends no
 will-save, so that host calls `WillSaveDocumentAsync` itself before it writes the file.
 
 ## Several servers on one document

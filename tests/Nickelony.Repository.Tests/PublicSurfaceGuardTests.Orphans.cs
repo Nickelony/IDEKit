@@ -1044,22 +1044,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views.Wpf: EditorUndoRecorderOptions",
-			"scenario: A host whose users type fast turns the merge of typed characters into one step off, or widens its window (DocumentViewsGuide)."
+			"scenario: A host whose users type fast turns the merge of typed characters into one step off, or widens its window (DocumentViewsHistoryGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views.Avalonia: EditorUndoRecorderOptions",
-			"scenario: A host whose users type fast turns the merge of typed characters into one step off, or widens its window (DocumentViewsGuide)."
+			"scenario: A host whose users type fast turns the merge of typed characters into one step off, or widens its window (DocumentViewsHistoryGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: AttachedDocumentChangeKind",
-			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it (DocumentViewsGuide)."
+			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it (DocumentViewsEditsGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: AttachedDocumentChangedEventArgs",
-			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, reads it (DocumentViewsGuide)."
+			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, reads it (DocumentViewsEditsGuide)."
 		),
 
 		(
@@ -1069,12 +1069,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: IDocumentDispatcherView",
-			"scenario: DocumentTextViewBase implements it, and a host view of its own in a window on another UI thread implements it too (DocumentViewsGuide)."
+			"scenario: DocumentTextViewBase implements it, and a host view of its own in a window on another UI thread implements it too (DocumentViewsLifecycleGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: IDocumentPublishingView",
-			"scenario: DocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too (DocumentViewsGuide)."
+			"scenario: DocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too (DocumentViewsLifecycleGuide)."
 		),
 
 		("CodeKit.Documents.Views: DocumentViewDeleteLeaseOutcome", "adopter: tomb-gate4 TextEditorWorkspaceView reports its delete lease with it."),
@@ -1092,12 +1092,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: WorkspaceEditPlan",
-			"scenario: WorkspaceEditApplyResult carries it to a host that reads why a language-server edit did not apply (DocumentViewsGuide)."
+			"scenario: WorkspaceEditApplyResult carries it to a host that reads why a language-server edit did not apply (DocumentViewsEditsGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: WorkspaceEditPlanIssueKind",
-			"scenario: A host that reports why a language-server edit cannot be applied reads the type (DocumentViewsGuide)."
+			"scenario: A host that reports why a language-server edit cannot be applied reads the type (DocumentViewsEditsGuide)."
 		),
 
 		(
@@ -1112,7 +1112,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: EditorTabRestoreDecision",
-			"scenario: The restorer of a host answers with it for each saved tab (DocumentViewsGuide)."
+			"scenario: The restorer of a host answers with it for each saved tab (DocumentViewsTabsGuide)."
 		),
 
 		(
@@ -1212,16 +1212,16 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures: RenamePreview",
-			"scenario: A host shows the changes of a rename to the user before it applies the edit (DocumentViewsGuide)."
+			"scenario: A host shows the changes of a rename to the user before it applies the edit (DocumentViewsEditsGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures: RenamePreviewBuilder",
-			"scenario: A host builds the preview of a rename edit from the texts of the documents it names (DocumentViewsGuide)."
+			"scenario: A host builds the preview of a rename edit from the texts of the documents it names (DocumentViewsEditsGuide)."
 		),
 
-		("CodeKit.LanguageFeatures: RenamePreviewChange", "scenario: A host lists the changes of a RenamePreviewDocument (DocumentViewsGuide)."),
-		("CodeKit.LanguageFeatures: RenamePreviewDocument", "scenario: A host lists the documents of a RenamePreview (DocumentViewsGuide)."),
+		("CodeKit.LanguageFeatures: RenamePreviewChange", "scenario: A host lists the changes of a RenamePreviewDocument (DocumentViewsEditsGuide)."),
+		("CodeKit.LanguageFeatures: RenamePreviewDocument", "scenario: A host lists the documents of a RenamePreview (DocumentViewsEditsGuide)."),
 		("Lsp.Protocol: FileOperationPatternPayload", "wire: A host reads the record in the filters of NegotiatedFileOperationCapabilities."),
 
 		(

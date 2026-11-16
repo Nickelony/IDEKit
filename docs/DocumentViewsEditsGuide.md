@@ -1,0 +1,286 @@
+# Language-server edits and mirroring
+
+This page owns the edits that a language server asks a view to apply, and the mirroring of documents to a language server; the [document views guide](DocumentViewsGuide.md) covers implementing a view.
+
+## Language-server edits
+
+A language server answers a rename or a code action with a `WorkspaceEdit` of line and character edits.
+`WorkspaceEditApplier` applies it through the coordinator, so every attached view follows the change:
+
+```csharp
+var edits = new WorkspaceEditApplier(
+    coordinator,
+    new WorkspaceEditApplierOptions { OpenOptions = DocumentOpenOptions.Default with { CreateIfMissing = false } });
+
+WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
+```
+
+A host that wants the user to see a rename before it applies shows a `RenamePreview`. `IRenameProvider` first
+answers `PrepareRenameAsync` with a `RenamePreparationResult`, so the user learns that a position cannot be
+renamed before typing a name:
+
+- `Renameable` carries the range and the placeholder of the symbol, and the placeholder fills the prompt.
+- `NotRenameable` carries the message of the language server when it gave one.
+- `Unsupported` means the provider cannot prepare a rename, so the host prompts without a prefill.
+- `Failed` means the question got no answer, and `Canceled` means the caller canceled it.
+
+`RenamePreviewBuilder.Build` then turns the edit of `GetRenameEditsAsync` and the current text of each document
+into the model:
+
+```csharp
+RenamePreparationResult symbol = await renames.PrepareRenameAsync(new RenamePreparationRequest(uri, text, caretOffset));
+
+if (symbol.Outcome == RenamePreparationOutcome.NotRenameable)
+    ShowStatus(symbol.Message ?? "There is nothing to rename here.");
+else if (await renames.GetRenameEditsAsync(new RenameRequest(uri, text, caretOffset, newName)) is { } edit)
+{
+    RenamePreview preview = RenamePreviewBuilder.Build(edit, documentUri => store.TryGetSnapshot(documentUri, out var snapshot) ? snapshot.Content : null);
+
+    foreach (RenamePreviewDocument document in preview.Documents)
+    {
+        foreach (RenamePreviewChange change in document.Changes)
+            Console.WriteLine($"{document.DocumentUri}: {change.OriginalLine} -> {change.ResultLine}");
+    }
+}
+```
+
+A change carries the replaced text, the replacement, the line it starts on, and that line with the change applied
+alone. A document whose text the callback cannot give still lists its changes, with `null` for the original text and
+the lines. The model applies nothing; the applier below applies the edit once the user accepts it.
+
+Use the applier when the documents live in the store. A host with no store applies the edits that name one editor's
+document with `CodeEditorWorkspaceEditExtensions.ApplyDocumentEdits` of `Nickelony.CodeKit.LanguageFeatures.Controllers`,
+called on the `CodeEditor` of the editor. That call edits the one editor directly, skips the edits of every
+other document and every file operation, applies several steps that name the document as one batch, and checks no store
+version, so the host rejects an edit that was computed for older text before it applies it. Only the applier plans every
+document of the edit against the store version, carries out the steps in order, reaches the documents that no editor
+shows, and has every attached view follow the change.
+
+The options open a document the store does not track; `CreateIfMissing = false` keeps an edit that names a missing
+file from opening it as a new empty document. An apply runs in four steps:
+
+1. It opens each document the store does not track, when `OpenOptions` is set.
+2. It has the views of each document publish their pending edits, so the edit addresses the text the user sees, and
+   it records the version each publication left.
+3. It converts the edits against the snapshot the store holds now into one whole-content replacement per document
+   the edit changes.
+4. When the plan succeeded, it replaces the documents one at a time.
+
+The `WorkspaceEditPlan` that the result carries as `Plan` is all or nothing, and a plan with an issue changes no
+document. Each `WorkspaceEditPlanIssue` names a document and a `WorkspaceEditPlanIssueKind`:
+
+| Kind | The document |
+| --- | --- |
+| `DocumentNotTracked` | is not tracked; when the apply tried to open it, `OpenResult` carries the failed open, and a document that is no `file` URI is never opened, so its issue has no `OpenResult`. |
+| `InvalidRange` | has an edit whose range ends before it starts. |
+| `EditsConflict` | has edits that overlap. |
+| `PendingEditsNotPublished` | has a view that kept edits it could not publish, a conflict or a failed synchronization. |
+| `DocumentChanged` | changed after its views published and before the plan, such as by a publication that typing scheduled, or has another store version than the edit states. |
+
+An edit states the version of the text it addresses in `TextDocumentEdit.Version`, as the store numbers it. The plan
+refuses a document whose store version differs, because the language server computed the edit for older text and its
+line and character positions would land in the wrong place. An edit that states no version is planned against the
+text the document holds, and `ChecksDocumentVersions = false` makes the plan ignore a stated version too.
+
+The replacements are not atomic, and `Replacement` reports each document. Each one goes through `ReplaceAsync`,
+so a document keeps the user's text in two cases:
+
+- When the user typed after the plan and the publication reached the store, its replacement is stale.
+- When the typing is still pending in a view, the replacement is blocked and the target is not applied, with
+  `ViewHoldsPendingEdits`.
+
+`ViewSynchronization` maps each document the replacements
+reached or the views blocked to its view synchronization, so a host sees a view that held edits or did not follow.
+Either way an earlier document keeps its confirmed change. The [change-set applier](DocumentStoreConcurrencyGuide.md#the-document-change-set-applier)
+owns the replacement rules, from version chaining to cancellation.
+
+A replaced document that no view shows has its change in the store and nowhere a user sees it. The option
+`CommitsUnattachedDocuments`, off by default, makes the apply commit each such document once all the replacements of a run
+completed, so the change reaches the file. A replacement that is partial or canceled commits nothing, because a file would
+hold half of an edit; the result lists the changed documents that no view shows as `UncommittedDocuments`, each as the snapshot
+with its change, for the host to save through `CommitAsync` or to discard. The result lists the committed documents as
+`CommittedDocuments`, each as the clean snapshot the commit left, and it reports a commit that did not write its file in
+`FailedCommits`, keyed by document, a commit that the token canceled included. A failed commit leaves its document changed and
+unsaved, and it undoes no replacement and no other commit. A document that a view shows is never committed, because the user
+who sees it decides whether to save.
+
+A canceled token never throws. A cancellation before the plan returns a plan with no target and no issue and a
+`Canceled` replacement result, so the host reads the same outcome as after the first replacement, and no document
+changed. From the first replacement on, a cancellation, a stop or a dispatcher that rejects a replacement ends the
+apply with a `Canceled` or `PartiallyApplied` replacement result, whose failure carries the fault, so the host learns
+which documents changed. A stop of the coordinator before the plan throws `ObjectDisposedException`, and no document
+changed.
+
+What follows an apply is host code, such as saving the documents that no view shows and then
+[releasing](DocumentViewsLifecycleGuide.md#releasing-documents) them, because the apply leaves every document its text steps opened tracked.
+`OpenedDocuments` names them, a canceled or partial apply included, and never a document the store tracked before the
+apply, so a host releases a committed document only when `OpenedDocuments` names it and leaves the others to whatever
+else holds them.
+
+### File operations in an edit
+
+An edit that `WorkspaceEdit.Changes` lists with a `CreateFile`, `RenameFile` or `DeleteFile` applies its steps in the
+order of the list. A run of text edits is planned and replaced as above, and each file operation runs on its own through the
+coordinator, so the store and every attached view follow it. The first step that does not complete ends the apply and keeps
+the steps before it, which is the `abort` failure handling that a provider advertises to a server. The provider returns such
+an edit only when `LanguageServerFeatureProviderOptions.ApplyResourceOperations` is set.
+
+| Step | What the applier does |
+| --- | --- |
+| `CreateFile` | writes an empty file, so a later text edit of the new file applies; an existing file is emptied with `Overwrite`, left alone with `IgnoreIfExists`, and otherwise fails the step. |
+| `RenameFile` | moves the file or folder and rebases the tracked documents and their views; an existing destination file is replaced with `Overwrite`, left alone with `IgnoreIfExists`, and otherwise fails the step. |
+| `DeleteFile` | removes the file and closes its views; a folder needs `Recursive`, and a missing target is skipped with `IgnoreIfNotExists`. |
+
+A step reads the files through the store, so it opens them first, with `OpenOptions` when it is set. A file the
+store cannot load as text fails its step, and so does a file whose view holds edits the store lacks. A create or a
+rename makes the missing folders above its target. A text edit after a rename names the new URI, as the server sends
+it. A step releases the documents it opened once its file is written or moved, so `OpenedDocuments` lists the
+documents of the text steps alone, and a later open of a file the edit touched reads the file again.
+
+`ResourceOperations` of the result lists each step that ran, in order, as a `ResourceOperationResult` with an
+`Applied`, `Ignored` or `Failed` outcome and the failure of a failed one; the failed step is the last. For an edit with file
+operations, `Plan` and `Replacement` cover the runs of text edits that were planned and applied, so a plan with an issue can come
+with the replacement of the steps before it. An edit of file operations alone reports a completed replacement of no document.
+
+### Edits that need confirmation
+
+A server can annotate a change with a label, a description and a request that the user confirm it first. An edit with
+such an annotation goes to `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync` before the applier opens, publishes
+or changes anything. The hook gets the annotated changes as `ChangeAnnotationGroup` values, one per label with the
+documents it touches, and answers `true` to apply the whole edit or `false` to leave every document and file as it is:
+
+```csharp
+var edits = new WorkspaceEditApplier(
+    coordinator,
+    new WorkspaceEditApplierOptions
+    {
+        ConfirmAnnotatedEditAsync = (groups, cancellationToken) => ShowChangesAsync(groups, cancellationToken),
+    });
+
+WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
+// result.Confirmation: NotRequired, Accepted, Declined, NoHook or Canceled.
+```
+
+| `Confirmation` | What happened |
+| --- | --- |
+| `NotRequired` | No annotation of the edit asks for confirmation, so the hook was not asked. |
+| `Accepted` | The hook answered `true`, and the apply went on. |
+| `Declined` | The hook answered `false`, so no document and no file changed. |
+| `NoHook` | An annotation asks for confirmation and the applier has no hook, so it refused the edit. |
+| `Canceled` | The token was canceled before the hook answered, so no document and no file changed. |
+
+A declined edit, and one with no hook to ask, comes back with a plan that names nothing, no `Replacement` and no file
+operation, so a host that reports the outcome to a server counts an edit as applied only for `NotRequired` and
+`Accepted`. The hook runs on the thread that called `ApplyAsync`, before the apply first awaits, so it can show a
+window. Two applies at once can ask at once. An exception of the hook ends the apply with that exception, and no
+document changed.
+
+A host that sets the hook also sets `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits`, which tells the server
+that annotations are welcome (the [provider guide](ProviderGuide.md#options)). A refused edit leaves no step to undo.
+
+### Undoing an edit across files
+
+An applier whose options carry a `DocumentHistoryTracker` in `Histories` records the edit in the
+[undo histories](UndoGuide.md) of the files it changes, as one group, so a rename across files undoes and redoes as one
+step.
+
+```csharp
+var histories = new DocumentHistoryTracker(coordinator);
+var applier = new WorkspaceEditApplier(coordinator, new WorkspaceEditApplierOptions { OpenOptions = openOptions, Histories = histories });
+
+await applier.ApplyAsync(renameEdit);
+
+UndoResult undone = await histories.UndoAsync(histories.GetHistory(DocumentUri.FromLocalPath(path)));
+// undone.Outcome: Applied, or Refused with the blocking history and the number of newer steps above the edit.
+```
+
+A command run opens a group through the undo group factory of the runner, and the apply joins it. An apply with no group
+open in its flow opens one named `UndoDescription`, which is `Workspace edit` by default.
+
+- **A recorder carries the document of a view.** The replacement refreshes the view, so the recorder of the view records
+  the change as a mirror entry of the group, and the undo plays the engine groups and restores the caret and the selection.
+- **One entry carries the other files.** The text of a file that no recording view shows, a created file, a renamed file or
+  folder, and a deleted text file are kept in one entry, because the checks of a group run before any child does. The check
+  follows each path through the renames that came after the change, and it answers blocked when a file is not as the edit
+  left it: typed in, saved with other text, renamed, deleted or created again since.
+- **The group spans every file it changed.** The entry that carries the other files spans their histories, so typing in
+  any of those files lands above the group, and the undo of the edit is refused until that typing is undone. The result
+  names the history, the newest step above and the number of steps (`BlockingEntryCount`). Those files are one change,
+  so `UndoHereOnlyAsync` is refused for them, and it still undoes the part of a document that a recording view shows.
+- **The undo runs newest change first and the redo in the order of the edit.** The undo restores text, moves renamed files
+  and folders back, deletes created files and writes a deleted file again, and a document that the apply wrote to its file is
+  written again. The run releases the documents it opened to read when it left them clean and shown by no view.
+- **A deleted text file comes back.** The entry keeps its text up to `WorkspaceEditApplierOptions.MaxKeptContentBytes`,
+  one megabyte by default. A deleted file above the limit, a deleted folder and a file that a rename replaced record a
+  barrier in the histories of the files they deleted or overwrote, and those histories end there.
+- **A failure after the first change sets a barrier.** The files are then in no state that an entry describes.
+- **A cancellation counts before the first change only.** The entry checks the token once, and the changes after it run
+  to their end, because files that a canceled run left half changed match no step.
+
+The [undo history design](UndoHistoryIntegrationDesign.md#6-files-and-workspace-edits) records the reasons.
+
+## Mirroring documents to a language server
+
+A language server tracks each document once, while a host can show one document in several views. The
+coordinator's `AttachedDocumentChanged` event therefore reports documents, not views. Its
+`AttachedDocumentChangedEventArgs` carry the `Snapshot` of the document and an `AttachedDocumentChangeKind`:
+
+| Kind | Raised when |
+| --- | --- |
+| `Opened` | The first view of the document attaches. |
+| `ContentChanged` | An operation changes the text or the file format of the document, such as a publication, a reload, a discard or a new encoding. |
+| `Renamed` | A rename, a save-as or a folder rename gives the document another URI; `OldDocumentUri` names the old one, and the snapshot carries the current text, which can be new. |
+| `Saved` | A commit, or a conflict resolution in favor of the editor text, writes the text of the document to its file; a commit of a document without unsaved changes writes nothing and raises none, and a save-as raises `Renamed` and no `Saved`. |
+| `Closed` | The last view of the document detaches, or a delete or a stop closes it. |
+| `Edited` | The user changes the text of a view that holds its edits back, as `IDocumentPublishingView.Edited` reports; the snapshot is the store's, which does not carry the edit yet. |
+
+The coordinator raises each change on its dispatcher, in the order the operations made them, and
+`AttachedDocuments` holds the newest snapshot of each document that has a view. When the dispatcher serializes its
+actions, an operation raises its changes before it completes, unless it runs inside a handler; otherwise, the raise
+that is running delivers them, possibly after the operation completed. A handler fault never changes the outcome
+of an operation and never costs another handler a change: the coordinator posts the fault to the dispatcher, where
+it is rethrown for the toolkit's unhandled-exception handler.
+
+`DocumentSynchronizer` turns the changes into the calls of an `IDocumentSynchronizationTarget`, which every
+language-server provider is:
+
+```csharp
+using var luaMirror = new DocumentSynchronizer(
+    coordinator,
+    luaServer,
+    includes: documentUri => documentUri.LocalPath?.EndsWith(".lua", StringComparison.OrdinalIgnoreCase) == true);
+```
+
+- The target holds one copy of a document however many views show it, so closing one of two views keeps it open.
+- A rename between two included URIs renames the document on the target, a rename to an excluded URI closes it, and
+  a rename back to an included URI opens it.
+- A commit that writes the file calls `SaveDocument` on the target after the update that carries the saved text, and
+  a commit of a document without unsaved changes calls nothing. A host that writes a file another way than a commit
+  calls `SaveDocument` itself.
+- A save-as raises no `Saved`: the target receives a rename, so a server learns of the written file as a rename and
+  gets no `textDocument/didSave`.
+- The constructor opens the documents that already have a view, and `Dispose` closes every document the
+  synchronizer opened, so a host that swaps servers disposes the old synchronizer before the old server.
+- The target receives the text the store holds, so typed text that a view holds back reaches it when the view
+  publishes; a language-feature request carries the editor text, and the provider synchronizes it first.
+- The target also receives the store version of each text, and a language-server provider returns it as
+  `TextDocumentEdit.Version` on a rename or code action edit that the server computed for that text. It states the same
+  version with the semantic tokens the server computed for that text, and an editor that carries those
+  tokens through its typing maps the store version to the version of its change tracker, as the
+  [editor language features guide](EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens) describes.
+- A text that a request synchronized before the store held it, such as typing a view holds back, has no store
+  version until the view publishes the same text.
+- An edit that the server asks the host to apply has no store version either, so the
+  [applier](#language-server-edits) plans those against the text the document holds.
+- Create and dispose the synchronizer on the dispatcher thread, because it handles the changes there.
+
+A host that mirrors the documents to something else, such as a search index, subscribes first and then reads
+`AttachedDocuments`, so a document that opens in between is not missed. A snapshot can repeat a change that the
+event raises later, so the consumer keeps the newest version of each document:
+
+```csharp
+coordinator.AttachedDocumentChanged += (_, e) => index.Upsert(e.Snapshot);
+
+foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
+    index.Upsert(snapshot);
+```

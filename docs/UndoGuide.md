@@ -204,8 +204,8 @@ The histories of the other packages live in the same tracker, so one undo order 
   [file operations guide](FileOperationsGuide.md#undo) describes what refuses an undo.
 - **An editor document.** `DocumentHistoryTracker` keeps one history for each document that a view shows, and an
   `EditorUndoRecorder` mirrors the undo stack of the editor into it. The
-  [document views guide](DocumentViewsGuide.md#undo-and-redo-of-a-document) owns the rules, and its
-  [workspace edit section](DocumentViewsGuide.md#undoing-an-edit-across-files) shows a rename that undoes across files as
+  [document views guide](DocumentViewsHistoryGuide.md#undo-and-redo-of-a-document) owns the rules, and its
+  [workspace edit section](DocumentViewsEditsGuide.md#undoing-an-edit-across-files) shows a rename that undoes across files as
   one step.
 
 ## The command bridge

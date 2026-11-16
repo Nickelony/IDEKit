@@ -107,7 +107,7 @@ shows a complete editor view and its publish delay.
   dispatched action, so a dispatcher whose views are not thread-safe or reentrancy-safe must queue the actions itself.
 - **A view call returns a task.** A view that completes inside the call keeps each coordinator step atomic. A view that
   completes later is awaited without blocking, and the
-  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-that-complete-later) states what
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#views-that-complete-later) states what
   stays closed meanwhile.
 - **Blocking is per operation.** An operation that destroys a document reports `Blocked` while a view holds state that the
   operation would lose. An identity-only operation never blocks on view state.

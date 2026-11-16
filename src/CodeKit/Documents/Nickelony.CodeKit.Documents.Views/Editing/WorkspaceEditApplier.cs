@@ -19,7 +19,7 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// the edit against the published text. The plan is all or nothing, but the replacements run one document at a time
 /// and are not atomic, so a confirmed change stays applied when a later document is not replaced. An edit with file
 /// operations applies its steps in order and stops at the first step that fails, keeping the steps before it. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#language-server-edits">document views guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#language-server-edits">document views guide</see>
 /// describes the steps and the result.
 /// </remarks>
 public sealed class WorkspaceEditApplier

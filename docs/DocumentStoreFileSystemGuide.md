@@ -210,7 +210,7 @@ var committed = await store.CommitAsync(new(changed.Identity, changed.OnDiskStam
 - A character the encoding cannot represent fails the commit with `WriteFailed` and the `InvalidEncoding` failure
   code. The file stays as it was and the document keeps the new format as an unsaved change, so the host replaces
   the previous format back or discards.
-- A host with views publishes their pending edits first, as the [views guide](DocumentViewsGuide.md#changing-the-encoding-of-a-document-with-views)
+- A host with views publishes their pending edits first, as the [views guide](DocumentViewsLifecycleGuide.md#changing-the-encoding-of-a-document-with-views)
   shows.
 
 `TextFileFormat.EncodingDisplayName` names a format for a status bar: "UTF-8", "UTF-8 with BOM", "UTF-16 LE" and

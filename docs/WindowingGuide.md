@@ -38,7 +38,7 @@ A host with another toolkit calls `WindowFitPlanner.Plan` with the screens and t
 `WindowAttentionHandle.Request` and `TaskbarProgressHandle.Create` with the native handle.
 
 The floating areas of the editor layout keep their place as `WindowBounds` too, so a layout that is saved and restored
-reopens each window through the same fit (see the [document views guide](DocumentViewsGuide.md#tabs-and-editor-groups)).
+reopens each window through the same fit (see the [document views guide](DocumentViewsTabsGuide.md#tabs-and-editor-groups)).
 
 ## Fitting bounds to the screens
 
