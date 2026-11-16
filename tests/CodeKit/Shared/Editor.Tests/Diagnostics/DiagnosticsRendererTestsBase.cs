@@ -261,6 +261,41 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
+	public void ErrorPen_AssignedAfterTheViewRendered_RedrawsTheUnderlineWithTheNewPen()
+	{
+		var editor = new TextEditor { Document = new TextDocument(new string('x', 40)), FontSize = 12.0 };
+
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		DiagnosticsRenderer renderer = CreateRenderer(
+			editor.TextArea.TextView,
+			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+		);
+
+		editor.TextArea.TextView.BackgroundRenderers.Add(renderer);
+
+		_ = TestBitmapRendering.PumpAndRender(editor.TextArea.TextView);
+
+		renderer.ErrorPen = CreateFrozenPen(Colors.Magenta);
+
+		var bitmap = TestBitmapRendering.PumpAndRender(editor.TextArea.TextView);
+
+		Assert.IsTrue(
+			TestBitmapRendering.TryGetColorColumnBounds(
+				bitmap,
+				stripWidth: int.MaxValue,
+				target: Colors.Magenta,
+				out int minColumn,
+				out int maxColumn
+			),
+
+			"Expected the assigned pen to draw without another change of the view."
+		);
+
+		Assert.IsGreaterThan(1, maxColumn - minColumn);
+	}
+
+	[TestMethod]
 	public void Draw_SkipsNoneSeveritySegments()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 40)), FontSize = 1.0 };

@@ -113,52 +113,68 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <remarks>
 	/// The getter returns the pen
 	/// the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererErrorBrush"/>.
-	/// Assigning <see langword="null"/> returns to the key. Changing the pen does not redraw the view by itself.
+	/// Assigning <see langword="null"/> returns to the key, and an assignment redraws the layer.
 	/// </remarks>
 	[AllowNull]
 	public Pen ErrorPen
 	{
 		get => _errorPen ?? _errorPenSource.Value;
-		set => _errorPen = value;
+		set
+		{
+			_errorPen = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The pen that draws warning underlines.</summary>
 	/// <remarks>
 	/// The getter returns the pen
 	/// the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererWarningBrush"/>.
-	/// Assigning <see langword="null"/> returns to the key.
+	/// Assigning <see langword="null"/> returns to the key, and an assignment redraws the layer.
 	/// </remarks>
 	[AllowNull]
 	public Pen WarningPen
 	{
 		get => _warningPen ?? _warningPenSource.Value;
-		set => _warningPen = value;
+		set
+		{
+			_warningPen = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The pen that draws information underlines.</summary>
 	/// <remarks>
 	/// The getter returns the pen the host assigned,
 	/// or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererInformationBrush"/>.
-	/// Assigning <see langword="null"/> returns to the key.
+	/// Assigning <see langword="null"/> returns to the key, and an assignment redraws the layer.
 	/// </remarks>
 	[AllowNull]
 	public Pen InformationPen
 	{
 		get => _informationPen ?? _informationPenSource.Value;
-		set => _informationPen = value;
+		set
+		{
+			_informationPen = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The pen that draws hint underlines.</summary>
 	/// <remarks>
 	/// The getter returns the pen the host assigned,
 	/// or a dotted pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>.
-	/// Assigning <see langword="null"/> returns to the key.
+	/// Assigning <see langword="null"/> returns to the key, and an assignment redraws the layer.
 	/// </remarks>
 	[AllowNull]
 	public Pen HintPen
 	{
 		get => _hintPen ?? _hintPenSource.Value;
-		set => _hintPen = value;
+		set
+		{
+			_hintPen = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>
