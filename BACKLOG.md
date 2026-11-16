@@ -798,6 +798,18 @@ holds nothing. An overload for a handler without arguments builds the same descr
 
 Done when a command with no arguments registers through the overload, runs, and records its entry in the group of the run.
 
+### WS-71 - Create the parent folder of a commit, a save-as and a rename
+**Value 15 · M · feature · Nickelony.CodeKit.Documents**
+
+A commit, a save-as or a rename into a folder that does not exist fails with the write or move failure, because the
+store never creates the folders above a path, so every host writes "create the folder, then save" by hand. VS Code
+creates the missing folders. An option on the request, off by default, asks the store to create the missing
+folders through `IDocumentFileSystem.CreateDirectoryAsync` before the write or the move, under the same gate and
+reservation as the operation, and reports a failed creation as the failure of the operation.
+
+Done when a save-as and a rename into a missing folder create it and succeed with the option, and fail as today
+without it.
+
 ### FILES-1 - Match a glob and a device name in one place
 **Value 25 · M · design · Nickelony.Toolkit.FileEnumeration**
 
