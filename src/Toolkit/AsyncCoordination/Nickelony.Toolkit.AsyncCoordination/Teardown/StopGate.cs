@@ -35,7 +35,7 @@ public sealed class StopGate<TOperation>
 	private Task? _stopTask;
 	private bool _stopping;
 
-	/// <summary>Initializes a gate that orders its state under the owner's lock.</summary>
+	/// <summary>Creates a gate that orders its state under the owner's lock.</summary>
 	/// <param name="syncRoot">
 	/// The owner's lock, a <see cref="Monitor"/> lock taken with <c>lock</c>, held by the caller of every member
 	/// except <see cref="Carry"/>.
@@ -46,7 +46,7 @@ public sealed class StopGate<TOperation>
 		_syncRoot = syncRoot;
 	}
 
-	/// <summary>Indicates whether the owner began stopping.</summary>
+	/// <summary>Whether the owner began stopping.</summary>
 	/// <exception cref="InvalidOperationException">The caller does not hold the owner's lock.</exception>
 	public bool IsStopping
 	{
@@ -168,8 +168,8 @@ public sealed class StopGate<TOperation>
 	/// A new operation cannot be admitted once this call began the stop, so the operations
 	/// handed to <paramref name="createStopTask"/> are the complete set to wait for. The exception for a flow
 	/// inside an operation applies to a repeated stop as well, because the memoized stop task
-	/// waits for the same operation. A caller that returns the task to its own caller does the rest of the teardown
-	/// after it releases the lock.
+	/// waits for the same operation. A caller that returns the task to its own caller leaves the rest of the teardown
+	/// to that caller, which runs it after it releases the lock.
 	/// </para>
 	/// <para>
 	/// An exception from <paramref name="createStopTask"/> reaches the caller, and the gate

@@ -3,9 +3,10 @@ namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 /// <summary>Carries the error that an <see cref="ErrorTracker"/> recorded.</summary>
 public sealed class ErrorReportedEventArgs : EventArgs
 {
+	/// <summary>Creates the arguments for an error that the tracker recorded.</summary>
 	/// <param name="entry">The error as the tracker lists it after the report.</param>
 	/// <param name="isListed">
-	/// Whether the tracker lists the error, which is <see langword="false"/> for an error that came once the list
+	/// Whether the tracker lists the error, which is <see langword="false"/> for an error that arrived while the list
 	/// was full.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>

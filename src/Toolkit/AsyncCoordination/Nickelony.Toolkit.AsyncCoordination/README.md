@@ -67,8 +67,8 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
   `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, and any other host
   implements `IUiDispatcher` over its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.
 - **A callback that `Post` or `Schedule` runs is not contained.** An exception it throws reaches the unhandled-exception
-  path of the dispatcher and the caller never sees it; the API docs of `IUiDispatcher` and `UiDispatcherPriority` state
-  the rest.
+  path of the dispatcher, and the caller never sees it. The remarks of `IUiDispatcher` describe what a shut-down
+  dispatcher does with each call, and those of `UiDispatcherPriority` give the order of queued work.
 
 See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md) for the request
 rules and for stopping, containment and observation, and the [architecture

@@ -1,16 +1,16 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 
 /// <summary>
-/// An <see cref="IUiDispatcher"/> over the <see cref="SynchronizationContext"/>
-/// of the thread that creates it, for a host that has a thread with a pump but no WPF or Avalonia dispatcher to adapt,
-/// such as a Windows Forms form, a console host with a pump of its own, or a test.
+/// An <see cref="IUiDispatcher"/> over the <see cref="SynchronizationContext"/> of the thread that creates it.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The dispatcher thread is the creating thread, and its <see cref="SynchronizationContext.Current"/>
-/// carries the work to it, so a continuation that an <see langword="await"/> on that thread resumes returns
-/// through the same context. The context must run what it receives on the creating thread. A context that runs posted
-/// work on another thread, such as a pool-backed subclass, makes <see cref="CheckAccess"/> report the wrong thread.
+/// A host uses it on a thread that has a pump but no WPF or Avalonia dispatcher to adapt, such as a Windows Forms form,
+/// a console host with a pump of its own, or a test. The dispatcher thread is the creating thread,
+/// and its <see cref="SynchronizationContext.Current"/> carries the work to it, so a continuation
+/// that an <see langword="await"/> on that thread resumes returns through the same context.
+/// The context must run what it receives on the creating thread. A context that runs posted work on another thread,
+/// such as a pool-backed subclass, makes <see cref="CheckAccess"/> report the wrong thread.
 /// </para>
 /// <para>
 /// A synchronization
@@ -28,6 +28,7 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 	private readonly TimeProvider _timeProvider;
 	private readonly int _threadId = Environment.CurrentManagedThreadId;
 
+	/// <summary>Creates a dispatcher over the synchronization context of the calling thread.</summary>
 	/// <param name="timeProvider">
 	/// The source of the timers that delay a scheduled callback; the system clock when <see langword="null"/>.
 	/// </param>
@@ -49,7 +50,7 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 		_timeProvider = timeProvider ?? TimeProvider.System;
 	}
 
-	// The dispatcher of a thread that owns its context posts through one that is not the thread's Current.
+	// DedicatedThreadDispatcher passes a context that is not the thread's Current, so a post after disposal throws, and TryPost drops it.
 	internal SynchronizationContextDispatcher(SynchronizationContext context, TimeProvider? timeProvider)
 	{
 		_context = context;
@@ -91,8 +92,8 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 	/// The context rejected the post, so the callback never ran.
 	/// </exception>
 	/// <remarks>
-	/// From another thread, the call posts the callback and waits for it, so the callback runs on the dispatcher thread
-	/// even when the context runs a sent call inline. A failure of the callback is rethrown on the calling thread.
+	/// From another thread, the call posts the callback and waits for it, so the callback runs
+	/// on the dispatcher thread. A failure of the callback is rethrown on the calling thread.
 	/// </remarks>
 	public TResult Invoke<TResult>(Func<TResult> callback)
 	{

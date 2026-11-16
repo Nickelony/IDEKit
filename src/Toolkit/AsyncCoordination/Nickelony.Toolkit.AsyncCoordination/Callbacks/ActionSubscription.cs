@@ -13,6 +13,7 @@ public sealed class ActionSubscription : IDisposable
 {
 	private Action? _unsubscribe;
 
+	/// <summary>Creates a subscription that runs <paramref name="unsubscribe"/> when it is disposed.</summary>
 	/// <param name="unsubscribe">The action that detaches the handlers.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="unsubscribe"/> is <see langword="null"/>.</exception>
 	public ActionSubscription(Action unsubscribe)

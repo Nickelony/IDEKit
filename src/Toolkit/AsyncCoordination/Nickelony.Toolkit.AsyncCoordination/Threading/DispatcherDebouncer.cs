@@ -5,8 +5,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// and the last armed callback runs once after the configured delay.
 /// </summary>
 /// <remarks>
-/// Arming and cancellation are dispatcher-thread affine, matching the timer the dispatcher creates.
-/// A schedule that was replaced or canceled never runs its callback.
+/// The debouncer takes no lock, so call <see cref="Arm(Action)"/>, <see cref="Cancel"/> and <see cref="Dispose"/>
+/// from the dispatcher thread. A schedule that was replaced or canceled never runs its callback.
 /// </remarks>
 public sealed class DispatcherDebouncer : IDisposable
 {
@@ -16,6 +16,9 @@ public sealed class DispatcherDebouncer : IDisposable
 	private IDisposable? _pending;
 	private bool _isDisposed;
 
+	/// <summary>
+	/// Creates a debouncer whose armed callbacks run on <paramref name="dispatcher"/> after <paramref name="delay"/>.
+	/// </summary>
 	/// <param name="delay">The debounce delay before an armed callback runs. Must not be negative.</param>
 	/// <param name="dispatcher">The dispatcher the callback runs on.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> is <see langword="null"/>.</exception>
@@ -29,17 +32,16 @@ public sealed class DispatcherDebouncer : IDisposable
 		_dispatcher = dispatcher;
 	}
 
-	/// <summary>Indicates whether a callback is armed and waiting for its debounce delay.</summary>
+	/// <summary>Whether a callback is armed and waiting for its debounce delay.</summary>
 	public bool IsPending => _pending is not null;
 
 	/// <summary>
-	/// Arms the debouncer with the callback to run after the debounce delay, replacing any callback
-	/// armed before it. Arming again restarts the delay.
+	/// Arms the debouncer with a callback to run after the debounce delay, replacing any callback armed before it.
 	/// </summary>
 	/// <param name="callback">The callback to run when the delay elapses.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A disposed debouncer ignores the call.
+	/// Arming again restarts the delay. A disposed debouncer ignores the call.
 	/// </remarks>
 	public void Arm(Action callback)
 	{
@@ -48,16 +50,16 @@ public sealed class DispatcherDebouncer : IDisposable
 	}
 
 	/// <summary>
-	/// Arms the debouncer with the callback to run after another delay than the configured one, replacing any callback
-	/// armed before it.
+	/// Arms the debouncer with a callback to run after the given delay
+	/// instead of the configured one, replacing any callback armed before it.
 	/// </summary>
 	/// <param name="callback">The callback to run when the delay elapses.</param>
 	/// <param name="delay">The delay for this arming. Must not be negative.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="delay"/> is negative.</exception>
 	/// <remarks>
-	/// The delay applies to this arming only, so a later call of <see cref="Arm(Action)"/> uses the configured
-	/// delay again.
+	/// The delay applies to this arming only, so a later call of <see cref="Arm(Action)"/> uses
+	/// the configured delay again. A disposed debouncer ignores the call.
 	/// </remarks>
 	public void Arm(Action callback, TimeSpan delay)
 	{
@@ -89,10 +91,10 @@ public sealed class DispatcherDebouncer : IDisposable
 		);
 	}
 
-	/// <summary>
-	/// Cancels the armed callback, if any, so it never runs. Has no effect on an already running callback
-	/// or on a disposed debouncer.
-	/// </summary>
+	/// <summary>Cancels the armed callback, if any, so it never runs.</summary>
+	/// <remarks>
+	/// Cancel has no effect on a callback that is already running or on a disposed debouncer.
+	/// </remarks>
 	public void Cancel()
 	{
 		if (_isDisposed)

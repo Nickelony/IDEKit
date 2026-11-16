@@ -45,7 +45,7 @@ public sealed class ErrorTracker
 
 	private int _unlistedCount;
 
-	/// <summary>Initializes a tracker with no error.</summary>
+	/// <summary>Creates a tracker that lists no error yet.</summary>
 	/// <param name="maxEntries">
 	/// The most different errors the list holds, or <see langword="null"/> for <see cref="DefaultMaxEntries"/>.
 	/// </param>
@@ -69,7 +69,7 @@ public sealed class ErrorTracker
 	/// <summary>Raised after each report that counted, for a first report and for a repeat.</summary>
 	public event EventHandler<ErrorReportedEventArgs>? ErrorReported;
 
-	/// <summary>The default of the bound of the list.</summary>
+	/// <summary>The default bound of the list, which is 100 different errors.</summary>
 	public static int DefaultMaxEntries => 100;
 
 	/// <summary>The listed errors since the last <see cref="Clear"/>, the oldest first.</summary>
@@ -82,9 +82,7 @@ public sealed class ErrorTracker
 		}
 	}
 
-	/// <summary>
-	/// The errors since the last <see cref="Clear"/> that came once the list was full, which the list does not hold.
-	/// </summary>
+	/// <summary>The reports since the last <see cref="Clear"/> that the full list did not hold.</summary>
 	public int UnlistedCount
 	{
 		get

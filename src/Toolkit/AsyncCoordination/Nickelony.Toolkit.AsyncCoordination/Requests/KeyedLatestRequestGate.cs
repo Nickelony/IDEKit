@@ -31,8 +31,9 @@ public sealed class KeyedLatestRequestGate<TKey>
 
 	private bool _isClosed;
 
-	/// <summary>Initializes a gate with no request.</summary>
+	/// <summary>Creates a gate with no request.</summary>
 	/// <param name="comparer">Decides which keys share a request slot.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="comparer"/> is <see langword="null"/>.</exception>
 	public KeyedLatestRequestGate(IEqualityComparer<TKey> comparer)
 	{
 		ArgumentNullException.ThrowIfNull(comparer);
@@ -69,8 +70,8 @@ public sealed class KeyedLatestRequestGate<TKey>
 			_requests[key] = freshSource;
 		}
 
-		// The superseded source is canceled outside the lock and after the fresh source is published, so the
-		// caller can always release what this call tracked.
+		// The superseded source is canceled after the lock is released, so a cancellation callback never runs under it.
+		// The fresh source is already in the map, so the lease can always release the source it tracks.
 		CancelAndDispose(previousSource);
 
 		return new KeyedRequestLease<TKey>(gate: this, key, source: freshSource, cancellationToken: freshToken);

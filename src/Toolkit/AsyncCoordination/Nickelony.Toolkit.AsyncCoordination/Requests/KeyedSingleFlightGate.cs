@@ -31,7 +31,7 @@ public sealed class KeyedSingleFlightGate<TKey, TResult>
 	private readonly object _sync = new();
 	private readonly Dictionary<TKey, FlightState> _flights;
 
-	/// <summary>Initializes a gate with no flight.</summary>
+	/// <summary>Creates a gate with no flight.</summary>
 	/// <param name="comparer">
 	/// Decides which keys share a flight, or <see langword="null"/> for the default comparer of the key.
 	/// </param>
@@ -40,6 +40,7 @@ public sealed class KeyedSingleFlightGate<TKey, TResult>
 	/// <summary>Tells whether the work of a key is running.</summary>
 	/// <param name="key">The key.</param>
 	/// <returns><see langword="true"/> while a flight of the key has a caller waiting.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	public bool IsRunning(TKey key)
 	{
 		if (key is null)

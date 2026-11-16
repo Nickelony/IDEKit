@@ -11,9 +11,10 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// The thread runs the work that <see cref="Post"/>, <see cref="Invoke"/>,
 /// <see cref="InvokeAsync"/> and <see cref="Schedule"/> queue, one item at a time in the order it arrives,
 /// and its <see cref="SynchronizationContext.Current"/> carries the continuation of an <see langword="await"/>
-/// that resumes there back to it. A callback that throws is not contained: the exception ends
-/// the thread and the process, as an unhandled exception of a UI thread does, so work that must survive a failure runs
-/// through <c>CallbackContainment</c>.
+/// that resumes there back to it. A callback that <see cref="Post"/> or <see cref="Schedule"/>
+/// queues and that throws is not contained: the exception ends the thread and the process, as an unhandled
+/// exception of a UI thread does, so work that must survive a failure runs through <c>CallbackContainment</c>.
+/// An exception of an <see cref="Invoke(Action)"/> callback reaches its caller instead.
 /// </para>
 /// <para>
 /// <see cref="Dispose"/> stops
@@ -34,6 +35,7 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 
 	private int _isDisposed;
 
+	/// <summary>Creates a dispatcher and starts its thread.</summary>
 	/// <param name="threadName">
 	/// The name of the thread, which a debugger shows, or <see langword="null"/> for the type name.
 	/// </param>
@@ -41,6 +43,9 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 	/// The source of the timers that delay a scheduled callback; the system clock when <see langword="null"/>.
 	/// </param>
 	/// <exception cref="ArgumentException"><paramref name="threadName"/> is empty.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The dispatcher thread could not start or could not create its dispatcher.
+	/// </exception>
 	/// <remarks>
 	/// The thread is a background thread, so a host that forgets <see cref="Dispose"/> does not keep the process alive.
 	/// The constructor returns after the thread is ready to run work.

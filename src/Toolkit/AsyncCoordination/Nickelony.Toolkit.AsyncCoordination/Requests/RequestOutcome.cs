@@ -19,8 +19,10 @@ public enum RequestOutcome
 	/// result (if any) was discarded.
 	/// </summary>
 	/// <remarks>
-	/// Covers a token already canceled at admission, a delegate that threw <see cref="OperationCanceledException"/>,
-	/// and a delegate that returned after cancellation was requested. A run whose admission predicate rejected
+	/// Covers a run whose token
+	/// is canceled before its compute delegate runs, a delegate that throws <see cref="OperationCanceledException"/>,
+	/// and a delegate that returns after cancellation was requested. A run that a newer request or an invalidation
+	/// replaced reports <see cref="RequestOutcome.Superseded"/> instead. A run whose admission predicate rejected
 	/// it also reports this member and runs no delegate. Cancellation is observed only at the run's checkpoints,
 	/// so one that arrives while the publication callbacks run does not preempt publication and the run
 	/// still reports <see cref="Completed"/>. The delegate is not still running when this is observed.

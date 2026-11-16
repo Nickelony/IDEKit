@@ -17,6 +17,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// </remarks>
 public interface IUiDispatcher
 {
+	/// <summary>Whether the calling thread is the dispatcher thread.</summary>
 	bool CheckAccess();
 
 	/// <summary>Verifies that the calling thread is the dispatcher thread.</summary>
@@ -53,8 +54,9 @@ public interface IUiDispatcher
 	/// <returns>A task that completes after the callback has run on the dispatcher.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// No overload returns the callback's result, so a caller captures it in a local. A result-returning overload
-	/// can come later as a default interface member written over this one, so no implementer has to change.
+	/// The returned task carries no result, so a caller that needs
+	/// a value captures it in a local. A result-returning overload can come later as a default interface member written
+	/// over this one, so no implementer has to change.
 	/// </remarks>
 	Task InvokeAsync(Action callback);
 

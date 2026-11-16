@@ -50,7 +50,7 @@ public static class TaskFaultObserver
 		);
 	}
 
-	/// <summary>Gets the exception to report for a task that faulted.</summary>
+	/// <summary>Returns the exception to report for a task that faulted.</summary>
 	/// <param name="task">The task to inspect.</param>
 	/// <returns>
 	/// The only exception of the faulted task, or its flattened <see cref="AggregateException"/> when it has several;

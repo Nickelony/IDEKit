@@ -21,7 +21,7 @@ public sealed class RequestLifetime : IDisposable
 	private int _isDisposed;
 	private int _generation;
 
-	/// <summary>Initializes a lifetime with no outstanding request.</summary>
+	/// <summary>Creates a lifetime with no outstanding request.</summary>
 	public RequestLifetime() => LifetimeToken = _lifetimeCancellation.Token;
 
 	/// <summary>Whether <see cref="Dispose"/> ran, after which the lifetime admits no request.</summary>
@@ -54,7 +54,8 @@ public sealed class RequestLifetime : IDisposable
 
 	/// <summary>Cancels the outstanding request's token, if any.</summary>
 	/// <remarks>
-	/// Disposal cancels the request in flight and admits no later one, so the call has nothing to cancel afterwards.
+	/// After disposal the call does nothing, because disposal already canceled the request in flight and admits
+	/// no later one.
 	/// </remarks>
 	public void CancelInFlightRequest() => _gate.CancelPendingRequest();
 
@@ -68,8 +69,11 @@ public sealed class RequestLifetime : IDisposable
 
 	/// <summary>
 	/// Cancels the outstanding request and marks outstanding requests as stale, so a context change leaves no request
-	/// that could still publish. The invalidation is a no-op once the lifetime is disposed.
+	/// that could still publish.
 	/// </summary>
+	/// <remarks>
+	/// The invalidation is a no-op once the lifetime is disposed.
+	/// </remarks>
 	public void CancelAndInvalidate()
 	{
 		CancelInFlightRequest();
@@ -88,7 +92,7 @@ public sealed class RequestLifetime : IDisposable
 	/// <param name="continueOnCapturedContext">
 	/// <see langword="true"/> (the default) to resume the continuation, including <paramref name="apply"/>,
 	/// on the caller's captured synchronization context; <see langword="false"/> to resume it on the thread pool,
-	/// so the returned task completes without a turn of the caller's thread.
+	/// so the caller's thread runs no part of the continuation.
 	/// </param>
 	/// <param name="onFailure">Reports a failure that still belongs to the request.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
@@ -121,15 +125,17 @@ public sealed class RequestLifetime : IDisposable
 			)
 			.ConfigureAwait(false);
 
-		// The disposal check is the only check that rejects a result by current state, and a dispose between the gate's latest-request
-		// check and that gate is a cancellation of the owner, so the outcome says so.
+		// The disposal check is the only check that rejects a result by current state. A disposal between the gate's latest-request
+		// check and the application of the result cancels the owner, so the outcome reports Canceled.
 		return outcome == RequestOutcome.RejectedByCurrentState ? RequestOutcome.Canceled : outcome;
 	}
 
 	/// <summary>
 	/// Ends the lifetime: marks it disposed, then cancels the outstanding request and the lifetime token.
-	/// The method is idempotent.
 	/// </summary>
+	/// <remarks>
+	/// A second call does nothing.
+	/// </remarks>
 	public void Dispose()
 	{
 		// The flag is claimed atomically so a concurrent second Dispose cannot double-dispose the cancellation
