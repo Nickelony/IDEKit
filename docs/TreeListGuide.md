@@ -147,7 +147,8 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 
 - **The source lists on a pool thread.** Folders come before files, both ordered by name, and the key of an item is its
   path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with a `PathGlobFilter` or a
-  `GitIgnoreFilter`, and can show the root as one item.
+  factory of `GitIgnoreFilter` (`CreateGitIgnore`), and can show the root as one item. The source calls the factory
+  again on `Refresh` and when a watcher batch names a `.gitignore` file, because a filter caches the rules it read.
 - **Compact folders fold a chain.** A folder that holds exactly one folder shows with it as one row, `src/main/java`,
   keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, a rename edits the
   name of the deepest folder, and a new sibling splits the row on the next reload.
