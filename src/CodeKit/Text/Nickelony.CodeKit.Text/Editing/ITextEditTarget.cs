@@ -11,6 +11,9 @@ namespace Nickelony.CodeKit.Text.Editing;
 /// </remarks>
 public interface ITextEditTarget
 {
+	/// <summary>
+	/// The whole current content of the target, which a caller compares with the content its edits were prepared for.
+	/// </summary>
 	string Text { get; }
 
 	/// <exception cref="ArgumentNullException"><paramref name="edits"/> is <see langword="null"/>.</exception>
