@@ -476,7 +476,7 @@ the end of a line, convert case, and swap characters and words.
   `Environment.NewLine`. An empty text stays empty, and a blank last line gets none, because the terminator before
   it already ends the text.
 - **The trim removes spaces and tabs only**, as the [editor conventions](#editor-conventions) say, and it spares
-  every line that holds a caret of `SavePassRequest.CaretOffsets`, because a person who stopped there is still
+  every line that holds a caret of `SavePassRequest.CaretOffsets`, because a user who stopped there is still
   typing and a trim would remove the whitespace under the caret.
 - **The line terminators convert as `LineTerminatorPlanner` converts them**, one edit per terminator of another
   style. `Mixed` and `None` are rejected, because they name no single terminator.
@@ -550,7 +550,7 @@ if (workspace.TryLoad(documentUri, out var numbers) && numbers.Count == 0 && sid
 
 ## Navigation history
 
-`NavigationHistory` in `Editor.Navigation` keeps the places a person left, so a host can go back, go forward and
+`NavigationHistory` in `Editor.Navigation` keeps the places a user left, so a host can go back, go forward and
 go to the last edit. A place is a caret and a selection in a document, held as offsets that the edits of the
 document move. The history has no editor: the host reports what it sees, and it carries out each navigation
 through a `NavigationStep`.
@@ -559,7 +559,7 @@ through a `NavigationStep`.
 var history = new NavigationHistory();
 history.AvailabilityChanged += (_, _) => RefreshBackAndForwardItems();
 
-// For each move of the caret that the person makes, and each edit, with the text of the document.
+// For each move of the caret that the user makes, and each edit, with the text of the document.
 history.Observe(location, snapshot);
 history.HandleTextChanged(documentUri, textChange);
 history.RecordEdit(caretLocationAfterTheEdit, snapshot);
@@ -597,7 +597,7 @@ if (step is { Target: { } target } && await ShowAsync(target))
 - **The last edit location has a list of its own.** `RecordEdit` takes the caret after an edit; an edit within
   the merge distance of the last edit place replaces it. `BeginLastEdit` goes to the latest edit place away from
   the caret and then to older ones, `BeginNextEdit` goes back toward the latest, and the next edit starts
-  again from the latest. Going to an edit place puts the place the person left on the back list.
+  again from the latest. Going to an edit place puts the place the user left on the back list.
 - **`AvailabilityChanged` tells a command surface** when `CanGoBack`, `CanGoForward`, `CanGoToLastEdit` or
   `CanGoToNextEdit` changed, on the thread of the call.
 
@@ -613,9 +613,9 @@ It differs where this list says:
 
 A host with an AvalonEdit or AvaloniaEdit control does not write that reporting. `NavigationHistoryObserver` of
 the binding reports the caret moves, the focus, the document changes and the edit places of one `TextEditor`, and
-`CreateLocation` reads the place the person is at for a step. It reports a caret only while the text area holds the
+`CreateLocation` reads the place the user is at for a step. It reports a caret only while the text area holds the
 keyboard focus, because the caret of a background editor moves when an edit shifts it, and a host calls
-`HandleActivated` when the person switches to an editor without giving it the focus, such as a click on its tab.
+`HandleActivated` when the user switches to an editor without giving it the focus, such as a click on its tab.
 Several editors of one document set `ReportsTextChanges` to `false` on all but one observer, so a change moves the
 places once.
 
