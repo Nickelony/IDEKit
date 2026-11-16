@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.QuickPick.Commands;
 /// <para>
 /// The provider lists a command only when the user can run it from the palette:
 /// a request without arguments must bind (<see cref="CommandDescriptor.RunsWithoutArguments"/>), so a command
-/// that needs arguments stays out until a preset gives it some. Commands of kind <see cref="CommandKind.Query"/>
+/// that needs arguments stays out until a preset supplies them. Commands of kind <see cref="CommandKind.Query"/>
 /// stay out unless <see cref="CommandQuickPickOptions.IncludeQueries"/> is set. A command of kind
 /// <see cref="CommandKind.Interactive"/> is listed, because the user is present. A command whose availability check
 /// names a reason is listed dimmed, with the reason as the detail line, and cannot be accepted.
