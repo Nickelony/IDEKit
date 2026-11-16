@@ -276,7 +276,7 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
 
 `SavePassPlanner.Plan` plans what a save changes in a text, over a snapshot, and returns one batch of edits:
 
-- **The final newline ends a non-empty text.** It takes the style of `SavePassOptions.LineTerminator`,
+- **The final line terminator ends a non-empty text.** It takes the style of `SavePassOptions.LineTerminator`,
   otherwise the last terminator of the text, otherwise `SavePassRequest.FallbackTerminator`, otherwise
   `Environment.NewLine`. An empty text stays empty, and a blank last line gets none, because the terminator
   before it already ends the text.
