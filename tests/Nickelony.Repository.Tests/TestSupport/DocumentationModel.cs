@@ -347,7 +347,7 @@ internal static partial class DocumentationModel
 
 		foreach (ProjectFile package in RepositoryModel.SourceProjects)
 		{
-			string readme = Path.Combine(RepositoryPaths.Root(), package.RelativeDirectory, "README.md");
+			string readme = Path.Combine(RepositoryPaths.Root(), package.RelativeFolder, "README.md");
 
 			if (!File.Exists(readme))
 				continue;

@@ -229,7 +229,7 @@ public sealed class FolderCycleGuardTests
 	/// </summary>
 	private static FolderGraph Build(ProjectFile project)
 	{
-		string directory = project.RelativeDirectory + "/";
+		string directory = project.RelativeFolder + "/";
 
 		List<(string Relative, string Node, SyntaxNode Root)> files = [];
 		Dictionary<string, HashSet<string>> declaredIn = new(StringComparer.Ordinal);

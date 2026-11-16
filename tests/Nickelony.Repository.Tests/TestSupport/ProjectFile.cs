@@ -13,7 +13,7 @@ internal sealed class ProjectFile
 	private ProjectFile(
 		string name,
 		string relativePath,
-		string relativeDirectory,
+		string relativeFolder,
 		IReadOnlyList<string> projectReferences,
 		IReadOnlyList<string> defineConstants,
 		string? editorEngine,
@@ -24,7 +24,7 @@ internal sealed class ProjectFile
 	{
 		Name = name;
 		RelativePath = relativePath;
-		RelativeDirectory = relativeDirectory;
+		RelativeFolder = relativeFolder;
 		ProjectReferences = projectReferences;
 		DefineConstants = defineConstants;
 		EditorEngine = editorEngine;
@@ -45,7 +45,7 @@ internal sealed class ProjectFile
 	internal string RelativePath { get; }
 
 	/// <summary>The folder of the project file below the repository root, with forward slashes.</summary>
-	internal string RelativeDirectory { get; }
+	internal string RelativeFolder { get; }
 
 	/// <summary>The names of the projects this project references.</summary>
 	internal IReadOnlyList<string> ProjectReferences { get; }
@@ -160,7 +160,7 @@ internal sealed class ProjectFile
 		return new ProjectFile(
 			name: Path.GetFileNameWithoutExtension(absolutePath),
 			relativePath: Relative(root, absolutePath),
-			relativeDirectory: Relative(root, directory),
+			relativeFolder: Relative(root, directory),
 			projectReferences: references,
 			defineConstants: defines,
 			editorEngine,

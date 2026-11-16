@@ -136,13 +136,13 @@ public sealed class SliceGuardTests
 
 		// The provider contract, the provider framework and each language package keep their folders at the root; the protocol package keeps the folders of its wire model.
 		// A language package that keeps all its source at the package root has no folder to name.
-		IEnumerable<(string Package, string Directory)> packages =
+		IEnumerable<(string Package, string Folder)> packages =
 		[
 			.. new[] { RepositoryModel.Project(ProviderAbstractionsPackage), RepositoryModel.Project(RepositoryModel.ProviderPackage) }
 				.Concat(RepositoryModel.LanguagePackages.Where(HoldsSourceInFolders))
-				.Select(project => (project.Name["Nickelony.Lsp.".Length..], project.RelativeDirectory)),
+				.Select(project => (project.Name["Nickelony.Lsp.".Length..], project.RelativeFolder)),
 
-			("Protocol", RepositoryModel.Project("Nickelony.Lsp.Protocol").RelativeDirectory),
+			("Protocol", RepositoryModel.Project("Nickelony.Lsp.Protocol").RelativeFolder),
 		];
 
 		foreach ((string package, string directory) in packages)
@@ -205,7 +205,7 @@ public sealed class SliceGuardTests
 
 	private static bool HoldsSourceInFolders(ProjectFile project)
 	{
-		string prefix = project.RelativeDirectory + "/";
+		string prefix = project.RelativeFolder + "/";
 
 		return project.Sources.Any(path =>
 			path.StartsWith(prefix, StringComparison.Ordinal) && path[prefix.Length..].Contains('/', StringComparison.Ordinal)

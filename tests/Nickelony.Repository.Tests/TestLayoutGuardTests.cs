@@ -71,7 +71,7 @@ public sealed class TestLayoutGuardTests
 
 		foreach (ProjectFile project in RepositoryModel.Projects.Where(project => project.IsTestProject))
 		{
-			string directory = RepositoryPaths.Below(project.RelativeDirectory.Split('/'));
+			string directory = RepositoryPaths.Below(project.RelativeFolder.Split('/'));
 			var document = XDocument.Load(RepositoryPaths.Below(project.RelativePath.Split('/')));
 
 			foreach (XElement item in document.Descendants("Compile"))
@@ -83,7 +83,7 @@ public sealed class TestLayoutGuardTests
 
 				string source = Path.GetRelativePath(root, Path.GetFullPath(Path.Combine(directory, include))).Replace('\\', '/');
 
-				if (source.StartsWith(project.RelativeDirectory + "/", StringComparison.OrdinalIgnoreCase))
+				if (source.StartsWith(project.RelativeFolder + "/", StringComparison.OrdinalIgnoreCase))
 					continue;
 
 				linked++;
@@ -95,7 +95,7 @@ public sealed class TestLayoutGuardTests
 				bool inSupportFolder = source.Split('/')[..^1].Contains("TestSupport", StringComparer.OrdinalIgnoreCase);
 
 				ProjectFile? owner = RepositoryModel.Projects.FirstOrDefault(other =>
-					source.StartsWith(other.RelativeDirectory + "/", StringComparison.OrdinalIgnoreCase)
+					source.StartsWith(other.RelativeFolder + "/", StringComparison.OrdinalIgnoreCase)
 				);
 
 				if (owner is not null)
@@ -234,7 +234,7 @@ public sealed class TestLayoutGuardTests
 				}
 
 				ProjectFile project = RepositoryModel.Project(name);
-				string projectDirectory = RepositoryPaths.Below(project.RelativeDirectory.Split('/'));
+				string projectDirectory = RepositoryPaths.Below(project.RelativeFolder.Split('/'));
 
 				var document = XDocument.Load(RepositoryPaths.Below(project.RelativePath.Split('/')));
 

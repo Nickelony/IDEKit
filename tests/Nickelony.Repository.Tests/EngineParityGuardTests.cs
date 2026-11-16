@@ -119,10 +119,10 @@ public sealed class EngineParityGuardTests
 	{
 		return RepositoryModel
 			.Projects.Where(project =>
-				project.RelativeDirectory.StartsWith("src/CodeKit/", StringComparison.Ordinal)
+				project.RelativeFolder.StartsWith("src/CodeKit/", StringComparison.Ordinal)
 				&& project.Name.EndsWith(".Wpf", StringComparison.Ordinal)
 			)
-			.Select(project => (Wpf: project.RelativeDirectory, Avalonia: project.RelativeDirectory[..^".Wpf".Length] + ".Avalonia"))
+			.Select(project => (Wpf: project.RelativeFolder, Avalonia: project.RelativeFolder[..^".Wpf".Length] + ".Avalonia"))
 			.Where(pair => HoldsSeam(pair.Wpf) || HoldsSeam(pair.Avalonia))
 			.OrderBy(pair => pair.Wpf, StringComparer.Ordinal)
 			.Select(pair => ("CodeKit", pair.Wpf + "/", pair.Avalonia + "/"));

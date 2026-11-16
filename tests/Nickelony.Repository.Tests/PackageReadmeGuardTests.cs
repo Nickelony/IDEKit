@@ -30,7 +30,7 @@ public sealed partial class PackageReadmeGuardTests
 
 		foreach (ProjectFile package in packages)
 		{
-			string path = Path.Combine(RepositoryPaths.Root(), package.RelativeDirectory, "README.md");
+			string path = Path.Combine(RepositoryPaths.Root(), package.RelativeFolder, "README.md");
 
 			if (!File.Exists(path))
 			{
@@ -57,7 +57,7 @@ public sealed partial class PackageReadmeGuardTests
 
 		foreach (ProjectFile package in RepositoryModel.SourceProjects)
 		{
-			string path = Path.Combine(RepositoryPaths.Root(), package.RelativeDirectory, "README.md");
+			string path = Path.Combine(RepositoryPaths.Root(), package.RelativeFolder, "README.md");
 
 			if (File.Exists(path))
 				violations.AddRange(CalloutViolations(package.Name, File.ReadAllLines(path)));

@@ -305,8 +305,8 @@ public sealed class TestOrganizationGuardTests
 		if (home is null)
 		{
 			ProjectFile? owner = RepositoryModel
-				.SourceProjects.Where(project => folder.StartsWith(project.RelativeDirectory + "/", StringComparison.Ordinal))
-				.MaxBy(project => project.RelativeDirectory.Length);
+				.SourceProjects.Where(project => folder.StartsWith(project.RelativeFolder + "/", StringComparison.Ordinal))
+				.MaxBy(project => project.RelativeFolder.Length);
 
 			if (owner is null)
 			{
@@ -322,7 +322,7 @@ public sealed class TestOrganizationGuardTests
 
 			ProjectFile test = RepositoryModel.Project(owner.Name + ".Tests");
 
-			mirror = new TestMirror([test.RelativeDirectory], [test.RelativeDirectory + "/" + folder[(owner.RelativeDirectory.Length + 1)..]]);
+			mirror = new TestMirror([test.RelativeFolder], [test.RelativeFolder + "/" + folder[(owner.RelativeFolder.Length + 1)..]]);
 			return true;
 		}
 
@@ -361,7 +361,7 @@ public sealed class TestOrganizationGuardTests
 		}
 
 		mirror = new TestMirror(
-			[.. trees, .. tests.Select(test => test.RelativeDirectory)],
+			[.. trees, .. tests.Select(test => test.RelativeFolder)],
 			[.. trees.Select(tree => below.Length == 0 ? tree : tree + "/" + below)]
 		);
 
@@ -401,7 +401,7 @@ public sealed class TestOrganizationGuardTests
 			pairs++;
 
 			ProjectFile tested = RepositoryModel.Project(test.Name[..^".Tests".Length]);
-			string testDirectory = RepositoryPaths.Below(test.RelativeDirectory.Split('/'));
+			string testDirectory = RepositoryPaths.Below(test.RelativeFolder.Split('/'));
 			HashSet<string> sourceFolders = SourceFolderNames(tested);
 
 			foreach (
@@ -412,7 +412,7 @@ public sealed class TestOrganizationGuardTests
 					continue;
 
 				if (!s_testFolders.Allows($"{test.Name}/{folder}"))
-					violations.Add(s_testFolders.Rejection($"{test.RelativeDirectory}/{folder} names no source folder of {tested.Name}.", Guard));
+					violations.Add(s_testFolders.Rejection($"{test.RelativeFolder}/{folder} names no source folder of {tested.Name}.", Guard));
 			}
 		}
 

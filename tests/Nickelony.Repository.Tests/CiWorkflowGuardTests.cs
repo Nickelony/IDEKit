@@ -49,13 +49,13 @@ public sealed partial class CiWorkflowGuardTests
 			if (s_windowsOnly.ContainsKey(project.Name))
 				continue;
 
-			if (!built.Contains(project.RelativeDirectory))
-				violations.Add($"{project.Name} is not built by the Linux job. Add `dotnet build {project.RelativeDirectory}` to its Build step.");
+			if (!built.Contains(project.RelativeFolder))
+				violations.Add($"{project.Name} is not built by the Linux job. Add `dotnet build {project.RelativeFolder}` to its Build step.");
 
-			if (!run.Contains(project.RelativeDirectory) && !s_builtOnly.ContainsKey(project.Name))
+			if (!run.Contains(project.RelativeFolder) && !s_builtOnly.ContainsKey(project.Name))
 			{
 				violations.Add(
-					$"{project.Name} is not run by the Linux job. Add a Test step with `dotnet test {project.RelativeDirectory} --no-build`, or list the project in s_builtOnly with the reason."
+					$"{project.Name} is not run by the Linux job. Add a Test step with `dotnet test {project.RelativeFolder} --no-build`, or list the project in s_builtOnly with the reason."
 				);
 			}
 		}
@@ -67,7 +67,7 @@ public sealed partial class CiWorkflowGuardTests
 	public void TheLinuxJobNamesOnlyProjectsThatExist()
 	{
 		string job = LinuxJob();
-		HashSet<string> known = [.. RepositoryModel.Projects.Select(project => project.RelativeDirectory)];
+		HashSet<string> known = [.. RepositoryModel.Projects.Select(project => project.RelativeFolder)];
 
 		string[] unknown =
 		[

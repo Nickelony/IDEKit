@@ -25,9 +25,9 @@ public sealed class ProjectLayoutGuardTests
 	[TestMethod]
 	public void EveryProjectSitsInTheFolderItsIdNames()
 	{
-		IReadOnlyList<(string Name, string Directory)> projects =
+		IReadOnlyList<(string Name, string Folder)> projects =
 		[
-			.. RepositoryModel.Projects.Select(project => (project.Name, Directory: project.RelativeDirectory)),
+			.. RepositoryModel.Projects.Select(project => (project.Name, Folder: project.RelativeFolder)),
 		];
 
 		IReadOnlySet<string> groups = GroupFolders(projects);
@@ -35,12 +35,12 @@ public sealed class ProjectLayoutGuardTests
 		foreach (string family in s_families)
 		{
 			Assert.IsTrue(
-				projects.Any(project => project.Directory.StartsWith($"src/{family}/", StringComparison.Ordinal)),
+				projects.Any(project => project.Folder.StartsWith($"src/{family}/", StringComparison.Ordinal)),
 				$"No project sits below src/{family}, so the layout guard reads nothing of the family. If the folder was renamed, update the family list of {nameof(ProjectLayoutGuardTests)}."
 			);
 
 			Assert.IsTrue(
-				projects.Any(project => project.Directory.StartsWith($"tests/{family}/", StringComparison.Ordinal)),
+				projects.Any(project => project.Folder.StartsWith($"tests/{family}/", StringComparison.Ordinal)),
 				$"No project sits below tests/{family}, so the layout guard reads nothing of the family. If the folder was renamed, update the family list of {nameof(ProjectLayoutGuardTests)}."
 			);
 		}
@@ -155,11 +155,11 @@ public sealed class ProjectLayoutGuardTests
 	/// <summary>
 	/// The checks of one project list: each entry gets the folder its id derives, or a message naming what differs.
 	/// </summary>
-	private static IReadOnlyList<string> LayoutViolations(IEnumerable<(string Name, string Directory)> projects, IReadOnlySet<string> groups)
+	private static IReadOnlyList<string> LayoutViolations(IEnumerable<(string Name, string Folder)> projects, IReadOnlySet<string> groups)
 	{
 		List<string> violations = [];
 
-		(string Name, string Directory)[] all = [.. projects];
+		(string Name, string Folder)[] all = [.. projects];
 		IReadOnlySet<string> sharedIds = SharedPackageGroups(all);
 
 		foreach ((string name, string directory) in all)
@@ -210,11 +210,11 @@ public sealed class ProjectLayoutGuardTests
 
 	// The third id segments that two or more Toolkit packages share. A test project is no package, and a package counts once
 	// however deep its folder, because a wrongly placed package belongs to its id's group all the same.
-	private static IReadOnlySet<string> SharedPackageGroups(IEnumerable<(string Name, string Directory)> projects)
+	private static IReadOnlySet<string> SharedPackageGroups(IEnumerable<(string Name, string Folder)> projects)
 	{
 		return projects
 			.Where(project =>
-				project.Directory.StartsWith("src/", StringComparison.Ordinal) && !project.Name.EndsWith(".Tests", StringComparison.Ordinal)
+				project.Folder.StartsWith("src/", StringComparison.Ordinal) && !project.Name.EndsWith(".Tests", StringComparison.Ordinal)
 			)
 			.Select(project => project.Name.Split('.'))
 			.Where(id => id is ["Nickelony", "Toolkit", _, ..])
@@ -225,10 +225,10 @@ public sealed class ProjectLayoutGuardTests
 	}
 
 	// The folders that sit between a family folder and its projects under src, as {Family}/{Folder}: the features of CodeKit and the groups of Toolkit.
-	private static IReadOnlySet<string> GroupFolders(IEnumerable<(string Name, string Directory)> projects)
+	private static IReadOnlySet<string> GroupFolders(IEnumerable<(string Name, string Folder)> projects)
 	{
 		return projects
-			.Select(project => project.Directory.Split('/'))
+			.Select(project => project.Folder.Split('/'))
 			.Where(folders => folders is ["src", _, _, _])
 			.Select(folders => $"{folders[1]}/{folders[2]}")
 			.ToHashSet(StringComparer.Ordinal);

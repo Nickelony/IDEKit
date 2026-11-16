@@ -182,7 +182,7 @@ public sealed class NamespaceGuardTests
 
 			ProjectFile? owner = RepositoryModel
 				.Projects.Where(project => project.IsTestProject && IsInside(path, project))
-				.MaxBy(project => project.RelativeDirectory.Length);
+				.MaxBy(project => project.RelativeFolder.Length);
 
 			if (owner is null)
 			{
@@ -209,7 +209,7 @@ public sealed class NamespaceGuardTests
 		ProjectFile? owner = RepositoryModel
 			.SampleProjects.Concat(RepositoryModel.BenchmarkProjects)
 			.Where(candidate => IsInside(source.RelativePath, candidate))
-			.MaxBy(candidate => candidate.RelativeDirectory.Length);
+			.MaxBy(candidate => candidate.RelativeFolder.Length);
 
 		if (owner is null)
 		{
@@ -264,7 +264,7 @@ public sealed class NamespaceGuardTests
 
 		ProjectFile? owner = RepositoryModel
 			.SourceProjects.Where(candidate => IsInside(source.RelativePath, candidate))
-			.MaxBy(candidate => candidate.RelativeDirectory.Length);
+			.MaxBy(candidate => candidate.RelativeFolder.Length);
 
 		string[] symbols = owner is null ? [] : [.. owner.DefineConstants];
 
@@ -337,7 +337,7 @@ public sealed class NamespaceGuardTests
 	}
 
 	private static bool IsInside(string relativePath, ProjectFile project) =>
-		relativePath.StartsWith(project.RelativeDirectory + "/", StringComparison.Ordinal);
+		relativePath.StartsWith(project.RelativeFolder + "/", StringComparison.Ordinal);
 
 	[TestMethod]
 	public void TheGlobalUsingsOfAProductProjectNameNoNamespaceOfItsOwnPackage()
@@ -359,7 +359,7 @@ public sealed class NamespaceGuardTests
 				if (!belongsToLongerPackage && (ns == project.Name || ns.StartsWith(project.Name + ".", StringComparison.Ordinal)))
 				{
 					violations.Add(
-						$"{project.RelativeDirectory}/GlobalUsings.cs imports {ns}, a namespace of its own package. Import it in the files that reach it."
+						$"{project.RelativeFolder}/GlobalUsings.cs imports {ns}, a namespace of its own package. Import it in the files that reach it."
 					);
 				}
 			}
@@ -395,7 +395,7 @@ public sealed class NamespaceGuardTests
 				if (!logging && !referenced.Contains(ns))
 				{
 					violations.Add(
-						$"{project.RelativeDirectory}/GlobalUsings.cs imports {ns}, which is neither a logging namespace nor a namespace of a package the project references. Import it in the files that reach it."
+						$"{project.RelativeFolder}/GlobalUsings.cs imports {ns}, which is neither a logging namespace nor a namespace of a package the project references. Import it in the files that reach it."
 					);
 				}
 			}
@@ -438,7 +438,7 @@ public sealed class NamespaceGuardTests
 						)
 						{
 							violations.Add(
-								$"{path} imports {directive.Name}, which {project.RelativeDirectory}/GlobalUsings.cs already imports for every file. Drop the using."
+								$"{path} imports {directive.Name}, which {project.RelativeFolder}/GlobalUsings.cs already imports for every file. Drop the using."
 							);
 						}
 					}
@@ -459,7 +459,7 @@ public sealed class NamespaceGuardTests
 	/// </summary>
 	private static IEnumerable<string> GlobalUsingNamespaces(ProjectFile project)
 	{
-		string file = Path.Combine(RepositoryPaths.Root(), project.RelativeDirectory.Replace('/', Path.DirectorySeparatorChar), "GlobalUsings.cs");
+		string file = Path.Combine(RepositoryPaths.Root(), project.RelativeFolder.Replace('/', Path.DirectorySeparatorChar), "GlobalUsings.cs");
 
 		if (!File.Exists(file))
 			yield break;

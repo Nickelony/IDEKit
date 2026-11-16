@@ -354,7 +354,7 @@ public sealed class BindingParityGuardTests
 	/// </summary>
 	private static HashSet<string> ApiNames(string package, string wpfPackage, string avaloniaPackage)
 	{
-		string folder = RepositoryModel.Project(package).RelativeDirectory;
+		string folder = RepositoryModel.Project(package).RelativeFolder;
 		HashSet<string> names = new(StringComparer.Ordinal);
 
 		foreach (string file in new[] { "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt" })
