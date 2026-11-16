@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A host takes the package without an editor or a UI framework, and the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md) names its dependencies. The language-server provider framework builds its workspace watching on it, and a host that owns its own watcher glue can use it directly.
+A host can use the package without an editor or a UI framework, and the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md) names its dependencies. The language-server provider framework builds its workspace watching on it, and a host that owns its own watcher glue can use it directly.
 
 ## Getting started
 
@@ -39,7 +39,7 @@ if (!result.Succeeded)
 
 A bare `FileWatcher` stops for good after an engine error unless the host passes `onWatcherFailed` and replaces it. A `FileWatchSupervisor` owns the
 watcher and the `FileSnapshotTracker` of one root: when the watcher fails, it starts a replacement and dispatches the changes that the tracked
-snapshot shows were missed, so a host that watches for the life of a window takes the supervisor.
+snapshot shows were missed, so a host that watches for the life of a window uses the supervisor.
 
 ## Remarks
 
