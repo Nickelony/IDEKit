@@ -267,6 +267,110 @@ public sealed class ColorAutomationTests
 		Assert.AreEqual("Deckkraft", NameOf(picker.AlphaSliderPart!));
 	}
 
+	[TestMethod]
+	public void TheSwatchGrid_IsAListWhoseItemsAreItsSwatches_NamedByTheirHexColorOrAsEmpty()
+	{
+		ArgbColor red = ArgbColor.FromRgb(255, 0, 0);
+		ArgbColor blue = ArgbColor.FromRgb(0, 0, 255);
+
+		var grid = new ColorSwatchGrid { Palette = new ColorPalette("Basic", [red, null, blue]), SelectedColor = blue };
+
+		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(grid, 200.0, 100.0);
+
+		Assert.AreEqual("List", ControlTypeOf(grid));
+		Assert.AreEqual("Color swatches", NameOf(grid));
+
+		AutomationPeer[] items = ChildrenOf(grid);
+
+		Assert.HasCount(3, items);
+		Assert.AreEqual(grid.Swatches[0].Name, items[0].GetName());
+		Assert.AreEqual("Empty", items[1].GetName());
+		Assert.AreEqual(grid.Swatches[2].Name, items[2].GetName());
+		Assert.IsTrue(items.All(item => item.GetAutomationControlType().ToString() == "ListItem"));
+
+		Assert.IsFalse(SelectionItemOf(items[0]).IsSelected);
+		Assert.IsTrue(SelectionItemOf(items[2]).IsSelected);
+
+		AutomationProperties.SetName(grid, "Recent");
+
+		Assert.AreEqual("Recent", NameOf(grid));
+	}
+
+	[TestMethod]
+	public void SelectingOrInvokingASwatchItem_RaisesTheGestureOfAClickOrADoubleClick()
+	{
+		var grid = new ColorSwatchGrid { Palette = new ColorPalette("Basic", [ArgbColor.FromRgb(255, 0, 0), ArgbColor.FromRgb(0, 255, 0)]) };
+
+		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(grid, 200.0, 100.0);
+
+		List<(int Index, ColorSwatchActionKind Action)> gestures = [];
+
+		grid.SwatchInvoked += (_, e) => gestures.Add((e.Index, e.Action));
+
+		AutomationPeer[] items = ChildrenOf(grid);
+
+		SelectionItemOf(items[1]).Select();
+		InvokeOf(items[0]);
+
+		Assert.AreSequenceEqual([(1, ColorSwatchActionKind.Choose), (0, ColorSwatchActionKind.Commit)], gestures.ToArray());
+		Assert.AreEqual(0, grid.CursorIndex);
+	}
+
+	[TestMethod]
+	public void TheSwatchItems_FollowAChangeOfThePaletteAndOfTheSelectedColor()
+	{
+		ArgbColor red = ArgbColor.FromRgb(255, 0, 0);
+		ArgbColor green = ArgbColor.FromRgb(0, 255, 0);
+
+		var palette = new ColorPalette("Basic", [red, green], isEditable: true);
+		var grid = new ColorSwatchGrid { Palette = palette, SelectedColor = red };
+
+		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(grid, 200.0, 100.0);
+
+		Assert.HasCount(2, ChildrenOf(grid));
+		Assert.IsTrue(SelectionItemOf(ChildrenOf(grid)[0]).IsSelected);
+
+		grid.SelectedColor = green;
+
+		Assert.IsFalse(SelectionItemOf(ChildrenOf(grid)[0]).IsSelected);
+		Assert.IsTrue(SelectionItemOf(ChildrenOf(grid)[1]).IsSelected);
+
+		grid.Palette = new ColorPalette("Other", [red, green, ArgbColor.FromRgb(0, 0, 255)]);
+
+		Assert.HasCount(3, ChildrenOf(grid));
+	}
+
+	[TestMethod]
+	public void TheColorPickerButton_IsANamedButtonWhoseReadOnlyValueIsItsColor()
+	{
+		var button = new ColorPickerButton { Color = ArgbColor.FromRgb(255, 0, 0) };
+
+		IValueProvider value = ValueOf(button);
+
+		Assert.AreEqual("Button", ControlTypeOf(button));
+		Assert.AreEqual("Color", NameOf(button));
+		Assert.AreEqual(button.Color.ToHex(includeAlpha: false), value.Value);
+		Assert.IsTrue(value.IsReadOnly);
+
+		button.Color = ArgbColor.FromRgb(0, 0, 255);
+
+		Assert.AreEqual(button.Color.ToHex(includeAlpha: false), value.Value);
+
+		AutomationProperties.SetName(button, "Background");
+
+		Assert.AreEqual("Background", NameOf(button));
+	}
+
+	[TestMethod]
+	public void TheDefaultTemplateOfThePicker_NamesTheRecentGridFromTheLabels()
+	{
+		var picker = new ColorPicker { Labels = ColorPickerLabels.Default with { Recent = "Zuletzt" } };
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		Assert.AreEqual("Zuletzt", NameOf(picker.RecentPart!));
+	}
+
 #if AVALONIA
 	private static AutomationPeer PeerOf(Element element) => ControlAutomationPeer.CreatePeerForElement(element);
 
@@ -275,6 +379,12 @@ public sealed class ColorAutomationTests
 	private static IValueProvider ValueOf(Element element) => (IValueProvider)PeerOf(element);
 
 	private static bool HasRangeValue(Element element) => PeerOf(element) is IRangeValueProvider;
+
+	private static AutomationPeer[] ChildrenOf(Element element) => [.. PeerOf(element).GetChildren()];
+
+	private static ISelectionItemProvider SelectionItemOf(AutomationPeer peer) => (ISelectionItemProvider)peer;
+
+	private static void InvokeOf(AutomationPeer peer) => ((IInvokeProvider)peer).Invoke();
 #else
 	private static AutomationPeer PeerOf(Element element) => UIElementAutomationPeer.CreatePeerForElement(element);
 
@@ -283,6 +393,13 @@ public sealed class ColorAutomationTests
 	private static IValueProvider ValueOf(Element element) => (IValueProvider)PeerOf(element).GetPattern(PatternInterface.Value);
 
 	private static bool HasRangeValue(Element element) => PeerOf(element).GetPattern(PatternInterface.RangeValue) is not null;
+
+	private static AutomationPeer[] ChildrenOf(Element element) => [.. PeerOf(element).GetChildren()];
+
+	private static ISelectionItemProvider SelectionItemOf(AutomationPeer peer) =>
+		(ISelectionItemProvider)peer.GetPattern(PatternInterface.SelectionItem);
+
+	private static void InvokeOf(AutomationPeer peer) => ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
 #endif // AVALONIA
 
 	private static string ControlTypeOf(Element element) => PeerOf(element).GetAutomationControlType().ToString();

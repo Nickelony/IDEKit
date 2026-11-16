@@ -108,7 +108,7 @@ public sealed partial class MessageBoxOverlay : Control
 
 		protected override string GetClassNameCore() => nameof(MessageBoxOverlay);
 
-		protected override string GetLocalizedControlTypeCore() => "dialog";
+		protected override bool IsDialogCore() => true;
 
 		protected override string GetNameCore() => ((MessageBoxOverlay)Owner).Caption ?? base.GetNameCore();
 	}

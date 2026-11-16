@@ -88,8 +88,8 @@ The strings of the default template are the properties of a `ColorPickerLabels` 
 
 ### 3.2 UI Automation
 
-`ColorSlider` and `ColorSquare` create an automation peer, so a screen reader and a test client reach the parts that pick
-the color, and not only the fields, buttons and swatches around them.
+`ColorSlider`, `ColorSquare`, `ColorSwatchGrid` and `ColorPickerButton` create an automation peer, so a screen reader
+and a test client reach the parts that pick the color and the swatches around them.
 
 - **The slider is a slider with a range value.** Value, minimum, maximum and the small and large change are on the scale
   of the numeric field of the channel: degrees from 0 to 360 for the hue, percent from 0 to 100 for the saturation and the
@@ -103,6 +103,14 @@ the color, and not only the fields, buttons and swatches around them.
   value that one number cannot give.
 - **A change of the color raises the property change of the pattern.** A client that listens hears an edit of a person
   and an edit of the host alike.
+- **The swatch grid is a list of its swatches.** Each item is named by the hex color of its slot, or "Empty" for a slot
+  with none, supports selection and invoke, and is the model of the slot, so it stays valid when a host replaces the
+  template. Selecting an item chooses the swatch and invoking it commits the swatch, as a click and a double click
+  do. The list takes the name of `AutomationProperties.Name`, which the default template sets to the caption of the
+  group. WPF raises a focus event as the arrow keys move; Avalonia has no event for an item that no element draws, so a
+  client reads `HasKeyboardFocus`.
+- **The button reads as its color.** `ColorPickerButton` is a button whose read-only value is the hex text of its color,
+  named by `AutomationProperties.Name` or "Color". The picker in the popup changes the color.
 
 ## 4. Live and committed
 

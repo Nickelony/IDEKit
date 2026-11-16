@@ -39,6 +39,9 @@ public sealed partial class ColorPickerButton
 {
 	internal const string SwatchPartName = "PART_Swatch";
 
+	/// <summary>The name that a screen reader reads for the button when the host sets none.</summary>
+	internal const string AutomationName = "Color";
+
 	// The click that dismisses the popup of a button reaches the button too, and it would open the popup again at once.
 	private const long ReopenGuardMilliseconds = 250;
 
@@ -50,6 +53,12 @@ public sealed partial class ColorPickerButton
 
 	/// <summary>Whether the popup is open.</summary>
 	public bool IsPickerOpen => PickerPopup?.IsOpen == true;
+
+	/// <summary>The color as hex text, which a screen reader reads as the value of the button.</summary>
+	internal string AutomationValueText => Color.ToHex(includeAlpha: Color.A != 255);
+
+	/// <summary>Raised after <see cref="Color"/> changed, which the automation peer announces.</summary>
+	internal event EventHandler? ColorChanged;
 
 	/// <summary>The swatch, or <see langword="null"/> while the template lacks it.</summary>
 	internal Border? SwatchPart { get; private set; }
@@ -96,6 +105,8 @@ public sealed partial class ColorPickerButton
 	{
 		Picker.Color = Color;
 		UpdateSwatch();
+
+		ColorChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	private void HandlePickerCommitted(object? sender, EventArgs e)

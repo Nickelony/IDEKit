@@ -223,6 +223,7 @@
 							<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}" />
 							<local:ColorSwatchGrid
 								Name="PART_Recent"
+								AutomationProperties.Name="{ReflectionBinding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}"
 								Palette="{TemplateBinding Recent}"
 								SelectedColor="{TemplateBinding LiveColor}"
 							/>
@@ -233,7 +234,11 @@
 								<DataTemplate x:DataType="colorpicker:ColorPalette">
 									<StackPanel Margin="0,8,0,0">
 										<TextBlock Classes="caption" Text="{Binding Name}" />
-										<local:ColorSwatchGrid Palette="{Binding}" SelectedColor="{Binding $parent[local:ColorPicker].LiveColor}" />
+										<local:ColorSwatchGrid
+											AutomationProperties.Name="{Binding Name}"
+											Palette="{Binding}"
+											SelectedColor="{Binding $parent[local:ColorPicker].LiveColor}"
+										/>
 									</StackPanel>
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>

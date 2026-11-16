@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
@@ -43,6 +44,9 @@ public sealed partial class ColorPickerButton : Button
 		base.OnAttachedToVisualTree(e);
 		MissingTemplateReporter.ReportIfMissing(this, ColorPickerResourceKeys.ThemeUri);
 	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new ColorPickerButtonAutomationPeer(this);
 
 	/// <inheritdoc/>
 	protected override void OnClick()

@@ -39,6 +39,12 @@ public sealed partial class ColorSwatchGrid
 {
 	internal const string ItemsPartName = "PART_Items";
 
+	/// <summary>The name that a screen reader reads for the grid when the host sets none.</summary>
+	internal const string AutomationName = "Color swatches";
+
+	/// <summary>The name that a screen reader reads for a swatch whose slot holds no color.</summary>
+	internal const string EmptySwatchName = "Empty";
+
 	private CheckerboardSource? _checkerboard;
 	private ColorPalette? _observedPalette;
 	private ColorSwatchModel[] _models = [];
@@ -69,6 +75,48 @@ public sealed partial class ColorSwatchGrid
 
 	/// <summary>The index of the swatch that the keyboard is on.</summary>
 	internal int CursorIndex { get; private set; }
+
+	/// <summary>The models of the swatches, one for each slot of the palette.</summary>
+	internal IReadOnlyList<ColorSwatchModel> Models => _models;
+
+	/// <summary>Raised after the grid replaced its models, which happens when the palette or a slot changes.</summary>
+	internal event EventHandler? ModelsChanged;
+
+	/// <summary>Raised after the selected swatch or the swatch that the keyboard is on changed.</summary>
+	internal event EventHandler? StatesChanged;
+
+	/// <summary>Moves the keyboard to a swatch and chooses it, as a click does.</summary>
+	/// <param name="index">The index of the swatch.</param>
+	internal void ChooseAt(int index)
+	{
+		if (index < 0 || index >= _models.Length)
+			return;
+
+		MoveTo(index);
+		Raise(index, ColorSwatchActionKind.Choose);
+	}
+
+	/// <summary>Moves the keyboard to a swatch and commits it, as a double click does.</summary>
+	/// <param name="index">The index of the swatch.</param>
+	internal void CommitAt(int index)
+	{
+		if (index < 0 || index >= _models.Length)
+			return;
+
+		MoveTo(index);
+		Raise(index, ColorSwatchActionKind.Commit);
+	}
+
+	/// <summary>Moves the keyboard to a swatch and gives the grid the focus.</summary>
+	/// <param name="index">The index of the swatch.</param>
+	internal void FocusAt(int index)
+	{
+		if (index < 0 || index >= _models.Length)
+			return;
+
+		MoveTo(index);
+		_ = Focus();
+	}
 
 	private void AttachParts(ItemsControl? items)
 	{
@@ -102,6 +150,8 @@ public sealed partial class ColorSwatchGrid
 
 		UpdateStates();
 		SetSwatches(_models);
+
+		ModelsChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	// A swatch is selected when it holds the color that the picker shows, and the first of equal colors is the one that shows it.
@@ -117,6 +167,8 @@ public sealed partial class ColorSwatchGrid
 			model.IsSelected = model.Index == selected;
 			model.IsCurrent = _hasFocus && model.Index == CursorIndex;
 		}
+
+		StatesChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	internal void HandleFocusChanged(bool hasFocus)

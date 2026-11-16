@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -112,6 +113,9 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 		base.OnAttachedToVisualTree(e);
 		MissingTemplateReporter.ReportIfMissing(this, ColorPickerResourceKeys.ThemeUri);
 	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new ColorSwatchGridAutomationPeer(this);
 
 	/// <inheritdoc/>
 	protected override void OnPointerPressed(PointerPressedEventArgs e)

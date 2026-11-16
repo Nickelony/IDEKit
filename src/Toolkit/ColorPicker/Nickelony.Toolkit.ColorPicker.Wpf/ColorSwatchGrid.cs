@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Nickelony.Toolkit.ColorSpaces;
@@ -110,6 +111,9 @@ public sealed partial class ColorSwatchGrid : Control
 		base.OnApplyTemplate();
 		AttachParts(GetTemplateChild(ItemsPartName) as ItemsControl);
 	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new ColorSwatchGridAutomationPeer(this);
 
 	/// <inheritdoc/>
 	protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)

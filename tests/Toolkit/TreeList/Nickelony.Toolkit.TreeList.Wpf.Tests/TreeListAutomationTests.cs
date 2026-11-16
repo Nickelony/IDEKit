@@ -113,6 +113,22 @@ public sealed class TreeListAutomationTests
 	}
 
 	[TestMethod]
+	public void ARow_ReportsItsPositionAmongItsSiblingsOnScreen()
+	{
+		using ViewTestHost host = new(Tree(), height: 220.0);
+
+		host.Controller.ToggleRow(0);
+		host.Controller.ToggleRow(3);
+
+		host.View.Refresh();
+
+		TreeListRowAutomationPeer[] rows = RowPeers(host);
+
+		Assert.AreSequenceEqual([1, 1, 2, 2, 1, 3], [.. rows.Select(row => row.GetPositionInSet())]);
+		Assert.AreSequenceEqual([3, 2, 2, 3, 1, 3], [.. rows.Select(row => row.GetSizeOfSet())]);
+	}
+
+	[TestMethod]
 	public void ARowWhoseParentScrolledOutOfView_StaysUnderTheList()
 	{
 		FakeViewNode[] folders = [new("src", [.. Enumerable.Range(0, 12).Select(index => new FakeViewNode($"file{index}"))])];

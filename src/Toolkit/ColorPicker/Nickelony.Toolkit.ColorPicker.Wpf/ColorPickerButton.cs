@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using Nickelony.Toolkit.ColorSpaces;
 
@@ -40,6 +41,9 @@ public sealed partial class ColorPickerButton : Button
 		base.OnApplyTemplate();
 		AttachParts(GetTemplateChild(SwatchPartName) as Border);
 	}
+
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new ColorPickerButtonAutomationPeer(this);
 
 	/// <inheritdoc/>
 	protected override void OnClick()

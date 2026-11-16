@@ -109,6 +109,11 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner)
 
 	protected override string GetNameCore() => Element.Row?.Descriptor.Label ?? string.Empty;
 
+	// The position and the size count the sibling rows on screen, because the rows of a virtualized list that scrolled out of the viewport have no element.
+	protected override int GetPositionInSetCore() => Item is null ? -1 : GetSiblings() is { } siblings ? siblings.IndexOf(Element) + 1 : -1;
+
+	protected override int GetSizeOfSetCore() => Item is null ? -1 : GetSiblings()?.Count ?? -1;
+
 	protected override string GetAutomationIdCore() => Item?.Key?.ToString() ?? string.Empty;
 
 	protected override bool IsKeyboardFocusableCore() => Item is not null;
@@ -136,6 +141,17 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner)
 		}
 
 		return children;
+	}
+
+	private List<TreeListRowElement>? GetSiblings()
+	{
+		IEnumerable<TreeListRowElement> siblings = Element.Placement.Parent is { } parent
+			? parent.Placement.Rows
+			: Element.View.AutomationChildren.OfType<TreeListRowElement>();
+
+		List<TreeListRowElement> items = [.. siblings.Where(row => row.Row is { Kind: TreeListRowKind.Item })];
+
+		return items.Contains(Element) ? items : null;
 	}
 
 	private static ExpandCollapseState GetExpandCollapseState(TreeListRow? row)
