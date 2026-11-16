@@ -33,19 +33,43 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 /// from attachment until disposal.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A click runs in order: the press, the modifier check, the hit test over text, the claim of the press,
-/// the asynchronous resolve, and the navigation. The press is claimed in the routed handler, before anything awaits,
-/// so the editor's own press handler never sees it.
-/// </para>
-/// <para>
-/// A press that another gesture of the text area claims,
-/// such as the click that opens a link, is left to that gesture, whichever attached first. One navigation is in flight
-/// at a time. A later navigating click cancels the earlier one, and a document replacement or disposal cancels
-/// the one in flight; after a replacement the session claims no press, because its requests carry a fixed document URI.
+/// the asynchronous resolve, and the navigation.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The press is claimed in the routed handler, before anything awaits, so the editor's own press handler never sees it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A press that another gesture of the text area claims, such as the click that opens a link, is left to that gesture,
+/// whichever attached first.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// One navigation is in flight at a time. A later navigating click cancels the earlier one, and a document replacement
+/// or disposal cancels the one in flight.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// After a replacement the session claims no press, because its requests carry a fixed document URI.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A canceled navigation applies nothing, because the navigation checks its token in the same dispatcher turn
-/// as it applies a target. Every member runs on the text area's thread, where the presses arrive.
-/// </para>
+/// as it applies a target.
+/// </description>
+/// </item>
+/// <item><description>Every member runs on the text area's thread, where the presses arrive.</description></item>
+/// </list>
 /// </remarks>
 internal sealed partial class PointerNavigationSession : IDisposable
 {
