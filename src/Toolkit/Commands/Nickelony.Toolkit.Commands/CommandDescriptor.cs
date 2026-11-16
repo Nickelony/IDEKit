@@ -71,7 +71,7 @@ public sealed class CommandDescriptor
 	);
 
 	// How a command is found and offered beyond its id and title: the ids it answers to, the words a search matches it by, the title that
-	// follows the host's state, and whether a second run waits for the first.
+	// follows the host's state, and whether a second run is turned away while the first is under way.
 	private readonly record struct DescriptorState(
 		IReadOnlyList<string> FormerIds,
 		IReadOnlyList<string> SearchAliases,
@@ -129,8 +129,8 @@ public sealed class CommandDescriptor
 	public IReadOnlyList<string> SearchAliases => _state.SearchAliases;
 
 	/// <summary>
-	/// Whether a second run waits out the first: the runner ends it as <see cref="CommandRunOutcome.Unavailable"/>
-	/// while one is under way.
+	/// Whether the runner turns a second run away while the first is under way,
+	/// ending it as <see cref="CommandRunOutcome.Unavailable"/> at once instead of queuing it.
 	/// </summary>
 	public bool IsSingleRun => _state.IsSingleRun;
 
@@ -691,7 +691,7 @@ public sealed class CommandDescriptor
 		return Copy(_state with { ContextTitle = getContextTitle });
 	}
 
-	/// <summary>Returns a copy of the descriptor whose second run waits out the first.</summary>
+	/// <summary>Returns a copy of the descriptor that turns a second run away while the first is under way.</summary>
 	/// <returns>The copy.</returns>
 	/// <remarks>
 	/// While a run of the command is under way, <see cref="CommandRunner"/> ends another request
