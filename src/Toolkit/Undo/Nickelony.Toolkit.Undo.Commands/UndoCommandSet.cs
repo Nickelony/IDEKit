@@ -8,18 +8,13 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The commands read the history that <see cref="UndoTracker.ActiveHistory"/> names,
-/// which the host sets as the focus moves. Their availability follows
-/// <see cref="UndoHistory.CanUndo"/> and <see cref="UndoHistory.CanRedo"/>, and their titles name the next entry,
-/// such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/> for every keystroke, so the set
-/// tells the runner once for each turn of the dispatcher of the options, and the runner then reads the titles
-/// and the availability again.
-/// </para>
-/// <para>
-/// <see cref="CreateGroup"/> is the undo group factory of <see cref="CommandRunnerOptions"/>:
-/// it opens the group of a run, so every entry recorded in the run joins one step, and it opts the two undo commands
-/// out so they record nothing. The commands answer in data: an applied, refused or empty undo comes back as the answer,
-/// a canceled one ends the run as canceled, and a failed one throws, so the run ends as failed.
+/// The commands
+/// read the history that <see cref="UndoTracker.ActiveHistory"/> names, which the host sets as the focus moves.
+/// Their availability follows <see cref="UndoHistory.CanUndo"/> and <see cref="UndoHistory.CanRedo"/>, and their titles
+/// name the next entry, such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/>
+/// for every keystroke, so the set tells the runner once for each turn of the dispatcher of the options,
+/// and the runner then reads the titles and the availability again. <see cref="CreateGroup"/> is the undo group factory
+/// of <see cref="CommandRunnerOptions"/>.
 /// </para>
 /// </remarks>
 public sealed class UndoCommandSet : IDisposable
@@ -57,10 +52,10 @@ public sealed class UndoCommandSet : IDisposable
 		Watch(_tracker.ActiveHistory);
 	}
 
-	/// <summary>The id of the undo command.</summary>
+	/// <summary>The id of the undo command, which is <c>edit.undo</c>.</summary>
 	public static string UndoCommandId => UndoId;
 
-	/// <summary>The id of the redo command.</summary>
+	/// <summary>The id of the redo command, which is <c>edit.redo</c>.</summary>
 	public static string RedoCommandId => RedoId;
 
 	/// <summary>The undo and redo commands, which the host adds to its catalog and places in its menus.</summary>
@@ -74,8 +69,15 @@ public sealed class UndoCommandSet : IDisposable
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptor"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
 	/// Pass it as <see cref="CommandRunnerOptions.UndoGroupFactory"/>. The group is named by the title of the command
 	/// without a trailing ellipsis, or by its id when it has no title.
+	/// </para>
+	/// <para>
+	/// It opens the group of a run, so every entry recorded in the run joins one step, and it opts the two
+	/// undo commands out so they record nothing. The commands answer in data: an applied, refused or empty undo comes
+	/// back as the answer, a canceled one ends the run as canceled, and a failed one throws, so the run ends as failed.
+	/// </para>
 	/// </remarks>
 	public UndoGroup? CreateGroup(CommandDescriptor descriptor)
 	{
