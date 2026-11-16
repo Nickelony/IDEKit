@@ -35,7 +35,7 @@ public sealed partial class MessageBoxWindow
 		IsVisibleChanged += HandleFirstVisible;
 	}
 
-	/// <summary>Shows a message box with a preset set of buttons and blocks until the person closes it.</summary>
+	/// <summary>Shows a message box with a preset set of buttons and blocks until the user closes it.</summary>
 	/// <inheritdoc cref="ShowAsync(Window?, object, string?, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxWindowOptions?, MessageBoxInput?)" path="/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">
 	/// The options select the overlay presentation, which only <c>ShowAsync</c> supports.
@@ -63,9 +63,7 @@ public sealed partial class MessageBoxWindow
 		return Complete(ShowAsync(owner, message, caption, buttons, icon, defaultButton, options, input));
 	}
 
-	/// <summary>
-	/// Shows a message box with a text field below its message and blocks until the person closes it.
-	/// </summary>
+	/// <summary>Shows a message box with a text field below its message and blocks until the user closes it.</summary>
 	/// <inheritdoc cref="PromptAsync(Window?, object, string?, MessageBoxIcon, MessageBoxPromptOptions?, MessageBoxWindowOptions?)" path="/param|/returns|/exception|/remarks"/>
 	/// <exception cref="InvalidOperationException">
 	/// The options select the overlay presentation, which only <c>PromptAsync</c> supports.
@@ -88,7 +86,7 @@ public sealed partial class MessageBoxWindow
 
 	/// <summary>
 	/// Shows a message box with the host's own buttons and the options of <see cref="DefaultOptions"/>,
-	/// and blocks until the person closes it.
+	/// and blocks until the user closes it.
 	/// </summary>
 	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?, MessageBoxInput?)" path="/typeparam|/param[not(@name='options' or @name='input')]|/returns"/>
 	/// <exception cref="ArgumentNullException">
@@ -110,7 +108,7 @@ public sealed partial class MessageBoxWindow
 		return Show(owner, message, caption, icon, buttons, options: null);
 	}
 
-	/// <summary>Shows a message box with the host's own buttons and blocks until the person closes it.</summary>
+	/// <summary>Shows a message box with the host's own buttons and blocks until the user closes it.</summary>
 	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?)" path="/typeparam|/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">
 	/// The options select the overlay presentation, which only <c>ShowAsync</c> supports.
@@ -130,7 +128,7 @@ public sealed partial class MessageBoxWindow
 
 	/// <summary>
 	/// Shows a message box with the host's own buttons and a control of the host below its message,
-	/// and blocks until the person closes it.
+	/// and blocks until the user closes it.
 	/// </summary>
 	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?, MessageBoxInput?)" path="/typeparam|/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">

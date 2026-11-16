@@ -501,14 +501,14 @@ public sealed partial class MessageBoxContent : Control
 	private static void HandleButtonChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) =>
 		((MessageBoxContent)sender).UpdateButtons();
 
-	// The style key of a button, then the key of the content, looks up as a resource, and a button whose keys find no style keeps the style of the
-	// button type, which is how a host leaves the buttons of a box alone. A local style value of any kind, even a reference that finds nothing, would
-	// hide the implicit style of the host, so the style is set only once a key resolves: from the content while the button has no parent, and from
-	// the button once it is loaded, where the resources of the owner window are in reach.
+	// The style key of a button, then the theme's button style key, looks up as a resource, and a button that finds neither keeps
+	// the style of its button type. A local style value, even one from a key that finds nothing, would hide the host's implicit style,
+	// so the style is set only once a key resolves.
 	private void ApplyButtonStyle(Button button, string? styleKey)
 	{
 		void Resolve()
 		{
+			// The lookup starts at the content until the button loads, and then at the button, which reaches the resources of the owner window.
 			FrameworkElement lookup = button.IsLoaded ? button : this;
 
 			Style? desired =
