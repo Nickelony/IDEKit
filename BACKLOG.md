@@ -360,7 +360,7 @@ every binding.
 ### EDITOR-291 - Let a host exempt characters from the character marks
 **Value 35 · S · feature · Nickelony.CodeKit.Editor**
 
-`CharacterMarkOptions` switches whole kinds on and off, and a host cannot leave one character alone. A zero-width
+`CharacterMarkOptions` enables or disables whole kinds, and a host cannot leave one character alone. A zero-width
 joiner or non-joiner between two characters that it joins, as in an emoji or an Indic sequence, is replaced by a box
 under the default options, which breaks the glyph. The options gain an allow-list of characters, as the
 `allowedCharacters` setting of Visual Studio Code has, and the scan leaves a joiner between two joinable characters
