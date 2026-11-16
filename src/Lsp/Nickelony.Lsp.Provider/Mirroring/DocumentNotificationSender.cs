@@ -42,7 +42,7 @@ internal sealed class DocumentNotificationSender
 	}
 
 	/// <summary>
-	/// Indicates whether the server receives the open and the close notifications: it does unless it asked for neither.
+	/// Whether the server receives the open and the close notifications: it does unless it asked for neither.
 	/// </summary>
 	internal bool SendsOpenAndClose => _client is null || _client.NegotiatedCapabilities.SupportsDidOpenClose != false;
 

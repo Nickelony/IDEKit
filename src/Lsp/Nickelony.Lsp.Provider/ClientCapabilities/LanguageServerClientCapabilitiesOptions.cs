@@ -46,7 +46,7 @@ public sealed record LanguageServerClientCapabilitiesOptions
 	}
 
 	/// <summary>
-	/// Indicates whether the server serves diagnostics through <c>textDocument/diagnostic</c>,
+	/// Whether the server serves diagnostics through <c>textDocument/diagnostic</c>,
 	/// which defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>

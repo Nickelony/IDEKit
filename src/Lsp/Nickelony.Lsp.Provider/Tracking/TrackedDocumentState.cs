@@ -115,7 +115,7 @@ internal sealed class TrackedDocumentState
 		}
 	}
 
-	/// <summary>Indicates whether the server currently considers the document open.</summary>
+	/// <summary>Whether the server currently considers the document open.</summary>
 	internal bool IsOpen
 	{
 		get
@@ -125,7 +125,7 @@ internal sealed class TrackedDocumentState
 		}
 	}
 
-	/// <summary>Indicates whether the server holds the document open with text the tracker cannot vouch for.</summary>
+	/// <summary>Whether the server holds the document open with text the tracker cannot vouch for.</summary>
 	/// <remarks>
 	/// The next synchronization sends the whole text, even when it equals the tracked text, because the server
 	/// may or may not have received the canceled change.

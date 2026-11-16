@@ -24,7 +24,7 @@ internal sealed class DocumentRequestLease
 	private int _released;
 	private TrackedDocumentState? _state;
 
-	/// <summary>Indicates whether the lease was bound to a tracked document record.</summary>
+	/// <summary>Whether the lease was bound to a tracked document record.</summary>
 	internal bool IsAcquired => Volatile.Read(ref _state) is not null;
 
 	/// <summary>

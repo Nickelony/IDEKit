@@ -81,7 +81,7 @@ internal sealed class MirroredDocumentTracker
 		return content is not null;
 	}
 
-	/// <summary>Indicates whether a tracked document currently holds exactly the supplied content.</summary>
+	/// <summary>Determines whether a tracked document currently holds exactly the supplied content.</summary>
 	/// <remarks>
 	/// A resolved answer addresses the text it was requested against, so a caller applies it only while the document
 	/// still holds that text.
@@ -89,7 +89,7 @@ internal sealed class MirroredDocumentTracker
 	internal bool HoldsContent(DocumentUri documentUri, string content) =>
 		TryGetContent(documentUri, out string? trackedContent) && string.Equals(trackedContent, content, StringComparison.Ordinal);
 
-	/// <summary>Indicates whether a document is currently tracked.</summary>
+	/// <summary>Determines whether a document is currently tracked.</summary>
 	/// <remarks>
 	/// Prefer this predicate over testing <see cref="GetDocumentSnapshot"/> for <see langword="null"/>
 	/// when the snapshot is not needed: it performs no snapshot allocation.

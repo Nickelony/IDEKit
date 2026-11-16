@@ -39,7 +39,7 @@ internal sealed class FeatureProviderSet
 	/// <summary>The members, in the order that decides how their answers merge.</summary>
 	internal IReadOnlyList<ILanguageServerFeatureProvider> Members { get; }
 
-	/// <summary>Indicates whether the set was closed, after which no member is asked.</summary>
+	/// <summary>Whether the set was closed, after which no member is asked.</summary>
 	internal bool IsClosed => Volatile.Read(ref _isClosed) != 0;
 
 	/// <summary>Closes the set.</summary>

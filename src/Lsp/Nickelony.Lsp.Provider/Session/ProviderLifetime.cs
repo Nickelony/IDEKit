@@ -48,7 +48,7 @@ internal sealed class ProviderLifetime
 	/// <summary>The token that is canceled once disposal starts; it stays linkable after the cancellation.</summary>
 	internal CancellationToken Token => _cancellation.Token;
 
-	/// <summary>Indicates whether disposal has started, which is also whether the token was canceled.</summary>
+	/// <summary>Whether disposal has started, which is also whether the token was canceled.</summary>
 	internal bool IsDisposed => _cancellation.IsCancellationRequested;
 
 	/// <summary>The task that completes when the teardown the first caller started has finished.</summary>

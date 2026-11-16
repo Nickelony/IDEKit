@@ -49,7 +49,7 @@ internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy
 		return _documents.TryGetValue(documentUri, out state);
 	}
 
-	/// <summary>Indicates whether a document is tracked.</summary>
+	/// <summary>Determines whether a document is tracked.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns><see langword="true"/> when the document is tracked; otherwise, <see langword="false"/>.</returns>
 	internal bool Contains(DocumentUri documentUri)

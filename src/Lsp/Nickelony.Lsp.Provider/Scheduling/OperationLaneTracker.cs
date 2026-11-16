@@ -176,7 +176,7 @@ internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPoli
 		/// <summary>The task a node queued on this lane awaits as its predecessor.</summary>
 		internal Task TailTask => _tail?._completion ?? Task.CompletedTask;
 
-		/// <summary>Indicates whether the lane holds no queued or running node.</summary>
+		/// <summary>Whether the lane holds no queued or running node.</summary>
 		internal bool IsIdle => _tail is null;
 	}
 }
