@@ -202,6 +202,48 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
+	public async Task Move_OfADocumentThatReplacesAFile_WhenAnotherProgramHoldsTheSource_KeepsTheReplacedFile()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "alpha");
+		string destination = host.Write(Path.Combine("sub", "a.txt"), "the only copy of the replaced file");
+
+		await host.OpenAsync(source, new FakePublishingView("view"));
+
+		// The holder shares reading and writing but not deleting, so the source cannot be moved while it is held.
+		using (new FileStream(path: source, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.ReadWrite))
+			await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true)));
+
+		Assert.AreEqual("the only copy of the replaced file", File.ReadAllText(destination));
+		Assert.AreEqual("alpha", File.ReadAllText(source));
+		Assert.IsTrue(host.IsTracked(source));
+	}
+
+	[TestMethod]
+	public async Task Move_OfAFolderWithADocumentBelow_ThatReplacesAFolder_WhenAnotherProgramHoldsAFileBelowTheSource_KeepsTheReplacedFolder()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string file = host.Write(Path.Combine("lib", "util.txt"), "util");
+		string held = host.Write(Path.Combine("lib", "held.bin"), "held by another program");
+		string kept = host.Write(Path.Combine("library", "deep", "keep.txt"), "the only copy");
+
+		await host.OpenAsync(file, new FakePublishingView("view"));
+
+		using (new FileStream(path: held, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.ReadWrite))
+		{
+			await Assert.ThrowsExactlyAsync<IOException>(
+				() => Task.Run(() => host.FileSystem.Move(Path.Combine(host.Folder, "lib"), Path.Combine(host.Folder, "library"), overwrite: true))
+			);
+		}
+
+		Assert.AreEqual("the only copy", File.ReadAllText(kept));
+		Assert.IsTrue(File.Exists(file));
+		Assert.IsTrue(host.IsTracked(file));
+	}
+
+	[TestMethod]
 	public async Task Move_OfADocumentOntoAnExistingFile_FailsWithAnIOException_AndChangesNothing()
 	{
 		await using DocumentFileTestHost host = new();
