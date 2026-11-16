@@ -153,6 +153,25 @@ public partial class FindBar : Control
 		_partSubscriptions.Add(new ActionSubscription(() => button.Click -= handler));
 	}
 
+	private void SubscribeToggle(ToggleButton? toggle, Action toggled)
+	{
+		if (toggle is null)
+			return;
+
+		RoutedEventHandler handler = (_, _) => toggled();
+
+		toggle.Checked += handler;
+		toggle.Unchecked += handler;
+
+		_partSubscriptions.Add(
+			new ActionSubscription(() =>
+			{
+				toggle.Checked -= handler;
+				toggle.Unchecked -= handler;
+			})
+		);
+	}
+
 	private void ShowBar(bool isShown)
 	{
 		Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;

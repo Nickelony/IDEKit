@@ -149,6 +149,17 @@ public partial class FindBar : TemplatedControl
 		_partSubscriptions.Add(new ActionSubscription(() => button.Click -= Handler));
 	}
 
+	private void SubscribeToggle(ToggleButton? toggle, Action toggled)
+	{
+		if (toggle is null)
+			return;
+
+		void Handler(object? sender, RoutedEventArgs e) => toggled();
+
+		toggle.IsCheckedChanged += Handler;
+		_partSubscriptions.Add(new ActionSubscription(() => toggle.IsCheckedChanged -= Handler));
+	}
+
 	private void ShowBar(bool isShown)
 	{
 		IsVisible = isShown;

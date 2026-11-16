@@ -281,20 +281,18 @@ public partial class FindBar
 		SubscribeText(FindBoxPart, HandleQueryEdited);
 		SubscribeText(ReplaceBoxPart, HandleReplaceEdited);
 
+		// A switch acts on its checked state, because a toggle through assistive technology raises no click.
+		// A click also returns the focus to the query box.
 		foreach (ToggleButton? toggle in new[] { MatchCasePart, _matchWholeWord, _useRegex, _preserveCase })
-			SubscribeClick(toggle, HandleToggleClicked);
+		{
+			SubscribeToggle(toggle, HandleQueryEdited);
+			SubscribeClick(toggle, () => FocusQueryBox(selectAll: false));
+		}
 
-		SubscribeClick(
-			_selectionScope,
+		SubscribeToggle(_selectionScope, HandleScopeToggled);
+		SubscribeToggle(_replaceToggle, () => ShowReplaceRow(_replaceToggle?.IsChecked == true));
 
-			() =>
-			{
-				HandleScopeToggled();
-				FocusQueryBox(selectAll: false);
-			}
-		);
-
-		SubscribeClick(_replaceToggle, () => ShowReplaceRow(_replaceToggle?.IsChecked == true));
+		SubscribeClick(_selectionScope, () => FocusQueryBox(selectAll: false));
 		SubscribeClick(parts.Previous, () => HandleStepClicked(forward: false));
 		SubscribeClick(parts.Next, () => HandleStepClicked(forward: true));
 		SubscribeClick(parts.Close, Close);
@@ -336,7 +334,7 @@ public partial class FindBar
 		SetReplaceVisible(isShown);
 
 		if (_replaceToggle is not null)
-			_replaceToggle.IsChecked = isShown;
+			Assign(() => _replaceToggle.IsChecked = isShown);
 	}
 
 	private void FocusQueryBox(bool selectAll)
@@ -422,8 +420,14 @@ public partial class FindBar
 		get => SelectionScopeOn;
 		set
 		{
-			SelectionScopeOn = value;
-			HandleScopeToggled();
+			Assign(() => SelectionScopeOn = value);
+			UpdateScope();
+
+			if (IsOpen)
+			{
+				ApplyQuery();
+				SelectNearest();
+			}
 		}
 	}
 
@@ -636,7 +640,7 @@ public partial class FindBar
 		_scopeStart = null;
 		_scopeEnd = null;
 
-		SelectionScopeOn = false;
+		Assign(() => SelectionScopeOn = false);
 	}
 
 	// Runs a change of the controls that must not count as an edit of the person.
@@ -654,12 +658,6 @@ public partial class FindBar
 		{
 			_isAssigning = wasAssigning;
 		}
-	}
-
-	private void HandleToggleClicked()
-	{
-		HandleQueryEdited();
-		FocusQueryBox(selectAll: false);
 	}
 
 	private void HandleStepClicked(bool forward)
@@ -697,6 +695,15 @@ public partial class FindBar
 
 	private void HandleScopeToggled()
 	{
+		if (_isAssigning)
+			return;
+
+		UpdateScope();
+		HandleQueryEdited();
+	}
+
+	private void UpdateScope()
+	{
 		if (SelectionScopeOn && _editor.SelectionLength > 0 && _editor.Document is { } document)
 		{
 			_scopeStart = document.CreateAnchor(_editor.SelectionStart);
@@ -709,8 +716,6 @@ public partial class FindBar
 		{
 			ReleaseScope();
 		}
-
-		HandleQueryEdited();
 	}
 
 	private void HandleTextChanged()
@@ -742,7 +747,7 @@ public partial class FindBar
 
 		if (IsOpen)
 		{
-			SelectionScopeOn = false;
+			Assign(() => SelectionScopeOn = false);
 			ApplyQuery();
 		}
 	}
@@ -870,23 +875,23 @@ public partial class FindBar
 		switch (key)
 		{
 			case Key.C:
-				MatchCaseOn = !MatchCaseOn;
+				Assign(() => MatchCaseOn = !MatchCaseOn);
 				break;
 
 			case Key.W:
-				MatchWholeWordOn = !MatchWholeWordOn;
+				Assign(() => MatchWholeWordOn = !MatchWholeWordOn);
 				break;
 
 			case Key.R:
-				UseRegexOn = !UseRegexOn;
+				Assign(() => UseRegexOn = !UseRegexOn);
 				break;
 
 			case Key.P:
-				PreserveCaseOn = !PreserveCaseOn;
+				Assign(() => PreserveCaseOn = !PreserveCaseOn);
 				break;
 
 			case Key.L:
-				SelectionScopeOn = !SelectionScopeOn;
+				Assign(() => SelectionScopeOn = !SelectionScopeOn);
 				HandleScopeToggled();
 
 				return true;
