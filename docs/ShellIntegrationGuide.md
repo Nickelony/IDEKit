@@ -179,7 +179,10 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
   still fits before the next one. Otherwise, it moves behind the last section, and its old range stays as an empty
   section named `.gap`, because the loader maps sections without a gap in the address space. The file offsets of
   what follows the old section, the security directory and the debug directory move with the bytes.
-- **A rewrite invalidates an Authenticode signature.** Sign the executable after the replacement.
+
+> [!WARNING]
+> A rewrite invalidates an Authenticode signature, so sign the executable after the replacement.
+
 - **An executable with no resource section throws `NotSupportedException`.** The writer does not add a section to a
   file that has none, and a headers area with no room for the empty section throws the same exception.
 - **`ReplaceAsync` publishes atomically.** The file holds its old content or the new one, and a running process that
