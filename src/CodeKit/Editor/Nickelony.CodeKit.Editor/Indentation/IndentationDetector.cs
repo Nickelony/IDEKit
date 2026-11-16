@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// are detected independently, so a text can show its size and leave the style to the default. A half the text
 /// does not show takes the default, and its flag in the result stays <see langword="false"/>. Blank lines and lines
 /// that hold only spaces and tabs are ignored, and only the first <see cref="MaxScannedLineCount"/> lines are read. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorIndentationGuide.md#how-detection-votes">editor guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorIndentationGuide.md#how-detection-votes">editor indentation guide</see>
 /// describes how the lines vote.
 /// </remarks>
 public static class IndentationDetector

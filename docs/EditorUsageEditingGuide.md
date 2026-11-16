@@ -175,8 +175,8 @@ using var reindent = new PasteReindentSubscription(editor, policy);
 ```
 
 - The re-indentation runs right after the paste of the engine, inside its undo step, so one undo takes back
-  both. The [indentation and line commands](EditorIndentationGuide.md#indentation) page states the rules of
-  the target indentation.
+  both. The [editor indentation guide](EditorIndentationGuide.md#indentation) states the rules of the target
+  indentation.
 - The engines raise no event with the range that a paste inserted. The handler therefore re-indents only when the
   last change of the document inserted the text of the paste, and leaves a paste that the engine turned into other
   text as it is.

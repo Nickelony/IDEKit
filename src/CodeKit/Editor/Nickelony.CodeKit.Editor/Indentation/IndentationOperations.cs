@@ -38,7 +38,7 @@ public static class IndentationOperations
 	/// <remarks>
 	/// The truncation is by the unit length,
 	/// not by matching the unit, so an indentation that lacks the unit still loses its trailing characters. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorIndentationGuide.md#indentation">editor guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorIndentationGuide.md#indentation">editor indentation guide</see>
 	/// gives the edge cases.
 	/// </remarks>
 	public static string TruncateIndentationByUnitLength(string indentation, string indentationUnit)
