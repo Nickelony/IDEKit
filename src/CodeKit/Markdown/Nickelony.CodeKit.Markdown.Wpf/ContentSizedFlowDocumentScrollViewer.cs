@@ -9,13 +9,23 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// instead of always taking all of it.
 /// </summary>
 /// <remarks>
+/// <para>
 /// A <see cref="System.Windows.Documents.FlowDocument"/> has no natural width, so a viewer in a popup would always fill
-/// its maximum width. The viewer measures the document at the full width, then searches for the narrowest
-/// width at which it is no taller: any narrower and a paragraph or a code block would wrap one more line.
-/// A document that reaches the height it is given scrolls, and a viewer without a maximum width fills its host,
-/// so both keep the full width, and so does a document that a table widened beyond that width. The search stops
-/// at the narrowest width at which the widest table row still has room for its cells, because a table that cannot wrap
-/// further stays as tall at any narrower width, and the search would shrink the viewer to nothing.
+/// its maximum width. The viewer measures the document at the full width, then searches for the narrowest width
+/// at which the document is no taller: any narrower and a paragraph or a code block would wrap one more line.
+/// </para>
+/// <para>
+/// The viewer keeps the full width in three cases:
+/// </para>
+/// <list type="bullet">
+/// <item><description>The document reaches the height it is given, so it scrolls.</description></item>
+/// <item><description>The viewer has no maximum width, so it fills its host.</description></item>
+/// <item><description>A table widened the document beyond that width.</description></item>
+/// </list>
+/// <para>
+/// The search stops at the narrowest width at which the widest table row still has room for its cells, because a table
+/// that cannot wrap further stays as tall at any narrower width, and the search would shrink the viewer to nothing.
+/// </para>
 /// </remarks>
 internal sealed class ContentSizedFlowDocumentScrollViewer : FlowDocumentScrollViewer
 {
