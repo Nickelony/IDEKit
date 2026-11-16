@@ -13,9 +13,9 @@ namespace Nickelony.Toolkit.Windowing.Operations;
 /// </para>
 /// <para>
 /// Every change of the tracker queues one refresh on the dispatcher, and changes that arrive
-/// before it runs share it, so the button follows the operations without a call for each report.
-/// Create and dispose the synchronizer on the thread of the user interface, because the taskbar list of the shell
-/// is a single-threaded object. Disposing it stops the mirroring and clears the progress it showed.
+/// before it runs share it, so the button follows the operations without a call for each report. Create and dispose
+/// the synchronizer on the user interface thread, because the shell's taskbar list is single-threaded.
+/// Disposing it stops the mirroring and clears the progress it showed.
 /// </para>
 /// </remarks>
 public sealed class TaskbarProgressSynchronizer : IDisposable
