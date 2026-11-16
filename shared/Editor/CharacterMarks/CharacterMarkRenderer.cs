@@ -40,31 +40,41 @@ namespace Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 /// Draws each marked character of a text view as a box that names it, and shows its code point and name in a tooltip.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A mark replaces its character with a box that holds its <see cref="CharacterMark.Label"/>, so a character
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A mark replaces its character with a box holding its <see cref="CharacterMark.Label"/>, so a character
 /// with no width shows.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The text of the document is unchanged, and the caret, the selection and the clipboard see the character.
-/// </para>
-/// <para>
-/// The colors are the keys of <see cref="EditorResourceKeys"/> that start with <c>CharacterMarkRenderer</c>, so a theme
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The colors are the <see cref="EditorResourceKeys"/> keys that start with <c>CharacterMarkRenderer</c>, so a theme
 /// switch repaints the view.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The renderer adds itself to the element generators and the background renderers of the text view,
 /// and reads its kinds from <see cref="Options"/>.
-/// </para>
-/// <para>
-/// Set <see cref="Comments"/> to leave out the comments or the strings of a language.
-/// </para>
-/// <para>
-/// The scan covers the whole document once per version, right after each edit, and a document longer
-/// than <see cref="MaxTextLength"/> shows no marks. An edit that changes the marks redraws the view.
-/// </para>
-/// <para>
-/// Use the renderer on the thread of its text view.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>Set <see cref="Comments"/> to leave out the comments or the strings of a language.</description>
+/// </item>
+/// <item>
+/// <description>
+/// The scan covers the whole document once per version, right after each edit; a document longer
+/// than <see cref="MaxTextLength"/> shows no marks, and an edit that changes the marks redraws the view.
+/// </description>
+/// </item>
+/// <item><description>Use the renderer on the thread of its text view.</description></item>
+/// </list>
 /// </remarks>
 public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgroundRenderer, IDisposable
 {
