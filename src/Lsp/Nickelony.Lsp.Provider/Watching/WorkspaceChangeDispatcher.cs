@@ -13,8 +13,8 @@ namespace Nickelony.Lsp.Provider;
 /// which sends them through the change sender. Change buffering is reserved for recoverable connection
 /// or startup gaps after a client exists, and an empty watch-specification list disables workspace watching entirely.
 /// The file watchers that the server registers add a supervisor per folder that the profile's
-/// watching does not cover, and the dispatcher disposes it when the registration goes. The rationale lives in
-/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
+/// watching does not cover, and the dispatcher disposes it when the registration goes. The rationale lives in the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderDocumentsInternals.md#workspace-watching">provider document internals page</see>.
 /// </remarks>
 internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRestorer
 {
