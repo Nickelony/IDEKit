@@ -133,7 +133,8 @@ mirror a document to the server. A host pairs every open with one close, because
 The provider serves the documents whose URI scheme `LanguageServerProfile.DocumentSchemes` lists, `file` by
 default. A call about any other document is a no-op or answers its fallback. A document that is no file, such
 as an untitled one, reaches the server under its own URI. A rename is a close of the old URI and an open of
-the new one. The [document internals page](ProviderDocumentsInternals.md#schemes-and-the-server-selector) owns the rules.
+the new one. The [document internals page](ProviderDocumentsInternals.md#schemes-and-the-server-selector) owns
+the rules.
 
 A host that creates, renames, or deletes a file wraps the operation in the `RunFileOperationAsync` extension
 of `IFileOperationTarget`. That call asks the server for its edit, applies the edit through the host, runs the
@@ -145,8 +146,9 @@ the edit that the call returns. It calls `SaveDocument` after the write, so a se
 
 An editor host that keeps its documents in a `DocumentViewCoordinator` hands the provider to a
 `DocumentSynchronizer`. The synchronizer opens each document once, however many views show it, and it reports
-each commit as a save. The [mirroring documents to a language server](DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server)
-section describes it. The synchronizer sends no will-save, so that host calls `WillSaveDocumentAsync` itself before it writes the file.
+each commit as a save. The [mirroring documents to a language
+server](DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server) section describes it. The
+synchronizer sends no will-save, so that host calls `WillSaveDocumentAsync` itself before it writes the file.
 
 ## Several servers on one document
 
