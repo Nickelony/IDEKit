@@ -8,9 +8,9 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <remarks>
 /// <para>
 /// The writer replaces the images of one group icon, which is the first group
-/// of the file unless <see cref="ExecutableIconWriteOptions.GroupId"/> names another, and keeps every other resource,
-/// such as the manifest and the version. It leaves the virtual address of every other section
-/// as it is, so the executable runs as before. The new resource section stays where it was when it still fits
+/// of the file unless <see cref="ExecutableIconWriteOptions.GroupId"/> names another, and keeps the other resources,
+/// such as the manifest and the version. It keeps the virtual address of every other section,
+/// so the executable runs as before. The new resource section stays where it was when it still fits
 /// before the next section; otherwise, it moves behind the last section and leaves its old range as an empty
 /// section named <c>.gap</c>, because the loader maps sections without a gap. An executable with no resource section
 /// is refused with a <see cref="NotSupportedException"/>.

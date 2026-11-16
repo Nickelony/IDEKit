@@ -5,17 +5,16 @@ namespace Nickelony.Toolkit.NativeIcons.Host;
 /// <summary>Looks up the icon of a file from its MIME type and the icon theme of the desktop.</summary>
 /// <remarks>
 /// <para>
-/// The lookup finds the MIME type of the path, lists the icon names for the type,
-/// and tries each name in turn: first the theme the desktop is set to, then its parents and <c>hicolor</c>,
-/// and finally the loose files of the pixmaps folder. Each theme tries a PNG file and, when the request allows,
-/// an SVG file in every size folder before the lookup moves on to the next theme, so a theme
-/// that holds only SVG files wins over a parent that holds a PNG file. The image has the size of the nearest folder
-/// of the theme, which can differ from the size asked for. A PNG that has more pixels than a square of 1024 pixels
+/// The lookup tries each icon name of the type in the theme the desktop is set to, its parents and <c>hicolor</c>,
+/// and then the loose files of the pixmaps folder. The image has the size of the nearest
+/// folder of the theme, which can differ from the size asked for. A PNG with more pixels than a square of 1024 pixels
 /// or of the size asked for, whichever is larger, counts as damaged and is skipped.
 /// </para>
 /// <para>
-/// The platform reads the setting of the icon theme when it first needs it and keeps the name, so a host that follows
-/// a change of theme at run time creates a new service.
+/// The platform reads the icon theme setting when it first
+/// needs it and keeps the name, so a host that follows a theme change at run time creates a new service. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md#the-icon-of-any-file">shell integration guide</see>
+/// describes the lookup order.
 /// </para>
 /// </remarks>
 internal sealed class LinuxFileIconPlatform : IFileIconPlatform

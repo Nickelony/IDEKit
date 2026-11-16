@@ -6,20 +6,16 @@ namespace Nickelony.Toolkit.NativeIcons.Host;
 /// <summary>Looks up the icon of a file in the system image lists of the Windows shell.</summary>
 /// <remarks>
 /// <para>
-/// The lookup finds the index of the icon of the path, opens the system image list of the size,
-/// and asks it for the icon without the overlays. When that icon carries no alpha channel, it asks again for the icon
-/// with its mask. The jumbo list belongs to Windows Vista and later, and the extra large list stands
-/// in where it is missing.
+/// The lookup asks the shell for the index of the icon and opens the system image list of the size, without overlays.
+/// An icon with no alpha channel takes its transparency from its mask. The jumbo list belongs to Windows
+/// Vista and later, and the extra large list stands in where it is missing.
 /// </para>
 /// <para>
-/// The size of the image is the size the list holds, which is the nominal edge of the shell size scaled by the display
-/// settings of the machine, and a file with no large icon gets a smaller one.
-/// </para>
-/// <para>
-/// The jumbo list always holds the full edge. For a file whose icon has no image that large,
-/// the shell draws the extra large image into the top-left corner of an empty canvas. The lookup cuts that corner
-/// out when nothing else is visible, so the jumbo result has the size of the extra large one and the widths of the two
-/// tell that the file has no larger icon.
+/// The image has the size the list holds, which is the nominal edge of the shell
+/// size scaled by the display settings, and a file with no large icon gets a smaller one. A jumbo image that the shell
+/// drew from the extra large one is cut to that size, so equal widths show that the file has no larger icon. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md#the-icon-of-any-file">shell integration guide</see>
+/// describes the cut.
 /// </para>
 /// </remarks>
 [SupportedOSPlatform("windows")]

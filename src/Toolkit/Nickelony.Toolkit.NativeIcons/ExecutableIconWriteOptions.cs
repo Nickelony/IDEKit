@@ -7,31 +7,30 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// A Windows executable names each icon image by a number, and each group icon by a number or by a name
-/// such as <c>MAINICON</c>, which Delphi, Lazarus, Visual Basic 6 and MFC builds use.
+/// The shell shows the first group icon of the file: a named one, such as <c>MAINICON</c>,
+/// if the file has any, otherwise the one with the lowest number. A group with a lower id than the others becomes
+/// the application icon.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The shell shows the first group icon of the file:
-/// a named one if the file has any, and otherwise the one with the lowest number. So a group written under a lower id
-/// than the existing ones becomes the application icon.
+/// The default keeps the group and the ids of the file's first icon, or uses the id 1 in a file with no icon.
 /// </description>
 /// </item>
 /// <item>
-/// <description>
-/// A group that already has the chosen id is replaced together with its images, and the other groups stay.
-/// </description>
+/// <description>A group with the chosen id is replaced with its images, and the other groups stay.</description>
 /// </item>
 /// <item>
 /// <description>
-/// The default keeps the group and the ids of the file's own first icon, or uses the id 1 in a file that has none.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// A new numbered group cannot sort before a named one. So in a file whose first group is named,
+/// A new numbered group cannot sort before a named one, so in a file whose first group is named,
 /// a <see cref="GroupId"/> that no group has replaces the named group and keeps its name.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md#windows-executable-and-ico-file">shell integration guide</see>
+/// covers the ids.
 /// </description>
 /// </item>
 /// </list>

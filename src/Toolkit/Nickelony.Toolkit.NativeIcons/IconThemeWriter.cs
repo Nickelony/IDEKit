@@ -5,13 +5,13 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <para>
 /// The writer scales the source to each size of <see cref="IconThemeOptions.Sizes"/> and writes
 /// <c>{root}/share/icons/{theme}/{N}x{N}/{context}/{name}.png</c> for each, and <c>scalable/{context}/{name}.svg</c>
-/// when the options carry an SVG. The root is the folder that a Linux installation calls its prefix: a staging folder
-/// for an AppImage, a Debian package or a Flatpak, or <c>~/.local</c> for the current user. The folder is created
-/// when it does not exist, and a file that is already there is replaced.
+/// when the options carry an SVG. The root is the prefix of a Linux installation, such as a staging folder
+/// for an AppImage, a Debian package or a Flatpak, or <c>~/.local</c> for the current user. It creates missing folders
+/// and replaces a file already there.
 /// </para>
 /// <para>
-/// A desktop entry names the icon without its folder and extension, and the theme lookup
-/// finds the size it needs. Pass the same name as <c>FileAssociationRequest.IconName</c> to write it as the <c>Icon</c>
+/// A desktop entry names the icon without its folder and extension, and the theme
+/// lookup finds the size. Pass the same name as <c>FileAssociationRequest.IconName</c> to write it as the <c>Icon</c>
 /// key of the entry. The theme folder gets no <c>index.theme</c>, so the writer is meant for <c>hicolor</c>,
 /// whose definition every system holds.
 /// </para>

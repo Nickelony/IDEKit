@@ -9,36 +9,36 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <remarks>
 /// <list type="bullet">
 /// <item>
+/// <description>The icon file is written first, so the property list never names a missing file.</description>
+/// </item>
+/// <item>
 /// <description>
-/// The writer scales the source to the sizes of <see cref="AppBundleIconOptions.Sizes"/>,
-/// writes <c>Contents/Resources/{name}.icns</c> and sets <c>CFBundleIconFile</c> in <c>Contents/Info.plist</c>
-/// to the name. It writes the icon file first, so the property list never names a file that is missing.
+/// It edits the XML text in place, which keeps the other keys, comments and line terminators.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// It edits the XML text of the property list in place, so the other keys, the comments, the indentation and the line
-/// terminators stay as they are.
+/// A binary property list, one with no dictionary at its root, and one that is not UTF-8 are not edited,
+/// and the outcome says so.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A binary property list, an <c>Info.plist</c> with no dictionary at its root, and one that is not UTF-8
-/// are not edited, and the outcome says so. A file is UTF-8 when its bytes are valid and its XML declaration,
-/// if it has one, names no other encoding.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// An <c>Info.plist</c> that names <c>CFBundleIconName</c> points at an icon of an asset catalog,
-/// which macOS prefers to the icon file. The writer does not build a catalog, so it leaves that key alone and reports
+/// A <c>CFBundleIconName</c> key wins over the file, so the writer leaves it alone and reports
 /// it in <see cref="IconTargetResult.Detail"/>.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A change to the files of a bundle invalidates its code signature. The host signs the bundle
-/// after it writes the icon, and touches the bundle so Finder shows the new icon.
+/// A change to a bundle invalidates its code signature, so the host signs the bundle after the write and touches
+/// it so that Finder shows the new icon.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md#macos-application-bundle">shell integration guide</see>
+/// shows the bundle layout.
 /// </description>
 /// </item>
 /// </list>

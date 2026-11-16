@@ -7,15 +7,15 @@ namespace Nickelony.Toolkit.NativeIcons.Host;
 /// <summary>Finds the MIME type of a file and the names of the icons that the desktop shows for the type.</summary>
 /// <remarks>
 /// <para>
-/// The type comes from the glob patterns of the shared MIME database (<c>globs2</c>), where a literal name beats
-/// a pattern and the pattern of the highest weight and then the longest length wins. A name that no pattern matches
-/// goes to <c>xdg-mime query filetype</c>, which also reads the magic numbers of the database, and then to a small look
-/// at the content: an empty file, an ELF binary, a script with a <c>#!</c> line, and text.
+/// The type comes from the glob patterns of the shared MIME database (<c>globs2</c>), where a literal
+/// name beats a pattern, and otherwise the highest weight and then the longest pattern wins. A name that no pattern
+/// matches goes to <c>xdg-mime query filetype</c>, and then to a look at the content: an empty file, an ELF binary,
+/// a script with a <c>#!</c> line, and text.
 /// </para>
 /// <para>
-/// The icon names of a type are the name from the <c>icons</c>
-/// file of the database when it has one, the type with its slash written as a dash, and the generic icon
-/// from <c>generic-icons</c> or, without one, the <c>-x-generic</c> icon of the media type.
+/// The icon names of a type are the name from the <c>icons</c> file of the database, the type with its slash
+/// written as a dash, and the generic icon from <c>generic-icons</c>, or the <c>-x-generic</c> icon of the media type
+/// when there is none.
 /// </para>
 /// </remarks>
 internal sealed class MimeTypeResolver(IReadOnlyList<string> mimeFolders, IProcessRunner runner)
