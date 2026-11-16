@@ -484,6 +484,28 @@ builds a new `FlowDocument` from the whole log text on each update and colors a 
 Done when the sample shows a channel for the host and one for each language server session, a level filter hides the lines below it, the
 follow toggle pauses on a scroll up and resumes at the end, and a channel never holds more than its bound.
 
+### WATCH-2 - Rescan when a folder event arrives under a file-name filter
+**Value 60 · M · feature · Nickelony.Toolkit.FileWatching**
+
+A folder that is renamed, moved in or moved out under a file-name filter such as `*.cs` reports nothing for the files
+below it, because the native event names the folder and the filter matches no folder. A host calls `RescanAsync` by hand,
+which the watching guide lists under its limits; Visual Studio Code rescans the folder by itself. The supervisor would
+rescan the folder when a folder event arrives that no specification matches, and dispatch the delta of the tracked
+snapshot for it.
+
+Done when a test moves a folder of matching files into and out of a watched root under a `*.cs` specification and
+the changes arrive without a call of `RescanAsync`, and the limit leaves the guide.
+
+### WATCH-3 - Notice a removed or renamed root when nothing changes below it
+**Value 35 · S · feature · Nickelony.Toolkit.FileWatching**
+
+A watcher checks that its root exists when a batch arrives, so a root that is removed or renamed while nothing changes
+below it is noticed only at the next change. A timer on the debounce interval that checks the root while the watcher is
+active would report it at once, at the cost of one directory probe for each tick.
+
+Done when a test renames the root of an idle watcher and the failure callback runs without a change, and the cost of
+the probe is stated in the guide.
+
 ### WS-70 - Send will-save from the save path of the document views
 **Value 55 · M · feature · Nickelony.CodeKit.Documents.Views**
 
@@ -744,6 +766,17 @@ bracket and Backspace through the attached editor.
 holds nothing. An overload for a handler without arguments builds the same descriptor.
 
 Done when a command with no arguments registers through the overload, runs, and records its entry in the group of the run.
+
+### FILES-1 - Match a glob and a device name in one place
+**Value 25 · M · design · Nickelony.Toolkit.FileEnumeration**
+
+Three matchers read glob syntax: `GitIgnoreFilter` has its own, `PathGlobFilter` calls `MatchesSimpleExpression`, and
+`EditorConfigGlob` builds a `Regex`. Two checks name the reserved device names: `FileNamePolicy.ReservedDeviceName`
+knows the superscript digits and `StateFileNameValidation.IsDeviceName` does not. One engine and one check would keep
+the rules from drifting.
+
+Done when one glob engine serves the three filters with their current test suites unchanged, and one device-name check
+serves the file name policy and the state file names.
 
 ### REPO-60 - Resolve the Stanza path in the benchmark child build inside a worktree
 **Value 15 · S · test · benchmarks**

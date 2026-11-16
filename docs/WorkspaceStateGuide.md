@@ -67,6 +67,10 @@ inWorkspace.TryGetFilePath("Hall/door.map", out string filePath);        // @"C:
   moved keeps its keys, and a key reads the same on every operating system.
 - **A document elsewhere is keyed by its normalized full path.** It is stored and not refused, and a relative key never
   equals it, because a relative key is not fully qualified.
+- **A full-path key comes back as it was stored, whoever wrote it.** The state file lives in the workspace, so a hostile
+  workspace can store `//server/share/x` or another path outside the root, and `TryGetFilePath` returns it as the path
+  `\\server\share\x`. A host that opens the paths of its restored state checks that each one lies below the workspace
+  root, or is a local path, before it opens the file.
 - **A key keeps the casing of the path it was made from.** Compare keys with `PathComparison` and never with `==`.
   The comparer decides whether `Hall/Door.map` and `hall/door.map` name one document.
 - **A path that cannot be keyed reports `false`.** A blank, relative, stream or device path, and the root folder itself,
