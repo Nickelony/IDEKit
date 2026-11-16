@@ -76,8 +76,10 @@ public sealed class CommandMcpToolRequest
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="id"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An approval holds for the rest of the session, so a later <see cref="RunCommandAsync"/>
-	/// of the command asks nothing. The question is the one <see cref="RunCommandAsync"/> would raise:
+	/// An allowance for the session holds for the rest of it, so a later <see cref="RunCommandAsync"/>
+	/// of the command asks nothing. An allow-once answer covers one <see cref="RunCommandAsync"/>
+	/// of this request with the same command and arguments, which asks nothing, and the next
+	/// request asks again. The question is the one <see cref="RunCommandAsync"/> would raise:
 	/// concurrent calls share it, and a refusal starts the cooldown
 	/// of <see cref="CommandMcpServerOptions.RefusalCooldown"/>.
 	/// </remarks>

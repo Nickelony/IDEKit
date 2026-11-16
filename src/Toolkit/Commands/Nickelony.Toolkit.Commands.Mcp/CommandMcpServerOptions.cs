@@ -100,9 +100,10 @@ public sealed record CommandMcpServerOptions
 	/// until it returns.
 	/// </para>
 	/// <para>
-	/// A command that is allowed for the session
-	/// stays allowed for the rest of it, so the person answers once for each command, and concurrent calls
-	/// for one command share one question and its answer. An answer of allow once is not remembered, so the next
+	/// A command
+	/// that is allowed for the session stays allowed for the rest of it, so the person answers once for each command,
+	/// and concurrent calls for one command share one question and its answer. An answer of allow
+	/// once covers only the calls with the arguments of the request and is not remembered, so the next
 	/// call asks again. A refusal is remembered only for <see cref="RefusalCooldown"/>. An unanswered question
 	/// within <see cref="ApprovalTimeout"/> and a callback that throws are not remembered at all. In each case
 	/// the agent gets <c>Refused</c> with a reason that says when a later call asks again. The

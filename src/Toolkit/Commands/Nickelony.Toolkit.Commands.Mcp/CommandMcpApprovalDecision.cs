@@ -18,7 +18,8 @@ public enum CommandMcpApprovalDecision
 	Refuse = 0,
 
 	/// <summary>
-	/// The agent may run the command for the calls that waited for this question, and the next call asks again.
+	/// The agent may run the command for the calls that waited for this question with the arguments the request shows,
+	/// and the next call asks again. A call with other arguments that waited for the question is asked for itself.
 	/// </summary>
 	AllowOnce = 1,
 

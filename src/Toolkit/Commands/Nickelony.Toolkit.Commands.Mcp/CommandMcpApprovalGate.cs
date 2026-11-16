@@ -9,7 +9,8 @@ internal enum CommandMcpApprovalOutcome
 	Allowed,
 
 	/// <summary>
-	/// The host allowed the calls that waited for the question, and the next call for the command asks again.
+	/// The host allowed the calls that waited for the question with the arguments it showed, and the next call
+	/// for the command asks again.
 	/// </summary>
 	AllowedOnce,
 
@@ -169,8 +170,42 @@ internal sealed class CommandMcpApprovalGate
 		CancellationToken cancellationToken
 	)
 	{
+		string argumentsKey = GetArgumentsKey(arguments);
+
+		while (true)
+		{
+			(CommandMcpApprovalOutcome outcome, string askedArgumentsKey) = await JoinQuestionAsync(
+					command,
+					arguments,
+					clientName,
+					progress,
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+
+			// An allow-once answer covers what the person saw. A call that joined the question with other arguments asks for itself.
+			if (outcome != CommandMcpApprovalOutcome.AllowedOnce || string.Equals(askedArgumentsKey, argumentsKey, StringComparison.Ordinal))
+				return outcome;
+		}
+	}
+
+	/// <summary>
+	/// The text that tells the arguments of two calls apart, which is empty for a call that sent none.
+	/// </summary>
+	/// <param name="arguments">The arguments of the call, or <see langword="null"/> when it sent none.</param>
+	/// <returns>The JSON text of the arguments.</returns>
+	internal static string GetArgumentsKey(JsonElement? arguments) => arguments?.GetRawText() ?? string.Empty;
+
+	private async Task<(CommandMcpApprovalOutcome Outcome, string ArgumentsKey)> JoinQuestionAsync(
+		CommandDescriptor command,
+		JsonElement? arguments,
+		string clientName,
+		IProgress<CommandProgress>? progress,
+		CancellationToken cancellationToken
+	)
+	{
 		if (GetCooldownRemaining(command.Id) > TimeSpan.Zero)
-			return CommandMcpApprovalOutcome.CoolingDown;
+			return (CommandMcpApprovalOutcome.CoolingDown, string.Empty);
 
 		QuestionState ask;
 		bool isNew = false;
@@ -179,7 +214,7 @@ internal sealed class CommandMcpApprovalGate
 		{
 			if (!_asks.TryGetValue(command.Id, out QuestionState? existing))
 			{
-				existing = new QuestionState(CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken));
+				existing = new QuestionState(CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken), GetArgumentsKey(arguments));
 				_asks[command.Id] = existing;
 				isNew = true;
 			}
@@ -216,7 +251,7 @@ internal sealed class CommandMcpApprovalGate
 
 		try
 		{
-			return await ask.Answer.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+			return (await ask.Answer.Task.WaitAsync(cancellationToken).ConfigureAwait(false), ask.ArgumentsKey);
 		}
 		finally
 		{
@@ -362,8 +397,11 @@ internal sealed class CommandMcpApprovalGate
 		}
 	}
 
-	private sealed class QuestionState(CancellationTokenSource cancellation)
+	private sealed class QuestionState(CancellationTokenSource cancellation, string argumentsKey)
 	{
+		// The arguments of the call that raised the question, which the person saw.
+		internal string ArgumentsKey { get; } = argumentsKey;
+
 		internal CancellationTokenSource Cancellation { get; } = cancellation;
 
 		internal TaskCompletionSource<CommandMcpApprovalOutcome> Answer { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);

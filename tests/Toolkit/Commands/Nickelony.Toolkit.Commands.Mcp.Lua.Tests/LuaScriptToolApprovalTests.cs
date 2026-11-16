@@ -87,6 +87,45 @@ public sealed class LuaScriptToolApprovalTests
 	}
 
 	[TestMethod]
+	public async Task Script_ACommandAllowedOnce_IsAskedOncePerCall()
+	{
+		int asks = 0;
+
+		(CallToolResult result, _) = await RunAsync(
+			"return commands['a']() + commands['a']()",
+			[Query("a", 2)],
+
+			approve: (_, _) =>
+			{
+				asks++;
+				return Task.FromResult(CommandMcpApprovalDecision.AllowOnce);
+			}
+		);
+
+		Assert.AreEqual("4", TextOf(result));
+		Assert.AreEqual(2, asks, "each call asks once: the question grants the run that follows it");
+	}
+
+	[TestMethod]
+	public async Task Script_TheWaitOfACommandAllowedOnce_IsNotTheTimeOfTheScript()
+	{
+		(CallToolResult result, _) = await RunAsync(
+			script: "return commands['a']() + 1",
+			commands: [Query("a", 41)],
+			options: new LuaScriptToolOptions { Timeout = TimeSpan.FromMilliseconds(400.0) },
+
+			approve: async (_, token) =>
+			{
+				await Task.Delay(TimeSpan.FromMilliseconds(700.0), token);
+				return CommandMcpApprovalDecision.AllowOnce;
+			}
+		);
+
+		Assert.AreNotEqual(true, result.IsError, TextOf(result));
+		Assert.AreEqual("42", TextOf(result));
+	}
+
+	[TestMethod]
 	public async Task Script_ACommandThatIsAlreadyApproved_IsNotAskedAgain()
 	{
 		int asks = 0;

@@ -257,6 +257,9 @@ internal sealed class CommandMcpToolSet(
 
 		JsonElement argumentsObject = JsonSerializer.SerializeToElement(arguments);
 
+		// An allow-once answer covers the run that the question was for, so a tool that asks and then runs is asked once for that call.
+		var grants = new CommandMcpOneShotGrants();
+
 		var toolRequest = new CommandMcpToolRequest(
 			arguments: argumentsObject,
 			listCommands: () => [.. runner.Catalog.Descriptors.Where(IsOffered)],
@@ -274,7 +277,8 @@ internal sealed class CommandMcpToolSet(
 						clientName,
 						queriesOnly: false,
 						progress,
-						cancellationToken: token
+						cancellationToken: token,
+						grants
 					)
 					.ConfigureAwait(false);
 
@@ -282,7 +286,7 @@ internal sealed class CommandMcpToolSet(
 			},
 
 			ensureApprovedAsync: (id, commandArguments, token) =>
-				EnsureApprovedAsync(id, commandArguments, approvals, clientName, progress, cancellationToken: token)
+				EnsureApprovedAsync(id, commandArguments, approvals, clientName, progress, grants, cancellationToken: token)
 		);
 
 		CommandMcpToolResult answer = await tool.CallAsync(toolRequest, cancellationToken).ConfigureAwait(false);
@@ -325,6 +329,7 @@ internal sealed class CommandMcpToolSet(
 		CommandMcpApprovalGate approvals,
 		string clientName,
 		IProgress<CommandProgress>? progress,
+		CommandMcpOneShotGrants grants,
 		CancellationToken cancellationToken
 	)
 	{
@@ -337,7 +342,7 @@ internal sealed class CommandMcpToolSet(
 		if (!approvals.IsEnabled)
 			return null;
 
-		CallToolResult? refusal = await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken)
+		CallToolResult? refusal = await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken, grants)
 			.ConfigureAwait(false);
 
 		return refusal is null ? null : ToToolResult(refusal);
@@ -537,7 +542,8 @@ internal sealed class CommandMcpToolSet(
 		string clientName,
 		bool queriesOnly,
 		IProgress<CommandProgress>? progress,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken,
+		CommandMcpOneShotGrants? grants = null
 	)
 	{
 		if (
@@ -566,8 +572,10 @@ internal sealed class CommandMcpToolSet(
 		var request = new CommandRunRequest(descriptor.Id, commandArguments);
 
 		// The person is asked before the turn of the actions, so a question nobody answers holds no other agent's action back.
+		// A run that the person allowed once, through the question of the same tool request, needs no second question.
 		if (
 			approvals.IsEnabled
+			&& grants?.TryConsume(descriptor.Id, commandArguments) != true
 			&& await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false) is { } refusal
 		)
 		{
@@ -653,7 +661,8 @@ internal sealed class CommandMcpToolSet(
 		CommandMcpApprovalGate approvals,
 		string clientName,
 		IProgress<CommandProgress>? progress,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken,
+		CommandMcpOneShotGrants? grants = null
 	)
 	{
 		CommandMcpApprovalOutcome outcome;
@@ -674,7 +683,10 @@ internal sealed class CommandMcpToolSet(
 		switch (outcome)
 		{
 			case CommandMcpApprovalOutcome.Allowed:
+				return null;
+
 			case CommandMcpApprovalOutcome.AllowedOnce:
+				grants?.Add(id, commandArguments);
 				return null;
 
 			case CommandMcpApprovalOutcome.Denied:

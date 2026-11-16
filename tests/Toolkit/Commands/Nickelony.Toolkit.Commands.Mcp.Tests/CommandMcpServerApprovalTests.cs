@@ -246,6 +246,59 @@ public sealed class CommandMcpServerApprovalTests
 	}
 
 	[TestMethod]
+	public async Task RunCommand_ConcurrentCallsWithEqualArguments_ShareAnAllowOnceQuestion()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new RecordingApprovalCallback { HoldEach = true };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		Task<CallToolResult> first = client.CallAsync("run_command", Rotate);
+		await TestPolling.UntilAsync(() => probe.Asks.Count == 1, s_timeout);
+
+		Task<CallToolResult> second = client.CallAsync("run_command", Rotate);
+		await Task.Delay(300);
+
+		probe.AnswerNext(CommandMcpApprovalDecision.AllowOnce);
+
+		Assert.AreNotEqual(true, (await first.WaitAsync(s_timeout)).IsError);
+		Assert.AreNotEqual(true, (await second.WaitAsync(s_timeout)).IsError);
+		Assert.HasCount(1, probe.Asks);
+		Assert.AreEqual(2, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_ACallWithOtherArgumentsThatJoinedAnAllowOnceQuestion_IsAskedForItself()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new RecordingApprovalCallback { HoldEach = true };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options());
+		McpClient client = await host.ConnectAsync();
+
+		Task<CallToolResult> first = client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
+		await TestPolling.UntilAsync(() => probe.Asks.Count == 1, s_timeout);
+
+		Task<CallToolResult> second = client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":2}}""");
+		await Task.Delay(300);
+
+		probe.AnswerNext(CommandMcpApprovalDecision.AllowOnce);
+
+		Assert.AreNotEqual(true, (await first.WaitAsync(s_timeout)).IsError);
+		await TestPolling.UntilAsync(() => probe.Asks.Count == 2, s_timeout);
+
+		Assert.IsFalse(second.IsCompleted, "the person saw the arguments of the first call only");
+		Assert.AreEqual(1, commands.RotateRuns);
+		Assert.AreEqual(2, probe.Asks[1].Arguments!.Value.GetProperty("quarterTurns").GetInt32());
+
+		probe.AnswerNext(CommandMcpApprovalDecision.AllowOnce);
+
+		Assert.AreNotEqual(true, (await second.WaitAsync(s_timeout)).IsError);
+		Assert.AreEqual(2, commands.RotateRuns);
+	}
+
+	[TestMethod]
 	public async Task RunCommand_ConcurrentCallsForOneCommand_ShareARefusal()
 	{
 		var commands = new RecordingMcpCommands();

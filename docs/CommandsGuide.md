@@ -968,9 +968,12 @@ The policy is fixed, so an agent can expect it:
   any question, so the person never sees them. An allowance covers a command whichever of the two tools runs it.
 - **A command is asked once for each session.** An `AllowForSession` holds until the agent disconnects and covers every
   later call for that command, with any arguments. Each session keeps its own allowances. An `AllowOnce` lets the calls
-  that waited for that question run and is not remembered, so the next call asks again.
+  that waited for that question run when their arguments equal those the person saw, and is not remembered, so the
+  next call asks again. A script of `run_script` is asked once for each command call, because its question grants the
+  run that follows it.
 - **Concurrent calls share a question.** A call for a command that is already being asked waits for that answer, and the
-  callback runs once. The arguments the callback sees are those of the call that raised the question.
+  callback runs once. The arguments the callback sees are those of the call that raised the question. A call with
+  other arguments that waited for an `AllowOnce` answer asks for itself, because the person did not see its arguments.
 - **A refusal holds the question back for a short time.** A `Refuse` ends the call as `Refused`, and the same command
   in the same session answers `Refused` without a question until `RefusalCooldown` has passed, so an agent that
   retries at once raises one dialog and not one for each call. The answer names the seconds that remain. Another
