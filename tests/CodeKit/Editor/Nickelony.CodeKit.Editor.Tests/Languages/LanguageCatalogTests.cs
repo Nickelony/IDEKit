@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Editor.Tests;
 [TestClass]
 public sealed partial class LanguageCatalogTests
 {
-	private static readonly LanguageDefinition s_lua = new("lua") { Extensions = [".lua"], FirstLinePattern = MyRegex() };
+	private static readonly LanguageDefinition s_lua = new("lua") { Extensions = [".lua"], FirstLinePattern = LuaShebang() };
 	private static readonly LanguageDefinition s_typeScript = new("typescript") { Extensions = [".ts"] };
 	private static readonly LanguageDefinition s_declarations = new("typescript-declarations") { Extensions = [".d.ts"] };
 	private static readonly LanguageDefinition s_makefile = new("makefile") { FileNames = ["Makefile"], Extensions = ["mk"] };
@@ -57,7 +57,7 @@ public sealed partial class LanguageCatalogTests
 	[TestMethod]
 	public void ALaterDefinition_WinsTheFirstLineToo()
 	{
-		var other = new LanguageDefinition("other") { FirstLinePattern = MyRegex1() };
+		var other = new LanguageDefinition("other") { FirstLinePattern = AnyShebang() };
 		Assert.AreEqual("other", new LanguageCatalog([s_lua, other]).FindByPath("run", "#!/usr/bin/env lua")?.Id);
 	}
 
@@ -114,8 +114,8 @@ public sealed partial class LanguageCatalogTests
 	}
 
 	[GeneratedRegex(@"^#!.*\blua\b")]
-	private static partial Regex MyRegex();
+	private static partial Regex LuaShebang();
 
 	[GeneratedRegex("^#!")]
-	private static partial Regex MyRegex1();
+	private static partial Regex AnyShebang();
 }

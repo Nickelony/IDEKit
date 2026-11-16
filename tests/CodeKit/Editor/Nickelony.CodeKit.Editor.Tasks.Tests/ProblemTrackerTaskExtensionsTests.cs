@@ -232,7 +232,7 @@ public sealed partial class ProblemTrackerTaskExtensionsTests
 		var matcher = new ProblemMatcher
 		{
 			FileRootPath = Path.GetDirectoryName(s_first),
-			Patterns = [new ProblemPattern { Regex = MyRegex() }],
+			Patterns = [new ProblemPattern { Regex = BuildDiagnostic() }],
 		};
 
 		var task = new TaskDefinition
@@ -265,5 +265,5 @@ public sealed partial class ProblemTrackerTaskExtensionsTests
 	public required TestContext TestContext { get; set; }
 
 	[GeneratedRegex(@"^(?<file>.+)\((?<line>\d+),(?<column>\d+)\): (?<severity>\w+) (?<code>\w+): (?<message>.+)$")]
-	private static partial Regex MyRegex();
+	private static partial Regex BuildDiagnostic();
 }

@@ -20,7 +20,7 @@ namespace Nickelony.Repository.Tests;
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
 {
-	private static readonly Regex s_importMapping = MyRegex();
+	private static readonly Regex s_importMapping = ImportMapping();
 
 	[TestMethod]
 	public void EveryKeyOfTheColorThemeImportIsAKeyOfTheEditorHolderWithTheColorsOfBothThemes()
@@ -110,7 +110,7 @@ public sealed partial class LooklessParityGuardTests
 		foreach (XElement element in XDocument.Load(Path.Combine(package.WpfThemes, variant + ".xaml")).Root!.Elements())
 		{
 			string? key = (string?)element.Attribute(s_xaml + "Key");
-			Match holderKey = MyRegex1().Match(key ?? string.Empty);
+			Match holderKey = ImportedKeyReference().Match(key ?? string.Empty);
 
 			if (holderKey.Success && ParseThemeColor((string?)element.Attribute("Color")) is uint color)
 				colors[holderKey.Groups["name"].Value] = color;
@@ -146,8 +146,8 @@ public sealed partial class LooklessParityGuardTests
 		@"(?:Composed|Overlay)\(\s*key:\s*""(?<key>\w+)"",\s*sources:\s*""(?<sources>[^""]+)"",\s*dark:\s*""(?<dark>#[0-9A-Fa-f]+)"",\s*light:\s*""(?<light>#[0-9A-Fa-f]+)""",
 		RegexOptions.Compiled
 	)]
-	private static partial Regex MyRegex();
+	private static partial Regex ImportMapping();
 
 	[GeneratedRegex(@"ResourceKeys\.(?<name>\w+)\}$")]
-	private static partial Regex MyRegex1();
+	private static partial Regex ImportedKeyReference();
 }

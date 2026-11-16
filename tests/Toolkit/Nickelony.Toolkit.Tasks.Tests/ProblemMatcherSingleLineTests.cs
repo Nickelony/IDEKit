@@ -34,7 +34,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 			[
 				new ProblemPattern
 				{
-					Regex = MyRegex(),
+					Regex = PositionalFields(),
 					SeverityGroup = "1",
 					LineGroup = "2",
 					ColumnGroup = "3",
@@ -62,7 +62,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 			[
 				new ProblemPattern
 				{
-					Regex = MyRegex1(),
+					Regex = WhereAndWhat(),
 					LineGroup = "where",
 					MessageGroup = "what",
 				},
@@ -85,7 +85,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 			[
 				new ProblemPattern
 				{
-					Regex = MyRegex2(),
+					Regex = LineRange(),
 				},
 			],
 		};
@@ -122,7 +122,7 @@ public sealed partial class ProblemMatcherSingleLineTests
 		var matcher = new ProblemMatcher
 		{
 			DefaultSeverity = expected == ProblemSeverity.Error ? ProblemSeverity.Information : ProblemSeverity.Error,
-			Patterns = [new ProblemPattern { Regex = MyRegex3() }],
+			Patterns = [new ProblemPattern { Regex = SeverityAndMessage() }],
 		};
 
 		ProblemMatch? problem = matcher.CreateSession().HandleLine($"{word}: text");
@@ -259,13 +259,14 @@ public sealed partial class ProblemMatcherSingleLineTests
 	public void FindProblems_NullLines_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => TestMatchers.Flat().FindProblems(null!));
 
 	[GeneratedRegex(@"^(\w+) at (\d+):(\d+) - (.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex PositionalFields();
 
 	[GeneratedRegex(@"^(?<where>\d+): (?<what>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex1();
+	private static partial Regex WhereAndWhat();
 
 	[GeneratedRegex(@"^(?<line>\d+):(?<column>\d+)-(?<endLine>\d+):(?<endColumn>\d+) (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex2();
+	private static partial Regex LineRange();
+
 	[GeneratedRegex(@"^(?<severity>[\w ]+): (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex3();
+	private static partial Regex SeverityAndMessage();
 }

@@ -22,7 +22,7 @@ internal sealed partial class EditorConfigGlob
 {
 	private static readonly TimeSpan s_matchTimeout = TimeSpan.FromSeconds(1.0);
 
-	private static readonly Regex s_range = MyRegex();
+	private static readonly Regex s_range = NumericRange();
 
 	private static readonly EditorConfigGlob s_matchesNothing = new(regex: null, ranges: []);
 
@@ -328,5 +328,5 @@ internal sealed partial class EditorConfigGlob
 	}
 
 	[GeneratedRegex(@"^([+-]?\d+)\.\.([+-]?\d+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex NumericRange();
 }

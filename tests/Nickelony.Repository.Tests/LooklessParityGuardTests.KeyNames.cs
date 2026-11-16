@@ -20,9 +20,9 @@ namespace Nickelony.Repository.Tests;
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
 {
-	private static readonly Regex s_pascalWord = MyRegex();
+	private static readonly Regex s_pascalWord = PascalWord();
 
-	private static readonly Regex s_synonymRow = MyRegex1();
+	private static readonly Regex s_synonymRow = SynonymRow();
 
 	// A word that is both a kind of the element and a state of it.
 	private static readonly string[] s_kindAndStateWords = ["Error", "Warning"];
@@ -174,15 +174,15 @@ public sealed partial class LooklessParityGuardTests
 
 		string sentence = section[(start + opening.Length)..stop];
 
-		return MyRegex2().Matches(sentence).Select(match => match.Groups["word"].Value);
+		return BacktickedWord().Matches(sentence).Select(match => match.Groups["word"].Value);
 	}
 
 	[GeneratedRegex("[A-Z][a-z0-9]*", RegexOptions.Compiled)]
-	private static partial Regex MyRegex();
+	private static partial Regex PascalWord();
 
 	[GeneratedRegex(@"^\| `(?<use>\w+)` \| `(?<never>\w+)` \|\s*$", RegexOptions.Multiline | RegexOptions.Compiled)]
-	private static partial Regex MyRegex1();
+	private static partial Regex SynonymRow();
 
 	[GeneratedRegex(@"`(?<word>[A-Za-z0-9]+)`")]
-	private static partial Regex MyRegex2();
+	private static partial Regex BacktickedWord();
 }

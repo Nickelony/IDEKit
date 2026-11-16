@@ -61,7 +61,7 @@ public sealed partial class WordDocumentHighlightProviderTests
 	[TestMethod]
 	public async Task AWordPattern_DecidesWhatAWordIs()
 	{
-		var provider = new WordDocumentHighlightProvider(MyRegex());
+		var provider = new WordDocumentHighlightProvider(HyphenatedWord());
 
 		Assert.AreSequenceEqual(["0:my-name", "10:my-name"], await MarkedAsync("my-name + my-name", caretOffset: 4, provider));
 		Assert.AreSequenceEqual(["0:my-name", "10:my-name"], await MarkedAsync("my-name + my-name", caretOffset: 17, provider));
@@ -107,5 +107,5 @@ public sealed partial class WordDocumentHighlightProviderTests
 	}
 
 	[GeneratedRegex(@"[a-z]+(?:-[a-z]+)*")]
-	private static partial Regex MyRegex();
+	private static partial Regex HyphenatedWord();
 }

@@ -65,12 +65,12 @@ public sealed partial class FeaturePopupChromeMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
+			string text = Placeholder().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
 
 		[GeneratedRegex(@"\{[^}]+\}")]
-		private static partial Regex MyRegex();
+		private static partial Regex Placeholder();
 	}
 }

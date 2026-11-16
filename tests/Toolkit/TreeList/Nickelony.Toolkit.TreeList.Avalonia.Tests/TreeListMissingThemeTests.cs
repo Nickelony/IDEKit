@@ -74,12 +74,12 @@ public sealed partial class TreeListMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
+			string text = Placeholder().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
 
 		[System.Text.RegularExpressions.GeneratedRegex(@"\{[^}]+\}")]
-		private static partial System.Text.RegularExpressions.Regex MyRegex();
+		private static partial System.Text.RegularExpressions.Regex Placeholder();
 	}
 }

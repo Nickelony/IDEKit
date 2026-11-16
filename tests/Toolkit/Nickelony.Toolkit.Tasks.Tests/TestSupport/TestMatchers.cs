@@ -9,7 +9,7 @@ internal static partial class TestMatchers
 		return new()
 		{
 			FileRootPath = rootPath,
-			Patterns = [new ProblemPattern { Regex = MyRegex() }],
+			Patterns = [new ProblemPattern { Regex = CompilerDiagnostic() }],
 		};
 	}
 
@@ -25,12 +25,12 @@ internal static partial class TestMatchers
 
 			Patterns =
 			[
-				new ProblemPattern { Regex = MyRegex1() },
+				new ProblemPattern { Regex = FileHeading() },
 
 				new ProblemPattern
 				{
 					IsLoop = true,
-					Regex = MyRegex2(),
+					Regex = LintFinding(),
 				},
 			],
 		};
@@ -43,7 +43,7 @@ internal static partial class TestMatchers
 		{
 			Background = new BackgroundPatternPair
 			{
-				Begin = MyRegex3(),
+				Begin = WatchStart(),
 				End = new Regex(@"^\[watch\] end", RegexOptions.CultureInvariant),
 				ActiveOnStart = activeOnStart,
 			},
@@ -61,13 +61,14 @@ internal static partial class TestMatchers
 	}
 
 	[GeneratedRegex(@"^(?<file>[^(]+)\((?<line>\d+),(?<column>\d+)\): (?<severity>\w+) (?<code>\w+): (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex CompilerDiagnostic();
 
 	[GeneratedRegex(@"^(?<file>\S.*)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex1();
+	private static partial Regex FileHeading();
 
 	[GeneratedRegex(@"^\s+(?<line>\d+):(?<column>\d+)\s+(?<severity>\w+)\s+(?<message>.+?)\s{2,}(?<code>\S+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex2();
+	private static partial Regex LintFinding();
+
 	[GeneratedRegex(@"^\[watch\] start", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex3();
+	private static partial Regex WatchStart();
 }

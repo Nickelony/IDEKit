@@ -134,8 +134,8 @@ public sealed partial class StructuralFoldingRangeProviderTests
 		var options = new StructuralFoldingOptions
 		{
 			ByIndentation = false,
-			MarkerStart = MyRegex(),
-			MarkerEnd = MyRegex1(),
+			MarkerStart = LuaRegionStart(),
+			MarkerEnd = LuaRegionEnd(),
 		};
 
 		var provider = new StructuralFoldingRangeProvider(options);
@@ -154,8 +154,8 @@ public sealed partial class StructuralFoldingRangeProviderTests
 		var options = new StructuralFoldingOptions
 		{
 			ByIndentation = false,
-			MarkerStart = MyRegex2(),
-			MarkerEnd = MyRegex3(),
+			MarkerStart = RegionStart(),
+			MarkerEnd = RegionEnd(),
 		};
 
 		Assert.AreSequenceEqual([(0, 5), (1, 3)], await FoldsAsync(text, options));
@@ -167,8 +167,8 @@ public sealed partial class StructuralFoldingRangeProviderTests
 		var options = new StructuralFoldingOptions
 		{
 			ByIndentation = false,
-			MarkerStart = MyRegex2(),
-			MarkerEnd = MyRegex3(),
+			MarkerStart = RegionStart(),
+			MarkerEnd = RegionEnd(),
 		};
 
 		Assert.IsEmpty(await FoldsAsync("#endregion\nx\n", options));
@@ -179,7 +179,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 	public async Task AMarkerOptionWithNoEndPattern_FoldsNoRegion()
 	{
 		Assert.IsEmpty(
-			await FoldsAsync("#region\nx\n#endregion\n", new StructuralFoldingOptions { ByIndentation = false, MarkerStart = MyRegex4() })
+			await FoldsAsync("#region\nx\n#endregion\n", new StructuralFoldingOptions { ByIndentation = false, MarkerStart = PreprocessorRegionStart() })
 		);
 	}
 
@@ -190,8 +190,8 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 		var options = new StructuralFoldingOptions
 		{
-			MarkerStart = MyRegex4(),
-			MarkerEnd = MyRegex5(),
+			MarkerStart = PreprocessorRegionStart(),
+			MarkerEnd = PreprocessorRegionEnd(),
 			BracketPairs = BracketOperations.StandardPairs,
 		};
 
@@ -274,20 +274,20 @@ public sealed partial class StructuralFoldingRangeProviderTests
 	}
 
 	[GeneratedRegex(@"^--\s*region\b")]
-	private static partial Regex MyRegex();
+	private static partial Regex LuaRegionStart();
 
 	[GeneratedRegex(@"^--\s*endregion\b")]
-	private static partial Regex MyRegex1();
+	private static partial Regex LuaRegionEnd();
 
 	[GeneratedRegex(@"^#region")]
-	private static partial Regex MyRegex2();
+	private static partial Regex RegionStart();
 
 	[GeneratedRegex(@"^#endregion")]
-	private static partial Regex MyRegex3();
+	private static partial Regex RegionEnd();
 
 	[GeneratedRegex("^#region")]
-	private static partial Regex MyRegex4();
+	private static partial Regex PreprocessorRegionStart();
 
 	[GeneratedRegex("^#endregion")]
-	private static partial Regex MyRegex5();
+	private static partial Regex PreprocessorRegionEnd();
 }

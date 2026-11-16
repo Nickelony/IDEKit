@@ -19,9 +19,9 @@ namespace Nickelony.Repository.Tests;
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
 {
-	private static readonly Regex s_keyTableRow = MyRegex();
+	private static readonly Regex s_keyTableRow = KeyTableRow();
 
-	private static readonly Regex s_declaredKey = MyRegex1();
+	private static readonly Regex s_declaredKey = DeclaredKey();
 
 	[TestMethod]
 	public void TheThemingGuideHasARowForEveryKeyOfAListedSurface_AndNoRowForAKeyThatNoHolderDeclares()
@@ -83,8 +83,8 @@ public sealed partial class LooklessParityGuardTests
 	}
 
 	[GeneratedRegex(@"^\| `(?<surface>\w+)` \| `(?<key>\w+)` \| .+ \|\s*$", RegexOptions.Multiline | RegexOptions.Compiled)]
-	private static partial Regex MyRegex();
+	private static partial Regex KeyTableRow();
 
 	[GeneratedRegex(@"public static ResourceKey (?<key>\w+) \{ get; \}", RegexOptions.Compiled)]
-	private static partial Regex MyRegex1();
+	private static partial Regex DeclaredKey();
 }

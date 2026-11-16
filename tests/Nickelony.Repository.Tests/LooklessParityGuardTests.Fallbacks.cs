@@ -24,18 +24,18 @@ namespace Nickelony.Repository.Tests;
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
 {
-	private static readonly Regex s_fallbackSite = MyRegex();
+	private static readonly Regex s_fallbackSite = FallbackSite();
 
-	private static readonly Regex s_numberKey = MyRegex1();
+	private static readonly Regex s_numberKey = NumberKeySuffix();
 
-	private static readonly Regex s_keyArgument = MyRegex2();
+	private static readonly Regex s_keyArgument = KeyArgument();
 
 	private static readonly Regex[] s_colorForms =
 	[
-		MyRegex3(),
-		MyRegex4(),
-		MyRegex5(),
-		MyRegex6(),
+		ArgbColorConstruction(),
+		ArgbColorFromRgbCall(),
+		ColorFromArgbCall(),
+		ColorFromRgbCall(),
 	];
 
 	[TestMethod]
@@ -87,7 +87,7 @@ public sealed partial class LooklessParityGuardTests
 				string fallback = arguments[keyIndex + 1];
 				string where = $"{Path.GetFileName(file)}: {key}";
 
-				if (!MyRegex7().IsMatch(fallback))
+				if (!FallbackFieldName().IsMatch(fallback))
 				{
 					violations.Add($"{where}: the fallback '{fallback}' is no static field named s_fallback..., so the guard cannot read its color.");
 					continue;
@@ -314,25 +314,26 @@ public sealed partial class LooklessParityGuardTests
 	}
 
 	[GeneratedRegex(@"(?:new ThemeResourceSource<\w+>|new ThemePenSource|new ThemedTextRunStyle|: base)\(", RegexOptions.Compiled)]
-	private static partial Regex MyRegex();
+	private static partial Regex FallbackSite();
 
 	[GeneratedRegex(@"(Thickness|Opacity|Radius|Size)(Active)?$", RegexOptions.Compiled)]
-	private static partial Regex MyRegex1();
+	private static partial Regex NumberKeySuffix();
 
 	[GeneratedRegex(@"^\w*ResourceKeys\.(?<key>\w+)$", RegexOptions.Compiled)]
-	private static partial Regex MyRegex2();
+	private static partial Regex KeyArgument();
 
 	[GeneratedRegex(@"new ArgbColor\(\s*A:\s*(?<a>\w+),\s*R:\s*(?<r>\w+),\s*G:\s*(?<g>\w+),\s*B:\s*(?<b>\w+)\s*\)", RegexOptions.Compiled)]
-	private static partial Regex MyRegex3();
+	private static partial Regex ArgbColorConstruction();
 
 	[GeneratedRegex(@"ArgbColor\.FromRgb\(\s*(?<r>\w+),\s*(?<g>\w+),\s*(?<b>\w+)\s*\)", RegexOptions.Compiled)]
-	private static partial Regex MyRegex4();
+	private static partial Regex ArgbColorFromRgbCall();
 
 	[GeneratedRegex(@"Color\.FromArgb\(\s*a:\s*(?<a>\w+),\s*r:\s*(?<r>\w+),\s*g:\s*(?<g>\w+),\s*b:\s*(?<b>\w+)\s*\)", RegexOptions.Compiled)]
-	private static partial Regex MyRegex5();
+	private static partial Regex ColorFromArgbCall();
 
 	[GeneratedRegex(@"Color\.FromRgb\(\s*r:\s*(?<r>\w+),\s*g:\s*(?<g>\w+),\s*b:\s*(?<b>\w+)\s*\)", RegexOptions.Compiled)]
-	private static partial Regex MyRegex6();
+	private static partial Regex ColorFromRgbCall();
+
 	[GeneratedRegex(@"^s_fallback\w+$")]
-	private static partial Regex MyRegex7();
+	private static partial Regex FallbackFieldName();
 }

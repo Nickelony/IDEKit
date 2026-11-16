@@ -12,7 +12,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 		{
 			FileLocation = mode,
 			FileRootPath = rootPath,
-			Patterns = [new ProblemPattern { Regex = MyRegex() }],
+			Patterns = [new ProblemPattern { Regex = FileAndMessage() }],
 		};
 	}
 
@@ -118,7 +118,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	{
 		Assert.AreEqual(
 			ProblemFileLocationMode.Either,
-			new ProblemMatcher { Patterns = [new ProblemPattern { Regex = MyRegex1() }] }.FileLocation
+			new ProblemMatcher { Patterns = [new ProblemPattern { Regex = MessageOnly() }] }.FileLocation
 		);
 	}
 
@@ -144,8 +144,8 @@ public sealed partial class ProblemMatcherFileLocationTests
 	}
 
 	[GeneratedRegex(@"^(?<file>.+?): (?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex FileAndMessage();
 
 	[GeneratedRegex("(?<message>.+)")]
-	private static partial Regex MyRegex1();
+	private static partial Regex MessageOnly();
 }

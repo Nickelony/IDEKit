@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Tasks.Tests;
 [TestClass]
 public sealed partial class ProblemMatcherValidationTests
 {
-	private static ProblemPattern MessagePattern() => new() { Regex = MyRegex() };
+	private static ProblemPattern MessagePattern() => new() { Regex = MessageGroupInvariant() };
 
 	[TestMethod]
 	public void Patterns_Null_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ProblemMatcher { Patterns = null! });
@@ -22,7 +22,7 @@ public sealed partial class ProblemMatcherValidationTests
 	[TestMethod]
 	public void Patterns_AReferenceToAGroupTheRegexLacks_Throws()
 	{
-		var pattern = new ProblemPattern { Regex = MyRegex1(), FileGroup = "path" };
+		var pattern = new ProblemPattern { Regex = MessageGroup(), FileGroup = "path" };
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => _ = new ProblemMatcher { Patterns = [pattern] });
 
@@ -32,14 +32,14 @@ public sealed partial class ProblemMatcherValidationTests
 	[TestMethod]
 	public void Patterns_ANumberedReferenceBeyondTheGroups_Throws()
 	{
-		var pattern = new ProblemPattern { Regex = MyRegex2(), MessageGroup = "2" };
+		var pattern = new ProblemPattern { Regex = UnnamedMessage(), MessageGroup = "2" };
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new ProblemMatcher { Patterns = [pattern] });
 	}
 
 	[TestMethod]
 	public void Patterns_NoPatternHoldsTheMessage_Throws()
 	{
-		var pattern = new ProblemPattern { Regex = MyRegex3() };
+		var pattern = new ProblemPattern { Regex = LineNumber() };
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => _ = new ProblemMatcher { Patterns = [pattern] });
 
@@ -50,7 +50,7 @@ public sealed partial class ProblemMatcherValidationTests
 	public void Patterns_TheMessageInAnEarlierPattern_IsEnough()
 	{
 		var header = new ProblemPattern { Regex = new Regex("(?<message>.+):") };
-		var detail = new ProblemPattern { Regex = MyRegex3() };
+		var detail = new ProblemPattern { Regex = LineNumber() };
 
 		var matcher = new ProblemMatcher { Patterns = [header, detail] };
 
@@ -104,13 +104,14 @@ public sealed partial class ProblemMatcherValidationTests
 	}
 
 	[GeneratedRegex("(?<message>.+)", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex MessageGroupInvariant();
 
 	[GeneratedRegex("(?<message>.+)")]
-	private static partial Regex MyRegex1();
+	private static partial Regex MessageGroup();
 
 	[GeneratedRegex("(.+)")]
-	private static partial Regex MyRegex2();
+	private static partial Regex UnnamedMessage();
+
 	[GeneratedRegex("(?<line>\\d+)")]
-	private static partial Regex MyRegex3();
+	private static partial Regex LineNumber();
 }

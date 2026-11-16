@@ -9,8 +9,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 [TestClass]
 public sealed partial class RegexDocumentSymbolProviderTests
 {
-	private static readonly RegexSymbolRule s_functions = new(MyRegex(), DocumentSymbolKind.Function);
-	private static readonly RegexSymbolRule s_headings = new(MyRegex1(), DocumentSymbolKind.String);
+	private static readonly RegexSymbolRule s_functions = new(LuaFunction(), DocumentSymbolKind.Function);
+	private static readonly RegexSymbolRule s_headings = new(MarkdownHeading(), DocumentSymbolKind.String);
 
 	private static async Task<IReadOnlyList<DocumentSymbol>> SymbolsAsync(
 		string text,
@@ -92,7 +92,7 @@ public sealed partial class RegexDocumentSymbolProviderTests
 	public async Task ATabCountsAsALevel_WhenNestingByIndentation()
 	{
 		const string text = "class A\n\tdef b\n\t\tdef c\n\tdef d\n";
-		var rule = new RegexSymbolRule(MyRegex2(), DocumentSymbolKind.Method);
+		var rule = new RegexSymbolRule(ClassOrDef(), DocumentSymbolKind.Method);
 
 		IReadOnlyList<DocumentSymbol> symbols = await SymbolsAsync(text, [rule], nestByIndentation: true);
 
@@ -115,7 +115,7 @@ public sealed partial class RegexDocumentSymbolProviderTests
 	[TestMethod]
 	public async Task TwoRulesThatFindOneName_ListItOnceForTheRuleThatComesFirst()
 	{
-		var variable = new RegexSymbolRule(MyRegex3(), DocumentSymbolKind.Variable);
+		var variable = new RegexSymbolRule(FunctionName(), DocumentSymbolKind.Variable);
 
 		DocumentSymbol symbol = Assert.ContainsSingle(await SymbolsAsync("function f()\nend\n", [s_functions, variable]));
 
@@ -125,7 +125,7 @@ public sealed partial class RegexDocumentSymbolProviderTests
 	[TestMethod]
 	public async Task AMatchWithAnEmptyName_ListsNothing()
 	{
-		var rule = new RegexSymbolRule(MyRegex4(), DocumentSymbolKind.Key);
+		var rule = new RegexSymbolRule(KeyLabel(), DocumentSymbolKind.Key);
 		Assert.AreSequenceEqual(["a"], [.. (await SymbolsAsync("a:\n:\n", [rule])).Select(symbol => symbol.Name)]);
 	}
 
@@ -165,8 +165,8 @@ public sealed partial class RegexDocumentSymbolProviderTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new RegexDocumentSymbolProvider(null!));
 		Assert.ThrowsExactly<ArgumentException>(() => new RegexDocumentSymbolProvider([null!]));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new RegexSymbolRule(null!, DocumentSymbolKind.Function));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new RegexSymbolRule(MyRegex5(), null!));
-		Assert.ThrowsExactly<ArgumentException>(() => new RegexSymbolRule(MyRegex6(), DocumentSymbolKind.Function));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new RegexSymbolRule(NamedGroupX(), null!));
+		Assert.ThrowsExactly<ArgumentException>(() => new RegexSymbolRule(PlainX(), DocumentSymbolKind.Function));
 	}
 
 	[TestMethod]
@@ -188,23 +188,23 @@ public sealed partial class RegexDocumentSymbolProviderTests
 	}
 
 	[GeneratedRegex(@"^\s*(?:local\s+)?function\s+(?<name>[\w.]+)\s*\((?<detail>[^)]*)\)", RegexOptions.Multiline)]
-	private static partial Regex MyRegex();
+	private static partial Regex LuaFunction();
 
 	[GeneratedRegex(@"^(?<level>#{1,6})\s+(?<name>.+?)\s*$", RegexOptions.Multiline)]
-	private static partial Regex MyRegex1();
+	private static partial Regex MarkdownHeading();
 
 	[GeneratedRegex(@"^\s*(?:class|def)\s+(?<name>\w+)", RegexOptions.Multiline)]
-	private static partial Regex MyRegex2();
+	private static partial Regex ClassOrDef();
 
 	[GeneratedRegex(@"function\s+(?<name>\w+)")]
-	private static partial Regex MyRegex3();
+	private static partial Regex FunctionName();
 
 	[GeneratedRegex(@"^(?<name>\w*):", RegexOptions.Multiline)]
-	private static partial Regex MyRegex4();
+	private static partial Regex KeyLabel();
 
 	[GeneratedRegex("(?<name>x)")]
-	private static partial Regex MyRegex5();
+	private static partial Regex NamedGroupX();
 
 	[GeneratedRegex("x")]
-	private static partial Regex MyRegex6();
+	private static partial Regex PlainX();
 }

@@ -139,7 +139,7 @@ public sealed partial class TaskRunnerBackgroundTests
 	[TestMethod]
 	public async Task RunAsync_AMarkerLine_IsNotReadAsAProblem()
 	{
-		ProblemMatcher matcher = TestMatchers.Watching() with { Patterns = [new ProblemPattern { Regex = MyRegex() }] };
+		ProblemMatcher matcher = TestMatchers.Watching() with { Patterns = [new ProblemPattern { Regex = WholeLineMessage() }] };
 
 		(List<TaskProblemSet> published, _) = await RunAsync(["[watch] start", "one line", "[watch] end"], matcher);
 
@@ -153,8 +153,8 @@ public sealed partial class TaskRunnerBackgroundTests
 		{
 			Background = new BackgroundPatternPair
 			{
-				Begin = MyRegex1(),
-				End = MyRegex2(),
+				Begin = PassLine(),
+				End = DoneLine(),
 			},
 		};
 
@@ -184,11 +184,11 @@ public sealed partial class TaskRunnerBackgroundTests
 	public required TestContext TestContext { get; set; }
 
 	[GeneratedRegex("^(?<message>.+)$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex();
+	private static partial Regex WholeLineMessage();
 
 	[GeneratedRegex("^pass$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex1();
+	private static partial Regex PassLine();
 
 	[GeneratedRegex("^done$", RegexOptions.CultureInvariant)]
-	private static partial Regex MyRegex2();
+	private static partial Regex DoneLine();
 }

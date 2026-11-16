@@ -310,7 +310,7 @@ public sealed partial class LooklessParityGuardTests
 		{
 			string assemblyInfo = Path.Combine(package.WpfProject, "AssemblyInfo.cs");
 
-			if (!File.Exists(assemblyInfo) || !MyRegex().IsMatch(File.ReadAllText(assemblyInfo)))
+			if (!File.Exists(assemblyInfo) || !ThemeInfoOfSourceAssembly().IsMatch(File.ReadAllText(assemblyInfo)))
 			{
 				violations.Add(
 					$"{package.Name}: the assembly lacks ThemeInfo(SourceAssembly, SourceAssembly), so WPF reads neither Generic.xaml nor Classic.xaml from it."
@@ -354,13 +354,13 @@ public sealed partial class LooklessParityGuardTests
 		{
 			string text = File.ReadAllText(package.Holder!);
 
-			foreach (Match match in MyRegex1().Matches(text))
+			foreach (Match match in WpfThemeFile().Matches(text))
 			{
 				if (!File.Exists(Path.Combine(package.WpfThemes, match.Groups["file"].Value)))
 					violations.Add($"{package.Name}: the holder names the WPF theme file {match.Groups["file"].Value}, which does not exist.");
 			}
 
-			foreach (Match match in MyRegex2().Matches(text))
+			foreach (Match match in AvaloniaThemeFile().Matches(text))
 			{
 				if (!File.Exists(Path.Combine(package.AvaloniaThemes, match.Groups["file"].Value)))
 					violations.Add($"{package.Name}: the holder names the Avalonia theme file {match.Groups["file"].Value}, which does not exist.");
@@ -434,7 +434,7 @@ public sealed partial class LooklessParityGuardTests
 
 			bool wpfOnly = s_wpfOnlyPackages.Allows(name);
 
-			Match home = MyRegex3().Match(File.ReadAllText(csproj));
+			Match home = SharedHome().Match(File.ReadAllText(csproj));
 
 			// A WPF-only package keeps its key holder in the project, and any other package compiles it from a shared home.
 			string sharedHome = wpfOnly ? wpfProject : RepositoryPaths.Below("shared", home.Groups["home"].Value);
@@ -467,7 +467,7 @@ public sealed partial class LooklessParityGuardTests
 		Dictionary<string, string> keys = new(StringComparer.Ordinal);
 
 		foreach (
-			Match match in MyRegex4().Matches(text)
+			Match match in ResourceKeyDeclaration().Matches(text)
 		)
 		{
 			keys[match.Groups["key"].Value] = match.Groups["owner"].Value;
@@ -567,7 +567,7 @@ public sealed partial class LooklessParityGuardTests
 	}
 
 	// A variant key is a literal name, or the x:Static of the variant that the theming package declares.
-	private static string VariantName(string key) => key.StartsWith('{') ? MyRegex5().Match(key).Groups["name"].Value : key;
+	private static string VariantName(string key) => key.StartsWith('{') ? VariantKeyName().Match(key).Groups["name"].Value : key;
 
 	// The type that the last word of a key promises, or null when the word promises none: a Thickness, a CornerRadius, or the Double of a pen size or a cell size.
 	private static string? StructTypeOfName(string key)
@@ -638,7 +638,7 @@ public sealed partial class LooklessParityGuardTests
 				continue;
 			}
 
-			Match holderKey = MyRegex6().Match(key);
+			Match holderKey = ResourceKeysReference().Match(key);
 
 			if (holderKey.Success)
 				yield return (holderKey.Groups["name"].Value, element.Name.LocalName);
@@ -661,7 +661,7 @@ public sealed partial class LooklessParityGuardTests
 	{
 		Dictionary<string, string> constants = new(StringComparer.Ordinal);
 
-		foreach (Match match in MyRegex7().Matches(File.ReadAllText(commonFile)))
+		foreach (Match match in PartNameConstant().Matches(File.ReadAllText(commonFile)))
 			constants[match.Groups["role"].Value] = match.Groups["value"].Value;
 
 		return constants;
@@ -748,26 +748,27 @@ public sealed partial class LooklessParityGuardTests
 	}
 
 	[GeneratedRegex(@"ThemeInfo\(\s*ResourceDictionaryLocation\.SourceAssembly,\s*ResourceDictionaryLocation\.SourceAssembly\s*\)")]
-	private static partial Regex MyRegex();
+	private static partial Regex ThemeInfoOfSourceAssembly();
 
 	[GeneratedRegex(@"component/Themes/(?<file>\w+\.xaml)")]
-	private static partial Regex MyRegex1();
+	private static partial Regex WpfThemeFile();
 
 	[GeneratedRegex(@"/Themes/(?<file>\w+\.axaml)")]
-	private static partial Regex MyRegex2();
+	private static partial Regex AvaloniaThemeFile();
 
 	[GeneratedRegex(@"shared\\(?<home>[\w.]+)\\")]
-	private static partial Regex MyRegex3();
+	private static partial Regex SharedHome();
 
 	[GeneratedRegex(@"public static ResourceKey (?<key>\w+) \{ get; \} =\s*Create\(typeof\((?<owner>\w+)\), nameof\(\k<key>\)\)"
 	)]
-	private static partial Regex MyRegex4();
+	private static partial Regex ResourceKeyDeclaration();
 
 	[GeneratedRegex(@"\.(?<name>\w+)\}$")]
-	private static partial Regex MyRegex5();
+	private static partial Regex VariantKeyName();
 
 	[GeneratedRegex(@"ResourceKeys\.(?<name>\w+)\}$")]
-	private static partial Regex MyRegex6();
+	private static partial Regex ResourceKeysReference();
+
 	[GeneratedRegex(@"internal const string (?<role>\w+)PartName = ""(?<value>[^""]+)"";")]
-	private static partial Regex MyRegex7();
+	private static partial Regex PartNameConstant();
 }

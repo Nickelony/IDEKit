@@ -117,7 +117,7 @@ public sealed partial class WordCompletionProviderTests
 	[TestMethod]
 	public async Task AWordPattern_DecidesWhatAWordIs()
 	{
-		var options = new WordCompletionOptions { WordPattern = MyRegex() };
+		var options = new WordCompletionOptions { WordPattern = HyphenatedWord() };
 
 		string[] labels = await LabelsAsync("my-long-name and x1\n", options: options);
 
@@ -174,5 +174,5 @@ public sealed partial class WordCompletionProviderTests
 	}
 
 	[GeneratedRegex(@"[a-z]+(?:-[a-z]+)*")]
-	private static partial Regex MyRegex();
+	private static partial Regex HyphenatedWord();
 }
