@@ -43,7 +43,7 @@ foreach (FileSearchEdit edit in FileSearchOperations.PlanReplacement(text, query
 ## Remarks
 
 - **Open documents.** `FileSearchOptions.UnsavedText` answers with the text of an open document, so the search reads what the user sees and not the file.
-- **Skipped files.** A file larger than `MaxFileBytes`, a file with a zero byte in its first 8,000 bytes and no UTF-16 mark, and a file that no candidate encoding decodes are counted in `FilesSkipped`. A file in which a match attempt exceeds the time limit of the pattern is counted in `FilesTimedOut`, which tells a host that the pattern is too slow.
+- **Skipped files.** A file larger than `MaxFileBytes`, a file with a zero byte within the [`BinaryProbeLength`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/TextFileCodec.cs) of `TextFileCodec` and no UTF-16 mark, and a file that no candidate encoding decodes are counted in `FilesSkipped`. A file in which a match attempt exceeds the time limit of the pattern is counted in `FilesTimedOut`, which tells a host that the pattern is too slow.
 - **Progress.** `FileSearchHandle.Progress` holds the totals so far, and a host reads it whenever it shows them.
 - **Limits.** The search stops at `MaxMatches` or `MaxMatchedFiles` and sets `Truncated`; a match found before the stop stays streamed.
 - **Positions.** A line and a character are zero-based, and a character counts UTF-16 code units, which the edits of a language server use too.

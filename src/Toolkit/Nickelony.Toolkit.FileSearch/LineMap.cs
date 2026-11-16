@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.TextFiles;
+
 namespace Nickelony.Toolkit.FileSearch;
 
 /// <summary>Maps an offset of a text to a zero-based line and a character, and reads the text of a line.</summary>
@@ -14,16 +16,14 @@ internal sealed class LineMap
 	{
 		_text = text;
 
-		for (int index = 0; index < text.Length; index++)
+		int offset = 0;
+
+		while (LineTerminatorOperations.IndexOfTerminator(text.AsSpan(offset)) is var found and >= 0)
 		{
-			char character = text[index];
+			int terminator = offset + found;
 
-			if (character == '\r' && index + 1 < text.Length && text[index + 1] == '\n')
-				index++;
-			else if (character is not '\r' and not '\n')
-				continue;
-
-			_lineStarts.Add(index + 1);
+			offset = terminator + LineTerminatorOperations.GetTerminatorLength(text, terminator);
+			_lineStarts.Add(offset);
 		}
 	}
 
@@ -46,7 +46,7 @@ internal sealed class LineMap
 		int start = _lineStarts[line];
 		int end = line + 1 < _lineStarts.Count ? _lineStarts[line + 1] : _text.Length;
 
-		while (end > start && _text[end - 1] is '\r' or '\n')
+		while (end > start && LineTerminatorOperations.IsTerminator(_text[end - 1]))
 			end--;
 
 		return _text.AsSpan(start, end - start);
