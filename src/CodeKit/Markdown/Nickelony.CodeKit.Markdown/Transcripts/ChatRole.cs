@@ -3,7 +3,7 @@ namespace Nickelony.CodeKit.Markdown.Transcripts;
 /// <summary>Says who wrote a message of a chat transcript.</summary>
 public enum ChatRole
 {
-	/// <summary>The person who uses the application.</summary>
+	/// <summary>The user who uses the application.</summary>
 	User = 0,
 
 	/// <summary>The model or agent that answers; its text is Markdown and may stream.</summary>

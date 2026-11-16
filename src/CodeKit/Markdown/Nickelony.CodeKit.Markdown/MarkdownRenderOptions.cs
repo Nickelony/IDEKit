@@ -27,15 +27,14 @@ public sealed record MarkdownRenderOptions
 		StringComparer.OrdinalIgnoreCase
 	);
 
+	/// <summary>The options with every member at its default value.</summary>
 	public static MarkdownRenderOptions Default { get; } = new();
 
 	private readonly IReadOnlySet<string> _supportedHyperlinkSchemes = s_defaultSupportedHyperlinkSchemes;
 	private readonly IReadOnlyDictionary<string, string> _highlightingAliases = s_defaultHighlightingAliases;
 	private readonly string _imagePlaceholderText = MarkdownDocumentModelBuilder.DefaultImagePlaceholderText;
 
-	/// <summary>
-	/// Indicates whether content that exceeds the theme limits may scroll; defaults to <see langword="true"/>.
-	/// </summary>
+	/// <summary>Whether content that exceeds the theme limits may scroll; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
 	/// When <see langword="false"/>,
 	/// rendered content cannot scroll through any input, and vertical overflow is clipped at the theme limit. The
@@ -65,9 +64,7 @@ public sealed record MarkdownRenderOptions
 	/// </remarks>
 	public MarkdownWideContentMode WideContent { get; init; }
 
-	/// <summary>
-	/// Indicates whether the created elements route mouse-wheel input; defaults to <see langword="true"/>.
-	/// </summary>
+	/// <summary>Whether the created elements route mouse-wheel input; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
 	/// When <see langword="true"/>, a wheel over a scrollable code block moves the block before the viewer,
 	/// and a wheel the viewer cannot consume is handed to an enclosing host scroller. When <see langword="false"/>,
@@ -176,12 +173,12 @@ public sealed record MarkdownRenderOptions
 	}
 
 	/// <summary>
-	/// Additional highlighting aliases used when resolving a code-block language: keys are language
-	/// identifiers taken from a fence's info string, and values are highlighting definition names or file extensions
-	/// the editor recognizes; defaults to an empty map.
+	/// Additional highlighting aliases for the code-block language of a fence; defaults to an empty map.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// Keys are language identifiers taken from a fence's info string,
+	/// and values are highlighting definition names or file extensions that the editor recognizes.
 	/// The assigned map is copied and frozen on assignment and always compared case-insensitively, so later changes
 	/// to the assigned collection are not observed and key casing never matters. Aliases are consulted last,
 	/// only when the language resolves neither as a highlighting definition name nor as a file extension. The

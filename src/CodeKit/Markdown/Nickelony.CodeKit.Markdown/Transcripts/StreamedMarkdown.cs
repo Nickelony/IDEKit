@@ -59,7 +59,10 @@ public sealed class StreamedMarkdown
 	private StreamedMarkdownBlock? _openBlock;
 	private bool _isOpenBlockCurrent;
 
-	/// <summary>The blocks that ended, in order. A closed block never changes after it joined this list.</summary>
+	/// <summary>The blocks that ended, in order.</summary>
+	/// <remarks>
+	/// A closed block never changes after it joined this list.
+	/// </remarks>
 	public IReadOnlyList<StreamedMarkdownBlock> ClosedBlocks => _closed;
 
 	/// <summary>

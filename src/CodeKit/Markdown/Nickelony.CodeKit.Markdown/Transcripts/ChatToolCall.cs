@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
-/// <summary>A tool that the assistant asks to run, with the approval of the person and the result.</summary>
+/// <summary>A tool that the assistant asks to run, with the approval of the user and the result.</summary>
 /// <remarks>
 /// The transcript changes the state and the result, so a view reads them and listens to the transcript for the change.
 /// </remarks>

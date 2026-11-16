@@ -39,16 +39,21 @@ public sealed record MarkdownLink(Uri? OpenableUri, IReadOnlyList<MarkdownInline
 
 /// <summary>
 /// A generic inline container: an image's alt content, or any container node the narrow pipeline
-/// does not name explicitly. The emitter renders it as an unstyled inline span.
+/// does not name explicitly.
 /// </summary>
 /// <param name="Inlines">The container's content.</param>
+/// <remarks>
+/// The emitter renders it as an unstyled inline span.
+/// </remarks>
 public sealed record MarkdownSpan(IReadOnlyList<MarkdownInline> Inlines) : MarkdownInline;
 
 /// <summary>
-/// The muted italic placeholder shown for an image whose alt text is empty, so the image stays visible in the flow.
-/// The text is the image target, or a generic marker when the image has no target either.
+/// The muted italic placeholder for an image whose alt text is empty, so the image stays visible in the flow.
 /// </summary>
 /// <param name="Text">The placeholder text.</param>
+/// <remarks>
+/// The text is the image target, or a generic marker when the image has no target either.
+/// </remarks>
 public sealed record MarkdownImagePlaceholder(string Text) : MarkdownInline;
 
 /// <summary>A task-list checkbox at the start of a list item's first paragraph.</summary>

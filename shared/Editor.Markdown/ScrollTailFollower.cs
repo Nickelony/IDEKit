@@ -9,13 +9,13 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 #endif
 
 /// <summary>
-/// Decides whether a scrolled list keeps its end in view while its content grows, until the person scrolls away
+/// Decides whether a scrolled list keeps its end in view while its content grows, until the user scrolls away
 /// from the end.
 /// </summary>
 /// <remarks>
 /// The list follows its end at the start. A change of the scroll position without a change of the content height
-/// comes from the person or from the follower's own scroll, and it sets the follow state to whether the end is in view.
-/// A growth of the content while following asks for a scroll to the end, and a growth while the person has scrolled
+/// comes from the user or from the follower's own scroll, and it sets the follow state to whether the end is in view.
+/// A growth of the content while following asks for a scroll to the end, and a growth while the user has scrolled
 /// up asks for nothing.
 /// </remarks>
 internal sealed class ScrollTailFollower
@@ -44,6 +44,6 @@ internal sealed class ScrollTailFollower
 		return IsFollowing && offset + viewport < extent - EndTolerance;
 	}
 
-	/// <summary>Follows the end again, as after the person sent a message.</summary>
+	/// <summary>Follows the end again, as after the user sent a message.</summary>
 	internal void Follow() => IsFollowing = true;
 }

@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
-/// <summary>A code block of a message that the person chose an action for.</summary>
+/// <summary>A code block of a message that the user chose an action for.</summary>
 /// <param name="Message">The message that holds the block.</param>
 /// <param name="Language">
 /// The first word of the info string of the block, or <see langword="null"/> when it has none.

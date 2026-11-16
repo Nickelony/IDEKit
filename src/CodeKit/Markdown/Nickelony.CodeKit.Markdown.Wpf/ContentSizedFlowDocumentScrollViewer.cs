@@ -26,6 +26,7 @@ internal sealed class ContentSizedFlowDocumentScrollViewer : FlowDocumentScrollV
 	// The cell padding and border of a table column, plus a pixel for a glyph: a column that wraps no further stays about this wide.
 	private const double MinTableColumnWidth = 14.0;
 
+	/// <inheritdoc/>
 	protected override Size MeasureOverride(Size constraint)
 	{
 		Size full = base.MeasureOverride(constraint);

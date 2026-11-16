@@ -16,7 +16,7 @@ public sealed class ChatCodeBlockHooks
 	public Action<ChatCodeBlock>? Insert { get; init; }
 
 	/// <summary>
-	/// Proposes the code as a change for the person to review, or <see langword="null"/> to offer no such button.
+	/// Proposes the code as a change for the user to review, or <see langword="null"/> to offer no such button.
 	/// </summary>
 	public Action<ChatCodeBlock>? Propose { get; init; }
 }

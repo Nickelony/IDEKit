@@ -62,11 +62,9 @@ internal static class MarkdownScrollChaining
 		if (e.Delta == 0 || sender is not DependencyObject senderObject)
 			return;
 
-		// The handler is attached to the outer viewer and to each code-block editor. A wheel over a
-		// nested code block scrolls that block first, and the viewer takes over once the block reaches
-		// its scrolling boundary. The nested editor is scrolled here - rather than left to its own
-		// preview handler - because a hit on the border that hosts the editor does not pass through the
-		// editor's event route, while this handler runs first on every route through the viewer.
+		// The handler is on the outer viewer and each code-block editor. A wheel over a nested block scrolls that block first,
+		// and the viewer takes over at its boundary. The nested editor is scrolled here, not by its preview handler, because a hit
+		// on the hosting border skips the editor's route, while this handler runs first on every route.
 		if (
 			sender is FlowDocumentScrollViewer
 			&& FindNestedEditor(e.OriginalSource, senderObject) is EditorControl nestedEditor
@@ -153,16 +151,17 @@ internal static class MarkdownScrollChaining
 
 	private static bool ScrollEditorByWheel(EditorControl editor, int delta) => ScrollEditorByWheel(editor, delta, GetWheelStep(delta));
 
-	/// <summary>
-	/// Scrolls a code-block editor by the wheel step of the event: the operating system's lines-per-notch setting
-	/// in text lines (three by default), or one page, for each notch, and a part of that for a part of a notch.
-	/// </summary>
-	/// <param name="editor">The editor to scroll.</param>
-	/// <param name="delta">The wheel delta of the event.</param>
-	/// <param name="step">
-	/// The wheel step of the event, which the caller derives from the operating system's wheel configuration.
-	/// </param>
-	/// <returns><see langword="true"/> when the editor scrolled; otherwise, <see langword="false"/>.</returns>
+/// <summary>Scrolls a code-block editor by the wheel step of the event, in text lines or pages.</summary>
+/// <param name="editor">The editor to scroll.</param>
+/// <param name="delta">The wheel delta of the event.</param>
+/// <param name="step">
+/// The wheel step of the event, which the caller derives from the operating system's wheel configuration.
+/// </param>
+/// <returns><see langword="true"/> when the editor scrolled; otherwise, <see langword="false"/>.</returns>
+/// <remarks>
+/// Each notch scrolls the operating system's lines-per-notch setting in text lines (three by default), or one page,
+/// and a part of a notch scrolls a part of that.
+/// </remarks>
 	internal static bool ScrollEditorByWheel(EditorControl editor, int delta, WheelStep step)
 	{
 		if (step.IsDisabled)
@@ -267,22 +266,24 @@ internal static class MarkdownScrollChaining
 			return new WheelStep((double)magnitude / Mouse.MouseWheelDeltaForOneLine, linesPerNotch);
 		}
 
-		/// <summary>Indicates whether the operating system disables wheel scrolling.</summary>
+		/// <summary>Whether the operating system disables wheel scrolling.</summary>
 		/// <value><see langword="true"/> when wheel scrolling is disabled.</value>
 		internal bool IsDisabled => LinesPerNotch == 0;
 
-		/// <summary>Indicates whether the operating system is configured to page-scroll with the wheel.</summary>
+		/// <summary>Whether the operating system is configured to page-scroll with the wheel.</summary>
 		/// <value><see langword="true"/> when one notch scrolls one page.</value>
 		internal bool IsPageStep => LinesPerNotch < 0;
 	}
 
-	/// <summary>
-	/// Finds the code-block editor under a wheel event's original source: either the editor itself or the bordered
-	/// element that hosts it, whose padding and border area the viewer routes to the hosted editor.
-	/// </summary>
-	/// <param name="originalSource">The event's original source.</param>
-	/// <param name="sender">The element the preview handler is attached to.</param>
-	/// <returns>The nested editor, or <see langword="null"/> when the event is not over a code block.</returns>
+/// <summary>
+/// Finds the code-block editor under a wheel event's original source, either the editor or the bordered host element.
+/// </summary>
+/// <param name="originalSource">The event's original source.</param>
+/// <param name="sender">The element the preview handler is attached to.</param>
+/// <returns>The nested editor, or <see langword="null"/> when the event is not over a code block.</returns>
+/// <remarks>
+/// The viewer routes the padding and border area of the hosting element to the hosted editor.
+/// </remarks>
 	private static EditorControl? FindNestedEditor(object? originalSource, DependencyObject sender)
 	{
 		var current = originalSource as DependencyObject;

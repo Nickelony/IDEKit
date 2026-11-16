@@ -118,8 +118,10 @@ internal sealed partial class ChatMessageElement
 
 	// A content control has no automation peer of its own kind, so a screen reader could not reach the buttons of the message that it holds.
 #if AVALONIA
+	/// <inheritdoc/>
 	protected override AutomationPeer OnCreateAutomationPeer() => new ControlAutomationPeer(this);
 #else
+	/// <inheritdoc/>
 	protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 #endif
 

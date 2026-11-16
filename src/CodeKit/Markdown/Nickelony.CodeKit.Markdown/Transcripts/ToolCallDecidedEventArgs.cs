@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
-/// <summary>Carries the tool call that the person approved or denied.</summary>
+/// <summary>Carries the tool call that the user approved or denied.</summary>
 public sealed class ToolCallDecidedEventArgs : EventArgs
 {
 	internal ToolCallDecidedEventArgs(ChatToolCall toolCall) => ToolCall = toolCall;

@@ -3,7 +3,7 @@ using System.Text;
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
 /// <summary>
-/// One message of a chat transcript: the text of a person, a system notice, or an answer that may still stream.
+/// One message of a chat transcript: the text of the user, a system notice, or an answer that may still stream.
 /// </summary>
 /// <remarks>
 /// The transcript changes a message, so a view reads it and listens to the transcript for the change.

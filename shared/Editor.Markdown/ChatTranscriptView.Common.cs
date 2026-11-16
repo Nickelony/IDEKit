@@ -35,8 +35,8 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// when it scrolls back, so the cost of a long transcript follows the messages in view.
 /// </para>
 /// <para>
-/// The view keeps the end of the list in view while the answer grows, until the person scrolls up, and follows the end
-/// again when the person scrolls back down or sends a message. The view belongs to the thread of the elements,
+/// The view keeps the end of the list in view while the answer grows, until the user scrolls up, and follows the end
+/// again when the user scrolls back down or sends a message. The view belongs to the thread of the elements,
 /// as does the transcript it shows.
 /// </para>
 /// <para>
@@ -84,6 +84,9 @@ public sealed partial class ChatTranscriptView
 	private bool _isFlushScheduled;
 	private bool _isScrollScheduled;
 
+	/// <summary>
+	/// Creates a transcript view that shows no messages until a transcript is assigned to <see cref="Transcript"/>.
+	/// </summary>
 	public ChatTranscriptView()
 	{
 		_items.ItemsSource = _messages;
@@ -272,7 +275,7 @@ public sealed partial class ChatTranscriptView
 		_scroll.ScrollToEnd();
 	}
 
-	/// <summary>Scrolls to the start of the transcript, as the person does by dragging the scroll bar up.</summary>
+	/// <summary>Scrolls to the start of the transcript, as the user does by dragging the scroll bar up.</summary>
 	internal void ScrollUp()
 	{
 #if AVALONIA
@@ -336,7 +339,7 @@ public sealed partial class ChatTranscriptView
 		}
 		catch (ExternalException)
 		{
-			// Another process holds the clipboard, and the person can press the button again.
+			// Another process holds the clipboard, and the user can press the button again.
 		}
 #endif // AVALONIA
 	}

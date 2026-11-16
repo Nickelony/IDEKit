@@ -165,15 +165,15 @@ internal static class MarkdownScrollChaining
 		return true;
 	}
 
-	/// <summary>
-	/// Scrolls the innermost ancestor scroll viewer that can take the wheel, so a wheel the rendered content
-	/// cannot consume still reaches the host even past a nearer ancestor that cannot scroll.
-	/// </summary>
-	/// <param name="element">The element whose ancestors are searched.</param>
-	/// <param name="deltaY">The wheel delta.</param>
-	/// <returns>
-	/// <see langword="true"/> when an ancestor scroller consumed the wheel; otherwise, <see langword="false"/>.
-	/// </returns>
+/// <summary>
+/// Scrolls the innermost ancestor scroll viewer that can take the wheel, so a wheel the rendered content cannot consume
+/// still reaches the host past a nearer ancestor that cannot scroll.
+/// </summary>
+/// <param name="element">The element whose ancestors are searched.</param>
+/// <param name="deltaY">The wheel delta.</param>
+/// <returns>
+/// <see langword="true"/> when an ancestor scroller consumed the wheel; otherwise, <see langword="false"/>.
+/// </returns>
 	private static bool ForwardToHostScroller(Visual element, double deltaY)
 	{
 		Visual? ancestor = element.GetVisualParent();
@@ -203,13 +203,15 @@ internal static class MarkdownScrollChaining
 	private static bool IsLogicallyScrolling(ScrollViewer scrollViewer) =>
 		scrollViewer.Content is ILogicalScrollable { IsLogicalScrollEnabled: true };
 
-	/// <summary>
-	/// Finds the code-block editor under a wheel event's source: either the editor itself or the bordered element
-	/// that hosts it, whose padding and border area the viewer routes to the hosted editor.
-	/// </summary>
-	/// <param name="source">The event's source visual.</param>
-	/// <param name="stopAt">The viewer the search must not walk past.</param>
-	/// <returns>The nested editor, or <see langword="null"/> when the event is not over a code block.</returns>
+/// <summary>
+/// Finds the code-block editor under a wheel event's source, either the editor or the bordered element that hosts it.
+/// </summary>
+/// <param name="source">The event's source visual.</param>
+/// <param name="stopAt">The viewer the search must not walk past.</param>
+/// <returns>The nested editor, or <see langword="null"/> when the event is not over a code block.</returns>
+/// <remarks>
+/// The viewer routes the padding and border area of the hosting element to the hosted editor.
+/// </remarks>
 	private static TextEditor? FindNestedEditor(Visual? source, Visual stopAt)
 	{
 		Visual? current = source;

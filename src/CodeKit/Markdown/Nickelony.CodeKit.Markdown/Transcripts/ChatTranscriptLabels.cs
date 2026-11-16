@@ -33,7 +33,7 @@ public sealed record ChatTranscriptLabels
 	/// <summary>The labels a view uses when a host sets none.</summary>
 	public static ChatTranscriptLabels Default { get; } = new();
 
-	/// <summary>The name above a message of the person.</summary>
+	/// <summary>The name above a message of the user.</summary>
 	/// <exception cref="ArgumentException">The assigned text is blank.</exception>
 	public string User
 	{
@@ -65,7 +65,7 @@ public sealed record ChatTranscriptLabels
 		init => _streaming = Require(value, nameof(Streaming));
 	}
 
-	/// <summary>The note beside the name of an answer that the person stopped.</summary>
+	/// <summary>The note beside the name of an answer that the user stopped.</summary>
 	/// <exception cref="ArgumentException">The assigned text is blank.</exception>
 	public string Canceled
 	{

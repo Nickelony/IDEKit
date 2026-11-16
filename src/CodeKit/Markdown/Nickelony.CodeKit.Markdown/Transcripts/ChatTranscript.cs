@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Markdown.Transcripts;
 /// <remarks>
 /// <para>
 /// The host owns the conversation: it adds the messages,
-/// appends each chunk the agent streams, and answers a tool call after the person approved it. The person acts
+/// appends each chunk the agent streams, and answers a tool call after the user approved it. The user acts
 /// through a view, which calls <see cref="Approve"/>, <see cref="Deny"/> and <see cref="RequestCancel"/>
 /// and which the host hears as <see cref="ToolCallDecided"/> and <see cref="CancelRequested"/>. Every change raises
 /// <see cref="MessagesChanged"/> with the part that changed, so a view renders the part and no other.
@@ -26,12 +26,12 @@ public sealed class ChatTranscript
 	public event EventHandler<MessagesChangedEventArgs>? MessagesChanged;
 
 	/// <summary>
-	/// Raised when the person asks to stop the answer that streams, so the host cancels its stream
+	/// Raised when the user asks to stop the answer that streams, so the host cancels its stream
 	/// and then calls <see cref="Cancel"/>.
 	/// </summary>
 	public event EventHandler? CancelRequested;
 
-	/// <summary>Raised after the person approved or denied a tool call.</summary>
+	/// <summary>Raised after the user approved or denied a tool call.</summary>
 	public event EventHandler<ToolCallDecidedEventArgs>? ToolCallDecided;
 
 	/// <summary>The messages in the order they were added.</summary>
@@ -108,7 +108,7 @@ public sealed class ChatTranscript
 
 	/// <summary>Ends a streaming message that failed, so it keeps the text that arrived and shows the reason.</summary>
 	/// <param name="message">The message that streams.</param>
-	/// <param name="reason">What went wrong, in words for the person.</param>
+	/// <param name="reason">What went wrong, in words for the user.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="message"/> or <paramref name="reason"/> is <see langword="null"/>.
 	/// </exception>
@@ -123,7 +123,7 @@ public sealed class ChatTranscript
 		Finish(message, ChatMessageState.Failed, reason);
 	}
 
-	/// <summary>Ends a streaming message that the person stopped, so it keeps the text that arrived.</summary>
+	/// <summary>Ends a streaming message that the user stopped, so it keeps the text that arrived.</summary>
 	/// <param name="message">The message that streams.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
@@ -140,7 +140,7 @@ public sealed class ChatTranscript
 	/// <param name="id">The id the assistant gave the call.</param>
 	/// <param name="name">The name of the tool.</param>
 	/// <param name="arguments">The arguments of the call as the assistant wrote them.</param>
-	/// <param name="requiresApproval">Whether the person must approve the call before the host runs it.</param>
+	/// <param name="requiresApproval">Whether the user must approve the call before the host runs it.</param>
 	/// <returns>
 	/// The call, awaiting approval when <paramref name="requiresApproval"/> is <see langword="true"/>
 	/// and approved otherwise.
@@ -194,7 +194,7 @@ public sealed class ChatTranscript
 		Raise(ChatTranscriptChangeKind.ToolCallChanged, message, toolCall);
 	}
 
-	/// <summary>Records that the person approved a call that waited for it, and tells the host.</summary>
+	/// <summary>Records that the user approved a call that waited for it, and tells the host.</summary>
 	/// <param name="toolCall">The call.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="toolCall"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
@@ -206,7 +206,7 @@ public sealed class ChatTranscript
 		Decide(toolCall, ChatToolCallState.Approved);
 	}
 
-	/// <summary>Records that the person denied a call that waited for it, and tells the host.</summary>
+	/// <summary>Records that the user denied a call that waited for it, and tells the host.</summary>
 	/// <param name="toolCall">The call.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="toolCall"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">

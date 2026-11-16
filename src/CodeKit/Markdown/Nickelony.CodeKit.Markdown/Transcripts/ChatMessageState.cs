@@ -9,7 +9,7 @@ public enum ChatMessageState
 	/// <summary>The message grows by streamed chunks and is not complete.</summary>
 	Streaming = 1,
 
-	/// <summary>The person stopped the stream, so the message keeps the text that arrived.</summary>
+	/// <summary>The user stopped the stream, so the message keeps the text that arrived.</summary>
 	Canceled = 2,
 
 	/// <summary>The stream failed, so the message keeps the text that arrived and the reason.</summary>

@@ -48,7 +48,7 @@ public static class MarkdownResourceKeys
 	public static ResourceKey ChatTranscriptViewMessageBorderBrush { get; } =
 		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBorderBrush));
 
-	/// <summary>The background of the frame of a message that the person wrote.</summary>
+	/// <summary>The background of the frame of a message that the user wrote.</summary>
 	public static ResourceKey ChatTranscriptViewUserMessageBackground { get; } =
 		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewUserMessageBackground));
 
