@@ -206,7 +206,7 @@ internal sealed class SampleFindAndReplace
 			);
 		}
 
-		FileSearchFileResult[] files = [.. found.OrderBy(file => file.Path, StringComparer.Ordinal)];
+		FileSearchFileResult[] files = [.. found.OrderBy(file => file.FilePath, StringComparer.Ordinal)];
 		int matches = files.Sum(file => file.Matches.Count);
 
 		if (files.Length == 0)
@@ -226,9 +226,9 @@ internal sealed class SampleFindAndReplace
 		foreach (FileSearchFileResult file in files)
 		{
 			// The store holds the text a view published, and the plan addresses that text, so a view that holds typed text publishes it first.
-			await _documents.PublishAsync(file.Path);
+			await _documents.PublishAsync(file.FilePath);
 
-			string text = await _documents.OpenAsync(file.Path);
+			string text = await _documents.OpenAsync(file.FilePath);
 
 			IReadOnlyList<FileSearchEdit> edits = FileSearchOperations.PlanReplacement(text, query, replacement);
 
@@ -236,7 +236,7 @@ internal sealed class SampleFindAndReplace
 			{
 				documentEdits.Add(
 					new TextDocumentEdit(
-						SampleDocuments.UriOf(file.Path),
+						SampleDocuments.UriOf(file.FilePath),
 
 						[
 							.. edits.Select(edit => new TextEdit(
@@ -253,7 +253,7 @@ internal sealed class SampleFindAndReplace
 
 		// A file that was opened only to plan keeps no tracking when nothing changed it.
 		foreach (FileSearchFileResult file in files)
-			await _documents.ReleaseAsync(file.Path);
+			await _documents.ReleaseAsync(file.FilePath);
 
 		int replacements = documentEdits.Sum(documentEdit => documentEdit.TextEdits.Count);
 
@@ -362,7 +362,7 @@ internal sealed class SampleFindAndReplace
 
 		_panels.BeginSearchResults();
 
-		foreach (FileSearchFileResult file in found.OrderBy(file => file.Path, StringComparer.Ordinal))
+		foreach (FileSearchFileResult file in found.OrderBy(file => file.FilePath, StringComparer.Ordinal))
 			_panels.AddSearchFile(file);
 
 		_panels.EndSearchResults(_tabs.Panes.ReadText);

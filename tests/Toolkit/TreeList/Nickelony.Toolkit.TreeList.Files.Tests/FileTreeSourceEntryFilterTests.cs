@@ -327,7 +327,7 @@ public sealed class FileTreeSourceEntryFilterTests
 		Assert.IsTrue(row.IsDimmed);
 		Assert.AreEqual(TreeListDecoration.Dimmed, row.Describe().Decoration);
 
-		await host.Controller.ExpandAsync(row.Path);
+		await host.Controller.ExpandAsync(row.FilePath);
 		await host.WaitForRowsAsync("src/main", "App.cs", "Util.cs");
 
 		Assert.IsTrue(

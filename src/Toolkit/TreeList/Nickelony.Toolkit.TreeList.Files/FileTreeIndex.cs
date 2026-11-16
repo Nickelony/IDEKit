@@ -91,10 +91,10 @@ internal sealed class FileTreeIndex : IDisposable
 
 			_folders[folderPath] = new IndexedFolder(entries, _nesting);
 
-			HashSet<string> now = new(entries.Where(entry => entry.IsDirectory).Select(entry => entry.Path), _comparer);
+			HashSet<string> now = new(entries.Where(entry => entry.IsDirectory).Select(entry => entry.FilePath), _comparer);
 
 			foreach (
-				string gone in previous?.Entries.Where(entry => entry.IsDirectory && !now.Contains(entry.Path)).Select(entry => entry.Path) ?? []
+				string gone in previous?.Entries.Where(entry => entry.IsDirectory && !now.Contains(entry.FilePath)).Select(entry => entry.FilePath) ?? []
 			)
 			{
 				Remove(gone);
@@ -148,10 +148,10 @@ internal sealed class FileTreeIndex : IDisposable
 				int score = matcher.Score(entry.Name);
 
 				if (score > 0)
-					found.Add((score, entry.Path, current.Path, current.Folder, entry));
+					found.Add((score, entry.FilePath, current.Path, current.Folder, entry));
 
-				if (entry.IsDirectory && _folders.TryGetValue(entry.Path, out IndexedFolder? inner))
-					pending.Push((entry.Path, inner, 0));
+				if (entry.IsDirectory && _folders.TryGetValue(entry.FilePath, out IndexedFolder? inner))
+					pending.Push((entry.FilePath, inner, 0));
 			}
 		}
 
@@ -213,7 +213,7 @@ internal sealed class FileTreeIndex : IDisposable
 			foreach (FileTreeEntry entry in entries)
 			{
 				if (entry.IsDirectory)
-					pending.Push(entry.Path);
+					pending.Push(entry.FilePath);
 			}
 		}
 	}

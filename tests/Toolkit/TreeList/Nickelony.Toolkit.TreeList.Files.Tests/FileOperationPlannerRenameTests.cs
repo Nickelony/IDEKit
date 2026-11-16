@@ -17,7 +17,7 @@ public sealed class FileOperationPlannerRenameTests
 		Assert.HasCount(1, plan.Steps);
 		Assert.AreEqual(FileOperationKind.Move, plan.Steps[0].Kind);
 		Assert.AreEqual(file, plan.Steps[0].SourcePath);
-		Assert.AreEqual(_tree.PathOf("src/b.txt"), plan.Steps[0].Path);
+		Assert.AreEqual(_tree.PathOf("src/b.txt"), plan.Steps[0].FilePath);
 
 		Assert.AreSequenceEqual([_tree.PathOf("src/b.txt")], [.. plan.ResultPaths]);
 	}
@@ -51,8 +51,8 @@ public sealed class FileOperationPlannerRenameTests
 		FileOperationPlan plan = CreatePlanner().PlanRename(file, "A.txt");
 
 		Assert.HasCount(2, plan.Steps);
-		Assert.AreEqual(plan.Steps[0].Path, plan.Steps[1].SourcePath);
-		Assert.AreEqual(_tree.PathOf("A.txt"), plan.Steps[1].Path);
+		Assert.AreEqual(plan.Steps[0].FilePath, plan.Steps[1].SourcePath);
+		Assert.AreEqual(_tree.PathOf("A.txt"), plan.Steps[1].FilePath);
 	}
 
 	[TestMethod]
@@ -94,7 +94,7 @@ public sealed class FileOperationPlannerRenameTests
 		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse(plan.Label, plan.Steps);
 
 		Assert.IsNotNull(inverse);
-		Assert.AreEqual(file, inverse.Steps[0].Path);
+		Assert.AreEqual(file, inverse.Steps[0].FilePath);
 		Assert.AreEqual(_tree.PathOf("b.txt"), inverse.Steps[0].SourcePath);
 	}
 

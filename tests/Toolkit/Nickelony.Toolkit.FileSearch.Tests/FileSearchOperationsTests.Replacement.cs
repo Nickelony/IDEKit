@@ -153,11 +153,11 @@ public sealed partial class FileSearchOperationsTests
 		string[] replaced =
 		[
 			.. run.Files.Select(file =>
-				Apply(File.ReadAllText(file.Path), FileSearchOperations.PlanReplacement(File.ReadAllText(file.Path), query, "sum"))
+				Apply(File.ReadAllText(file.FilePath), FileSearchOperations.PlanReplacement(File.ReadAllText(file.FilePath), query, "sum"))
 			),
 		];
 
-		Assert.AreSequenceEqual([first, second], [.. run.Files.Select(file => file.Path)]);
+		Assert.AreSequenceEqual([first, second], [.. run.Files.Select(file => file.FilePath)]);
 		Assert.AreSequenceEqual(["sum = 1;\nreturn sum;", "print(sum)"], replaced);
 	}
 

@@ -84,14 +84,14 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 		{
 			if (step.Kind == FileOperationKind.Delete)
 			{
-				if (!Exists(step.Path))
-					return UndoReadiness.Obsolete($"\"{Path.GetFileName(step.Path)}\" is gone.");
+				if (!Exists(step.FilePath))
+					return UndoReadiness.Obsolete($"\"{Path.GetFileName(step.FilePath)}\" is gone.");
 
-				if (step.OnlyIfEmpty is false && GetCopyProblem(step.Path) is { } problem)
+				if (step.OnlyIfEmpty is false && GetCopyProblem(step.FilePath) is { } problem)
 					return problem;
 
-				_ = made.Remove(step.Path);
-				_ = removed.Add(step.Path);
+				_ = made.Remove(step.FilePath);
+				_ = removed.Add(step.FilePath);
 
 				continue;
 			}
@@ -101,8 +101,8 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 				if (GetRestoreProblem(step, Exists) is { } restoreProblem)
 					return restoreProblem;
 
-				_ = removed.Remove(step.Path);
-				_ = made.Add(step.Path);
+				_ = removed.Remove(step.FilePath);
+				_ = made.Add(step.FilePath);
 
 				continue;
 			}
@@ -113,13 +113,13 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 			if (!Exists(source))
 				return UndoReadiness.Obsolete($"\"{Path.GetFileName(source)}\" is gone.");
 
-			if (!_pathComparer.Equals(source, step.Path) && Exists(step.Path))
-				return UndoReadiness.Blocked($"\"{Path.GetFileName(step.Path)}\" already exists.");
+			if (!_pathComparer.Equals(source, step.FilePath) && Exists(step.FilePath))
+				return UndoReadiness.Blocked($"\"{Path.GetFileName(step.FilePath)}\" already exists.");
 
 			_ = made.Remove(source);
 			_ = removed.Add(source);
-			_ = removed.Remove(step.Path);
-			_ = made.Add(step.Path);
+			_ = removed.Remove(step.FilePath);
+			_ = made.Add(step.FilePath);
 		}
 
 		return UndoReadiness.Ready;
@@ -137,15 +137,15 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	// A restore needs the item in the trash, a free path, and the folder above the path.
 	private UndoReadiness? GetRestoreProblem(FileOperationStep step, Func<string, bool> exists)
 	{
-		string name = Path.GetFileName(step.Path);
+		string name = Path.GetFileName(step.FilePath);
 
 		if (_trash is null || step.TrashToken is not { } token || !_trash.CanRestore(token))
 			return UndoReadiness.Obsolete($"\"{name}\" is gone from the trash.");
 
-		if (exists(step.Path))
+		if (exists(step.FilePath))
 			return UndoReadiness.Blocked($"\"{name}\" already exists.");
 
-		return Path.GetDirectoryName(step.Path) is { } parent && !exists(parent)
+		return Path.GetDirectoryName(step.FilePath) is { } parent && !exists(parent)
 			? UndoReadiness.Blocked($"The folder \"{Path.GetFileName(parent)}\" is gone.")
 			: null;
 	}

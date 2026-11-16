@@ -59,7 +59,7 @@ internal sealed class FileOperationRunner
 
 		foreach (FileOperationStep step in completed)
 		{
-			AddParent(folders, step.Path);
+			AddParent(folders, step.FilePath);
 
 			if (step.SourcePath is not null)
 				AddParent(folders, step.SourcePath);
@@ -227,30 +227,30 @@ internal sealed class FileOperationRunner
 		switch (step.Kind)
 		{
 			case FileOperationKind.CreateFolder:
-				_fileSystem.CreateDirectory(step.Path);
+				_fileSystem.CreateDirectory(step.FilePath);
 				break;
 
 			case FileOperationKind.CreateFile:
-				_fileSystem.CreateFile(step.Path);
+				_fileSystem.CreateFile(step.FilePath);
 				break;
 
 			case FileOperationKind.Move:
-				_fileSystem.Move(step.SourcePath ?? throw new InvalidOperationException("A move names its source."), step.Path, step.Overwrite);
+				_fileSystem.Move(step.SourcePath ?? throw new InvalidOperationException("A move names its source."), step.FilePath, step.Overwrite);
 				break;
 
 			case FileOperationKind.Copy:
-				_fileSystem.Copy(step.SourcePath ?? throw new InvalidOperationException("A copy names its source."), step.Path, step.Overwrite);
+				_fileSystem.Copy(step.SourcePath ?? throw new InvalidOperationException("A copy names its source."), step.FilePath, step.Overwrite);
 				break;
 
 			case FileOperationKind.Restore:
-				GetTrash().Restore(step.TrashToken ?? throw new InvalidOperationException("A restore names its token."), step.Path);
+				GetTrash().Restore(step.TrashToken ?? throw new InvalidOperationException("A restore names its token."), step.FilePath);
 				break;
 
 			default:
 				if (step.ToTrash)
-					return step with { TrashToken = GetTrash().MoveToTrash(step.Path) };
+					return step with { TrashToken = GetTrash().MoveToTrash(step.FilePath) };
 
-				_fileSystem.Delete(step.Path, step.OnlyIfEmpty);
+				_fileSystem.Delete(step.FilePath, step.OnlyIfEmpty);
 				break;
 		}
 

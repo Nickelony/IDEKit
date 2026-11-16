@@ -143,7 +143,7 @@ public sealed class FileTreeSource
 	public string GetKey(FileTreeItem item)
 	{
 		ArgumentNullException.ThrowIfNull(item);
-		return item.Path;
+		return item.FilePath;
 	}
 
 	/// <inheritdoc/>
@@ -198,10 +198,10 @@ public sealed class FileTreeSource
 			return new ValueTask<IReadOnlyList<FileTreeItem>>(item.NestedItems);
 
 		lock (_syncRoot)
-			_ = _listedFolders.Add(item.Path);
+			_ = _listedFolders.Add(item.FilePath);
 
 		return new ValueTask<IReadOnlyList<FileTreeItem>>(
-			Task.Run<IReadOnlyList<FileTreeItem>>(() => Map(ReadVisibleOrEmpty(item.Path, item.IsDimmed)), cancellationToken)
+			Task.Run<IReadOnlyList<FileTreeItem>>(() => Map(ReadVisibleOrEmpty(item.FilePath, item.IsDimmed)), cancellationToken)
 		);
 	}
 
@@ -451,7 +451,7 @@ public sealed class FileTreeSource
 			foreach (FileOperationStep step in e.Steps)
 			{
 				if (step is { Kind: FileOperationKind.Move, SourcePath: { } source })
-					RaiseMoved(source, step.Path);
+					RaiseMoved(source, step.FilePath);
 			}
 
 			NotifyFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
@@ -656,7 +656,7 @@ public sealed class FileTreeSource
 	private bool HoldsOnly(string folderPath, string childFolderPath)
 	{
 		return ReadVisibleOrNothing(folderPath, isDimmed: false) is [{ Entry.IsDirectory: true } only]
-			&& KeyComparer.Equals(only.Entry.Path, childFolderPath);
+			&& KeyComparer.Equals(only.Entry.FilePath, childFolderPath);
 	}
 
 	private bool IsInRoot(string path) => LocalPath.IsDirectoryOrDescendant(path, RootFolderPath, _options.PathComparison);
@@ -724,7 +724,7 @@ public sealed class FileTreeSource
 	private FileTreeEntryVisibility Judge(FileTreeEntry entry)
 	{
 		bool isInRoot = LocalPath.TryGetRelativePathWithSlashes(
-			normalizedPath: entry.Path,
+			normalizedPath: entry.FilePath,
 			normalizedDirectory: RootFolderPath,
 			comparison: _options.PathComparison,
 			relativePath: out string relative
@@ -733,7 +733,7 @@ public sealed class FileTreeSource
 		if (isInRoot && _options.PathFilter?.Excludes(entry.Name, relative) == true)
 			return FileTreeEntryVisibility.Hidden;
 
-		if (_options.GitIgnore?.Excludes(entry.Path, entry.IsDirectory) == true)
+		if (_options.GitIgnore?.Excludes(entry.FilePath, entry.IsDirectory) == true)
 			return FileTreeEntryVisibility.Hidden;
 
 		return isInRoot && _options.EntryFilter is { } filter ? filter.GetVisibility(entry, relative) : FileTreeEntryVisibility.Shown;
@@ -763,14 +763,14 @@ public sealed class FileTreeSource
 				if (!nested.TryGetValue(parent, out List<FileTreeItem>? under))
 					nested[parent] = under = [];
 
-				under.Add(new FileTreeItem(entry.Path, entry.Name, IsDirectory: false) { IsDimmed = listed.IsDimmed });
+				under.Add(new FileTreeItem(entry.FilePath, entry.Name, IsDirectory: false) { IsDimmed = listed.IsDimmed });
 			}
 			else
 			{
 				items.Add(
 					entry.IsDirectory && _options.CompactFolders
 						? CompactFolder(listed)
-						: new FileTreeItem(entry.Path, entry.Name, entry.IsDirectory) { IsDimmed = listed.IsDimmed }
+						: new FileTreeItem(entry.FilePath, entry.Name, entry.IsDirectory) { IsDimmed = listed.IsDimmed }
 				);
 			}
 		}
@@ -797,13 +797,13 @@ public sealed class FileTreeSource
 	private FileTreeItem CompactFolder(ListedEntry start)
 	{
 		List<string> names = [start.Entry.Name];
-		List<string> paths = [start.Entry.Path];
+		List<string> paths = [start.Entry.FilePath];
 
 		ListedEntry current = start;
 
 		while (true)
 		{
-			List<ListedEntry> inner = ReadVisibleOrNothing(current.Entry.Path, current.IsDimmed);
+			List<ListedEntry> inner = ReadVisibleOrNothing(current.Entry.FilePath, current.IsDimmed);
 
 			if (inner is not [{ Entry.IsDirectory: true } only])
 				break;
@@ -811,12 +811,12 @@ public sealed class FileTreeSource
 			current = only;
 
 			names.Add(only.Entry.Name);
-			paths.Add(only.Entry.Path);
+			paths.Add(only.Entry.FilePath);
 		}
 
 		return names.Count == 1
-			? new FileTreeItem(start.Entry.Path, start.Entry.Name, IsDirectory: true) { IsDimmed = start.IsDimmed }
-			: new FileTreeItem(current.Entry.Path, current.Entry.Name, IsDirectory: true)
+			? new FileTreeItem(start.Entry.FilePath, start.Entry.Name, IsDirectory: true) { IsDimmed = start.IsDimmed }
+			: new FileTreeItem(current.Entry.FilePath, current.Entry.Name, IsDirectory: true)
 			{
 				SegmentNames = names,
 				SegmentPaths = paths,

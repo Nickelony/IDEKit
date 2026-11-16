@@ -212,11 +212,11 @@ public sealed class FileOperationService
 			switch (step.Kind)
 			{
 				case FileOperationKind.Delete:
-					deleted.Add(step.Path);
+					deleted.Add(step.FilePath);
 					break;
 
 				case FileOperationKind.Move:
-					created.Add(step.Path);
+					created.Add(step.FilePath);
 
 					if (step.SourcePath is not null)
 						deleted.Add(step.SourcePath);
@@ -225,7 +225,7 @@ public sealed class FileOperationService
 
 				default:
 					// A copy leaves its source in place, so it expects no deletion; a restore brings the item back to its path.
-					created.Add(step.Path);
+					created.Add(step.FilePath);
 					break;
 			}
 		}

@@ -49,11 +49,11 @@ internal sealed class SampleExplorerHooks
 
 		Hooks = new DocumentFileOperationHooks
 		{
-			Created = (step, _) => new ValueTask(OpenAsync(step.Path)),
+			Created = (step, _) => new ValueTask(OpenAsync(step.FilePath)),
 			Moved = (step, _) => new ValueTask(FollowMoveAsync(step)),
-			Deleting = (step, _) => ListFiles(step.Path),
-			Deleted = (step, _) => new ValueTask(CompleteDeleteAsync(step.Path)),
-			DeleteFailed = (step, _, _) => Forget(step.Path),
+			Deleting = (step, _) => ListFiles(step.FilePath),
+			Deleted = (step, _) => new ValueTask(CompleteDeleteAsync(step.FilePath)),
+			DeleteFailed = (step, _, _) => Forget(step.FilePath),
 		};
 	}
 
@@ -78,8 +78,8 @@ internal sealed class SampleExplorerHooks
 			return;
 
 		// The places of the history follow the file or the folder, whether or not a tab shows it.
-		await _dispatcher.InvokeAsync(() => _tabs.History.FollowMove(source, step.Path)).ConfigureAwait(false);
-		await ReportMoveAsync(source, step.Path, MoveBookmarks(source, step.Path)).ConfigureAwait(false);
+		await _dispatcher.InvokeAsync(() => _tabs.History.FollowMove(source, step.FilePath)).ConfigureAwait(false);
+		await ReportMoveAsync(source, step.FilePath, MoveBookmarks(source, step.FilePath)).ConfigureAwait(false);
 	}
 
 	private async Task OpenAsync(string path)

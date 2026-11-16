@@ -156,7 +156,7 @@ public sealed class DocumentFileOperationParticipantTests
 
 		ValueTask Record(string name, FileOperationStep step)
 		{
-			calls.Add($"{name}:{step.Path}");
+			calls.Add($"{name}:{step.FilePath}");
 			return ValueTask.CompletedTask;
 		}
 

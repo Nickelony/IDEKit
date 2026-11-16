@@ -21,7 +21,7 @@ public sealed class LocalFileTreeFileSystemSyncedFolderTests
 		IReadOnlyList<FileTreeEntry> entries = LocalFileTreeFileSystem.Instance.ReadFolder(synced.Root);
 
 		Assert.IsNotEmpty(expected);
-		Assert.AreSequenceEqual(expected, entries.Select(entry => entry.Path).Order(StringComparer.Ordinal));
+		Assert.AreSequenceEqual(expected, entries.Select(entry => entry.FilePath).Order(StringComparer.Ordinal));
 	}
 
 	[TestMethod]

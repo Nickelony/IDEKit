@@ -25,7 +25,7 @@ FileSearchHandle search = FileSearchOperations.StartSearch(@"C:\Projects\Tomb", 
 await foreach (FileSearchFileResult file in search.Files)
 {
     foreach (FileSearchMatch match in file.Matches)
-        Console.WriteLine($"{file.Path}:{match.Line + 1}:{match.Character + 1}  {match.Preview}");
+        Console.WriteLine($"{file.FilePath}:{match.Line + 1}:{match.Character + 1}  {match.Preview}");
 }
 
 FileSearchResult summary = await search.Completion;

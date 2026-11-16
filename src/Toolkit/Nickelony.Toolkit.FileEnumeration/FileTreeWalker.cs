@@ -99,7 +99,7 @@ public static class FileTreeWalker
 			{
 				if (
 					!LocalPath.TryGetRelativePathWithSlashes(
-						normalizedPath: entry.Path,
+						normalizedPath: entry.FilePath,
 						normalizedDirectory: root,
 						comparison: filter.PathComparison,
 						out string relativePath
@@ -109,16 +109,16 @@ public static class FileTreeWalker
 					continue;
 				}
 
-				if (filter.Excludes(entry.Name, relativePath) || gitIgnore?.Excludes(entry.Path, entry.IsDirectory) == true)
+				if (filter.Excludes(entry.Name, relativePath) || gitIgnore?.Excludes(entry.FilePath, entry.IsDirectory) == true)
 					continue;
 
 				if (entryFilter?.GetVisibility(entry, relativePath) is FileTreeEntryVisibility.Dimmed or FileTreeEntryVisibility.Hidden)
 					continue;
 
 				if (entry.IsDirectory)
-					folders.Push(entry.Path);
+					folders.Push(entry.FilePath);
 				else
-					yield return entry.Path;
+					yield return entry.FilePath;
 			}
 		}
 	}

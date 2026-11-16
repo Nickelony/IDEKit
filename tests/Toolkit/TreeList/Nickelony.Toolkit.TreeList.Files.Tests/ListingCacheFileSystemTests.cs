@@ -34,7 +34,7 @@ public sealed class ListingCacheFileSystemTests
 		_ = cache.ReadFolder(_tree.Root);
 		_ = _tree.AddFile("b.txt");
 
-		Assert.AreSequenceEqual([file], [.. cache.ReadFolder(_tree.Root).Select(entry => entry.Path)]);
+		Assert.AreSequenceEqual([file], [.. cache.ReadFolder(_tree.Root).Select(entry => entry.FilePath)]);
 	}
 
 	[TestMethod]

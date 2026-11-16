@@ -176,8 +176,8 @@ public sealed partial class FileSearchOperationsTests
 
 		SearchTestHost.SearchRun run = await host.SearchAsync(new FileSearchQuery("alpha"), options);
 
-		FileSearchFileResult openResult = run.Files.Single(file => file.Path == open);
-		FileSearchFileResult closedResult = run.Files.Single(file => file.Path != open);
+		FileSearchFileResult openResult = run.Files.Single(file => file.FilePath == open);
+		FileSearchFileResult closedResult = run.Files.Single(file => file.FilePath != open);
 
 		Assert.IsTrue(openResult.FromUnsavedText);
 		Assert.AreSequenceEqual([(0, 7), (1, 5)], [.. openResult.Matches.Select(match => (match.Line, match.Character))]);
@@ -465,7 +465,7 @@ public sealed partial class FileSearchOperationsTests
 		List<string> received = [];
 
 		await foreach (FileSearchFileResult file in search.Files)
-			received.Add(file.Path);
+			received.Add(file.FilePath);
 
 		FileSearchResult summary = await search.Completion;
 

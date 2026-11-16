@@ -302,7 +302,7 @@ public sealed class SolutionViewSpikeTests
 		}
 
 		public SolutionKey GetKey(SolutionItem item) =>
-			item.File is null ? new SolutionKey(ProjectId: null, item.Name) : new SolutionKey(item.ProjectId, item.File.Path);
+			item.File is null ? new SolutionKey(ProjectId: null, item.Name) : new SolutionKey(item.ProjectId, item.File.FilePath);
 
 		public IReadOnlyList<SolutionItem> GetRoots() => [.. _entries.Select(CreateItem)];
 
@@ -408,7 +408,7 @@ public sealed class SolutionViewSpikeTests
 			foreach (FileOperationStep step in e.Steps)
 			{
 				if (step is { Kind: FileOperationKind.Move, SourcePath: { } source })
-					RaiseMoved(source, step.Path);
+					RaiseMoved(source, step.FilePath);
 			}
 
 			foreach (FileTreeSource project in _projects.Values.ToArray())
@@ -476,7 +476,7 @@ public sealed class SolutionViewSpikeTests
 		public string? GetDragLabel(IReadOnlyList<object> items) => null;
 
 		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) =>
-			[.. items.OfType<SolutionItem>().Select(item => item.File?.Path).OfType<string>()];
+			[.. items.OfType<SolutionItem>().Select(item => item.File?.FilePath).OfType<string>()];
 
 		public void HandleDragCompleted(DragSession session, TransferResult result) { }
 

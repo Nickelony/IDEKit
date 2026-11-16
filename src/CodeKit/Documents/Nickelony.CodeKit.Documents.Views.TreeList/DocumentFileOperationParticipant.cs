@@ -46,7 +46,7 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 		if (operationStep.Kind != FileOperationKind.Delete)
 			return null;
 
-		if (await DescribeUnsavedAsync(operationStep.Path, cancellationToken).ConfigureAwait(false) is { } refusal)
+		if (await DescribeUnsavedAsync(operationStep.FilePath, cancellationToken).ConfigureAwait(false) is { } refusal)
 			return refusal;
 
 		if (_hooks.Deleting is { } deleting)

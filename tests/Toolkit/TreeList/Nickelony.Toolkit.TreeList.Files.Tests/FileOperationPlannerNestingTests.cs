@@ -16,7 +16,7 @@ public sealed class FileOperationPlannerNestingTests
 			.. plan.Steps.Select(step =>
 				(
 					Path.GetRelativePath(_tree.Root, step.SourcePath!).Replace('\\', '/'),
-					Path.GetRelativePath(_tree.Root, step.Path).Replace('\\', '/')
+					Path.GetRelativePath(_tree.Root, step.FilePath).Replace('\\', '/')
 				)
 			),
 		];
@@ -198,10 +198,10 @@ public sealed class FileOperationPlannerNestingTests
 		FileOperationPlan plan = CreatePlanner().PlanRename(parent, "counter.razor");
 
 		Assert.HasCount(4, plan.Steps);
-		Assert.AreEqual(_tree.PathOf("counter.razor"), plan.Steps[1].Path);
-		Assert.AreEqual(_tree.PathOf("counter.razor.cs"), plan.Steps[3].Path);
-		Assert.AreEqual(plan.Steps[0].Path, plan.Steps[1].SourcePath);
-		Assert.AreEqual(plan.Steps[2].Path, plan.Steps[3].SourcePath);
+		Assert.AreEqual(_tree.PathOf("counter.razor"), plan.Steps[1].FilePath);
+		Assert.AreEqual(_tree.PathOf("counter.razor.cs"), plan.Steps[3].FilePath);
+		Assert.AreEqual(plan.Steps[0].FilePath, plan.Steps[1].SourcePath);
+		Assert.AreEqual(plan.Steps[2].FilePath, plan.Steps[3].SourcePath);
 	}
 
 	[TestMethod]

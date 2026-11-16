@@ -27,9 +27,9 @@ internal sealed class CopySnapshot
 				if (step.Kind != FileOperationKind.Copy)
 					continue;
 
-				CopySnapshot snapshot = new(step.Path);
-				snapshot.Add(fileSystem, step.Path);
-				copies[step.Path] = snapshot;
+				CopySnapshot snapshot = new(step.FilePath);
+				snapshot.Add(fileSystem, step.FilePath);
+				copies[step.FilePath] = snapshot;
 			}
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -57,7 +57,7 @@ internal sealed class CopySnapshot
 				if (!fileSystem.DirectoryExists(path))
 					return path;
 
-				HashSet<string> current = new(fileSystem.ReadFolder(path).Select(entry => entry.Path), StringComparer.Ordinal);
+				HashSet<string> current = new(fileSystem.ReadFolder(path).Select(entry => entry.FilePath), StringComparer.Ordinal);
 
 				if (!current.SetEquals(entries))
 					return path;
@@ -83,8 +83,8 @@ internal sealed class CopySnapshot
 
 		foreach (FileTreeEntry entry in fileSystem.ReadFolder(path))
 		{
-			_ = entries.Add(entry.Path);
-			Add(fileSystem, entry.Path);
+			_ = entries.Add(entry.FilePath);
+			Add(fileSystem, entry.FilePath);
 		}
 
 		_folders[path] = entries;

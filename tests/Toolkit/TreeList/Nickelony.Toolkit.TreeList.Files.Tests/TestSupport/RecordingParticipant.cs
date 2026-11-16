@@ -12,13 +12,13 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 
 	public ValueTask<string?> PrepareAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
 	{
-		journal.Add($"{name} prepare {operationStep.Kind} {Path.GetFileName(operationStep.Path)}");
+		journal.Add($"{name} prepare {operationStep.Kind} {Path.GetFileName(operationStep.FilePath)}");
 		return new ValueTask<string?>(Refusal(operationStep));
 	}
 
 	public ValueTask CompleteAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
 	{
-		journal.Add($"{name} complete {operationStep.Kind} {Path.GetFileName(operationStep.Path)}");
+		journal.Add($"{name} complete {operationStep.Kind} {Path.GetFileName(operationStep.FilePath)}");
 		OnComplete(operationStep);
 
 		return ValueTask.CompletedTask;
@@ -26,7 +26,7 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 
 	public ValueTask FailedAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken)
 	{
-		journal.Add($"{name} failed {operationStep.Kind} {Path.GetFileName(operationStep.Path)}");
+		journal.Add($"{name} failed {operationStep.Kind} {Path.GetFileName(operationStep.FilePath)}");
 		return ValueTask.CompletedTask;
 	}
 }

@@ -114,7 +114,7 @@ public sealed class FileOperationPlanner
 				if (!entry.IsDirectory)
 					return Refuse("Create", $"\"{segment}\" is a file, so it cannot hold \"{segments[index + 1]}\".");
 
-				current = entry.Path;
+				current = entry.FilePath;
 				continue;
 			}
 
@@ -161,7 +161,7 @@ public sealed class FileOperationPlanner
 		string destination = Combine(parent, newName);
 		FileTreeEntry? sibling = FindEntry(parent, newName);
 
-		if (sibling is { } other && !NamePolicy.Comparison.Comparer.Equals(Path.GetFullPath(other.Path), Path.GetFullPath(path)))
+		if (sibling is { } other && !NamePolicy.Comparison.Comparer.Equals(Path.GetFullPath(other.FilePath), Path.GetFullPath(path)))
 			return Refuse("Rename", $"\"{newName}\" already exists in this folder.");
 
 		List<FileOperationStep> steps = [];
@@ -198,7 +198,7 @@ public sealed class FileOperationPlanner
 				continue;
 
 			if (FindEntry(targetFolder, name) is { } existing)
-				conflicts.Add(new FileConflict(source, existing.Path, existing.IsDirectory));
+				conflicts.Add(new FileConflict(source, existing.FilePath, existing.IsDirectory));
 		}
 
 		return conflicts;
@@ -329,7 +329,7 @@ public sealed class FileOperationPlanner
 		ArgumentNullException.ThrowIfNull(paths);
 
 		FileOperationStep[] steps = [.. GetRoots(paths).Select(path => new FileOperationStep(FileOperationKind.Delete, path) { ToTrash = toTrash })];
-		string label = steps.Length == 1 ? $"Delete {Path.GetFileName(steps[0].Path)}" : $"Delete {steps.Length} items";
+		string label = steps.Length == 1 ? $"Delete {Path.GetFileName(steps[0].FilePath)}" : $"Delete {steps.Length} items";
 
 		return new FileOperationPlan(label, steps) { IsReversible = toTrash };
 	}
@@ -348,19 +348,19 @@ public sealed class FileOperationPlanner
 			{
 				case FileOperationKind.CreateFolder:
 				case FileOperationKind.CreateFile:
-					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.Path) { OnlyIfEmpty = true });
+					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.FilePath) { OnlyIfEmpty = true });
 					break;
 
 				case FileOperationKind.Move when !step.Overwrite && step.SourcePath is not null:
-					inverse.Add(new FileOperationStep(FileOperationKind.Move, step.SourcePath) { SourcePath = step.Path });
+					inverse.Add(new FileOperationStep(FileOperationKind.Move, step.SourcePath) { SourcePath = step.FilePath });
 					break;
 
 				case FileOperationKind.Copy when !step.Overwrite:
-					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.Path));
+					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.FilePath));
 					break;
 
 				case FileOperationKind.Delete when step.ToTrash && step.TrashToken is { } token:
-					inverse.Add(new FileOperationStep(FileOperationKind.Restore, step.Path) { TrashToken = token });
+					inverse.Add(new FileOperationStep(FileOperationKind.Restore, step.FilePath) { TrashToken = token });
 					break;
 
 				default:

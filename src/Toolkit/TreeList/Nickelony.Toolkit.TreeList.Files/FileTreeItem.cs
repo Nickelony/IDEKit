@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// A file or a folder of a file tree: its full path, its name, for a compact row the folders it folds, and for a file
 /// the files nested under it.
 /// </summary>
-/// <param name="Path">The full path, which is also the key of the item in the tree.</param>
+/// <param name="FilePath">The full path, which is also the key of the item in the tree.</param>
 /// <param name="Name">The name of the file or folder, without the folder above it.</param>
 /// <param name="IsDirectory"><see langword="true"/> for a folder.</param>
 /// <remarks>
@@ -12,10 +12,10 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// its path and name are those of the deepest folder. The record compares its lists by reference, so two items
 /// are equal when they came from the same read.
 /// </remarks>
-public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
+public sealed record FileTreeItem(string FilePath, string Name, bool IsDirectory)
 {
 	/// <summary>
-	/// The paths of the folders a compact row folds, outermost first; the last is <see cref="Path"/>.
+	/// The paths of the folders a compact row folds, outermost first; the last is <see cref="FilePath"/>.
 	/// Empty for an ordinary row.
 	/// </summary>
 	public IReadOnlyList<string> SegmentPaths { get; init; } = [];
@@ -42,9 +42,9 @@ public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
 	/// <summary>Gets the path of the folder that a segment of a compact row names.</summary>
 	/// <param name="segmentIndex">The index of the segment, or -1 for the deepest folder.</param>
 	/// <returns>
-	/// The path of the segment; <see cref="Path"/> for an ordinary row or an index outside the segments.
+	/// The path of the segment; <see cref="FilePath"/> for an ordinary row or an index outside the segments.
 	/// </returns>
-	public string GetSegmentPath(int segmentIndex) => segmentIndex >= 0 && segmentIndex < SegmentPaths.Count ? SegmentPaths[segmentIndex] : Path;
+	public string GetSegmentPath(int segmentIndex) => segmentIndex >= 0 && segmentIndex < SegmentPaths.Count ? SegmentPaths[segmentIndex] : FilePath;
 
 	/// <summary>
 	/// Describes the item for its row: the name or the folded names, an icon key and the full path as the tooltip;
@@ -60,7 +60,7 @@ public sealed record FileTreeItem(string Path, string Name, bool IsDirectory)
 		{
 			EditText = Name,
 			IconKey = IsDirectory ? "folder" : "file" + System.IO.Path.GetExtension(Name),
-			Tooltip = Path,
+			Tooltip = FilePath,
 			Segments = SegmentNames.Count > 1 ? SegmentNames : [],
 			IsReadOnly = IsReadOnly,
 			IsContainer = IsDirectory,

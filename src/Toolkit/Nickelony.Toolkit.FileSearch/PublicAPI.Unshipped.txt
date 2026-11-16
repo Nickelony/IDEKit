@@ -16,15 +16,15 @@ Nickelony.Toolkit.FileSearch.FileSearchEdit.NewText.get -> string!
 Nickelony.Toolkit.FileSearch.FileSearchEdit.NewText.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchFileResult
 Nickelony.Toolkit.FileSearch.FileSearchFileResult.<Clone>$() -> Nickelony.Toolkit.FileSearch.FileSearchFileResult!
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.Deconstruct(out string! Path, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>! Matches, out bool FromUnsavedText) -> void
+Nickelony.Toolkit.FileSearch.FileSearchFileResult.Deconstruct(out string! FilePath, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>! Matches, out bool FromUnsavedText) -> void
 Nickelony.Toolkit.FileSearch.FileSearchFileResult.Equals(Nickelony.Toolkit.FileSearch.FileSearchFileResult? other) -> bool
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.FileSearchFileResult(string! Path, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>! Matches, bool FromUnsavedText) -> void
+Nickelony.Toolkit.FileSearch.FileSearchFileResult.FileSearchFileResult(string! FilePath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>! Matches, bool FromUnsavedText) -> void
 Nickelony.Toolkit.FileSearch.FileSearchFileResult.FromUnsavedText.get -> bool
 Nickelony.Toolkit.FileSearch.FileSearchFileResult.FromUnsavedText.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchFileResult.Matches.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>!
 Nickelony.Toolkit.FileSearch.FileSearchFileResult.Matches.init -> void
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.Path.get -> string!
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.Path.init -> void
+Nickelony.Toolkit.FileSearch.FileSearchFileResult.FilePath.get -> string!
+Nickelony.Toolkit.FileSearch.FileSearchFileResult.FilePath.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchHandle
 Nickelony.Toolkit.FileSearch.FileSearchHandle.Completion.get -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileSearch.FileSearchResult!>!
 Nickelony.Toolkit.FileSearch.FileSearchHandle.Files.get -> System.Collections.Generic.IAsyncEnumerable<Nickelony.Toolkit.FileSearch.FileSearchFileResult!>!

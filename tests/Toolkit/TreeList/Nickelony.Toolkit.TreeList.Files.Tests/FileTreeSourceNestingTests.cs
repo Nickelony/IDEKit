@@ -52,7 +52,7 @@ public sealed class FileTreeSourceNestingTests
 
 		FileTreeItem nested = source.GetRoots()[0].NestedItems.Single();
 
-		Assert.AreEqual(_tree.PathOf("Counter.razor.cs"), nested.Path);
+		Assert.AreEqual(_tree.PathOf("Counter.razor.cs"), nested.FilePath);
 		Assert.IsFalse(nested.IsDirectory);
 		Assert.IsFalse(source.HasChildren(nested));
 	}

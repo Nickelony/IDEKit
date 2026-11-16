@@ -284,7 +284,7 @@ internal sealed class SamplePanels
 	internal void AddSearchFile(FileSearchFileResult file)
 	{
 		AddSearchFile(
-			file.Path,
+			file.FilePath,
 
 			[
 				.. file.Matches.Select((FileSearchMatch match) =>

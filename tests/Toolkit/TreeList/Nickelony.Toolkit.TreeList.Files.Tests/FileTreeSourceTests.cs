@@ -49,7 +49,7 @@ public sealed class FileTreeSourceTests
 		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { ShowRoot = true });
 
 		Assert.HasCount(1, source.GetRoots());
-		Assert.AreEqual(source.RootFolderPath, source.GetRoots()[0].Path);
+		Assert.AreEqual(source.RootFolderPath, source.GetRoots()[0].FilePath);
 		Assert.IsTrue(source.GetRoots()[0].IsDirectory);
 	}
 
@@ -99,7 +99,7 @@ public sealed class FileTreeSourceTests
 		FileTreeItem row = source.GetRoots().Single();
 
 		Assert.AreEqual("java", row.Name);
-		Assert.AreEqual(_tree.PathOf("src/main/java"), row.Path);
+		Assert.AreEqual(_tree.PathOf("src/main/java"), row.FilePath);
 
 		Assert.AreSequenceEqual(["src", "main", "java"], [.. row.SegmentNames]);
 		Assert.AreSequenceEqual([_tree.PathOf("src"), _tree.PathOf("src/main"), _tree.PathOf("src/main/java")], [.. row.SegmentPaths]);
@@ -117,8 +117,8 @@ public sealed class FileTreeSourceTests
 
 		FileTreeItem[] rows = [.. source.GetRoots()];
 
-		Assert.AreEqual(_tree.PathOf("a/b"), rows[0].Path);
-		Assert.AreEqual(_tree.PathOf("c"), rows[1].Path);
+		Assert.AreEqual(_tree.PathOf("a/b"), rows[0].FilePath);
+		Assert.AreEqual(_tree.PathOf("c"), rows[1].FilePath);
 		Assert.IsEmpty(rows[1].SegmentNames);
 	}
 
@@ -128,7 +128,7 @@ public sealed class FileTreeSourceTests
 		_ = _tree.AddFile("a/b/one.txt");
 		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
 
-		Assert.AreEqual(_tree.PathOf("a"), source.GetRoots().Single().Path);
+		Assert.AreEqual(_tree.PathOf("a"), source.GetRoots().Single().FilePath);
 	}
 
 	[TestMethod]

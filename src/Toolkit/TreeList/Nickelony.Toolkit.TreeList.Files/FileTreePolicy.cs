@@ -70,7 +70,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	public bool CanRename(FileTreeItem item)
 	{
 		ArgumentNullException.ThrowIfNull(item);
-		return !item.IsReadOnly && !_source.KeyComparer.Equals(item.Path, _source.RootFolderPath);
+		return !item.IsReadOnly && !_source.KeyComparer.Equals(item.FilePath, _source.RootFolderPath);
 	}
 
 	/// <inheritdoc/>
@@ -86,7 +86,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 
 		FileOperationPlan plan =
 			request.Kind == TreeListEditKind.Rename && request.Item is { } item
-				? planner.PlanRename(item.Path, request.Text)
+				? planner.PlanRename(item.FilePath, request.Text)
 				: planner.PlanCreate(GetParentFolder(request), request.Text, request.IsContainer);
 
 		return plan.Issue;
@@ -100,7 +100,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 
 		FileOperationResult result =
 			request.Kind == TreeListEditKind.Rename && request.Item is { } item
-				? await _service.RenameAsync(item.Path, request.Text, cancellationToken).ConfigureAwait(false)
+				? await _service.RenameAsync(item.FilePath, request.Text, cancellationToken).ConfigureAwait(false)
 				: await _service
 					.CreateAsync(parentFolder: GetParentFolder(request), rawInput: request.Text, isFolder: request.IsContainer, cancellationToken)
 					.ConfigureAwait(false);
@@ -141,7 +141,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items)
 	{
 		ArgumentNullException.ThrowIfNull(items);
-		return [.. items.OfType<FileTreeItem>().Select(item => item.Path)];
+		return [.. items.OfType<FileTreeItem>().Select(item => item.FilePath)];
 	}
 
 	/// <inheritdoc/>
@@ -232,7 +232,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		if (!request.HasItem || request.Item is not { } parent)
 			return _source.RootFolderPath;
 
-		return parent.IsDirectory ? parent.Path : Path.GetDirectoryName(parent.Path) ?? _source.RootFolderPath;
+		return parent.IsDirectory ? parent.FilePath : Path.GetDirectoryName(parent.FilePath) ?? _source.RootFolderPath;
 	}
 
 	private string? GetTargetFolder(DropRequest request)
@@ -246,13 +246,13 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		if (item.IsDirectory)
 			return item.GetSegmentPath(request.Position.SegmentIndex);
 
-		return item.NestedItems.Count > 0 ? Path.GetDirectoryName(item.Path) : null;
+		return item.NestedItems.Count > 0 ? Path.GetDirectoryName(item.FilePath) : null;
 	}
 
 	private static IReadOnlyList<string> GetPaths(DragPayload payload)
 	{
 		if (payload.TryGetItems(out IReadOnlyList<FileTreeItem> items))
-			return [.. items.Select(item => item.Path)];
+			return [.. items.Select(item => item.FilePath)];
 
 		return [.. payload.Files.Where(file => LocalPath.TryNormalize(file, out _)).Select(LocalPath.Normalize)];
 	}

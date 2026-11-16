@@ -17,7 +17,7 @@ public sealed class FileOperationPlannerCreateTests
 			[.. plan.Steps.Select(step => step.Kind)]
 		);
 
-		Assert.AreSequenceEqual([_tree.PathOf("a"), _tree.PathOf("a/b"), _tree.PathOf("a/b/c.txt")], [.. plan.Steps.Select(step => step.Path)]);
+		Assert.AreSequenceEqual([_tree.PathOf("a"), _tree.PathOf("a/b"), _tree.PathOf("a/b/c.txt")], [.. plan.Steps.Select(step => step.FilePath)]);
 		Assert.AreSequenceEqual([_tree.PathOf("a/b/c.txt")], [.. plan.ResultPaths]);
 
 		Assert.IsFalse(plan.IsRefused);
@@ -52,7 +52,7 @@ public sealed class FileOperationPlannerCreateTests
 	public void PlanCreate_IgnoresEmptySegments()
 	{
 		FileOperationPlan plan = CreatePlanner().PlanCreate(_tree.Root, "a//b", isFolder: false);
-		Assert.AreSequenceEqual([_tree.PathOf("a"), _tree.PathOf("a/b")], [.. plan.Steps.Select(step => step.Path)]);
+		Assert.AreSequenceEqual([_tree.PathOf("a"), _tree.PathOf("a/b")], [.. plan.Steps.Select(step => step.FilePath)]);
 	}
 
 	[TestMethod]
@@ -80,7 +80,7 @@ public sealed class FileOperationPlannerCreateTests
 
 		FileOperationPlan plan = CreatePlanner().PlanCreate(_tree.Root, "src/new/file.cs", isFolder: false);
 
-		Assert.AreSequenceEqual([_tree.PathOf("src/new"), _tree.PathOf("src/new/file.cs")], [.. plan.Steps.Select(step => step.Path)]);
+		Assert.AreSequenceEqual([_tree.PathOf("src/new"), _tree.PathOf("src/new/file.cs")], [.. plan.Steps.Select(step => step.FilePath)]);
 	}
 
 	[TestMethod]
@@ -128,7 +128,7 @@ public sealed class FileOperationPlannerCreateTests
 	public void PlanCreate_NeverTrimsAName()
 	{
 		FileOperationPlan plan = new FileOperationPlanner(_tree, FileNamePolicy.Linux).PlanCreate(_tree.Root, " spaced ", isFolder: false);
-		Assert.AreEqual(_tree.PathOf(" spaced "), plan.Steps[0].Path);
+		Assert.AreEqual(_tree.PathOf(" spaced "), plan.Steps[0].FilePath);
 	}
 
 	[TestMethod]
@@ -148,7 +148,7 @@ public sealed class FileOperationPlannerCreateTests
 		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse(plan.Label, plan.Steps);
 
 		Assert.IsNotNull(inverse);
-		Assert.AreSequenceEqual([_tree.PathOf("a/b/c.txt"), _tree.PathOf("a/b"), _tree.PathOf("a")], [.. inverse.Steps.Select(step => step.Path)]);
+		Assert.AreSequenceEqual([_tree.PathOf("a/b/c.txt"), _tree.PathOf("a/b"), _tree.PathOf("a")], [.. inverse.Steps.Select(step => step.FilePath)]);
 		Assert.IsTrue(inverse.Steps.All(step => step is { Kind: FileOperationKind.Delete, OnlyIfEmpty: true }));
 	}
 }

@@ -122,17 +122,17 @@ Nickelony.Toolkit.TreeList.Files.FileOperationService.RenameAsync(string! path, 
 Nickelony.Toolkit.TreeList.Files.FileOperationService.TransferAsync(System.Collections.Generic.IReadOnlyList<string!>! sourcePaths, string! targetFolder, Nickelony.Toolkit.DragAndDrop.TransferEffects effect, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.Files.FileOperationResult!>!
 Nickelony.Toolkit.TreeList.Files.FileOperationStep
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileOperationStep!
-Nickelony.Toolkit.TreeList.Files.FileOperationStep.Deconstruct(out Nickelony.Toolkit.TreeList.Files.FileOperationKind Kind, out string! Path) -> void
+Nickelony.Toolkit.TreeList.Files.FileOperationStep.Deconstruct(out Nickelony.Toolkit.TreeList.Files.FileOperationKind Kind, out string! FilePath) -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.Equals(Nickelony.Toolkit.TreeList.Files.FileOperationStep? other) -> bool
-Nickelony.Toolkit.TreeList.Files.FileOperationStep.FileOperationStep(Nickelony.Toolkit.TreeList.Files.FileOperationKind Kind, string! Path) -> void
+Nickelony.Toolkit.TreeList.Files.FileOperationStep.FileOperationStep(Nickelony.Toolkit.TreeList.Files.FileOperationKind Kind, string! FilePath) -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.Kind.get -> Nickelony.Toolkit.TreeList.Files.FileOperationKind
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.Kind.init -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.OnlyIfEmpty.get -> bool
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.OnlyIfEmpty.init -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.Overwrite.get -> bool
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.Overwrite.init -> void
-Nickelony.Toolkit.TreeList.Files.FileOperationStep.Path.get -> string!
-Nickelony.Toolkit.TreeList.Files.FileOperationStep.Path.init -> void
+Nickelony.Toolkit.TreeList.Files.FileOperationStep.FilePath.get -> string!
+Nickelony.Toolkit.TreeList.Files.FileOperationStep.FilePath.init -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.SourcePath.get -> string?
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.SourcePath.init -> void
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.ToTrash.get -> bool
@@ -141,10 +141,10 @@ Nickelony.Toolkit.TreeList.Files.FileOperationStep.TrashToken.get -> string?
 Nickelony.Toolkit.TreeList.Files.FileOperationStep.TrashToken.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeItem
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileTreeItem!
-Nickelony.Toolkit.TreeList.Files.FileTreeItem.Deconstruct(out string! Path, out string! Name, out bool IsDirectory) -> void
+Nickelony.Toolkit.TreeList.Files.FileTreeItem.Deconstruct(out string! FilePath, out string! Name, out bool IsDirectory) -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.Describe() -> Nickelony.Toolkit.TreeList.TreeListItemDescriptor!
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.Equals(Nickelony.Toolkit.TreeList.Files.FileTreeItem? other) -> bool
-Nickelony.Toolkit.TreeList.Files.FileTreeItem.FileTreeItem(string! Path, string! Name, bool IsDirectory) -> void
+Nickelony.Toolkit.TreeList.Files.FileTreeItem.FileTreeItem(string! FilePath, string! Name, bool IsDirectory) -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.GetSegmentPath(int segmentIndex) -> string!
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.IsDirectory.get -> bool
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.IsDirectory.init -> void
@@ -154,8 +154,8 @@ Nickelony.Toolkit.TreeList.Files.FileTreeItem.Name.get -> string!
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.Name.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.NestedItems.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileTreeItem!>!
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.NestedItems.init -> void
-Nickelony.Toolkit.TreeList.Files.FileTreeItem.Path.get -> string!
-Nickelony.Toolkit.TreeList.Files.FileTreeItem.Path.init -> void
+Nickelony.Toolkit.TreeList.Files.FileTreeItem.FilePath.get -> string!
+Nickelony.Toolkit.TreeList.Files.FileTreeItem.FilePath.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.SegmentNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.SegmentNames.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.SegmentPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!

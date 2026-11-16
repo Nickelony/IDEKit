@@ -18,8 +18,8 @@ public sealed class LocalFileTreeFileSystemTests
 		FileTreeEntry[] ordered = [.. entries.OrderBy(entry => entry.Name, StringComparer.Ordinal)];
 
 		Assert.HasCount(2, ordered);
-		Assert.AreEqual((file, "a.txt", false), (ordered[0].Path, ordered[0].Name, ordered[0].IsDirectory));
-		Assert.AreEqual((host.PathOf("sub"), "sub", true), (ordered[1].Path, ordered[1].Name, ordered[1].IsDirectory));
+		Assert.AreEqual((file, "a.txt", false), (ordered[0].FilePath, ordered[0].Name, ordered[0].IsDirectory));
+		Assert.AreEqual((host.PathOf("sub"), "sub", true), (ordered[1].FilePath, ordered[1].Name, ordered[1].IsDirectory));
 	}
 
 	[TestMethod]

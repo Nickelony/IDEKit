@@ -52,7 +52,7 @@ internal sealed class SearchTestHost : IDisposable
 
 		FileSearchResult summary = await search.Completion;
 
-		return new SearchRun([.. files.OrderBy(file => file.Path, StringComparer.Ordinal)], summary);
+		return new SearchRun([.. files.OrderBy(file => file.FilePath, StringComparer.Ordinal)], summary);
 	}
 
 	public void Dispose() => _folder.Dispose();
@@ -62,6 +62,6 @@ internal sealed class SearchTestHost : IDisposable
 	{
 		/// <summary>The paths of the files with a match, relative to the folder and written with slashes.</summary>
 		public IReadOnlyList<string> RelativePaths(string root) =>
-			[.. Files.Select(file => System.IO.Path.GetRelativePath(root, file.Path).Replace('\\', '/'))];
+			[.. Files.Select(file => System.IO.Path.GetRelativePath(root, file.FilePath).Replace('\\', '/'))];
 	}
 }
