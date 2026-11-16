@@ -4,10 +4,10 @@ using System.Diagnostics;
 namespace Nickelony.Toolkit.TextDiff;
 
 /// <summary>
-/// Matches two sequences of interned items by the linear-space refinement of the Myers diff algorithm:
-/// divide and conquer around a middle snake, so the search keeps space proportional to the compared slices.
+/// Matches two sequences of interned items by the linear-space refinement of the Myers diff algorithm.
 /// </summary>
 /// <remarks>
+/// The search divides and conquers around a middle snake, so it keeps space proportional to the compared slices.
 /// A match is a pair of indexes whose items are equal, and the matches are strictly increasing on both sides.
 /// A search that runs out of time keeps the matches it found, so the unmatched items it leaves are a superset
 /// of the minimal difference.
@@ -187,11 +187,11 @@ internal static class SequenceMatcher
 		return completed;
 	}
 
-	// Finds the middle snake of the slice pair: the endpoints of a central diagonal run on an optimal edit path, found by searching forward
-	// from the start and backward from the end until the furthest-reaching paths overlap. The vectors are indexed by diagonal k = x - y from
-	// -offset to offset: the forward vector stores the furthest x reached by a path of the current cost, and the backward vector the furthest
-	// x reached from the end in reversed coordinates. Only the current cost's diagonals hold fresh values, so the other parity carries the
-	// previous cost, which the recurrence reads.
+	// Finds the middle snake of the slice pair: the endpoints of a central diagonal run on an optimal edit path. It searches forward from the
+	// start and backward from the end until the furthest-reaching paths overlap. The vectors are indexed by diagonal k = x - y, from -offset
+	// to offset: the forward vector holds the furthest x of a path of the current cost, and the backward vector the furthest x from the end
+	// in reversed coordinates. Only the current cost's diagonals hold fresh values, so the other parity carries the previous cost, which the
+	// recurrence reads.
 	private static bool FindMiddleSnake(int[] first, int[] second, Slice slice, SearchState state, out int splitFirst, out int splitSecond)
 	{
 		int firstStart = slice.FirstStart;

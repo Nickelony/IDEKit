@@ -20,12 +20,15 @@ public sealed record DiffOptions
 
 	/// <summary>
 	/// How long the search may run before it keeps the matches it has and reports the rest as changed;
-	/// <see cref="Timeout.InfiniteTimeSpan"/> sets no limit. The default is five seconds. Zero stops the search
-	/// before it starts, so only the common start and end of the texts match.
+	/// defaults to five seconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The value is negative and is not <see cref="Timeout.InfiniteTimeSpan"/>.
 	/// </exception>
+	/// <remarks>
+	/// <see cref="Timeout.InfiniteTimeSpan"/> sets no limit. Zero stops the search before it starts, so only the common
+	/// start and end of the texts match.
+	/// </remarks>
 	public TimeSpan MaxComputationTime
 	{
 		get => _maxComputationTime;
