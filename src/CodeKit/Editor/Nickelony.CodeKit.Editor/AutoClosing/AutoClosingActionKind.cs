@@ -9,7 +9,11 @@ public enum AutoClosingActionKind
 	/// </summary>
 	None = 0,
 
+	/// <summary>The typed text and the closing text are inserted together, and the caret stays between them.</summary>
 	InsertClosingText = 1,
 
+	/// <summary>
+	/// The caret moves past closing text that already follows it, so the closing text is not typed again.
+	/// </summary>
 	SkipExistingClosingText = 2,
 }

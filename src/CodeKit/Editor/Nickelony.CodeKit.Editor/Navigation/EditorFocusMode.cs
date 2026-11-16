@@ -9,5 +9,6 @@ public enum EditorFocusMode
 {
 	/// <summary>Focuses the editor before the location is applied.</summary>
 	Focus = 0,
+	/// <summary>Leaves the focus where it is.</summary>
 	LeaveUnchanged = 1,
 }
