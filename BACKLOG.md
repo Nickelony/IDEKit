@@ -852,6 +852,17 @@ the rules from drifting.
 Done when one glob engine serves the three filters with their current test suites unchanged, and one device-name check
 serves the file name policy and the state file names.
 
+### PROVIDER-75 - Keep a pushed report beside a pulled one
+**Value 20 · M · design · Nickelony.Lsp.Provider**
+
+A document of a server that pulls diagnostics and also publishes them holds one cache that both paths write. The pull stores
+with the tracked version, and a published payload that carries no version is dropped once a pulled report is stored, so the
+pushed diagnostics never show. Visual Studio Code keeps the two in separate collections and shows both. The change keeps a
+pulled and a pushed set per document and merges them in the report that the host reads.
+
+Done when a test pulls a report and then receives a published payload without a version for the same document, and
+`GetDiagnostics` lists the diagnostics of both.
+
 ### REPO-60 - Resolve the Stanza path in the benchmark child build inside a worktree
 **Value 15 · S · test · benchmarks**
 
