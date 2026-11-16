@@ -5,7 +5,7 @@ using Nickelony.Toolkit.Subprocess;
 namespace Nickelony.Toolkit.FileAssociation;
 
 /// <summary>
-/// Writes a desktop entry and a MIME type below the user's data directory,
+/// Writes a desktop entry and a MIME type below the user's data folder,
 /// registers both with <c>update-mime-database</c>, and makes the entry the default application of the type
 /// with <c>xdg-mime</c>.
 /// </summary>
@@ -46,7 +46,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 
 	public bool CanApplyAtRunTime => true;
 
-	/// <summary>The user data directory of the XDG base directory specification.</summary>
+	/// <summary>The user data folder of the XDG base directory specification.</summary>
 	internal static string DefaultDataHome()
 	{
 		return Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } configured && Path.IsPathRooted(configured)

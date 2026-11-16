@@ -44,8 +44,16 @@ public sealed record FileAssociationRequest
 	/// <summary>The extension with its leading dot, such as <c>.prj2</c>.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The value lacks the leading dot, is longer than 32 characters, or holds a character
-	/// other than a letter, a digit, <c>_</c>, <c>-</c>, <c>+</c> or <c>~</c> after the dot.
+	/// The value is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Lacks the leading dot.</description></item>
+	/// <item><description>Is longer than 32 characters.</description></item>
+	/// <item>
+	/// <description>
+	/// Holds a character other than a letter, a digit, <c>_</c>, <c>-</c>, <c>+</c> or <c>~</c> after the dot.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	public required string Extension
 	{
@@ -60,7 +68,12 @@ public sealed record FileAssociationRequest
 	/// <summary>The full path of the executable that opens the files.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The value is blank, not a fully qualified path, or holds a control character.
+	/// The value is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Blank.</description></item>
+	/// <item><description>Not a fully qualified path.</description></item>
+	/// <item><description>Holds a control character.</description></item>
+	/// </list>
 	/// </exception>
 	public required string OpenWith
 	{
@@ -87,7 +100,12 @@ public sealed record FileAssociationRequest
 
 	/// <summary>The full path of the icon file, or <see langword="null"/> to show the icon of the executable.</summary>
 	/// <exception cref="ArgumentException">
-	/// The value is blank, not a fully qualified path, or holds a control character.
+	/// The value is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Blank.</description></item>
+	/// <item><description>Not a fully qualified path.</description></item>
+	/// <item><description>Holds a control character.</description></item>
+	/// </list>
 	/// </exception>
 	public string? IconPath
 	{
@@ -100,8 +118,16 @@ public sealed record FileAssociationRequest
 	/// or <see langword="null"/> to use <see cref="IconPath"/>.
 	/// </summary>
 	/// <exception cref="ArgumentException">
-	/// The value is empty, is longer than 128 characters, or holds a character
-	/// other than a letter, a digit, <c>.</c>, <c>_</c>, <c>-</c> or <c>+</c>.
+	/// The value is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Empty.</description></item>
+	/// <item><description>Longer than 128 characters.</description></item>
+	/// <item>
+	/// <description>
+	/// Holds a character other than a letter, a digit, <c>.</c>, <c>_</c>, <c>-</c> or <c>+</c>.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	/// <remarks>
 	/// Linux writes the name as the <c>Icon</c> key of the desktop entry, and the entry
@@ -116,13 +142,22 @@ public sealed record FileAssociationRequest
 
 	/// <summary>
 	/// The name that identifies the association in the operating system: the programmatic identifier on Windows
-	/// and the stem of the desktop entry on Linux. <see langword="null"/> derives it from the executable name
-	/// and the extension.
+	/// and the stem of the desktop entry on Linux.
 	/// </summary>
 	/// <exception cref="ArgumentException">
-	/// The value is longer than 64 characters, holds a character other than a letter, a digit, <c>.</c>,
-	/// <c>_</c> or <c>-</c>, starts with a dot, or names a key that the system keeps, such as <c>CLSID</c>.
+	/// The value is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Longer than 64 characters.</description></item>
+	/// <item>
+	/// <description>Holds a character other than a letter, a digit, <c>.</c>, <c>_</c> or <c>-</c>.</description>
+	/// </item>
+	/// <item><description>Starts with a dot.</description></item>
+	/// <item><description>Names a key that the system keeps, such as <c>CLSID</c>.</description></item>
+	/// </list>
 	/// </exception>
+	/// <remarks>
+	/// <see langword="null"/> derives it from the executable name and the extension.
+	/// </remarks>
 	public string? Identifier
 	{
 		get => _identifier;

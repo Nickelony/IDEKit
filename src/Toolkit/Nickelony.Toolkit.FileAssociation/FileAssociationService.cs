@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.FileAssociation;
 /// <para>
 /// Windows writes the association below <c>HKEY_CURRENT_USER</c>
 /// and tells the shell, so no administrator rights are needed. Linux writes a desktop entry and a MIME
-/// type below the user's data directory and registers them with <c>update-mime-database</c> and <c>xdg-mime</c>.
+/// type below the user's data folder and registers them with <c>update-mime-database</c> and <c>xdg-mime</c>.
 /// macOS has no run-time association: the application declares
 /// its document types in the <c>Info.plist</c> of its bundle, so <see cref="Set"/> and <see cref="Clear"/>
 /// write nothing and return <see cref="FileAssociationOutcome.DeclaredAtBuildTime"/>. A host checks
