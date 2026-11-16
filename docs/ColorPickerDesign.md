@@ -1,6 +1,6 @@
 # Color picker - design rationale
 
-The color picker lets a person choose a color from a square, sliders, fields and swatches, in a popup behind a
+The color picker lets the user choose a color from a square, sliders, fields and swatches, in a popup behind a
 swatch button or inline in a window, and it takes its whole look from theme keys and templates. This note decides
 the engine-free color model, the lookless parts and their template parts, how a live change differs from a
 committed one, the compact and the expanded layout, the popup and its anchor, and the intensity above 1.0.
@@ -45,7 +45,7 @@ names them with no engine reference.
   and the sliders edit. Scaling the color by the intensity restores the original, so a host that stores light colors
   with 1.0 as normal brightness divides before it opens the picker and multiplies after it commits.
 - **A palette is a list of slots.** `ColorPalette` has a name, slots that hold a color or nothing, a flag that says
-  whether a user may assign a slot, and a change event, so a host persists the custom slots of a user.
+  whether the user may assign a slot, and a change event, so a host persists the custom slots of the user.
 
 ## 3. The parts
 
@@ -101,15 +101,18 @@ and a test client reach the parts that pick the color and the swatches around th
   second, in percent, such as `80%, 55%`. A client sets both with one text, which is one change of the color, and a text
   without two numbers from 0 to 100 is refused. The control type is custom, because the slider type requires a range
   value that one number cannot give.
-- **A change of the color raises the property change of the pattern.** A client that listens hears an edit of a person
-  and an edit of the host alike.
+- **A change of the color raises the property change of the pattern.** A client that listens hears an edit of
+  the user and an edit of the host alike.
 - **The swatch grid is a list of its swatches.** Each item is named by the hex color of its slot, or by
   `ColorPickerLabels.EmptySwatch` for a slot with none, supports selection and invoke, and is the model of the slot, so
   it stays valid when a host replaces the template. Selecting an item chooses the swatch and invoking it commits the
   swatch, as a click and a double click do, and a disabled grid refuses both with the exception that its engine uses
-  for a disabled element. The list takes the name of `AutomationProperties.Name`, which the default template sets to
-  the caption of the group, and otherwise `ColorPickerLabels.SwatchGrid` of its `Labels`. WPF raises a focus event as the arrow keys move; Avalonia has no event for an item that no element draws, so a
-  client reads `HasKeyboardFocus`.
+  for a disabled element.
+- **The list takes its name from the host or the template.** It takes the name of `AutomationProperties.Name`,
+  which the default template sets to the caption of the group. Without one, it takes
+  `ColorPickerLabels.SwatchGrid` of its `Labels`.
+- **Focus in the list follows the engine.** WPF raises a focus event as the arrow keys move. Avalonia has no
+  event for an item that no element draws, so a client reads `HasKeyboardFocus`.
 - **The button reads as its color.** `ColorPickerButton` is a button whose read-only value is the hex text of its color,
   in the format of the hex field of its `Picker` (with the alpha pair while `HasAlpha` is on), named by
   `AutomationProperties.Name` or by `ColorPickerLabels.ColorButton` of its `Picker`. The picker in the popup changes the
@@ -118,8 +121,8 @@ and a test client reach the parts that pick the color and the swatches around th
 
 ## 4. Live and committed
 
-A picker holds two colors. `Color` is the committed one, and `LiveColor` is what the parts show while a person edits.
-The host reads the committed color and listens to the other two events:
+A picker holds two colors. `Color` is the committed one, and `LiveColor` is what the parts show while the
+user edits. The host reads the committed color and listens to the other two events:
 
 | Event | Raised when | The host usually |
 | --- | --- | --- |
@@ -173,9 +176,9 @@ WPF and a fixed palette in Avalonia, as every package of the lookless design doe
 
 ### 7.1 The checkerboard behind a color with alpha
 
-A color that can be translucent is drawn over a checkerboard, so a person sees the alpha instead of the background
-of the picker through it. The swatches of the grids, the previews of the opening and the live color, the swatch of
-the button and the track of the alpha slider all draw it.
+A color that can be translucent is drawn over a checkerboard, so the user sees the alpha instead of the
+background of the picker through it. The swatches of the grids, the previews of the opening and the live
+color, the swatch of the button and the track of the alpha slider all draw it.
 
 - **The theme describes the pattern.** Two brush keys give the colors of the two kinds of cell, and a `double`
   key gives the edge of one cell in device-independent pixels. The colors differ for each variant, and the cell size is
