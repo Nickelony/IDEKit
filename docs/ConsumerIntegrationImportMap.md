@@ -6,9 +6,10 @@ as part of the [consumer integration guide](ConsumerIntegration.md).
 ## Packages and imports by feature
 
 No family has a meta-package. A host references the top package of the feature it uses, and NuGet brings the
-packages below it. The first four rows are the common hosts: each names the packages a host references, and the
-packages NuGet brings with them. The rows after them name every package and namespace by feature, and a host
-imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `Avalonia` for Avalonia.
+packages below it. The first four rows name the common hosts. Each one lists the packages that the host
+references, and the packages that NuGet brings with them. The rows after them name every package and namespace
+by feature, and a host imports the namespaces of each feature it uses. `{Engine}` is `Wpf` for WPF or
+`Avalonia` for Avalonia.
 
 | Feature | Packages | Namespaces a host imports |
 | --- | --- | --- |
@@ -86,7 +87,7 @@ imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `
 | Searching and replacing text in the files below a folder | `Nickelony.Toolkit.FileSearch`; NuGet brings `Nickelony.Toolkit.FileEnumeration`, `Nickelony.Toolkit.LocalPaths`, `Nickelony.Toolkit.TextFiles` and `Nickelony.Toolkit.TextSearch` | `Nickelony.Toolkit.FileSearch` |
 | Running a process, and ending a child process with its parent | `Nickelony.Toolkit.Subprocess`; NuGet brings `Nickelony.Toolkit.Subprocess.Windows` | `Nickelony.Toolkit.Subprocess`, and `Nickelony.Toolkit.Subprocess.Windows` for a job object of its own |
 
-The binding packages split their namespaces as finely as the neutral packages do, so a feature name imports
-the same way in every tier. The cost is more `using` lines: wiring a language feature to one control imports
-a contract namespace, a controllers namespace and a binding namespace for that feature, and a host that wants
+The binding packages split their namespaces as finely as the neutral packages do, so each feature imports the
+same way in every tier. The cost is more `using` lines. Wiring a language feature to one control imports a
+contract namespace, a controllers namespace and a binding namespace for that feature, so a host that wants
 fewer lines declares them once in a `global using` file.
