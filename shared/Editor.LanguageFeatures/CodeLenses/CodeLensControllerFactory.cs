@@ -42,7 +42,7 @@ public static partial class CodeLensControllerFactory
 
 	/// <summary>
 	/// Creates a controller that asks <paramref name="provider"/> for the lenses of <paramref name="textArea"/>,
-	/// draws the answer above the lines of the declarations, and runs the command of the lens that a click chooses.
+	/// draws them above the lines of their declarations, and runs the command of a clicked lens.
 	/// </summary>
 	/// <param name="textArea">
 	/// The text area whose text the controller asks about and whose text view draws the lenses.

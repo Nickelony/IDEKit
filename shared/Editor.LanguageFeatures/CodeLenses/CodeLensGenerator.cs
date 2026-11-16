@@ -38,28 +38,54 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// without changing the text.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A line that holds lenses grows by a row, and the row
-/// above the text shows the lenses of the line side by side, starting above the first character that is not whitespace.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A line that holds lenses grows by a row, which shows the lenses of the line side by side above the first character
+/// that is not whitespace.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The lens text is smaller than the editor's, by <see cref="CodeLensPresentationOptions.FontScale"/>,
-/// and centered in a row that is as tall as that text needs. The row belongs to the visual line, so a line number
-/// keeps standing next to the text of its line and no line is added to the document. The row paints the background
-/// of the editor behind its lenses, so a highlight of the line, such as its selection, stops at the text. The row hides
-/// what the layers behind it draw in that band too, such as an indent guide. A click on a lens that carries a command
-/// raises <see cref="LensActivated"/>.
-/// </para>
-/// <para>
-/// The generator anchors each lens to the document it was set for, so an edit moves
-/// the lens with the text until the next answer replaces the lenses. The factory removes the generator from the text
-/// view when its controller is disposed, and the generator is single-threaded: call its members from the thread
-/// that owns the view. The controller of <see cref="CodeLensControllerFactory"/> sets the lenses.
-/// </para>
-/// <para>
-/// The text of a lens
-/// takes the color of the key <see cref="LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground"/>,
-/// which the text view resolves and the row reads when it is built, so a switch of the theme variant redraws the rows.
-/// A <see cref="Style"/> that the host assigns outranks the key.
-/// </para>
+/// and centered in a row as tall as that text needs.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The row belongs to the visual line, so a line number keeps standing next to the text of its line, and no line
+/// is added to the document.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The row paints the background of the editor behind its lenses, so a highlight of the line, such as its selection,
+/// stops at the text. It hides what the layers behind it draw in that band too, such as an indent guide.
+/// </description>
+/// </item>
+/// <item><description>A click on a lens that carries a command raises <see cref="LensActivated"/>.</description></item>
+/// <item>
+/// <description>
+/// The generator anchors each lens to the document it was set for, so an edit moves the lens with the text
+/// until the next answer replaces the lenses.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The factory removes the generator from the text view when its controller is disposed.
+/// The generator is single-threaded, so call its members from the thread that owns the view.
+/// </description>
+/// </item>
+/// <item><description>The controller of <see cref="CodeLensControllerFactory"/> sets the lenses.</description></item>
+/// <item>
+/// <description>
+/// The text of a lens takes the color
+/// of the key <see cref="LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground"/>, which the text view
+/// resolves and the row reads when it is built, so a switch of the theme variant redraws the rows.
+/// </description>
+/// </item>
+/// <item><description>A <see cref="Style"/> that the host assigns outranks the key.</description></item>
+/// </list>
 /// </remarks>
 internal sealed class CodeLensGenerator : VisualLineElementGenerator
 {
@@ -222,10 +248,9 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		}
 	}
 
-	// The row is as tall as the scaled title needs, with the floor of MinimumRowToFontSizeRatio, and sits on the baseline of the text below it, so
-	// the lenses fill the band above the text and the text keeps its own line. The title is centered in the band by its measured height, which is not
-	// the editor's line height: the engine of Avalonia measures a text block shorter than the line of the editor, so a title placed at the top of the
-	// band sits high.
+	// The row is as tall as the scaled title, with MinimumRowToFontSizeRatio as the floor, and sits on the baseline of the text below, so the lenses
+	// fill the band above it. The title is centered by its measured height, because Avalonia measures a text block shorter than the editor's line,
+	// so a title at the top sits high.
 	private Canvas CreateRow(IReadOnlyList<CodeLens> lenses)
 	{
 		double lineHeight = _textView.DefaultLineHeight;
