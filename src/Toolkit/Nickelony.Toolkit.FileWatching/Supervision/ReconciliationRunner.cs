@@ -5,20 +5,38 @@ namespace Nickelony.Toolkit.FileWatching;
 /// for a recovery or a rescan.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A run first waits for the baseline capture of the latest start, because the tracked
-/// snapshot holds nothing before it publishes and a delta against nothing reports every file as created.
-/// A baseline that ended without publishing leaves nothing to compare with, so the run captures the root
-/// and dispatches nothing, and that capture is the baseline of the runs after it.
-/// </para>
-/// <para>
-/// The latest run owns the delta: an earlier run that finishes its capture
-/// later dispatches nothing. A latest run whose capture did not publish hands the delta to the newest earlier run
-/// that is still capturing, and when no such run is left the delta waits for the next run. The snapshot the owner saw
-/// stays in <see cref="WatcherState.UnreconciledSnapshot"/> until a dispatch of the delta succeeds, because the capture
-/// already replaced the tracked snapshot, so the next run compares against the owner's view and not against the capture
-/// whose dispatch faulted.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A run first waits for the baseline capture of the latest start, because the tracked snapshot holds
+/// nothing before that capture publishes, and a delta against nothing reports every file as created.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A baseline that ends without publishing leaves nothing to compare with, so the run captures the root
+/// and dispatches nothing. That capture is the baseline of the runs after it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The latest run owns the delta, so an earlier run that finishes its capture later dispatches nothing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A latest run whose capture did not publish hands the delta to the newest earlier run that is still capturing.
+/// When no such run is left, the delta waits for the next run.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The snapshot that the owner saw stays in <see cref="WatcherState.UnreconciledSnapshot"/>
+/// until a dispatch of the delta succeeds. The next run compares against the owner's view, and not against the capture whose
+/// dispatch faulted, because that capture already replaced the tracked snapshot.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class ReconciliationRunner
 {

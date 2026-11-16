@@ -14,11 +14,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// Builds the snapshot tracker for this root, or <see langword="null"/> for the stock tracker.
 /// </param>
 /// <param name="RootRetryInterval">
-/// The time between two starts while the root
-/// folder does not exist, or <see langword="null"/> to leave a missing root unreported and unretried. The first start
-/// and a recovery report a missing root once through <see cref="FileWatchSupervisorHooks.ReportFailure"/>
-/// with the code <see cref="FileWatchFailureCodes.RootUnavailable"/>. A value that is not positive is rejected
-/// by the supervisor constructor.
+/// The time between two starts while the root folder does not exist, or <see langword="null"/> to leave a missing root
+/// unreported and unretried. A value that is not positive is rejected by the supervisor constructor.
 /// </param>
 /// <param name="TimeProvider">
 /// The clock that times <paramref name="RootRetryInterval"/> and the backoff of a faulted reconciliation dispatch,
@@ -30,10 +27,13 @@ namespace Nickelony.Toolkit.FileWatching;
 /// A watcher that <paramref name="FileWatcherFactory"/> builds keeps its own choices.
 /// </param>
 /// <remarks>
-/// A factory left <see langword="null"/> selects
-/// the stock type: a <see cref="FileWatcher"/> over the watch specifications, and a <see cref="FileSnapshotTracker"/>,
-/// each with the path comparison of the platform and the logger of the supervisor. A host that observes another file
-/// view than the real file system supplies both factories, because the two must agree on it.
+/// A factory
+/// left <see langword="null"/> selects the stock type: a <see cref="FileWatcher"/> over the watch specifications,
+/// and a <see cref="FileSnapshotTracker"/>, each with the path comparison
+/// of the platform and the logger of the supervisor. A host that observes another file view than the real file system
+/// supplies both factories, because the two must agree on it. With a <see cref="RootRetryInterval"/>, the first start
+/// and a recovery report a missing root once through <see cref="FileWatchSupervisorHooks.ReportFailure"/>
+/// with the code <see cref="FileWatchFailureCodes.RootUnavailable"/>.
 /// </remarks>
 public sealed record FileWatchSupervisorRequest(
 	string RootFolderPath,

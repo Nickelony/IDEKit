@@ -89,10 +89,11 @@ internal sealed class WatcherRecoveryCoordinator
 			if (_state.IsClosed)
 				return null;
 
-			// A failure raised while a watcher is being started is accounted for by that start attempt, which
-			// observes the start outcome, not by a nested recovery that would start a second watcher the start
-			// frame cannot track. The start keeps the failure, so a watcher that reports it and still starts is
-			// recovered once the start settles instead of staying installed after its native watchers stopped.
+			// A failure raised while a watcher is being started is accounted for by that start attempt, which observes the outcome,
+			// not by a nested recovery that would start a second watcher the start frame cannot track.
+			//
+			// The start keeps the failure, so a watcher that reports it and still starts is recovered once the start settles,
+			// not left installed after its native watchers stopped.
 			if (_state.PendingStart is { } pendingStart)
 			{
 				pendingStart.FailedWatcher = watcher;

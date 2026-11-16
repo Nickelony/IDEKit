@@ -6,23 +6,39 @@ namespace Nickelony.Toolkit.FileWatching;
 /// Drains the debounced file changes into batches and dispatches them, retrying a failed batch with bounded backoff.
 /// </summary>
 /// <remarks>
-/// <para>
-/// One dispatch runs at a time. A failed batch is requeued at the front of the debouncer with an exponential delay
-/// that starts at the retry base delay; when the attempt limit is reached the batch is dropped and the owner is told,
-/// so it can replace the watcher that feeds this dispatcher. A dispatch that completes resets the failure count.
-/// </para>
-/// <para>
-/// A <see cref="LockedFileGate"/>, when one is given, probes each drained file first: a file that does not open
-/// for reading goes back to the debouncer for a later pass, and the batch reaches the owner without it. Holding a file
-/// back is no failure, so it never counts toward the attempt limit, and it delays the changes of other files
-/// by no more than the retry base delay.
-/// </para>
-/// <para>
-/// Once disposal began, nothing is delivered: a pending dispatch is skipped, and a drained batch whose dispatch fails
-/// or observes cancellation is dropped. A dispatch callback that completes normally has already delivered its batch,
-/// even when disposal began while it was in flight. The dispatch gate is never disposed, because a dispatch
-/// that is still waiting on it when disposal begins must not fault with an <see cref="ObjectDisposedException"/>.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>One dispatch runs at a time, and a dispatch that completes resets the failure count.</description>
+/// </item>
+/// <item>
+/// <description>
+/// A failed batch is requeued at the front of the debouncer with an exponential delay
+/// that starts at the retry base delay. When the attempt limit is reached, the batch is dropped and the owner is told,
+/// so it can replace the watcher that feeds this dispatcher.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// When a <see cref="LockedFileGate"/> is given, a drained file that does not open for reading
+/// goes back to the debouncer, and the batch reaches the owner without it. Holding a file back is no failure,
+/// so it never counts toward the attempt limit, and it delays the changes of other files by no more than the retry
+/// base delay.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Once disposal began, nothing is delivered: a pending dispatch is skipped, and a drained
+/// batch is dropped when its dispatch fails or observes cancellation. A dispatch callback that completes normally
+/// has already delivered its batch, even when disposal began while it was in flight.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The dispatch gate is never disposed, because a dispatch that still waits on it when disposal begins must not fault
+/// with an <see cref="ObjectDisposedException"/>.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 [SuppressMessage(
 	"Design",

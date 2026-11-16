@@ -34,11 +34,12 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	// computed against an older snapshot cannot clobber a newer capture.
 	private long _snapshotVersion;
 
-	// Apply-order tickets: a batch that started computing earlier must not overwrite entries committed by a batch
-	// that started later, so commits are ordered per path by the ticket each batch claims before it reads the file system.
-	// A capture also claims a ticket before its walk, so a capture can tell which paths an interleaved
-	// apply committed after the walk began. Markers are dropped as soon as no overlapping operation can still
-	// compare against them (see EndTicketOperation), so the map stays bounded by the operations in flight.
+	// Apply-order tickets: a batch that started computing earlier must not overwrite entries committed by a batch that started
+	// later, so commits are ordered per path by the ticket each batch claims before it reads the file system. A capture claims
+	// one before its walk too, so it can tell which paths an interleaved apply committed after the walk began.
+	//
+	// Markers are dropped as soon as no overlapping operation can still compare against them (see EndTicketOperation), so the
+	// map stays bounded by the operations in flight.
 	private long _nextApplyTicket;
 	private readonly Dictionary<string, long> _lastCommittedApplyTickets;
 
@@ -152,10 +153,11 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	public IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken) =>
 		PublishCapturedSnapshot(clone: true, cancellationToken);
 
-	// Publishes a fresh capture as the tracked snapshot. The capture claims an ordering ticket before the walk so
-	// that observations an apply committed while the walk was running survive the replacement: by the same ticket
-	// rule two applies use, an apply that claimed a later slot is newer than the walk result the capture read
-	// earlier. Without that merge a capture could resurrect stale entries over a concurrent apply's commit.
+	// Publishes a fresh capture as the tracked snapshot. The capture claims an ordering ticket before the walk so that
+	// observations an apply committed while the walk was running survive the replacement.
+	//
+	// By the same ticket rule two applies use, an apply that claimed a later slot is newer than the walk result the capture
+	// read earlier. Without that merge, a capture could resurrect stale entries over a concurrent apply's commit.
 	private Dictionary<string, FileSnapshotEntry> PublishCapturedSnapshot(bool clone, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
@@ -267,11 +269,11 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 		{
 			TestHooks.BeforeSnapshotVersionRead?.Invoke();
 
-			// Stamp the observation time into the version fence: reading the version as late as possible before the
-			// file reads makes the fence describe when this apply observed the file system, not when it claimed its
-			// ticket. A capture that replaced the snapshot while this thread was preempted between the claim and the read is then
-			// already reflected in the stamped version, so this apply's own (newer) observations are committed
-			// instead of being discarded as stale.
+			// Stamp the observation time into the version fence: reading the version as late as possible before the file reads
+			// makes the fence describe when this apply observed the file system, not when it claimed its ticket.
+			//
+			// A capture that replaced the snapshot while this thread was preempted between the claim and the read is then already
+			// reflected in the stamped version, so this apply's own (newer) observations are committed instead of being discarded as stale.
 			lock (_snapshotSyncRoot)
 				startingSnapshotVersion = _snapshotVersion;
 
@@ -367,11 +369,11 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	// finishes. The caller must hold _snapshotSyncRoot.
 	private void BeginTicketOperation(long ticket) => _inFlightTickets.Add(ticket);
 
-	// Releases an operation's ticket and drops the per-path commit markers that no in-flight operation can still
-	// compare against, so the marker map stays bounded by the operations that currently overlap instead of growing
-	// for the whole session. A marker only suppresses a commit from an operation that claimed a lower ticket, so a
-	// marker at or below the oldest in-flight ticket cannot suppress anything. The caller must hold
-	// _snapshotSyncRoot.
+	// Releases an operation's ticket and drops the per-path commit markers that no in-flight operation can still compare
+	// against, so the marker map stays bounded by the operations that currently overlap instead of growing for the whole session.
+	//
+	// A marker only suppresses a commit from an operation that claimed a lower ticket, so a marker at or below the oldest
+	// in-flight ticket cannot suppress anything. The caller must hold _snapshotSyncRoot.
 	private void EndTicketOperation(long ticket)
 	{
 		_inFlightTickets.Remove(ticket);

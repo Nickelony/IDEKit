@@ -7,20 +7,39 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
-/// The walk follows the watch specifications
-/// and includes hidden and system files because the file-system watcher observes them as well; every link is excluded
-/// because a symbolic link or a junction can loop or lead out of the root. A link is an entry with a link target,
-/// so a cloud-sync placeholder or a deduplicated file, which Windows marks with the reparse-point attribute
-/// and which has no link target, is walked like any other file; <see cref="FileSystemLinkProbe"/> tells the two apart.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The walk follows the watch specifications and includes hidden and system files, because the file-system watcher
+/// observes them as well.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Every link is excluded, because a symbolic link or a junction can loop
+/// or lead out of the root. A link is an entry with a link target, so a cloud-sync placeholder or a deduplicated file,
+/// which Windows marks with the reparse-point attribute and which has no link target, is walked like any other file;
+/// <see cref="FileSystemLinkProbe"/> tells the two apart.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A file that a cloud provider keeps online only is listed from its metadata and never opened, so its fingerprint
-/// is zero and the walk downloads nothing. Enumeration problems such as a folder that disappears mid-walk are contained
-/// and reported at debug level, so a walk does not throw for file-system races.
+/// is zero and the walk downloads nothing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Enumeration problems, such as a folder that disappears mid-walk, are contained and reported at debug level,
+/// so a walk does not throw for file-system races.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class FileSnapshotWalker
 {
 	/// <summary>
-	/// The number of leading and trailing bytes sampled into the content fingerprint of a file that is too large
-	/// to hash in full, so the fingerprint cost stays constant instead of reading a multi-megabyte file
+	/// The bytes sampled from each end of a file too large to hash in full, so the fingerprint cost stays constant
 	/// on the dispatch path.
 	/// </summary>
 	private const int FingerprintSampleLength = 8 * 1024;
@@ -270,10 +289,10 @@ internal sealed class FileSnapshotWalker
 		}
 	}
 
-	// Enumerates the files that match a simple wildcard filter and reads each file's length and last write time from the
-	// directory entry instead of statting the path. The filter is a specification's match filter, or * for a recursive
-	// literal walk, and the predicate applies it with the grammar and the casing policy of the watcher's event filter,
-	// so the walked scope and the forwarded-event scope agree. EnumerationOptions.MatchType is not read by this enumerable.
+	// Enumerates the files that match a simple wildcard filter, reading each length and last write time from the directory
+	// entry instead of statting the path. The filter is a specification's match filter, or * for a recursive literal walk.
+	// The predicate applies it with the watcher's event grammar and casing policy, so the walked and forwarded-event scopes
+	// agree, and MatchType is not read here.
 	private FileSystemEnumerable<WalkedFile> EnumerateFiles(string filter, EnumerationOptions enumerationOptions)
 	{
 		bool ignoreCase = _pathComparison.IgnoreCase;
@@ -342,11 +361,7 @@ internal sealed class FileSnapshotWalker
 	}
 
 	// Builds a file entry from the length and last write time that the folder enumeration reported. An unchanged
-	// file reuses its held fingerprint when the reuse rule allows it; any other file is opened and fingerprinted.
-	// On Windows the enumeration reads the directory index, which NTFS updates lazily for a file written through a
-	// handle that is still open, so a reuse candidate is confirmed with a stat of the file first, and ReadFileEntry
-	// records the length and write time of the handle it fingerprints. On Unix the enumeration's metadata comes from
-	// lstat and is current.
+	// file reuses its held fingerprint when the reuse rule allows it, and any other file is opened and fingerprinted.
 	private static FileSnapshotEntry CreateWalkedFileEntry(
 		string normalizedPath,
 		long lastWriteUtcTicks,
@@ -355,6 +370,9 @@ internal sealed class FileSnapshotWalker
 		FingerprintCache? fingerprintCache
 	)
 	{
+		// On Windows, the enumeration reads a directory index that NTFS updates lazily for a file written through a handle that is
+		// still open, so a reuse candidate is confirmed with a stat first, and ReadFileEntry records the length and write time of
+		// the handle it fingerprints. On Unix, the enumeration's metadata comes from lstat and is current.
 		if (
 			fingerprintCache is { } reuse
 			&& reuse.TryGetFingerprint(normalizedPath, lastWriteUtcTicks, length, fingerprint: out ulong heldFingerprint)

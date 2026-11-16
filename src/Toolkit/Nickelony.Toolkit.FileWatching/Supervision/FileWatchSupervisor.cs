@@ -20,9 +20,9 @@ public sealed class FileWatchSupervisor : IDisposable
 
 	/// <summary>Creates a supervisor for one root folder.</summary>
 	/// <param name="request">
-	/// The root, the display name, the watch patterns and, optionally, the watcher and tracker factories,
-	/// the retry interval of a missing root and the clock. Without a retry interval a missing root is not reported,
-	/// and the watcher starts again only when the owner calls <see cref="EnsureWatcherStartedAsync"/>.
+	/// The root, the display name, the watch patterns, the optional watcher and tracker factories, the retry interval
+	/// of a missing root and the clock. Without a retry interval, a missing root is not reported, and the watcher
+	/// starts again only when the owner calls <see cref="EnsureWatcherStartedAsync"/>.
 	/// </param>
 	/// <param name="hooks">
 	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally,
@@ -94,17 +94,41 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the baseline capture.</param>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
-	/// The watcher factory, the watcher's start
-	/// and the initial snapshot capture run outside the supervisor lock, so disposal, failure handling and the owner's
-	/// watcher-activity checks stay responsive while they run. A call that arrives while another start
-	/// is running waits for that start to settle, then decides again. A failure the watcher reports before its start
-	/// settles is recovered after the baseline capture. The capture (a full enumeration of the root folder
-	/// with file fingerprints) is awaited by the caller, so the recovery baseline is in place before the first change
-	/// can be tracked. It runs on a thread-pool thread. A failure the watcher reports while the capture runs replaces
-	/// the watcher at once, and its reconciliation waits for the baseline, so it compares against the baseline.
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The watcher factory, the watcher's start and the initial snapshot
+	/// capture run outside the supervisor lock, so disposal, failure handling and the owner's watcher-activity checks
+	/// stay responsive.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A call that arrives while another start runs waits for that start to settle, then decides again.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The baseline capture, a full enumeration of the root folder with file fingerprints,
+	/// runs on a thread-pool thread, and the caller awaits it, so the recovery baseline is in place before the first
+	/// change can be tracked.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A failure that the watcher reports before its start settles is recovered after the baseline capture.
+	/// A failure that it reports while the capture runs replaces the watcher at once, and its reconciliation waits
+	/// for the baseline.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A canceled capture disposes the watcher it was started for and leaves the supervisor without one, so the next
 	/// call starts over and captures the baseline. Disposing the supervisor cancels a running capture too, and the call
 	/// then returns without a baseline.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public Task EnsureWatcherStartedAsync(CancellationToken cancellationToken) => _start.EnsureStartedAsync(cancellationToken);
 
@@ -127,16 +151,41 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <paramref name="cancellationToken"/> was canceled before the capture published.
 	/// </exception>
 	/// <remarks>
-	/// The tracked snapshot holds the changes the owner
-	/// applied after forwarding them, so the difference is what the receiver missed, as after a watcher recovery.
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The tracked snapshot holds the changes that the owner applied after forwarding them, so the difference
+	/// is what the receiver missed, as after a watcher recovery.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// An owner calls it when it had to drop buffered changes of this root. A rescan that follows
 	/// a recovery whose dispatch faulted compares against what the owner saw before that recovery, so it also delivers
-	/// the difference that dispatch lost. A supervisor whose watcher is not running does nothing, because its recovery
-	/// or its next start captures the root itself. A cancellation before the capture published
-	/// leaves the tracked snapshot as it was and dispatches nothing; after it, the difference is still dispatched
-	/// and receives the token. A dispatch that faults faults the returned task, and the next rescan
+	/// the difference that dispatch lost.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A supervisor whose watcher is not running does nothing, because its recovery or its next start captures
+	/// the root itself.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A cancellation before the capture publishes leaves the tracked snapshot
+	/// as it was and dispatches nothing. After that point, the difference is still dispatched, and the dispatch
+	/// receives the token.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A dispatch that faults faults the returned task, and the next rescan
 	/// delivers the difference again. Disposing the supervisor during the capture cancels it, and the call then ends
 	/// without a dispatch.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public Task RescanAsync(CancellationToken cancellationToken)
 	{

@@ -226,10 +226,11 @@ internal sealed class WatcherStartCoordinator
 		_context.ReportFailure(new FileWatchFailure(FileWatchFailureCodes.RootUnavailable, _context.RootFolderPath, Exception: null));
 	}
 
-	// The capture runs outside the supervisor lock so disposal, failure handling, and the owner's
-	// watcher-activity checks stay responsive, and on a background thread because it enumerates the whole
-	// root folder and fingerprints every watched file whose held fingerprint it cannot reuse. The baseline
-	// completes in every outcome, so a recovery that waits for it never waits for a capture that ended.
+	// The capture runs outside the supervisor lock so disposal, failure handling, and the owner's watcher-activity checks stay
+	// responsive. It runs on a background thread because it enumerates the whole root folder and fingerprints every watched file
+	// whose held fingerprint it cannot reuse.
+	//
+	// The baseline completes in every outcome, so a recovery that waits for it never waits for a capture that ended.
 	private async Task CaptureBaselineAsync(IFileWatcher watcher, StartSettlement settlement, CancellationToken cancellationToken)
 	{
 		using var capture = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _context.LifetimeToken);
