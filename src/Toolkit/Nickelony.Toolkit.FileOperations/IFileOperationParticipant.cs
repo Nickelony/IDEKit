@@ -14,8 +14,11 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <item><description>It re-keys the open documents after a move and closes them after a delete.</description></item>
 /// </list>
 /// <para>
-/// With no participant, an operation is a plain file operation. The members run on a pool thread, never on the thread
-/// that called the service, so a participant marshals to the UI thread to touch an object of it.
+/// With no participant, an operation is a plain file operation. A delete into the trash
+/// is a <see cref="FileOperationKind.Delete"/> step with <see cref="FileOperationStep.ToTrash"/> set, so a participant
+/// that follows deletes follows it too, and the undo of that delete is a <see cref="FileOperationKind.Restore"/> step.
+/// The members run on a pool thread, never on the thread that called the service, so a participant marshals to the UI
+/// thread to touch an object of it.
 /// </para>
 /// <para>
 /// A participant that throws from <see cref="PrepareAsync"/> refuses the step with the message of the exception.
@@ -23,9 +26,10 @@ namespace Nickelony.Toolkit.FileOperations;
 /// and the undo history because it ran.
 /// </para>
 /// <para>
-/// The
+/// The package <c>Nickelony.CodeKit.Documents.Views.FileOperations</c>
+/// supplies a participant for a host with a <c>Nickelony.CodeKit.Documents</c> store. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileOperationsGuide.md#participants">file operations guide</see>
-/// covers the order of the steps, the trashed delete and the document store that a host connects.
+/// covers the order of the steps and the document store that a host connects.
 /// </para>
 /// </remarks>
 public interface IFileOperationParticipant
