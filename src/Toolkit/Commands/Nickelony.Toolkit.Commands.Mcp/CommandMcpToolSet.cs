@@ -554,6 +554,15 @@ internal sealed class CommandMcpToolSet(
 			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
 		}
 
+		JsonElement? commandArguments =
+			arguments.TryGetValue("arguments", out JsonElement given) && given.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+				? given
+				: null;
+
+		// An allowance of allow-once covers one run, so it is spent here, before any refusal below ends the call without using it, and a later
+		// run of the same request that nobody asked about is asked about.
+		bool allowedOnce = grants?.TryConsume(runner.Catalog.TryGetDescriptor(id, out CommandDescriptor? known) ? known.Id : id, commandArguments) == true;
+
 		if (!TryFind(id, out CommandDescriptor? descriptor))
 			return NotFound(id);
 
@@ -564,18 +573,13 @@ internal sealed class CommandMcpToolSet(
 		if (queriesOnly && descriptor.Kind != CommandKind.Query)
 			return Refuse(descriptor, $"changes state, so {QueryCommandName} does not run it. Use {RunCommandName} to run it.");
 
-		JsonElement? commandArguments =
-			arguments.TryGetValue("arguments", out JsonElement given) && given.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
-				? given
-				: null;
-
 		var request = new CommandRunRequest(descriptor.Id, commandArguments);
 
 		// The person is asked before the turn of the actions, so a question nobody answers holds no other agent's action back.
 		// A run that the person allowed once, through the question of the same tool request, needs no second question.
 		if (
 			approvals.IsEnabled
-			&& grants?.TryConsume(descriptor.Id, commandArguments) != true
+			&& !allowedOnce
 			&& await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false) is { } refusal
 		)
 		{

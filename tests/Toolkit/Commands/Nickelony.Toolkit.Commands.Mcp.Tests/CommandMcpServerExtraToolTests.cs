@@ -190,6 +190,48 @@ public sealed class CommandMcpServerExtraToolTests
 	}
 
 	[TestMethod]
+	public async Task EnsureApproved_AnAllowOnceThatTheRunDidNotUse_DoesNotCoverALaterRunOfTheSameRequest()
+	{
+		var probe = new RecordingApprovalCallback { DecideWith = _ => CommandMcpApprovalDecision.AllowOnce };
+		bool isExposed = true;
+
+		CommandMcpServerOptions options = probe.Options() with
+		{
+			ExtraTools =
+			[
+				Tool(
+					"ask_run_run",
+
+					async (request, cancellationToken) =>
+					{
+						CommandMcpToolResult? refusal = await request.EnsureApprovedAsync("a", null, cancellationToken);
+
+						if (refusal is not null)
+							return refusal;
+
+						// The host stops exposing the command after the question, so the first run ends before it uses the allowance.
+						isExposed = false;
+
+						CommandMcpToolResult first = await request.RunCommandAsync("a", null, cancellationToken);
+
+						isExposed = true;
+
+						CommandMcpToolResult second = await request.RunCommandAsync("a", null, cancellationToken);
+
+						return new CommandMcpToolResult($"{first.Text.Split(':')[0]}|{second.Text}");
+					}
+				),
+			],
+		};
+
+		await using var host = McpTestHost.Start([Query("a", 1)], isExposed: _ => isExposed, serverOptions: options);
+		McpClient client = await host.ConnectAsync();
+
+		Assert.AreEqual("NotFound|1", (await client.CallAsync("ask_run_run")).Text());
+		Assert.HasCount(2, probe.Asks, "The allowance covered one run, and the run that ended early spent it.");
+	}
+
+	[TestMethod]
 	public async Task EnsureApproved_ARefusedOrUnknownCommand_ReturnsTheErrorAWouldBeRunAnswers()
 	{
 		var probe = new RecordingApprovalCallback { Decide = _ => false };

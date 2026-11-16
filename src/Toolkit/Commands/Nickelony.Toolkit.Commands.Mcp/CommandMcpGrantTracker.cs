@@ -7,8 +7,9 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// before it runs is not asked a second time for the same call.
 /// </summary>
 /// <remarks>
-/// A grant covers one run of one command with the arguments the person saw, and the run consumes it. The grants die
-/// with the request, so the next request asks again.
+/// A grant covers one run of one command with the arguments the person saw, and the call
+/// of the run consumes it, whether or not the command runs. The grants die with the request, so the next request
+/// asks again.
 /// </remarks>
 internal sealed class CommandMcpGrantTracker
 {
