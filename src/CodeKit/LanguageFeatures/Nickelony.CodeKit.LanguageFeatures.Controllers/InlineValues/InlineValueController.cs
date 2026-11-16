@@ -408,7 +408,13 @@ public sealed partial class InlineValueController : IDisposable
 		Task<string?>? evaluation = null;
 
 		await _dispatcher
-			.InvokeAsync(() => CallbackContainment.TryRun(() => evaluation = evaluate(value, cancellationToken), ReportEvaluationFault))
+			.InvokeAsync(() =>
+			{
+				// The hop waits in the dispatcher's queue, and an edit or a disposal in the meantime canceled the request, so the debugger
+				// is not asked for a value that nothing shows.
+				if (!cancellationToken.IsCancellationRequested)
+					CallbackContainment.TryRun(() => evaluation = evaluate(value, cancellationToken), ReportEvaluationFault);
+			})
 			.ConfigureAwait(false);
 
 		if (evaluation is null)

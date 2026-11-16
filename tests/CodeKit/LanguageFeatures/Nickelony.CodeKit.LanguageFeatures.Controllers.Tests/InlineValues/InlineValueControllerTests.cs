@@ -189,6 +189,29 @@ public sealed class InlineValueControllerTests
 	}
 
 	[TestMethod]
+	public void AnEditWhileTheEvaluationWaitsForTheDispatcher_NeverAsksTheDebugger()
+	{
+		using var host = new Host();
+		using InlineValueController controller = host.Create();
+
+		controller.Context = s_stopped;
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		PendingRequest request = host.StartHeldRequest(controller);
+
+		request.Complete([Lookup()]);
+
+		// The answer continues off the dispatcher thread, which queues the hop to the debugger and leaves it waiting for the next pump.
+		Assert.IsTrue(SpinWait.SpinUntil(() => host.Dispatcher.QueuedCount > 0, TimeSpan.FromSeconds(5.0)));
+
+		controller.HandleTextChanged();
+		host.Settle();
+
+		Assert.IsEmpty(host.Evaluations);
+		Assert.HasCount(1, host.Shown);
+	}
+
+	[TestMethod]
 	public void SettingTheSameContext_AsksNothingMore_AndAnotherContextAsksAgain()
 	{
 		using var host = new Host();
