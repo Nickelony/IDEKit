@@ -69,8 +69,8 @@ so `my.folder` becomes `my.folder copy`, and puts it before the extension of a f
   already gone, because the copy stands in its place. The step reports `Failed` with no completed step, so
   `FoldersChanged` is not raised although the copy is on the disk, and a retry after the lock is released keeps both
   under the next free name.
-- **A copy reads every folder it copies.** A folder that the user may not list fails the copy and removes the partial copy,
-  instead of leaving that folder empty.
+- **A copy reads every folder it copies.** A folder that the user may not list fails the copy and removes the
+  partial copy, instead of leaving that folder empty.
 - **A delete of a folder is not undone halfway.** A delete that fails because another program holds a file, a permanent
   one or the trash of another volume, leaves the files it deleted before that file deleted, and reports `Failed` with
   no completed step, so the history keeps no entry and `FoldersChanged` is not raised. The host reloads the folder.
