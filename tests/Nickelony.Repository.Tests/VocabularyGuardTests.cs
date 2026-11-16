@@ -316,9 +316,8 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
-				"A defect, a check and the report of a check, which the localization package names for what it finds.",
+				"A check and the report of a check, which the localization package names for what it finds.",
 				"Check",
-				"Problem",
 				"Report"
 			),
 

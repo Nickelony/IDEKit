@@ -77,6 +77,7 @@ public sealed class NamespaceGuardTests
 				"tests/Toolkit/KeyBindings/TestSupport",
 				"tests/Toolkit/Localization/TestSupport",
 				"tests/Toolkit/QuickPick/TestSupport",
+				"tests/Toolkit/TreeList/TestSupport",
 				"tests/Toolkit/TestSupport",
 				"tests/Lsp/TestSupport",
 				"tests/TestSupport"
