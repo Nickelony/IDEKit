@@ -30,5 +30,6 @@ public sealed record SignatureHelpControllerOptions
 	/// </remarks>
 	public bool Cycle { get; init; } = true;
 
+	/// <summary>The options a controller uses when the host passes none.</summary>
 	public static SignatureHelpControllerOptions Default { get; } = new();
 }
