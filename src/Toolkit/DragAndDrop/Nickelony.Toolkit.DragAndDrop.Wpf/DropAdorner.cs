@@ -79,7 +79,7 @@ internal sealed class DropAdorner : Adorner
 		Place(Highlight, new Rect(x: left, y: top, width: Math.Max(0.0, width), height: Math.Max(0.0, height)));
 
 	/// <summary>Places the text beside the pointer.</summary>
-	/// <param name="text">The text.</param>
+	/// <param name="text">The text that the hint shows beside the pointer.</param>
 	/// <param name="effect">The effect a drop at the pointer would have.</param>
 	/// <param name="left">The distance from the left edge of the control.</param>
 	/// <param name="top">The distance from the top edge of the control.</param>

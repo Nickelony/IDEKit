@@ -118,7 +118,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets whether the element starts a drag from a press of the primary button.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element that starts drags.</param>
 	/// <param name="value"><see langword="true"/> to make the element a drag source.</param>
 	public static void SetIsDragSource(DependencyObject element, bool value)
 	{
@@ -134,7 +134,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets whether the element takes drops.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element that takes drops.</param>
 	/// <param name="value"><see langword="true"/> to make the element a drop target.</param>
 	public static void SetIsDropTarget(DependencyObject element, bool value)
 	{
@@ -150,7 +150,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets the hub that holds the drags of the element and of the elements below it.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element whose drags the hub holds.</param>
 	/// <param name="value">The hub, or <see langword="null"/> to clear it.</param>
 	public static void SetHub(DependencyObject element, DragHub? value)
 	{
@@ -166,7 +166,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets what the element lets the user drag out.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element whose drags the policy decides.</param>
 	/// <param name="value">The policy, or <see langword="null"/> for the default.</param>
 	public static void SetSourcePolicy(DependencyObject element, IDragSourcePolicy? value)
 	{
@@ -182,7 +182,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets what the element accepts.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element whose drops the policy decides.</param>
 	/// <param name="value">The policy, or <see langword="null"/> for the default.</param>
 	public static void SetDropPolicy(DependencyObject element, IDropPolicy? value)
 	{
@@ -200,7 +200,7 @@ public static partial class DragAndDropBehavior
 	/// <summary>
 	/// Sets the keys that turn a move into a copy or a link and the pause before a hovered container expands.
 	/// </summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element whose drags the options govern.</param>
 	/// <param name="value">The options, or <see langword="null"/> for <see cref="DragOptions.Default"/>.</param>
 	public static void SetOptions(DependencyObject element, DragOptions? value)
 	{
@@ -218,7 +218,7 @@ public static partial class DragAndDropBehavior
 	/// <summary>
 	/// Sets whether an items control scrolls while the pointer is near its edge during a drag over it.
 	/// </summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The items control that scrolls during a drag.</param>
 	/// <param name="value"><see langword="true"/> to scroll.</param>
 	public static void SetAutoScroll(DependencyObject element, bool value)
 	{
@@ -234,7 +234,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets the axis of the items.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element whose items lie along the axis.</param>
 	/// <param name="value">The orientation, or <see langword="null"/> to read it from the panel.</param>
 	public static void SetOrientation(DependencyObject element, Orientation? value)
 	{
@@ -250,7 +250,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets the content template of the drag preview.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element whose drag preview the template draws.</param>
 	/// <param name="value">The template, or <see langword="null"/> for the default.</param>
 	public static void SetPreviewTemplate(DependencyObject element, DataTemplate? value)
 	{
@@ -266,7 +266,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets whether the source shows a preview that follows the pointer.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element whose drags show a preview.</param>
 	/// <param name="value"><see langword="true"/> to show a preview.</param>
 	public static void SetShowsPreview(DependencyObject element, bool value)
 	{
@@ -282,7 +282,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets whether Alt+Up and Alt+Down move the selected items of a list by one place.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The items control whose selected items the keys move.</param>
 	/// <param name="value"><see langword="true"/> to move the items with the keys.</param>
 	public static void SetReordersWithKeys(DependencyObject element, bool value)
 	{
@@ -298,7 +298,7 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <summary>Sets what receives each failure the behavior contained.</summary>
-	/// <param name="element">The element.</param>
+	/// <param name="element">The element whose failures the callback receives.</param>
 	/// <param name="value">The callback, or <see langword="null"/> to drop the failures.</param>
 	public static void SetReportFault(DependencyObject element, Action<Exception>? value)
 	{

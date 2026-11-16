@@ -57,13 +57,17 @@ preview.Close();
 
 ## Remarks
 
-- **The built-in handler covers `ListBox`, `ListView`, a flat `ItemsControl` and `TreeView`.** A press on a selected item of a selection waits for the release, a drop lands beside the item under the pointer in the list that receives the items, a hover ends only when no enter follows a leave, and Alt+Up and Alt+Down move the selected items through the drop policy. A tree view takes a drop before, after or inside a node, and expands a collapsed node under a resting pointer.
+- **The built-in handler covers `ListBox`, `ListView`, a flat `ItemsControl` and `TreeView`.** A press on a selected item of a selection waits for the release, and a drop lands beside the item under the pointer in the list that receives the items.
+- **A hover ends only when no enter follows a leave.** A tree view takes a drop before, after or inside a node, and it expands a collapsed node under a resting pointer.
+- **Alt+Up and Alt+Down move the selected items through the drop policy.** The keys build the same request as a drop beside the neighbor.
 - **The indicator is a templated control in the adorner layer.** A control with no layer above it takes the drop with no indicator, and a view that sorts or groups refuses a reorder with the reason.
 - **`ReportFault` receives the failures the behavior contained,** such as a policy that threw and a source under another hub.
 - **The WPF drag is a modal loop.** `StartAsync` returns when the loop ends, and a timer and the dispatcher keep running inside it while a button is held.
-- **The look is a theme.** `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` are lookless controls, `DragAndDropResourceKeys` declares their keys, and a style or a template of one type restyles it. High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`, and a merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
+- **The look is a theme.** `DropLine`, `DropHighlight`, `DropHint` and `DragPreview` are lookless controls, `DragAndDropResourceKeys` declares their keys, and a style or a template of one type restyles it.
+- **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`, and a merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - **The preview is a window of its own.** It is transparent, never takes the focus or a pointer event, and follows the cursor position of the system on a 16 ms timer, so it leaves the window of the source.
-- **The preview reads its keys from the source once.** `Show` resolves each key of `DragPreview` on the element that starts the drag, so a value set on an ancestor of the source, in its resources or in the dictionaries of the application, reaches the window, which does not inherit from that ancestor. A host with no `Application`, such as a WPF control in an `ElementHost`, sets the keys on an ancestor of the source.
+- **The preview reads its keys from the source once.** `Show` resolves each key of `DragPreview` on the element that starts the drag. A value set on an ancestor of the source, in its resources or in the application's dictionaries, reaches the window, which does not inherit from it.
+- **A host with no `Application` sets the keys on an ancestor of the source.** A WPF control in an `ElementHost` is one such host.
 - **A target answers with one effect,** because the system applies its own modifier rules to a set of several.
 
 The [drag and drop guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DragAndDropGuide.md) owns the policies, the hub and the handler, the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DragAndDropDesign.md) owns the reasons, and the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) owns the keys and the variants.

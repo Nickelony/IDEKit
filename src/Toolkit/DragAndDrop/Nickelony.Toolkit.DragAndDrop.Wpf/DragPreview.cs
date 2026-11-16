@@ -6,7 +6,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 public sealed partial class DragPreview : ContentControl
 {
 	/// <summary>
-	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which this class shares
+	/// with <see cref="Border"/>.
 	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(DragPreview));
 

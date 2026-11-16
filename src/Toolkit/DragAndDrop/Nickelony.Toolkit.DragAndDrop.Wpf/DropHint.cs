@@ -23,7 +23,8 @@ public sealed partial class DropHint : Control
 	);
 
 	/// <summary>
-	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which this class shares
+	/// with <see cref="Border"/>.
 	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(DropHint));
 
@@ -34,7 +35,7 @@ public sealed partial class DropHint : Control
 		FocusableProperty.OverrideMetadata(typeof(DropHint), new FrameworkPropertyMetadata(false));
 	}
 
-	/// <summary>The text of the hint.</summary>
+	/// <summary>The text of the hint; a <see langword="null"/> value sets an empty string.</summary>
 	public string Text
 	{
 		get => (string)GetValue(TextProperty);
@@ -42,7 +43,7 @@ public sealed partial class DropHint : Control
 	}
 
 	/// <summary>
-	/// The effect a drop at the pointer would have, which a template of a host can trigger on; the host sets it.
+	/// The effect that a drop at the pointer would have, which a template can trigger on; the host sets it.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value holds a flag that is not a transfer effect.</exception>
 	public TransferEffects DropEffect
