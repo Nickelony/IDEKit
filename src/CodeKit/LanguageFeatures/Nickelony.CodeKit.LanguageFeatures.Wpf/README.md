@@ -68,10 +68,11 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
 - A host that starts every completion request itself sets `CompletionTriggerPolicy.Manual` on
   `CompletionControllerOptions.Triggers`. One that turns typing triggers off at run time answers
   `CompletionScopes.None` from `ScopeAt`.
-- Controllers accept an optional `ILogger`, and a provider failure inside a controller-owned pipeline is
-  reported as a not-applied result instead of thrown.
-- Presenters take their settings as one `...PresentationOptions` record, and their looks are keys of
-  `LanguageFeaturesResourceKeys` that a host overrides in its resources, as the [theming
+- Controllers accept an optional `Microsoft.Extensions.Logging.ILogger` and default to `NullLogger`; a
+  provider failure inside a controller-owned pipeline is reported as a not-applied result instead of thrown.
+- A presenter takes its settings as one `presentation` argument, the `...PresentationOptions` record of its
+  feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as `CompletionPresenterPopupBackground`,
+  which a host overrides in the resources of its application, as the [theming
   guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature payload.
 - The controllers whose request logic names no engine type come from
