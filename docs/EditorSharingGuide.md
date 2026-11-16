@@ -361,7 +361,7 @@ set and file-scoped `namespace`. What the test suites cannot share directly live
   in both builds;
 - a `TestClassAttribute` / `STATestClassAttribute` alias in the Avalonia projects that maps the WPF class
   attribute onto `AvaloniaTestClassAttribute`
-  ([test layering](EditorBindingGuide.md#7-bring-up-order-and-test-layering)), so the attribute line and the
+  ([test layering](EditorBindingPatternsGuide.md#7-bring-up-order-and-test-layering)), so the attribute line and the
   test-body shape stay identical. The WPF projects alias `STATestClassAttribute` to `WpfTestClassAttribute`, which runs
   each test on an STA thread and shuts the dispatcher of that thread down when the test ends.
 

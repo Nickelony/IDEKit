@@ -15,7 +15,7 @@ public sealed class ParameterInformation
 	/// The parameter label shown in the signature UI, or an empty value when the provider
 	/// could not resolve one. A blank label is never locatable inside the signature label, so a host that highlights
 	/// the active parameter must treat it as unresolved and present the signature without a highlight (see the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingGuide.md#66-signature-parameter-highlight">editor-binding guide</see>).
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingPatternsGuide.md#66-signature-parameter-highlight">editor-binding patterns guide</see>).
 	/// </param>
 	/// <param name="documentation">
 	/// Optional parameter documentation with its markup kind; blank content is treated as absent.
@@ -49,7 +49,7 @@ public sealed class ParameterInformation
 	/// When the range is present a host highlights the active parameter by this offset range.
 	/// When it is absent, the label is a literal fragment of the signature label and a host locates it by search;
 	/// see the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingGuide.md#66-signature-parameter-highlight">editor-binding guide</see>.
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingPatternsGuide.md#66-signature-parameter-highlight">editor-binding patterns guide</see>.
 	/// </remarks>
 	public TextRange? Range { get; }
 }

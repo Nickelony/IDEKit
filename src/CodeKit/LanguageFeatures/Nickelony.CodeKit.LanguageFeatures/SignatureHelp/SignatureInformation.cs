@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 /// options through <see cref="SignatureHelpInformation.WithActiveSignature"/>. A parameter label that is not a literal
 /// fragment of <see cref="Label"/> cannot be located by a host that highlights the active parameter;
 /// see the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingGuide.md#66-signature-parameter-highlight">editor-binding guide</see>.
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingPatternsGuide.md#66-signature-parameter-highlight">editor-binding patterns guide</see>.
 /// Uses reference equality, so a caller compares the members it needs.
 /// </remarks>
 public sealed class SignatureInformation
