@@ -22,7 +22,8 @@ public enum UndoOutcome
 	Refused = 3,
 
 	/// <summary>
-	/// The entry threw after it changed state, so it is dropped and every history it was on gets a barrier.
+	/// The entry or its check threw an exception other than a refusal or a cancellation, so the entry is dropped
+	/// and every history it was on gets a barrier.
 	/// </summary>
 	Failed = 4,
 
