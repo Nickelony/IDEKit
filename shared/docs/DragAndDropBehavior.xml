@@ -3,26 +3,26 @@
 	<members>
 		<member name="DragAndDropBehavior.IsDragSource">
 			<summary>
-			  Gets whether the element starts a drag from a press of the primary button once the pointer moved
+			  Returns whether the element starts a drag from a press of the primary button once the pointer moved
 			  past the drag threshold.
 			</summary>
-			<param name="element">The element.</param>
+			<param name="element">The element that starts drags.</param>
 			<returns>
 			  <see langword="true" /> when the element is a drag source; otherwise, <see langword="false" />.
 			</returns>
 			<remarks>
-			  <para>
-			    A press on a scroll bar,
-			    a text box, a slider, a combo box, a button or a menu starts nothing, and a source inside another source
-			    leaves the press to the nearer one. An items control drags its selected items in the order
-			    the control shows them, and an element that is no items control drags what its source policy supplies.
-			  </para>
+				<list type="bullet">
+					<item><description>A press on a scroll bar, a text box, a slider, a combo box, a button, or a menu starts nothing.</description></item>
+					<item><description>A source inside another source leaves the press to the nearer one.</description></item>
+					<item><description>An items control drags its selected items in the order the control shows them.</description></item>
+					<item><description>An element that is no items control drags what its source policy supplies.</description></item>
+				</list>
 			</remarks>
 		</member>
 
 		<member name="DragAndDropBehavior.IsDropTarget">
-			<summary>Gets whether the element takes drops.</summary>
-			<param name="element">The element.</param>
+			<summary>Returns whether the element takes drops.</summary>
+			<param name="element">The element that takes drops.</param>
 			<returns>
 			  <see langword="true" /> when the element is a drop target; otherwise, <see langword="false" />.
 			</returns>
@@ -35,22 +35,21 @@
 		</member>
 
 		<member name="DragAndDropBehavior.Hub">
-			<summary>Gets the hub that holds the drags of the element and of the elements below it.</summary>
-			<param name="element">The element.</param>
+			<summary>Returns the hub that holds the drags of the element and of the elements below it.</summary>
+			<param name="element">The element whose drags the hub holds.</param>
 			<returns>The hub, or <see langword="null" /> when none is set above the element.</returns>
 			<remarks>
-			  <para>
-			    An element with no hub above it uses one hub of its own, so a list reorders its own items with no setup.
-			    Set one hub on the window so that its controls exchange items: a source under one hub and a target
-			    under another see no session, and the target shows the reason "The source belongs to another drag hub"
-			    and reports the mismatch through <c>ReportFault</c>.
-			  </para>
+				<list type="bullet">
+					<item><description>An element with no hub above it uses one hub of its own, so a list reorders its own items with no setup.</description></item>
+					<item><description>Set one hub on the window so that its controls exchange items.</description></item>
+					<item><description>A target whose hub does not hold the drag refuses it, shows the reason "The source belongs to another drag hub" beside the pointer, and reports the mismatch once for each drag through <c>ReportFault</c>.</description></item>
+				</list>
 			</remarks>
 		</member>
 
 		<member name="DragAndDropBehavior.SourcePolicy">
-			<summary>Gets what the element lets the user drag out.</summary>
-			<param name="element">The element.</param>
+			<summary>Returns the policy that decides what the element lets the user drag out.</summary>
+			<param name="element">The element whose drags the policy decides.</param>
 			<returns>The policy, or <see langword="null" /> for the default.</returns>
 			<remarks>
 			  <para>
@@ -60,41 +59,41 @@
 		</member>
 
 		<member name="DragAndDropBehavior.DropPolicy">
-			<summary>Gets what the element accepts.</summary>
-			<param name="element">The element.</param>
+			<summary>Returns the policy that decides what the element accepts.</summary>
+			<param name="element">The element whose drops the policy decides.</param>
 			<returns>The policy, or <see langword="null" /> for the default.</returns>
 			<remarks>
 			  <para>
 			    An items control with no policy uses a <see cref="ListDropPolicy" /> over its items
 			    when they are an <c>IList</c>. The position of a drop over a list names the item beside the drop
 			    as <c>DropRequest.TargetItem</c> and the index to insert at as <c>DropRequest.InsertIndex</c>,
-			    and its key is the zero-based index of the item in the control, boxed.
+			    and the key of the position is the zero-based index of the item in the control, boxed.
 			  </para>
 			</remarks>
 		</member>
 
 		<member name="DragAndDropBehavior.Options">
 			<summary>
-			  Gets the keys that turn a move into a copy or a link and the pause before a hovered container expands.
+			  Returns the keys that turn a move into a copy or a link and the pause before a hovered container expands.
 			</summary>
-			<param name="element">The element.</param>
+			<param name="element">The element whose drags the options govern.</param>
 			<returns>The options, or <see langword="null" /> for <see cref="DragOptions.Default" />.</returns>
 		</member>
 
 		<member name="DragAndDropBehavior.AutoScroll">
 			<summary>
-			  Gets whether an items control scrolls along its axis while the pointer is near its edge during a drag
+			  Returns whether an items control scrolls along its axis while the pointer is near its edge during a drag
 			  over it.
 			</summary>
-			<param name="element">The element.</param>
+			<param name="element">The items control that scrolls during a drag.</param>
 			<returns><see langword="true" /> when the control scrolls; otherwise, <see langword="false" />.</returns>
 		</member>
 
 		<member name="DragAndDropBehavior.Orientation">
 			<summary>
-			  Gets the axis of the items, which overrides the one the handler reads from the panel of the control.
+			  Returns the axis of the items, which overrides the one the handler reads from the panel of the control.
 			</summary>
-			<param name="element">The element.</param>
+			<param name="element">The element whose items lie along the axis.</param>
 			<returns>The orientation, or <see langword="null" /> to read it from the panel.</returns>
 			<remarks>
 			  <para>
@@ -106,45 +105,44 @@
 		</member>
 
 		<member name="DragAndDropBehavior.PreviewTemplate">
-			<summary>Gets the content template of the drag preview, which receives a <c>DragPreviewModel</c>.</summary>
-			<param name="element">The element.</param>
+			<summary>Returns the content template of the drag preview, which receives a <c>DragPreviewModel</c>.</summary>
+			<param name="element">The element whose drag preview the template draws.</param>
 			<returns>
 			  The template, or <see langword="null" /> for the default preview that shows the label of the drag.
 			</returns>
 		</member>
 
 		<member name="DragAndDropBehavior.ShowsPreview">
-			<summary>Gets whether the source shows a preview that follows the pointer.</summary>
-			<param name="element">The element.</param>
+			<summary>Returns whether the source shows a preview that follows the pointer.</summary>
+			<param name="element">The element whose drags show a preview.</param>
 			<returns>
 			  <see langword="true" /> when the source shows a preview; otherwise, <see langword="false" />.
 			</returns>
 		</member>
 
 		<member name="DragAndDropBehavior.ReordersWithKeys">
-			<summary>Gets whether Alt+Up and Alt+Down move the selected items of a list by one place.</summary>
-			<param name="element">The element.</param>
+			<summary>Returns whether Alt+Up and Alt+Down move the selected items of a list by one place.</summary>
+			<param name="element">The items control whose selected items the keys move.</param>
 			<returns>
 			  <see langword="true" /> when the keys move the items; otherwise, <see langword="false" />.
 			</returns>
 			<remarks>
-			  <para>
-			    The keys build the same request as a drop beside the neighbor and hand it to the drop
-			    policy of the control, so a policy that refuses a drop refuses the key too, and a policy that writes
-			    through an undo stack records the key like a drag. A host with a key map of its own turns the property
-			    off and calls <see cref="ListDropPolicy.MoveAsync" />. The keys leave a combo box, a text box,
-			    a date picker and the other controls inside an item that use them.
-			  </para>
+				<list type="bullet">
+					<item><description>The keys build the same request as a drop beside the neighbor and hand it to the drop policy of the control, so a policy that refuses a drop refuses the key too.</description></item>
+					<item><description>A policy that writes through an undo stack records the key like a drag.</description></item>
+					<item><description>A host with a key map of its own turns the property off and calls <see cref="ListDropPolicy.MoveAsync" />.</description></item>
+					<item><description>The keys leave a combo box, a text box, a date picker, and the other controls inside an item that use them.</description></item>
+				</list>
 			</remarks>
 		</member>
 
 		<member name="DragAndDropBehavior.ReportFault">
-			<summary>Gets what receives each failure the behavior contained.</summary>
-			<param name="element">The element.</param>
+			<summary>Returns the callback that receives each failure the behavior contained.</summary>
+			<param name="element">The element whose failures the callback receives.</param>
 			<returns>The callback, or <see langword="null" /> to drop the failures.</returns>
 			<remarks>
 			  <para>
-			    A failure is a policy that threw and a source under another hub. The callback runs on the UI thread
+			    A failure is a policy that threw, or a drag from a source under another hub. The callback runs on the UI thread
 			    and must not throw.
 			  </para>
 			</remarks>
