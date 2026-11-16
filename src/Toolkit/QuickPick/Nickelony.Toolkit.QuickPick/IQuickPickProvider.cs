@@ -3,27 +3,40 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <summary>Supplies the items of one mode of a quick pick, and acts on the item the user chooses.</summary>
 /// <remarks>
 /// <para>
-/// A mode is picked by the text the user types: the provider whose prefix is the longest prefix of the text
-/// answers the query that follows the prefix, and the provider with an empty prefix answers a text that starts
-/// with no other prefix. A host offers the provider as a <see cref="QuickPickMode"/>, and the prefix of the mode
+/// The user picks a mode by the text typed: the provider whose prefix
+/// is the longest prefix of the text answers the query that follows it, and the provider with an empty prefix answers
+/// a text that starts with no other prefix. A host offers the provider as a <see cref="QuickPickMode"/>, and its prefix
 /// is <see cref="Prefix"/> unless the host gives another. The controller reads the prefix once, when it is created,
-/// and calls every other member on its dispatcher thread, so the members that describe the mode can throw
+/// and calls every other member on its dispatcher thread, so a member that describes the mode can throw
 /// without escaping the controller.
 /// </para>
-/// <para>
-/// <see cref="GetItemsAsync"/> is reentrant: the controller starts it on the dispatcher
-/// thread for a newer query before the task of an older call completes, and cancels the token of the older call.
-/// Its continuation can run on any thread. A provider that ignores the token still returns, and the controller
-/// drops the answer. <see cref="AcceptAsync"/> is not reentrant: the controller starts a call only after the task
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// <see cref="GetItemsAsync"/> is reentrant: the controller starts it on the dispatcher thread for a newer
+/// query before the task of an older call completes, and cancels the token of the older call. Its continuation can run
+/// on any thread. A provider that ignores the token still returns, and the controller drops the answer.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="AcceptAsync"/> is not reentrant: the controller starts a call only after the task
 /// of the earlier call completed, so a slow action never runs twice at once.
-/// </para>
-/// <para>
-/// A provider that previews the active item implements <see cref="Preview"/>
-/// and <see cref="CancelPreview"/> as a pair. The first call of <see cref="Preview"/> saves what the preview changes,
-/// and <see cref="CancelPreview"/> restores it. When the user accepts an item, the controller calls
-/// <see cref="AcceptAsync"/> and never <see cref="CancelPreview"/>, so the accept keeps the preview and the provider
-/// forgets what it saved.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A provider that previews the active item implements <see cref="Preview"/> and <see cref="CancelPreview"/> as a pair.
+/// The first call of <see cref="Preview"/> saves what the preview changes, and <see cref="CancelPreview"/> restores it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// When the user accepts an item, the controller calls <see cref="AcceptAsync"/> and never <see cref="CancelPreview"/>,
+/// so the accept keeps the preview, and the provider forgets what it saved.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public interface IQuickPickProvider
 {

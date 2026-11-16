@@ -7,26 +7,41 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <remarks>
 /// <para>
 /// The store holds a document that the controller owns,
-/// as <c>IKeyBindingOverrideStore</c> does for the key-binding overrides: the controller loads
-/// it once when it is created, applies the move-to-front and the capacity rules itself, and saves the whole
-/// document after each accept. A store therefore needs no ordering logic. The controller never runs two
-/// calls at once, and it calls the store on its dispatcher thread and resumes there, so the store may await freely.
+/// as <c>IKeyBindingOverrideStore</c> does for the key-binding overrides. The controller loads
+/// it once when it is created, applies the move-to-front and capacity rules itself, and saves the whole
+/// document after each accept, so a store needs no ordering logic. The controller never runs two
+/// calls at once. It calls the store on its dispatcher thread and resumes there, so the store may await freely.
 /// </para>
-/// <para>
-/// The keys are kept by the prefix of the mode that listed the item.
+/// <list type="bullet">
+/// <item><description>The keys are kept by the prefix of the mode that listed the item.</description></item>
+/// <item>
+/// <description>
 /// A store that cannot read its document throws <see cref="InvalidDataException"/> from <see cref="LoadAsync"/>,
 /// as <c>IKeyBindingOverrideStore</c> does, and one that fails to write returns <see langword="false"/>.
-/// A load that throws is reported to the controller's fault callback, the quick pick
-/// lists without recent items, and the controller saves nothing for the rest of its life, because the whole-document
-/// save would replace the document it could not read; a store that prefers a fresh start returns
-/// an empty document instead. A store that throws from a save is contained and reported the same way.
-/// </para>
-/// <para>
-/// The first query of a mode with recent items waits until the load ends. An accept never waits for a save:
-/// a save that is still running when another accept arrives is followed by one save of the newest document, so a slow
-/// store skips the documents in between. Disposing the controller cancels a load in flight and lets a requested save
-/// run to its end, so the key of the last accept is kept when its command closes the quick pick.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A load that throws is reported to the controller's fault callback, and the quick pick lists without recent items.
+/// The controller then saves nothing for the rest of its life, because the whole-document save would replace
+/// the document it could not read. A store that prefers a fresh start returns an empty document instead.
+/// </description>
+/// </item>
+/// <item><description>A store that throws from a save is contained and reported the same way.</description></item>
+/// <item><description>The first query of a mode with recent items waits until the load ends.</description></item>
+/// <item>
+/// <description>
+/// An accept never waits for a save. A save still running when another accept arrives is followed by one save
+/// of the newest document, so a slow store skips the documents in between.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Disposing the controller cancels a load in flight and lets a requested save run to its end, so the key of the last
+/// accept is kept when its command closes the quick pick.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public interface IQuickPickRecentStore
 {
