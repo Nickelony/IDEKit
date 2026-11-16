@@ -235,9 +235,14 @@ internal sealed class PeImage
 
 		int optional = _headers.PEHeaderStartOffset;
 		int directories = optional + (isPlus ? 112 : 96);
-		int directoryCount = BinaryPrimitives.ReadInt32LittleEndian(result.AsSpan(directories - 4));
 		int sectionTable = optional + _headers.CoffHeader.SizeOfOptionalHeader;
 		int count = _headers.SectionHeaders.Length;
+
+		// The rewritten image can end before a section table that a forged size of the optional header points at.
+		if (directories > result.Length || sectionTable < directories || sectionTable + ((long)count * SectionHeaderLength) > result.Length)
+			throw new InvalidDataException("The section table lies outside the file.");
+
+		int directoryCount = BinaryPrimitives.ReadInt32LittleEndian(result.AsSpan(directories - 4));
 
 		var entries = new List<byte[]>(count);
 
