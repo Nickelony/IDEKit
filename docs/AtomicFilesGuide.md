@@ -5,7 +5,7 @@ or the complete new one. It stages the content beside the destination, flushes i
 by a replace or a move. This guide owns the guarantee and its one exception, the outcomes, the modes, the
 precondition, the retry of a sharing violation and the substitution of the file operations.
 
-The package references no other package, so an application with no editor takes it alone. Packages of this
+The package references no other package, so an application with no editor can use it alone. Packages of this
 repository, such as the document store and the workspace state, write through it.
 
 ## Example
@@ -44,7 +44,7 @@ reported success.
   sets the old file aside as `.{guid}.bak` while it runs, and that file is removed or put back on every path by the
   same rules.
 - **`Written` does not promise that the directory entry is on disk.** The flush covers the content of the staged
-  file and not the directory, so a power loss right after a write can still bring back what the directory held
+  file and not its directory entry, so a power loss right after a write can still bring back what the folder held
   before: the old file, or no file for a create.
 - **Each write costs a device flush**, so the package does not suit a file that changes on every keystroke.
 - **The folder must exist.** The writer does not create it, and a write into a missing folder ends as
@@ -295,7 +295,7 @@ var writer = new AtomicFileWriter(primitives);
 ```
 
 - **A substitute keeps the contract of its default.** `ReplaceFile` and `MoveFile` take the staged file and the
-  destination, in that order, and `ReplaceFile` takes the backup path after them. The default replace passes the
+  destination, in that order, and `ReplaceFile` accepts the backup path after them. The default replace passes the
   backup path on Windows and ignores metadata merge errors, and the default move never overwrites.
 - **`FileExists` is what picks the replace or the move.** A substitute answers `false` for a path that names a
   folder, as `File.Exists` does.
