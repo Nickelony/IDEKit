@@ -8,5 +8,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// </remarks>
 public enum CompletionItemTag
 {
+	/// <summary>The item is deprecated, usually drawn struck through.</summary>
 	Deprecated = 1,
 }

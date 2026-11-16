@@ -9,6 +9,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Markup;
 /// </remarks>
 public enum MarkupKind
 {
+	/// <summary>Text that is shown as it is.</summary>
 	PlainText,
+	/// <summary>Markdown text that a host may render.</summary>
 	Markdown,
 }

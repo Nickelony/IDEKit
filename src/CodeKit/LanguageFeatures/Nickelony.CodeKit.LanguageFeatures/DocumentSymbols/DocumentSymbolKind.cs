@@ -28,58 +28,84 @@ public sealed class DocumentSymbolKind : IEquatable<DocumentSymbolKind>
 	/// </summary>
 	public static DocumentSymbolKind Section { get; } = new("Section");
 
+	/// <summary>A whole file.</summary>
 	public static DocumentSymbolKind File { get; } = new("File");
 
+	/// <summary>A module, a unit of code that groups declarations.</summary>
 	public static DocumentSymbolKind Module { get; } = new("Module");
 
+	/// <summary>A named scope that groups declarations.</summary>
 	public static DocumentSymbolKind Namespace { get; } = new("Namespace");
 
+	/// <summary>A package, a distributable unit that groups modules.</summary>
 	public static DocumentSymbolKind Package { get; } = new("Package");
 
+	/// <summary>A class, a type that groups data and behavior.</summary>
 	public static DocumentSymbolKind Class { get; } = new("Class");
 
+	/// <summary>A method of a type.</summary>
 	public static DocumentSymbolKind Method { get; } = new("Method");
 
+	/// <summary>A property of a type, read and written like a field.</summary>
 	public static DocumentSymbolKind Property { get; } = new("Property");
 
+	/// <summary>A field of a type.</summary>
 	public static DocumentSymbolKind Field { get; } = new("Field");
 
+	/// <summary>A constructor of a type.</summary>
 	public static DocumentSymbolKind Constructor { get; } = new("Constructor");
 
+	/// <summary>An enumeration type.</summary>
 	public static DocumentSymbolKind Enum { get; } = new("Enum");
 
+	/// <summary>An interface, a contract that types implement.</summary>
 	public static DocumentSymbolKind Interface { get; } = new("Interface");
 
+	/// <summary>A function that belongs to no type.</summary>
 	public static DocumentSymbolKind Function { get; } = new("Function");
 
+	/// <summary>A variable, such as a local or a global.</summary>
 	public static DocumentSymbolKind Variable { get; } = new("Variable");
 
+	/// <summary>A constant, a named value that never changes.</summary>
 	public static DocumentSymbolKind Constant { get; } = new("Constant");
 
+	/// <summary>A string value or literal.</summary>
 	[SuppressMessage("Design", "CA1720:Identifier contains type name", Justification = "The member name mirrors the LSP SymbolKind contract.")]
 	public static DocumentSymbolKind String { get; } = new("String");
 
+	/// <summary>A numeric value or literal.</summary>
 	public static DocumentSymbolKind Number { get; } = new("Number");
 
+	/// <summary>A Boolean value or literal.</summary>
 	public static DocumentSymbolKind Boolean { get; } = new("Boolean");
 
+	/// <summary>A sequence of values.</summary>
 	public static DocumentSymbolKind Array { get; } = new("Array");
 
+	/// <summary>An object, a collection of named members.</summary>
 	[SuppressMessage("Design", "CA1720:Identifier contains type name", Justification = "The member name mirrors the LSP SymbolKind contract.")]
 	public static DocumentSymbolKind Object { get; } = new("Object");
 
+	/// <summary>A key, the name of an entry in a map or an object.</summary>
 	public static DocumentSymbolKind Key { get; } = new("Key");
 
+	/// <summary>A <see langword="null"/> value.</summary>
 	public static DocumentSymbolKind Null { get; } = new("Null");
 
+	/// <summary>A member of an enumeration.</summary>
 	public static DocumentSymbolKind EnumMember { get; } = new("EnumMember");
 
+	/// <summary>A struct, a value type with members.</summary>
 	public static DocumentSymbolKind Struct { get; } = new("Struct");
 
+	/// <summary>An event of a type.</summary>
 	public static DocumentSymbolKind Event { get; } = new("Event");
 
+	/// <summary>An operator that combines or compares operands.</summary>
 	public static DocumentSymbolKind Operator { get; } = new("Operator");
 
+	/// <summary>A type parameter of a generic type or method.</summary>
 	public static DocumentSymbolKind TypeParameter { get; } = new("TypeParameter");
 
 	private static readonly Dictionary<string, DocumentSymbolKind> s_wellKnownKinds = new(StringComparer.OrdinalIgnoreCase)

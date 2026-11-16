@@ -24,64 +24,91 @@ public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 	/// <summary>A plain text completion item with no structured semantic category.</summary>
 	public static CompletionItemKind Text { get; } = new("Text");
 
+	/// <summary>A method of a type.</summary>
 	public static CompletionItemKind Method { get; } = new("Method");
 
 	/// <summary>A free or standalone function.</summary>
 	public static CompletionItemKind Function { get; } = new("Function");
 
+	/// <summary>A constructor of a type.</summary>
 	public static CompletionItemKind Constructor { get; } = new("Constructor");
 
+	/// <summary>A field of a type.</summary>
 	public static CompletionItemKind Field { get; } = new("Field");
 
+	/// <summary>A variable, such as a local or a global.</summary>
 	public static CompletionItemKind Variable { get; } = new("Variable");
 
+	/// <summary>A class, a type that groups data and behavior.</summary>
 	public static CompletionItemKind Class { get; } = new("Class");
 
+	/// <summary>An interface, a contract that types implement.</summary>
 	public static CompletionItemKind Interface { get; } = new("Interface");
 
+	/// <summary>A module, a unit of code that groups declarations.</summary>
 	public static CompletionItemKind Module { get; } = new("Module");
 
+	/// <summary>A property of a type, read and written like a field.</summary>
 	public static CompletionItemKind Property { get; } = new("Property");
 
 	/// <summary>A translation unit or compilation unit.</summary>
 	public static CompletionItemKind Unit { get; } = new("Unit");
 
+	/// <summary>A value that an argument or a setting accepts.</summary>
 	public static CompletionItemKind Value { get; } = new("Value");
 
+	/// <summary>An enumeration type.</summary>
 	public static CompletionItemKind Enum { get; } = new("Enum");
 
+	/// <summary>A reserved word of the language.</summary>
 	public static CompletionItemKind Keyword { get; } = new("Keyword");
 
+	/// <summary>A snippet, a template that the item inserts.</summary>
 	public static CompletionItemKind Snippet { get; } = new("Snippet");
 
+	/// <summary>A color, such as a named or hexadecimal value.</summary>
 	public static CompletionItemKind Color { get; } = new("Color");
 
+	/// <summary>A file, such as the path of one.</summary>
 	public static CompletionItemKind File { get; } = new("File");
 
+	/// <summary>A reference to a symbol that is declared elsewhere.</summary>
 	public static CompletionItemKind Reference { get; } = new("Reference");
 
+	/// <summary>A folder, such as the path of one.</summary>
 	public static CompletionItemKind Folder { get; } = new("Folder");
 
+	/// <summary>A member of an enumeration.</summary>
 	public static CompletionItemKind EnumMember { get; } = new("EnumMember");
 
+	/// <summary>A constant, a named value that never changes.</summary>
 	public static CompletionItemKind Constant { get; } = new("Constant");
 
+	/// <summary>A struct, a value type with members.</summary>
 	public static CompletionItemKind Struct { get; } = new("Struct");
 
+	/// <summary>An event of a type.</summary>
 	public static CompletionItemKind Event { get; } = new("Event");
 
+	/// <summary>An operator that combines or compares operands.</summary>
 	public static CompletionItemKind Operator { get; } = new("Operator");
 
+	/// <summary>A type parameter of a generic type or method.</summary>
 	public static CompletionItemKind TypeParameter { get; } = new("TypeParameter");
 
+	/// <summary>A sequence of values.</summary>
 	public static CompletionItemKind Array { get; } = new("Array");
 
+	/// <summary>A named part of a document, such as a section header.</summary>
 	public static CompletionItemKind Section { get; } = new("Section");
 
+	/// <summary>A directive that instructs a preprocessor or a compiler.</summary>
 	public static CompletionItemKind Directive { get; } = new("Directive");
 
+	/// <summary>A parameter of a function or method.</summary>
 	public static CompletionItemKind Parameter { get; } = new("Parameter");
 
+	/// <summary>A named scope that groups declarations.</summary>
 	public static CompletionItemKind Namespace { get; } = new("Namespace");
 
 	private static readonly Dictionary<string, CompletionItemKind> s_wellKnownKinds = new(StringComparer.OrdinalIgnoreCase)
