@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -25,8 +26,12 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class MirroredDocumentSynchronizer
 {
-	// The number of extra attempts an open makes while a startup or restart-replay flow settles.
+	// The number of extra attempts an open or an update makes while a startup or restart-replay flow settles.
 	private const int MaxOpenDeferralRetries = 2;
+
+	// The text of the host's newest open or update of each document, which a skipped update retries only while it is still the newest.
+	private readonly ConcurrentDictionary<DocumentUri, HostText> _newestHostTexts;
+	private long _hostTextStamp;
 
 	private readonly ProviderContext _context;
 	private readonly ILanguageServerClient? _client;
@@ -52,6 +57,8 @@ internal sealed class MirroredDocumentSynchronizer
 		_closer = context.Closer;
 		_renamer = context.Renamer;
 		_signals = context.Signals;
+
+		_newestHostTexts = new(_documents.Comparer);
 	}
 
 	/// <summary>
@@ -63,8 +70,12 @@ internal sealed class MirroredDocumentSynchronizer
 		_scheduler.CancelLatestUpdate(documentUri);
 
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
+		HostText hostText = RecordHostText(documentUri, content, hostVersion);
 
-		_context.ObserveBackgroundTask(OpenDocumentAsync(reservation, documentUri, hostVersion, content), $"Document open '{documentUri}'");
+		_context.ObserveBackgroundTask(
+			OpenDocumentAsync(reservation, documentUri, hostVersion, content, hostText),
+			$"Document open '{documentUri}'"
+		);
 	}
 
 	/// <summary>
@@ -74,7 +85,12 @@ internal sealed class MirroredDocumentSynchronizer
 	internal void Update(DocumentUri documentUri, string content, long? hostVersion = null)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
-		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentUri, hostVersion, content), $"Document change '{documentUri}'");
+		HostText hostText = RecordHostText(documentUri, content, hostVersion);
+
+		_context.ObserveBackgroundTask(
+			UpdateDocumentAsync(reservation, documentUri, hostVersion, content, hostText),
+			$"Document change '{documentUri}'"
+		);
 	}
 
 	/// <summary>Closes a document: releases one open lease, or all of them, in the background.</summary>
@@ -161,7 +177,13 @@ internal sealed class MirroredDocumentSynchronizer
 	/// like every other failed-startup operation.
 	/// </para>
 	/// </remarks>
-	private async Task OpenDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri, long? hostVersion, string content)
+	private async Task OpenDocumentAsync(
+		CallOrderTracker.CallReservation reservation,
+		DocumentUri documentUri,
+		long? hostVersion,
+		string content,
+		HostText hostText
+	)
 	{
 		try
 		{
@@ -205,15 +227,28 @@ internal sealed class MirroredDocumentSynchronizer
 		finally
 		{
 			reservation.Complete();
+			ForgetHostText(documentUri, hostText);
 		}
 	}
 
 	/// <summary>Ensures the connection outside the document's lane and then synchronizes the latest update.</summary>
 	/// <remarks>
-	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri, long?, string)"/>
-	/// for why the connection is ensured outside the lane.
+	/// <para>
+	/// See <see cref="OpenDocumentAsync"/> for why the connection is ensured outside the lane.
+	/// </para>
+	/// <para>
+	/// An update that ran while a startup or restart replay owned the tracked records was skipped, so its text
+	/// never reached the tracker. The update retries once the startup settles, like an open, but only while no later
+	/// open or update of the document states newer text.
+	/// </para>
 	/// </remarks>
-	private async Task UpdateDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri, long? hostVersion, string content)
+	private async Task UpdateDocumentAsync(
+		CallOrderTracker.CallReservation reservation,
+		DocumentUri documentUri,
+		long? hostVersion,
+		string content,
+		HostText hostText
+	)
 	{
 		try
 		{
@@ -222,13 +257,61 @@ internal sealed class MirroredDocumentSynchronizer
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content).ConfigureAwait(false);
+			DocumentMirrorOutcome? outcome = await SynchronizeLatestDocumentAsync(reservation, documentUri, hostVersion, content).ConfigureAwait(false);
+
+			if (outcome == DocumentMirrorOutcome.SkippedWhileUnavailable)
+				await RetrySkippedUpdateAsync(documentUri, hostText).ConfigureAwait(false);
 		}
 		finally
 		{
 			reservation.Complete();
+			ForgetHostText(documentUri, hostText);
 		}
 	}
+
+	/// <summary>Retries a skipped update while a startup or restart replay settles, as an open does.</summary>
+	/// <remarks>
+	/// The retry applies the text of <paramref name="hostText"/> only while it is the newest text the host stated
+	/// for the document and the document is still tracked, so it never overwrites the text of a later call or recreates
+	/// a closed document.
+	/// </remarks>
+	private async Task RetrySkippedUpdateAsync(DocumentUri documentUri, HostText hostText)
+	{
+		for (int attempt = 0; attempt < MaxOpenDeferralRetries; attempt++)
+		{
+			bool started = await _lifecycle.TryEnsureStartedForOperationAsync(CancellationToken.None).ConfigureAwait(false);
+
+			if (!_newestHostTexts.TryGetValue(documentUri, out HostText? newest) || newest != hostText || !_documents.IsTracked(documentUri))
+				return;
+
+			DocumentSynchronizationResult result = await SynchronizeDocumentAsync(
+					documentUri,
+					hostVersion: hostText.HostVersion,
+					content: hostText.Content,
+					mode: DocumentSynchronizationMode.Update,
+					requestLease: null,
+					cancellationToken: CancellationToken.None
+				)
+				.ConfigureAwait(false);
+
+			if (result.Outcome != DocumentMirrorOutcome.SkippedWhileUnavailable || !started)
+				return;
+		}
+	}
+
+	/// <summary>Records the text of an open or an update as the newest the host stated for the document.</summary>
+	private HostText RecordHostText(DocumentUri documentUri, string content, long? hostVersion)
+	{
+		var hostText = new HostText(Interlocked.Increment(ref _hostTextStamp), content, hostVersion);
+
+		_newestHostTexts[documentUri] = hostText;
+
+		return hostText;
+	}
+
+	/// <summary>Forgets the text of a call that ended, unless a later call recorded its own.</summary>
+	private void ForgetHostText(DocumentUri documentUri, HostText hostText) =>
+		_newestHostTexts.TryRemove(new KeyValuePair<DocumentUri, HostText>(documentUri, hostText));
 
 	/// <summary>Closes the document once the calls the host made before the close have joined the scheduler.</summary>
 	private async Task CloseDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri, bool releaseAllOpenLeases)
@@ -346,15 +429,14 @@ internal sealed class MirroredDocumentSynchronizer
 	/// Coalesces a document update into the latest-update registration and synchronizes it when the registration runs.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the scheduled
-	/// update finished or was superseded, even if the synchronization was skipped because the connection
-	/// was not ready; otherwise, <see langword="false"/> when the provider is disposed, no client is configured,
-	/// or a connection failure interrupted the update.
+	/// The outcome of the synchronization
+	/// the scheduled update ran; otherwise, <see langword="null"/> when the update was superseded,
+	/// the provider is disposed, no client is configured, or a connection failure interrupted the update.
 	/// </returns>
 	/// <remarks>
 	/// The update's reservation completes once the update has joined the scheduler.
 	/// </remarks>
-	private async Task<bool> SynchronizeLatestDocumentAsync(
+	private async Task<DocumentMirrorOutcome?> SynchronizeLatestDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
 		DocumentUri documentUri,
 		long? hostVersion,
@@ -362,31 +444,38 @@ internal sealed class MirroredDocumentSynchronizer
 	)
 	{
 		if (_context.Disposal.IsDisposed)
-			return false;
+			return null;
 
 		if (_client is null)
 		{
 			_lifecycle.ReportMissingClientFailure();
-			return false;
+			return null;
 		}
 
 		try
 		{
+			DocumentMirrorOutcome? outcome = null;
+
 			// The latest-update node runs the synchronization as the scheduled operation itself. Queueing an inner
 			// per-document operation from inside the delegate would deadlock the document's lane, so the in-operation
 			// synchronization must not enqueue again.
 			Task queued = _scheduler.EnqueueLatestUpdateAsync(
 				documentUri,
 
-				token =>
-					SynchronizeDocumentInSlotAsync(
-						documentUri,
-						hostVersion,
-						content,
-						mode: DocumentSynchronizationMode.Update,
-						requestLease: null,
-						cancellationToken: token
-					),
+				async token =>
+				{
+					DocumentSynchronizationResult result = await SynchronizeDocumentInSlotAsync(
+							documentUri,
+							hostVersion,
+							content,
+							mode: DocumentSynchronizationMode.Update,
+							requestLease: null,
+							cancellationToken: token
+						)
+						.ConfigureAwait(false);
+
+					outcome = result.Outcome;
+				},
 
 				reservation
 			);
@@ -397,12 +486,12 @@ internal sealed class MirroredDocumentSynchronizer
 
 			await queued.ConfigureAwait(false);
 
-			return true;
+			return outcome;
 		}
 		catch (OperationCanceledException) when (_context.Disposal.IsDisposed)
 		{
-			// Disposal-driven cancellation surfaces as the documented false result.
-			return false;
+			// Disposal-driven cancellation surfaces as the documented null result.
+			return null;
 		}
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{
@@ -413,7 +502,7 @@ internal sealed class MirroredDocumentSynchronizer
 			if (!_context.Disposal.IsDisposed)
 				_lifecycle.MarkConnectionUnavailable();
 
-			return false;
+			return null;
 		}
 	}
 
@@ -479,7 +568,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// </summary>
 	/// <remarks>
 	/// The operation must not start or restart the connection; the entry points ensure it before the operation runs
-	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri, long?, string)"/>).
+	/// (see <see cref="OpenDocumentAsync"/>).
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentInSlotAsync(
 		DocumentUri documentUri,
@@ -642,6 +731,14 @@ internal sealed class MirroredDocumentSynchronizer
 			? new(DocumentMirrorOutcome.SucceededAndAnnounced, pendingRequest.Document, pendingRequest.Kind)
 			: new(DocumentMirrorOutcome.Succeeded, pendingRequest.Document);
 	}
+
+	/// <summary>The text of one open or update call of the host.</summary>
+	/// <param name="Stamp">The order in which the host made its calls, so a larger stamp is a later call.</param>
+	/// <param name="Content">The text the call stated.</param>
+	/// <param name="HostVersion">
+	/// The host's version of the text, or <see langword="null"/> when the host stated none.
+	/// </param>
+	private sealed record HostText(long Stamp, string Content, long? HostVersion);
 
 	/// <summary>Describes the result of one document synchronization.</summary>
 	/// <param name="Outcome">How far the synchronization got.</param>

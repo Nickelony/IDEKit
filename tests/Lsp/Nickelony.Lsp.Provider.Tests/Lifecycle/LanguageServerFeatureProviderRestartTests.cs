@@ -487,6 +487,98 @@ public sealed class LanguageServerFeatureProviderRestartTests
 	}
 
 	[TestMethod]
+	public async Task UpdateDocument_WhileRecoveryStartOwnsTrackedDocuments_IsAppliedAfterTheStartSettles()
+	{
+		string workspaceRoot = TestPaths.Root;
+		string trackedFilePath = TestPaths.Script("tracked.test");
+		string requestFilePath = TestPaths.Script("request.test");
+
+		const string firstContent = "local tracked = 1";
+		const string secondContent = "local tracked = 2";
+		const string thirdContent = "local tracked = 3";
+
+		using var client = new FakeStatefulLanguageServerClient
+		{
+			TextDocumentSyncKind = TextDocumentSyncKind.Full,
+			HoverResponse = JsonSerializer.SerializeToElement(new { contents = new { kind = "markdown", value = "Hover docs." } }),
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
+
+		// Opens the document and then parks its lane inside a blocked change notification, so the update below queues behind
+		// that operation and cannot run before the change is released.
+		provider.OpenDocument(TestDocumentUris.Of(trackedFilePath), firstContent);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+
+		client.BlockNextChangeNotification();
+		provider.UpdateDocument(TestDocumentUris.Of(trackedFilePath), secondContent);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, TestPolling.DefaultTimeout));
+
+		var startupFailed = new TaskCompletionSource<StartupFailure>(TaskCreationOptions.RunContinuationsAsynchronously);
+		provider.StartupFailed += (_, eventArgs) => startupFailed.TrySetResult(eventArgs.Failure);
+
+		client.IsReady = false;
+		client.StartResult = false;
+
+		provider.UpdateDocument(TestDocumentUris.Of(trackedFilePath), thirdContent);
+
+		Task failedCompletedTask = await Task.WhenAny(startupFailed.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
+			.ConfigureAwait(false);
+
+		Assert.AreSame(startupFailed.Task, failedCompletedTask);
+
+		// The recovery start is held at its gate: when the parked change releases the lane, the update's operation is
+		// guaranteed to observe the startup window instead of racing it.
+		client.StartResult = true;
+		client.BlockNextEnsureStartedAsync();
+
+		Task<HoverInformation?> hoverTask = provider.GetHoverAsync(
+			filePath: requestFilePath,
+			documentText: "local request = 1",
+			position: new TextPosition(0, 0),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		await TestPolling.WaitForAsync(
+			action: () => Task.FromResult(client.StartCallCount),
+			isSatisfied: startCallCount => startCallCount >= 3,
+			timeout: TestPolling.DefaultTimeout,
+			failureMessage: "The recovery startup was not started.",
+			describeLastResult: startCallCount => $"StartCallCount={startCallCount}"
+		);
+
+		var deferralStartupLockWaitObserved = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		provider.TestHooks.StartupLockWaitObserver = () => deferralStartupLockWaitObserved.TrySetResult(true);
+
+		client.ReleaseChangeNotification();
+
+		// The update's operation runs while the recovery startup is still held, so the update is skipped and its retry reaches
+		// the held start lock.
+		await deferralStartupLockWaitObserved.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		client.ReleaseEnsureStartedAsync();
+
+		HoverInformation? hover = await hoverTask;
+
+		Assert.IsNotNull(hover);
+
+		// The replay reopens the document with the text the tracker holds, and the retried update then sends the host's last text.
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 2, TestPolling.DefaultTimeout));
+
+		string serverText = client
+			.GetNotificationParameters("textDocument/didChange")
+			.Last(parameters => parameters.GetProperty("textDocument").GetProperty("uri").GetString() == new Uri(trackedFilePath).AbsoluteUri)
+			.GetProperty("contentChanges")[0]
+			.GetProperty("text")
+			.GetString()!;
+
+		Assert.AreEqual(thirdContent, serverText);
+	}
+
+	[TestMethod]
 	public async Task GetHoverAsync_ReplaysUntouchedTrackedDocumentsAfterFailedRestartRetry()
 	{
 		string workspaceRoot = TestPaths.Root;

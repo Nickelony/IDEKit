@@ -53,6 +53,9 @@ internal sealed class MirroredDocumentTracker
 		);
 	}
 
+	/// <summary>The comparer that decides which spellings of a URI name one document.</summary>
+	internal DocumentUriComparer Comparer => _comparer;
+
 	/// <summary>Returns the current snapshot for a tracked document.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>The current snapshot, or <see langword="null"/> when the document is not tracked.</returns>
