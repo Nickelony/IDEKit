@@ -114,7 +114,13 @@ internal sealed class CompletionItemResolver(
 					CompletionCommandResult command = CreateCommandReader().Read(payloadToParse, lineMap);
 
 					if (
-						CompletionResponseParser.ParseItem(itemPayload: payloadToParse, priorityRank, lineMap, command: command) is not { } parsedItem
+						CompletionResponseParser.ParseItem(
+							itemPayload: payloadToParse,
+							priorityRank,
+							lineMap,
+							command: command,
+							omittedInsertTextFormat: unresolvedItem.InsertTextFormat
+						) is not { } parsedItem
 					)
 					{
 						return null;

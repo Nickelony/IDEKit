@@ -444,6 +444,49 @@ public sealed partial class CompletionResponseParserTests
 	}
 
 	[TestMethod]
+	public void ParseItem_ResolvedPayloadWithoutAKind_LeavesTheKindOfTheListedItem()
+	{
+		CompletionItem listed = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a", kind = 3 }), 0, "text")!;
+
+		CompletionItem resolved = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a", detail = "d" }), 0, "text")!;
+
+		Assert.AreEqual(CompletionItemKind.Function, listed.WithResolvedContent(resolved).Kind);
+		Assert.AreEqual(CompletionItemKind.Generic, resolved.Kind);
+	}
+
+	[TestMethod]
+	public void ParseItem_ResolvedPayloadWithAKind_GivesTheListedItemThatKind()
+	{
+		CompletionItem listed = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a", kind = 3 }), 0, "text")!;
+
+		CompletionItem resolved = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a", kind = 6 }), 0, "text")!;
+
+		Assert.AreEqual(CompletionItemKind.Variable, listed.WithResolvedContent(resolved).Kind);
+	}
+
+	[TestMethod]
+	public void ParseItem_PayloadWithoutAFormat_TakesTheFormatItIsGivenAndOtherwisePlainText()
+	{
+		Protocol.CompletionItemPayload payload = DeserializeCompletionItemPayload(new { label = "a" });
+		Protocol.CompletionItemPayload snippet = DeserializeCompletionItemPayload(new { label = "a", insertTextFormat = 2 });
+
+		var lineMap = TextLineMap.Build("text");
+
+		Assert.AreEqual(CompletionInsertTextFormat.PlainText, CompletionResponseParser.ParseItem(payload, 0, lineMap)!.InsertTextFormat);
+
+		Assert.AreEqual(
+			CompletionInsertTextFormat.Snippet,
+			CompletionResponseParser.ParseItem(itemPayload: payload, priorityRank: 0, lineMap, omittedInsertTextFormat: CompletionInsertTextFormat.Snippet)!.InsertTextFormat
+		);
+
+		// A payload that names its format wins over the format an omitting payload would take.
+		Assert.AreEqual(
+			CompletionInsertTextFormat.Snippet,
+			CompletionResponseParser.ParseItem(itemPayload: snippet, priorityRank: 0, lineMap, omittedInsertTextFormat: CompletionInsertTextFormat.PlainText)!.InsertTextFormat
+		);
+	}
+
+	[TestMethod]
 	public void ParseItem_ResolvedPayloadWithAMode_GivesTheListedItemThatMode()
 	{
 		CompletionItem listed = CompletionParserTestHelpers.ParseItem(DeserializeCompletionItemPayload(new { label = "a" }), 0, "text")!;

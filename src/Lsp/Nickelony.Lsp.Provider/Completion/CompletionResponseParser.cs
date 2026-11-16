@@ -62,13 +62,22 @@ internal static class CompletionResponseParser
 	/// built from the command takes the place of the item's own edit, and a command that the server executes becomes
 	/// the item's command.
 	/// </param>
+	/// <param name="omittedInsertTextFormat">
+	/// The format the item takes when the payload names none, or <see langword="null"/> for plain text.
+	/// A resolve passes the format of the listed item, so a resolved payload that omits the format leaves it as listed.
+	/// </param>
 	/// <returns>The parsed completion item, or <see langword="null"/> when the payload has no usable label.</returns>
+	/// <remarks>
+	/// A payload that names no kind leaves the kind of the item unset, so the merge of a resolved item tells a kind
+	/// the server named from one it left out, as it does for the insert-text mode.
+	/// </remarks>
 	internal static CompletionItem? ParseItem(
 		Protocol.CompletionItemPayload itemPayload,
 		int priorityRank,
 		TextLineMap lineMap,
 		Func<CancellationToken, Task<CompletionItem>>? resolveAsync = null,
-		CompletionCommandResult command = default
+		CompletionCommandResult command = default,
+		CompletionInsertTextFormat? omittedInsertTextFormat = null
 	)
 	{
 		string? label = itemPayload.Label;
@@ -87,7 +96,10 @@ internal static class CompletionResponseParser
 		string? insertText = itemPayload.InsertText;
 
 		CompletionInsertTextFormat insertTextFormat =
-			command.Edit?.Format ?? CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat);
+			command.Edit?.Format
+			?? (itemPayload.InsertTextFormat is null
+				? omittedInsertTextFormat ?? CompletionInsertTextFormat.PlainText
+				: CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat));
 
 		// An absent mode stays unset, so the merge of a resolved item tells a mode the server named from one it left out. The text of a client edit
 		// carries the indentation the server wrote, so it keeps its whitespace.
@@ -98,9 +110,9 @@ internal static class CompletionResponseParser
 		string? detail = BuildDetail(itemPayload);
 		MarkupContent? description = BuildDescription(itemPayload);
 
-		// The protocol kind maps one-to-one through the shared taxonomy; a missing or out-of-range
-		// value maps to the presentation fallback (Generic).
-		CompletionItemKind completionKind = CompletionItemKindConversion.FromProtocol(itemPayload.Kind);
+		// The protocol kind maps one-to-one through the shared taxonomy; an out-of-range value maps to the presentation fallback
+		// (Generic), and a missing one stays unset, so a resolved payload that omits it leaves the kind of the listed item.
+		CompletionItemKind? completionKind = itemPayload.Kind is null ? null : CompletionItemKindConversion.FromProtocol(itemPayload.Kind);
 
 		return new(label)
 		{

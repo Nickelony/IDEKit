@@ -3,6 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 using static Nickelony.Lsp.Provider.Tests.PayloadTestHelpers;
+using CompletionItemKind = Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -54,16 +55,18 @@ public sealed class CompletionItemResolverTests
 
 	private static CompletionItemResolver CreateResolver(SynchronizerTestHost host) => new(host.Context, host.Runner);
 
-	private static Func<CancellationToken, Task<CompletionItem>> CallbackOf(SynchronizerTestHost host)
+	private static Func<CancellationToken, Task<CompletionItem>> CallbackOf(SynchronizerTestHost host, CompletionItemPayload? listed = null)
 	{
+		CompletionItemPayload listedPayload = listed ?? s_listed;
+
 		CompletionResolveFactory factory =
 			CreateResolver(host).CreateFactory(s_document, RequestedText, TextLineMap.Build(RequestedText))
 			?? throw new InvalidOperationException("No factory.");
 
 		CompletionItem item =
-			CompletionParserTestHelpers.ParseItem(s_listed, priorityRank: 0, RequestedText) ?? throw new InvalidOperationException("No item.");
+			CompletionParserTestHelpers.ParseItem(listedPayload, priorityRank: 0, RequestedText) ?? throw new InvalidOperationException("No item.");
 
-		return factory(item, s_listed, 0);
+		return factory(item, listedPayload, 0);
 	}
 
 	[TestMethod]
@@ -92,6 +95,57 @@ public sealed class CompletionItemResolverTests
 		Assert.AreEqual("function spawn(room)", resolved.Detail);
 		Assert.AreEqual("Spawns an object.", resolved.Documentation?.Value);
 		Assert.HasCount(1, resolved.AdditionalTextEdits);
+	}
+
+	[TestMethod]
+	public async Task Callback_ForAnAnswerThatOmitsTheKindAndTheFormat_KeepsTheKindAndTheFormatOfTheListedItem()
+	{
+		CompletionItemPayload listed = DeserializeCompletionItemPayload(
+			new
+			{
+				label = "spawn",
+				kind = 3,
+				insertTextFormat = 2,
+				data = new { completionId = 7 },
+			}
+		);
+
+		CompletionItemPayload sparse = DeserializeCompletionItemPayload(new { label = "spawn", detail = "function spawn(room)" });
+
+		using SynchronizerTestHost host = CreateHost(client => client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(sparse));
+
+		host.Documents.Synchronize(s_filePath, RequestedText);
+
+		CompletionItem resolved = await CallbackOf(host, listed)(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual("function spawn(room)", resolved.Detail);
+		Assert.AreEqual(CompletionItemKind.Function, resolved.Kind);
+		Assert.AreEqual(CompletionInsertTextFormat.Snippet, resolved.InsertTextFormat);
+	}
+
+	[TestMethod]
+	public async Task Callback_ForAnAnswerThatNamesTheKindAndTheFormat_TakesThem()
+	{
+		CompletionItemPayload listed = DeserializeCompletionItemPayload(
+			new
+			{
+				label = "spawn",
+				kind = 3,
+				insertTextFormat = 2,
+				data = new { completionId = 7 },
+			}
+		);
+
+		CompletionItemPayload named = DeserializeCompletionItemPayload(new { label = "spawn", kind = 6, insertTextFormat = 1 });
+
+		using SynchronizerTestHost host = CreateHost(client => client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(named));
+
+		host.Documents.Synchronize(s_filePath, RequestedText);
+
+		CompletionItem resolved = await CallbackOf(host, listed)(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(CompletionItemKind.Variable, resolved.Kind);
+		Assert.AreEqual(CompletionInsertTextFormat.PlainText, resolved.InsertTextFormat);
 	}
 
 	[TestMethod]
