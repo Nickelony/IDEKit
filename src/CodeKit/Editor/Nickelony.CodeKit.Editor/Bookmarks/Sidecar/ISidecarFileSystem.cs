@@ -34,6 +34,11 @@ internal interface ISidecarFileSystem
 	/// <summary>
 	/// Determines whether two paths sit on one volume, so that a move between them is one atomic step.
 	/// </summary>
+	/// <remarks>
+	/// The file-system implementation compares the roots of the full paths, which names a drive or a share on Windows.
+	/// On a Unix-like system every root is <c>/</c>, so two paths on different mounts count as one volume, and the move
+	/// between them copies and deletes instead of renaming.
+	/// </remarks>
 	bool SharesVolume(string firstPath, string secondPath);
 
 	string[] ReadAllLines(string path);
