@@ -25,7 +25,7 @@ through the same line map.
 
 The client package carries no editor dependency, so the code that converts protocol payloads into editor
 models lives in this package, in the response parsers beside the internal feature providers. The [internals
-guide](ProviderInternals.md#response-mapping) owns its rules.
+guide](ProviderRequestsInternals.md#response-mapping) owns its rules.
 
 ## Options
 
@@ -78,7 +78,7 @@ The default drops them. The reports arrive through `WorkspaceDiagnosticsUpdated`
 of `IWorkspaceDiagnosticsSource`. They are keyed by the `DocumentUri` the server sent, with the line and
 character it gave, because the provider reads no file. A document that the host opens leaves that set and
 reports through `IDiagnosticsSource`. The [internals
-guide](ProviderInternals.md#diagnostics-for-documents-nothing-tracks) owns the rules.
+guide](ProviderDocumentsInternals.md#diagnostics-for-documents-nothing-tracks) owns the rules.
 
 `ApplyResourceOperations` tells the server that the host creates, renames, and deletes files as part of an
 edit. Without it, an edit that holds a file operation is dropped whole, so a rename or code action yields no
@@ -104,7 +104,7 @@ the semantic tokens and pulls that document's diagnostics. A burst of edits then
 feature, not one per edit, because each request in the middle of the burst would be superseded by the next
 edit before the server answered it. An open, a restart replay, a rename, and a refresh request from the server
 start at once, and `didChange` never waits. A host that wants a request at every change sets the delay to
-zero. The [debouncer](ProviderInternals.md#documentrefreshdebouncer) owns the rules.
+zero. The [debouncer](ProviderRequestsInternals.md#documentrefreshdebouncer) owns the rules.
 
 The lifecycle limits are options too. After `HardStartupFailureThreshold` consecutive startup failures, or
 `MaxServerRestarts` restarts in `ServerRestartWindow`, the provider stays failed until `RestartServerAsync`
@@ -134,7 +134,7 @@ mirror a document to the server. A host pairs every open with one close, because
 The provider serves the documents whose URI scheme `LanguageServerProfile.DocumentSchemes` lists, `file` by
 default. A call about any other document is a no-op or answers its fallback. A document that is no file, such
 as an untitled one, reaches the server under its own URI. A rename is a close of the old URI and an open of
-the new one. The [internals guide](ProviderInternals.md#schemes-and-the-server-selector) owns the rules.
+the new one. The [internals guide](ProviderDocumentsInternals.md#schemes-and-the-server-selector) owns the rules.
 
 A host that creates, renames, or deletes a file wraps the operation in the `RunFileOperationAsync` extension
 of `IFileOperationTarget`. That call asks the server for its edit, applies the edit through the host, runs the

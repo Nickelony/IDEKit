@@ -146,7 +146,7 @@ bool remote = FileUriConversion.TryGetPath("file://server/share/a.map", out _); 
 A language server names a document by URI, and the document is not always a file: an unsaved buffer is
 `untitled:Untitled-1`, a revision of a file is a `git:` URI, and a model with no file is an `inmemory:` URI.
 `DocumentUri` names any of them, and a `DocumentIdentityPolicy` decides which spellings are one document. The
-[provider internals](ProviderInternals.md#document-identity) say what the provider does with the identity.
+[provider internals](ProviderDocumentsInternals.md#document-identity) say what the provider does with the identity.
 
 ```csharp
 DocumentIdentityPolicy identity = new()

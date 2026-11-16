@@ -204,7 +204,7 @@ documents of one URI apart.
   URI to the `file` URI, and the `DocumentKey` stays, so the editors and bookmarks that hold the document keep
   it. The request carries the missing stamp of the snapshot, the destination must not exist, and a destination
   that another tracked document holds reports `DestinationInUse`. The views and the language-server provider
-  see a rename, as the [provider internals](ProviderInternals.md#untitled-save-as-a-close-followed-by-an-open)
+  see a rename, as the [provider internals](ProviderDocumentsInternals.md#untitled-save-as-a-close-followed-by-an-open)
   describe.
 - **An operation that needs the file reports `NotOnDisk`.** A commit, a reload, a conflict resolution, a delete
   and a rename report the `NotOnDisk` outcome of their own enum after the identity checks, and they touch no

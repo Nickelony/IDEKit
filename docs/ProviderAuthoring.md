@@ -24,7 +24,7 @@ A language package sits on the framework packages:
     `FileWatchSpecification` list and `LanguageServerProfileHooks`, the optional `DiagnosticMappingPolicy`,
     and the `LanguageServerClientCapabilitiesOptions` with its capability deltas.
   - The tunables are the provider options (`LanguageServerFeatureProviderOptions`).
-  - The internal [response mapping](ProviderInternals.md#response-mapping), document tracking,
+  - The internal [response mapping](ProviderRequestsInternals.md#response-mapping), document tracking,
     semantic-token decoding, forwarding, snapshot tracking, scheduling, lifecycle, synchronization, watching,
     and request machinery sit behind the provider.
 - `Nickelony.Lsp.Provider.Abstractions` holds the editor-facing contracts: the provider interface
@@ -316,7 +316,7 @@ capability snapshot that states nothing, such as a host's test double, gets both
 An open, a restart replay and a rename start their refresh at once. A change holds it until
 `LanguageServerFeatureProviderOptions.RefreshDebounceDelay` passes without a later change, so a burst of edits
 starts one request per feature, and the `didChange` notifications themselves never wait. The
-[debouncer](ProviderInternals.md#documentrefreshdebouncer) owns the rules.
+[debouncer](ProviderRequestsInternals.md#documentrefreshdebouncer) owns the rules.
 
 A host that saves calls `WillSaveDocumentAsync` of `IWillSaveTarget` before it writes the file. The call synchronizes the text
 that is about to be written, sends `textDocument/willSave` to a server that asked for it, and sends

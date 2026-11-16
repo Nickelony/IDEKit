@@ -60,8 +60,8 @@ public static class ProtocolRangeConversion
 	/// <para>
 	/// A completion edit and a diagnostic follow other rules on purpose,
 	/// which the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md#response-mapping">response mapping</see>
-	/// section of the internals guide describes.
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderRequestsInternals.md#response-mapping">response mapping</see>
+	/// section of the request internals guide describes.
 	/// </para>
 	/// </remarks>
 	public static bool TryGetOffsetRange(RangePayload? rangePayload, TextLineMap lineMap, out TextRange offsetRange)

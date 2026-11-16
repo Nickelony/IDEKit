@@ -351,7 +351,7 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.LocalPaths`.
 - The identity of a document, which is a `DocumentUri` and the `DocumentIdentityPolicy` that decides which spellings
   of it are one document, is in `Nickelony.Toolkit.LocalPaths` beside the path rules it builds on. The
-  [provider internals guide](ProviderInternals.md#document-identity) says how the provider uses it.
+  [provider internals guide](ProviderDocumentsInternals.md#document-identity) says how the provider uses it.
 - The atomic write of a file, which stages the content, flushes it and publishes it by a replace or a move, is
   in `Nickelony.Toolkit.AtomicFiles`, together with the bounded retry of a sharing or lock violation
   (`SharingViolationRetry`).
