@@ -5,13 +5,13 @@ using System.Windows.Automation.Provider;
 namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 /// <summary>
-/// Exposes a color picker button as a button whose value is its color as hex text, so a screen reader reads the color
-/// that the swatch shows, and whose popup is its expanded state.
+/// Exposes a color picker button as a button whose value is its color as hex text, and whose popup
+/// is its expanded state.
 /// </summary>
 /// <remarks>
 /// The button draws a swatch and no text, so the name is the one that the host
 /// sets with <c>AutomationProperties.Name</c>, or the fallback name of the control. The value is read-only:
-/// the picker in the popup sets the color.
+/// the picker in the popup sets the color. A screen reader reads the color that the swatch shows.
 /// </remarks>
 internal sealed class ColorPickerButtonAutomationPeer : ButtonAutomationPeer, IValueProvider, IExpandCollapseProvider
 {

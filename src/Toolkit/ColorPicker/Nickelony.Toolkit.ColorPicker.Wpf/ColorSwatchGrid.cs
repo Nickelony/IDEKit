@@ -73,7 +73,7 @@ public sealed partial class ColorSwatchGrid : Control
 	}
 
 	/// <summary>
-	/// Raised when a person chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host
+	/// Raised when the user chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host
 	/// above the grid.
 	/// </summary>
 	public event EventHandler<SwatchInvokedEventArgs> SwatchInvoked
