@@ -486,6 +486,32 @@ public sealed class FileTreeSourceTests
 	}
 
 	[TestMethod]
+	public async Task AWatcherThatFailsAfterItActivatedButBeforeItsStartReturned_IsReplacedLikeOneThatFailsWhileRunning()
+	{
+		RecordingFileWatcherFactory factory = new();
+		StubFileWatcher stub = new();
+
+		stub.OnStart = () => factory.Fail(stub, new IOException("lost during the start"));
+		_ = factory.Enqueue(_tree.Root, stub);
+
+		using FileTreeSource source = CreateWatchedSource(factory);
+		FileWatchFailedEventArgs? failure = null;
+
+		source.FileWatchFailed += (_, e) => failure = e;
+
+		Assert.AreEqual(FileWatcherStartOutcome.Started, source.StartWatching());
+
+		await TestPolling.UntilAsync(() => _clock.ArmedTimerCount > 0, TestPolling.DefaultTimeout);
+
+		_clock.Advance(TimeSpan.FromSeconds(2));
+		await TestPolling.UntilAsync(() => failure is not null, TestPolling.DefaultTimeout);
+
+		Assert.AreEqual("lost during the start", failure!.Error.Message);
+		Assert.HasCount(2, factory.CreationsFor(_tree.Root));
+		Assert.IsTrue(stub.IsDisposed);
+	}
+
+	[TestMethod]
 	public async Task ADisposedSource_DoesNotRestartTheWatcherThatFailedBeforeItsDisposal()
 	{
 		RecordingFileWatcherFactory factory = new();

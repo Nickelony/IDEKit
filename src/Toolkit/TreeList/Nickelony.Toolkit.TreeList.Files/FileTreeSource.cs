@@ -59,6 +59,8 @@ public sealed class FileTreeSource
 	private IFileWatcher? _watcher;
 	private IFileWatcher? _starting;
 
+	private (IFileWatcher Watcher, Exception? Error)? _failureDuringStart;
+
 	private IReadOnlyList<FileTreeItem>? _rootListing;
 	private FileTreeIndex? _index;
 
@@ -389,6 +391,8 @@ public sealed class FileTreeSource
 		}
 
 		FileWatcherStartResult result = watcher.Start();
+		Exception? failureDuringStart = null;
+		bool failedDuringStart = false;
 
 		lock (_syncRoot)
 		{
@@ -396,11 +400,26 @@ public sealed class FileTreeSource
 
 			// A watcher that did not start is dropped, so a later call can start another instead of finding this dead one.
 			if (!result.Succeeded && ReferenceEquals(_watcher, watcher))
+			{
 				_watcher = null;
+			}
+			else if (result.Succeeded && _failureDuringStart is { } pending && ReferenceEquals(pending.Watcher, watcher) && ReferenceEquals(_watcher, watcher))
+			{
+				// The watcher failed after it activated and before its start returned, so it is stopped though its start succeeded.
+				_watcher = null;
+
+				failedDuringStart = true;
+				failureDuringStart = pending.Error;
+			}
+
+			_failureDuringStart = null;
 		}
 
 		if (!result.Succeeded)
 			watcher.Dispose();
+
+		if (failedDuringStart)
+			_ = Task.Run(() => RecoverAsync(watcher, failureDuringStart));
 
 		return result.Outcome;
 	}
@@ -528,13 +547,23 @@ public sealed class FileTreeSource
 			ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>(folder));
 	}
 
-	// The watcher calls this under its own lock, so the recovery runs on another thread. A watcher that fails while it starts is not recovered:
-	// its start reports the failure to the caller of StartWatching, and a restart here would loop on a failure that persists.
+	// The watcher calls this under its own lock, so the recovery runs on another thread. A watcher whose start fails is not recovered:
+	// its start reports the failure to the caller of StartWatching, and a restart here would loop on a failure that persists. A failure that
+	// arrives while the start runs is kept, and the start recovers it when it ends in success, because the caller got no failure to act on.
 	private void HandleFileWatchFailed(IFileWatcher failed, Exception? error)
 	{
 		lock (_syncRoot)
 		{
-			if (_isDisposed || ReferenceEquals(_starting, failed) || !ReferenceEquals(_watcher, failed))
+			if (_isDisposed)
+				return;
+
+			if (ReferenceEquals(_starting, failed))
+			{
+				_failureDuringStart = (failed, error);
+				return;
+			}
+
+			if (!ReferenceEquals(_watcher, failed))
 				return;
 
 			_watcher = null;
