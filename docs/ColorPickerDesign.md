@@ -109,7 +109,7 @@ and a test client reach the parts that pick the color and the swatches around th
   swatch, as a click and a double click do, and a disabled grid refuses both with the exception that its engine uses
   for a disabled element.
 - **The list takes its name from the host or the template.** It takes the name of `AutomationProperties.Name`,
-  which the default template sets to the caption of the group. Without one, it takes
+  which the default template sets to the caption of the group. Otherwise, it takes
   `ColorPickerLabels.SwatchGrid` of its `Labels`.
 - **Focus in the list follows the engine.** WPF raises a focus event as the arrow keys move. Avalonia has no
   event for an item that no element draws, so a client reads `HasKeyboardFocus`.
