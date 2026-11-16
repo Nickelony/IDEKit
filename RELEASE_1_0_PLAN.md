@@ -1091,7 +1091,8 @@ renamed or moved public member joins the break list of 10.4.
   OPEN_FINDINGS.md (gate m134).
 - [x] **9.2** Drive every sample by hand through the samples connection and file what feels wrong. Status: the
   drive findings of every sample are fixed in lanes d92a to d92c (gate m134).
-- [ ] **9.3** Phase gate.
+- [x] **9.3** Phase gate. Status: gate m134 at `43e61f8ae`: build 0 warnings, 102 assemblies, 28,383 passed,
+  110 skipped.
 - [x] **9.4 new** A public API skeleton sweep (owner decisions of 2026-11-13 and D23). An Opus reviewer per
   family (CodeKit, Lsp, Toolkit) reads the public surface of its family as a newcomer would: every package,
   namespace and public type. It checks that each file sits in the project and namespace whose name says what
