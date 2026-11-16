@@ -1,6 +1,8 @@
 # Concurrency, reload and change sets
 
-This page owns the locks that serialize the operations of a [document store](DocumentStoreGuide.md), the reload of changed files, the change-set applier, and the drafts of unsaved text.
+This page owns the locks that serialize the operations of a document store, the reload of changed files, the
+change-set applier, and the drafts of unsaved text. The [document store guide](DocumentStoreGuide.md) owns the
+operations themselves.
 
 ## Store collaborators
 
@@ -11,6 +13,7 @@ documents and the reservations, and `Results/` the helpers that build and map th
 `Operations/` has one job:
 
 - **`DocumentOpener`** loads a file as a tracked document and joins an open of the same path in flight.
+- **`UntitledDocumentCreator`** tracks a document that has no file, under the lowest free `untitled` name.
 - **`DocumentPersister`** commits a document's content and resolves an external conflict.
 - **`DocumentReloader`** adopts the file's content into a document, or reports the conflict when the document
   has unsaved changes.
@@ -20,13 +23,16 @@ documents and the reservations, and `Results/` the helpers that build and map th
 - **`LogicalContentReplacer`** replaces or discards the logical content without touching the disk.
 - **`DocumentReleaser`** stops tracking a document that has no unsaved changes and that no operation holds.
 - **`DocumentSnapshotReader`** answers the read-only questions about the tracked documents.
+- **`StampedFileWorker`** does the file work of the operations, as [concurrency and
+  locking](#concurrency-and-locking) explains.
 
 `StoreTeardown` of `Gating/` runs the ordered shutdown behind `DisposeAsync`.
 
 `AdmittedOperationRunner` is the skeleton that the collaborators of a file operation on one document share. It
-admits the operation through the `OperationGate`, runs the operation's step under a token linked to the store
-lifetime, maps a cancellation or a fault through the operation's own result, releases the operation's
-reservations, and then completes the admission. A request the gate refuses never reaches the step.
+admits the operation through the `OperationGate`, runs the operation's step, maps a cancellation or a fault
+through the operation's own result when the operation supplies one, releases the operation's reservations, and
+then completes the admission. The step runs under a token linked to the store lifetime, unless the operation
+observes the caller's token alone. A request the gate refuses never reaches the step.
 
 ## Concurrency and locking
 
@@ -37,59 +43,61 @@ path is free reads both, and `StopGate` of `Nickelony.Toolkit.AsyncCoordination.
 They take no lock of their own. A debug build asserts that the caller holds the store's lock in the tracker,
 and `StopGate` throws `InvalidOperationException` when it does not.
 
-`OperationGate` admits an operation in the same critical section that checks for disposal, so disposal
-waits for every operation it can observe and no later operation starts. A `DisposeAsync` call from inside such
-an operation, a file-system callback of it for example, throws `InvalidOperationException`, because the
-disposal would wait for that operation. An open that loads a path is admitted as an operation too, so the same
-holds for a call from inside its read.
+`OperationGate` admits an operation in the same critical section that checks for disposal, so disposal waits
+for every operation it can observe and no later operation starts. A `DisposeAsync` call from inside such an
+operation, a file-system callback of it for example, throws `InvalidOperationException`, because the disposal
+would wait for that operation. An open that loads a path is admitted as an operation too, without a disk gate,
+so the same holds for a call from inside its read.
 
 `StampedFileWorker` does the reads of a reload and a conflict resolution, the stamped writes of a commit and a
 save-as, the stamp captures that follow a write or a move, and the descendant scan of a folder operation.
 It holds no document state, so the store calls it outside the lock, and it captures the stamp of a write only
 after the write returned.
 
-An open and the reload reads classify a failed read by one rule, `DocumentOperationFailureCodes.ClassifyReadFailure`:
-`AccessDenied` for a permission problem, `InvalidEncoding` for content that does not decode, and the
-operation's own code otherwise, which is `LoadFailed` for an open and `ReadFailed` for a reload. The decode of
-the bytes is one step too, `StampedFileWorker.DecodeContent`, which refuses a binary file with `BinaryFile` before any
-candidate sees the bytes.
+An open and a reload classify a failed read by one rule, `DocumentOperationFailureCodes.ClassifyReadFailure`:
+`AccessDenied` for a permission problem, `InvalidEncoding` for content that does not decode,
+`EncodingUnavailable` for an encoding the process has not resolved, and the operation's own code otherwise,
+which is `LoadFailed` for an open and `ReadFailed` for a reload. The decode of the bytes is one step too,
+`StampedFileWorker.DecodeContent`, which refuses a binary file with `BinaryFile` before any candidate sees the
+bytes.
 
 `StoreLifetime` owns the cancellation that every operation observes. `DisposeAsync` cancels it after it
-releases the state lock, because a callback registered on a linked token can run inline on the canceling thread,
-and disposes it once every captured reservation and operation has completed. The disposal cancels before it
-disposes also when nothing is in flight, so a reload in flight sees its token canceled. A folder operation
-that is not yet admitted is not waited for, so it links with `CreateLinkedCancellationOrNull` and reports
-`Canceled` when the disposal already completed.
+releases the state lock, because a callback registered on a linked token can run inline on the canceling
+thread, and disposes it once every captured reservation and operation has completed. The disposal cancels
+before it disposes even when nothing is in flight, because a disposed lifetime drops its registrations without
+invoking them. A folder operation that is not yet admitted is not waited for, so it links with
+`CreateLinkedCancellationOrNull` and reports `Canceled` when the disposal already completed.
 
 Each document has a disk gate, a `SemaphoreSlim` with one permit. Commit, rename, save-as, delete, reload, and
 conflict resolution hold the gate of their document, and a folder operation holds the gate of every tracked
 descendant. The gate is taken without waiting, under the state lock.
 
-A reload of a document with unsaved changes holds it from the stamp capture to the comparison, which runs under the lock, and it reports `Canceled` when the
-disposal began meanwhile. `Replace` takes no gate, so only a delete in flight makes it report
-`OperationInProgress`, and an edit can still land while a reload captures its stamp: the reload then reports
-`StaleDocument`.
+A reload of a document with unsaved changes holds the gate from the stamp capture to the comparison, which
+runs under the lock. It reports `Canceled` when the disposal began meanwhile. `Replace` takes no gate, so only
+a delete in flight makes it report `OperationInProgress`. An edit can still land while a reload captures its
+stamp, and the reload then reports `StaleDocument`.
 
-Reservations are claims under the same lock. A delete is keyed by document and the others by normalized path:
+Reservations are claims under the same lock. A delete is keyed by document, and the others by normalized path:
 
-- **Open.** The first open of a path loads it; a later open waits for that load and re-evaluates.
-- **Destination.** A rename, save-as, or folder rename holds its target paths until it completes.
-- **Folder.** A folder rename or delete holds its source subtree, and a rename its destination subtree, until it
+- **The first open of a path** loads it, and a later open waits for that load and re-evaluates.
+- **A destination** is held by the rename, save-as, or folder rename that targets it, until that operation
   completes.
-- **Delete.** A file delete holds its document and a folder delete each tracked descendant, until it
-  completes. A replacement and every gated operation on the document report `OperationInProgress`, and an open
-  for the path waits.
+- **A folder rename or delete** holds its source subtree, and a rename holds its destination subtree too,
+  until it completes.
+- **A delete** holds its document, or for a folder delete each tracked descendant, until it completes. A
+  replacement and every gated operation on the document report `OperationInProgress`, and an open for the path
+  waits.
 
-Only an open and a folder operation wait for a claim. A gated file operation returns `OperationInProgress`
-at once. A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
-`DestinationInUse` when another tracked document holds the path, and neither touches the disk.
-[Folder operations](DocumentStoreGuide.md#folder-operations) gives the subtree rules.
+Only an open and a folder operation wait for a claim. A gated file operation returns `OperationInProgress` at
+once. A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
+`DestinationInUse` when another tracked document holds the path, and neither touches the disk. The [document
+store guide](DocumentStoreGuide.md#folder-operations) gives the subtree rules.
 
 Releases run under the state lock, and completions resume waiters asynchronously. A file rename or save-as
 completes its destination reservation before it releases its gate. A folder operation completes its
-destination reservations, releases its gates in reverse acquisition order, and removes its folder
-reservation last, and a release that throws does not skip the ones after it. A delete completes its reservation
-before it releases its gate.
+destination reservations, then releases its gates in reverse acquisition order, then removes its folder
+reservation. A release that throws does not skip the ones after it. A delete completes its reservation before
+it releases its gate.
 
 ## Reload coordination
 
@@ -142,18 +150,20 @@ touches the UI marshals itself.
 
 A host with a view coordinator takes its hooks from `DocumentViewReloadHooksFactory` of
 `Nickelony.CodeKit.Documents.Views`: they have the views publish their held-back edits, reload through the
-coordinator, resolve a conflict with the host's answer, and start the host's decision and failure callbacks on the
-dispatcher thread. A host can also receive each reload that changed the text, with the snapshots before and after,
-to [review the outside write](DocumentViewsHistoryGuide.md#an-outside-write-to-an-open-document).
+coordinator, resolve a conflict with the host's answer, and start the host's decision and failure callbacks on
+the dispatcher thread. A host can also receive each reload that changed the text, with the snapshots before
+and after, to review the outside write in the [document views history
+guide](DocumentViewsHistoryGuide.md#an-outside-write-to-an-open-document).
 
 A reload that the views blocked reaches no store, so the hooks report it as `OperationInProgress` with the current
 snapshot, and a token canceled during the publication is reported as `Canceled`. A resolution counts as resolved
 once the store applied it, even when a view stayed unsynchronized: the coordinator keeps that view marked, and it
 blocks the operations that would lose its state until a later refresh succeeds.
 
-A host that watches files with `Nickelony.Toolkit.FileWatching` queues the created and the changed files of each
-`FileChangeBatch` (see the [file watching guide](FileWatchingGuide.md#reloading-changed-files)). The decision
-below stands for host code, with `dispatcher` the dispatcher that the view coordinator was constructed with:
+A host that watches files with `Nickelony.Toolkit.FileWatching` queues the created and the changed files of
+each `FileChangeBatch` (see the [file watching guide](FileWatchingGuide.md#reloading-changed-files)). The
+example below is host code, where `dispatcher` is the dispatcher that the view coordinator was constructed
+with:
 
 ```csharp
 var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
@@ -165,8 +175,9 @@ reloads.QueueFiles(changedPaths);
 _ = reloads.ProcessQueuedFilesAsync(lifetime);
 ```
 
-A hook that throws faults the task of its pass, so the discarded task above loses the exception. A host that wants to
-report it awaits the task inside a method that catches, as `SampleFileReloader` does.
+> [!WARNING]
+> A hook that throws faults the task of its pass, so the discarded task in the example loses the exception. A
+> host that wants to report it awaits the task inside a method that catches, as `SampleFileReloader` does.
 
 [`SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) runs the passes for a file watcher, with the
 hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) decorates to move the change-marker baseline.
@@ -174,10 +185,10 @@ hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/
 ## The document change-set applier
 
 `DocumentReplacementApplier` applies whole-content replacements to existing tracked documents through a
-replacement delegate, and it awaits each replacement before it attempts the next target. It is narrower than the
-Language Server Protocol's `WorkspaceEdit`: it does not create, rename, or delete resources or compute edits from
-scratch. The [document views guide](DocumentViewsEditsGuide.md#language-server-edits) describes the applier that carries out
-the file operations of an edit.
+replacement delegate, and it awaits each replacement before it attempts the next target. It is narrower than
+the Language Server Protocol's `WorkspaceEdit`: it does not create, rename, or delete resources or compute
+edits from scratch. The [document views edits guide](DocumentViewsEditsGuide.md#language-server-edits)
+describes the applier that carries out the file operations of an edit.
 
 ```csharp
 var applier = new DocumentReplacementApplier(
@@ -186,16 +197,16 @@ var applier = new DocumentReplacementApplier(
 DocumentReplacementResult result = await applier.ApplyAsync(targets);
 ```
 
-A delegate that refuses before it reaches the document returns `DocumentReplacementAttemptResult.Refused` with a
-failure whose code its own package owns, and the target is not applied with that failure. A host whose documents
-have views applies a language-server edit through the `Nickelony.CodeKit.Documents.Views` package instead, as the
-[document views guide](DocumentViewsEditsGuide.md#language-server-edits) shows. Its applier replaces through the view
-coordinator, so the views follow each replacement.
+A delegate that refuses before it reaches the document returns `DocumentReplacementAttemptResult.Refused` with
+a failure whose code its own package owns, and the target is not applied with that failure. A host whose
+documents have views applies a language-server edit through the `Nickelony.CodeKit.Documents.Views` package
+instead, as the [document views edits guide](DocumentViewsEditsGuide.md#language-server-edits) shows. Its
+applier replaces through the view coordinator, so the views follow each replacement.
 
 A prepared target names its document once, through the store's `Identity`, so a result reports each document
-by the URI the store gave it, and the target carries the content and format before and after the
-transformation. A target whose content and format
-both match is a no-op that never reaches the store, and confirmed changes record both formats.
+by the URI the store gave it. The target carries the content and format before and after the transformation. A
+target whose content and format both match is a no-op that never reaches the store. A confirmed change records
+both formats.
 
 ### Version chaining and rejection
 
@@ -205,47 +216,51 @@ replacement that confirms a mutation without returning a snapshot falls back to 
 built with. A rejection carries a current-state snapshot of its own and must not be adopted.
 
 Unless `DocumentReplacementApplierOptions.ContinueOnFailure` is `true`, the applier stops at the first target
-that is not applied (a deterministic rejection or an unknown outcome) and marks every remaining target
-`NotApplied`, no-op targets included.
+that is not applied, which is one the store rejects, the delegate refuses, or reports with an unknown outcome.
+It then marks every remaining target `NotApplied`, no-op targets included.
 
 With `ContinueOnFailure`, the applier continues past that target, but later targets for the same
 document are not attempted, because they were prepared against a state the applier has not confirmed. A
 no-op target of that document is still applied, because it never reaches the store.
 
-A store outcome that proves the replacement did not touch the document (a deterministic rejection, returned
-before any mutation) is reported as not applied; any other unrecognized outcome leaves mutation undetermined
-and is reported as `StateUnknown`, and so is a delegate that throws or faults. A target failure carries a code from
-`DocumentReplacementFailureCodes`; the codes of the document store stay in `DocumentOperationFailureCodes`.
+A store outcome that proves the replacement did not touch the document, because it returns before any
+mutation, is reported as not applied. Any other unrecognized outcome leaves mutation undetermined, so it is
+reported as `StateUnknown`. So is a delegate that throws or faults. A target failure carries a code from
+`DocumentReplacementFailureCodes`, and the codes of the document store stay in
+`DocumentOperationFailureCodes`.
 
-`TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its `Outcome` is a
-`DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or `StateUnknown`. `Changes` is a
-`DocumentReplacementChanges` of the confirmed before-and-after changes. It is not atomic and offers no rollback, so
-a host that persists or undoes the changes does so from it.
+`TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its
+`Outcome` is a `DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or
+`StateUnknown`. `Changes` is a `DocumentReplacementChanges` of the confirmed before-and-after changes, and a
+replacement that the store reports as `NoChange` adds none. The result is not atomic and offers no rollback. A
+host that persists or undoes the changes does so from `Changes`.
 
 ### Cancellation and validation
 
 The applier passes its token to each replacement and checks it before each target, so a cancellation between
-two targets ends the application with a canceled or partial result. A delegate that reports that token as canceled,
-with an `OperationCanceledException` of that token or a `DocumentMutationOutcome.Canceled` result, did not reach the
-document: the target is not applied, and the application ends the same way. An `OperationCanceledException` of another token
-propagates to the caller rather than becoming a per-target outcome, so the caller can stop the session.
+two targets ends the application with a canceled or partial result. A delegate that reports that token as
+canceled, with an `OperationCanceledException` of that token or a `DocumentMutationOutcome.Canceled` result,
+did not reach the document. The target is not applied, and the application ends the same way. An
+`OperationCanceledException` of another token propagates to the caller rather than becoming a per-target
+outcome, so the caller can stop the session.
 
-Targets are validated before any application: a null entry would otherwise surface as a
-`NullReferenceException` while the per-target results are built, and an unencodable format would surface as
-an unknown per-target outcome.
+`ApplyAsync` throws `ArgumentException` before any application when a target is null, carries no document URI,
+or asks for a byte-order mark that its encoding does not support. Without that check, a null entry would
+otherwise surface as a `NullReferenceException` while the per-target results are built.
 
 Use the `DocumentReplacementResult` factories so the outcome, failure, and change-set members cannot
 contradict each other. Changed and unknown document URIs are de-duplicated with the identity policy of the
-`DocumentStoreOptions` supplied to the factory (the default follows the operating system; supply the options that
-the store uses so the comparison cannot drift), preserving first-occurrence order.
+`DocumentStoreOptions` supplied to the factories, preserving first-occurrence order. The default follows the
+operating system; supply the options that the store uses, so the comparison cannot drift.
 
 A producer that applies changes without format knowledge leaves both format values null.
 
 ## Drafts
 
-`DocumentDraftStore` keeps the unsaved text of documents in a folder the host names, one file per document, so a crash
-loses no typing. The host places the folder in the data of the user, apart for each workspace, because the store lists
-every draft in the folder. The store creates the folder when it writes the first draft.
+`DocumentDraftStore` keeps the unsaved text of documents in a folder the host names, one file per document, so
+a crash loses no typing. The host places the folder in the user's data, with a folder for each workspace,
+because the store lists every draft in the folder. The store creates the folder when it writes the first
+draft.
 
 - **A write is atomic.** The draft is staged beside its name and published by a replace, through
   `Nickelony.Toolkit.AtomicFiles`, so a crash leaves the previous draft or the complete new one.
@@ -255,5 +270,5 @@ every draft in the folder. The store creates the folder when it writes the first
   and deletes none of them.
 
 `DocumentDraftSynchronizer`, `DocumentDraftRestorer` and `DocumentAutosaver` of
-`Nickelony.CodeKit.Documents.Views` keep the drafts current, offer them back and save the files, and the
-[document views guide](DocumentViewsHistoryGuide.md#autosave-and-drafts) describes them.
+`Nickelony.CodeKit.Documents.Views` keep the drafts current, offer them back and save the files. The [document
+views history guide](DocumentViewsHistoryGuide.md#autosave-and-drafts) describes them.
