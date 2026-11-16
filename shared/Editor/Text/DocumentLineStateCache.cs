@@ -37,8 +37,8 @@ public sealed class DocumentLineStateCache<TState> : IDisposable
 	/// <param name="document">The editor's <see cref="TextDocument"/> whose line-start states are tracked.</param>
 	/// <param name="transition">
 	/// Computes the next line's state from the current line's text and start state. It must be fast and pure,
-	/// and it must not call back into this cache: the underlying cache lock is re-entrant, so a callback that requests
-	/// line states can recurse until the stack overflows.
+	/// and it must not call back into this cache, whose lock is re-entrant, so a callback recurses
+	/// until the stack overflows.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="document"/> or <paramref name="transition"/> is <see langword="null"/>.
