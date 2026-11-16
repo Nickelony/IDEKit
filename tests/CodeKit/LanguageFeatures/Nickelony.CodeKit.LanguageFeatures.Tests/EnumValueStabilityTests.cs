@@ -11,6 +11,7 @@ using Nickelony.CodeKit.LanguageFeatures.Markup;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -38,6 +39,10 @@ public sealed class EnumValueStabilityTests
 	[TestMethod]
 	public void DocumentHighlightKindValues_AreStable() =>
 		AssertPinnedValues((DocumentHighlightKind.Text, 0), (DocumentHighlightKind.Read, 1), (DocumentHighlightKind.Write, 2));
+
+	[TestMethod]
+	public void DocumentSaveKindValues_AreStable() =>
+		AssertPinnedValues((DocumentSaveKind.Manual, 1), (DocumentSaveKind.AfterDelay, 2), (DocumentSaveKind.FocusOut, 3));
 
 	[TestMethod]
 	public void TextEditConversionOutcomeValues_AreStable()

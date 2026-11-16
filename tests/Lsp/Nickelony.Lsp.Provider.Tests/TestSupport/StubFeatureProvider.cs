@@ -8,6 +8,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 
 namespace Nickelony.Lsp.Provider.Tests;

@@ -408,6 +408,22 @@ builds a new `FlowDocument` from the whole log text on each update and colors a 
 Done when the sample shows a channel for the host and one for each language server session, a level filter hides the lines below it, the
 follow toggle pauses on a scroll up and resumes at the end, and a channel never holds more than its bound.
 
+### WS-70 - Send will-save from the save path of the document views
+**Value 55 · M · feature · Nickelony.CodeKit.Documents.Views**
+
+A host that keeps its documents in a `DocumentViewCoordinator` hands the provider to a `DocumentSynchronizer`,
+which reports each commit as a save through `IDocumentSynchronizationTarget.SaveDocument` and never calls
+`IWillSaveTarget`. A server's `textDocument/willSaveWaitUntil`, such as format on save, therefore never
+runs for such a host unless it wires the call by hand. `IWillSaveTarget` and `DocumentSaveKind` sit beside
+`IDocumentSynchronizationTarget`, so the save path can drive them with a type test. It needs a hook before
+the write, which `AttachedDocumentChangeKind` lacks: the commit calls `WillSaveDocumentAsync` with the
+text it is about to write and the `DocumentSaveKind` of its cause (a command, the autosave delay or the
+loss of focus), applies the returned edit to the document, and writes the result. A target that does not
+implement the contract, or a server that answers late, leaves the write as it is.
+
+Done when a test commits a document through a coordinator over a target that answers an edit, and the file on
+disk holds the edited text and the target saw the kind of the cause.
+
 ### KEYS-38 - Match a character stroke by the symbol that the press types
 **Value 45 · M · feature · Nickelony.Toolkit.KeyBindings**
 

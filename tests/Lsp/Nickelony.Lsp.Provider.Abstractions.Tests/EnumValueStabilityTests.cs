@@ -9,10 +9,6 @@ namespace Nickelony.Lsp.Provider.Abstractions.Tests;
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void DocumentSaveKindValues_AreStable() =>
-		AssertPinnedValues((DocumentSaveKind.Manual, 1), (DocumentSaveKind.AfterDelay, 2), (DocumentSaveKind.FocusOut, 3));
-
-	[TestMethod]
 	public void FileOperationKindValues_AreStable() =>
 		AssertPinnedValues((FileOperationKind.Create, 1), (FileOperationKind.Rename, 2), (FileOperationKind.Delete, 3));
 

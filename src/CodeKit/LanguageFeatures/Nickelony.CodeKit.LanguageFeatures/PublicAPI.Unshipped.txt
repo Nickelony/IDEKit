@@ -573,12 +573,18 @@ Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.Documentat
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.Label.get -> string!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.Parameters.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation!>!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.SignatureInformation(string! label, Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent? documentation = null, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection activeParameter = default(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection), System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation!>? parameters = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveKind
+Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveKind.AfterDelay = 2 -> Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveKind
+Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveKind.FocusOut = 3 -> Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveKind
+Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveKind.Manual = 1 -> Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveKind
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.CloseDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.OpenDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.SaveDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.UpdateDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, long? documentVersion = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Synchronization.IWillSaveTarget
+Nickelony.CodeKit.LanguageFeatures.Synchronization.IWillSaveTarget.WillSaveDocumentAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveKind kind, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider.GetWorkspaceSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolResolver

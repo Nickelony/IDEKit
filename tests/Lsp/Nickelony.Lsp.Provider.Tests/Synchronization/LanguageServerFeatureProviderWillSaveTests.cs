@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;

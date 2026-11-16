@@ -1,10 +1,10 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.Toolkit.LocalPaths;
 
-namespace Nickelony.Lsp.Provider.Abstractions;
+namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 
 /// <summary>
-/// Takes the call by which a host tells a language server that a document is about to be written,
+/// Takes the call by which a host tells a language service that a document is about to be written,
 /// and asks it for last edits.
 /// </summary>
 /// <remarks>

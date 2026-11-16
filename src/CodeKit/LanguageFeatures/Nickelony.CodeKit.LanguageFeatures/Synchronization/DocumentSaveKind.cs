@@ -1,4 +1,4 @@
-namespace Nickelony.Lsp.Provider.Abstractions;
+namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 
 /// <summary>Classifies why a host saves a document.</summary>
 public enum DocumentSaveKind
