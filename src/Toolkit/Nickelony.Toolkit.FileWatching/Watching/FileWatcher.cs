@@ -337,8 +337,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// <param name="exception">The watcher error, if one was provided.</param>
 	/// <param name="watcher">
 	/// The file-system watcher that raised the error, or <see langword="null"/> when the caller
-	/// does not know it. A watcher that is not registered is ignored, because it belongs to a watcher set
-	/// that was superseded or stopped.
+	/// does not know it. An error raised by a watcher that is not registered is ignored, because it belongs
+	/// to a watcher set that was superseded or stopped.
 	/// </param>
 	internal void HandleWatcherFailure(Exception? exception, FileSystemWatcher? watcher = null)
 	{
