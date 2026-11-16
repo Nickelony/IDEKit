@@ -80,6 +80,114 @@ public sealed class LanguageServerFeatureProviderSlowBackgroundRequestTests
 	}
 
 	[TestMethod]
+	public async Task APullAndATokensRequestThatTimeOutTogether_CountAsOneTimeoutAndNeverRestartTheServer()
+	{
+		var time = new FakeTimeProvider();
+		using FakeStatefulLanguageServerClient client = CreateServerThatIsSlowToIndex(time);
+
+		// Both requests of the open wait on the same cold load, so they time out together; with the default threshold of two consecutive
+		// timeouts, counting both would end the session after one refresh.
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, timeProvider: time);
+
+		var failures = new List<StartupFailure>();
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs.Failure);
+
+		provider.OpenDocument(TestDocumentUris.Of(s_path), "local value = 1");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DiagnosticMethod, 1, TestPolling.DefaultTimeout));
+		Assert.IsTrue(await client.WaitForMethodCountAsync(TokensMethod, 1, TestPolling.DefaultTimeout));
+
+		await AdvanceAsync(time, TimeSpan.FromMinutes(1)).ConfigureAwait(false);
+
+		Assert.AreEqual(1, client.StartCallCount);
+		Assert.AreEqual(0, client.MarkConnectionUnhealthyCallCount);
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+		Assert.IsEmpty(failures);
+	}
+
+	[TestMethod]
+	public async Task RepeatedEditsAndHovers_WhileThePullAndTheTokensTimeOutTogether_NeverDisableTheProvider()
+	{
+		var time = new FakeTimeProvider();
+		using FakeStatefulLanguageServerClient client = CreateServerThatIsSlowToIndex(time);
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, timeProvider: time);
+
+		var failures = new List<StartupFailure>();
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs.Failure);
+
+		DocumentUri uri = TestDocumentUris.Of(s_path);
+
+		provider.OpenDocument(uri, "local value = 0");
+
+		const int Actions = 8;
+
+		for (int edit = 1; edit <= Actions; edit++)
+		{
+			string text = $"local value = {edit}";
+
+			provider.UpdateDocument(uri, text);
+
+			_ = await provider
+				.GetHoverAsync(filePath: s_path, documentText: text, position: new TextPosition(0, 0), cancellationToken: TestContext.CancellationToken)
+				.ConfigureAwait(false);
+
+			await AdvanceAsync(time, TimeSpan.FromSeconds(15)).ConfigureAwait(false);
+		}
+
+		Assert.AreEqual(Actions, client.GetSentMethodCount("textDocument/hover"), "Every hover reached the server.");
+		Assert.AreEqual(1, client.StartCallCount);
+		Assert.AreEqual(0, client.MarkConnectionUnhealthyCallCount);
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+		Assert.IsTrue(provider.IsAvailable);
+		Assert.IsEmpty(failures);
+	}
+
+	[TestMethod]
+	public async Task APullAndATokensRequestThatTimeOutAgainAfterAnEdit_CountAsASecondTimeoutAndEndTheSession()
+	{
+		var time = new FakeTimeProvider();
+		using FakeStatefulLanguageServerClient client = CreateServerThatIsSlowToIndex(time);
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, timeProvider: time);
+
+		DocumentUri uri = TestDocumentUris.Of(s_path);
+
+		provider.OpenDocument(uri, "local value = 0");
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DiagnosticMethod, 1, TestPolling.DefaultTimeout));
+		await AdvanceAsync(time, TimeSpan.FromSeconds(11)).ConfigureAwait(false);
+
+		// The second refresh starts after the first one timed out, and the server still answers nothing: the streak reaches the threshold.
+		provider.UpdateDocument(uri, "local value = 1");
+
+		// The refresh waits out its debounce on the fake clock first.
+		await AdvanceAsync(time, TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+		Assert.IsTrue(await client.WaitForMethodCountAsync(DiagnosticMethod, 2, TestPolling.DefaultTimeout));
+		await AdvanceAsync(time, TimeSpan.FromSeconds(11)).ConfigureAwait(false);
+
+		Assert.AreEqual(1, client.MarkConnectionUnhealthyCallCount, "A server that answers nothing still ends in a restart.");
+	}
+
+	// A server that answers nothing to the pull for longer than the request timeout and holds every semantic tokens request, as a server does while it
+	// loads a project; it answers everything else at once.
+	private static FakeStatefulLanguageServerClient CreateServerThatIsSlowToIndex(FakeTimeProvider time)
+	{
+		var client = new FakeStatefulLanguageServerClient { SupportsPullDiagnostics = true, SemanticTokenTypes = ["variable"] };
+
+		client.CustomRequestHandlers[DiagnosticMethod] = async (_, token) =>
+		{
+			await Task.Delay(TimeSpan.FromSeconds(12), time, token).ConfigureAwait(false);
+			return FullReport("r1");
+		};
+
+		// Each refresh takes one held request, so the supply lasts for every refresh of the test.
+		for (int i = 0; i < 64; i++)
+			client.BlockNextSemanticTokensFullRequest();
+
+		return client;
+	}
+
+	[TestMethod]
 	public async Task APullThatAnswersBeforeTheRequestTimeout_ShowsItsDiagnostics()
 	{
 		var time = new FakeTimeProvider();

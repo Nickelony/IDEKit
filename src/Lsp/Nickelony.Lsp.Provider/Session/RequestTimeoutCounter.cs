@@ -14,6 +14,12 @@ namespace Nickelony.Lsp.Provider;
 /// A timeout on a newer generation than the tracked one starts a streak for that generation. A restart is due
 /// once per generation, when the streak reaches the threshold; a zero threshold disables the restart.
 /// </para>
+/// <para>
+/// Timeouts of requests that waited together count as one. A timeout whose request started before the last
+/// counted timeout is not counted, so the requests that one document change sends at once, such as a diagnostics
+/// pull and a semantic tokens request, add one to the streak when a slow server answers neither. A server that answers
+/// nothing still reaches the threshold, because each later request starts after the last counted timeout.
+/// </para>
 /// </remarks>
 internal sealed class RequestTimeoutCounter
 {
@@ -26,6 +32,9 @@ internal sealed class RequestTimeoutCounter
 	private long _trackingGeneration = -1;
 
 	private long _restartRequestedGeneration = -1;
+
+	// The clock timestamp at which the last counted timeout fired; a request that started before it waited during that timeout.
+	private long _lastCountedTimeoutTimestamp = long.MinValue;
 
 	// Set when the provider ended a session on its own account, and cleared by the start that replaces that session.
 	private bool _hasPendingRestartRequest;
@@ -87,6 +96,7 @@ internal sealed class RequestTimeoutCounter
 			_trackingGeneration = connectionGeneration;
 			_consecutiveTimeouts = 0;
 			_restartRequestedGeneration = -1;
+			_lastCountedTimeoutTimestamp = long.MinValue;
 		}
 	}
 
@@ -141,11 +151,23 @@ internal sealed class RequestTimeoutCounter
 
 	/// <summary>Records one request timeout for its connection generation.</summary>
 	/// <param name="connectionGeneration">The connection generation the timed-out attempt observed.</param>
+	/// <param name="startedTimestamp">
+	/// The clock timestamp at which the timed-out attempt started, from the clock that drives the timeouts.
+	/// </param>
+	/// <param name="timedOutTimestamp">The clock timestamp at which the attempt timed out.</param>
 	/// <returns>
-	/// The consecutive timeouts on that generation, and whether a restart
+	/// The consecutive timeouts on that generation, whether this timeout was counted, and whether a restart
 	/// is due now, which is at most once per generation.
 	/// </returns>
-	internal (int ConsecutiveTimeouts, bool RestartDue) RecordTimeout(long connectionGeneration)
+	/// <remarks>
+	/// A timeout is not counted when its attempt started before the last counted timeout, because that attempt waited
+	/// during the timeout already counted.
+	/// </remarks>
+	internal (int ConsecutiveTimeouts, bool Counted, bool RestartDue) RecordTimeout(
+		long connectionGeneration,
+		long startedTimestamp,
+		long timedOutTimestamp
+	)
 	{
 		lock (_syncRoot)
 		{
@@ -154,7 +176,13 @@ internal sealed class RequestTimeoutCounter
 				_trackingGeneration = connectionGeneration;
 				_consecutiveTimeouts = 0;
 				_restartRequestedGeneration = -1;
+				_lastCountedTimeoutTimestamp = long.MinValue;
 			}
+
+			if (startedTimestamp < _lastCountedTimeoutTimestamp)
+				return (_consecutiveTimeouts, false, false);
+
+			_lastCountedTimeoutTimestamp = timedOutTimestamp;
 
 			int count = ++_consecutiveTimeouts;
 			bool restartDue = false;
@@ -165,7 +193,7 @@ internal sealed class RequestTimeoutCounter
 				restartDue = true;
 			}
 
-			return (count, restartDue);
+			return (count, true, restartDue);
 		}
 	}
 }

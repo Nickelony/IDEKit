@@ -8,8 +8,8 @@ public sealed class RequestTimeoutCounterTests
 	{
 		var tracker = new RequestTimeoutCounter(restartThreshold: 5);
 
-		Assert.AreEqual(1, tracker.RecordTimeout(connectionGeneration: 3).ConsecutiveTimeouts);
-		Assert.AreEqual(2, tracker.RecordTimeout(connectionGeneration: 3).ConsecutiveTimeouts);
+		Assert.AreEqual(1, RecordTimeout(tracker, generation: 3).ConsecutiveTimeouts);
+		Assert.AreEqual(2, RecordTimeout(tracker, generation: 3).ConsecutiveTimeouts);
 		Assert.AreEqual(3, tracker.TrackedGeneration);
 		Assert.AreEqual(2, tracker.ConsecutiveTimeouts);
 	}
@@ -19,9 +19,9 @@ public sealed class RequestTimeoutCounterTests
 	{
 		var tracker = new RequestTimeoutCounter(restartThreshold: 2);
 
-		Assert.IsFalse(tracker.RecordTimeout(7).RestartDue);
-		Assert.IsTrue(tracker.RecordTimeout(7).RestartDue);
-		Assert.IsFalse(tracker.RecordTimeout(7).RestartDue, "The latch holds until the generation settles or changes.");
+		Assert.IsFalse(RecordTimeout(tracker, generation: 7).RestartDue);
+		Assert.IsTrue(RecordTimeout(tracker, generation: 7).RestartDue);
+		Assert.IsFalse(RecordTimeout(tracker, generation: 7).RestartDue, "The latch holds until the generation settles or changes.");
 		Assert.AreEqual(3, tracker.ConsecutiveTimeouts);
 	}
 
@@ -30,12 +30,12 @@ public sealed class RequestTimeoutCounterTests
 	{
 		var tracker = new RequestTimeoutCounter(restartThreshold: 2);
 
-		_ = tracker.RecordTimeout(7);
-		Assert.IsTrue(tracker.RecordTimeout(7).RestartDue);
+		_ = RecordTimeout(tracker, generation: 7);
+		Assert.IsTrue(RecordTimeout(tracker, generation: 7).RestartDue);
 
-		Assert.IsFalse(tracker.RecordTimeout(8).RestartDue);
+		Assert.IsFalse(RecordTimeout(tracker, generation: 8).RestartDue);
 		Assert.AreEqual(1, tracker.ConsecutiveTimeouts);
-		Assert.IsTrue(tracker.RecordTimeout(8).RestartDue);
+		Assert.IsTrue(RecordTimeout(tracker, generation: 8).RestartDue);
 	}
 
 	[TestMethod]
@@ -44,7 +44,7 @@ public sealed class RequestTimeoutCounterTests
 		var tracker = new RequestTimeoutCounter(restartThreshold: 0);
 
 		for (int i = 0; i < 10; i++)
-			Assert.IsFalse(tracker.RecordTimeout(1).RestartDue);
+			Assert.IsFalse(RecordTimeout(tracker, generation: 1).RestartDue);
 
 		Assert.AreEqual(10, tracker.ConsecutiveTimeouts);
 	}
@@ -54,14 +54,14 @@ public sealed class RequestTimeoutCounterTests
 	{
 		var tracker = new RequestTimeoutCounter(restartThreshold: 2);
 
-		_ = tracker.RecordTimeout(4);
-		Assert.IsTrue(tracker.RecordTimeout(4).RestartDue);
+		_ = RecordTimeout(tracker, generation: 4);
+		Assert.IsTrue(RecordTimeout(tracker, generation: 4).RestartDue);
 
 		tracker.Reset(4);
 
 		Assert.AreEqual(0, tracker.ConsecutiveTimeouts);
-		Assert.IsFalse(tracker.RecordTimeout(4).RestartDue);
-		Assert.IsTrue(tracker.RecordTimeout(4).RestartDue, "The latch re-arms after a settlement.");
+		Assert.IsFalse(RecordTimeout(tracker, generation: 4).RestartDue);
+		Assert.IsTrue(RecordTimeout(tracker, generation: 4).RestartDue, "The latch re-arms after a settlement.");
 	}
 
 	[TestMethod]
@@ -69,8 +69,8 @@ public sealed class RequestTimeoutCounterTests
 	{
 		var tracker = new RequestTimeoutCounter(restartThreshold: 3);
 
-		_ = tracker.RecordTimeout(6);
-		_ = tracker.RecordTimeout(6);
+		_ = RecordTimeout(tracker, generation: 6);
+		_ = RecordTimeout(tracker, generation: 6);
 
 		tracker.Reset(5);
 
@@ -83,11 +83,71 @@ public sealed class RequestTimeoutCounterTests
 	{
 		var tracker = new RequestTimeoutCounter(restartThreshold: 3);
 
-		_ = tracker.RecordTimeout(6);
+		_ = RecordTimeout(tracker, generation: 6);
 
 		tracker.Reset(9);
 
 		Assert.AreEqual(9, tracker.TrackedGeneration);
 		Assert.AreEqual(0, tracker.ConsecutiveTimeouts);
+	}
+
+	[TestMethod]
+	public void RecordTimeout_OfARequestThatStartedBeforeTheLastCountedTimeout_IsNotCounted()
+	{
+		var tracker = new RequestTimeoutCounter(restartThreshold: 2);
+
+		(int count, bool counted, bool restartDue) = RecordTimeout(tracker, generation: 5, started: 0, timedOut: 10);
+		Assert.AreEqual((1, true, false), (count, counted, restartDue));
+
+		(count, counted, restartDue) = RecordTimeout(tracker, generation: 5, started: 0, timedOut: 10);
+		Assert.AreEqual((1, false, false), (count, counted, restartDue), "A request that waited during the counted timeout adds nothing.");
+
+		(count, counted, restartDue) = RecordTimeout(tracker, generation: 5, started: 9, timedOut: 19);
+		Assert.AreEqual((1, false, false), (count, counted, restartDue), "A request that started before the counted timeout fired adds nothing.");
+
+		Assert.AreEqual(1, tracker.ConsecutiveTimeouts);
+	}
+
+	[TestMethod]
+	public void RecordTimeout_OfARequestThatStartedAfterTheLastCountedTimeout_IsCounted()
+	{
+		var tracker = new RequestTimeoutCounter(restartThreshold: 2);
+
+		_ = RecordTimeout(tracker, generation: 5, started: 0, timedOut: 10);
+
+		(int count, bool counted, bool restartDue) = RecordTimeout(tracker, generation: 5, started: 10, timedOut: 20);
+
+		Assert.AreEqual((2, true, true), (count, counted, restartDue), "A server that answers nothing still reaches the threshold.");
+	}
+
+	[TestMethod]
+	public void RecordTimeout_AfterASettlement_CountsARequestThatStartedBeforeTheEarlierTimeout()
+	{
+		var tracker = new RequestTimeoutCounter(restartThreshold: 2);
+
+		_ = RecordTimeout(tracker, generation: 5, started: 0, timedOut: 10);
+		tracker.Reset(5);
+
+		Assert.IsTrue(RecordTimeout(tracker, generation: 5, started: 4, timedOut: 14).Counted);
+	}
+
+	[TestMethod]
+	public void RecordTimeout_OnANewGeneration_CountsARequestThatStartedBeforeTheEarlierGenerationTimeout()
+	{
+		var tracker = new RequestTimeoutCounter(restartThreshold: 2);
+
+		_ = RecordTimeout(tracker, generation: 5, started: 0, timedOut: 10);
+
+		Assert.IsTrue(RecordTimeout(tracker, generation: 6, started: 4, timedOut: 14).Counted);
+	}
+
+	private static (int ConsecutiveTimeouts, bool Counted, bool RestartDue) RecordTimeout(
+		RequestTimeoutCounter tracker,
+		long generation,
+		long started = 0,
+		long timedOut = 0
+	)
+	{
+		return tracker.RecordTimeout(generation, startedTimestamp: started, timedOutTimestamp: timedOut);
 	}
 }

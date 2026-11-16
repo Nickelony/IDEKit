@@ -4,9 +4,10 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Sends one language-server request attempt with its own timeout and classifies how it settled.</summary>
 /// <remarks>
-/// A collaborator of <see cref="RequestRunner"/>, which decides whether a connection boundary earns the single retry.
-/// The attempt applies the timeout and restart policy: consecutive timeouts on one connection generation are counted
-/// by the <see cref="RequestTimeoutCounter"/>, and a rejection or an unprocessable response breaks the streak.
+/// A collaborator of <see cref="RequestRunner"/>, which decides whether a connection boundary
+/// earns the single retry. The attempt applies the timeout and restart policy: consecutive timeouts on one connection
+/// generation are counted by the <see cref="RequestTimeoutCounter"/>, which counts timeouts of requests
+/// that waited together once, and a rejection or an unprocessable response breaks the streak.
 /// </remarks>
 internal sealed class RequestAttemptRunner
 {
@@ -72,6 +73,7 @@ internal sealed class RequestAttemptRunner
 	)
 	{
 		string method = request.Label;
+		long startedTimestamp = _timeProvider.GetTimestamp();
 
 		// The timeout source runs on the provider's clock, so a test drives a timeout without waiting; a request sent once has none.
 		using CancellationTokenSource? timeoutCts =
@@ -103,7 +105,7 @@ internal sealed class RequestAttemptRunner
 		}
 		catch (OperationCanceledException) when (attemptTimeoutCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
 		{
-			RecordTimeout(client, method, connectionGeneration);
+			RecordTimeout(client, method, connectionGeneration, startedTimestamp);
 			return new(RequestAttemptOutcome.TimedOut, default);
 		}
 		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -310,16 +312,37 @@ internal sealed class RequestAttemptRunner
 	}
 
 	/// <summary>
-	/// Records one request timeout for its connection generation: consecutive timeouts on the same generation count
-	/// toward the restart threshold, and reaching it marks that generation unhealthy at most once.
+	/// Records one request timeout for its connection generation: consecutive timeouts on the same generation
+	/// count toward the restart threshold, and reaching it marks that generation unhealthy
+	/// at most once. A timeout whose attempt started before the last counted timeout is logged and not counted.
 	/// </summary>
 	/// <param name="client">The language-server client whose generation should be marked unhealthy.</param>
 	/// <param name="method">The LSP method name used in log text.</param>
 	/// <param name="connectionGeneration">The connection generation the timed-out attempt observed.</param>
-	private void RecordTimeout(ILanguageServerClient client, string method, long connectionGeneration)
+	/// <param name="startedTimestamp">The clock timestamp at which the timed-out attempt started.</param>
+	private void RecordTimeout(ILanguageServerClient client, string method, long connectionGeneration, long startedTimestamp)
 	{
-		(int timeoutCount, bool restartDue) = _timeouts.RecordTimeout(connectionGeneration);
+		(int timeoutCount, bool counted, bool restartDue) = _timeouts.RecordTimeout(
+			connectionGeneration,
+			startedTimestamp,
+			_timeProvider.GetTimestamp()
+		);
+
 		int restartThreshold = _timeouts.RestartThreshold;
+
+		if (!counted)
+		{
+			_logger.LogDebug(
+				"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s while an earlier timeout of generation {Generation} was already counted; it adds nothing to the {Count} consecutive timeouts.",
+				method,
+				_workspaceRootsDisplayText,
+				_requestTimeout.TotalSeconds,
+				connectionGeneration,
+				timeoutCount
+			);
+
+			return;
+		}
 
 		if (restartDue)
 		{

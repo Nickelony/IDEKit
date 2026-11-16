@@ -68,7 +68,7 @@ public sealed class RequestAttemptRunnerTests
 	private static RequestTimeoutCounter CounterWithOneTimeout()
 	{
 		var timeouts = new RequestTimeoutCounter(restartThreshold: 5);
-		_ = timeouts.RecordTimeout(Generation);
+		_ = timeouts.RecordTimeout(Generation, startedTimestamp: 0, timedOutTimestamp: 0);
 
 		return timeouts;
 	}

@@ -233,7 +233,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 			otherStartCompleted = fixture.StartupState.TryCompleteSuccessfulStart(1, out _);
 
 			fixture.Timeouts.Reset(1);
-			_ = fixture.Timeouts.RecordTimeout(1);
+			_ = fixture.Timeouts.RecordTimeout(1, startedTimestamp: 0, timedOutTimestamp: 0);
 		};
 
 		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));

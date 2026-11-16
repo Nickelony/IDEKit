@@ -200,7 +200,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		// A timeout recorded after the start survives the fast path, which resets nothing.
-		_ = fixture.Timeouts.RecordTimeout(fixture.Timeouts.TrackedGeneration);
+		_ = fixture.Timeouts.RecordTimeout(fixture.Timeouts.TrackedGeneration, startedTimestamp: 0, timedOutTimestamp: 0);
 
 		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
 
