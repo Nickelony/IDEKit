@@ -508,7 +508,7 @@ public sealed class CommandDescriptor
 	/// <remarks>
 	/// The check answers one question: can a run with no arguments start.
 	/// A run with arguments skips it, and its handler decides, because only the handler can tell whether the arguments
-	/// name something that exists. The check runs on the dispatcher thread of the runner, so it reads host
+	/// name something that exists. The runner asks for it on the dispatcher thread, so the check reads host
 	/// state without marshaling, and it stays cheap because a key press, a menu and a palette listing ask for it. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#availability">commands guide</see>
 	/// owns the rest.
