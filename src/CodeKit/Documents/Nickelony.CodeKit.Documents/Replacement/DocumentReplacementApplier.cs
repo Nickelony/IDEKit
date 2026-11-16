@@ -85,7 +85,7 @@ public sealed class DocumentReplacementApplier
 	/// </exception>
 	/// <remarks>
 	/// The targets are validated before the returned task starts, so an argument error throws from the call. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#version-chaining-and-rejection">document store guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#version-chaining-and-rejection">document store concurrency guide</see>
 	/// describes the outcome of each target and the stop at the first target that is not applied.
 	/// </remarks>
 	public Task<DocumentReplacementResult> ApplyAsync(IReadOnlyList<DocumentReplacementTarget> targets, CancellationToken cancellationToken = default)

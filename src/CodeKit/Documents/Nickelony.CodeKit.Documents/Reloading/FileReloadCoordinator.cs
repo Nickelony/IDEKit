@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// A watcher that awaits a pass inside its dispatch stalls
 /// while a conflict prompt is open, and counts a throwing hook as a failed dispatch, so it queues the paths and starts
 /// the pass without awaiting it. A hook must not await the pass it runs in, because that pass waits for the hook. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#reload-coordination">document store guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#reload-coordination">document store concurrency guide</see>
 /// describes the passes and the threads that the hooks run on.
 /// </remarks>
 public sealed class FileReloadCoordinator<TDecision>
