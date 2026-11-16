@@ -196,7 +196,8 @@ the resolved item only, such as the additional edits of an auto-import or a comm
   leave Enter without an effect. The commit then inserts the item as listed, and the resolve that ends later
   changes nothing. VS Code never waits for the resolve and inserts the listed item at once; a timeout of zero does the
   same here, and drops what the server would have added.
-- The commit lands only while the caret still stands in the word that was open, in the document that was open.
+- The commit lands only while the caret still stands in the word that was open, in the document that was open, and
+  while the `CompletionPresenter` that listed the item is not disposed.
 - A failed resolve commits the item as listed, and a late commit that fails leaves the document unchanged.
 - A commit by a typed commit character never waits, because the character reaches the document right after the
   commit, so it commits the item as listed unless the tooltip resolved it.

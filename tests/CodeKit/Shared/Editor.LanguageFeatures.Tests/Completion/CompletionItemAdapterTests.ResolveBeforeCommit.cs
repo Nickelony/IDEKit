@@ -204,6 +204,30 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
+	public void Complete_ResolveBeforeCommitItemWhoseResolveEndsAfterThePresenterWasDisposed_CommitsNothing()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+		bool isPresenterDisposed = false;
+
+		var data = new CompletionItemAdapter(
+			item: ListedWithResolve(gate.Task),
+			hooks: null,
+			commitResolveTimeout: null,
+			timeProvider: TimeProvider.System,
+			isPresenterDisposed: () => isPresenterDisposed
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		isPresenterDisposed = true;
+		gate.SetResult(Resolved("print()"));
+		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(100.0));
+
+		Assert.AreEqual("pr", editor.Text);
+	}
+
+	[TestMethod]
 	public void Complete_ResolveBeforeCommitItemWhoseResolveFails_CommitsTheListedItem()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");

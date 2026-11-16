@@ -1,5 +1,6 @@
 #if AVALONIA
 using AvaloniaEdit.CodeCompletion;
+using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
@@ -11,6 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
+using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
@@ -130,6 +132,48 @@ public sealed class CompletionPresenterDisposalTests
 					Assert.AreEqual(0, resolveCount);
 				}
 			}
+		}
+	}
+
+	[TestMethod]
+	public void Dispose_WhileACommitWaitsForTheResolve_LeavesTheDocumentUnchanged()
+	{
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CreateHostedController(text: "pr");
+
+		using (hosted.HostWindow)
+		{
+			var item = new CompletionItem("print")
+			{
+				InsertText = "print",
+				ResolveBeforeCommit = true,
+				ResolveCallback = _ => gate.Task,
+			};
+
+			Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([item], TextRange.FromBounds(0, 2))));
+
+			CompletionPopup completionPopup =
+				hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+
+			// The popup is the presenter's, so its data is what the presenter built: the commit waits for the resolve that the gate holds.
+			completionPopup.CompletionList.CompletionData[0].Complete(
+				completionPopup.TextArea,
+				new TextSegment { StartOffset = 0, Length = 2 },
+				EventArgs.Empty
+			);
+
+			hosted.Controller.Dispose();
+			hosted.Completion.Dispose();
+
+			gate.SetResult(
+				new CompletionItem("print") { InsertText = "print()", TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "print()") }
+			);
+
+			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(100.0));
+
+			Assert.AreEqual("pr", completionPopup.TextArea.Document.Text);
 		}
 	}
 

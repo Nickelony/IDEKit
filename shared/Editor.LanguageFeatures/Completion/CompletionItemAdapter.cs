@@ -70,6 +70,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	private readonly TimeSpan _commitResolveTimeout;
 	private readonly TimeProvider _timeProvider;
 
+	// Whether the presenter that created the adapter is disposed, which ends a commit that waited for the resolve.
+	private readonly Func<bool>? _isPresenterDisposed;
+
 	private object? _content;
 
 	// The one resolve of the item that the tooltip and the commit share, and the item it produced once it succeeded.
@@ -90,7 +93,13 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	public CompletionItemAdapter(CompletionItem item, CompletionItemAdapterHooks? hooks = null, TimeSpan? commitResolveTimeout = null)
 		: this(item, hooks, commitResolveTimeout, timeProvider: TimeProvider.System) { }
 
-	internal CompletionItemAdapter(CompletionItem item, CompletionItemAdapterHooks? hooks, TimeSpan? commitResolveTimeout, TimeProvider timeProvider)
+	internal CompletionItemAdapter(
+		CompletionItem item,
+		CompletionItemAdapterHooks? hooks,
+		TimeSpan? commitResolveTimeout,
+		TimeProvider timeProvider,
+		Func<bool>? isPresenterDisposed = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
@@ -98,6 +107,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 		_hooks = hooks;
 		_timeProvider = timeProvider;
+		_isPresenterDisposed = isPresenterDisposed;
 
 		_commitResolveTimeout = NumericValidation.NonNegative(
 			commitResolveTimeout ?? CompletionPresentationOptions.Default.CommitResolveTimeout,
@@ -222,10 +232,11 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// </para>
 	/// <para>
 	/// An item with <see cref="CompletionItem.ResolveBeforeCommit"/> commits as its resolved item,
-	/// which the tooltip may have resolved already. A commit that has to wait for the resolve returns at once and lands
-	/// when the resolve ends, unless the caret left the word meanwhile. It commits the item as listed when the resolve
-	/// fails or outlasts the commit timeout, and the late resolve then changes nothing. A commit by a typed
-	/// character never waits, because the character reaches the document right after the commit.
+	/// which the tooltip may have resolved already. A commit that has to wait for the resolve returns
+	/// at once and lands when the resolve ends, unless the caret left the word or the presenter that listed the item
+	/// was disposed meanwhile. It commits the item as listed when the resolve fails or outlasts the commit timeout,
+	/// and the late resolve then changes nothing. A commit by a typed character never waits, because the character
+	/// reaches the document right after the commit.
 	/// </para>
 	/// <para>
 	/// The <see cref="CompletionItemAdapterHooks.RunCommandAsync"/> hook receives the command of the committed item
@@ -311,7 +322,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		}
 
 		// The commit runs on the thread of the text area whatever thread ended the resolve, and it lands on the word that was open, in the document
-		// it was open in, and only while the caret still stands in that word. A late commit that fails leaves the document unchanged.
+		// it was open in, and only while the caret still stands in that word and the presenter that listed the item lives. A late commit that fails
+		// leaves the document unchanged.
 		await UiDispatcher
 			.From(textArea.Dispatcher)
 			.InvokeAsync(() =>
@@ -319,7 +331,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 				int caret = textArea.Caret.Offset;
 
 				if (
-					ReferenceEquals(textArea.Document, document)
+					_isPresenterDisposed?.Invoke() != true
+					&& ReferenceEquals(textArea.Document, document)
 					&& caret >= completionSegment.Offset
 					&& caret <= completionSegment.EndOffset
 					&& _hooks?.CanCommit?.Invoke(Item) != false
@@ -385,6 +398,11 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// </param>
 	/// <param name="hooks">The hooks of each adapter this method creates; a host factory receives none.</param>
 	/// <param name="commitResolveTimeout">The commit timeout of each adapter this method creates.</param>
+	/// <param name="isPresenterDisposed">
+	/// Reports whether the presenter that asks for the data is disposed, or <see langword="null"/> when the data
+	/// has no owner to end with; each adapter this method creates skips a commit that waited for its resolve
+	/// once the presenter is disposed.
+	/// </param>
 	/// <returns>The completion data in the order of <paramref name="items"/>.</returns>
 	/// <exception cref="InvalidOperationException">
 	/// <paramref name="itemFactory"/> returned <see langword="null"/> for an item.
@@ -393,7 +411,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		IReadOnlyList<CompletionItem> items,
 		Func<CompletionItem, ICompletionData>? itemFactory,
 		CompletionItemAdapterHooks? hooks,
-		TimeSpan commitResolveTimeout
+		TimeSpan commitResolveTimeout,
+		Func<bool>? isPresenterDisposed = null
 	)
 	{
 		var data = new ICompletionData[items.Count];
@@ -403,7 +422,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 			// A null return violates the factory contract in a way no caller can act on as a parameter
 			// error, so it is reported as an invalid operation naming the offending item.
 			data[i] = itemFactory is null
-				? new CompletionItemAdapter(items[i], hooks, commitResolveTimeout)
+				? new CompletionItemAdapter(item: items[i], hooks, commitResolveTimeout, timeProvider: TimeProvider.System, isPresenterDisposed)
 				: itemFactory(items[i])
 					?? throw new InvalidOperationException($"The completion item factory returned null for the item '{items[i].Label}'.");
 		}

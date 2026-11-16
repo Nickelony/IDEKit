@@ -549,7 +549,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			items: decisionItems,
 			itemFactory: _completionItemFactory,
 			hooks: _itemAdapterHooks,
-			commitResolveTimeout: _commitResolveTimeout
+			commitResolveTimeout: _commitResolveTimeout,
+			isPresenterDisposed: () => _isDisposed
 		);
 
 		return OpenOrRefreshOwned(items, replacementRange);
