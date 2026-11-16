@@ -25,7 +25,8 @@ public sealed record OutputLinkScannerOptions
 	/// The names of the hosts whose UNC paths (<c>\\host\share\File.cs</c> or <c>//host/share/File.cs</c>)
 	/// the scanner tests; none by default, compared without regard to case.
 	/// </summary>
-	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">The value or an entry is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">An entry is empty or white space.</exception>
 	/// <remarks>
 	/// Output can echo any path, and testing a UNC path makes the machine contact its host,
 	/// which can block for many seconds and send the user's credentials to a host that the output chose. A UNC path
@@ -37,7 +38,16 @@ public sealed record OutputLinkScannerOptions
 	public IReadOnlyList<string> AllowedUncHosts
 	{
 		get => _allowedUncHosts;
-		init => _allowedUncHosts = Array.AsReadOnly([.. value ?? throw new ArgumentNullException(nameof(AllowedUncHosts))]);
+		init
+		{
+			string[] hosts = [.. value ?? throw new ArgumentNullException(nameof(AllowedUncHosts))];
+
+			// An empty entry would allow the empty host of a path such as ///x.
+			foreach (string host in hosts)
+				ArgumentException.ThrowIfNullOrWhiteSpace(host, nameof(AllowedUncHosts));
+
+			_allowedUncHosts = Array.AsReadOnly(hosts);
+		}
 	}
 
 	/// <summary>Tells whether a path names a file, or <see langword="null"/> to ask the disk.</summary>

@@ -275,6 +275,25 @@ public sealed class OutputLinkScannerTests
 	}
 
 	[TestMethod]
+	public void AllowedUncHosts_ANullEntry_IsRejected() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new OutputLinkScannerOptions { AllowedUncHosts = ["files.example", null!] });
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("   ")]
+	public void AllowedUncHosts_ABlankEntry_IsRejected(string entry) =>
+		Assert.ThrowsExactly<ArgumentException>(() => _ = new OutputLinkScannerOptions { AllowedUncHosts = [entry] });
+
+	[TestMethod]
+	public void Scan_ARootedPathWithAnEmptyHost_IsNoLinkWhateverTheAllowedHostsHold()
+	{
+		List<string> tested = [];
+
+		Assert.IsEmpty(RecordingScanner(tested, "files.example").Scan("///x/y.cs:3"));
+		Assert.IsEmpty(tested);
+	}
+
+	[TestMethod]
 	public void Scan_APathOfAFileThatDoesNotExist_IsNoLink()
 	{
 		Assert.IsEmpty(Scanner().Scan($"{s_game}(12,5): error CS0103"));
