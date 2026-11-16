@@ -35,7 +35,7 @@ public sealed class UndoHistory
 
 	/// <summary>Raised after the lists or the saved point changed.</summary>
 	/// <remarks>
-	/// It is raised on the thread that changed the lists, outside the lock.
+	/// <see cref="Changed"/> is raised on the thread that changed the lists, outside the lock.
 	/// </remarks>
 	public event EventHandler? Changed;
 
