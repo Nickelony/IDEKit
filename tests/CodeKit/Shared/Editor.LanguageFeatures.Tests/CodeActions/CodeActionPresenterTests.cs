@@ -77,6 +77,36 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
+	public void TryOpenMenu_AfterTheMenuHookThrew_OpensTheMenuWithOnlyTheItemsOfThatOpen()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem("Fix it"),
+					CodeActionPresenterTestHost.CreateItem("Extract expression", kind: "refactor.extract"),
+				]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+
+		host.ConfigureMenu = static _ => throw new InvalidOperationException("The host menu hook failed.");
+
+		Assert.Throws<InvalidOperationException>(() => presenter.TryOpenMenu());
+
+		// The failed open left no menu tracked, so its items must not stay and double the next menu.
+		host.ConfigureMenu = null;
+
+		Assert.IsTrue(presenter.TryOpenMenu());
+		Assert.AreEqual(2, host.Menus[^1].Items.Count);
+
+		presenter.CloseMenu();
+	}
+
+	[TestMethod]
 	public void TryOpenMenu_NamesEachItemByItsTitleForAutomation()
 	{
 		using var host = new CodeActionPresenterTestHost

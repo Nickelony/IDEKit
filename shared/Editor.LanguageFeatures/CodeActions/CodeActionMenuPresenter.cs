@@ -104,7 +104,16 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		foreach ((MenuItem item, _) in _actionItems)
 			menu.Items.Add(item);
 
-		_configureMenu?.Invoke(menu);
+		try
+		{
+			_configureMenu?.Invoke(menu);
+		}
+		catch
+		{
+			// A menu that never became tracked leaves nothing for a close to clear, so the items would stay and make every later open fail.
+			_actionItems.Clear();
+			throw;
+		}
 
 		menu.Closed += HandleMenuClosed;
 		_focusedBeforeOpen = CodeActionMenuSeam.GetFocusedElement(_textArea);
