@@ -19,7 +19,7 @@ public sealed partial class StickyScrollStrip : TemplatedControl
 	/// <summary>Creates a strip that shows nothing.</summary>
 	public StickyScrollStrip()
 	{
-		// A text line is rarely a whole number of pixels high, and a layout pass that rounds each row up to the next pixel would make the strip cover
+		// A text line is rarely a whole number of pixels high. A layout pass that rounds each row up to the next pixel would make the strip cover
 		// more than the lines its rows stand for, so the line below the last row, which a click on a header scrolls into place, would be cut.
 		UseLayoutRounding = false;
 		SetShown(false);

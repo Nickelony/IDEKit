@@ -66,41 +66,25 @@ Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
 
 - The package needs the Avalonia and `Avalonia.AvaloniaEdit` majors that the
   [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) name.
-- The controllers are hook-driven and created and used on the editor's UI thread; host hooks are grouped
-  in dedicated hook types.
-- Completion and the presenter overload of `SignatureHelpControllerFactory` open on typed characters, and key
-  gestures and popup precedence stay in the host.
+- The controllers are hook-driven, with the host hooks grouped in dedicated hook types, and they run on the
+  editor's UI thread. Key gestures and popup precedence stay in the host.
+- Completion and the presenter overload of `SignatureHelpControllerFactory` open on typed characters.
 - A host that starts every completion request itself sets `CompletionTriggerPolicy.Manual` on
-  `CompletionControllerOptions.Triggers`, and one that turns typing triggers off at run time answers
+  `CompletionControllerOptions.Triggers`. One that turns typing triggers off at run time answers
   `CompletionScopes.None` from `ScopeAt`.
-- Controllers accept an optional `Microsoft.Extensions.Logging.ILogger` and default to `NullLogger`; a
-  provider failure inside a controller-owned pipeline is logged and reported as a not-applied result
-  instead of thrown.
-- A presenter that draws a window, a menu or a popup takes its settings as one `presentation` argument, the
-  `...PresentationOptions` record of its feature. Its look is a key of `LanguageFeaturesResourceKeys`, such as
-  `CompletionPresenterPopupBackground`, which a host overrides in the resources of its application; the
-  [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists them.
-- The completion list is a `CompletionPopup`, a popup that never takes the keyboard focus from the editor and
-  can leave the editor's window, and `ConfigurePopup` hands it to the host. Its tooltip renders a Markdown
-  documentation through the `BuildMarkdownContent` hook. The
-  [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup)
-  lists its keys and the rules that close it.
-- Semantic-token colorizing lives here, not in the base package, because it paints a language-feature
-  payload and would otherwise force the base package to reference `LanguageFeatures`.
-- `FoldingControllerFactory` folds a document in the folding margin of the editor: it installs the editor's own
-  folding manager, asks an `IFoldingRangeProvider` after each edit settles, and keeps the folds the user collapsed
-  while the next answer holds them.
-- `BreadcrumbsControllerFactory` shows the symbol path of the caret in a `BreadcrumbBar`, over the symbols that a
-  `DocumentSymbolControllerFactory` controller of `Nickelony.CodeKit.LanguageFeatures.Controllers` keeps; each segment lists its sibling
-  symbols, and picking one moves the caret.
-- `StickyScrollControllerFactory` pins the header lines of the scopes that the view is inside to the top of the text view in a
-  `StickyScrollStrip`, over the same symbols; it is off until a host calls it, and a click on a row scrolls to the header.
-- The [language-features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md)
-  owns the [typing triggers](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#typing-triggers),
-  the request-coordination semantics, the completion popup sizing and tooltip rules, the refresh behavior,
-  code actions, and thread affinity.
-- The controllers whose request logic names no engine type come from `Nickelony.CodeKit.LanguageFeatures.Controllers`;
-  this package adds the factories that read the control and the presenters that show the results.
+- Controllers accept an optional `ILogger`, and a provider failure inside a controller-owned pipeline is
+  reported as a not-applied result instead of thrown.
+- Presenters take their settings as one `...PresentationOptions` record, and their looks are keys of
+  `LanguageFeaturesResourceKeys` that a host overrides in its resources, as the [theming
+  guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) lists.
+- Semantic-token colorizing lives here, not in the base package, because it paints a language-feature payload.
+- The controllers whose request logic names no engine type come from
+  `Nickelony.CodeKit.LanguageFeatures.Controllers`. This package adds the factories that read the control and
+  the presenters that show the results.
+- The [language-features
+  guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md) owns the
+  completion popup, the typing triggers, folding, breadcrumbs, sticky scroll, code actions and thread
+  affinity.
 
 ## License
 
