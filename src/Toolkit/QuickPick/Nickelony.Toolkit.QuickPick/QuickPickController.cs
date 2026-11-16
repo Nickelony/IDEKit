@@ -145,7 +145,7 @@ public sealed class QuickPickController : IDisposable
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// It holds a null entry, a mode without a prefix, or a mode with the reserved prefix <c>?</c>
+	/// It holds a <see langword="null"/> entry, a mode without a prefix, or a mode with the reserved prefix <c>?</c>
 	/// while <see cref="QuickPickControllerOptions.EnableHelpMode"/> is on.
 	/// </description>
 	/// </item>

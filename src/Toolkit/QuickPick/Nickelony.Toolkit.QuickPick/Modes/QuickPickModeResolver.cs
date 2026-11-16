@@ -32,7 +32,8 @@ internal sealed class QuickPickModeResolver
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// It holds a null entry, a mode without a prefix, or a mode with the reserved prefix while the help mode is on.
+	/// It holds a <see langword="null"/> entry, a mode without a prefix, or a mode with the reserved prefix
+	/// while the help mode is on.
 	/// </description>
 	/// </item>
 	/// <item><description>Two modes share a prefix, or one provider is in two modes.</description></item>
