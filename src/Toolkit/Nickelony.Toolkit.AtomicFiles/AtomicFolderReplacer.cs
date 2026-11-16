@@ -10,18 +10,28 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// the old folder aside, moves the staged folder in, and deletes the old folder. A move within a volume is a rename,
 /// so the destination holds the old folder or the new one and never a mix.
 /// </para>
-/// <para>
-/// When the staged folder cannot be moved in, the replacer puts the old folder
-/// back and ends as <see cref="AtomicFolderReplaceOutcome.RolledBack"/>. A move that fails with a sharing violation
-/// or an access refusal runs again after a short delay, a bounded number of times, because a scanner or an indexer
-/// holds a folder briefly. A process that works in the folder, or holds a file of it open, keeps the move failing,
-/// and <see cref="FileHolderLocator"/> names it.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// When the staged folder cannot be moved in, the replacer puts the old folder back and ends
+/// as <see cref="AtomicFolderReplaceOutcome.RolledBack"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A move that fails with a sharing violation or an access refusal runs again after a short delay,
+/// a bounded number of times, because a scanner or an indexer holds a folder briefly. A process that works
+/// in the folder, or holds a file of it open, keeps the move failing, and <see cref="FileHolderLocator"/> names it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The token is observed before the old folder is moved and during the delays before that move.
 /// Once the old folder is aside, the replacer runs to its end, because a swap that stopped there would leave
 /// the destination missing.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class AtomicFolderReplacer
 {

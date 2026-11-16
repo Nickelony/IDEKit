@@ -12,34 +12,26 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <para>
 /// The bytes are staged beside the destination and flushed to the physical device before the destination is touched,
 /// so after a crash or a power loss the destination holds either the old content or the complete new content.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/AtomicFilesGuide.md">atomic files guide</see>
+/// states the platform differences and the exceptions to the guarantee.
 /// </para>
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// The staged file is removed on every path, except when it holds the only copy of the new content or another process
-/// keeps it open past the cleanup's retries.
+/// The staged file is removed on every path, except when it holds the only copy of the new content or a process keeps
+/// it open past the cleanup's retries.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A Windows replace sets the old file aside beside the staged file while it runs, and the writer removes
-/// it when the write ends or puts it back when the new content could not be moved into place. Between those two moves
-/// the destination name is absent, so a reader that opens it then finds no file.
+/// On Windows, a replace can make the destination name absent for a moment, and the staged file takes the access
+/// control list of the old file, so no entry that the old list lacks reaches the new content.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// On a Unix-like system the staged file is created with the permission bits of the file it replaces, so the new
-/// content is never readable by more users than the old content was. The bits are preserved on a best-effort basis:
-/// the process's umask can narrow the created file, and the writer re-applies the bits after the publish and ignores
-/// a failure.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// On Windows the staged file is created with the access control list of the file it replaces, so no entry that the old
-/// list lacks reaches the staged content. A list that cannot be read or applied leaves the staged file with the entries
-/// of its folder.
+/// On a Unix-like system, the staged file takes the permission bits of the old file, so the new content
+/// is never readable by more users than the old content was.
 /// </description>
 /// </item>
 /// <item><description>The destination's folder must exist, and the writer does not create it.</description></item>
@@ -245,10 +237,12 @@ public sealed class AtomicFileWriter
 		}
 	}
 
-	// Publishes the staged file by a replace or a move and returns false when the precondition declined. A mode that names the state of the
-	// destination uses the matching operation. ReplaceOrCreate picks the operation from one existence probe, and a destination that was
-	// created or deleted since fails the picked operation in the way the other one cures, so the pick is made once more. That failure
-	// witnessed a change at the destination, so the precondition runs again before the second pick, as it does before a retry.
+	// Publishes the staged file by a replace or a move and returns false when the precondition declined. A mode that names the state of
+	// the destination uses the matching operation.
+	//
+	// ReplaceOrCreate picks the operation from one existence probe. A destination created or deleted since then fails the pick in the way
+	// the other operation cures, so the pick is made once more. That failure shows a change at the destination, so the precondition runs
+	// again before the second pick, as it does before a retry.
 	private async Task<bool> PublishAsync(
 		string stagedPath,
 		string backupPath,
@@ -381,12 +375,16 @@ public sealed class AtomicFileWriter
 	}
 
 	// Moves the staged file that a failed File.Replace left behind onto the free destination, so the new content is not deleted with the
-	// staged file. The move does not observe the caller's token, because a cancellation here would leave the destination missing. A move that
-	// finds the destination occupied proves that another writer published a complete file, so the staged file goes with the rest of the
-	// cleanup. A lock, or a name that a delete holds pending, is retried while the destination stays absent, because a probe cannot tell a free
-	// name from one that a replace of another writer holds absent for a moment. A name that is still free after the retries gets the old file back
-	// from the backup path, which ends the write as Failed with the old content in place; when that fails too, the staged file stays and its path
-	// is reported.
+	// staged file. The move does not observe the caller's token, because a cancellation here would leave the destination missing.
+	//
+	// A move that finds the destination occupied proves that another writer published a complete file, so the staged file goes with the
+	// rest of the cleanup.
+	//
+	// A lock, or a name that a delete holds pending, is retried while the destination stays absent, because a probe cannot tell a free name
+	// from one that a replace of another writer holds absent for a moment.
+	//
+	// A name that is still free after the retries gets the old file back from the backup path, which ends the write as Failed with the old
+	// content in place; when that fails too, the staged file stays and its path is reported.
 	private async Task<(AtomicWriteResult Result, bool KeepsStagedFile, bool KeepsBackupFile)> PublishUnmovedReplacementAsync(
 		string stagedPath,
 		string backupPath,
@@ -473,9 +471,10 @@ public sealed class AtomicFileWriter
 	}
 
 	// Stages the bytes in the chosen path and flushes them to the physical device. Without the flush a power loss can leave a zero-length
-	// destination behind a write that already reported success. On a Unix-like system the file is created with the permission bits of the
-	// destination; the special bits stay out of the creation mode because the publish restores them with the rest. On Windows the file is created
-	// with the access control list of the destination.
+	// destination behind a write that already reported success.
+	//
+	// On a Unix-like system the file is created with the permission bits of the destination; the special bits stay out of the creation mode
+	// because the publish restores them with the rest. On Windows the file is created with the access control list of the destination.
 	private static async Task StageAsync(
 		string stagedPath,
 		ReadOnlyMemory<byte> content,
@@ -526,8 +525,10 @@ public sealed class AtomicFileWriter
 	}
 
 	// Returns the access control list of the destination, with the entries it inherits made explicit and its inheritance cut, so a file created with
-	// it holds exactly these entries. Only an existing file on Windows has one that is carried, and a failed read, including the read of a file that
-	// is absent, falls back to the entries that the folder grants instead of failing the write.
+	// it holds exactly these entries.
+	//
+	// Only an existing file on Windows has one that is carried, and a failed read, including the read of a file that is absent, falls back to the
+	// entries that the folder grants instead of failing the write.
 	private static FileSecurity? CaptureWindowsAccessControl(string destinationPath, bool destinationExists)
 	{
 		if (!destinationExists || !OperatingSystem.IsWindows())

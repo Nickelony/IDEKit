@@ -14,16 +14,29 @@ public sealed record FileHolder(int ProcessId, string Name);
 /// <para>
 /// Windows refuses to move or delete a file that another process holds open without delete sharing, and a folder
 /// that a process works in or has a file open in. The refusal names no process, so the locator asks Windows afterwards.
-/// It only reads, so a host calls it once a move or a delete failed and shows the answer to the user,
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The locator only reads, so a host calls it once a move or a delete failed and shows the answer to the user,
 /// who closes the program.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The locator is Windows-only: the answer is empty on every other platform, where a delete of a held file succeeds,
-/// and wherever Windows does not say. It combines the processes that hold the path itself, which includes a folder
-/// a process works in, with the processes that hold a file inside a folder, which Windows lists
-/// for files and never for folders, so a folder is asked about its first <see cref="MaxFilesAsked"/> files.
-/// A process of the caller is listed only when it holds a file inside the path.
-/// </para>
+/// and wherever Windows does not say.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The answer combines the processes that hold the path itself, which includes a folder
+/// a process works in, with the processes that hold a file inside a folder. Windows lists those for files
+/// and never for folders, so a folder is asked about its first <see cref="MaxFilesAsked"/> files.
+/// </description>
+/// </item>
+/// <item><description>A process of the caller is listed only when it holds a file inside the path.</description></item>
+/// </list>
 /// </remarks>
 public static class FileHolderLocator
 {
