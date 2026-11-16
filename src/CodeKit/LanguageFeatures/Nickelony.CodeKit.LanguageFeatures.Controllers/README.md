@@ -1,11 +1,8 @@
 # Nickelony.CodeKit.LanguageFeatures.Controllers
 
-**The editor-side behavior of the language features**, independent of any editor engine: the controllers that drive
-hover, signature help, completion, code actions, diagnostics, folding, breadcrumbs and sticky scroll for one editor, and the engine-free
-machinery the controllers drive, such as the completion session kernel, the snippet expander and the
-definition resolvers, and the providers that answer a feature from the text of a document when no language server does:
-the words of the open documents, the folds by markers, brackets and indentation, an outline from regular expressions and the
-marks of the word at the caret.
+**The editor-side behavior of the language features**, independent of any editor engine. The controllers drive one editor's features, such as
+hover and completion, and the providers answer from the text of a document when no language server does. The
+[editor language features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md) lists them.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.LanguageFeatures.Controllers.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.LanguageFeatures.Controllers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -56,27 +53,24 @@ else if (directive.AllItemsFilteredOut)
 
 ## Remarks
 
-- **A controller whose request logic names no engine type lives here.** A factory that needs only the `CodeEditor`
-  contract lives here too (`CodeActionControllerFactory.Create` over a `CodeEditor`). A controller that reads more, such
-  as the offset under the pointer, comes from a per-engine factory of the editor binding (`HoverControllerFactory.Create`
-  over a text area), and a host with another editor implements `CodeEditor` or passes its own source or delegate.
-- **The completion kernel keeps no state and no cache.** Every request invokes the provider again, so
-  incompleteness, caching, and retriggering are host policy.
-- **A host with another editor drives completion through `CompletionController`.** It passes a delegate that
-  captures the document text and the caret, and an `ICompletionPresenter` that shows the decisions, and it
-  forwards each typed character and the replacement of its document.
-- **The controller owns the triggers, the debounce and the rule that the newest request wins.** An editor binding
-  creates it with its `CompletionControllerFactory.Create`.
+- **A controller whose request logic names no engine type lives here**, and so does a factory that needs only the `CodeEditor` contract
+  (`CodeActionControllerFactory.Create` over a `CodeEditor`). A controller that reads more, such as the pointer offset, comes from a binding's
+  factory (`HoverControllerFactory.Create` over a text area), and a host with another editor implements `CodeEditor` or passes its own source or
+  delegate.
+- **The completion kernel keeps no state and no cache.** Every request invokes the provider again, so incompleteness, caching, and retriggering are
+  host policy.
+- **A host with another editor drives completion through `CompletionController`.** It passes a delegate that captures the document text and the caret,
+  and an `ICompletionPresenter` that shows the decisions, and it forwards each typed character and the replacement of its document.
+- **The controller owns the triggers, the debounce and the rule that the newest request wins.** An editor binding creates it with its
+  `CompletionControllerFactory.Create`.
 - **The editor modes of the quick pick live here.** `GoToLineQuickPickProvider` (`:`) moves the caret, and
-  `DocumentSymbolQuickPickProvider` (`@`, `@:`) and `WorkspaceSymbolQuickPickProvider` (`#`) drive
-  `IDocumentSymbolProvider` and `IWorkspaceSymbolProvider`. All three implement the provider contract of
-  `Nickelony.Toolkit.QuickPick`, and the open editors mode (`OpenEditorsQuickPickProvider`, `edt `) sits in that package
-  itself; the [quick pick
-  guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#quick-open-open-editors-and-go-to-line)
-  owns their rules.
-- **The library never rewrites snippet text on the wire.** `SnippetExpander.Default.Expand` models the tabstop syntax,
-  the editor bindings indent it with `CompletionInsertionPlanner` and insert it through the editor's snippet, and
-  a host with its own completion data owns navigation and undo.
+  `DocumentSymbolQuickPickProvider` (`@`, `@:`) and `WorkspaceSymbolQuickPickProvider` (`#`) drive `IDocumentSymbolProvider` and
+  `IWorkspaceSymbolProvider`.
+- **The quick pick providers share one contract.** All three implement the provider contract of `Nickelony.Toolkit.QuickPick`, and the open editors
+  mode (`OpenEditorsQuickPickProvider`, `edt `) sits in that package itself. The
+  [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#quick-open-open-editors-and-go-to-line) owns their rules.
+- **The library never rewrites snippet text on the wire.** `SnippetExpander.Default.Expand` models the tabstop syntax, the editor bindings indent it
+  with `CompletionInsertionPlanner` and insert it through the editor's snippet, and a host with its own completion data owns navigation and undo.
 
 The [language features
 guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesGuide.md) owns the completion
