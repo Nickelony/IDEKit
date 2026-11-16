@@ -13,7 +13,7 @@ The package sits on
 (the editor-facing contracts) and
 [`Nickelony.Lsp.Client`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md)
 (the LSP client). The client has no editor dependency, so this package maps server responses into the
-`Nickelony.CodeKit.LanguageFeatures` model.
+`Nickelony.CodeKit.LanguageFeatures` model. The file watcher is in `Nickelony.Toolkit.FileWatching`.
 
 ## Getting started
 
