@@ -10,8 +10,8 @@ namespace Nickelony.Toolkit.KeyBindings.OverrideEntries;
 /// <remarks>
 /// <see cref="Strokes"/> is a mutable
 /// <see cref="List{T}"/> property with a public setter so the binding can round-trip through the serializers; the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsCustomizationGuide.md#persistence">key bindings customization guide</see>
-/// explains the exception to the <c>IReadOnlyList&lt;T&gt;</c> payload rule.
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsCustomizationGuide.md#persistence">saving, showing and editing shortcuts</see>
+/// page explains the exception to the <c>IReadOnlyList&lt;T&gt;</c> payload rule.
 /// </remarks>
 public sealed class KeyBindingOverrideChord
 {

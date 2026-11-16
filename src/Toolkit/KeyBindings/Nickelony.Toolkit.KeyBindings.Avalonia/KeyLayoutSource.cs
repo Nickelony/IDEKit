@@ -10,18 +10,15 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Avalonia has no call that lists a layout, so the source reads it in one of two ways.
+/// Avalonia has no call that lists a layout, so the source reads it in one of two ways, by platform.
 /// </para>
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// On Windows, the source asks the operating system for the layout of the UI thread that created it.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// It reads the virtual key of each place of the position set and the label of each punctuation cap, and it reads
-/// again when the handle of the layout differs on a read of <see cref="Current"/> or on a key press of its scope.
+/// On Windows, the source asks the operating system for the layout of the UI thread
+/// that created it. It reads the virtual key of each place of the position set and the label of each punctuation cap,
+/// and it reads again when the handle of the layout differs on a read of <see cref="Current"/> or on a key press
+/// of its scope.
 /// </description>
 /// </item>
 /// <item>
@@ -31,6 +28,11 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// of that press.
 /// </description>
 /// </item>
+/// </list>
+/// <para>
+/// On macOS and Linux, a learned layout has three consequences:
+/// </para>
+/// <list type="bullet">
 /// <item>
 /// <description>
 /// A place it has not seen answers <see langword="null"/>, never the US key, so the conflict check treats the place
@@ -48,13 +50,11 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// A label learned from a press reaches a menu at its next rebuild, because the source raises no event for it.
 /// </description>
 /// </item>
-/// <item>
-/// <description>
+/// </list>
+/// <para>
 /// Create the source on the UI thread and pass it as <see cref="KeyBindingServiceOptions.LayoutSource"/>.
 /// It holds a handler on the scope until <see cref="Dispose"/>.
-/// </description>
-/// </item>
-/// </list>
+/// </para>
 /// </remarks>
 public sealed partial class KeyLayoutSource : IKeyLayoutSource, IDisposable
 {
