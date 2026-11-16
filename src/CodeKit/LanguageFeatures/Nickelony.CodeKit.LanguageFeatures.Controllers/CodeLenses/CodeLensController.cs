@@ -21,13 +21,26 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
 /// the newest text arrives. A lens outside the text of the request is left out of the shown ones. A request that fails keeps the shown lenses and
 /// logs the failure, an answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes them.
 /// </para>
-/// <para>
-/// A lens that the provider lists without text is resolved when the provider implements <see cref="ICodeLensResolver"/>, but only while its line
-/// is among the lines the editor shows, a few at a time, so a long document costs no resolve call for the lenses that nobody sees.
-/// The controller shows the list again after a batch of lenses gained their text. A provider that also implements <see cref="IFeatureRefreshSource"/>
-/// makes the controller ask again at once when the provider says its lenses are stale. <see cref="RunAsync"/> runs the command of a lens
-/// the user chose, resolving it first when it has no text.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A lens that the provider lists without text is resolved when the provider implements <see cref="ICodeLensResolver"/>, but only while
+/// its line is among the lines the editor shows, a few at a time, so a long document costs no resolve call for the lenses that nobody sees.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The controller shows the list again after a batch of lenses gained their text.</description>
+/// </item>
+/// <item>
+/// <description>
+/// A provider that also implements <see cref="IFeatureRefreshSource"/> makes the controller ask again at once when the provider says its
+/// lenses are stale.
+/// </description>
+/// </item>
+/// <item>
+/// <description><see cref="RunAsync"/> runs the command of a lens the user chose, resolving it first when it has no text.</description>
+/// </item>
+/// </list>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
