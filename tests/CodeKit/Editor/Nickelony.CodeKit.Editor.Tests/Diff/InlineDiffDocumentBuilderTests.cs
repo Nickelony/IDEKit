@@ -83,5 +83,43 @@ public sealed class InlineDiffDocumentBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_ALineTypedAfterAFinalNewline_KeepsTheEmptyLineAndTheNewLineApart()
+	{
+		InlineDiffDocument document = Build("a\nb\n", "a\nb\nc");
+
+		Assert.AreEqual("a\nb\n\nc", document.Text);
+
+		Assert.AreSequenceEqual(
+			[
+				new InlineDiffLine(InlineDiffLineKind.Unchanged, 0, 0),
+				new InlineDiffLine(InlineDiffLineKind.Unchanged, 1, 1),
+				new InlineDiffLine(InlineDiffLineKind.Removed, 2, -1),
+				new InlineDiffLine(InlineDiffLineKind.Added, -1, 2),
+			],
+
+			[.. document.Lines]
+		);
+
+		Assert.AreSequenceEqual(
+			[new DiffLineSpan(new LineSpan(2, 1), DiffHighlightKind.Removed), new DiffLineSpan(new LineSpan(3, 1), DiffHighlightKind.Added)],
+			[.. document.Highlights.LineSpans]
+		);
+	}
+
+	[TestMethod]
+	[DataRow("a\nb\n", "a\nb\nc")]
+	[DataRow("a\nb\nc", "a\nb\n")]
+	[DataRow("a\n", "")]
+	[DataRow("", "a\n")]
+	[DataRow("a\n", "b\n")]
+	[DataRow("a\nb\n", "a\nB\nc\n")]
+	[DataRow("x\n\n", "x\ny")]
+	public void Build_HoldsOneEditorLineForEveryEntryOfLines(string original, string modified)
+	{
+		InlineDiffDocument document = Build(original, modified);
+		Assert.AreEqual(document.Lines.Count, document.Text.Split('\n').Length);
+	}
+
+	[TestMethod]
 	public void Build_ANullDiff_Throws() => Assert.Throws<ArgumentNullException>(() => InlineDiffDocumentBuilder.Build(null!));
 }

@@ -87,7 +87,10 @@ public static class InlineDiffDocumentBuilder
 				_text.Append('\n');
 
 			_text.Append(line);
-			_lastLineIsOpen = line.Length > 0 && line[^1] is not '\n' and not '\r';
+
+			// An empty line is the empty last line of a side whose text ends with a terminator, and it is a line of the editor like any other,
+			// so a line that follows it needs the separator.
+			_lastLineIsOpen = line.Length == 0 || line[^1] is not '\n' and not '\r';
 
 			if (kind is { } highlight)
 				AddLine(_lines.Count, highlight);
