@@ -102,9 +102,10 @@ thousand children costs one splice and no rebuild.
 - **The mode says how a label matches.** `SetFilterMode` takes `TreeListFilterMode.Substring`, the default, which keeps a label
   that holds the text ignoring case, or `Fuzzy`, which keeps a label that holds the characters of the text in order, as the
   quick open of an editor matches a name.
-- **One matcher decides every match.** A `TreeListFilterMatcher` is the one rule: the rows use it, and a source that ranks its
-  names uses it with a `TreeListFilterQuery`. `TreeListRow.MatchRanges` carries the characters that matched, which a window draws
-  bold, and a row kept only for a match below it has no range.
+- **One matcher decides every match.** A `TreeListFilterMatcher` is the one rule: the rows use it, and a
+  source that ranks its names uses it with a `TreeListFilterQuery`. `TreeListRow.MatchRanges` carries the
+  characters that matched, which the tree list draws bold, and a row kept only for a match below it has no
+  range.
 - **A decoration marks a row without changing the item.** A `TreeListDecoration` gives a row a kind, such as
   `Dimmed`, a short badge and a tooltip, and says whether the folders above show its kind. The descriptor of an item
   can carry one, and an `ITreeListDecorationSource<TKey>` that the controller takes supplies one for a key, so a
@@ -258,12 +259,13 @@ shared source, so both answer the same way. The view is a lookless control that 
   no row hides behind it however narrow the list is. Control+F (Command+F on macOS in Avalonia) opens the box, typing
   filters the rows, Enter hands the focus back to the list, and Escape closes it. The arrow and page keys still move
   through the rows it keeps.
-- **A row shows its matched characters.** The matched characters of the label are bold, in the substring and in the fuzzy
-  mode, and a compact row shows the part of the range that lies over each segment.
-- **A row shows its decoration.** The kind of the decoration of a row is a state of `TreeListRowElement`, the property
-  `DecorationKind` in WPF and a pseudo-class such as `:dimmed` in Avalonia, and its text color is a key of its own,
-  `TreeListRowElementForegroundDimmed` for a dimmed row. The badge shows in the part `PART_Badge` at the right edge, a template
-  that lacks the part shows none, and the tooltip of the decoration follows the tooltip of the item on a line of its own.
+- **A row shows its matched characters.** The matched characters of the label are bold, in the substring and
+  in the fuzzy mode, and a compact row shows the part of the range that lies over each segment.
+- **A row shows its decoration.** The kind of the decoration of a row is a state of `TreeListRowElement`, the
+  property `DecorationKind` in WPF and a pseudo-class such as `:dimmed` in Avalonia, and its text color is a
+  key of its own, `TreeListRowElementForegroundDimmed` for a dimmed row. The badge shows in the part
+  `PART_Badge` at the right edge, a template that lacks the part shows none, and the tooltip of the decoration
+  follows the tooltip of the item on a line of its own.
 - **An input method composition is left alone.** While an input method editor composes text in the box, the view
   validates nothing and passes Enter, Escape and F2 on to the editor, so the unfinished text neither commits nor
   cancels the rename. The name is validated once the composition ends.
