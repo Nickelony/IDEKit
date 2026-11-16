@@ -323,6 +323,9 @@ public sealed class FindControllerTests
 
 	private static readonly string s_slowText = new string('a', 22) + "b d";
 
+	// A search that must finish runs under a cap that a loaded machine cannot reach, so only a budget of a few milliseconds sends it to the background.
+	private static readonly TimeSpan s_finishCap = TimeSpan.FromMinutes(1);
+
 	[TestMethod]
 	public void GetReplaceAllEdits_ALineFeedPattern_ReplacesAWholeCrlfSoNoLoneCharacterRemains()
 	{
@@ -363,7 +366,12 @@ public sealed class FindControllerTests
 	public void Query_ASearchPastTheBudget_ContinuesInTheBackgroundAndEndsOnTheDispatcher()
 	{
 		var dispatcher = new QueuedDispatcher();
-		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+		var controller = new FindController(dispatcher)
+		{
+			MatchBudget = TimeSpan.FromMilliseconds(5),
+			MatchTimeout = s_finishCap,
+			Text = s_slowText,
+		};
 
 		int raised = 0;
 
@@ -386,7 +394,7 @@ public sealed class FindControllerTests
 	public void Query_AFastSearchOnADispatcher_EndsOnTheCallingThreadAtOnce()
 	{
 		var dispatcher = new QueuedDispatcher();
-		var controller = new FindController(dispatcher) { Text = "one two one" };
+		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromSeconds(4), Text = "one two one" };
 
 		controller.Query = new FindQuery("one");
 
@@ -399,14 +407,19 @@ public sealed class FindControllerTests
 	public void Query_AChangeOfTheTextWhileSearching_StartsTheSearchAgainOverTheNewText()
 	{
 		var dispatcher = new QueuedDispatcher();
-		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+		var controller = new FindController(dispatcher)
+		{
+			MatchBudget = TimeSpan.FromMilliseconds(5),
+			MatchTimeout = s_finishCap,
+			Text = s_slowText,
+		};
 
 		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
 		controller.Text = s_slowText + " d";
 
 		Assert.IsTrue(controller.IsSearching);
 
-		dispatcher.RunAll();
+		dispatcher.RunUntil(() => !controller.IsSearching);
 
 		Assert.IsFalse(controller.IsSearching);
 		Assert.HasCount(2, controller.Matches);
@@ -503,13 +516,18 @@ public sealed class FindControllerTests
 	public void GetReplaceAllEdits_WhileASearchRuns_ReturnsNothing()
 	{
 		var dispatcher = new QueuedDispatcher();
-		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+		var controller = new FindController(dispatcher)
+		{
+			MatchBudget = TimeSpan.FromMilliseconds(5),
+			MatchTimeout = s_finishCap,
+			Text = s_slowText,
+		};
 
 		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
 
 		Assert.IsEmpty(controller.GetReplaceAllEdits("b"));
 
-		dispatcher.RunAll();
+		dispatcher.RunUntil(() => !controller.IsSearching);
 
 		Assert.HasCount(1, controller.GetReplaceAllEdits("b"));
 	}
@@ -584,11 +602,20 @@ public sealed class FindControllerTests
 		// Waits for the next posted callback and runs it on the calling thread.
 		public void RunNext()
 		{
-			Assert.IsTrue(_posted.TryTake(out Action? callback, TimeSpan.FromSeconds(30)), "No callback was posted.");
+			Assert.IsTrue(_posted.TryTake(out Action? callback, TestPolling.DefaultTimeout), "No callback was posted.");
 			callback();
 		}
 
-		// Runs the callbacks that the running searches post, until none arrives for a while.
+		// Runs the posted callbacks, waiting for each, until the condition holds. A search that a change ended may or may not post a
+		// stale result first, so the loop ends on the controller's state and not on a count of callbacks.
+		public void RunUntil(Func<bool> condition)
+		{
+			while (!condition())
+				RunNext();
+		}
+
+		// Runs the callbacks that the running searches post, until none arrives for a while; use it only where a callback may never
+		// come, so the wait is an absence window that cannot fail from load.
 		public void RunAll()
 		{
 			while (_posted.TryTake(out Action? callback, TimeSpan.FromMilliseconds(1500)))
