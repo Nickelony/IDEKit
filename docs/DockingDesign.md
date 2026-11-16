@@ -2,9 +2,9 @@
 
 A host that wants floating editor windows, drop overlays on every pane edge and tool panels takes AvalonDock
 in WPF or Dock in Avalonia. This note decides how the editor layout of `Nickelony.CodeKit.Documents.Views`
-reaches those libraries. It covers who owns the layout, the members the layout gains so that either library,
-or a view of our own, can draw it, the panels of a host, the saved layout, the gaps each adapter fills, the
-packages and the rejected alternatives. It rests on the source of both libraries and on processes that drove
+reaches those libraries. It covers who owns the layout, the members of the layout that let either library, or
+a view of our own, draw it, the panels of a host, the saved layout, the gaps each adapter fills, the packages
+and the rejected alternatives. It rests on the source of both libraries and on processes that drove
 each library in its own window.
 
 ## 1. Why adapters
@@ -66,7 +66,7 @@ The **Basis** column says how a fact is known:
 | Dock | Source and code | The library models a tool as a document too (`Tool` implements `IDocument`), so a test for a document alone lets a tool through. | The drop policy of the factory tests the tool first (section 5.3). |
 | Dock | Source | `Dock.Avalonia.AvalonDock` offers the AvalonDock namespaces over Dock models, and its own documentation defers full parity and reports that the floating events change on drop and not at the start of the drag. | Rejected in section 10. |
 
-The measurements leave open some things that the adapters check on a live drive: a real drag and drop in Dock,
+The measurements leave open some things that a live drive of the adapters checks: a real drag and drop in Dock,
 how its tab strip behaves when tabs overflow, the drop of a torn-off window in AvalonDock (the drive on 5.0.2
 stopped when the foreground window stopped being one of the process's windows, as its guard requires, after
 the move loop had run), and the compatible serializer of Dock with `DockState`.
@@ -170,11 +170,11 @@ orientation inside another.
 - **Re-entrancy needs care.** The adapter edits the library from a handler of the library, so every edit goes
   through the held, posted reconcile and never runs inside an event.
 
-## 4. The model change
+## 4. The editor layout model
 
-Each change stands without either library, and a line after it says why. A change that serves one library only
-is an adapter detail and sits in section 5. The model package names no library type, and the shape below adds
-one reference, to `Nickelony.Toolkit.Windowing`, a leaf with no references of its own.
+Each member stands without either library, and a paragraph after it says why the model needs it. What serves one
+library only is an adapter detail and sits in section 5. The model package names no library type, and its
+reference to `Nickelony.Toolkit.Windowing`, a leaf with no references of its own, supplies `WindowBounds`.
 
 ```csharp
 namespace Nickelony.CodeKit.Documents.Views.Layout;
@@ -184,7 +184,7 @@ public enum EditorSplitOrientation { Columns = 1, Rows = 2 }
 
 public sealed class EditorSplit : EditorLayoutNode
 {
-    public EditorSplitOrientation Orientation { get; }                  // replaces Kind
+    public EditorSplitOrientation Orientation { get; }
     public IReadOnlyList<EditorLayoutNode> Children { get; }            // two or more, in order
     public IReadOnlyList<double> Sizes { get; }                         // one share per child, summing to 1
 }
@@ -220,7 +220,7 @@ public sealed class EditorLayout
     public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitKind? kind);  // null merges
     public void SetSizes(EditorSplit split, IReadOnlyList<double> sizes);
     public void Arrange(EditorArrangement arrangement);
-    public void SetTag(EditorTab tab, object? tag);                     // Tag becomes read-only
+    public void SetTag(EditorTab tab, object? tag);                     // EditorTab.Tag is read-only
 
     public EditorLayoutState Capture();
     public void Restore(EditorLayoutState state, EditorTabRestorer restorer);
@@ -314,16 +314,17 @@ cannot reason about.
 
 ### 4.2 Four edges and an orientation
 
-`EditorSplitKind` gains `Left` and `Up`, and `EditorSplit.Kind` becomes `Orientation`.
+`EditorSplitKind` names the four edges (`Right`, `Down`, `Left` and `Up`), and `EditorSplit.Orientation` says
+whether a split lays its children out as columns or as rows.
 
 Why the model needs it without AvalonDock or Dock: a drop on any edge of a group and a split command in any
-direction are basic to a tab-strip user interface, and Visual Studio Code offers split left and split up.
-`Kind` names the side of the new group and the orientation at once, so a split whose new group comes first has
-no honest value.
+direction are basic to a tab-strip user interface, and Visual Studio Code offers split left and split up. A
+single kind on the split would name the side of the new group and the orientation at once, so a split whose new
+group comes first would have no honest value.
 
 ### 4.3 Splits with any number of parts
 
-`EditorSplit` holds `Children` and `Sizes` in place of a first part, a second part and a ratio.
+`EditorSplit` holds its `Children` in order and one share of the space for each of them in `Sizes`.
 
 - **A split never holds a split of the same orientation, and never holds fewer than two children.** `Split` of
   a group inside a split of its own orientation inserts a sibling after it and shares its size, and a split of
@@ -336,8 +337,7 @@ no honest value.
 Why the model needs it without AvalonDock or Dock: three columns of editors are one split of three parts, and
 a layout of binary splits can only say them as a nest of two that no person arranged, which the sizes of a
 splitter drag then distort. A person who drags a splitter changes a size that must survive a redraw and a
-restart, and the grids of the samples lose it when the arrangement changes because the layout has nowhere to
-keep it.
+restart, so the layout keeps it.
 
 ### 4.4 Move a tab or a group
 
@@ -403,18 +403,18 @@ rebuilds the layout from them.
   shares, sizes that do not sum to 1 are normalized, pinned tabs move first, a group keeps its first preview
   tab, and a document text that is no URI or a second tab of one document in a group is dropped without asking
   the restorer.
-- **`Bounds` reuses `WindowBounds`**, the pixel rectangle that `WindowFitPlanner` already fits to the monitors
+- **`Bounds` reuses `WindowBounds`**, the pixel rectangle that `WindowFitPlanner` fits to the monitors
   that exist, so a floating group saved on a monitor that is gone reopens on one that exists. The adapters
   convert between that rectangle and the numbers of a library through the windowing adapters (section 5.4).
 
 Why the model needs it without AvalonDock or Dock: the tabs a person had open, where they stood, which were
-pinned and in which window are state worth restoring in any host, and the samples keep only a flat list of
-keys today. A restore that drops missing documents belongs with the rules that collapse an empty group, so it
-is an operation of the layout and not code of each host.
+pinned and in which window are state worth restoring in any host. A restore that drops missing documents
+belongs with the rules that collapse an empty group, so it is an operation of the layout and not code of each
+host.
 
 ### 4.8 Closing a set of tabs or a window
 
-`EditorTabCloser` gains `CloseAsync` for a set of tabs and `CloseAreaAsync` for the tabs of an area. Both run
+`EditorTabCloser` closes a set of tabs with `CloseAsync` and the tabs of an area with `CloseAreaAsync`. Both run
 as one operation: the host is asked once per unsaved document, one at a time, and a `Keep` answer stops the
 rest. A separate name keeps `CloseAllAsync(null)` unambiguous.
 
@@ -426,16 +426,16 @@ keeps closing after a person kept a document.
 
 The shape follows the [evolution rules](ArchitectureGuide.md#evolution-after-publication):
 
-- **The new types and members are additive**, and so is a new optional `init` property of a state record. The
+- **A new type or member is additive**, and so is a new optional `init` property of a state record. The
   records have no positional parameter and no `required` member, so they grow by an optional property.
-- **The changed members are breaking**, which is why they land before the first release: `EditorSplitKind`
-  stays a closed set of four edges, `EditorSplitOrientation` a closed set of two, `EditorSplit` trades `Kind`,
-  `First`, `Second` and a ratio for `Orientation`, `Children` and `Sizes`, and `EditorTab.Tag` loses its
-  setter.
+- **A changed member is breaking.** `EditorSplitKind` is a closed set of four edges and
+  `EditorSplitOrientation` a closed set of two, so a fifth edge or a third orientation needs a major release.
+  `EditorSplit` exposes `Orientation`, `Children` and `Sizes` and nothing of a binary split, and `EditorTab.Tag`
+  has no public setter, so every change of a tag goes through `SetTag`.
 - **The saved format is persisted state.** A release that raises `Version` reads the older one too, as the
   persisted-format rule asks.
 
-The model gains no panel or tool concept, no event per kind of change, no id of a library and no window
+The model holds no panel or tool concept, no event per kind of change, no id of a library and no window
 object. The panels of a host are not tabs (section 6), and a docking view reads `Changed` and diffs.
 
 ## 5. The adapters
@@ -445,7 +445,7 @@ object. The panels of a host are not tabs (section 6), and a docking view reads 
 A neutral package holds the part that names no library: the description of a library's state, the reconcile of
 sections 3.2 and 3.3 and a fake library for tests, so the logic of an edit is tested with no window. Each
 engine package implements one surface over its library: it realizes the layout in the library, describes what
-the library shows and reports that it changed. The packages and their order are in section 9.
+the library shows and reports that it changed. The packages are in section 9.
 
 ### 5.2 AvalonDock
 
@@ -470,7 +470,7 @@ the library shows and reports that it changed. The packages and their order are 
   package would copy values that move with the release of the package, so the adapter ships none, and
   `DockingManager.Theme` themes the chrome of the library.
 - **A view stays alive across moves.** The `Content` object never changes while a document moves between panes
-  and floats, which the measurements did without an exception; a live drive with an editor confirms the caret
+  and floats, which the measurements did without an exception; a live drive with an editor kept the caret
   and the text.
 - **The adapter reads `LayoutRoot`.** `ElementAdded`, `ElementRemoved` and `Updated` start the held reconcile, and so
   does a change of the children of each document pane, which a reorder needs. `DocumentClosing` is the place that
@@ -625,13 +625,12 @@ the library owns.
 | Floating-window focus | A WPF window per float, with its own input | An Avalonia host window per float | Hooks each window as it opens (section 5.4) |
 | Maximize | The window state | The window state | Drives the window and reads it back |
 
-## 9. Packages and build order
+## 9. Packages and verification
 
 The adapters belong to the `CodeKit` family because they need `EditorLayout`. The id of an adapter names the
 library and then the engine, because the guard that tells the engine of a library reads the last word of its
 name, and because the neutral package takes the plain name `Docking` and leaves the names `Docking.Wpf` and
-`Docking.Avalonia` free for a docking view of our own. No adapter of a third-party UI library exists in the
-repository to copy, so this pattern is the first.
+`Docking.Avalonia` free for a docking view of our own.
 
 | Package | Holds | References |
 | --- | --- | --- |
@@ -650,21 +649,17 @@ repository to copy, so this pattern is the first.
   12.1.4, because a project that resolved a lower release fails to compile against Dock. A later release of Dock
   exists and is not measured, so the floor moves only with a rerun of the checks.
 
-The build runs in this order:
+The neutral package is tested with no window, by headless tests that replay the sequences measured here: a drop
+that merges, a subtree dropped from a window, a reorder across the pin border, a canceled close of a window, a
+float, a dock back and a restore with missing documents. Each adapter is driven live with real input:
 
-1. **The model change** in `Documents.Views`, with its tests, the reference to the windowing package, the
-   dependency diagram and its guard table, the strips of the samples moved onto `Orientation` and `Children`,
-   and the document views guide.
-2. **The neutral package**, with headless tests that replay the sequences measured here: a drop that merges, a
-   subtree dropped from a window, a reorder across the pin border, a canceled close of a window, a float, a
-   dock back and a restore with missing documents.
-3. **The AvalonDock adapter**, driven live with real input: the drop overlays, the move loop and the hold of
-   the reconcile, a restored floating window through `LayoutRoot.FloatingWindows`, the tab panel, the header
-   template, the key bindings of a floating window and the theme keys.
-4. **The Dock adapter**, driven live the same way: a real drag and drop on the drop compass, a float and a dock
-   back, the drop policy, the panel records, the theme variant and the selector turned off.
-5. **The samples** dock their editor groups and panels in the library of their engine, and save and restore
-   the layout through the workspace state.
+- **AvalonDock** is driven through the drop overlays, the move loop and the hold of the reconcile, a restored
+  floating window through `LayoutRoot.FloatingWindows`, the tab panel, the header template, the key bindings of
+  a floating window and the theme keys.
+- **Dock** is driven through a real drag and drop on the drop compass, a float and a dock back, the drop policy,
+  the panel records, the theme variant and the selector turned off.
+- **The samples** dock their editor groups and panels in the library of their engine, and save and restore the
+  layout through the workspace state.
 
 ## 10. Rejected alternatives
 
