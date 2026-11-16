@@ -239,9 +239,9 @@ internal sealed class ProviderLifecycleCoordinator
 		return false;
 	}
 
-	private async Task<bool> StartAsync(ILanguageServerClient client, bool observesLockWait, CancellationToken startupCancellationToken)
+	private async Task<bool> StartAsync(ILanguageServerClient client, bool observesLockWait, CancellationToken cancellationToken)
 	{
-		using var disposeAwareStartupCts = CancellationTokenSource.CreateLinkedTokenSource(startupCancellationToken, _disposal.Token);
+		using var disposeAwareStartupCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
 
 		CancellationToken effectiveStartupCancellationToken = disposeAwareStartupCts.Token;
 
