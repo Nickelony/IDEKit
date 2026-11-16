@@ -178,7 +178,7 @@ public sealed class TreeListControllerKeyboardTests
 	{
 		using TreeListTestHost host = CreateHost();
 		List<string> activated = [];
-		host.Controller.ItemsActivated += (_, args) => activated.AddRange(args.Keys);
+		host.Controller.ItemsActivated += (object? _, ItemsActivatedEventArgs<string> args) => activated.AddRange(args.Keys);
 
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Controller.SelectRow(2, InputModifiers.Shift);
@@ -193,7 +193,7 @@ public sealed class TreeListControllerKeyboardTests
 	{
 		using TreeListTestHost host = CreateHost();
 		List<string> activated = [];
-		host.Controller.ItemsActivated += (_, args) => activated.AddRange(args.Keys);
+		host.Controller.ItemsActivated += (object? _, ItemsActivatedEventArgs<string> args) => activated.AddRange(args.Keys);
 
 		host.Controller.ActivateRow(2);
 
@@ -206,7 +206,7 @@ public sealed class TreeListControllerKeyboardTests
 		using TreeListTestHost host = CreateHost();
 		await host.Controller.ExpandAsync("alpha");
 		List<string> requested = [];
-		host.Controller.DeleteRequested += (_, args) => requested.AddRange(args.Keys);
+		host.Controller.DeleteRequested += (object? _, DeleteRequestedEventArgs<string> args) => requested.AddRange(args.Keys);
 
 		host.Controller.SelectRow(0, InputModifiers.None);
 		host.Controller.SelectRow(1, InputModifiers.Control);

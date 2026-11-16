@@ -13,7 +13,7 @@ public sealed class ChatTranscriptTests
 	{
 		List<(ChatTranscriptChangeKind, ChatMessage?)> changes = [];
 
-		transcript.MessagesChanged += (_, e) => changes.Add((e.Kind, e.Message));
+		transcript.MessagesChanged += (object? _, MessagesChangedEventArgs e) => changes.Add((e.Kind, e.Message));
 
 		return changes;
 	}
@@ -122,7 +122,7 @@ public sealed class ChatTranscriptTests
 
 		List<(ChatTranscriptChangeKind Kind, ChatToolCall? ToolCall)> changes = [];
 
-		transcript.MessagesChanged += (_, e) => changes.Add((e.Kind, e.ToolCall));
+		transcript.MessagesChanged += (object? _, MessagesChangedEventArgs e) => changes.Add((e.Kind, e.ToolCall));
 
 		transcript.Cancel(answer);
 
@@ -223,7 +223,7 @@ public sealed class ChatTranscriptTests
 
 		List<(string Name, ChatToolCallState State)> decisions = [];
 
-		transcript.ToolCallDecided += (_, e) => decisions.Add((e.ToolCall.Name, e.ToolCall.State));
+		transcript.ToolCallDecided += (object? _, ToolCallDecidedEventArgs e) => decisions.Add((e.ToolCall.Name, e.ToolCall.State));
 
 		transcript.Approve(first);
 		transcript.Deny(second);

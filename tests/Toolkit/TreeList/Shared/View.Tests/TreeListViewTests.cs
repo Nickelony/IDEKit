@@ -145,7 +145,7 @@ public sealed class TreeListViewTests
 	{
 		using ViewTestHost host = new(Tree());
 		List<string> activated = [];
-		host.Controller.ItemsActivated += (_, args) => activated.AddRange(args.Keys);
+		host.Controller.ItemsActivated += (object? _, ItemsActivatedEventArgs<string> args) => activated.AddRange(args.Keys);
 
 		host.Press(2, clicks: 2);
 

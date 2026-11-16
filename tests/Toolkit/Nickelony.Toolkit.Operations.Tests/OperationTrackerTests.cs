@@ -15,7 +15,7 @@ public sealed class OperationTrackerTests
 
 		List<OperationSnapshot> changes = [];
 
-		tracker.Changed += (_, e) => changes.Add(e.Operation);
+		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
 
 		using OperationHandle import = tracker.Begin("Import the map", isCancelable: true);
 		using OperationHandle build = tracker.Begin("Build the level");
@@ -103,7 +103,7 @@ public sealed class OperationTrackerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationSnapshot> changes = [];
-		tracker.Changed += (_, e) => changes.Add(e.Operation);
+		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
 
 		OperationHandle handle = tracker.Begin("Compile");
 		handle.Fail("The compiler crashed.");
@@ -137,7 +137,7 @@ public sealed class OperationTrackerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationState> ends = [];
-		tracker.Changed += (_, e) => ends.Add(e.Operation.State);
+		tracker.Changed += (object? _, ChangedEventArgs e) => ends.Add(e.Operation.State);
 
 		tracker.Begin("Thrown").Dispose();
 
@@ -159,9 +159,9 @@ public sealed class OperationTrackerTests
 		List<int> threads = [];
 		List<double?> seen = [];
 
-		tracker.Changed += (_, _) => throw new InvalidOperationException("A bad subscriber.");
+		tracker.Changed += (object? _, ChangedEventArgs _) => throw new InvalidOperationException("A bad subscriber.");
 
-		tracker.Changed += (_, e) =>
+		tracker.Changed += (object? _, ChangedEventArgs e) =>
 		{
 			threads.Add(Environment.CurrentManagedThreadId);
 			seen.Add(e.Operation.Progress);

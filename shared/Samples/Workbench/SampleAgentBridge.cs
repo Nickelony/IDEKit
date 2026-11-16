@@ -124,7 +124,7 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 
 		return string.Join(
 			"\n\n",
-			CommandMcpAgentSnippetFactory.Create(bridge, options).Select(snippet => $"{snippet.Agent} - {snippet.Target}\n{snippet.Text}")
+			CommandMcpAgentSnippetFactory.Create(bridge, options).Select((CommandMcpAgentSnippet snippet) => $"{snippet.Agent} - {snippet.Target}\n{snippet.Text}")
 		);
 	}
 

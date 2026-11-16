@@ -72,7 +72,7 @@ public sealed class TreeListClipboardTests
 
 		Assert.IsFalse(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Copy, Text: null, InputModifiers.Control)));
 
-		host.Controller.ClipboardRequested += (_, args) => kinds.Add(args.Kind);
+		host.Controller.ClipboardRequested += (object? _, ClipboardRequestedEventArgs<string> args) => kinds.Add(args.Kind);
 
 		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Copy, Text: null, InputModifiers.Control)));
 		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Paste, Text: null, InputModifiers.Control)));

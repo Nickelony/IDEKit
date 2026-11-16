@@ -15,7 +15,7 @@ public sealed class TreeListControllerClipboardTests
 	private static List<(TreeListClipboardKind Kind, string[] Keys)> Listen(TreeListTestHost host)
 	{
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = [];
-		host.Controller.ClipboardRequested += (_, args) => requests.Add((args.Kind, [.. args.Keys]));
+		host.Controller.ClipboardRequested += (object? _, ClipboardRequestedEventArgs<string> args) => requests.Add((args.Kind, [.. args.Keys]));
 
 		return requests;
 	}

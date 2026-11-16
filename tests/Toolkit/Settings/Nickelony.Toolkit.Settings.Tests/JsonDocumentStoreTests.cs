@@ -258,7 +258,7 @@ public sealed class JsonDocumentStoreTests
 		await File.WriteAllTextAsync(path, handEdit, Token);
 
 		List<JsonDocumentLoadResult<FakeSettings>> changes = [];
-		store.Changed += (_, e) => changes.Add(e.Load);
+		store.Changed += (object? _, ChangedEventArgs<FakeSettings> e) => changes.Add(e.Load);
 
 		JsonDocumentSaveResult saved = await store.SaveAsync(new FakeSettings { Name = "second" }, Token);
 

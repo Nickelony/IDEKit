@@ -1630,7 +1630,7 @@ internal sealed class SampleWindow : Window
 			options: MessageBoxWindowOptions.Default with
 			{
 				Presentation = presentation,
-				ConfigureContent = content => content.MaxTextWidth = 420,
+				ConfigureContent = (MessageBoxContent content) => content.MaxTextWidth = 420,
 			}
 		);
 

@@ -84,7 +84,7 @@ public sealed class DocumentAutosaverTests
 		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
 
 		var announced = new TaskCompletionSource<DocumentAutosaveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
-		autosaver.Autosaved += (_, e) => announced.TrySetResult(e.Result);
+		autosaver.Autosaved += (object? _, AutosavedEventArgs e) => announced.TrySetResult(e.Result);
 
 		await TypeAsync(host, await host.OpenViewAsync(), "typed");
 
@@ -125,7 +125,7 @@ public sealed class DocumentAutosaverTests
 		using var autosaver = new DocumentAutosaver(host.Coordinator, clock, new DocumentAutosaveOptions { IdleDelay = TimeSpan.FromSeconds(3) });
 
 		var announced = new TaskCompletionSource<DocumentAutosaveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
-		autosaver.Autosaved += (_, e) => announced.TrySetResult(e.Result);
+		autosaver.Autosaved += (object? _, AutosavedEventArgs e) => announced.TrySetResult(e.Result);
 
 		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "one");
 		await TypeAsync(host, typed, "two");

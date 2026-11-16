@@ -13,9 +13,10 @@ public sealed record DocumentIdentityPolicy
 {
 	private readonly LocalPathComparisonPolicy _fileDefault = LocalPathComparisonPolicy.ForCurrentPlatform;
 	private readonly FrozenDictionary<string, LocalPathComparisonPolicy> _volumes = FrozenDictionary<string, LocalPathComparisonPolicy>.Empty;
+	private readonly DocumentUriComparer _comparer;
 
 	/// <summary>Initializes the policy of the current platform, with no declared volume.</summary>
-	public DocumentIdentityPolicy() => Comparer = new DocumentUriComparer(_fileDefault, _volumes);
+	public DocumentIdentityPolicy() => _comparer = new DocumentUriComparer(_fileDefault, _volumes);
 
 	/// <summary>
 	/// The case rule of a <c>file</c> path outside every declared volume,
@@ -27,7 +28,7 @@ public sealed record DocumentIdentityPolicy
 		init
 		{
 			_fileDefault = value;
-			Comparer = new DocumentUriComparer(_fileDefault, _volumes);
+			_comparer = new DocumentUriComparer(_fileDefault, _volumes);
 		}
 	}
 
@@ -48,12 +49,12 @@ public sealed record DocumentIdentityPolicy
 		init
 		{
 			_volumes = NormalizeVolumes(value ?? throw new ArgumentNullException(nameof(Volumes)));
-			Comparer = new DocumentUriComparer(_fileDefault, _volumes);
+			_comparer = new DocumentUriComparer(_fileDefault, _volumes);
 		}
 	}
 
 	/// <summary>The comparer that implements the policy, which is the same instance on every access.</summary>
-	public DocumentUriComparer Comparer { get; private set; }
+	public DocumentUriComparer Comparer => _comparer;
 
 	/// <summary>
 	/// Determines whether two policies have the same <see cref="FileDefault"/> and the same <see cref="Volumes"/>

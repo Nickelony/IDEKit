@@ -274,7 +274,7 @@ public sealed class LocalizerTests
 	{
 		var problems = new List<LocalizationProblem>();
 
-		localizer.ProblemReported += (_, e) => problems.Add(e.Problem);
+		localizer.ProblemReported += (object? _, ProblemReportedEventArgs e) => problems.Add(e.Problem);
 
 		return problems;
 	}
