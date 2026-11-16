@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Text;
@@ -75,6 +76,37 @@ public sealed class SampleDocumentsTests
 			// A save that writes nothing, because no change followed, is not a save for the server.
 			Assert.AreEqual("local new = 1", await documents.SaveAsync(path));
 			Assert.AreSequenceEqual(["open", "update", "save"], server.Calls);
+		});
+	}
+
+	[TestMethod]
+	public async Task SaveAs_OfADocumentWhoseFileChangedOnDisk_WritesTheTextOfTheDocumentAndLeavesTheChangedFile()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		string path = Path.Combine(directory.Path, "shown.lua");
+		string target = Path.Combine(directory.Path, "copy.lua");
+
+		File.WriteAllText(path, "local old = 1");
+
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var dispatcher = UiDispatcher.FromCurrent();
+			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
+
+			var editor = new TextEditor();
+			await documents.AttachAsync(path, new EditorDocumentView("view", editor));
+
+			editor.Text = "local typed = 1";
+
+			// The watcher of the sample has not seen the change yet, so the stamp the document tracks is stale.
+			File.WriteAllText(path, "changed by another program");
+
+			DocumentSaveAsResult? saved = await documents.SaveAsAsync(path, target);
+
+			Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved?.Outcome);
+			Assert.AreEqual("local typed = 1", File.ReadAllText(target));
+			Assert.AreEqual("changed by another program", File.ReadAllText(path));
 		});
 	}
 
