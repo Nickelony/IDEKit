@@ -44,18 +44,21 @@ the data and the controller never changes it.
   the selection and the focus are kept by key. The source supplies the `KeyComparer`, so a file source compares paths
   by the rules of its volume.
 - **Children arrive without waiting or with it.** `TryGetChildren` answers from memory, and `GetChildrenAsync` loads
-  what is not at hand while the row shows a loading row. A load that fails shows an error row and reports the
-  exception to the `reportFault` callback of the controller, and collapsing and expanding the item tries again.
+  what is not at hand while the row shows a loading row. A load runs on a thread that the source chooses, and its
+  continuation resumes on the context of the thread that called `ExpandAsync`. A load that fails shows an error row and
+  reports the exception to the `reportFault` callback of the controller, and collapsing and expanding the item tries again.
 - **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
   `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
-  focus follow. A source whose keys below the item change with it, such as paths, passes a key map, so the state of the
-  items below follows too. The controller keeps the state of every key that survives a reload and moves a focus whose
-  item vanished to the nearest row.
+  focus follow.
+- **A key map moves the state below a renamed item.** A source whose keys below the item change with it, such as paths,
+  passes a key map, so the state of the items below follows too. The controller keeps the state of every key that survives
+  a reload and moves a focus whose item vanished to the nearest row.
 - **A change from another thread is handed over.** A source may raise a change on any thread, such as the pool thread
   that finished a file operation. The controller applies it on the thread that owns it: the thread of the
-  `IUiDispatcher` it was given, or, without one, the creating thread, whose single-threaded synchronization context the
-  constructor takes and whose lack of one it reports with an `InvalidOperationException`. A host without a UI thread,
-  such as a console application, passes a `DedicatedThreadDispatcher`.
+  `IUiDispatcher` it was given, or the creating thread.
+- **A host without a UI thread passes a dispatcher.** Without one, the constructor takes the single-threaded synchronization
+  context of the creating thread, and throws an `InvalidOperationException` when that thread has none. A console application,
+  for example, passes a `DedicatedThreadDispatcher`.
 - **A late answer is dropped.** A load that a newer reload superseded changes no row.
 
 `DelegateTreeListSource<TItem, TKey>` is a source over delegates for data in memory. The host reports each change of
@@ -69,42 +72,46 @@ thousand children costs one splice and no rebuild.
 
 - **Selection follows the mode of `TreeListControllerOptions`.** A `TreeListSelectionMode` allows no selection, one row, or
   an extended selection that toggles a row with Control and extends from the anchor with Shift, over the visible rows.
-  Collapsing an item drops the selection below it. The same options hold the texts of the loading and error rows and
-  the screen-reader names of the list and the filter box, so a host translates them.
+  Collapsing an item drops the selection below it.
+- **The options hold the texts that a host translates.** They hold the texts of the loading and error rows and the
+  screen-reader names of the list and the filter box.
 - **A press on one of several selected rows waits.** `BeginPress` keeps the selection until the release, because the
   press may start a drag of all of them, and the copy key of `DragOptions` turns that drag into a copy. `CompletePress` then
   selects the row alone, or, for a Control press, toggles it. A press with Shift extends the range at once.
-- **The keyboard model is a method.** `HandleKey` takes a `TreeListKeyKind` and answers whether the controller used
-  it: arrows, page and edge keys move the focus, Shift extends the selection, Control moves the focus alone, left and
-  right collapse, expand and walk the levels, Enter and Delete raise `ItemsActivated` and `DeleteRequested`, F2 begins
-  the rename, and the cut, copy and paste keys raise `ClipboardRequested`, which a controller with no subscriber leaves
-  unused. `HandleTextInput` jumps to the next row whose label starts with the typed text, and a pause ends the text.
+- **The keyboard model is a method.** `HandleKey` takes a `TreeListKeyKind` and answers whether the controller used it.
+  Arrows, page and edge keys move the focus, Shift extends the selection, and Control moves the focus alone.
+- **Other keys act on the rows and the text.** Left and right collapse, expand and walk the levels, Enter and Delete raise
+  `ItemsActivated` and `DeleteRequested`, and F2 begins the rename. The cut, copy and paste keys raise `ClipboardRequested`,
+  which a controller with no subscriber leaves unused. `HandleTextInput` jumps to the next row whose label starts with the
+  typed text, and a pause ends the text.
 - **The view scrolls to a focus that moved, not to one that shifted.** A new focused row scrolls into view. A focused row
   whose index changed because rows came or went above it, as when a folder expands, is the same row, so the view stays.
 - **Delete and drag carry the roots of the selection.** `GetSelectedRoots` leaves out an item whose ancestor is
   selected too.
 - **A filter keeps the rows that match and the rows above them.** `SetFilterText` keeps the items whose label
-  matches the text, and their ancestors, which show expanded. The filter is a view of the rows and
-  reads no expand state, so `ClearFilter` shows the tree and the selection as they were. A focus that the filter
-  moved to the first match goes back to the row it left, and a focus that the user moved to a row inside a collapsed
-  folder opens the folders above it. Selected rows that the filter hides are not counted and not carried by a delete
-  or a drag. The filter looks into the children that the
-  source holds in memory and the folders that were opened. A source that lists on demand and implements
-  `ITreeListFilterSource` reaches the rest: the controller asks it for the matches each time the text or the mode
-  changes and loads the folders above each one without expanding them, so the rows appear as the loads finish. A new
-  item clears the filter, and `TreeListKeyKind.Filter` opens the box.
-- **The mode says how a label matches.** `SetFilterMode` takes `TreeListFilterMode.Substring`, the default, which keeps
-  a label that holds the text ignoring case, or `Fuzzy`, which keeps a label that holds the characters of the text in
-  order, as the quick open of an editor matches a name. A `TreeListFilterMatcher` is the one rule: the rows use it, a
-  source that ranks its names uses it with a `TreeListFilterQuery`, and `TreeListRow.MatchRanges` carries the characters
-  that matched, which a window draws bold. A row kept only for a match below it has no range.
+  matches the text, and their ancestors, which show expanded. The filter is a view of the rows and reads no expand
+  state, so `ClearFilter` shows the tree and the selection as they were. A new item clears the filter, and
+  `TreeListKeyKind.Filter` opens the box.
+- **A filter moves the focus and skips the rows it hides.** A focus that the filter moved to the first match goes back to
+  the row it left, and a focus that the user moved to a row inside a collapsed folder opens the folders above it. Selected
+  rows that the filter hides are not counted and not carried by a delete or a drag.
+- **A filter looks into the folders that the source holds.** The filter looks into the children that the source holds in
+  memory and the folders that were opened. A source that lists on demand and implements `ITreeListFilterSource` reaches
+  the rest: the controller asks it for the matches each time the text or the mode changes and loads the folders above each
+  one without expanding them, so the rows appear as the loads finish.
+- **The mode says how a label matches.** `SetFilterMode` takes `TreeListFilterMode.Substring`, the default, which keeps a label
+  that holds the text ignoring case, or `Fuzzy`, which keeps a label that holds the characters of the text in order, as the
+  quick open of an editor matches a name.
+- **One matcher decides every match.** A `TreeListFilterMatcher` is the one rule: the rows use it, and a source that ranks its
+  names uses it with a `TreeListFilterQuery`. `TreeListRow.MatchRanges` carries the characters that matched, which a window draws
+  bold, and a row kept only for a match below it has no range.
 - **A decoration marks a row without changing the item.** A `TreeListDecoration` gives a row a kind, such as
   `Dimmed`, a short badge and a tooltip, and says whether the folders above show its kind. The descriptor of an item
   can carry one, and an `ITreeListDecorationSource<TKey>` that the controller takes supplies one for a key, so a
-  package that knows only paths decorates a file tree. The decoration of the source replaces the one of the item, and a
-  change of the source repaints the rows and reloads no folder. The
-  [file tree filtering design](FileTreeFilteringDesign.md#4-the-row-decoration) says how a version control source
-  plugs in.
+  package that knows only paths decorates a file tree.
+- **A decoration of the source replaces the one of the item.** A change of the source repaints the rows and reloads no
+  folder. The [file tree filtering design](FileTreeFilteringDesign.md#4-the-row-decoration) says how a version control
+  source plugs in.
 
 ## Editing
 
@@ -140,52 +147,59 @@ zones, and the window package of a toolkit feeds it with the pointer. The tree l
 - **Hovering expands.** A decision with `ExpandsTarget` expands the hovered container after
   `AutoExpandDelay`; the view calls `Tick` from the frame timer that also scrolls the list, with the step that
   `State.AutoScrollStep` carries.
-- **A press on a selected row of a selection waits for the release,** with the Control key as with none, so a drag of
-  the selection keeps every row.
 
 ## Files
 
 `Nickelony.Toolkit.TreeList.Files` is the file explorer built from these parts. A `FileTreeSource` lists a root folder on
 demand and a `FileTreePolicy` supplies the rules, so a controller over both is a working explorer.
 
-- **The source lists on a pool thread.** Folders come before files, both ordered by name, and the key of an item is its
-  path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with a `PathGlobFilter` or a
-  factory of `GitIgnoreFilter` (`CreateGitIgnore`), and can show the root as one item. The source calls the factory
-  again on `Refresh` and when a watcher batch names a `.gitignore` file, because a filter caches the rules it read.
+- **The source reads a folder on a pool thread when it expands.** A large or slow folder shows a loading row meanwhile. The
+  root listing is read on the thread that asks for the roots, unless `ShowRoot` is set.
+- **The source orders and keys its items.** Folders come before files, both ordered by name, and the key of an item is its
+  path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with a `PathGlobFilter` or a factory of
+  `GitIgnoreFilter` (`CreateGitIgnore`), and can show the root as one item.
+- **The ignore rules are read again on refresh.** The source calls the factory again on `Refresh` and when a watcher batch
+  names a `.gitignore` file, because a filter caches the rules it read.
 - **Compact folders fold a chain.** A folder that holds exactly one folder shows with it as one row, `src/main/java`,
   keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, a rename edits the
   name of the deepest folder, and a new sibling splits the row on the next reload.
 - **Nesting puts a generated file under its source.** `FileTreeSourceOptions.Nesting` takes a `FileNestingPolicy`,
   whose [rules](FileOperationsGuide.md#nested-files) say that `Counter.razor.cs` goes under `Counter.razor`. The nested
   files are the child rows of the file item and come with the listing of its folder, so they need no read of their own.
-  A move, a copy and a delete act on the rows selected, so a host that wants the nested files along selects them too.
   `GetAncestorKeys` ends with the file that a nested file goes under, which takes a read of its folder.
+- **A nested file moves with its source.** Pass the same policy to the `FileOperationService`, and a rename of the parent
+  renames the nested files with it. A move, a copy and a delete act on the rows selected, so a host that wants the nested
+  files along selects them too.
 - **The filter reaches the whole folder.** `FileTreeSource` implements `ITreeListFilterSource`, so a filter text finds a
   name in a folder that no row opened. The first search reads every folder below the root into an index, on a pool
-  thread, and the reloads of folders, the tree's own and the watcher's, keep the index current; `Refresh` of the whole
-  tree drops it, and a tree that never filters never reads it. A search returns the best matches, at most
-  `FileTreeSourceOptions.MaxFilterMatches` of them because the controller loads the folders above each match: the names
-  that start with the text first in the substring mode, and the highest scores first in the fuzzy mode. The path filter
-  and the ignore rules apply to the index as they do to the rows, and a match that is a nested file comes with its parent
-  file.
+  thread, and the reloads of folders, the tree's own and the watcher's, keep the index current. `Refresh` of the whole tree
+  drops it, and a tree that never filters never reads it.
+- **A search returns the best matches only.** A search returns at most `FileTreeSourceOptions.MaxFilterMatches` matches,
+  because the controller loads the folders above each match. The names that start with the text come first in the substring
+  mode, and the highest scores come first in the fuzzy mode. The path filter and the ignore rules apply to the index as they do
+  to the rows, and a match that is a nested file comes with its parent file.
 - **A filter of the host decides what shows.** `FileTreeSourceOptions.EntryFilter` takes a `FileTreeEntryFilter`, which shows,
   dims or hides each entry by its path, name, kind and attributes after the globs and the ignore rules. A hidden folder is
-  not entered, and a dimmed entry, with everything below a dimmed folder, is a row with the `Dimmed` decoration. A call of
-  `Invalidate` reads the top level again and invalidates each folder that was listed, so the controller reloads the open
-  folders in place and keeps their expand state, selection and focus; a folder that was hidden expands again when it
-  shows again. The [file tree filtering design](FileTreeFilteringDesign.md) gives the reasons.
+  not entered, and a dimmed entry, with everything below a dimmed folder, is a row with the `Dimmed` decoration. The same
+  filter can serve the file list of `Nickelony.Toolkit.QuickPick.Files`.
+- **A call of `Invalidate` reloads the open folders in place.** It reads the top level again and invalidates each folder that
+  was listed, so the controller reloads the open folders in place and keeps their expand state, selection and focus; a folder
+  that was hidden expands again when it shows again. The [file tree filtering design](FileTreeFilteringDesign.md) gives the
+  reasons.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the
   tree. The tree's own operations reload their folders at once through `Follow` and are remembered for a moment, one
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the
-  same path does. A moved or renamed item keeps its expanded and selected items below it, because `Follow` reports the
-  move as a `Replaced` change with a key map before it reloads. A watcher that fails while it runs is replaced after a short pause, the whole tree reloads because
-  the failed watcher dropped its changes, and `FileWatchFailed` is raised.
+  same path does.
+- **A move keeps the state below the moved item.** A moved or renamed item keeps its expanded and selected items below it,
+  because `Follow` reports the move as a `Replaced` change with a key map before it reloads.
+- **A failed watcher is replaced.** A watcher that fails while it runs is replaced after a short pause. The whole tree
+  reloads, because the failed watcher dropped its changes, and `FileWatchFailed` is raised.
 - **The operations are the `FileOperationService` of [`Nickelony.Toolkit.FileOperations`](FileOperationsGuide.md).** A
   creation, a rename, a move, a copy and a delete are planned before they run, checked by the naming rules of a file
-  system, settled once for the conflicts and recorded for undo. `FileTreePolicy` maps a refusal of the plan to the
-  `TreeListEditIssue` of the edit box, and the effect of a drop to a `FileTransferMode`. The check of a name typed in the
-  box runs on every key, so the policy reads each folder once for a few seconds, and the operation plans again against
-  the disk.
+  system, settled once for the conflicts and recorded for undo.
+- **The policy maps a plan to the edit box and a drop.** `FileTreePolicy` maps a refusal of the plan to the `TreeListEditIssue`
+  of the edit box, and the effect of a drop to a `FileTransferMode`. The check of a name typed in the box runs on every key, so
+  the policy reads each folder once for a few seconds, and the operation plans again against the disk.
 - **A move can ask first.** `FileTreePolicy.ConfirmMove` receives the items and the folder of a drag that would move
   them, once for each drop and before the conflict question, and an answer of `false` cancels the drop and changes
   nothing. A copy never asks, and neither does a move from another application, because that application deletes its
@@ -194,9 +208,9 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **Cut, copy and paste go through the clipboard of the system.** `FileClipboardService` puts the paths on the
   `IFileClipboard` of the window package, marked to move for a cut. A paste moves or copies them into the folder of the
   focused item through the same `FileOperationService` call as a drop, so the conflict question, the participants and
-  the undo apply, and a paste of cut files empties the clipboard once they moved. Files that a file manager put there
-  paste as a copy, or as a move when it cut them. The cut flag travels in the format of the system, and a system with
-  none, such as macOS, hands a cut back as a copy, so the service remembers its own cut.
+  the undo apply. A paste of cut files empties the clipboard once they moved.
+- **Files from a file manager paste as a copy, or as a move when it cut them.** The cut flag travels in the format of the
+  system, and a system with none, such as macOS, hands a cut back as a copy, so the service remembers its own cut.
 - **A document store joins through a participant.** `Nickelony.CodeKit.Documents.Views.FileOperations` keeps the open
   documents in step with a rename or a move in the explorer, closes them after a delete, and refuses a delete that
   would lose unsaved text; the [file operations guide](FileOperationsGuide.md#participants) describes the participant.
@@ -229,27 +243,27 @@ shared source, so both answer the same way. The view is a lookless control that 
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
 - **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and
-  expand state, and with the actions to select, expand and collapse them; the list offers the selection pattern, and
-  a row that is no item or that the list does not show is no part of what a client reads. Neither toolkit has a UI
-  Automation property for the level of a tree item, so the peers nest as the rows do: the peer of a row is a child of
-  the peer of the nearest row on screen above it with a smaller depth, and a screen reader derives the level from
-  that nesting. A row whose parent has scrolled out of view stays directly under the list. The WPF peer of a row
-  reports its position and the size of its set from `TreeListRow.PositionInSet` and `TreeListRow.SizeOfSet`, which
-  count the item rows under its parent that the list shows, so a scrolled list reads "6 of 12" for the sixth of twelve
-  siblings. The WPF list tells
-  assistive technology that the focused row has the focus while the list has it. Avalonia names the control that holds
-  the input focus as the focused element and lets no peer take that place, so its list keeps the focus and announces
-  the change of selection of a row.
+  expand state, and with the actions to select, expand and collapse them. The list offers the selection pattern, and a row
+  that is no item or that the list does not show is no part of what a client reads.
+- **The peers nest as the rows do.** Neither toolkit has a UI Automation property for the level of a tree item. The peer of a
+  row is therefore a child of the peer of the nearest row on screen above it with a smaller depth, and a screen reader derives
+  the level from that nesting. A row whose parent has scrolled out of view stays directly under the list.
+- **The WPF peer reports its position in the set.** It reports its position and the size of its set from
+  `TreeListRow.PositionInSet` and `TreeListRow.SizeOfSet`, which count the item rows under its parent that the list shows, so a
+  scrolled list reads "6 of 12" for the sixth of twelve siblings.
+- **The list keeps the focus.** The WPF list tells assistive technology that the focused row has the focus while the list has
+  it. Avalonia names the control that holds the input focus as the focused element and lets no peer take that place, so its list
+  keeps the focus and announces the change of selection of a row.
 - **The filter box takes a band above the rows.** The band sits at the right and exists only while the box is open, so
   no row hides behind it however narrow the list is. Control+F (Command+F on macOS in Avalonia) opens the box, typing
   filters the rows, Enter hands the focus back to the list, and Escape closes it. The arrow and page keys still move
   through the rows it keeps.
-- **A row shows its decoration and its matched characters.** The matched characters of the label are bold, in the
-  substring and in the fuzzy mode, and a compact row shows the part of the range that lies over each segment. The kind of
-  the decoration of a row is a state of `TreeListRowElement`, the property `DecorationKind` in WPF and a pseudo-class such
-  as `:dimmed` in Avalonia, and its text color is a key of its own, `TreeListRowElementForegroundDimmed` for a dimmed
-  row. The badge shows in the part `PART_Badge` at the right edge, a template that lacks the part shows none, and the
-  tooltip of the decoration follows the tooltip of the item on a line of its own.
+- **A row shows its matched characters.** The matched characters of the label are bold, in the substring and in the fuzzy
+  mode, and a compact row shows the part of the range that lies over each segment.
+- **A row shows its decoration.** The kind of the decoration of a row is a state of `TreeListRowElement`, the property
+  `DecorationKind` in WPF and a pseudo-class such as `:dimmed` in Avalonia, and its text color is a key of its own,
+  `TreeListRowElementForegroundDimmed` for a dimmed row. The badge shows in the part `PART_Badge` at the right edge, a template
+  that lacks the part shows none, and the tooltip of the decoration follows the tooltip of the item on a line of its own.
 - **An input method composition is left alone.** While an input method editor composes text in the box, the view
   validates nothing and passes Enter, Escape and F2 on to the editor, so the unfinished text neither commits nor
   cancels the rename. The name is validated once the composition ends.
