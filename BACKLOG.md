@@ -509,6 +509,17 @@ recorder joins the updates that insert or delete the same character at the same 
 
 Done when typing a word into a snippet placeholder with linked copies undoes in one step in every binding.
 
+### EDITOR-250 - Step through earlier queries in the query box of the find bar
+**Value 30 · S · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+The query box of the find bar keeps no history, so a person who wants an earlier query types it again. Up and Down
+in the query box step through the queries the bar has run, as the find widget of Visual Studio Code does, from a
+bounded list that the bar keeps for as long as it lives, and a step past the newest query returns the text that was
+being typed.
+
+Done when Up and Down step through the earlier queries and back in the WPF and Avalonia bindings, a query that is
+already the newest enters the list once, and the list holds no more than its bound.
+
 ### UNDO-9 - Drop or generate the API sketch of the undo design note
 **Value 25 · S · docs · Nickelony.Toolkit.Undo**
 
@@ -518,6 +529,16 @@ test compares the sketch with `PublicAPI.Unshipped.txt`.
 
 Done when no signature of the note can differ from the code without a test failing, or the note holds none.
 
+### EDITOR-251 - Attach the auto-closing service to an editor in one call
+**Value 25 · S · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+A host that wants auto-closing subscribes `TextEntering` and a tunneling key-down by hand and passes each event to
+`AutoClosingService`, which the readmes show in four lines. `EditorGutter.Apply` is the shape for the same job: an
+`Attach(editor, options)` that makes the service and the subscriptions and returns an `IDisposable` that removes them.
+
+Done when the readme example attaches with one call, disposing the result removes both handlers, and a test types a
+bracket and Backspace through the attached editor.
+
 ### UNDO-10 - Create an undoable command that takes no arguments
 **Value 20 · S · feature · Nickelony.Toolkit.Undo.Commands**
 
@@ -525,6 +546,16 @@ Done when no signature of the note can differ from the code without a test faili
 holds nothing. An overload for a handler without arguments builds the same descriptor.
 
 Done when a command with no arguments registers through the overload, runs, and records its entry in the group of the run.
+
+### REPO-60 - Resolve the Stanza path in the benchmark child build inside a worktree
+**Value 15 · S · test · benchmarks**
+
+The BenchmarkDotNet child build cannot find the Stanza analyzer project when the benchmarks run from a git worktree,
+whether `StanzaRepoRoot` arrives as a `-p:` property or as an environment variable, so a worktree can run the
+benchmarks only in process. The child build takes the path from the parent build.
+
+Done when `benchmarks/README.md` runs a benchmark from a worktree with a private Stanza copy, and the child build
+resolves the analyzer project.
 
 ## Plan for 1.2
 

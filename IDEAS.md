@@ -105,8 +105,9 @@ live in a Toolkit leaf that an application with no editor uses for its own statu
 enables or disables. WPF raises a UI Automation notification through the window's peer
 (`AutomationPeer.RaiseNotificationEvent`), and Avalonia uses a live region, which needs a check against a real
 screen reader on Windows. The controllers take an announcer through an overload or an options member, because a
-new optional parameter changes a published signature, so a host with none sees no change. Seen in
-Visual Studio Code, Visual Studio and Rider.
+new optional parameter changes a published signature, so a host with none sees no change. The match counter of the
+find bar is the smallest first step, because WPF and Avalonia expose it as a polite live region through
+`AutomationProperties.LiveSetting`. Seen in Visual Studio Code, Visual Studio and Rider.
 
 ### Compare a document with its saved text, the clipboard or a file, and compare two folders
 Value 50
