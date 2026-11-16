@@ -81,14 +81,15 @@ public sealed class ClientRpcTargetRegistrationTests
 	}
 
 	[TestMethod]
-	public void RegisterCapability_WhenNotHonoringRegistration_ChangesNothingAndWarns()
+	public void RegisterCapability_WhenNotHonoringRegistration_ChangesNothingAndLogsOnlyAtDebug()
 	{
 		using var fixture = new TestHost(honorDynamicRegistration: false);
 
 		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/hover")]));
 
 		Assert.IsFalse(fixture.Capabilities.SupportsHover);
-		Assert.Contains(static log => log.StartsWith("Warn|", StringComparison.Ordinal), fixture.Logger.Logs);
+		Assert.DoesNotContain(static log => log.StartsWith("Warn|", StringComparison.Ordinal), fixture.Logger.Logs);
+		Assert.Contains(static log => log.StartsWith("Debug|", StringComparison.Ordinal), fixture.Logger.Logs);
 	}
 
 	[TestMethod]
@@ -108,7 +109,7 @@ public sealed class ClientRpcTargetRegistrationTests
 		Assert.IsTrue(fixture.Capabilities.SupportsDefinition);
 
 		Assert.Contains(
-			static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("textDocument/moniker", StringComparison.Ordinal),
+			static log => log.StartsWith("Debug|", StringComparison.Ordinal) && log.Contains("textDocument/moniker", StringComparison.Ordinal),
 			fixture.Logger.Logs
 		);
 	}

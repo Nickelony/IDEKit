@@ -167,7 +167,8 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   capabilities, and each one is advertised only where the host's capabilities declare it. The client forwards no file
   change, so a host that wants watchers registered declares `workspace.didChangeWatchedFiles` and sends the changes
   itself; the provider's capability builder declares it, with `relativePatternSupport`, because the provider does.
-- **A registration of another method is logged and ignored.** So is one without an identifier or a method.
+- **A registration of another method is ignored and logged at debug level.** So is one without an identifier or
+  a method.
 - **The document selector of a registration is not applied.** The provider sends a request only for a document of its
   own language.
 - **The registrations of one method combine.** A server that registers a method once for each language gets the union

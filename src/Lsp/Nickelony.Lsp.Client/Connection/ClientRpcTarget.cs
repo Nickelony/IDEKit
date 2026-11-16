@@ -146,7 +146,7 @@ internal sealed class ClientRpcTarget
 	/// each registration of a method in <see cref="HonoredDynamicCapability.All"/> into the negotiated capabilities,
 	/// and queues the refresh that makes a new diagnostic source or token provider take effect.
 	/// A registration without an identifier or method, one for a method the client does not honor,
-	/// and every registration of a client that does not honor registration are logged and ignored.
+	/// and every registration of a client that does not honor registration are ignored and logged at debug level.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.RegisterCapability, UseSingleObjectParameterDeserialization = true)]
 	public object? RegisterCapability(CapabilityRegistrationParams parameters)
@@ -257,7 +257,9 @@ internal sealed class ClientRpcTarget
 		return Task.FromResult<object?>(null);
 	}
 
-	/// <summary>Logs and ignores a dynamic capability request that this client deliberately does not support.</summary>
+	/// <summary>
+	/// Logs at debug level and ignores a dynamic capability request that this client does not support.
+	/// </summary>
 	/// <returns><see langword="null"/>.</returns>
 	/// <remarks>
 	/// The requested capability names are formatted only when the matching message is enabled, so the diagnostic string
@@ -284,9 +286,9 @@ internal sealed class ClientRpcTarget
 			return null;
 		}
 
-		if (_logger.IsEnabled(LogLevel.Warning))
+		if (_logger.IsEnabled(LogLevel.Debug))
 		{
-			_logger.LogWarning(
+			_logger.LogDebug(
 				"Ignoring unsupported dynamic capability request '{Method}' on connection generation {Generation} because the client advertises dynamicRegistration = false. Requested capabilities: {Capabilities}",
 				method,
 				_connectionGeneration,

@@ -376,7 +376,7 @@ public sealed class ClientRpcTargetTests
 	}
 
 	[TestMethod]
-	public void RegisterCapability_WhenTheGateIsOpen_WarnsThatDynamicRegistrationIsUnsupported()
+	public void RegisterCapability_WhenTheGateIsOpen_LogsAtDebugThatDynamicRegistrationIsUnsupported()
 	{
 		using var fixture = new TestHost();
 
@@ -391,7 +391,7 @@ public sealed class ClientRpcTargetTests
 
 		Assert.Contains(
 			static log =>
-				log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("textDocument/hover, <unknown>", StringComparison.Ordinal),
+				log.StartsWith("Debug|", StringComparison.Ordinal) && log.Contains("textDocument/hover, <unknown>", StringComparison.Ordinal),
 
 			fixture.Logger.Logs,
 			string.Join(Environment.NewLine, fixture.Logger.Logs)
@@ -425,7 +425,7 @@ public sealed class ClientRpcTargetTests
 	}
 
 	[TestMethod]
-	public void UnregisterCapability_WhenTheGateIsOpen_WarnsThatDynamicRegistrationIsUnsupported()
+	public void UnregisterCapability_WhenTheGateIsOpen_LogsAtDebugThatDynamicRegistrationIsUnsupported()
 	{
 		using var fixture = new TestHost();
 
@@ -436,7 +436,7 @@ public sealed class ClientRpcTargetTests
 		Assert.IsNull(result);
 
 		Assert.Contains(
-			static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("textDocument/hover", StringComparison.Ordinal),
+			static log => log.StartsWith("Debug|", StringComparison.Ordinal) && log.Contains("textDocument/hover", StringComparison.Ordinal),
 			fixture.Logger.Logs
 		);
 	}
@@ -521,7 +521,7 @@ public sealed class ClientRpcTargetTests
 		);
 
 		Assert.Contains(
-			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("textDocu [cut: 39 characters", StringComparison.Ordinal),
+			log => log.StartsWith("Debug|", StringComparison.Ordinal) && log.Contains("textDocu [cut: 39 characters", StringComparison.Ordinal),
 			fixture.Logger.Logs,
 			string.Join(Environment.NewLine, fixture.Logger.Logs)
 		);

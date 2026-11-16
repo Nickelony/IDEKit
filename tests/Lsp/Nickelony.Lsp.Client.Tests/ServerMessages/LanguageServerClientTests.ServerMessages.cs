@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Client.Tests;
 public sealed partial class LanguageServerClientTests
 {
 	[TestMethod]
-	public async Task RegisterCapability_IgnoresDynamicRegistrationAndLogsWarning()
+	public async Task RegisterCapability_IgnoresDynamicRegistrationAndLogsAtDebug()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
@@ -24,7 +24,7 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.Contains(
 			log =>
-				log.StartsWith("Warn|", StringComparison.Ordinal)
+				log.StartsWith("Debug|", StringComparison.Ordinal)
 				&& log.Contains("client/registerCapability", StringComparison.Ordinal)
 				&& log.Contains($"generation {scripted.Generation}", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("dynamicRegistration = false", StringComparison.Ordinal)
@@ -36,7 +36,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task UnregisterCapability_IgnoresDynamicUnregistrationAndLogsWarning()
+	public async Task UnregisterCapability_IgnoresDynamicUnregistrationAndLogsAtDebug()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
@@ -54,7 +54,7 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.Contains(
 			log =>
-				log.StartsWith("Warn|", StringComparison.Ordinal)
+				log.StartsWith("Debug|", StringComparison.Ordinal)
 				&& log.Contains("client/unregisterCapability", StringComparison.Ordinal)
 				&& log.Contains($"generation {scripted.Generation}", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("dynamicRegistration = false", StringComparison.Ordinal)
