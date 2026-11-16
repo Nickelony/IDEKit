@@ -21,14 +21,18 @@ public sealed class SpacedDockPanel : DockPanel
 	/// <summary>Identifies the <see cref="VerticalSpacing"/> dependency property.</summary>
 	public static readonly DependencyProperty VerticalSpacingProperty = PanelSpacing.Register(nameof(VerticalSpacing), typeof(SpacedDockPanel));
 
-	/// <summary>The gap after a child docked left or right, in device-independent pixels; 0 by default.</summary>
+	/// <summary>
+	/// The gap after a child docked left or right, in device-independent pixels; defaults to <c>0</c>.
+	/// </summary>
 	public double HorizontalSpacing
 	{
 		get => (double)GetValue(HorizontalSpacingProperty);
 		set => SetValue(HorizontalSpacingProperty, value);
 	}
 
-	/// <summary>The gap after a child docked top or bottom, in device-independent pixels; 0 by default.</summary>
+	/// <summary>
+	/// The gap after a child docked top or bottom, in device-independent pixels; defaults to <c>0</c>.
+	/// </summary>
 	public double VerticalSpacing
 	{
 		get => (double)GetValue(VerticalSpacingProperty);

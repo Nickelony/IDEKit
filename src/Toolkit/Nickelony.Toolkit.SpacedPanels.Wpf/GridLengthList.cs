@@ -9,14 +9,15 @@ namespace Nickelony.Toolkit.SpacedPanels.Wpf;
 /// </summary>
 internal static class GridLengthList
 {
-	/// <summary>
-	/// Reads a list of lengths separated by whitespace, by one comma, or by both. A token is <c>Auto</c> in any case,
-	/// <c>*</c> or <c>N*</c> for a star length, or a number of pixels, and the numbers use the invariant culture.
-	/// </summary>
+	/// <summary>Reads a list of lengths separated by whitespace, by one comma, or by both.</summary>
 	/// <exception cref="FormatException">
 	/// A separator is missing or repeated, the text ends in a comma, or a token is no length.
 	/// </exception>
 	/// <exception cref="ArgumentException">A number is negative, <c>NaN</c> or infinite.</exception>
+	/// <remarks>
+	/// A token is <c>Auto</c> in any case, <c>*</c> or <c>N*</c> for a star length, or a number of pixels,
+	/// and the numbers use the invariant culture.
+	/// </remarks>
 	internal static IReadOnlyList<GridLength> Parse(string text)
 	{
 		List<GridLength> lengths = [];

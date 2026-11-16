@@ -40,7 +40,8 @@ public sealed class SpacedGrid : Grid
 	private static List<SpacedGrid>? s_skippedGrids;
 
 	/// <summary>
-	/// The gap between two rows, in device-independent pixels; 0 by default. A negative value overlaps the rows.
+	/// The gap between two rows, in device-independent pixels, and a negative value overlaps the rows;
+	/// defaults to <c>0</c>.
 	/// </summary>
 	public double RowSpacing
 	{
@@ -49,7 +50,8 @@ public sealed class SpacedGrid : Grid
 	}
 
 	/// <summary>
-	/// The gap between two columns, in device-independent pixels; 0 by default. A negative value overlaps the columns.
+	/// The gap between two columns, in device-independent pixels, and a negative value overlaps the columns;
+	/// defaults to <c>0</c>.
 	/// </summary>
 	public double ColumnSpacing
 	{
@@ -58,11 +60,14 @@ public sealed class SpacedGrid : Grid
 	}
 
 	/// <summary>
-	/// The column definitions of the grid, which XAML can also set
-	/// from a string in the grammar of the Avalonia 12 grid, as in <c>ColumnDefinitions="Auto,*,2*,32"</c>.
-	/// The string replaces the definitions that are there, and the element form <c>&lt;Grid.ColumnDefinitions&gt;</c>
-	/// and <see cref="Grid.ColumnDefinitions"/> in code keep working on the same collection.
+	/// The column definitions of the grid, which XAML can also set from a string in the grammar of the Avalonia
+	/// 12 grid.
 	/// </summary>
+	/// <remarks>
+	/// <c>ColumnDefinitions="Auto,*,2*,32"</c> replaces the definitions that are there, and the element
+	/// form <c>&lt;Grid.ColumnDefinitions&gt;</c> and <see cref="Grid.ColumnDefinitions"/> in code keep working
+	/// on the same collection.
+	/// </remarks>
 	[TypeConverter(typeof(ColumnDefinitionsConverter))]
 	public new ColumnDefinitionCollection ColumnDefinitions
 	{
@@ -83,11 +88,13 @@ public sealed class SpacedGrid : Grid
 	}
 
 	/// <summary>
-	/// The row definitions of the grid, which XAML can also set from a string in the grammar of the Avalonia 12 grid,
-	/// as in <c>RowDefinitions="Auto,*"</c>. The string replaces the definitions that are there, and the element
+	/// The row definitions of the grid, which XAML can also set from a string in the grammar of the Avalonia 12 grid.
+	/// </summary>
+	/// <remarks>
+	/// <c>RowDefinitions="Auto,*"</c> replaces the definitions that are there, and the element
 	/// form <c>&lt;Grid.RowDefinitions&gt;</c> and <see cref="Grid.RowDefinitions"/> in code keep working
 	/// on the same collection.
-	/// </summary>
+	/// </remarks>
 	[TypeConverter(typeof(RowDefinitionsConverter))]
 	public new RowDefinitionCollection RowDefinitions
 	{

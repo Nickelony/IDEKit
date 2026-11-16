@@ -34,7 +34,7 @@ public sealed class SpacedStackPanel : Panel
 
 	/// <summary>
 	/// The direction the children
-	/// are stacked in; <see cref="System.Windows.Controls.Orientation.Vertical"/> by default.
+	/// are stacked in; defaults to <see cref="System.Windows.Controls.Orientation.Vertical"/>.
 	/// </summary>
 	public Orientation Orientation
 	{
@@ -43,8 +43,8 @@ public sealed class SpacedStackPanel : Panel
 	}
 
 	/// <summary>
-	/// The gap between two visible children, in device-independent pixels; 0 by default. A negative value overlaps
-	/// the children.
+	/// The gap between two visible children, in device-independent pixels, and a negative value overlaps the children;
+	/// defaults to <c>0</c>.
 	/// </summary>
 	public double Spacing
 	{

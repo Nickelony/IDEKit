@@ -26,7 +26,8 @@ public sealed class SpacedUniformGrid : UniformGrid
 	private int _firstColumn;
 
 	/// <summary>
-	/// The gap between two rows, in device-independent pixels; 0 by default. A negative value overlaps the rows.
+	/// The gap between two rows, in device-independent pixels, and a negative value overlaps the rows;
+	/// defaults to <c>0</c>.
 	/// </summary>
 	public double RowSpacing
 	{
@@ -35,7 +36,8 @@ public sealed class SpacedUniformGrid : UniformGrid
 	}
 
 	/// <summary>
-	/// The gap between two columns, in device-independent pixels; 0 by default. A negative value overlaps the columns.
+	/// The gap between two columns, in device-independent pixels, and a negative value overlaps the columns;
+	/// defaults to <c>0</c>.
 	/// </summary>
 	public double ColumnSpacing
 	{

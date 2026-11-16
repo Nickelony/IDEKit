@@ -23,9 +23,12 @@ internal static class PanelSpacing
 	}
 
 	/// <summary>
-	/// Rounds a length to a whole number of device pixels the way WPF rounds the rectangle of a child
-	/// under layout rounding, so every gap of a panel covers the same number of device pixels.
+	/// Rounds a length to a whole number of device pixels, the way WPF rounds the rectangle of a child
+	/// under layout rounding.
 	/// </summary>
+	/// <remarks>
+	/// Rounding every gap alike means that each gap of a panel covers the same number of device pixels.
+	/// </remarks>
 	internal static double RoundToDevicePixels(double value, double dpiScale)
 	{
 		double rounded = Math.Round(value * dpiScale) / dpiScale;
@@ -60,9 +63,11 @@ internal static class PanelSpacing
 	}
 
 	/// <summary>
-	/// Whether a child takes part in the spacing. A <see cref="Visibility.Hidden"/> child keeps its place and its gap,
-	/// as it keeps its size, and only a <see cref="Visibility.Collapsed"/> child gives both up.
+	/// Whether a child takes part in the spacing, which a <see cref="Visibility.Collapsed"/> child does not.
 	/// </summary>
+	/// <remarks>
+	/// A <see cref="Visibility.Hidden"/> child keeps its place and its gap, as it keeps its size.
+	/// </remarks>
 	internal static bool TakesPlace(UIElement child) => child.Visibility != Visibility.Collapsed;
 
 	private static bool IsFinite(object value) => double.IsFinite((double)value);

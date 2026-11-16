@@ -23,7 +23,7 @@ public sealed class SpacedWrapPanel : WrapPanel
 	public static readonly DependencyProperty LineSpacingProperty = PanelSpacing.Register(nameof(LineSpacing), typeof(SpacedWrapPanel));
 
 	/// <summary>
-	/// The gap between two items of a line, along the orientation, in device-independent pixels; 0 by default.
+	/// The gap between two items of a line, along the orientation, in device-independent pixels; defaults to <c>0</c>.
 	/// </summary>
 	public double ItemSpacing
 	{
@@ -32,7 +32,7 @@ public sealed class SpacedWrapPanel : WrapPanel
 	}
 
 	/// <summary>
-	/// The gap between two lines, across the orientation, in device-independent pixels; 0 by default.
+	/// The gap between two lines, across the orientation, in device-independent pixels; defaults to <c>0</c>.
 	/// </summary>
 	public double LineSpacing
 	{
