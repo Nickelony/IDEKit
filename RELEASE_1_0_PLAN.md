@@ -1088,7 +1088,7 @@ renamed or moved public member joins the break list of 10.4.
   concerns) and one for the names. D25 names the regions that a Fable reviewer hunts bugs in.
 - [ ] **9.2** Drive every sample by hand through the samples connection and file what feels wrong.
 - [ ] **9.3** Phase gate.
-- [ ] **9.4 new** A public API skeleton sweep (owner decisions of 2026-11-13 and D23). An Opus reviewer per
+- [x] **9.4 new** A public API skeleton sweep (owner decisions of 2026-11-13 and D23). An Opus reviewer per
   family (CodeKit, Lsp, Toolkit) reads the public surface of its family as a newcomer would: every package,
   namespace and public type. It checks that each file sits in the project and namespace whose name says what
   it holds, that a namespace holds what its name promises and nothing else, that a type's name says what the
@@ -1103,7 +1103,9 @@ renamed or moved public member joins the break list of 10.4.
   by the owner, and the accepted ones are merged with their baselines and docs. The names reviewer of the
   cross-cutting pair of 9.1 checks the consistency across the families: one word per concept in the names of
   projects, namespaces, types and members, one pattern for the engine halves, and the vocabulary guard and
-  CONVENTIONS against the names in use. Findings follow the severity rule of D23.
+  CONVENTIONS against the names in use. Findings follow the severity rule of D23. Status: the Opus skeleton
+  reviewers ran with round 1; the accepted moves and renames landed in lanes r1a to r1i and the owner picks of
+  D28 landed (gate m134).
 
 ### Phase 10 - Documentation and release
 
