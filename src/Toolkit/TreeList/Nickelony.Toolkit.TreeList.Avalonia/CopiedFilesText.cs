@@ -15,7 +15,7 @@ internal static class CopiedFilesText
 	/// <summary>Tells whether the text marks its files as cut.</summary>
 	/// <param name="text">The text a file manager put on the clipboard.</param>
 	/// <returns>
-	/// <see langword="true"/> when the first line is <c>cut</c>; otherwise, <see langword="false"/>, so an unknown text
+	/// <see langword="true"/> when the first line is <c>cut</c>; otherwise, <see langword="false"/>, so any other text
 	/// is a copy.
 	/// </returns>
 	internal static bool IsCut(string text)

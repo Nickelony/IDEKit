@@ -21,8 +21,8 @@ namespace Nickelony.Toolkit.TreeList.Avalonia;
 /// </summary>
 /// <remarks>
 /// The drag of the operating system, the reading of a drop and the preview
-/// belong to <c>Nickelony.Toolkit.DragAndDrop.Avalonia</c>. The two toolkit packages declare the same members,
-/// so the shared view reads one set of names.
+/// belong to <c>Nickelony.Toolkit.DragAndDrop.Avalonia</c>. The WPF seam declares the same members, so the shared view
+/// reads one set of names.
 /// </remarks>
 internal static class TreeListSeam
 {
