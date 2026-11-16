@@ -86,7 +86,7 @@ public sealed class DragSession
 	/// <remarks>
 	/// A target that reorders or moves out of a list reads the places from here, because two items of a list
 	/// can be equal and a search by value finds the first of them. A target uses them only while the origin still holds
-	/// each item at its index.
+	/// each item at its index, which for an item of a reference type means the same instance.
 	/// </remarks>
 	public IReadOnlyList<int>? SourceIndexes { get; }
 

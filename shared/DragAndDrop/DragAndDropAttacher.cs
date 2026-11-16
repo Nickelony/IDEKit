@@ -498,7 +498,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		int[] indexes = [.. items.Select(_ => -1)];
 		HashSet<int> taken = [];
 
-		if (pressed is not null && pressedIndex >= 0 && pressedIndex < list.Count && Equals(list[pressedIndex], pressed))
+		if (pressed is not null && pressedIndex >= 0 && pressedIndex < list.Count && IsSameItem(list[pressedIndex], pressed))
 		{
 			int position = -1;
 
@@ -538,11 +538,14 @@ internal sealed class DragAndDropAttacher : IDisposable
 		return indexes;
 	}
 
+	// An item of a reference type is at the place that holds that instance, because an equal item is another item.
+	private static bool IsSameItem(object? held, object item) => item.GetType().IsValueType ? Equals(held, item) : ReferenceEquals(held, item);
+
 	private static int FindUntaken(IList list, object item, HashSet<int> taken, bool byReference)
 	{
 		for (int index = 0; index < list.Count; index++)
 		{
-			if (!taken.Contains(index) && (byReference ? ReferenceEquals(list[index], item) : Equals(list[index], item)))
+			if (!taken.Contains(index) && (byReference ? IsSameItem(list[index], item) : Equals(list[index], item)))
 				return index;
 		}
 

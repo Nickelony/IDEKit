@@ -48,7 +48,8 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	/// <param name="sourceKind">The kind of the items, for the session of the request.</param>
 	/// <param name="itemIndexes">
 	/// The index of each of <paramref name="items"/> in <paramref name="list"/>, or <see langword="null"/> to look
-	/// each item up by value. A list with equal items needs them, because the lookup finds the first of the equal ones.
+	/// each item up by instance, then by value. A list with equal items needs them, because a lookup by value finds
+	/// the first of the equal ones.
 	/// </param>
 	/// <returns>
 	/// The request, or <see langword="null"/> when an item is not in the list or the offset is zero. Its position names

@@ -56,4 +56,33 @@ public sealed class SortedViewTests
 
 		Assert.AreEqual("b,c,a,d,e", string.Join(",", host.Items[0]));
 	}
+
+	[TestMethod]
+	public void ADragOfOneOfSeveralEqualItemsOfAFilteredView_MovesTheItemThatWasPressed()
+	{
+		// The first item is hidden, so the place of an item in the view is one less than its place in the source, and the place that the view names holds an equal item.
+		using DragAndDropListTestHost host = new(itemCount: 4, name: index => index == 0 ? "x" : new string('a', 1));
+
+		object first = host.Items[0][1];
+		object second = host.Items[0][2];
+
+		ICollectionView view = CollectionViewSource.GetDefaultView(host.Items[0]);
+
+		view.Filter = item => (string)item != "x";
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		_ = host.Start(list: 0, index: 1);
+
+		DragAndDropAttacher list = host.AttacherOf(0);
+
+		Assert.AreEqual(TransferEffects.Move, list.HandleDrop(host.OverItem(0, index: 0, along: 0.25)));
+
+		DispatcherTestHelpers.PumpUntilIdle();
+		host.EndDrag(TransferEffects.Move);
+
+		Assert.AreEqual("x", host.Items[0][0]);
+		Assert.AreSame(second, host.Items[0][1]);
+		Assert.AreSame(first, host.Items[0][2]);
+	}
 }

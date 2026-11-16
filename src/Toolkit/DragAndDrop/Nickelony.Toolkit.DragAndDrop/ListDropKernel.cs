@@ -164,13 +164,27 @@ internal static class ListDropKernel
 
 	// The indexes of the items in a list in ascending order. The indexes that the source named win while the list still holds each item there, because
 	// two items of a list can be equal and a search by value would find the first of them; without them, each distinct item that the list holds
-	// counts once, at the first place it equals.
+	// counts once, at the place of the same instance, and only then at the first place it equals.
 	internal static int[] GetIndexes(IList list, IReadOnlyList<object> items, IReadOnlyList<int>? sourceIndexes = null)
 	{
 		if (sourceIndexes is not null && sourceIndexes.Count == items.Count && AreHeldAt(list, items, sourceIndexes))
 			return [.. sourceIndexes.Order()];
 
-		return [.. items.Select(list.IndexOf).Where(index => index >= 0).Distinct().Order()];
+		return [.. items.Select(item => IndexOf(list, item)).Where(index => index >= 0).Distinct().Order()];
+	}
+
+	// An item of a reference type is held where the list holds that instance, because an equal item is another item.
+	private static bool IsSameItem(object? held, object item) => item.GetType().IsValueType ? Equals(held, item) : ReferenceEquals(held, item);
+
+	private static int IndexOf(IList list, object item)
+	{
+		for (int index = 0; index < list.Count; index++)
+		{
+			if (IsSameItem(list[index], item))
+				return index;
+		}
+
+		return list.IndexOf(item);
 	}
 
 	private static bool AreHeldAt(IList list, IReadOnlyList<object> items, IReadOnlyList<int> indexes)
@@ -181,7 +195,7 @@ internal static class ListDropKernel
 		{
 			int index = indexes[position];
 
-			if (index < 0 || index >= list.Count || !seen.Add(index) || !Equals(list[index], items[position]))
+			if (index < 0 || index >= list.Count || !seen.Add(index) || !IsSameItem(list[index], items[position]))
 				return false;
 		}
 

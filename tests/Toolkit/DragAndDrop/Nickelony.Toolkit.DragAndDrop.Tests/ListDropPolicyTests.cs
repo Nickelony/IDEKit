@@ -447,6 +447,26 @@ public sealed class ListDropPolicyTests
 	}
 
 	[TestMethod]
+	public async Task AReorderAfterAnEqualItemLeftTheList_MovesTheItemTheSourceNamed_NotTheEqualOneAtItsOldIndex()
+	{
+		Step first = new("a");
+		Step second = new("a");
+		Step third = new("a");
+
+		List<Step> list = [first, second, third];
+
+		DragPayload payload = DraggingEqual(list, items: [second], originIndexes: [1]);
+
+		// The list changed during the drag, so the index that the source named holds the equal item behind the one that was dragged.
+		list.RemoveAt(0);
+
+		_ = await RunAsync(new ListDropPolicy(), Drop(payload, list, insertIndex: 2));
+
+		Assert.AreSame(third, list[0]);
+		Assert.AreSame(second, list[1]);
+	}
+
+	[TestMethod]
 	public async Task AMoveOutOfOneOfTwoEqualItems_RemovesTheItemTheSourceNamedFromTheOrigin()
 	{
 		Step first = new("a");
