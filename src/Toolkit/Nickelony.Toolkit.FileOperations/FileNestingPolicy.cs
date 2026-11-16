@@ -31,9 +31,15 @@ public sealed class FileNestingPolicy
 	/// <paramref name="rules"/> or a rule, its parent or its children is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// A rule has no children, a pattern is empty, a parent holds more than one <c>*</c>, a child holds
-	/// <c>${capture}</c> more than once, a parent with a <c>*</c> has a child without <c>${capture}</c>, or a parent
-	/// without a <c>*</c> has a child with it.
+	/// The rules are unusable when one of the following holds:
+	/// <list type="bullet">
+	/// <item><description>A rule has no children.</description></item>
+	/// <item><description>A pattern is empty.</description></item>
+	/// <item><description>A parent holds more than one <c>*</c>.</description></item>
+	/// <item><description>A child holds <c>${capture}</c> more than once.</description></item>
+	/// <item><description>A parent with a <c>*</c> has a child without <c>${capture}</c>.</description></item>
+	/// <item><description>A parent without a <c>*</c> has a child with it.</description></item>
+	/// </list>
 	/// </exception>
 	public FileNestingPolicy(IEnumerable<FileNestingRule> rules, LocalPathComparisonPolicy? comparison = null)
 	{
@@ -180,7 +186,7 @@ public sealed class FileNestingPolicy
 		return candidates;
 	}
 
-	/// <summary>Gets the names that nested files take when their parent is renamed, so they stay under it.</summary>
+	/// <summary>Returns the names that nested files take when their parent is renamed, so they stay under it.</summary>
 	/// <param name="names">The file names of the folder, which include the parent.</param>
 	/// <param name="parentName">The name the parent has.</param>
 	/// <param name="newParentName">The name the parent gets.</param>

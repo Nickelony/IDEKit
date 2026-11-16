@@ -2,7 +2,7 @@ namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
 /// Deletes files and folders on the local disk, and clears the read-only attribute and removes the links of a folder
-/// when either is what refused the delete, as a file manager does.
+/// when either refused the delete, as a file manager does.
 /// </summary>
 /// <remarks>
 /// A link, such as a junction or a symbolic link, is removed itself and never followed, so a delete or the clearing

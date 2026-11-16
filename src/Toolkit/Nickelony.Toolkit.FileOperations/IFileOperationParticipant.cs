@@ -6,8 +6,12 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A participant of an editor host vetoes the delete of a file with unsaved changes, applies the edits
-/// a language server offers before a rename, re-keys the open documents after a move and closes them after a delete.
+/// A participant of an editor host does three things:
+/// <list type="bullet">
+/// <item><description>It vetoes the delete of a file with unsaved changes.</description></item>
+/// <item><description>It applies the edits that a language server offers before a rename.</description></item>
+/// <item><description>It re-keys the open documents after a move and closes them after a delete.</description></item>
+/// </list>
 /// With no participant, an operation is a plain file operation. Participants run in the order they were registered
 /// and one step at a time. A delete into the trash is a <see cref="FileOperationKind.Delete"/> step
 /// with <see cref="FileOperationStep.ToTrash"/> set, so a participant that follows deletes follows it too, and the undo

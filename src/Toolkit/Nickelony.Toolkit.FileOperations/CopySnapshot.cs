@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
-/// What a copy brought into existence: each file with its length and write time and each folder
-/// with the entries it holds, so the undo of the copy can tell that the user edited or added to it since.
+/// What a copy created: each file with its length and write time, and each folder with its entries, so the undo
+/// can tell whether the user edited or added to it since.
 /// </summary>
 internal sealed class CopySnapshot
 {

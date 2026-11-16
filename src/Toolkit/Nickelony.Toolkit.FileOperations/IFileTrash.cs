@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
-/// Holds the files and folders that a delete removed, so a delete can be undone: a trash folder, the recycle bin
+/// Holds the files and folders that a delete removed, so it can be undone: a trash folder, the recycle bin
 /// of the system, or the trash of a document store.
 /// </summary>
 /// <remarks>

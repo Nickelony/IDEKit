@@ -6,10 +6,20 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A name typed for a creation follows the syntax of code editors: both slashes separate segments on every system,
-/// every segment but the last is a folder that is reused when it exists and created when it does not, a trailing slash
-/// makes the last segment a folder too, and a leading slash, a segment of dots and a segment that exists
-/// as a file are refused. Nothing is trimmed silently.
+/// A name typed for a creation follows the syntax of code editors:
+/// <list type="bullet">
+/// <item><description>Both slashes separate segments on every system.</description></item>
+/// <item>
+/// <description>
+/// Every segment but the last is a folder that is reused when it exists and created when it does not.
+/// </description>
+/// </item>
+/// <item><description>A trailing slash makes the last segment a folder too.</description></item>
+/// <item>
+/// <description>A leading slash, a segment of dots and a segment that exists as a file are refused.</description>
+/// </item>
+/// </list>
+/// Nothing is trimmed silently.
 /// </para>
 /// <para>
 /// A move, a copy and a delete act on the roots of the paths given: an item below another given item is carried

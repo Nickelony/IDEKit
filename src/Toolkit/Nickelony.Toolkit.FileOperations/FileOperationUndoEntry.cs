@@ -5,12 +5,25 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The check answers <see cref="UndoReadiness.Obsolete"/>
-/// for an item that is gone and <see cref="UndoReadiness.Blocked"/> for a path that exists or a copy that changed,
-/// because the user can still put that right. The undo of a copy deletes the copy, so it is blocked once the copy
-/// differs from what the operation created. The undo of a delete into the trash restores the items, so it is obsolete
-/// once the trash lost one of them; a redo of that delete moves them to the trash again and takes the tokens it gets
-/// as the ones to restore from.
+/// The check answers <see cref="UndoReadiness.Obsolete"/> for an item that is gone, and <see cref="UndoReadiness.Blocked"/>
+/// for a path that exists or a copy that changed, because the user can still put that right.
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The undo of a copy deletes the copy, so it is blocked once the copy differs from what the operation created.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The undo of a delete into the trash restores the items, so it is obsolete once the trash lost one of them.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A redo of that delete moves them to the trash again and takes the tokens it gets as the ones to restore from.
+/// </description>
+/// </item>
+/// </list>
 /// </para>
 /// <para>
 /// A run that was canceled before its first step ends as a cancellation, one whose first step was refused

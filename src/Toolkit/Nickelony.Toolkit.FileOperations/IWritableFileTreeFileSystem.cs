@@ -21,12 +21,12 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// <param name="path">The file.</param>
 	bool FileExists(string path);
 
-	/// <summary>Gets the length of a file in bytes.</summary>
+	/// <summary>Returns the length of a file in bytes.</summary>
 	/// <param name="path">The file.</param>
 	long GetFileLength(string path);
 
 	/// <summary>
-	/// Gets the time a file was last written, which the undo of a copy compares to find a copy
+	/// Returns the time a file was last written, which the undo of a copy compares to find a copy
 	/// that was edited afterwards.
 	/// </summary>
 	/// <param name="path">The file.</param>

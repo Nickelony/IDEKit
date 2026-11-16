@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package draws nothing and references no tree list, no drag and drop and no UI framework, so a menu command, a script or a file tree takes it alone. `Nickelony.Toolkit.TreeList.Files` runs a file explorer on it.
+The package draws nothing and references no tree list, no drag and drop and no UI framework, so a menu command, a script or a file tree can use it alone. `Nickelony.Toolkit.TreeList.Files` runs a file explorer on it.
 
 ## Getting started
 
@@ -30,7 +30,7 @@ await service.History.UndoAsync();
 
 - **Nothing changes the disk before a plan exists.** `FileOperationPlanner` returns the steps of an operation, or the reason it is refused as a `FileOperationIssue`, and `FileOperationService` carries them out one at a time.
 - **A name is checked by the rules of a file system.** `FileNamePolicy` has a preset for Windows, Linux and macOS and a portable one, and never trims a name silently.
-- **Undo reverts what ran.** Each operation is an entry of an `UndoHistory` of `Nickelony.Toolkit.Undo`, which the service takes or creates. A delete into an `IFileTrash`, such as a `FolderFileTrash`, undoes. A permanent delete, and a move that replaces an item, record a barrier instead, and the undo of a copy is refused once the copy was edited or gained a file.
+- **Undo reverts what ran.** Each operation is an entry of an `UndoHistory` of `Nickelony.Toolkit.Undo`, which the service uses or creates. A delete into an `IFileTrash`, such as a `FolderFileTrash`, undoes. A permanent delete, and a move that replaces an item, record a barrier instead, and the undo of a copy is refused once the copy was edited or gained a file.
 - **A file can nest under another file.** Pass `FileNestingPolicy.Default` to the service, and a rename of `Counter.razor` renames `Counter.razor.cs` with it.
 - **A document store joins through `IFileOperationParticipant`**, which can refuse a delete, re-key open documents after a rename and close them after a delete, without this package knowing the store. `Nickelony.CodeKit.Documents.Views.FileOperations` supplies that join for a host with a `Nickelony.CodeKit.Documents` store.
 - **The file system is a seam.** `IWritableFileTreeFileSystem` lets a host with a virtual or remote file system supply its own, and `LocalWritableFileTreeFileSystem` works on the local disk.

@@ -8,10 +8,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// such as <c>*.razor</c>; without a <c>*</c> the rule names one file, such as <c>appsettings.json</c>.
 /// </param>
 /// <param name="Children">
-/// The patterns of the names that nest under the parent. <c>${capture}</c> stands for the text
-/// the <c>*</c> of the parent matched, and <c>*</c> matches any text, so <c>${capture}.razor.cs</c> names
-/// <c>Counter.razor.cs</c> under <c>Counter.razor</c>. A parent with a <c>*</c> needs <c>${capture}</c> in every child,
-/// and a parent without one allows none.
+/// The patterns of the names that nest under the parent. <c>${capture}</c> stands for the text the <c>*</c>
+/// of the parent matched, so <c>${capture}.razor.cs</c> names <c>Counter.razor.cs</c> under <c>Counter.razor</c>.
+/// A parent with a <c>*</c> needs <c>${capture}</c> in every child, and a parent without one allows none.
 /// </param>
 /// <remarks>
 /// The syntax follows the <c>explorer.fileNesting.patterns</c> setting of VS Code, whose children are a comma-separated
