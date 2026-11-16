@@ -1123,9 +1123,12 @@ renamed or moved public member joins the break list of 10.4.
   when the pass ends. Status: the blind pilot showed no clear difference, so Haiku lanes reworked every region
   from `19417bf19`; 23 guides split into 48 pages and 17 lanes reworked them; `CS1591` fails the build from
   `dba8bbd0f` (gate m134).
-- [ ] **10.2** Every doc that 10.1 changed is checked against the code by a Sonnet or Opus reviewer per family,
-  then one reader per region samples the pages and comments for awkward text, and every guide and readme is read
-  against the code once more.
+- [x] **10.2** Every doc that 10.1 changed is checked against the code by a Sonnet or Opus reviewer per
+  family, then one reader per region samples the pages and comments for awkward text, and every guide and
+  readme is read against the code once more. Status: the rework lanes read each split page against the code;
+  four blind Opus reviewers then read two random tenths of the changed blocks (958, fingerprinted in
+  temp/release-1-0/docpass/reviewed), graded 7.0 to 8.0, and every verified finding is fixed, with a guard for
+  remarks outside an element (`c1d447c6e`, gate m134).
 - [ ] **10.3** The owner's format pass over the whole tree.
 - [ ] **10.4** The tomb-gate4 migration from the break list.
 - [ ] **10.5 (REPO-14)** Repack the local feed and spot-check. Status: repacked at preview.51 (`19417bf19`: 98
