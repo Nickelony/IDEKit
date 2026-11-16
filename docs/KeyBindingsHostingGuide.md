@@ -7,7 +7,7 @@ binding.
 ## Key positions
 
 A stroke names its key by character or by position, so a shortcut named after a letter follows the keyboard
-layout and a spatial one, such as WASD, stays under the same fingers on every layout. The [key position
+layout, and a spatial one, such as WASD, stays under the same fingers. The [key position
 design](KeyPositionDesign.md) gives the reasoning behind each rule below.
 
 | The shortcut | Example | It follows |
@@ -20,19 +20,23 @@ design](KeyPositionDesign.md) gives the reasoning behind each rule below.
   a browser keyboard event does, so `new KeyStroke(KeyCode.W, KeyModifiers.None, KeyStrokeKind.Position)`
   names the place that US QWERTY labels W.
 - **A stroke by position names a key of the position set.** The set holds the letters, the main-row digits,
-  the punctuation keys of the main block and `IntlBackslash`. The constructor refuses any other key, because a
-  function key, an arrow, Enter, a keypad key, a media key and a gesture are the same key on every layout, and
-  so are `Oem8`, `AbntC1` and `AbntC2`, which sit at no place of the US block.
+  the punctuation keys of the main block and `IntlBackslash`.
+- **The constructor refuses any other key.** It refuses a function key, an arrow, Enter, a keypad key, a media
+  key and a gesture, because those are the same key on every layout, so a position would be a second spelling
+  of one binding. `Oem8`, `AbntC1` and `AbntC2` have no position either, as they sit at no place of the US
+  block.
 - **Equality compares the kind.** `Control+W` and `Control+[W]` are two strokes, and a chord may mix kinds,
   such as `Control+K, [W]`.
 - **The text wraps a position in brackets.** `Control+[W]`, `[1]` and `Alt+[LeftBracket]` are what `ToString`
-  writes and `KeyStroke.TryParse` reads. Only a whole canonical name counts inside the brackets, never a label
-  of a display profile or an alias, so `[Comma]` is a position and `[,]` is not. The numeral of a main-row
-  digit and its member name read as one key, and case is ignored.
+  writes and `KeyStroke.TryParse` reads.
+- **Only a whole canonical name counts inside the brackets.** A label of a display profile or an alias never
+  counts, so `[Comma]` is a position and `[,]` is not. The numeral of a main-row digit and its member name
+  read as one key, and case is ignored.
 - **A key press carries both readings.** A `KeyPress` holds the key that the layout reported, the position and
-  the modifiers of one input event, and `IKeyBindingDispatcher.Dispatch` takes it. A `KeyStroke` converts to a
-  press implicitly, so a host that dispatches a stroke compiles as it did. A press may have a position and no
-  key, as the press of a dead key does, so a binding by position can still name it.
+  the modifiers of one input event, and `IKeyBindingDispatcher.Dispatch` takes it.
+- **A stroke converts to a press.** A `KeyStroke` converts to a press implicitly, so a host that dispatches a
+  stroke compiles as it did. A press may have a position and no key, as the press of a dead key does, so a
+  binding by position can still name it.
 
 ### Matching a press
 
@@ -80,49 +84,52 @@ modifiers:
 - **`Replace` removes the claim of the owner as the owner spells it.** A command that holds `Control+[Z]`
   loses that stroke and not a stroke by character that it never held.
 - **`GetLayoutCollisions` lists the pairs that only the layout makes collide.** Each
-  `KeyBindingLayoutCollision` names two commands and their two chords. The query changes and raises nothing,
-  and a key binding editor shows each result as a warning, so a user who switches layouts sees which bindings
+  `KeyBindingLayoutCollision` names two commands and their two chords. The query changes nothing and raises
+  nothing, and an editor shows each result as a warning, so a user who switches layouts sees which bindings
   now compete.
 - **A layout change rewrites nothing.** A stored binding keeps its kind, and a pair that a new layout makes
   collide is refused only when a user proposes it.
 
 ### Reading a press in an adapter
 
-`HandleKeyDown` of each adapter converts the event with `ToKeyPress`, so a host that calls it writes no
-conversion code, and a host that dispatches events of its own calls `ToKeyPress` itself.
+Each adapter's `HandleKeyDown` converts the event with `ToKeyPress`, so a host that calls it writes no
+conversion code, and a host that dispatches its own events calls `ToKeyPress` itself.
 
 - **WPF reads the place from the scan code.** WPF reports a virtual key and no scan code, so the adapter takes
-  the scan code from the keyboard message that WPF is routing and, for an event that no message started,
-  derives it from the virtual key under the layout of the UI thread. An extended scan code, as the arrow keys
-  have, names no place, and neither does a scan code outside the position set.
+  the scan code from the keyboard message that WPF is routing.
+- **WPF derives the scan code for an unmatched event** from the virtual key under the layout of the UI thread,
+  for an event that no message started.
+- **An extended scan code names no place.** The arrow keys have extended scan codes. A scan code outside the
+  position set names no place either.
 - **Avalonia reads `KeyEventArgs.PhysicalKey`.** It follows the W3C codes whatever the layout, and
   `PhysicalKey.None`, `IntlRo` and `IntlYen` name no place.
 - **A dead key and an IME press carry the place alone.** Neither has a key of the model, so only a binding by
   position names it. An IME press dispatches only while a modifier other than Shift is held, because an
   unmodified key during a composition belongs to the IME.
 - **`KeyLayoutSource` supplies the layout.** Create one on the UI thread over the window that routes the key
-  presses, pass it as `KeyBindingServiceOptions.LayoutSource` and dispose it with the window. On Windows the
-  adapters read the layout of the UI thread from the operating system, and read it again when its handle
-  changes. On macOS and Linux the Avalonia source learns the layout from the unmodified presses of its window:
-  a place it has not seen answers `null`, so `Validate` and `GetLayoutCollisions` know only the places pressed
-  so far, and a label it learned reaches a menu at its next rebuild. The service takes its source when it is
-  created, so a host that creates the service before its window, as [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
+  presses, pass it as `KeyBindingServiceOptions.LayoutSource`, and dispose it with the window.
+- **Windows reads the layout from the operating system.** On Windows the adapters read the layout of the UI
+  thread from the operating system, and read it again when its handle changes.
+- **macOS and Linux learn the layout from presses.** The Avalonia source learns the layout from the unmodified
+  presses of its window. A place it has not seen answers `null`, so `Validate` and `GetLayoutCollisions` know
+  only the places pressed so far, and a label it learned reaches a menu at its next rebuild.
+- **A host can create the service before its window.** The service takes its source at creation, so a host
+  that creates it before the window, as
+  [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
   does, passes a source of its own that forwards to the `KeyLayoutSource` once the window exists.
 
 ## End-to-end wiring
 
 The pieces connect in this order, and each one takes the one before it:
 
-1. A `KeyBindingCatalog` holds one `KeyBindingDescriptor` per command, with its default
-   bindings.
+1. A `KeyBindingCatalog` holds one `KeyBindingDescriptor` per command, with its default bindings.
 2. An `IKeyBindingOverrideStore` supplies the saved overrides. The service calls `LoadAsync` once, when it is
    created, and calls `SaveAsync` for each committed change.
-3. `KeyBindingService.CreateAsync` takes the catalog, the store, and optional `KeyBindingServiceOptions`.
-   The service answers lookups and runs `ApplyAsync`, `ResetAsync`, and `ResetAllAsync`. A host that holds the
+3. `KeyBindingService.CreateAsync` takes the catalog, the store, and optional `KeyBindingServiceOptions`. The
+   service answers lookups and runs `ApplyAsync`, `ResetAsync`, and `ResetAllAsync`. A host that holds the
    loaded overrides calls `KeyBindingService.Create` instead.
-4. `KeyBindingDispatcher` takes the service (any `IKeyBindingResolver`) and a
-   `KeyBindingDispatcherHooks` that holds the `CanRunCommand` and `RunCommand` callbacks, each of which
-   receives the id of a command.
+4. `KeyBindingDispatcher` takes the service (any `IKeyBindingResolver`) and a `KeyBindingDispatcherHooks` that
+   holds the `CanRunCommand` and `RunCommand` callbacks, each of which receives the id of a command.
 5. The key-down handler calls the `HandleKeyDown` extension of the WPF or Avalonia adapter with the active
    context token.
 
@@ -158,59 +165,69 @@ sealed class EditorHost
 ```
 
 `HandleKeyDown` extends `IKeyBindingDispatcher`, the `Dispatch` member that `KeyBindingDispatcher` and
-`KeyBindingDispatcherChain` share, so the same call feeds a single dispatcher or a chain. [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
+`KeyBindingDispatcherChain` share, so the same call feeds a single dispatcher or a chain.
+[`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
 is a running version of this wiring.
 
 ### AltGr and auto-repeat
 
 The WPF `HandleKeyDown` takes an optional `KeyDownHandlingOptions`, which ignores auto-repeat and AltGr
 strokes by default. The Avalonia overload takes an optional `KeyRepeatGate` for auto-repeat, because Avalonia
-reports no repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key
-when focus leaves its scope, popups of the scope included, or its window is deactivated. A call without a gate
-dispatches every repeat. The Avalonia `KeyDownHandlingOptions` has no auto-repeat filter, and each of its
+reports no repeat flag. The Avalonia `KeyDownHandlingOptions` has no auto-repeat filter, and each of its
 options is on by default.
+
+The gate admits a press once, forgets the key on its release, and forgets every key when focus leaves its
+scope, popups of the scope included, or its window is deactivated. A call without a gate dispatches every
+repeat.
 
 AltGr types a character on a layout that has one, so its stroke must not run a Ctrl+Alt binding. Each adapter
 detects AltGr from what its toolkit reports, and `IgnoreAltGr = false` lets every AltGr press through:
 
-- **WPF** drops a character key pressed while the left Ctrl and the right Alt are down. A letter, a main-row digit
-  and OEM punctuation type a character; a chord with the left Alt, the right Ctrl or a key that types none is not
-  AltGr. WPF cannot read the layout, so it drops that chord on a layout with no AltGr level too.
-- **Avalonia on Windows** drops a press that reports Control and Alt together with a printable `KeySymbol`, which is
-  the character the layout types for it. An empty, whitespace or control symbol does not count, so a key without an
-  AltGr character and every key of a layout without an AltGr level, such as the US layout, are not AltGr. On a layout
-  that has AltGr, Windows reads left Ctrl plus left Alt as AltGr too, and so does the adapter.
-- **Avalonia on Linux and macOS** drops nothing, because the X11 and Wayland backends do not report AltGr as Control
-  and Alt, and the macOS symbol ignores the Control key, so a symbol would mark a genuine Ctrl+Option chord as AltGr.
+- **WPF** drops a character key pressed while the left Ctrl and the right Alt are down. A letter, a main-row
+  digit and OEM punctuation type a character, so a chord with the left Alt, the right Ctrl or a key that types
+  none is not AltGr. WPF cannot read the layout, so it drops that chord on a layout with no AltGr level too.
+- **Avalonia on Windows** drops a press that reports Control and Alt with a printable `KeySymbol`, the
+  character the layout types for it. A symbol that is empty, whitespace or a control character does not count,
+  so a key without an AltGr character, and every key of a layout without an AltGr level such as the US layout,
+  is not AltGr. On a layout with AltGr, Windows reads left Ctrl plus left Alt as AltGr too, and so does the
+  adapter.
+- **Avalonia on Linux and macOS** drops nothing, because the X11 and Wayland backends do not report AltGr as
+  Control and Alt, and the macOS symbol ignores the Control key, so a symbol would mark a genuine Ctrl+Option
+  chord as AltGr.
 
-A Ctrl+Alt binding on a key that types no character, such as an F-key, reaches the dispatcher on either adapter. The
-statement about Linux and macOS follows the Avalonia sources of those backends and has not been run on those systems.
+A Ctrl+Alt binding on a key that types no character, such as an F-key, reaches the dispatcher on either
+adapter. The statement about Linux and macOS follows the Avalonia sources of those backends and has not been
+run on those systems.
 
 A held key repeats its stroke, and a chord may repeat a stroke, so a held key can complete a chord such as
 `Control+K, Control+K`:
 
-- **WPF by default** ignores the repeats, so the first press buffers `Control+K` and the chord waits for a second
-  press; `IgnoreAutoRepeat = false` lets the first repeat complete it.
+- **WPF by default** ignores the repeats, so the first press buffers `Control+K` and the chord waits for a
+  second press; `IgnoreAutoRepeat = false` lets the first repeat complete it.
 - **Avalonia with a `KeyRepeatGate`** behaves like the WPF default, because the gate admits the press once.
-- **Avalonia without a gate** dispatches every repeat, so holding the key runs the command on the first repeat.
-  The next repeat starts the chord again, so the command runs on every second event while the key stays down
-  (every third for `A, A, A`). Create the gate to avoid it.
+- **Avalonia without a gate** dispatches every repeat, so holding the key runs the command on the first
+  repeat. The next repeat starts the chord again, so the command runs on every second event while the key
+  stays down (every third for `A, A, A`). Create the gate to avoid it.
 
-An ignored repeat still reaches the focused control unless the host marks it handled, and a control such as a text box
-binds gestures of its own, so a held `Control+Z` would run the host command once and the control's undo on every
-repeat. `ConsumeRepeatOfConsumedPress` (on by default) prevents it:
+An ignored repeat still reaches the focused control unless the host marks it handled, and a control such as a
+text box binds gestures of its own, so a held `Control+Z` would run the host command once and the control's
+undo on every repeat. `ConsumeRepeatOfConsumedPress` (on by default) prevents it:
 
-- **A repeat of a consumed press reports the press's outcome**, `Dispatched`, `Pending` or `Abandoned`, so the host's
-  `!= NotHandled` check marks it handled. The command does not run again and a pending chord does not advance.
+- **A repeat of a consumed press reports the press's outcome**, `Dispatched`, `Pending` or `Abandoned`, so the
+  host's `!= NotHandled` check marks it handled. The command does not run again and a pending chord does not
+  advance.
 - **The repeat of the stroke that completed a chord** reports `Dispatched`, like the press that completed it.
 - **A repeat of a press that dispatched nothing** reports `NotHandled`, so a held unbound key still types.
-- **A repeat whose stroke differs from the press**, such as one after a modifier changed, reports `NotHandled`.
-- **`IgnoreAutoRepeat = false`** dispatches the repeats as presses, and **a call without a `KeyRepeatGate`** on
-  Avalonia dispatches them as well, so the option has no effect there.
-- **A focus loss forgets the press.** The WPF adapter observes key-down events alone, so it keeps the consumed press of a
-  dispatcher until the next press that reaches it, and a key released while another window has the focus raises its
-  key-up there. A key held across a window switch would then deliver a repeat that reports the stale outcome. `CancelPendingChordOnFocusLoss(scope)` also forgets the press when the focus leaves
-  `scope` or its window is deactivated, as the Avalonia `KeyRepeatGate` resets, so the repeat reaches the control.
+- **A repeat whose stroke differs from the press**, such as one after a modifier changed, reports
+  `NotHandled`.
+- **`IgnoreAutoRepeat = false`** dispatches the repeats as presses, and **a call without a `KeyRepeatGate`**
+  on Avalonia dispatches them as well, so the option has no effect there.
+
+The WPF adapter observes key-down events alone, so it keeps the consumed press of a dispatcher until the next
+press that reaches it. A key released while another window has the focus raises its key-up there, and a key
+held across a window switch would then deliver a repeat that reports the stale outcome.
+`CancelPendingChordOnFocusLoss(scope)` also forgets the press when the focus leaves `scope` or its window is
+deactivated, as the Avalonia `KeyRepeatGate` resets, so the repeat reaches the control.
 
 Set `ConsumeRepeatOfConsumedPress = false` to receive `NotHandled` for every ignored repeat.
 
@@ -234,22 +251,23 @@ var dispatcher = new KeyBindingDispatcher(
 	new KeyBindingDispatcherHooks(runner.CanRun, id => runner.Start(new CommandRunRequest(id))));
 ```
 
-A `CommandId` of a key binding is the id of the command in the runner's catalog. The line gives the host this:
+The `CommandId` of a key binding is the id of a command in the runner's catalog, so the line gives the host
+this:
 
 - A stroke that completes a bound chord starts the command with `runner.Start`, which returns at once and
   reports a failure of the command through the `Ran` event, so the key handler never sees one.
-- A stroke bound to an id that the catalog of the runner does not hold, or to a command that needs arguments, is not
-  consumed, because `runner.CanRun` is `false`.
-- The next dispatcher of a chain then gets its turn, and the first stroke of a chord that only such commands can
-  complete is not buffered.
-- A stroke bound to a command whose [availability check](CommandsGuide.md#availability) names a reason is not consumed
-  either. The command declares the check once on its descriptor, and the key, the menu and the palette read the same
-  answer.
+- A stroke bound to an id that the catalog of the runner does not hold, or to a command that needs arguments,
+  is not consumed, because `runner.CanRun` is `false`.
+- The next dispatcher of a chain then gets its turn, and the first stroke of a chord that only such commands
+  can complete is not buffered.
+- A stroke bound to a command whose [availability check](CommandsGuide.md#availability) names a reason is not
+  consumed either. The command declares the check once on its descriptor, and the key, the menu and the
+  palette read the same answer.
 - A key press appears in `Ran` with the same request as a run from a script or an agent.
 
-`KeyStrokeDispatchOutcome.Dispatched` says that the dispatcher handed the command to `RunCommand`, and not how the run
-ended. The check answers whether a run with no arguments can start, and the handler decides what the check could not
-know, so a command can still end as `Unavailable` or `Failed` in `Ran`.
+`KeyStrokeDispatchOutcome.Dispatched` says that the dispatcher handed the command to `RunCommand`, and not how
+the run ended. The check answers whether a run with no arguments can start, and the handler decides what the
+check could not know, so a command can still end as `Unavailable` or `Failed` in `Ran`.
 
 A binding names an id and nothing else, so a command that needs arguments is bound through a
 [preset](CommandsSurfacesGuide.md#presets).
@@ -267,7 +285,7 @@ if (unknown.Count > 0)
 	throw new InvalidOperationException($"No command has the id of these key bindings: {string.Join(", ", unknown)}.");
 ```
 
-- It checks the catalog of the host, which is written in code.
+- It checks the host's catalog, which is written in code.
 - It checks a command that has no default binding too, because a user can bind it.
 - It compares ordinally, so `Editor.Save` does not match `editor.save`.
 - It returns an id that holds whitespace, because `Nickelony.Toolkit.Commands` refuses such an id and no
@@ -336,61 +354,70 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
 
 ## Dispatch and hosting
 
-- `KeyBindingDispatcher` owns the pending-chord state but not the clock; its own remarks are the
-  authoritative outcome contract. The package never times a chord out, so a host that never calls
-  `CancelPendingChord` leaves the chord armed until the next stroke.
-- A host calls `CancelPendingChord` on Escape, and may add an idle timer of its own. The host owns the timing policy
-  because it belongs to the toolkit that raises the key events.
-- `CancelPendingChordOnFocusLoss(scope)` of each adapter cancels the pending chord, and on WPF forgets the consumed
-  press of the dispatcher, when the focus leaves `scope` or its window is deactivated, so a chord never completes in a place the user did not start it. Focus that moves between two
-  elements inside the scope keeps the chord, and the scope leaving the visual tree cancels it. Each adapter also
-  counts a popup of the scope as inside, such as a context menu or a flyout whose placement target is in the scope. It
-  returns an `IDisposable` that detaches the handlers, and it runs on the UI thread.
-- The Avalonia `KeyRepeatGate` applies the opposite rule to a popup: focus that moves into a popup of its scope, such
-  as a context menu or a flyout, forgets the held keys, because a key release that goes to a popup never reaches the
-  scope. It also forgets a key whose release reaches any element of the application, a popup or another window
-  included, so a window with no focused element, which sees no focus loss when its command opens a popup, does not
-  take the next press of that key for a repeat.
-- `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint, and `PendingContext` of a dispatcher names the context the buffered chord was started under, so a host with a routing policy of its own abandons a chord whose context has since become inactive.
+- `KeyBindingDispatcher` owns the pending-chord state but not the clock, and its remarks state the outcome
+  contract. The package never times a chord out, so a host that never calls `CancelPendingChord` leaves the
+  chord armed until the next stroke.
+- A host calls `CancelPendingChord` on Escape, and may add an idle timer of its own. The host owns the timing
+  policy because it belongs to the toolkit that raises the key events.
+- **`CancelPendingChordOnFocusLoss` cancels a chord when focus leaves.**
+  `CancelPendingChordOnFocusLoss(scope)` of each adapter cancels the pending chord, and on WPF forgets the
+  consumed press of the dispatcher, when the focus leaves `scope` or its window is deactivated. So a chord
+  never completes in a place the user did not start it. Focus that moves between two elements inside the scope
+  keeps the chord, and the scope leaving the visual tree cancels it.
+- **A popup of the scope counts as inside.** Each adapter counts a popup of the scope as inside, such as a
+  context menu or a flyout whose placement target is in the scope. The method returns an `IDisposable` that
+  detaches the handlers, and it runs on the UI thread.
+- **The repeat gate treats a popup as outside.** Unlike the chord, the Avalonia `KeyRepeatGate` forgets the
+  held keys when focus moves into a popup of its scope, such as a context menu or a flyout, because a key
+  release that goes to a popup never reaches the scope.
+- **The repeat gate forgets a key on any release.** It also forgets a key whose release reaches any element of
+  the application, a popup or another window included. So a window with no focused element, which sees no
+  focus loss when its command opens a popup, does not mistake the next press of that key for a repeat.
+- **`PendingChord` and `PendingContext` expose the buffer.** `HasPendingChord` and `PendingChord` of a
+  dispatcher or a chain expose the buffer for a status-bar hint. `PendingContext` names the context the
+  buffered chord was started under, so a host with a routing policy of its own can abandon a chord whose
+  context has become inactive.
 - One chord resolves to at most one command per active context.
 - A host that needs context-specific routing combines the mechanisms. Mutually exclusive modes inside one
   control use one dispatcher and the active context token.
-- For panes that can each hold focus, a host composes one service and dispatcher per pane and evaluates them as a
-  `KeyBindingDispatcherChain`, which copies and validates its dispatchers when it is built.
+- For panes that can each hold focus, a host composes one service and dispatcher per pane and evaluates them
+  as a `KeyBindingDispatcherChain`, which copies and validates its dispatchers when it is built.
 - The chain stops at the first dispatcher that dispatches the stroke or starts a chord.
-- A stroke that continues a pending chord goes to the dispatcher that started it, so a lower-priority context can
-  never steal a chord continuation. The
-  [design note](KeyBindingContextDesign.md#3-decisions) says why the chain returns that dispatcher's outcome
-  directly and when it abandons a stale buffer.
-- A stroke that does not continue the pending chord ends it and is consumed: the call reports `Abandoned`, so the
-  stroke is not typed, a command bound to it on its own does not run, and the control's own binding for it does not
-  act on half of a chord. `AbandonedChord` of the dispatcher or of the chain holds the dropped combination, wrong
-  stroke last, for a status message such as "(Ctrl+K, B) is not a command". The user presses the stroke again
-  to use it alone. A context change between two strokes differs, because the dispatcher then drops the buffer and
-  dispatches the stroke as a fresh one.
-- A condition that can vary independently of a mode - a popup being open, a read-only document - belongs in
-  the `CanRunCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token,
-  because the token is a single value. [Two commands on one chord](#two-commands-on-one-chord) shows how that
-  puts two commands on one chord.
+- A stroke that continues a pending chord goes to the dispatcher that started it, so a lower-priority context
+  can never steal a chord continuation. The [context-token design](KeyBindingContextDesign.md#3-decisions)
+  says why the chain returns that dispatcher's outcome directly and when it abandons a stale buffer.
+- **A wrong stroke ends the chord.** A stroke that does not continue the pending chord is consumed: the call
+  reports `Abandoned`, so the stroke is not typed, a command bound to it on its own does not run, and the
+  control's own binding for it does not act on half of a chord.
+- **`AbandonedChord` names the dropped chord.** `AbandonedChord` of the dispatcher or of the chain holds the
+  dropped combination, wrong stroke last, for a status message such as "(Ctrl+K, B) is not a command". The
+  user presses the stroke again to use it alone.
+- **A context change starts a fresh chord.** Between two strokes it differs, because the dispatcher drops the
+  buffer and dispatches the stroke as a fresh one.
+- A condition that can vary independently of a mode, such as a popup being open or a read-only document,
+  belongs in the `CanRunCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token, because
+  the token is a single value. [Two commands on one chord](#two-commands-on-one-chord) shows how that puts two
+  commands on one chord.
 - A command whose predicate returns `false` does not consume the stroke, so the next dispatcher in a chain
   still gets its turn.
 - The first stroke of a chord follows the same rule. The dispatcher buffers it only when at least one command
-  under that prefix, in the active or the always-active context, passes the predicate, so a chord that cannot run never blocks a
-  lower dispatcher's own binding of the stroke.
+  under that prefix, in the active or the always-active context, passes the predicate, so a chord that cannot
+  run never blocks a lower dispatcher's own binding of the stroke.
 - The predicate can run for several commands on one stroke, because the dispatcher asks each command under a
   prefix until one passes. Keep it cheap and free of side effects.
-- Await `ApplyAsync`, `ResetAsync`, and `ResetAllAsync`; the service runs overlapping calls one at a time, in the
-  order they arrive. The remarks of [`IKeyBindingService`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
+- Await `ApplyAsync`, `ResetAsync`, and `ResetAllAsync`; the service runs overlapping calls one at a time, in
+  the order they arrive. The remarks of
+  [`IKeyBindingService`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
   state what a mutation publishes, when it raises `BindingsChanged`, and which malformed calls throw instead
   of returning a `KeyBindingOutcome`.
 
 ### Two commands on one chord
 
-A catalog binds a chord to at most one command per active context, so it cannot say that `Escape` closes a popup while one
-is open and clears the selection otherwise. The package has no `when` expression for this, and no rule that lets the
-first command that can run win: the condition is the host's own state, and the dispatcher already asks the host about it.
-Give each condition a tier of a `KeyBindingDispatcherChain`, the higher-priority condition first, and gate that tier with
-its `CanRunCommand` predicate:
+A catalog binds a chord to at most one command per active context, so it cannot say that `Escape` closes a
+popup while one is open and clears the selection otherwise. The package has no `when` expression and no
+first-command-wins rule, because the condition is the host's own state, which the dispatcher already asks the
+host about. Give each condition a tier of a `KeyBindingDispatcherChain`, the higher-priority condition first,
+and gate that tier with its `CanRunCommand` predicate:
 
 ```csharp
 // Each tier is a catalog of its own, so binding the same chord in both is no conflict.
@@ -405,21 +432,22 @@ var editorTier = new KeyBindingDispatcher(
 var chain = new KeyBindingDispatcherChain([popupTier, editorTier]);
 ```
 
-While `isPopupOpen` is `false`, the popup tier does not consume `Escape`, and the editor tier runs its command; while it is
-`true`, the popup tier runs first. Each tier keeps its own overrides and conflict analysis, and a shortcut editor shows
-the bindings of each tier under the condition that gates it. A host that owns both behaviors can instead bind the chord to
-one command whose handler branches on the condition. The
-[design note](KeyBindingContextDesign.md#6-rejected-alternatives) says why the package keeps one command per chord and
-context.
+While `isPopupOpen` is `false`, the popup tier does not consume `Escape`, and the editor tier runs its
+command; while it is `true`, the popup tier runs first. Each tier keeps its own overrides and conflict
+analysis, and a shortcut editor shows the bindings of each tier under the condition that gates it. A host that
+owns both behaviors can instead bind the chord to one command whose handler branches on the condition. The
+[context-token design](KeyBindingContextDesign.md#6-rejected-alternatives) says why the package keeps one
+command per chord and context.
 
 ## Logging
 
 The `logger` parameter of `KeyBindingService.CreateAsync` accepts an optional
-`Microsoft.Extensions.Logging.ILogger`; diagnostics are discarded when none is supplied. The package takes its event ids from its block of the [log event
-ids](ArchitectureGuide.md#log-event-ids) registry, and each message declares its id and text on the
-`LoggerMessage` attribute that produces it, in `KeyBindingMapBuilder`, `KeyBindingOverrideCodec` and
-`KeyBindingService`.
+`Microsoft.Extensions.Logging.ILogger`; diagnostics are discarded when none is supplied. The package takes its
+event ids from its block of the [log event ids](ArchitectureGuide.md#log-event-ids) registry, and each message
+declares its id and text on the `LoggerMessage` attribute that produces it, in `KeyBindingMapBuilder`,
+`KeyBindingOverrideCodec` and `KeyBindingService`.
 
-A persisted binding of more than `KeyChord.MaxStrokeCount` strokes is skipped whole and logs the `ChordTooLong`
-warning, so a corrupt or hostile document cannot build an unbounded chord. A binding that holds a gesture beside another stroke,
-or a modifier double tap with modifiers, is skipped whole and logs the `InvalidGesture` warning.
+A persisted binding of more than `KeyChord.MaxStrokeCount` strokes is skipped whole and logs the
+`ChordTooLong` warning, so a corrupt or hostile document cannot build an unbounded chord. A binding that holds
+a gesture beside another stroke, or a modifier double tap with modifiers, is skipped whole and logs the
+`InvalidGesture` warning.
