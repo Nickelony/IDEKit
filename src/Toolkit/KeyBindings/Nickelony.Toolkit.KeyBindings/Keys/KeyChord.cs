@@ -68,6 +68,7 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// </remarks>
 	public ReadOnlySpan<KeyStroke> Strokes => _strokes ?? [];
 
+	/// <summary>Whether the chord holds at least one stroke, which the default value does not.</summary>
 	public bool IsInitialized => _strokes is { Length: > 0 };
 
 	/// <summary>Converts a single key stroke to the one-stroke chord that represents it.</summary>

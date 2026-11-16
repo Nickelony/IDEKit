@@ -12,6 +12,7 @@ namespace Nickelony.Toolkit.KeyBindings.OverrideEntries;
 /// </remarks>
 public sealed class KeyBindingOverrideStroke
 {
+	/// <summary>Creates a stroke with an empty key name, for a serializer to fill.</summary>
 	public KeyBindingOverrideStroke() => KeyName = string.Empty;
 
 	/// <summary>The <see cref="KeyCode"/> member name, such as <c>S</c>, <c>F9</c>, or <c>Slash</c>.</summary>

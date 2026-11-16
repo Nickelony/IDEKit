@@ -35,6 +35,7 @@ public sealed class KeyBindingOverrides
 	/// </returns>
 	internal static bool IsReadableVersion(int version) => version == CurrentVersion || version == CurrentVersion - 1;
 
+	/// <summary>Creates an empty collection at the current schema version.</summary>
 	public KeyBindingOverrides()
 	{
 		Version = CurrentVersion;
@@ -49,6 +50,7 @@ public sealed class KeyBindingOverrides
 	[JsonPropertyName("version")]
 	public int Version { get; set; }
 
+	/// <summary>The entries of the file, one per command that has an override.</summary>
 	[XmlElement("Command")]
 	[JsonPropertyName("commands")]
 	public List<KeyBindingOverrideEntry> Entries { get; set; }

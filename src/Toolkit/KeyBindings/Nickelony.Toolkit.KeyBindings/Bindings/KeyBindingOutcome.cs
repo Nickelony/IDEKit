@@ -26,19 +26,21 @@ public enum KeyBindingOutcome
 	/// <summary>The proposed binding set contains the same key chord more than once.</summary>
 	DuplicateInCommand = 5,
 
-	/// <summary>
-	/// A chord is already assigned to another command and the operation cannot take it over: a refused request,
-	/// a non-remappable owner, a preserved entry, or a restoring default that would collide with a binding
-	/// another command holds.
-	/// </summary>
+	/// <summary>A chord is already assigned to another command, and the operation cannot take it over.</summary>
+	/// <remarks>
+	/// This covers a refused request, a non-remappable owner, a preserved entry, and a restoring default
+	/// that would collide with a binding another command holds.
+	/// </remarks>
 	Conflict = 6,
 
 	/// <summary>
-	/// A chord stands in a strict prefix
-	/// relationship with another co-active bound chord, in either direction, so the longer chord could never dispatch.
+	/// A chord stands in a strict prefix relationship with another co-active bound chord, in either direction,
+	/// so the longer chord could never dispatch.
+	/// </summary>
+	/// <remarks>
 	/// <see cref="KeyBindingConflictPolicy.Replace"/> does not resolve this: the relationship is a declaration error
 	/// rather than a competing claim.
-	/// </summary>
+	/// </remarks>
 	PrefixConflict = 7,
 
 	/// <summary>The overrides store rejected the snapshot; no runtime state was changed.</summary>

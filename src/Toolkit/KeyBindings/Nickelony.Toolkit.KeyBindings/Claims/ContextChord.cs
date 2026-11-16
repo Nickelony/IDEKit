@@ -16,7 +16,7 @@ internal readonly record struct ContextChord(string? Context, KeyChord Chord)
 	/// <summary>The always-active context token.</summary>
 	internal const string? Always = null;
 
-	/// <summary>Indicates whether this key can be active at the same time as another key.</summary>
+	/// <summary>Whether this key can be active at the same time as another key.</summary>
 	/// <param name="other">The other binding key.</param>
 	/// <returns>
 	/// <see langword="true"/> when the two contexts can be active at the same time,

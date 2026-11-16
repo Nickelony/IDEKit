@@ -72,8 +72,12 @@ public readonly record struct KeyStroke
 		Kind = kind;
 	}
 
+	/// <summary>The primary key of the stroke; the default value when the stroke names no key.</summary>
 	public KeyCode Key { get; }
 
+	/// <summary>
+	/// The modifier keys held with <see cref="Key"/>; <see cref="KeyModifiers.None"/> for a bare key.
+	/// </summary>
 	public KeyModifiers Modifiers { get; }
 
 	/// <summary>
@@ -82,6 +86,7 @@ public readonly record struct KeyStroke
 	/// </summary>
 	public KeyStrokeKind Kind { get; }
 
+	/// <summary>Whether the stroke names a key, which the default value does not.</summary>
 	public bool IsInitialized => Key != default;
 
 	/// <summary>

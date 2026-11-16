@@ -15,6 +15,7 @@ namespace Nickelony.Toolkit.KeyBindings.OverrideEntries;
 /// </remarks>
 public sealed class KeyBindingOverrideChord
 {
+	/// <summary>Creates a chord with no strokes, for a serializer to fill.</summary>
 	public KeyBindingOverrideChord() => Strokes = [];
 
 	/// <summary>The strokes of this binding, in press order.</summary>

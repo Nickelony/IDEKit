@@ -28,6 +28,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 		_runCommand = hooks.RunCommand;
 	}
 
+	/// <summary>Whether a chord is buffered and waiting for its next stroke.</summary>
 	public bool HasPendingChord => PendingChord.IsInitialized;
 
 	/// <summary>The chord buffered so far, or the <see langword="default"/> chord when no chord is pending.</summary>

@@ -3,7 +3,7 @@ using System.Collections.Frozen;
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// Reads the text of a key stroke or a key chord that a person typed or that a display profile rendered.
+/// Reads the text of a key stroke or a key chord that the user typed or that a display profile rendered.
 /// </summary>
 /// <remarks>
 /// <para>

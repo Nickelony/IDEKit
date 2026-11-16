@@ -2,13 +2,12 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>
-/// The conflict rules a set of chord claims must satisfy: a chord may not be claimed by two commands whose contexts
-/// can be active at the same time, and a claimed chord may not be a strict prefix of another co-active claimed chord.
-/// </summary>
+/// <summary>The conflict rules that a set of chord claims must satisfy.</summary>
 /// <remarks>
-/// The catalog's default-claim validation, a map build (including the catalog default an override shadows),
-/// and a mutation's candidate analysis all evaluate the same rules through this type.
+/// A chord may not be claimed by two commands whose contexts can be active at the same time, and a claimed chord
+/// may not be a strict prefix of another co-active claimed chord. The catalog's default-claim validation, a map build
+/// (including the catalog default an override shadows), and a mutation's candidate analysis all evaluate the same rules
+/// through this type.
 /// </remarks>
 internal static class BindingClaimRules
 {

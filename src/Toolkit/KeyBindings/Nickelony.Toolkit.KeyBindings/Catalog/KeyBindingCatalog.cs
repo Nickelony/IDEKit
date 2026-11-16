@@ -22,9 +22,17 @@ public sealed class KeyBindingCatalog
 	/// <param name="descriptors">The descriptors to include in the catalog.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptors"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The list contains a <see langword="null"/> entry, a command id is duplicated, a former id is the id or a former
-	/// id of another command, a context token is empty or whitespace-only, two descriptors claim the same default chord
-	/// in co-active contexts, or one default chord is a strict prefix of another chord in a co-active context.
+	/// The list is not valid, because one of these holds:
+	/// <list type="bullet">
+	/// <item><description>The list contains a <see langword="null"/> entry.</description></item>
+	/// <item><description>A command id is duplicated.</description></item>
+	/// <item><description>A former id is the id or a former id of another command.</description></item>
+	/// <item><description>A context token is empty or whitespace-only.</description></item>
+	/// <item><description>Two descriptors claim the same default chord in co-active contexts.</description></item>
+	/// <item>
+	/// <description>One default chord is a strict prefix of another chord in a co-active context.</description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	public KeyBindingCatalog(IReadOnlyList<KeyBindingDescriptor> descriptors)
 	{

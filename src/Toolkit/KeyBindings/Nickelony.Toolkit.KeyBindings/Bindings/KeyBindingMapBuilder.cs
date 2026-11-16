@@ -573,17 +573,17 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="Maps">The runtime maps, available exactly when the state is consistent.</param>
 	internal readonly record struct MapBuildResult(MapBuildOutcome Outcome, string Reason, PublishedSnapshot? Maps)
 	{
-		/// <summary>Indicates whether the state is consistent and its maps are available.</summary>
+		/// <summary>Whether the state is consistent and its maps are available.</summary>
 		[MemberNotNullWhen(true, nameof(Maps))]
 		internal bool Succeeded => Outcome == MapBuildOutcome.Succeeded;
 
 		/// <summary>
-		/// Indicates whether the failure is a duplicate entry, the one failure no operation can produce
+		/// Whether the failure is a duplicate entry, the one failure no operation can produce
 		/// and therefore an invariant violation.
 		/// </summary>
 		internal bool IsDuplicateEntryFailure => Outcome == MapBuildOutcome.DuplicateEntry;
 
-		/// <summary>Indicates whether the failure is the strict-prefix conflict a mutation can reach.</summary>
+		/// <summary>Whether the failure is the strict-prefix conflict a mutation can reach.</summary>
 		internal bool IsPrefixConflictFailure => Outcome == MapBuildOutcome.PrefixConflict;
 
 		/// <summary>Creates the result for a consistent state.</summary>

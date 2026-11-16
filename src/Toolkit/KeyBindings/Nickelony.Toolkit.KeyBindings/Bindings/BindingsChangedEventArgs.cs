@@ -43,7 +43,7 @@ public sealed class BindingsChangedEventArgs : EventArgs
 	/// </remarks>
 	public string? CommandId { get; }
 
-	/// <summary>Indicates whether commands beyond one named command could have changed.</summary>
+	/// <summary>Whether commands beyond one named command could have changed.</summary>
 	/// <remarks>
 	/// <see langword="true"/> for <see cref="IKeyBindingService.ResetAllAsync"/>, which can change
 	/// every cataloged command. It is also <see langword="true"/> for an <see cref="IKeyBindingService.ApplyAsync"/>

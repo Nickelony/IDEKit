@@ -6,6 +6,7 @@ namespace Nickelony.Toolkit.KeyBindings.OverrideEntries;
 /// <summary>A single command override entry in the persisted key binding settings.</summary>
 public sealed class KeyBindingOverrideEntry
 {
+	/// <summary>Creates an entry with no bindings, for a serializer to fill.</summary>
 	public KeyBindingOverrideEntry()
 	{
 		CommandId = string.Empty;

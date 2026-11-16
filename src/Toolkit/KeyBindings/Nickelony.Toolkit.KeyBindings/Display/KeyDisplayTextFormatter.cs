@@ -16,6 +16,7 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 	/// <summary>The shared instance of the formatter.</summary>
 	public static KeyDisplayTextFormatter Default { get; } = new();
 
+	/// <summary>Creates a formatter for a subclass to build on.</summary>
 	protected KeyDisplayTextFormatter() { }
 
 	/// <summary>Returns the display text for a single key stroke, with no keyboard layout.</summary>
