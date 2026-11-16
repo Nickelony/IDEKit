@@ -229,8 +229,9 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 - The colorizer adds itself to the line transformers of the text view, so it runs after the transformers added
   earlier and its foreground wins over theirs. A transformer added later wins over it; remove and add the
   colorizer again to run it last. `Dispose` removes it and clears its colors.
-- Set `Comments` to the comment syntax of the language, as the [editor guide](EditorGuide.md#brackets)
-  describes, or a bracket inside a string or a comment takes a color.
+- Set `Comments` to the comment syntax of the language, as the [editor
+  guide](EditorGuide.md#comment-and-string-scanning) describes, or a bracket inside a string or a comment takes a
+  color.
 - `Pairs` names the kinds of bracket, the round, square and curly ones by default, so a host adds `<` and `>` with
   `new BracketPair('<', '>')`.
 - `PairBrushes` are used in turn by depth and repeat from the first when the nesting is deeper, `UnmatchedBrush`
@@ -262,7 +263,7 @@ var renderer = new CharacterMarkRenderer(editor.TextArea)
   clipboard keep the character.
 - Each kind of character has an option of its own in `CharacterMarkOptions`, and `MarkInComments` and
   `MarkInStrings` leave out a scope that the comment syntax in `Comments` finds, as the [editor
-  guide](EditorGuide.md#character-marks) describes.
+  guide](EditorGuide.md#comment-and-string-scanning) describes.
 - The colors are the keys `CharacterMarkRendererForeground`, `CharacterMarkRendererBackground` and
   `CharacterMarkRendererBorderBrush`, which the text view resolves, so a theme switch repaints the boxes.
 - The scan runs once per document version, right after each edit, and a document longer than `MaxTextLength` shows no
