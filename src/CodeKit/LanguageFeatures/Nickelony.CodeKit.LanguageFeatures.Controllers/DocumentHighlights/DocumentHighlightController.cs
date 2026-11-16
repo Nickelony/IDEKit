@@ -66,7 +66,7 @@ public sealed partial class DocumentHighlightController : IDisposable
 	/// The document whose occurrences
 	/// the controller shows: the URI that each request carries. The controller serves that one document,
 	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">language-features guide</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>

@@ -62,7 +62,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// The document whose diagnostics the controller shows:
 	/// the URI that each pull carries and each push must name. The controller serves that one document,
 	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">language-features guide</see>
 	/// says.
 	/// </param>
 	/// <param name="identity">
@@ -267,7 +267,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller
 	/// clears the shown set, cancels the pull in flight and the scheduled one, and pulls and shows nothing more, as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">language-features guide</see>
 	/// says. A call after disposal or a second call does nothing.
 	/// </remarks>
 	public void HandleDocumentReplaced()

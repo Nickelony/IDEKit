@@ -49,7 +49,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 /// <para>
 /// A <c>BuildRequest</c> that captures a document URI serves that one document,
 /// as the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">language-features guide</see>
 /// says.
 /// </para>
 /// </remarks>

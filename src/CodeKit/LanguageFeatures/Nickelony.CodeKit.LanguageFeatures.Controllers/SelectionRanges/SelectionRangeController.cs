@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges;
 /// <para>
 /// The controller serves one document,
 /// as the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">language-features guide</see>
 /// says, and every member runs on the thread that owns the editor.
 /// </para>
 /// </remarks>

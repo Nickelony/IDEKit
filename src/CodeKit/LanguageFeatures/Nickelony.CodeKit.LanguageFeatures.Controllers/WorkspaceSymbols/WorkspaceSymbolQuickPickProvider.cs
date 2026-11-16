@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 /// <remarks>
 /// The providers filter, as VS Code
 /// lets its servers filter, so the mode ranks the rows by the first word of the typed query and hides none. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickSymbolsGuide.md#symbols-of-the-workspace">quick pick guide</see>
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickSymbolsGuide.md#symbols-of-the-workspace">quick pick symbols guide</see>
 /// describes the query, the merge of several providers, the contained failures, the rows, and the resolution
 /// of a symbol without a range.
 /// </remarks>

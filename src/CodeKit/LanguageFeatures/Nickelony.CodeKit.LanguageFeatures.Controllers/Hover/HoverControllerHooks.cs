@@ -41,7 +41,7 @@ public sealed class HoverControllerHooks
 	/// and the diagnostic fallback is shown when the state allows it. The hook runs once per request
 	/// on the controller's dispatcher thread. A hook that captures a document URI serves that one document,
 	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">language-features guide</see>
 	/// says.
 	/// </remarks>
 	public Func<int, HoverRequest?>? BuildRequest { get; init; }
