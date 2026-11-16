@@ -1,6 +1,8 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Drafts;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Views.Autosave;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Drafts;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
@@ -85,6 +87,50 @@ public sealed class DocumentDraftRestorerTests
 	}
 
 	[TestMethod]
+	public async Task ADraftWrittenAfterAConflictedSave_IsNeverRestoredOverTheChangedFile()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+
+		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		await host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(opened.Identity, "typed", opened.FileFormat), TestContext.CancellationToken);
+
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		// The save is refused, and the typing goes on, so the draft the synchronizer writes belongs to the text the user sees.
+		_ = await autosaver.SaveAllAsync(TestContext.CancellationToken);
+
+		host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current);
+
+		await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(current!.Identity, "typed more", current.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		// The next session reads the file as the other program left it.
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+		var restarted = new DocumentViewCoordinator(store, new ScriptedUiDispatcher(RunInline));
+
+		DocumentDraftRestoreResult result = await new DocumentDraftRestorer(restarted).RestoreAsync(draft, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftRestoreOutcome.FileChanged, result.Outcome);
+		Assert.AreEqual("changed by another program", result.Snapshot!.Content);
+		Assert.IsFalse(result.Snapshot.IsDirty);
+
+		await restarted.DisposeAsync();
+	}
+
+	[TestMethod]
 	public async Task ADocumentWithUnsavedChanges_KeepsThem()
 	{
 		await using var host = new CoordinatorTestHost();
@@ -149,6 +195,12 @@ public sealed class DocumentDraftRestorerTests
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
 			new DocumentDraftRestorer(host.Coordinator).RestoreAsync(draft, TestContext.CancellationToken)
 		);
+	}
+
+	private static Task RunInline(Action action)
+	{
+		action();
+		return Task.CompletedTask;
 	}
 
 	// The draft the synchronizer would have written for the host's document after the text was typed over the file as it is now.

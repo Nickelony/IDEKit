@@ -278,8 +278,10 @@ failed open has none.
 Each outcome enum starts with `Unknown = 0`, so a result built without an outcome never reads as a success. No
 operation returns it.
 
-A commit that reports `ExternalFileConflict` also replaces the tracked stamp with `ObservedOnDiskStamp` when
-one was observed.
+A commit that reports `ExternalFileConflict` leaves the tracked stamp as it was, so the stamp stays that of the file the
+text was read from. A second commit built from the returned snapshot, a reload of the dirty document and the base of
+a draft therefore still see the conflict, and `ObservedOnDiskStamp` carries the stamp that differed for
+`ResolveExternalConflictAsync`.
 
 `Discard` reports the same mutation outcomes as `Replace`, and it never writes to disk:
 

@@ -407,6 +407,38 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
 		Assert.AreEqual(changedSnapshot.PersistedVersion, result.Snapshot.PersistedVersion);
+
+		// The stamp stays the one the content was read from, so a later commit built from this snapshot still conflicts.
+		Assert.AreEqual(snapshot.OnDiskStamp, result.Snapshot.OnDiskStamp);
+		Assert.AreNotEqual(result.ObservedOnDiskStamp, result.Snapshot.OnDiskStamp);
+	}
+
+	[TestMethod]
+	public async Task ExternalConflict_ALaterReloadOfTheDirtyDocument_StillReportsTheConflict()
+	{
+		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+		fileSystem.CurrentStamp = new FileStamp(Exists: true, Length: 8, LastWriteTimeUtc: DateTime.UnixEpoch.AddDays(1), ContentHash: "external");
+
+		DocumentSnapshot changedSnapshot = RequireSnapshot(
+			store.Replace(new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "changed", snapshot.FileFormat))
+		);
+
+		fileSystem.ReplacementResult = new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, fileSystem.CurrentStamp);
+
+		DocumentCommitResult first = await store.CommitAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentCommitResult second = await store.CommitAsync(CreateCommitRequest(first.Snapshot!), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, first.Outcome);
+		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, second.Outcome);
+		Assert.AreEqual(snapshot.OnDiskStamp, second.Snapshot!.OnDiskStamp);
+
+		DocumentReloadResult reload = await store.ReloadAsync(new DocumentReloadRequest(second.Snapshot.Identity), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, reload.Outcome);
+		Assert.AreEqual("changed", reload.Snapshot!.Content);
 	}
 
 	[TestMethod]

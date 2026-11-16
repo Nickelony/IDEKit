@@ -64,6 +64,71 @@ public sealed class DocumentAutosaverTests
 	}
 
 	[TestMethod]
+	public async Task SaveAllAsync_AfterAConflict_RefusesEveryLaterSaveUntilTheConflictIsResolved()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
+
+		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "typed");
+
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		DocumentAutosaveResult first = await autosaver.SaveAllAsync(TestContext.CancellationToken);
+		DocumentAutosaveResult second = await autosaver.SaveAllAsync(TestContext.CancellationToken);
+
+		Assert.HasCount(1, first.NotSaved);
+		Assert.IsEmpty(second.Saved);
+		Assert.HasCount(1, second.NotSaved);
+		Assert.AreEqual("changed by another program", File.ReadAllText(host.DocumentPath));
+
+		// The reload still reports the conflict, and resolving it for the typed text lets the next save through.
+		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reload = await host.Coordinator.ReloadAsync(
+			new DocumentReloadRequest(Current(host).Identity),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, reload.StoreResult?.Outcome);
+
+		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> resolved = await host.Coordinator.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(
+				Current(host).Identity,
+				reload.StoreResult!.ObservedOnDiskStamp!.Value,
+				DocumentConflictResolutionMode.ResolveWithLogical
+			),
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithLogical, resolved.StoreResult?.Outcome);
+		Assert.AreEqual(typed.Content, File.ReadAllText(host.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task ASecondSave_AfterAConflict_IsRefusedToo()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "typed");
+
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> first = await host.Coordinator.CommitAsync(
+			new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		// A host saves from the snapshot it holds, which the first refusal left on the stamp the text was read from.
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> second = await host.Coordinator.CommitAsync(
+			new DocumentCommitRequest(first.StoreResult!.Snapshot!.Identity, first.StoreResult.Snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, first.StoreResult.Outcome);
+		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, second.StoreResult?.Outcome);
+		Assert.AreEqual("changed by another program", File.ReadAllText(host.DocumentPath));
+	}
+
+	[TestMethod]
 	public async Task SaveAllAsync_NothingUnsaved_ReturnsEmptyLists()
 	{
 		await using var host = new CoordinatorTestHost();
@@ -146,6 +211,13 @@ public sealed class DocumentAutosaverTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DocumentAutosaveOptions { IdleDelay = TimeSpan.Zero });
 		Assert.IsNull(DocumentAutosaveOptions.Default.IdleDelay);
 		Assert.IsTrue(DocumentAutosaveOptions.Default.SavesOnFocusLoss);
+	}
+
+	private static DocumentSnapshot Current(CoordinatorTestHost host)
+	{
+		return host.Store.TryGetSnapshot(TestDocumentUris.Of(host.DocumentPath), out DocumentSnapshot? snapshot)
+			? snapshot
+			: throw new AssertFailedException("The document is not tracked.");
 	}
 
 	private async Task<DocumentSnapshot> TypeAsync(CoordinatorTestHost host, DocumentSnapshot snapshot, string text)

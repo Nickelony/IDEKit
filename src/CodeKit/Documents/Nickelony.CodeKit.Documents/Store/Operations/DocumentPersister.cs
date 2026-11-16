@@ -176,7 +176,7 @@ internal sealed class DocumentPersister
 
 		return replacement.Outcome switch
 		{
-			FileReplacementOutcome.ExternalFileConflict => UpdateObservedConflict(request, document, replacement.ObservedOnDiskStamp),
+			FileReplacementOutcome.ExternalFileConflict => ReportExternalConflict(request, document, replacement.ObservedOnDiskStamp),
 
 			FileReplacementOutcome.Canceled => CreateCommitResult(
 				request,
@@ -366,13 +366,12 @@ internal sealed class DocumentPersister
 		}
 	}
 
-	private DocumentCommitResult UpdateObservedConflict(DocumentCommitRequest request, LogicalDocument document, FileStamp? observedOnDiskStamp)
+	// The tracked stamp stays the one the content was read from, so the next commit, the draft base and a reload of
+	// the dirty document all still see the conflict; the result carries the observed stamp for the caller.
+	private DocumentCommitResult ReportExternalConflict(DocumentCommitRequest request, LogicalDocument document, FileStamp? observedOnDiskStamp)
 	{
 		lock (_syncRoot)
 		{
-			if (observedOnDiskStamp.HasValue)
-				document.ObserveOnDiskStamp(observedOnDiskStamp.Value);
-
 			return CreateCommitResult(
 				request,
 				outcome: DocumentCommitOutcome.ExternalFileConflict,

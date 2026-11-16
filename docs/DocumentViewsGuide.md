@@ -1108,9 +1108,10 @@ DocumentAutosaveResult result = await autosaver.SaveAllAsync();
 bool mayClose = result.NotSaved.Count == 0;
 ```
 
-- **The file wins a conflict.** A document whose file changed since it was read is not written. It is listed in
-  `NotSaved` with the untitled documents, the documents a view held back, and the documents whose write failed, and the
-  autosaver never resolves a conflict or asks.
+- **The file wins a conflict.** A document whose file changed since it was read is not written, by this save or by
+  any later one, until the host resolves the conflict. It is listed in `NotSaved` with the untitled documents, the
+  documents a view held back, and the documents whose write failed, and the autosaver never resolves a conflict or
+  asks.
 - **Saves run one at a time.** `SaveAllAsync` waits for a save in progress, so its result describes the documents as
   they stand when it returns.
 - **`Autosaved` is raised on the dispatcher** after a save the autosaver started, and only when that save wrote or
@@ -1151,7 +1152,8 @@ foreach (DocumentDraft draft in found.Drafts)
 - **A restore writes nothing.** The document comes back with unsaved changes and the user saves them or not.
 - **A restore never hides a change on disk.** It compares the file stamp the draft recorded with the file as it is, and
   reports `FileChanged` when they differ, because saving the restored text would overwrite the other change without a
-  word. The draft stays on disk, so the host can show it next to the file.
+  word. A refused save does not move the stamp the draft records, so a draft typed after a refused save is refused too.
+  The draft stays on disk, so the host can show it next to the file.
 - **A restore never discards typing.** A document with unsaved changes reports `DocumentHasChanges`, and a document
   that already holds the text of the draft reports `AlreadySaved`, which is what a crash between a save and the delete
   of the draft leaves.

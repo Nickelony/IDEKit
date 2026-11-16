@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Drafts;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.CodeKit.Documents.Views.Autosave;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Drafts;
 
@@ -39,6 +40,35 @@ public sealed class DocumentDraftSynchronizerTests
 		Assert.AreEqual(opened.DocumentUri, draft.DocumentUri);
 		Assert.AreEqual(opened.OnDiskStamp, draft.BaseStamp);
 		Assert.AreEqual(0, clock.PendingCount);
+	}
+
+	[TestMethod]
+	public async Task AfterAConflictedSave_TheDraftBaseStaysTheStampTheTextWasReadFrom()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+
+		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		DocumentSnapshot typed = await TypeAsync(host, opened, "typed");
+
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		DocumentAutosaveResult saved = await autosaver.SaveAllAsync(TestContext.CancellationToken);
+
+		await TypeAsync(host, Current(host), "typed more");
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		Assert.HasCount(1, saved.NotSaved);
+		Assert.AreEqual("typed more", draft.Content);
+		Assert.AreEqual(typed.OnDiskStamp, draft.BaseStamp);
+		Assert.AreEqual(opened.OnDiskStamp, draft.BaseStamp);
 	}
 
 	[TestMethod]
