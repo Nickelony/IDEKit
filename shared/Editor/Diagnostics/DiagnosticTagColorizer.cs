@@ -30,8 +30,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// <see cref="ApplySegments"/> anchors each tagged segment to the document the view shows,
-/// so edits move it until the next <see cref="ApplySegments"/> replaces the set. A document replaced in the view draws
+/// <see cref="ApplySegments"/> anchors each tagged segment to the document the view shows, so the edits made
+/// after it move it until the next <see cref="ApplySegments"/> replaces the set. A document replaced in the view draws
 /// nothing until then, and text that several segments tag the same way fades once.
 /// </description>
 /// </item>
