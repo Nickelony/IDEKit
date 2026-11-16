@@ -119,7 +119,7 @@ public sealed partial class DiffPanel
 	}
 
 	/// <summary>
-	/// Raised after the original text changed, whether by the host, by a stage or by the pause that follows an edit.
+	/// Raised after the original text changed, whether by the host or by a stage.
 	/// </summary>
 	public event EventHandler? OriginalTextChanged;
 
