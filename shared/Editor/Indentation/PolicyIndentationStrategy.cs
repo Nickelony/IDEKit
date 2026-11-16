@@ -19,23 +19,43 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 
 /// <summary>Applies indentation computed by an <see cref="IIndentationPolicy"/> to editor lines.</summary>
 /// <remarks>
-/// <para>
-/// The first line keeps its existing leading whitespace because it has no previous line.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>The first line keeps its existing leading whitespace, because it has no previous line.</description>
+/// </item>
+/// <item>
+/// <description>
 /// <see cref="IndentLine(TextDocument, DocumentLine)"/> treats the line as created by a line break, so it also honors
-/// <see cref="EnterAction.AppendText"/> and moves the text of an <see cref="EnterActionKind.IndentOutdent"/>
-/// action to a further line. <see cref="IndentLines"/> applies the indentation alone. Both leave a line
-/// alone when the policy answers <see cref="EnterActionKind.Keep"/>. Each request carries a snapshot of the document
-/// and the offset of the previous line, so a policy can read the text above it.
-/// </para>
-/// <para>
+/// <see cref="EnterAction.AppendText"/> and moves the text of an <see cref="EnterActionKind.IndentOutdent"/> action
+/// to a further line.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="IndentLines"/> applies the indentation alone, and both methods leave a line alone when the policy
+/// answers <see cref="EnterActionKind.Keep"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Each request carries a snapshot of the document and the offset of the previous line, so a policy can read the text
+/// above it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Indentation writes through the document directly, because the editor's indentation strategy has no hook
-/// for the optional edit target the other editing helpers accept. A host that owns its documents must observe
+/// for the optional edit target that the other editing helpers accept. A host that owns its documents must observe
 /// <see cref="TextDocument.Changed"/> or reapply its own tracking after an Enter or Tab triggers this strategy.
-/// Replacements use <see cref="OffsetChangeMappingType.RemoveAndInsert"/>, the mapping the editor's own strategies use,
-/// so the caret ends up behind the applied indentation.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Replacements use <see cref="OffsetChangeMappingType.RemoveAndInsert"/>, the mapping that the editor's
+/// own strategies use, so the caret ends up behind the applied indentation.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class PolicyIndentationStrategy : IIndentationStrategy
 {
@@ -46,9 +66,9 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	/// <param name="options">The editor options that provide the indentation unit.</param>
 	/// <param name="policy">The policy that computes each line's desired indentation.</param>
 	/// <param name="shouldUseSmartIndent">
-	/// An optional predicate that receives the document and the line immediately before the line being indented
-	/// and decides whether smart indentation applies to it; returning <see langword="false"/> indents the line
-	/// from its existing leading whitespace instead. If omitted, smart indentation is enabled.
+	/// An optional predicate that receives the document and the line before the line being indented,
+	/// and decides whether smart indentation applies to that line; returning <see langword="false"/> indents
+	/// it from its existing leading whitespace instead. If omitted, smart indentation is enabled.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="options"/> or <paramref name="policy"/> is <see langword="null"/>.

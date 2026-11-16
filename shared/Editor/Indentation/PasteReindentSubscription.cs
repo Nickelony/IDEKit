@@ -22,18 +22,36 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 
 /// <summary>Moves a block that is pasted into an editor to the indentation of the place it was pasted at.</summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The paste of the engine inserts the text, and the re-indentation follows inside the undo step of the paste,
-/// so one undo removes both. The rules are those of <see cref="PasteReindentPlanner"/>, and the editor's indentation
-/// settings give the unit and the tab size.
-/// </para>
-/// <para>
+/// so one undo removes both.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The rules are those of <see cref="PasteReindentPlanner"/>, and the editor's indentation settings give the unit
+/// and the tab size.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The engines raise no event with the range that a paste inserted. The handler therefore reads the last change
 /// of the document, and re-indents only when that change inserted the text of the paste, so a paste that the engine
-/// turned into other text is left as it is. AvalonEdit raises <c>DataObject.Pasting</c> before the paste,
-/// and the handler works on the next turn of the dispatcher. AvaloniaEdit raises <c>TextPasted</c> after the paste.
-/// Create the handler on the thread of the editor and dispose it before the editor goes.
-/// </para>
+/// turned into other text is left as it is.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// AvalonEdit raises <c>DataObject.Pasting</c> before the paste, and the handler works on the next turn
+/// of the dispatcher. AvaloniaEdit raises <c>TextPasted</c> after the paste.
+/// </description>
+/// </item>
+/// <item>
+/// <description>Create the handler on the thread of the editor, and dispose it before the editor goes.</description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class PasteReindentSubscription : IDisposable
 {

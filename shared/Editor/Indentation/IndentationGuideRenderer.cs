@@ -34,32 +34,49 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 
 /// <summary>Renders a vertical guide at each indentation level of the visible lines in a text view.</summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// A guide sits at every level that the leading whitespace of a line reaches, counted in the columns
-/// of the editor's indentation size, so a tab advances to the next level. The guides end before the line's own text.
-/// A wrapped visual line keeps them on every row.
-/// </para>
-/// <para>
-/// A whitespace-only line takes its guides from the nearest content lines, by the rule
-/// of <see cref="IndentationOperations.CountBlankLineGuides"/>.
-/// </para>
-/// <para>
-/// The search covers a bounded number of lines, so a line in a long run of blank lines can draw no guides.
-/// </para>
-/// <para>
-/// A renderer made with a text area also marks
-/// the guide of the caret's scope with <see cref="ActivePen"/>: the block that the caret line opens, or else the block
-/// it sits in, by the rule of <see cref="IndentationOperations.GetActiveGuideLevel"/>. The mark spans the lines
-/// around the caret that stay deeper than that guide, and the renderer redraws the view when the caret changes line.
-/// Dispose the renderer to stop that.
-/// </para>
-/// <para>
+/// of the editor's indentation size, so a tab advances to the next level. The guides end before the line's own text,
+/// and a wrapped visual line keeps them on every row.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A whitespace-only line takes its guides from the nearest content lines,
+/// by the rule of <see cref="IndentationOperations.CountBlankLineGuides"/>. The search covers a bounded
+/// number of lines, so a line in a long run of blank lines can draw no guides.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A renderer made with a text area also marks the guide of the caret's
+/// scope with <see cref="ActivePen"/>: the block that the caret line opens, or else the block it sits in, by the rule
+/// of <see cref="IndentationOperations.GetActiveGuideLevel"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The mark spans the lines around the caret that stay deeper than that guide. The renderer redraws the view
+/// when the caret changes line, and disposing the renderer stops that.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The pens are the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/>
 /// and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/> for a guide, and the keys that end
 /// in <c>Active</c> for the guide of the caret's scope. The text view resolves them, so a switch of the theme variant
-/// repaints the view, and a pen that the host assigns outranks its keys. The host adds the renderer to the background
-/// renderers of the text view, so a text view shows no guides until it does.
-/// </para>
+/// repaints the view. A pen that the host assigns outranks its keys.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The host adds the renderer to the background renderers of the text view, so a text view shows no guides
+/// until it does.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 {
@@ -395,8 +412,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	private readonly record struct ActiveGuideSpan(int Level, int FirstLine, int LastLine);
 
 	/// <summary>
-	/// The scope of one caret line in one version of the text, and how far the reads for it have reached on each side,
-	/// with a read budget for each side.
+	/// The scope of one caret line in one version of the text, with the reach and the read budget of each side.
 	/// </summary>
 	private sealed class ActiveScope(TextDocument document, int caretLine, int indentationSize, int level, int anchor)
 	{
