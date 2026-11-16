@@ -202,9 +202,9 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 		// RequestRunner retries once across a connection restart, so the response may come from a later generation than
 		// the one that negotiated this legend. A restart replays every tracked document, which refreshes its tokens, so a response
-		// is dropped, instead of decoded with another generation's legend, unless the negotiated state still equals the one the request started
-		// from. Equal snapshots hold the same legend, so a restart that negotiates the same state keeps the response.
-		if (capabilities != client.NegotiatedCapabilities)
+		// is dropped, instead of decoded with another generation's legend, unless the connection and the legend are still the ones the
+		// request started from. A registration that leaves the legend alone changes neither, so it keeps the response.
+		if (!IsSameLegendOnSameConnection(client, connectionGeneration, capabilities))
 			return true;
 
 		if (data is null)
@@ -411,6 +411,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		CancellationToken cancellationToken
 	)
 	{
+		long connectionGeneration = client.ConnectionGeneration;
+
 		var requested = new RequestedDocument(document.DocumentUri, document.Content, _context.LineTerminatorOperations);
 
 		int start = Math.Clamp(startOffset, 0, document.Content.Length);
@@ -433,8 +435,14 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 			)
 			.ConfigureAwait(false);
 
-		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested || capabilities != client.NegotiatedCapabilities)
+		if (
+			_context.Disposal.IsDisposed
+			|| cancellationToken.IsCancellationRequested
+			|| !IsSameLegendOnSameConnection(client, connectionGeneration, capabilities)
+		)
+		{
 			return true;
+		}
 
 		if (result.Response?.Data is not { } data)
 			return IsFinalWithoutData(result);
@@ -461,6 +469,19 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		}
 
 		return true;
+	}
+
+	// The legend numbers the types and modifiers of a token stream, and the connection generation names the session the stream belongs to, so
+	// an answer is decoded only while both are the ones the request started from.
+	private static bool IsSameLegendOnSameConnection(ILanguageServerClient client, long startedGeneration, NegotiatedServerCapabilities started)
+	{
+		if (client.ConnectionGeneration != startedGeneration)
+			return false;
+
+		NegotiatedServerCapabilities current = client.NegotiatedCapabilities;
+
+		return current.SemanticTokenTypes.SequenceEqual(started.SemanticTokenTypes)
+			&& current.SemanticTokenModifiers.SequenceEqual(started.SemanticTokenModifiers);
 	}
 
 	// A request that timed out is not asked again, and neither is one that the server answered with JSON null, which is a complete answer.

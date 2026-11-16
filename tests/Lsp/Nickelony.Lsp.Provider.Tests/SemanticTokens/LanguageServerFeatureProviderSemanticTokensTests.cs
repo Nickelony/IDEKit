@@ -44,6 +44,64 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 	}
 
 	[TestMethod]
+	public async Task AnUnrelatedRegistrationWhileTheTokensAreInFlight_KeepsTheAnswer()
+	{
+		string filePath = TestPaths.Script("test.test");
+
+		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		var updated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		provider.SemanticTokensUpdated += (_, eventArgs) => updated.TrySetResult(eventArgs.SemanticTokens);
+
+		client.BlockNextSemanticTokensFullRequest();
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
+		// A server registers a capability that has nothing to do with the token legend, as a dynamic registration does.
+		client.SupportsCompletion = true;
+		client.CompletionTriggerCharacters = ["."];
+
+		client.RaiseNegotiatedCapabilitiesChanged();
+
+		client.ReleaseSemanticTokensFullRequest();
+
+		IReadOnlyList<SemanticToken> tokens = await updated.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.HasCount(1, tokens);
+		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/semanticTokens/full"));
+	}
+
+	[TestMethod]
+	public async Task ALegendThatChangesWhileTheTokensAreInFlight_DropsTheAnswer()
+	{
+		string filePath = TestPaths.Script("test.test");
+
+		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		int updates = 0;
+		provider.SemanticTokensUpdated += (_, _) => Interlocked.Increment(ref updates);
+
+		client.BlockNextSemanticTokensFullRequest();
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
+		// The token types are numbered by the legend, so an answer numbered by the old legend would decode as other types.
+		client.SemanticTokenTypes = ["keyword", "variable"];
+		client.RaiseNegotiatedCapabilitiesChanged();
+
+		client.ReleaseSemanticTokensFullRequest();
+
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		Assert.AreEqual(0, updates);
+		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
+	}
+
+	[TestMethod]
 	public async Task SemanticTokensRefreshRequested_SupersededRequest_AppliesOnlyTheFreshResponse()
 	{
 		string workspaceRoot = TestPaths.Root;
