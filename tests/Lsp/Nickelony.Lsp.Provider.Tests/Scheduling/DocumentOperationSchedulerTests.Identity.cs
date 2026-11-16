@@ -2,7 +2,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 
 public sealed partial class DocumentOperationSchedulerTests
 {
-	private static readonly TimeSpan s_identityTimeout = TimeSpan.FromSeconds(10);
+	private static readonly TimeSpan s_identityTimeout = TestPolling.DefaultTimeout;
 
 	private static DocumentOperationScheduler CreateSchedulerFor(DocumentIdentityPolicy identity) =>
 		new(LanguageServerFeatureProviderOptions.Default with { DocumentIdentity = identity });
@@ -479,10 +479,18 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		// A second operation on its own lane completes while the first still runs; one on the same lane cannot.
-		Task completed = await Task.WhenAny(second, Task.Delay(TimeSpan.FromMilliseconds(300))).ConfigureAwait(false);
-
-		Assert.AreEqual(!expectedShared, ReferenceEquals(completed, second));
+		if (expectedShared)
+		{
+			// An operation on the lane of the first cannot start while the first runs, so the window only proves an absence.
+			Task completed = await Task.WhenAny(second, Task.Delay(TestPolling.AbsenceWindow)).ConfigureAwait(false);
+			Assert.AreNotSame(second, completed, "The second operation ran while the first held the lane.");
+		}
+		else
+		{
+			// An operation on a lane of its own completes while the first still runs, so the wait ends when it does.
+			Task completed = await Task.WhenAny(second, Task.Delay(s_identityTimeout)).ConfigureAwait(false);
+			Assert.AreSame(second, completed, "The second operation waited for the first, which holds another lane.");
+		}
 
 		allowFirstToFinish.TrySetResult(true);
 

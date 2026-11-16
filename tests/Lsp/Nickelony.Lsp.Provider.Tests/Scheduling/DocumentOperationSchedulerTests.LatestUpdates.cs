@@ -126,7 +126,7 @@ public sealed partial class DocumentOperationSchedulerTests
 					return Task.CompletedTask;
 				}
 			)
-			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		// The caller's task settles before the node releases the source, so the release is awaited instead of assumed.
@@ -158,7 +158,7 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		(Task updateTask, WeakReference path) = EnqueueUpdateForAFreshPath(scheduler);
 
-		await updateTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await updateTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		// The caller's task settles before the node forgets the path, so the release is awaited instead of assumed.
 		await TestPolling
@@ -202,7 +202,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			}
 		);
 
-		await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await firstStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Task pendingTask = scheduler.EnqueueLatestUpdateAsync(
 			canonicalFilePath,
@@ -217,8 +217,8 @@ public sealed partial class DocumentOperationSchedulerTests
 		scheduler.CancelLatestUpdate(aliasedFilePath);
 		allowFirstToFinish.TrySetResult(true);
 
-		await firstTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
-		await pendingTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await firstTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		await pendingTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(0, pendingRan);
 	}
@@ -257,8 +257,8 @@ public sealed partial class DocumentOperationSchedulerTests
 		scheduler.CancelLatestUpdate(TestPaths.Script("test.ext"));
 		allowFirstToFinish.TrySetResult(true);
 
-		await firstTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
-		await pendingTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await firstTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		await pendingTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(0, pendingRan);
 	}
@@ -295,7 +295,7 @@ public sealed partial class DocumentOperationSchedulerTests
 		);
 
 		await Task.WhenAll(firstStarted.Task, secondStarted.Task)
-			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Task pendingFirst = scheduler.EnqueueLatestUpdateAsync(
@@ -323,8 +323,8 @@ public sealed partial class DocumentOperationSchedulerTests
 		allowFirstToFinish.TrySetResult(true);
 		allowSecondToFinish.TrySetResult(true);
 
-		await Task.WhenAll(runningFirst, runningSecond).WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
-		await Task.WhenAll(pendingFirst, pendingSecond).WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await Task.WhenAll(runningFirst, runningSecond).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		await Task.WhenAll(pendingFirst, pendingSecond).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(0, pendingRan);
 	}
@@ -358,7 +358,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			}
 		);
 
-		await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await firstStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Task secondTask = scheduler.EnqueueLatestUpdateAsync(TestPaths.Script("test.ext"), _ => Task.CompletedTask);
 		secondQueued.TrySetResult(true);
@@ -369,11 +369,11 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		await Assert
 			.ThrowsExactlyAsync<TaskCanceledException>(async () =>
-				await firstTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)
+				await firstTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)
 			)
 			.ConfigureAwait(false);
 
-		await secondTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await secondTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(1, firstCancellationObserved);
 	}

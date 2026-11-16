@@ -26,7 +26,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		Assert.IsTrue(await outerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await outerTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 	}
 
 	[TestMethod]
@@ -47,7 +47,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			}
 		);
 
-		await updateTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await updateTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -72,7 +72,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		Assert.IsTrue(await outerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await outerTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 	}
 
 	[TestMethod]
@@ -91,7 +91,7 @@ public sealed partial class DocumentOperationSchedulerTests
 				scheduler.RunDetachedFromActiveContext(() => StartDetachedEnqueue(scheduler, detachedEnqueueCompleted));
 
 				Assert.IsTrue(
-					await detachedEnqueueCompleted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)
+					await detachedEnqueueCompleted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false)
 				);
 
 				return true;
@@ -100,7 +100,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		Assert.IsTrue(await outerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await outerTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 	}
 
 	[TestMethod]
@@ -137,7 +137,7 @@ public sealed partial class DocumentOperationSchedulerTests
 				);
 
 				Exception? failure = await detachedEnqueueOutcome
-					.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+					.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 					.ConfigureAwait(false);
 
 				Assert.IsInstanceOfType<InvalidOperationException>(failure);
@@ -148,6 +148,6 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		Assert.IsTrue(await outerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await outerTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 	}
 }

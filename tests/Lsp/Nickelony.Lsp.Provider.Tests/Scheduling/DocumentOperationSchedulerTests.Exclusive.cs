@@ -109,7 +109,7 @@ public sealed partial class DocumentOperationSchedulerTests
 		allowUpdateToFinish.TrySetResult(true);
 
 		await Task.WhenAll(updateTask, exclusiveTask, laterTask)
-			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(1, exclusiveStarted);
@@ -147,7 +147,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			cancellationToken: CancellationToken.None
 		);
 
-		await exclusiveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await exclusiveStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Task<bool> laterTask = scheduler.EnqueuePerDocumentAsync(
 			aliasedFilePath,
@@ -170,8 +170,8 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		allowExclusiveToFinish.TrySetResult(true);
 
-		Assert.IsTrue(await exclusiveTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
-		Assert.IsTrue(await laterTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await exclusiveTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await laterTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 
 		Assert.AreEqual(1, laterOperationCallCount);
 	}
@@ -198,20 +198,20 @@ public sealed partial class DocumentOperationSchedulerTests
 			cancellationToken: CancellationToken.None
 		);
 
-		await exclusiveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await exclusiveStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		// The exclusive operation is still running, so the unaffected path can only complete if exclusive operations
 		// gate nothing but their own affected paths.
 		bool unaffectedRan = await scheduler
 			.EnqueuePerDocumentAsync(TestPaths.Script("unaffected.ext"), _ => Task.FromResult(true), CancellationToken.None)
-			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.IsTrue(unaffectedRan);
 
 		allowExclusiveToFinish.TrySetResult(true);
 
-		Assert.IsTrue(await exclusiveTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await exclusiveTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 	}
 
 	[TestMethod]
@@ -236,7 +236,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			cancellationToken: CancellationToken.None
 		);
 
-		await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await firstStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Task<bool> secondTask = scheduler.EnqueueExclusivePerDocumentAsync(
 			firstFilePath: TestPaths.Script("other-old.ext"),
@@ -254,8 +254,8 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		allowFirstToFinish.TrySetResult(true);
 
-		Assert.IsTrue(await firstTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
-		Assert.IsTrue(await secondTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await firstTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await secondTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 	}
 
 	[TestMethod]
@@ -285,6 +285,6 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		Assert.IsTrue(await outerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await outerTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 	}
 }

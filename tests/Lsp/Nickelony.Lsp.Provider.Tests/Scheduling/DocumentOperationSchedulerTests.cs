@@ -198,7 +198,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await firstStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Task<bool> secondTask = scheduler.EnqueuePerDocumentAsync(
 			TestPaths.Script("CASE.lua"),
@@ -220,8 +220,8 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		allowFirstToFinish.TrySetResult(true);
 
-		Assert.IsTrue(await firstTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
-		Assert.IsTrue(await secondTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await firstTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await secondTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 		Assert.AreEqual(1, secondOperationCallCount);
 	}
 
@@ -246,19 +246,19 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await firstStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		// The first operation is still running, so the case variant can only complete if the scheduler keeps it apart.
 		bool variantRan = await scheduler
 			.EnqueuePerDocumentAsync(TestPaths.Script("CASE.lua"), _ => Task.FromResult(true), CancellationToken.None)
-			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.IsTrue(variantRan);
 
 		allowFirstToFinish.TrySetResult(true);
 
-		Assert.IsTrue(await firstTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsTrue(await firstTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
 	}
 
 	private static void StartDetachedEnqueue(DocumentOperationScheduler scheduler, TaskCompletionSource<bool> completed)
