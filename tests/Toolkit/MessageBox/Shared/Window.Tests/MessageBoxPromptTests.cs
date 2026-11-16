@@ -1,4 +1,6 @@
 #if AVALONIA
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 
@@ -6,6 +8,8 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -110,6 +114,50 @@ public sealed class MessageBoxPromptTests
 			MessageBoxWindowTestHelpers.Click(content.DefaultButton);
 
 			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.OK, "a-b"), MessageBoxWindowTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ThePrompt_ExposesTheMessageOfItsCheckToAutomation_AsALiveTextWhileTheTextIsRefused()
+	{
+		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+
+		try
+		{
+			_ = Present(
+				owner,
+				mode: MessageBoxPresentationMode.Overlay,
+
+				prompt: MessageBoxPromptOptions.Default with
+				{
+					Validate = RefuseSlashes,
+				},
+
+				out MessageBoxContent content
+			);
+
+#if AVALONIA
+			AutomationPeer peer = ControlAutomationPeer.CreatePeerForElement(content.InputMessagePart!);
+#else
+			AutomationPeer peer = UIElementAutomationPeer.CreatePeerForElement(content.InputMessagePart!);
+#endif // AVALONIA
+
+			Assert.IsFalse(peer.IsControlElement() && peer.IsContentElement());
+
+			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "a/b");
+
+			Assert.IsTrue(peer.IsControlElement());
+			Assert.IsTrue(peer.IsContentElement());
+			Assert.AreEqual("A name has no slash.", peer.GetName());
+			Assert.AreEqual(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(content.InputMessagePart!));
+
+			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "a-b");
+
+			Assert.IsFalse(peer.IsControlElement() && peer.IsContentElement());
 		}
 		finally
 		{

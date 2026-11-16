@@ -170,6 +170,9 @@ if (answer == MessageBoxOutcome.OK)
   code, and the accept button runs it once more before it answers.
 - **The line of the message is reserved**, so the box keeps its size as the message comes and goes, and a long message wraps
   at the least width of the input instead of widening the box.
+- **The message is a live text to automation.** The default template lists it as text and announces it politely while it
+  shows, and hides the reserved blank line. A template of the host that replaces `PART_InputMessage` decides for itself
+  how the message reaches automation.
 - **Focus starts in the first field.** The first control of the input that takes the focus gets it when the box opens, and
   a text box selects its text. In an overlay, Enter in a text box that accepts Return inserts the line break.
 - **The input is a call argument.** A control has one parent, so a `MessageBoxInput` belongs to one box at a time, and the

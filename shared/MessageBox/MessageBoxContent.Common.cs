@@ -1,5 +1,6 @@
 #if AVALONIA
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Interactivity;
@@ -12,6 +13,8 @@ namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Nickelony.Toolkit.Theming.Wpf;
@@ -347,8 +350,23 @@ public sealed partial class MessageBoxContent
 
 		SetShown(InputMessagePart, _input?.Validate is not null);
 
-		InputMessagePart.Text = string.IsNullOrEmpty(InputProblem) ? EmptyMessage : InputProblem;
+		bool hasProblem = !string.IsNullOrEmpty(InputProblem);
+
+		InputMessagePart.Text = hasProblem ? InputProblem : EmptyMessage;
 		InputMessagePart.MaxWidth = MinInputWidth > 0.0 ? MinInputWidth : double.PositiveInfinity;
+
+		// A text block of a template is raw to automation, and the blank line that holds the room of the message says nothing, so the text block is a
+		// live region that joins the content view only while it holds a message, which a screen reader then announces.
+		AutomationProperties.SetLiveSetting(InputMessagePart, AutomationLiveSetting.Polite);
+
+#if AVALONIA
+		AutomationProperties.SetAccessibilityView(InputMessagePart, hasProblem ? AccessibilityView.Content : AccessibilityView.Raw);
+#else
+		// The text block of the default template joins the views by its own peer, and a WPF live region announces a change only when that peer raises
+		// one, which it can once a client has asked for the peer.
+		if (hasProblem)
+			UIElementAutomationPeer.FromElement(InputMessagePart)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+#endif // AVALONIA
 	}
 
 	private void UpdateButtons()
