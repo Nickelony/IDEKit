@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 public sealed partial class CompletionControllerTests
 {
 	[TestMethod]
-	public void RequestAsync_EmptyAnswerWithTheDefaultOptions_DismissesTheShownPopup()
+	public void RequestAsync_EmptyAnswerWithTheDefaultOptions_ClosesTheShownPopupWithACloseDecision()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample");
 		using CompletionController controller = host.CreateController();
@@ -14,19 +14,23 @@ public sealed partial class CompletionControllerTests
 		host.Presenter.IsListVisible = true;
 
 		Assert.IsFalse(host.RunToCompletion(controller.RequestAsync()));
-		Assert.AreSequenceEqual([host.Dispatcher.OwnerThreadId], host.Presenter.DismissThreadIds);
-		Assert.IsEmpty(host.Presenter.Applied);
+
+		// A dismissal ends the session and cancels the request that newer typing scheduled, which an empty answer must not do.
+		Assert.IsEmpty(host.Presenter.DismissThreadIds);
+		Assert.AreEqual(CompletionSessionDirective.Close, Assert.ContainsSingle(host.Presenter.Applied));
+		Assert.AreSequenceEqual([host.Dispatcher.OwnerThreadId], host.Presenter.ApplyThreadIds);
 		Assert.IsFalse(controller.CurrentPresentation.IsListVisible);
 	}
 
 	[TestMethod]
-	public void RequestAsync_EmptyAnswerWithNoPopupShown_DismissesNothing()
+	public void RequestAsync_EmptyAnswerWithNoPopupShown_ClosesNothing()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample");
 		using CompletionController controller = host.CreateController();
 
 		Assert.IsFalse(host.RunToCompletion(controller.RequestAsync()));
 		Assert.IsEmpty(host.Presenter.DismissThreadIds);
+		Assert.IsEmpty(host.Presenter.Applied);
 	}
 
 	[TestMethod]

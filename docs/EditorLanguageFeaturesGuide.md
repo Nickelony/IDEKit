@@ -718,7 +718,10 @@ its `ICompletionProvider`, which receives the request's token, or passes a kerne
 without items closes it, because a popup that keeps the items of an earlier position commits the wrong text; set
 `CompletionControllerOptions.ClosesOnEmptyAnswer` to `false` to keep the popup. An answer whose items the word
 filtered out leaves the popup as it is under either setting, unless the presenter does not filter its list
-(`FiltersList` is `false`), because that list would keep items that no longer match the word.
+(`FiltersList` is `false`), because that list would keep items that no longer match the word. A close that
+`CompletionPresenter` performs while it applies an answer, such as opening, replacing or emptying the popup, keeps a
+request that newer typing scheduled, so a server that truncates its list is asked again for the word typed since; a
+close by the user, and `CompletionPresenter.Dismiss`, cancel that request.
 
 `ApplyDirective` maps the decision's items through the `CompletionItemFactory` hook when it is set, and
 through the built-in `CompletionItemAdapter` otherwise, so plain label/description/insert-text items

@@ -363,12 +363,12 @@ public sealed partial class CompletionController : IDisposable
 	// An answer can arrive after the user typed on, so it is moved onto the word at the caret now, or discarded when the caret left that word.
 	private bool ApplyRequestedDirective(CompletionSessionDirective decision)
 	{
-		// An answer without items closes the popup only while one is shown, so a dismissal with nothing to close does not cancel a request that
-		// newer typing scheduled.
+		// An answer without items closes the popup as a decision, not as a dismissal, because a dismissal ends the completion session and would
+		// cancel a request that newer typing scheduled. It closes only while a popup is shown.
 		if (decision == CompletionSessionDirective.None && _options.ClosesOnEmptyAnswer)
 		{
 			if (_presenter.IsListVisible)
-				_presenter.Dismiss();
+				_ = _presenter.ApplyDirective(CompletionSessionDirective.Close);
 
 			return false;
 		}

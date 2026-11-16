@@ -19,7 +19,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// or scrolled the line away, calls <see cref="CompletionController.InvalidateRequests"/>, so neither a request
 /// that is scheduled nor the answer of one in flight reopens a popup that is gone. A close that the presenter
 /// performs while it applies a decision, such as the replacement of a popup by a newer answer,
-/// does not call it, because that decision is the newest state of the session.
+/// does not call it, because that decision is the newest state of the session. For the same reason that close
+/// does not cancel a request that newer typing scheduled, which only a close the user or the host causes cancels.
 /// </para>
 /// </remarks>
 public interface ICompletionPresenter
@@ -51,8 +52,10 @@ public interface ICompletionPresenter
 
 	/// <summary>Closes the list and hides the tooltip, whether or not a list is shown.</summary>
 	/// <remarks>
-	/// The controller calls it once, when the editor replaces its document, so the presenter leaves no list
-	/// of the earlier document behind. The call does nothing visible when nothing is shown.
+	/// The controller calls it once, when the editor replaces its document, so the presenter
+	/// leaves no list of the earlier document behind. The call does nothing visible when nothing is shown.
+	/// The controller closes a list that an empty answer leaves behind with <see cref="ApplyDirective"/>
+	/// and <see cref="CompletionSessionDirective.Close"/>.
 	/// </remarks>
 	void Dismiss();
 }

@@ -88,7 +88,66 @@ public sealed class CompletionPresenterSessionEndTests
 		Assert.IsTrue(session.Second.GetAwaiter().GetResult());
 	}
 
-	private static Session SessionWithAnOpenPopupAndASecondRequestInFlight()
+	[TestMethod]
+	public void PopupReplacedByTheAppliedDecision_WhileARequestIsScheduled_KeepsTheScheduledRequest()
+	{
+		using var session = SessionWithAnOpenPopupAndASecondRequestInFlight();
+
+		session.Hosted.Controller.ScheduleRequest();
+		session.Hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([new CompletionItem("other")], new TextRange(0, 0)));
+
+		// The replacement belongs to the answer that is being applied, and the typing that scheduled the request is newer than that answer.
+		Assert.IsTrue(session.Hosted.Controller.CurrentPresentation.IsRequestScheduled);
+	}
+
+	[TestMethod]
+	public void ADecisionThatClosesThePopup_WhileARequestIsScheduled_KeepsTheScheduledRequest()
+	{
+		using var session = SessionWithAnOpenPopupAndASecondRequestInFlight();
+
+		session.Hosted.Controller.ScheduleRequest();
+		session.Hosted.Completion.ApplyDirective(CompletionSessionDirective.Close);
+
+		Assert.IsNull(session.Hosted.Presenter.ActivePopup);
+		Assert.IsTrue(session.Hosted.Controller.CurrentPresentation.IsRequestScheduled);
+	}
+
+	[TestMethod]
+	public void AnEmptyAnswerThatClosesThePopup_KeepsTheRequestThatNewerTypingScheduled()
+	{
+		using var session = SessionWithAnOpenPopupAndASecondRequestInFlight(secondAnswersNothing: true);
+
+		session.Hosted.Controller.ScheduleRequest();
+		session.Answer();
+
+		Assert.IsFalse(session.Second.GetAwaiter().GetResult());
+		Assert.IsNull(session.Hosted.Presenter.ActivePopup);
+		Assert.IsTrue(session.Hosted.Controller.CurrentPresentation.IsRequestScheduled);
+	}
+
+	[TestMethod]
+	public void DismissByTheHost_CancelsTheScheduledRequest()
+	{
+		using var session = SessionWithAnOpenPopupAndASecondRequestInFlight();
+
+		session.Hosted.Controller.ScheduleRequest();
+		session.Hosted.Completion.Dismiss();
+
+		Assert.IsFalse(session.Hosted.Controller.CurrentPresentation.IsRequestScheduled);
+	}
+
+	[TestMethod]
+	public void PopupClosedByTheUser_CancelsTheScheduledRequest()
+	{
+		using var session = SessionWithAnOpenPopupAndASecondRequestInFlight();
+
+		session.Hosted.Controller.ScheduleRequest();
+		session.Popup.Close();
+
+		Assert.IsFalse(session.Hosted.Controller.CurrentPresentation.IsRequestScheduled);
+	}
+
+	private static Session SessionWithAnOpenPopupAndASecondRequestInFlight(bool secondAnswersNothing = false)
 	{
 		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		int requestCount = 0;
@@ -99,7 +158,12 @@ public sealed class CompletionPresenterSessionEndTests
 			{
 				// The second request waits, so the test closes the popup while that request is in flight.
 				if (++requestCount == 2)
+				{
 					await gate.Task.ConfigureAwait(true);
+
+					if (secondAnswersNothing)
+						return [];
+				}
 
 				return [MemberItem("byte"), MemberItem("rep"), MemberItem("find")];
 			},

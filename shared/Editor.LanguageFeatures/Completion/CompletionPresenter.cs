@@ -202,9 +202,10 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// <summary>Dismisses the active completion popup and hides any completion tooltip.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
 	/// <remarks>
-	/// Dismissing does not invalidate in-flight requests:
-	/// a completion result that was already requested can still reopen a popup when the controller
-	/// applies its decision afterwards, whereas a popup that closes by itself invalidates them. A host that treats
+	/// Dismissing cancels the request that typing scheduled but does not invalidate in-flight requests:
+	/// a completion result that was already requested can still reopen a popup when the controller applies
+	/// its decision afterwards, whereas a popup that closes by itself invalidates them. The closes that the presenter
+	/// performs while it applies a decision, such as the replacement of a popup, cancel nothing. A host that treats
 	/// the dismissal as the end of the completion session calls <see cref="CompletionController.InvalidateRequests"/>
 	/// (or <see cref="CompletionController.CancelInFlightRequest"/> when the provider should stop early)
 	/// together with this method.
@@ -215,6 +216,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			return;
 
 		_dispatcher.VerifyAccess();
+
+		// The host ends the completion the user was typing, so a request that typing scheduled has nothing left to refine.
+		_controller?.CancelScheduledRequest();
 
 		DismissCore();
 	}
@@ -253,18 +257,22 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	// through the popup presenter; both funnel through this single cleanup, so it runs exactly once per close. The
 	// popup presenter holds no popup afterwards, so stale popup or tooltip state must be cleared and the
 	// popup's list-box handlers must be detached. A close that the user or the popup caused ends the completion
-	// session, so the answer of a request in flight does not reopen the popup that is gone.
+	// session, so neither the answer of a request in flight nor a request that is scheduled reopens the popup that is gone.
+	// A close that the presenter performs while it applies a decision ends nothing: the decision is the newest state of the session, and the
+	// request that newer typing scheduled still asks for the word typed since.
 	private void HandleTrackedPopupClosed(object? sender, EventArgs e)
 	{
 		CompleteDismissCleanup();
 
-		if (!_isDismissing)
-			_controller?.InvalidateRequests();
+		if (_isDismissing)
+			return;
+
+		_controller?.CancelScheduledRequest();
+		_controller?.InvalidateRequests();
 	}
 
 	private void CompleteDismissCleanup()
 	{
-		_controller?.CancelScheduledRequest();
 		_tooltipPresenter.CancelUpdate();
 		DetachPopupHandlers();
 		SetPopupState(false);
@@ -390,7 +398,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	private bool OpenPopup(ICompletionData[] completionItems, int startOffset, int endOffset)
 	{
-		Dismiss();
+		DismissCore();
 		CompletionPopup completionPopup = PopupPresenter.Create(maxHeight: _popupOptions.MaxHeight);
 
 		try
@@ -446,7 +454,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		catch
 		{
 			// A throwing host hook during a refresh must not leave a half-updated popup behind.
-			Dismiss();
+			DismissCore();
 			throw;
 		}
 
@@ -525,7 +533,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		// A list that the presenter does not filter lists items that the typed word no longer matches, and its engine never empties it, so the
 		// answer that the word filtered out completely closes it.
 		if (directive.ShouldClose || (directive.AllItemsFilteredOut && !_filtersList))
-			Dismiss();
+			DismissCore();
 
 		// A decision without items requests no session, and an empty list would not open a popup.
 		if (directive.Items is not { Count: > 0 } decisionItems)
@@ -652,6 +660,6 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		if (completionPopup.CompletionList.ListBox.Items.Count > 0)
 			return;
 
-		Dismiss();
+		DismissCore();
 	}
 }
