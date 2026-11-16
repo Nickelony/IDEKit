@@ -35,6 +35,12 @@ subscript, superscript, marked, and inserted emphasis variants. An image whose a
 muted placeholder showing the image target (or `ImagePlaceholderText`, `image` by default, when the target is also empty)
 instead of nothing.
 
+The model keeps `MarkdownDocumentModelBuilder.MaxNestingDepth` levels of nested blocks and inlines. Content
+nested deeper becomes the plain text it holds, because a walk or an emitter that recursed once per level would
+overflow the stack on a hostile hover or chat answer, and a stack overflow cannot be caught. Markdig refuses
+some shapes earlier, such as deep lists, and that failure falls back to plain text as described under
+[failure handling](#failure-handling-and-logging).
+
 ## The content model
 
 `Nickelony.CodeKit.Markdown` is public API, so a host can render Markdown into its own toolkit instead of the

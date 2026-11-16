@@ -492,6 +492,95 @@ public sealed class MarkdownDocumentModelBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_EmphasisTenThousandLevelsDeep_KeepsTheTextAndCapsTheNesting()
+	{
+		const int Levels = 10_000;
+
+		MarkdownDocumentModel model = Build(new string('*', Levels) + "deep" + new string('*', Levels));
+
+		AssertNestingIsCapped(model);
+		Assert.Contains("deep", GetAllText(model));
+	}
+
+	[TestMethod]
+	public void Build_QuotesPastTheCap_KeepTheTextOfTheDeepBlocks()
+	{
+		int levels = MarkdownDocumentModelBuilder.MaxNestingDepth + 30;
+
+		MarkdownDocumentModel model = Build(string.Concat(Enumerable.Repeat("> ", levels)) + "buried");
+
+		AssertNestingIsCapped(model);
+		Assert.Contains("buried", GetAllText(model));
+	}
+
+	// The model keeps the structure up to the cap and holds the plain text of what is deeper: a paragraph above the first level and a text node
+	// below the last add two nodes to the path.
+	private static void AssertNestingIsCapped(MarkdownDocumentModel model)
+	{
+		int depth = GetNestingDepth(model);
+
+		Assert.IsGreaterThanOrEqualTo(MarkdownDocumentModelBuilder.MaxNestingDepth, depth);
+		Assert.IsLessThanOrEqualTo(MarkdownDocumentModelBuilder.MaxNestingDepth + 2, depth);
+	}
+
+	// Iterative on purpose: a regression of the cap must fail this test, not overflow the stack of the test host.
+	private static int GetNestingDepth(MarkdownDocumentModel model)
+	{
+		int deepest = 0;
+		var pending = new Stack<(object Node, int Depth)>();
+
+		foreach (MarkdownBlock block in model.Blocks)
+			pending.Push((block, 1));
+
+		while (pending.Count > 0)
+		{
+			(object node, int depth) = pending.Pop();
+
+			deepest = Math.Max(deepest, depth);
+
+			foreach (object child in GetChildren(node))
+				pending.Push((child, depth + 1));
+		}
+
+		return deepest;
+	}
+
+	private static string GetAllText(MarkdownDocumentModel model)
+	{
+		var builder = new System.Text.StringBuilder();
+		var pending = new Stack<object>(model.Blocks.Reverse());
+
+		while (pending.Count > 0)
+		{
+			object node = pending.Pop();
+
+			if (node is MarkdownText text)
+				builder.Append(text.Text);
+
+			foreach (object child in GetChildren(node).Reverse())
+				pending.Push(child);
+		}
+
+		return builder.ToString();
+	}
+
+	private static IEnumerable<object> GetChildren(object node)
+	{
+		return node switch
+		{
+			MarkdownParagraph paragraph => paragraph.Inlines,
+			MarkdownHeading heading => heading.Inlines,
+			MarkdownQuote quote => quote.Blocks,
+			MarkdownList list => list.Items.SelectMany(item => item.Blocks),
+			MarkdownTable table => table.Rows.SelectMany(row => row.Cells).SelectMany(cell => cell.Blocks),
+			MarkdownEmphasis emphasis => emphasis.Inlines,
+			MarkdownLink link => link.Inlines,
+			MarkdownSpan span => span.Inlines,
+			_ => [],
+		};
+	}
+
+	[TestMethod]
 	public void Build_FootnoteList_HasNoSourceText()
 	{
 		MarkdownDocumentModel model = Build("One[^a].\n\n[^a]: Ay.");

@@ -146,6 +146,94 @@ public sealed class MarkdownRenderPipelineTests
 		Assert.AreEqual(2003, logger.Entries.Single().EventId.Id);
 	}
 
+	[TestMethod]
+	public void CreateContentTree_EmphasisTenThousandLevelsDeep_PlansTheCappedModel()
+	{
+		const int Levels = 10_000;
+
+		string result = RenderTree(new string('*', Levels) + "deep" + new string('*', Levels), PlanText);
+
+		Assert.AreEqual("plan:deep", result);
+	}
+
+	[TestMethod]
+	[DataRow("quote")]
+	[DataRow("list")]
+	[DataRow("link")]
+	public void CreateContentTree_BlocksAndLinksTenThousandLevelsDeep_RenderTheTreeOrTheTextWithoutOverflowing(string shape)
+	{
+		const int Levels = 10_000;
+
+		string content = shape switch
+		{
+			"quote" => string.Concat(Enumerable.Repeat("> ", Levels)) + "deep",
+			"list" => string.Concat(Enumerable.Repeat("- ", Levels)) + "deep",
+			_ => new string('[', Levels) + "deep" + new string(']', Levels) + "(https://example.com)",
+		};
+
+		string result = RenderTree(content, PlanText);
+
+		Assert.IsTrue(result.StartsWith("plan:", StringComparison.Ordinal) || result.StartsWith("plain:", StringComparison.Ordinal), result);
+		Assert.Contains("deep", result);
+	}
+
+	private static string PlanText(MarkdownDocumentModel model)
+	{
+		IReadOnlyList<MarkdownBlockPlan> plans = MarkdownRenderPlanner.Plan(model, MarkdownRenderTheme.Default, MarkdownRenderOptions.Default);
+
+		var text = new System.Text.StringBuilder("plan:");
+		var pending = new Stack<MarkdownBlockPlan>(plans.Reverse());
+
+		while (pending.Count > 0)
+		{
+			MarkdownBlockPlan plan = pending.Pop();
+
+			if (plan is MarkdownParagraphPlan paragraph)
+			{
+				AppendInlineText(text, paragraph.Inlines);
+			}
+			else if (plan is MarkdownQuotePlan quote)
+			{
+				foreach (MarkdownBlockPlan child in quote.Blocks.Reverse())
+					pending.Push(child);
+			}
+			else if (plan is MarkdownListPlan list)
+			{
+				foreach (MarkdownBlockPlan child in list.Items.SelectMany(item => item.Blocks).Reverse())
+					pending.Push(child);
+			}
+		}
+
+		return text.ToString();
+	}
+
+	private static void AppendInlineText(System.Text.StringBuilder text, IReadOnlyList<MarkdownInlinePlan> inlines)
+	{
+		var pending = new Stack<MarkdownInlinePlan>(inlines.Reverse());
+
+		while (pending.Count > 0)
+		{
+			switch (pending.Pop())
+			{
+				case MarkdownTextPlan textPlan:
+					text.Append(textPlan.Text);
+					break;
+
+				case MarkdownEmphasisPlan emphasis:
+					foreach (MarkdownInlinePlan child in emphasis.Inlines.Reverse())
+						pending.Push(child);
+
+					break;
+
+				case MarkdownLinkPlan link:
+					foreach (MarkdownInlinePlan child in link.Inlines.Reverse())
+						pending.Push(child);
+
+					break;
+			}
+		}
+	}
+
 	private static string EmitText(MarkdownBlockPlan plan)
 	{
 		return plan is MarkdownParagraphPlan paragraph
