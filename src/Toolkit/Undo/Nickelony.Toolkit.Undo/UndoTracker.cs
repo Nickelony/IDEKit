@@ -366,7 +366,8 @@ public sealed class UndoTracker
 					return ReferenceEquals(open.Children[newest].Entry, entry);
 			}
 
-			if (history.IsRemoved || history.Options.MaxDepth == 0 || IsHeldLocked([history]) || !history.TryAmendNewestLocked(entry, changes))
+			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
+			if (IsHeldLocked([history]) || !history.TryAmendNewestLocked(entry, changes))
 				return false;
 		}
 
