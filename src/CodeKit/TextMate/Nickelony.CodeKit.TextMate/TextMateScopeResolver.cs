@@ -77,11 +77,10 @@ public sealed class TextMateScopeResolver
 		bool? isUnderline = _rules.DefaultTraits.Underline;
 		bool? isStrikethrough = _rules.DefaultTraits.Strikethrough;
 
-		// VS Code parity: the theme is applied scope push by scope push. For every scope of the token's
-		// stack, the scope path up to that scope is matched with the rightmost selector part anchored at
-		// that innermost scope, and the most specific matching rule of the push overrides the accumulated
-		// attributes with its set properties.
-		// The two lists serve every push of this resolution; each push starts them empty again.
+		// VS Code parity: the theme applies scope push by scope push. For each scope of the stack, the path up to
+		// that scope is matched against the rightmost selector part anchored at that scope, and the most specific
+		// matching rule overrides the accumulated attributes with its set properties. The lists are reused, and each
+		// push starts them empty.
 		List<TextMateSelectorRule> parentScopedMatches = [];
 		List<TextMateSelectorRule> bareMatches = [];
 
@@ -223,10 +222,12 @@ public sealed class TextMateScopeResolver
 	}
 
 	/// <summary>
-	/// Dictionary key describing a token scope sequence without allocating a combined string per lookup.
+	/// Dictionary key that describes a token scope sequence without allocating a combined string per lookup.
+	/// </summary>
+	/// <remarks>
 	/// Keys created for storage own a snapshot of the sequence, so later mutation of a caller-owned list cannot corrupt
 	/// the cache.
-	/// </summary>
+	/// </remarks>
 	private readonly struct ScopeCacheKey : IEquatable<ScopeCacheKey>
 	{
 		private readonly IReadOnlyList<string> _scopes;

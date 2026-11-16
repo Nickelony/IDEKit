@@ -10,17 +10,16 @@ namespace Nickelony.CodeKit.TextMate;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Rules are parsed once per resolver. Each comma-separated selector becomes its own rule, repeated selectors merge
-/// with later values overwriting earlier ones for each property the later rule sets, and the rules are sorted
-/// into the order VS Code's theme parser uses, which also breaks specificity ties at match time. Selectors that use
-/// an operator theme selectors do not support can never match, so they are reported and dropped while parsing
-/// instead of being re-checked on every resolution.
+/// Rules are parsed once per resolver. Each comma-separated selector becomes its own rule, and a repeated
+/// selector merges into the earlier one, the later value winning for each property it sets. The rules sort in the order
+/// of the VS Code theme parser, which also breaks specificity ties at match time.
 /// </para>
 /// <para>
-/// A blank scope makes a rule a theme defaults rule, as <see cref="TextMateTokenThemeRule.Scope"/> describes.
-/// A selector whose parts are separated by repeated spaces keeps an empty parent part, exactly as vscode-textmate's
-/// theme parser splits selectors, so such a malformed selector never matches instead of being collapsed
-/// into a wider match. A blank comma-separated part is skipped.
+/// A selector with an operator that theme selectors do not support
+/// can never match, so it is reported and dropped while parsing, instead of being re-checked on every resolution.
+/// A blank scope makes a theme defaults rule, as <see cref="TextMateTokenThemeRule.Scope"/> describes.
+/// A selector with repeated spaces keeps an empty parent part, as vscode-textmate splits selectors, so it never matches
+/// rather than matching too widely. A blank comma-separated part is skipped.
 /// </para>
 /// </remarks>
 internal sealed partial class TextMateSelectorRuleSet

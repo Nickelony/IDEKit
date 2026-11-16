@@ -15,6 +15,6 @@ public readonly record struct TextMateTokenStyle(ArgbColor? Foreground, bool IsB
 	public static TextMateTokenStyle Empty { get; } =
 		new(Foreground: null, IsBold: false, IsItalic: false, IsUnderline: false, IsStrikethrough: false);
 
-	/// <summary>Indicates whether the style requests any formatting.</summary>
+	/// <summary>Whether the style requests any formatting.</summary>
 	public bool HasFormatting => Foreground is not null || IsBold || IsItalic || IsUnderline || IsStrikethrough;
 }

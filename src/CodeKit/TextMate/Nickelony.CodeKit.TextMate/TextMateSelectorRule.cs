@@ -30,7 +30,7 @@ internal sealed class TextMateSelectorRule
 	/// </summary>
 	internal string[] SelectorParts { get; }
 
-	/// <summary>Indicates whether the selector anchors a parent chain.</summary>
+	/// <summary>Whether the selector anchors a parent chain.</summary>
 	internal bool HasParentScopes => ParentScopes.Length > 0;
 
 	/// <summary>
