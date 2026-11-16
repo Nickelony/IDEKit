@@ -37,9 +37,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 public static class DocumentColorControllerFactory
 {
 	/// <summary>
-	/// Creates a controller that asks <paramref name="provider"/> for the colors
-	/// of the document <paramref name="editor"/> shows, draws a swatch in front of each, and writes a chosen
-	/// presentation into the document as one undo step.
+	/// Creates a controller that draws a swatch before each color of the document that <paramref name="editor"/> shows.
 	/// </summary>
 	/// <param name="editor">
 	/// The editor whose text the controller asks about and whose text view draws the swatches.
@@ -67,8 +65,10 @@ public static class DocumentColorControllerFactory
 	/// The caller is not on the thread that owns <paramref name="editor"/>.
 	/// </exception>
 	/// <remarks>
-	/// When the editor replaces its document, the controller removes the swatches and asks and shows nothing more,
-	/// so a host recreates it, as <see cref="DocumentColorController.HandleDocumentReplaced"/> says.
+	/// The controller asks <paramref name="provider"/>
+	/// for the colors, and it writes a chosen presentation into the document as one undo step.
+	/// When the editor replaces its document, the controller removes the swatches and then neither asks
+	/// nor shows anything, so a host recreates it, as <see cref="DocumentColorController.HandleDocumentReplaced"/> says.
 	/// </remarks>
 	public static DocumentColorController Create(
 		TextEditor editor,

@@ -32,23 +32,42 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 /// Draws a small swatch of its color in front of each piece of text that stands for a color, without changing the text.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A swatch takes horizontal space in front of the first character of its color and owns no offset
-/// of its own, so the caret, the selection and the text of the document never see it. The caret moves from one side
-/// of a swatch to the other in the same key press that moves it over the next character. A click on a swatch raises
-/// <see cref="ColorActivated"/> when the button is released.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A swatch takes horizontal space in front of the first character of its color and has no offset, so the caret,
+/// the selection and the text never see it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The caret crosses a swatch in the key press that moves it over the next character.</description>
+/// </item>
+/// <item>
+/// <description>A click on a swatch raises <see cref="ColorActivated"/> when the button is released.</description>
+/// </item>
+/// <item>
+/// <description>
 /// The generator anchors each color to the document it was set for, so an edit moves the swatch with the text
-/// until the next answer replaces the colors. The host removes the generator from the text view before the view
-/// is torn down, and the generator is single-threaded: call its members from the thread that owns the view.
-/// The controller of <see cref="DocumentColorControllerFactory"/> sets the colors.
-/// </para>
-/// <para>
+/// until the next answer replaces the colors.
+/// </description>
+/// </item>
+/// <item>
+/// <description>The host removes the generator from the text view before the view is torn down.</description>
+/// </item>
+/// <item>
+/// <description>The generator is single-threaded, so call its members from the thread that owns the view.</description>
+/// </item>
+/// <item>
+/// <description>The controller of <see cref="DocumentColorControllerFactory"/> sets the colors.</description>
+/// </item>
+/// <item>
+/// <description>
 /// The border of a swatch
 /// is the brush of the key <see cref="LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush"/>,
 /// which the text view resolves, so a switch of the theme variant redraws the swatches.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class DocumentColorGenerator : VisualLineElementGenerator
 {
