@@ -19,16 +19,20 @@ place a package without reading it:
 `CodeKit` holds the text model, the editor logic and the editor bindings, `Lsp` holds the message types, the
 client and the language packages, and `Toolkit` holds what an application takes with or without an editor,
 such as the key bindings and the quick pick. The package catalog of the root README lists every package of
-each family. A feature such as the command runner, the key bindings or the quick pick is a group of packages
-in the `Toolkit` family, not a family of its own, because a family answers a placement question and these
-packages answer it like the leaves around them.
+each family.
+
+A feature such as the command runner, the key bindings or the quick pick is a group of packages in the
+`Toolkit` family, not a family of its own, because a family answers a placement question and these packages
+answer it like the leaves around them.
 
 The folder of a project follows its id, so a reader finds a project from its name alone: a package sits in
-`src/{Family}/` and its test project in `tests/{Family}/`, a sample host sits directly below `samples/`, and the
-benchmark project sits directly below `benchmarks/`. A `CodeKit` project sits in the folder of its feature, the third
-segment of its id, so `Nickelony.CodeKit.Editor.Wpf` is in `src/CodeKit/Editor/` beside `Nickelony.CodeKit.Editor`,
-and a `Toolkit` package of a group sits in the folder of the group the same way. Two `Toolkit` packages that share the
-third segment of their id are a group, so each of them and its test project sits in that folder, whether or not the
+`src/{Family}/` and its test project in `tests/{Family}/`, a sample host sits directly below `samples/`, and
+the benchmark project sits directly below `benchmarks/`.
+
+A `CodeKit` project sits in the folder of its feature, the third segment of its id, so
+`Nickelony.CodeKit.Editor.Wpf` is in `src/CodeKit/Editor/` beside `Nickelony.CodeKit.Editor`, and a `Toolkit`
+package of a group sits in the folder of the group the same way. Two `Toolkit` packages that share the third
+segment of their id are a group, so each of them and its test project sits in that folder, whether or not the
 folder exists yet. `ProjectLayoutGuardTests` keeps this.
 
 The family decides which packages a package may reference. The `Repository` guard tests keep these rules:
@@ -84,9 +88,9 @@ language-feature contracts:
 The neutral tier holds the packages above `Text` that name no editor engine and no language server.
 `LanguageFeatures` holds the feature contracts, their request and payload records, and the vocabularies they
 share. `LanguageFeatures.Controllers` holds the editor-side behavior that drives those contracts: the
-controllers, and the engine-free machinery they drive, such as the completion sessions, the snippet expander and
-the definition resolvers, and the providers that answer a feature from the text of a document when no language
-server does (words, folds, an outline from regular expressions and the marks of a word).
+controllers, and the engine-free machinery they drive, such as the completion sessions, the snippet expander
+and the definition resolvers. It also holds the providers that answer a feature from the text of a document
+when no language server does (words, folds, an outline from regular expressions and the marks of a word).
 
 The package is named for its controllers because each feature centers on one, as each editor contribution of VS
 Code's `src/vs/editor/contrib/` centers on a controller (`SuggestController`, `CodeActionController`) with its
@@ -113,11 +117,11 @@ a higher one does:
   local-path rules or the LSP message types, references nothing.
 - The language-server client takes the protocol package, the async coordination, the local-path rules and the
   process package, whose child-process lifetime guard binds the server process, and no other package.
-- `Documents.Views` is the one package that references `Documents`: an editor binding takes no document
-  store, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to the
-  store. The view of an engine, `EditorDocumentView`, is a package of its own (`Documents.Views.Wpf` and
-  `Documents.Views.Avalonia`) because an editor binding must not reference the store and a host with another editor
-  control derives its own view from the base.
+- `Documents.Views` is the one package that references `Documents`: an editor binding takes no document store,
+  so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to the store.
+- The view of an engine, `EditorDocumentView`, is a package of its own (`Documents.Views.Wpf` and
+  `Documents.Views.Avalonia`) because an editor binding must not reference the store and a host with another
+  editor control derives its own view from the base.
 - `Documents.Views` also references `LanguageFeatures`, because `WorkspaceEditApplier` applies a language-server
   `WorkspaceEdit` to the tracked documents and `DocumentSynchronizer` mirrors the documents that have a
   view to an `IDocumentSynchronizationTarget`, such as a language server.
@@ -248,15 +252,15 @@ serves two audiences or holds more than 30 public types, because one namespace t
 import the types of the others; `PublicTypeBoundGuardTests` counts the public types of every namespace.
 
 `Documents.Views` keeps its view contract and its failure codes in `Nickelony.CodeKit.Documents.Views`, the
-coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`, the language-server workspace
-edit applier sits in `Nickelony.CodeKit.Documents.Views.Editing`, the undo history of the documents sits in
-`Nickelony.CodeKit.Documents.Views.History`, the mirror to a language server sits in
+coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`. The language-server
+workspace edit applier sits in `Nickelony.CodeKit.Documents.Views.Editing`, the undo history of the documents
+sits in `Nickelony.CodeKit.Documents.Views.History`, the mirror to a language server sits in
 `Nickelony.CodeKit.Documents.Views.Synchronization`, the editor layout of areas, groups and tabs sits in
 `Nickelony.CodeKit.Documents.Views.Layout`, and the review of a change sits in
-`Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing options,
-theme and pipeline in `Nickelony.CodeKit.Markdown`, the content model in `Nickelony.CodeKit.Markdown.Model`,
-the render plan that the emitters read in `Nickelony.CodeKit.Markdown.Planning`, and the chat transcript with
-its streamed blocks in `Nickelony.CodeKit.Markdown.Transcripts`.
+`Nickelony.CodeKit.Documents.Views.Review`. `Markdown` keeps the host-facing options, theme and pipeline in
+`Nickelony.CodeKit.Markdown`, the content model in `Nickelony.CodeKit.Markdown.Model`, the render plan that
+the emitters read in `Nickelony.CodeKit.Markdown.Planning`, and the chat transcript with its streamed blocks
+in `Nickelony.CodeKit.Markdown.Transcripts`.
 
 A folder of a `CodeKit` package or of a shared editor home whose files declare only internal types keeps the
 namespace of its parent folder. Folder-derived namespaces and the one-direction rule below would otherwise give the machinery behind a
@@ -348,29 +352,33 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The identity of a document, which is a `DocumentUri` and the `DocumentIdentityPolicy` that decides which spellings
   of it are one document, is in `Nickelony.Toolkit.LocalPaths` beside the path rules it builds on. The
   [provider internals guide](ProviderInternals.md#document-identity) says how the provider uses it.
-- The atomic write of a file, which stages the content, flushes it and publishes it by a replace or a move, is in
-  `Nickelony.Toolkit.AtomicFiles`, together with the bounded retry of a sharing or lock violation (`SharingViolationRetry`)
-  and the names of the processes that hold a file or a folder when Windows refuses a move or a delete (`FileHolderLocator`).
-  A host with no code editor takes the package alone.
+- The atomic write of a file, which stages the content, flushes it and publishes it by a replace or a move, is
+  in `Nickelony.Toolkit.AtomicFiles`, together with the bounded retry of a sharing or lock violation
+  (`SharingViolationRetry`).
+- It also holds the names of the processes that hold a file or a folder when Windows refuses a move or a
+  delete (`FileHolderLocator`). A host with no code editor takes the package alone.
 - The document store and the bookmark sidecar write through `AtomicFiles`, and the document store's move and delete and
   the workspace state's read use its retry.
 - The strict decode and encode of a text file, which a byte-order mark and an ordered list of candidate encodings (UTF-8,
   then an ANSI code page) drive, is in `Nickelony.Toolkit.TextFiles` (`TextFileCodec` and `TextEncoding`). A host with
   no code editor takes the package alone.
-- The line-terminator rules are in `TextFiles` too: `LineTerminatorStyle` (the one enum for the style of a text and for
-  the `end_of_line` of an `.editorconfig`), `LineTerminatorMode`, `LineTerminatorDetector`, `LineTerminatorNormalizer`
-  and `LineTerminatorOperations`, and so is `TextFileFormat`, which pairs an encoding, a byte-order mark and a style. A host with
-  no code editor round-trips a file with the one package, and the text model and the document store read the same
-  rules instead of two copies.
-- The line diff, the intra-line word diff, the hunks a host stages or reverts, and the three-way merge with its conflict
-  decisions are in `Nickelony.Toolkit.TextDiff`. They name no editor, so an application that compares two files, reviews
-  a change or merges a settings file takes the package alone, and the text model, the document views and the editor
-  bindings build on the one search. The [text diff guide](TextDiffGuide.md) owns the rules.
-- The regular expression and the options that a find text and its case, whole-word and regular-expression switches
-  stand for, with one rule for LF and CRLF text, are in `Nickelony.Toolkit.TextSearch` (`FindPatternBuilder`). The
-  find bar of `Nickelony.CodeKit.Editor` (`RegexFindQuery.From`) and the search of `Nickelony.Toolkit.FileSearch` build
-  their expressions with it, so one query finds the same text in both, and a host that matches text for another job
-  takes the package alone.
+- The line-terminator rules are in `TextFiles` too: `LineTerminatorStyle` (the one enum for the style of a
+  text and for the `end_of_line` of an `.editorconfig`), `LineTerminatorMode`, `LineTerminatorDetector`,
+  `LineTerminatorNormalizer` and `LineTerminatorOperations`, and so is `TextFileFormat`, which pairs an
+  encoding, a byte-order mark and a style.
+- A host with no code editor round-trips a file with the one package, and the text model and the document
+  store read the same rules instead of two copies.
+- The line diff, the intra-line word diff, the hunks a host stages or reverts, and the three-way merge with
+  its conflict decisions are in `Nickelony.Toolkit.TextDiff`.
+- They name no editor, so an application that compares two files, reviews a change or merges a settings file
+  takes the package alone, and the text model, the document views and the editor bindings build on the one
+  search. The [text diff guide](TextDiffGuide.md) owns the rules.
+- The regular expression and the options that a find text and its case, whole-word and regular-expression
+  switches stand for, with one rule for LF and CRLF text, are in `Nickelony.Toolkit.TextSearch`
+  (`FindPatternBuilder`).
+- The find bar of `Nickelony.CodeKit.Editor` (`RegexFindQuery.From`) and the search of
+  `Nickelony.Toolkit.FileSearch` build their expressions with it, so one query finds the same text in both,
+  and a host that matches text for another job takes the package alone.
 - The state of a workspace, which is the place of its state files, the key of each document in them and the whole-file
   read and write of a named file, is in `Nickelony.Toolkit.WorkspaceState`. A host with no code editor takes it alone
   to keep its tabs or its layout.
@@ -385,91 +393,116 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.Commands` only and takes the shortcut text as a hook, so `Commands` and `KeyBindings` still reach
   neither the other. The `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and
   `Nickelony.Toolkit.Commands.Surface.Avalonia` is one source that both compile.
-- The outcomes, button sets and button roles of a message box are in `Nickelony.Toolkit.MessageBox`, which references no UI
-  framework, with `MessageBoxPresentationMode`, which names no toolkit type. The `MessageBoxWindowOptions`, the key holder
-  `MessageBoxResourceKeys` and the shared halves of `MessageBoxContent`, `MessageBoxOverlay` and `MessageBoxWindow` of
-  `Nickelony.Toolkit.MessageBox.Wpf` and `Nickelony.Toolkit.MessageBox.Avalonia` are one source that both compile, because
-  their images, sizes and brushes are toolkit types, so a window and an overlay answer by the same roles. The theme files
-  stay per engine. The WPF package references `Nickelony.Toolkit.SpacedPanels.Wpf` for the gaps of its template, and each
-  package references the theming leaf of its engine.
+- The outcomes, button sets and button roles of a message box are in `Nickelony.Toolkit.MessageBox`, which
+  references no UI framework, with `MessageBoxPresentationMode`, which names no toolkit type.
+- The `MessageBoxWindowOptions`, the key holder `MessageBoxResourceKeys` and the shared halves of
+  `MessageBoxContent`, `MessageBoxOverlay` and `MessageBoxWindow` of `Nickelony.Toolkit.MessageBox.Wpf` and
+  `Nickelony.Toolkit.MessageBox.Avalonia` are one source that both compile, because their images, sizes and
+  brushes are toolkit types, so a window and an overlay answer by the same roles.
+- The theme files stay per engine. The WPF package references `Nickelony.Toolkit.SpacedPanels.Wpf` for the
+  gaps of its template, and each package references the theming leaf of its engine.
 - The popup of a quick pick holds the lookless `QuickPickBox` of `Nickelony.Toolkit.QuickPick.Wpf` and
-  `Nickelony.Toolkit.QuickPick.Avalonia`. The key holder `QuickPickResourceKeys`, the `QuickPickRowModel` that a template of
-  a row reads and the shared half of the box are one source that both compile, because their images and brushes are toolkit
-  types, and the theme files stay per engine. `QuickPickRowKind` names what a row shows in `Nickelony.Toolkit.QuickPick`,
-  which references no UI framework. Each package references the theming leaf of its engine.
-- The color picker is the lookless `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker` and `ColorPickerButton` of
-  `Nickelony.Toolkit.ColorPicker.Wpf` and `Nickelony.Toolkit.ColorPicker.Avalonia`, with the `ColorPickerPopup` that anchors a
-  picker to an element or a rectangle. Their shared halves and the key holder `ColorPickerResourceKeys` are one source
-  that both compile, because their brushes and elements are toolkit types, and the theme files stay per engine. The
-  `ColorPalette`, the texts of `ColorPickerLabels` and the `ColorSwatchActionKind` are in `Nickelony.Toolkit.ColorPicker`,
-  which references no UI framework, so a view model names them with no engine reference. The color models, the hex format
-  and the intensity split are in `Nickelony.Toolkit.ColorSpaces`, which references no UI framework either, so a package
-  that needs no picker takes them too. Each picker package references both of them and the theming leaf of its engine.
-  [The design note](ColorPickerDesign.md) gives the reasons.
-- The warning that a lookless Avalonia control logs when its theme is not included, the warning that a lookless control logs
-  when its template lacks an essential part, the HighContrast theme variant, and the `ThemeResourceSource` that a drawn
-  surface reads its theme resources through are in `Nickelony.Toolkit.Theming.Avalonia` and `Nickelony.Toolkit.Theming.Wpf`,
-  the second of which holds the part warning and the source only. They are `Toolkit` leaves because the
-  controls of the `Toolkit` packages and of the editor bindings both need them and a `Toolkit` package references no `CodeKit`
-  package. They ship no theme and no key, since a key has one home, the package of its owner type. The editor bindings
-  reference the leaf of their engine.
+  `Nickelony.Toolkit.QuickPick.Avalonia`.
+- The key holder `QuickPickResourceKeys`, the `QuickPickRowModel` that a template of a row reads and the
+  shared half of the box are one source that both compile, because their images and brushes are toolkit types,
+  and the theme files stay per engine.
+- `QuickPickRowKind` names what a row shows in `Nickelony.Toolkit.QuickPick`, which references no UI
+  framework. Each package references the theming leaf of its engine.
+- The color picker is the lookless `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker` and
+  `ColorPickerButton` of `Nickelony.Toolkit.ColorPicker.Wpf` and `Nickelony.Toolkit.ColorPicker.Avalonia`,
+  with the `ColorPickerPopup` that anchors a picker to an element or a rectangle.
+- Their shared halves and the key holder `ColorPickerResourceKeys` are one source that both compile, because
+  their brushes and elements are toolkit types, and the theme files stay per engine.
+- The `ColorPalette`, the texts of `ColorPickerLabels` and the `ColorSwatchActionKind` are in
+  `Nickelony.Toolkit.ColorPicker`, which references no UI framework, so a view model names them with no engine
+  reference.
+- The color models, the hex format and the intensity split are in `Nickelony.Toolkit.ColorSpaces`, which
+  references no UI framework either, so a package that needs no picker takes them too. Each picker package
+  references both of them and the theming leaf of its engine.
+- [The design note](ColorPickerDesign.md) gives the reasons.
+- The warning that a lookless Avalonia control logs when its theme is not included, the warning that a
+  lookless control logs when its template lacks an essential part, the HighContrast theme variant, and the
+  `ThemeResourceSource` that a drawn surface reads its theme resources through are in
+  `Nickelony.Toolkit.Theming.Avalonia` and `Nickelony.Toolkit.Theming.Wpf`, the second of which holds the part
+  warning and the source only.
+- They are `Toolkit` leaves because the controls of the `Toolkit` packages and of the editor bindings both
+  need them and a `Toolkit` package references no `CodeKit` package.
+- They ship no theme and no key, since a key has one home, the package of its owner type.
+- The editor bindings reference the leaf of their engine.
 - The catalog that resolves named themes by name or alias, `ThemeCatalog<TTheme>`, is in `Nickelony.Toolkit.Theming`,
   which references nothing and is generic over the theme type of the host. A host that loads its own themes takes it
   with no editor and no UI framework.
 - The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia counterpart,
   because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively with the same property names.
-- The session, the payload, the hub, the policies and the coordinators of a drag and drop, which any control can take part in,
-  are in `Nickelony.Toolkit.DragAndDrop`, which references no UI framework and no other package. The tree list takes it
-  for the drags of its rows, and a list box or a control of a host takes it with no tree list package. The drag of the
-  system, the reading of a drop, the lookless `DropLine`, `DropHighlight`, `DropHint` and `DragPreview`, and the preview
-  window that follows the pointer are in `Nickelony.Toolkit.DragAndDrop.Wpf` and `Nickelony.Toolkit.DragAndDrop.Avalonia`, one
-  source that both compile with the key holder `DragAndDropResourceKeys`, a seam of each engine that is the one file naming the
-  `DragDrop` class of the engine, and theme files that stay per engine. The Avalonia package references
-  `Nickelony.Toolkit.Theming.Avalonia`. The tree list views take them, and so does a host with another control.
-  The [drag-and-drop design](DragAndDropDesign.md) owns the rules.
-- The rows, the selection, the keyboard, the inline edit and the zones of a drop of a tree or a list
-  are in `Nickelony.Toolkit.TreeList`, which references no UI framework and takes the async coordination, the drag
-  and drop core and the fuzzy matching of the filter on type, whose matched ranges a row carries.
-  `Nickelony.Toolkit.TreeList.Files` adds the file source over the file enumeration, the file watching and the
-  local-path rules, and drives the file operations of `Nickelony.Toolkit.FileOperations`. The `TreeListView` and
-  `TreeListRowElement` of `Nickelony.Toolkit.TreeList.Wpf` and `Nickelony.Toolkit.TreeList.Avalonia`, their key holder
-  `TreeListResourceKeys` and the shared halves of the view, the row and the boxes are one source that both compile. The
-  theme files stay per engine, and each package references the theming leaf of its engine.
-- The planning, the name rules, the conflicts, the trash and the undo entries of the create, rename, move, copy and
-  delete of files are in `Nickelony.Toolkit.FileOperations`, which takes the file enumeration, the local-path rules and
-  `Nickelony.Toolkit.Undo` and references no tree list and no drag and drop, so a host with a menu command and no tree
-  takes it alone; `TreeList.Files` maps the effect of a drop to the `FileTransferMode` that the service takes, and
-  the issue of a plan to the issue of an edit box. A document store joins an operation through a participant contract,
-  so the package takes no `CodeKit` package. `Nickelony.CodeKit.Documents.Views.FileOperations` is the home of the
-  join for a host with a document store: a file system that moves and deletes through the view coordinator, so open
-  documents are re-keyed and closed, and a participant that refuses to delete unsaved text. It takes the coordinator,
-  the one entry to the store and its views, and sits among the `Documents.Views` packages for that reason.
+- The session, the payload, the hub, the policies and the coordinators of a drag and drop, which any control
+  can take part in, are in `Nickelony.Toolkit.DragAndDrop`, which references no UI framework and no other
+  package.
+- The tree list takes it for the drags of its rows, and a list box or a control of a host takes it with no
+  tree list package.
+- The drag of the system, the reading of a drop, the lookless `DropLine`, `DropHighlight`, `DropHint` and
+  `DragPreview`, and the preview window that follows the pointer are in `Nickelony.Toolkit.DragAndDrop.Wpf`
+  and `Nickelony.Toolkit.DragAndDrop.Avalonia`.
+- The two packages are one source that both compile, with the key holder `DragAndDropResourceKeys`, a seam of
+  each engine that is the one file naming the `DragDrop` class of the engine, and theme files that stay per
+  engine. The Avalonia package references `Nickelony.Toolkit.Theming.Avalonia`.
+- The tree list views take them, and so does a host with another control. The [drag-and-drop
+  design](DragAndDropDesign.md) owns the rules.
+- The rows, the selection, the keyboard, the inline edit and the zones of a drop of a tree or a list are in
+  `Nickelony.Toolkit.TreeList`.
+- It references no UI framework and takes the async coordination, the drag and drop core and the fuzzy
+  matching of the filter on type, whose matched ranges a row carries.
+- `Nickelony.Toolkit.TreeList.Files` adds the file source over the file enumeration, the file watching and the
+  local-path rules, and drives the file operations of `Nickelony.Toolkit.FileOperations`.
+- The `TreeListView` and `TreeListRowElement` of `Nickelony.Toolkit.TreeList.Wpf` and
+  `Nickelony.Toolkit.TreeList.Avalonia`, their key holder `TreeListResourceKeys` and the shared halves of the
+  view, the row and the boxes are one source that both compile. The theme files stay per engine, and each
+  package references the theming leaf of its engine.
+- The planning, the name rules, the conflicts, the trash and the undo entries of the create, rename, move,
+  copy and delete of files are in `Nickelony.Toolkit.FileOperations`.
+- It takes the file enumeration, the local-path rules and `Nickelony.Toolkit.Undo` and references no tree list
+  and no drag and drop, so a host with a menu command and no tree takes it alone.
+- `TreeList.Files` maps the effect of a drop to the `FileTransferMode` that the service takes, and the issue
+  of a plan to the issue of an edit box.
+- A document store joins an operation through a participant contract, so the package takes no `CodeKit`
+  package.
+- `Nickelony.CodeKit.Documents.Views.FileOperations` is the home of the join for a host with a document store:
+  a file system that moves and deletes through the view coordinator, so open documents are re-keyed and
+  closed, and a participant that refuses to delete unsaved text.
+- It takes the coordinator, the one entry to the store and its views, and sits among the `Documents.Views`
+  packages for that reason.
 - The lookup of localized strings, with its fallback chain, plural forms, reports and key check, is in
   `Nickelony.Toolkit.Localization`. The `Localize` markup extension of `Nickelony.Toolkit.Localization.Wpf` and
   `Nickelony.Toolkit.Localization.Avalonia` is one source that both compile, so a host with no code editor takes
   localization alone.
-- The JSON file of an application's settings, with its defaults, its normalize step, its atomic save and the rule that
-  a file which cannot be read is never overwritten, is in `Nickelony.Toolkit.Settings` (`JsonDocumentStore<T>`), over
-  `AtomicFiles`. The stores that keep the key-binding overrides and the quick-pick recent items in such a file are the
-  packages `Nickelony.Toolkit.Settings.KeyBindings` and `Nickelony.Toolkit.Settings.QuickPick`, because `KeyBindings`
-  and `QuickPick` reference no settings package and a host takes the store only when it keeps the document in a file.
-- The fit of window bounds to the screens that exist now, the request for the attention of the user and the progress of the
-  taskbar button are in `Nickelony.Toolkit.Windowing`, which references no UI framework. `Nickelony.Toolkit.Windowing.Wpf` and
-  `Nickelony.Toolkit.Windowing.Avalonia` are the adapters that read the bounds and the screens of a `Window` and give its
-  native handle, because a toolkit needs its UI framework for those and the fit rules, which depend on none, exist once in
-  the core. It is a `Toolkit` package because an application with no code editor places windows too.
-  `Nickelony.Toolkit.Windowing.Operations` mirrors an `OperationTracker` onto the progress of the button, and it is a package
-  of its own because the core takes no other package, and a host that shows progress by hand takes no tracker.
-- The run of a tool as a task, with variables such as `${file}`, and the problem matchers that turn the lines of its output
-  into problems with a file, a place, a severity and a code, are in `Nickelony.Toolkit.Tasks`, over `Subprocess`, the
-  local-path rules and the callback containment of the async coordination. The records name no editor type, so a host
-  with no code editor takes the package alone, and the [tasks guide](TasksGuide.md) owns the model.
-- The undo and redo of an application, with one history per context, groups that one user action fills, entries that
-  span several histories, a saved point and barriers, is in `Nickelony.Toolkit.Undo`, which references only the async
-  coordination for the dispatcher contract. A host with no code editor and no command runner takes it alone, and the
-  [undo guide](UndoGuide.md) owns the model. `Nickelony.Toolkit.Undo.Commands` registers the undo and redo commands over
-  the active history and supplies the undo group of a command run, so the history references no command package and the
-  command runner keeps its seam without referencing the history.
+- The JSON file of an application's settings, with its defaults, its normalize step, its atomic save and the
+  rule that a file which cannot be read is never overwritten, is in `Nickelony.Toolkit.Settings`
+  (`JsonDocumentStore<T>`), over `AtomicFiles`.
+- The stores that keep the key-binding overrides and the quick-pick recent items in such a file are the
+  packages `Nickelony.Toolkit.Settings.KeyBindings` and `Nickelony.Toolkit.Settings.QuickPick`, because
+  `KeyBindings` and `QuickPick` reference no settings package and a host takes the store only when it keeps
+  the document in a file.
+- The fit of window bounds to the screens that exist now, the request for the attention of the user and the
+  progress of the taskbar button are in `Nickelony.Toolkit.Windowing`, which references no UI framework. It is
+  a `Toolkit` package because an application with no code editor places windows too.
+- `Nickelony.Toolkit.Windowing.Wpf` and `Nickelony.Toolkit.Windowing.Avalonia` are the adapters that read the
+  bounds and the screens of a `Window` and give its native handle, because a toolkit needs its UI framework
+  for those and the fit rules, which depend on none, exist once in the core.
+- `Nickelony.Toolkit.Windowing.Operations` mirrors an `OperationTracker` onto the progress of the button, and
+  it is a package of its own because the core takes no other package, and a host that shows progress by hand
+  takes no tracker.
+- The run of a tool as a task, with variables such as `${file}`, and the problem matchers that turn the lines
+  of its output into problems with a file, a place, a severity and a code, are in `Nickelony.Toolkit.Tasks`.
+- It builds on `Subprocess`, the local-path rules and the callback containment of the async coordination.
+- The records name no editor type, so a host with no code editor takes the package alone, and the [tasks
+  guide](TasksGuide.md) owns the model.
+- The undo and redo of an application, with one history per context, groups that one user action fills,
+  entries that span several histories, a saved point and barriers, is in `Nickelony.Toolkit.Undo`, which
+  references only the async coordination for the dispatcher contract.
+- A host with no code editor and no command runner takes it alone, and the [undo guide](UndoGuide.md) owns the
+  model.
+- `Nickelony.Toolkit.Undo.Commands` registers the undo and redo commands over the active history and supplies
+  the undo group of a command run, so the history references no command package and the command runner keeps
+  its seam without referencing the history.
 - The state of the long operations an application runs, with their progress and cancel requests, is in
   `Nickelony.Toolkit.Operations` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per run, and a
   host that shows progress for work of its own takes the package alone.
@@ -481,32 +514,36 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   [single-instance gate](SingleInstanceGuide.md) of `Nickelony.Toolkit.SingleInstance` build their pipes with it, so the
   rule that admits one user exists once.
 - The request that asks the running executables of an install to save and exit before an update is in
-  `Nickelony.Toolkit.SingleInstance` (`SingleInstanceCloser`), because the name that finds a running executable is the gate's,
-  and the swap of a component folder with a rollback is in `Nickelony.Toolkit.AtomicFiles` (`AtomicFolderReplacer`), beside
-  the atomic write of a file. The [application updates guide](ApplicationUpdatesGuide.md) joins them. No package references
-  an updater, so a host takes the updater of its choice.
-- The association of a file extension with an application for the current user is in `Nickelony.Toolkit.FileAssociation`,
-  and the icons of an application on Windows, macOS and Linux are written, and the icon of a file is looked up, in
-  `Nickelony.Toolkit.NativeIcons`; the [shell integration guide](ShellIntegrationGuide.md) owns both. They are two
-  packages because a host that sets an association takes no PE parser and no image codec, and a host that writes an
-  icon takes no registry or desktop-entry code. The icon package keeps the writers, which only write files, in its
-  root namespace and the work that asks or changes the running machine in `Nickelony.Toolkit.NativeIcons.Host`,
-  because two audiences import them.
-- The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are in
-  `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`), with the `.gitignore` reader
-  (`GitIgnoreFilter`) and the contract over the files it reads (`IFileTreeFileSystem`). The quick-open file list walks
-  with it, the language-server provider matches the watchers a server registers against it, and a host that scans a
-  folder for another job takes the package alone. The contract lives in this leaf and not in
-  `Nickelony.CodeKit.Documents`, because a `Toolkit` package never references a `CodeKit` one, so a host with a
-  virtual file system implements it beside `IDocumentFileSystem`.
+  `Nickelony.Toolkit.SingleInstance` (`SingleInstanceCloser`), because the name that finds a running
+  executable is the gate's.
+- The swap of a component folder with a rollback is in `Nickelony.Toolkit.AtomicFiles`
+  (`AtomicFolderReplacer`), beside the atomic write of a file.
+- The [application updates guide](ApplicationUpdatesGuide.md) joins them. No package references an updater, so
+  a host takes the updater of its choice.
+- The association of a file extension with an application for the current user is in
+  `Nickelony.Toolkit.FileAssociation`, and the icons of an application on Windows, macOS and Linux are
+  written, and the icon of a file is looked up, in `Nickelony.Toolkit.NativeIcons`; the [shell integration
+  guide](ShellIntegrationGuide.md) owns both.
+- The two packages are separate because a host that sets an association takes no PE parser and no image codec,
+  and a host that writes an icon takes no registry or desktop-entry code.
+- The icon package keeps the writers, which only write files, in its root namespace and the work that asks or
+  changes the running machine in `Nickelony.Toolkit.NativeIcons.Host`, because two audiences import them.
+- The exclusion of files and folders by gitignore-like globs and the walk of the files below a root folder are
+  in `Nickelony.Toolkit.FileEnumeration` (`PathGlobFilter` and `FileTreeWalker`), with the `.gitignore` reader
+  (`GitIgnoreFilter`) and the contract over the files it reads (`IFileTreeFileSystem`).
+- The quick-open file list walks with it, the language-server provider matches the watchers a server registers
+  against it, and a host that scans a folder for another job takes the package alone.
+- The contract lives in this leaf and not in `Nickelony.CodeKit.Documents`, because a `Toolkit` package never
+  references a `CodeKit` one, so a host with a virtual file system implements it beside `IDocumentFileSystem`.
 - The search and the replacement of text in the files below a folder are in `Nickelony.Toolkit.FileSearch`
-  (`FileSearchOperations`), which walks with `FileEnumeration` and decodes with `TextFiles`. It names
-  no editor, so a host without one takes the package alone, and a host with one applies the planned edits through its own
-  editing path, such as `WorkspaceEditApplier`.
-- The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process, is in
-  `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`), over the Windows job
-  object of `Nickelony.Toolkit.Subprocess.Windows`, which cannot reference the guard contract. The language-server
-  client binds its server process through it, and any host that starts a helper process takes the package alone.
+  (`FileSearchOperations`), which walks with `FileEnumeration` and decodes with `TextFiles`.
+- It names no editor, so a host without one takes the package alone, and a host with one applies the planned
+  edits through its own editing path, such as `WorkspaceEditApplier`.
+- The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process,
+  is in `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`), over
+  the Windows job object of `Nickelony.Toolkit.Subprocess.Windows`, which cannot reference the guard contract.
+- The language-server client binds its server process through it, and any host that starts a helper process
+  takes the package alone.
 
 A leaf holds one job, so a host takes it without the packages around it, and a package that needs the rule takes
 one more reference. The source of a rule is not linked into two assemblies, because each assembly would then declare
@@ -592,14 +629,15 @@ where a default cannot be written, the new member goes on a sibling interface th
 Each kind of public type has one route for new members. The remarks of a type state a rule of its own only where
 the type differs from the route below.
 
-- **Outcome enums.** Every public `...Outcome` enum can grow, so a host `switch` over one keeps a default branch,
-  unless the remarks of the enum say its set is closed by definition, as those of `KeyStrokeDispatchOutcome` do.
-  Without a default branch, a new member reaches the `switch` as an unhandled value, which costs a host most.
+- **Outcome enums.** Every public `...Outcome` enum can grow, so a host `switch` over one keeps a default
+  branch, unless the enum's remarks say its set is closed by definition, as those of
+  `KeyStrokeDispatchOutcome` do. Without a default branch, a new member reaches the `switch` unhandled, which
+  costs a host most.
 - **Other enums.** Every other enum is closed unless its remarks say it can grow, as those of `QuickPickFilterMode`
   do, so a host that switches over a closed enum needs no default branch.
-- **Open kinds.** A kind that a host may extend is a sealed class with static members, such as
-  `CompletionItemKind`, and not an enum, so a new well-known member is additive, and a host that draws by kind keeps
-  a default branch for the kinds it does not know, a custom one included.
+- **Open kinds.** A kind a host may extend is a sealed class with static members, such as
+  `CompletionItemKind`, and not an enum, so a new well-known member is additive. A host that draws by kind
+  keeps a default branch for the kinds it does not know, a custom one included.
 - **Failure codes.** A `...FailureCodes` string set is open, so a host that branches on a code keeps a default branch,
   and a failure mode that the operation's result had no word for arrives as a new code.
 - **Interfaces.** An interface that a host can implement, whether as an adapter, a decorator or a fake, grows by a
@@ -631,9 +669,9 @@ additive ones, and a patch version holds the fixes that the table classes as a p
 - **Prerelease.** A version with a prerelease suffix carries no compatibility promise.
 - **Lockstep.** Every package ships at one version, and a package depends on another package of the repository at
   exactly that version, so a host that mixes versions fails at restore and not at run time.
-- **Persisted formats.** A document that a release writes loads in every later release of the same major version.
-  The key binding overrides document carries a schema version and reads only the current one, so a release that
-  raises the version reads the one it replaces too, or waits for a major version.
+- **Persisted formats.** A document a release writes loads in every later release of the same major version.
+  The key binding overrides document carries a schema version and reads only the current one, so a release
+  raising the version reads the one it replaces too, or waits for a major version.
 - **Bookmark state.** The `bookmarks.json` state file of `BookmarkWorkspaceStore` follows the same rule. The bookmark
   sidecar has no version, so a release adds to its [format](EditorGuide.md#bookmarks) only with a line that an older
   reader skips.
@@ -642,9 +680,10 @@ additive ones, and a patch version holds the fixes that the table classes as a p
 - **Dependencies.** A dependency whose types appear in the public surface of a package, such as an editor engine,
   the logging abstractions or `System.Text.Json`, moves to a new major version only with a major version of the
   package, because a host compiled against the old types fails to bind.
-- **Dependency ranges.** The editor engines, Markdig and TextMateSharp state a range that stops below the next major,
-  so a restore never picks one for a host. The logging abstractions and `System.Text.Json` state a floor only,
-  because they follow the runtime of the host and a cap would turn away a host on a newer one.
+- **Dependency ranges.** The editor engines, Markdig and TextMateSharp state a range that stops below the next
+  major, so a restore never picks one for a host.
+- **Dependency floors.** The logging abstractions and `System.Text.Json` state a floor only, because they
+  follow the runtime of the host and a cap would turn away a host on a newer one.
 - **Range source.** `Directory.Packages.props` states each range once, and `PackedDependencyGuardTests` reads them
   back from the nuspec of packed packages.
 - **Retirement.** A member leaves the surface in two steps: a minor release marks it `[Obsolete]` and names its
