@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// It starts loading the store when created and saves the whole document after each record, one save at a time.
 /// A store that throws is contained: a failed save keeps the keys in memory for the session, and a failed load starts
 /// with no keys and saves nothing, because the whole-document save would replace a document the tracker never read.
-/// Disposal cancels the load only; a save that was requested runs to its end, so the key of the last accept is kept
+/// Disposal cancels the load only; a requested save runs to its end, so the key of the last accept is kept
 /// when its command closes the quick pick. Its members run on the controller's dispatcher thread, where the store's
 /// awaits resume.
 /// </remarks>

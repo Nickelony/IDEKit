@@ -35,12 +35,12 @@ public enum QuickPickFilterMode
 	RankOnly = 3,
 
 	/// <summary>
-	/// The controller splits the query into words and keeps the items whose label or description matches each word,
-	/// in any order, as a prefix, at a word start, or as a substring.
+	/// The controller splits the query into words and keeps items whose label or description matches each word,
+	/// as a prefix, at a word start, or as a substring.
 	/// </summary>
 	/// <remarks>
 	/// The items stay in the order of the provider, as in the command palette of VS Code, and the recent items come
-	/// first in the order of use, under any query.
+	/// first in the order of use, under any query. The words of a query match in any order.
 	/// </remarks>
 	Words = 4,
 }

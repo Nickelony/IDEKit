@@ -7,10 +7,10 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The filter mode of the provider
-/// decides the filter and the order. A query keeps the items it matches and ranks them by kind, then score;
+/// The provider's
+/// filter mode decides the filter and the order. A query keeps the items it matches and ranks them by kind, then score;
 /// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#filtering-and-ranking">guide</see>
-/// lists the order of equal scores. An empty query keeps the order of the provider, except that a provider
+/// lists the order of equal scores. An empty query keeps the provider's order, except that a provider
 /// with a recent group lists its recent items first, in order of use, under that group. A group is listed by its order,
 /// and equal orders by the position of their first item.
 /// </para>
@@ -401,8 +401,8 @@ internal static class QuickPickRanker
 	}
 
 	// Keeps the best maxItemCount candidates of each group as they arrive. The list takes rows group by group and caps the total, so a
-	// candidate beyond its group's cap never reaches a row, and the best candidate of every group stays, which fixes the order of the
-	// groups. The memory is bounded by maxItemCount times the groups, whatever the number of items.
+	// candidate beyond its group's cap never reaches a row, and the best candidate of every group stays, which fixes the group order.
+	// The memory is bounded by maxItemCount times the groups, whatever the number of items.
 	private sealed class BestOfEachGroup(int capacity)
 	{
 		private readonly Dictionary<string, List<Candidate>> _heapsByGroupId = new(StringComparer.Ordinal);

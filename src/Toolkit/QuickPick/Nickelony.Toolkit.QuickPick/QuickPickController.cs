@@ -137,7 +137,7 @@ public sealed class QuickPickController : IDisposable
 	/// <param name="reportFault">
 	/// Receives each contained failure: a provider that threw or canceled
 	/// its own query, a store, or a <see cref="Changed"/> handler. It runs on the creating thread, also for a failure
-	/// that <see cref="Dispose"/> contains, and it must not throw. <see langword="null"/> drops the failures.
+	/// that <see cref="Dispose"/> contains, and must not throw. <see langword="null"/> drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="modes"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
