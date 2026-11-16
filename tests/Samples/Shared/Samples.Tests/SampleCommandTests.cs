@@ -674,6 +674,25 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task TheCommandsThatStopAServerOrTheBridge_AreUnavailableWhileNothingRuns()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				// No server and no bridge run in the test workbench, so each of these has nothing to do.
+				foreach (string id in new[] { SampleCommandIds.StopAgentBridge, SampleCommandIds.StopRoslynServer, SampleCommandIds.UseInProcessLua })
+					Assert.IsFalse(workbench.Commands.Runner.CanRun(id), id);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ARenameWithAnEmptyName_EndsUnavailable_AndAnUnknownCommandEndsNotFound()
 	{
 		using var directory = new TemporaryDirectory("sample-");

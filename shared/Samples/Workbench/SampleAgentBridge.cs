@@ -65,6 +65,9 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 	/// </remarks>
 	internal Func<string, string, CancellationToken, Task<bool>> ApproveAsync { get; set; } = (_, _, _) => Task.FromResult(false);
 
+	/// <summary>Whether the bridge serves its pipe now.</summary>
+	internal bool IsRunning => _server is not null;
+
 	/// <summary>
 	/// Whether an agent reaches a command through the bridge: every command of the catalog except the ones
 	/// it must not run.

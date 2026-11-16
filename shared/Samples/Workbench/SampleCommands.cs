@@ -1837,7 +1837,8 @@ internal sealed partial class SampleCommands : IDisposable
 				menu: "_Language",
 				run: () => _servers.UseLuaServerAsync(null),
 				runsAnywhere: true,
-				description: "Answers the Lua documents from the in-process providers instead of a Lua language server."
+				description: "Answers the Lua documents from the in-process providers instead of a Lua language server.",
+				availability: () => _servers.UsesLuaServer ? null : "The in-process providers answer the Lua files already"
 			),
 
 			Command(
@@ -1856,7 +1857,8 @@ internal sealed partial class SampleCommands : IDisposable
 				menu: "_Language",
 				run: () => _servers.UseRoslynServerAsync(null),
 				runsAnywhere: true,
-				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have the providers that need no server."
+				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have the providers that need no server.",
+				availability: () => _servers.UsesRoslynServer ? null : "No Roslyn language server runs"
 			),
 
 			Described(
@@ -1973,7 +1975,8 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Sto_p the agent bridge",
 				menu: "_Run",
 				run: _agentBridge.StopAsync,
-				runsAnywhere: true
+				runsAnywhere: true,
+				availability: () => _agentBridge.IsRunning ? null : "The agent bridge is not running"
 			),
 
 			Command(

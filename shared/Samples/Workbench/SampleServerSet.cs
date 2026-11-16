@@ -112,6 +112,12 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	internal IReadOnlyList<IWorkspaceSymbolProvider> WorkspaceSymbolProviders =>
 		[.. new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<IWorkspaceSymbolProvider>().Distinct()];
 
+	/// <summary>Whether a Lua language server answers the Lua files, so the in-process providers do not.</summary>
+	internal bool UsesLuaServer => _luaServer is not null;
+
+	/// <summary>Whether a Roslyn language server answers the C# files or the Visual Basic files.</summary>
+	internal bool UsesRoslynServer => _cSharpServer is not null || _visualBasicServer is not null;
+
 	/// <summary>Which features answer the Lua files, as the status line shows it.</summary>
 	internal string LuaFeaturesDescription => _luaServer is null ? "Lua: in-process providers" : "Lua: language server";
 
