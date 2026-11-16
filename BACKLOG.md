@@ -391,7 +391,7 @@ invoked at all. Each of these gets an invoke pattern that does what its click do
 and collapse pattern with the state of the node.
 
 Done when a client invokes a Problems, References or Hierarchy row and a sticky heading and the editor navigates to it,
-expands and collapses a Hierarchy row, and a test pins each pattern in both bindings.
+expands and collapses a Hierarchy row, and a test pins each pattern in the WPF and Avalonia bindings.
 
 ### WS-69 - Leave online-only files alone in a search of many files
 **Value 45 · S · platform · Nickelony.Toolkit.FileSearch**
