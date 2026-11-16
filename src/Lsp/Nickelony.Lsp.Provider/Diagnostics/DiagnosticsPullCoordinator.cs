@@ -161,6 +161,8 @@ internal sealed class DiagnosticsPullCoordinator
 		// A retry pulls only the sources that failed, so a source that answered is not asked again.
 		IReadOnlyList<string?> pending = _context.Client?.NegotiatedCapabilities.DiagnosticIdentifiers is { Count: > 0 } stated ? stated : [null];
 
+		RetainSources(document.DocumentUri, pending);
+
 		await _requests
 			.RunAsync(
 				document,
@@ -350,20 +352,64 @@ internal sealed class DiagnosticsPullCoordinator
 	private bool IsCurrentDocumentSnapshot(MirroredDocumentSnapshot document) =>
 		_context.Documents.GetDocumentSnapshot(document.DocumentUri) is { } current && current.Version == document.Version;
 
-	private DocumentPullState GetSources(DocumentUri documentUri) => _sources.GetOrAdd(documentUri, static _ => new DocumentPullState());
+	// A result id names a report of the session that issued it, so the state of an earlier session is never read: a server that numbers its
+	// ids from the start in every session would otherwise answer "unchanged" for a report it never made, and a source that the new session no
+	// longer registers would keep its last items in every merged report.
+	private DocumentPullState GetSources(DocumentUri documentUri)
+	{
+		long generation = _context.Client?.ConnectionGeneration ?? 0;
 
-	private string? GetResultId(DocumentUri documentUri, string? identifier) =>
-		_sources.TryGetValue(documentUri, out DocumentPullState? sources) ? sources.GetResultId(identifier) : null;
+		while (true)
+		{
+			DocumentPullState state = _sources.GetOrAdd(documentUri, _ => new DocumentPullState(generation));
+
+			if (state.ConnectionGeneration == generation)
+				return state;
+
+			var fresh = new DocumentPullState(generation);
+
+			if (_sources.TryUpdate(documentUri, fresh, state))
+				return fresh;
+		}
+	}
+
+	private string? GetResultId(DocumentUri documentUri, string? identifier)
+	{
+		if (!_sources.TryGetValue(documentUri, out DocumentPullState? sources))
+			return null;
+
+		return sources.ConnectionGeneration == (_context.Client?.ConnectionGeneration ?? 0) ? sources.GetResultId(identifier) : null;
+	}
+
+	/// <summary>Forgets the sources of a document that the server no longer registers.</summary>
+	/// <param name="documentUri">The document.</param>
+	/// <param name="identifiers">The identifiers of the sources the server registers now.</param>
+	private void RetainSources(DocumentUri documentUri, IReadOnlyList<string?> identifiers)
+	{
+		if (_sources.TryGetValue(documentUri, out DocumentPullState? sources))
+			sources.Retain(identifiers);
+	}
 
 	/// <summary>The result id and last full report of each diagnostic source of one document.</summary>
 	/// <remarks>
 	/// A source is keyed by its identifier, and the source that states none shares the empty identifier.
 	/// The sources keep the order in which they first reported, so the merged diagnostics list them in a stable order.
 	/// </remarks>
-	private sealed class DocumentPullState
+	private sealed class DocumentPullState(long connectionGeneration)
 	{
 		private readonly List<SourceState> _states = [];
 		private long _applied;
+
+		/// <summary>The connection generation whose session issued the result ids this state holds.</summary>
+		internal long ConnectionGeneration { get; } = connectionGeneration;
+
+		/// <summary>Drops the sources that are not in <paramref name="identifiers"/>.</summary>
+		/// <param name="identifiers">The identifiers of the sources that remain.</param>
+		internal void Retain(IReadOnlyList<string?> identifiers)
+		{
+			lock (Gate)
+				_states.RemoveAll(state => !identifiers.Any(identifier => Key(identifier) == state.Key));
+		}
 
 		/// <summary>The lock that makes the merge, the store and the commit of one report a single step.</summary>
 		internal object Gate { get; } = new();

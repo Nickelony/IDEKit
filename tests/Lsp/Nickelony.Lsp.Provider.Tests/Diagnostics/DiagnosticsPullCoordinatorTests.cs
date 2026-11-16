@@ -296,6 +296,62 @@ public sealed class DiagnosticsPullCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task Trigger_AfterTheConnectionWasReplaced_SendsNoResultIdOfTheEarlierSession()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));
+
+		JsonElement sameSession = await fixture.PullAsync(expectedRequestCount: 1);
+		Assert.AreEqual("r1", sameSession.GetProperty("previousResultId").GetString());
+
+		fixture.Client.ConnectionGeneration++;
+
+		JsonElement newSession = await fixture.PullAsync(expectedRequestCount: 2);
+		Assert.IsFalse(newSession.TryGetProperty("previousResultId", out _), "A result id belongs to the session that issued it.");
+	}
+
+	[TestMethod]
+	public void ApplyReportCore_AfterTheConnectionWasReplaced_DropsTheItemsOfTheEarlierSession()
+	{
+		var stored = new List<PublishDiagnosticsParams>();
+		using var fixture = new TestHost(stored: stored.Add);
+
+		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("a", Diagnostic("from document")), "document");
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
+
+		Assert.HasCount(2, stored[^1].Diagnostics!);
+
+		fixture.Client.ConnectionGeneration++;
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("c", Diagnostic("new document")), "document");
+
+		Assert.AreSequenceEqual(["new document"], [.. stored[^1].Diagnostics!.Select(static item => item.Message)]);
+	}
+
+	[TestMethod]
+	public async Task Trigger_WhenTheServerNoLongerRegistersASource_DropsItsItemsFromTheMergedReport()
+	{
+		var stored = new List<PublishDiagnosticsParams>();
+		using var fixture = new TestHost(stored: stored.Add);
+
+		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("a", Diagnostic("from document")), "document");
+		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
+
+		fixture.Client.DiagnosticIdentifiers = ["document"];
+		fixture.Client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(FullReport("a2", Diagnostic("document again")));
+
+		fixture.Coordinator.Trigger(fixture.Document);
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
+		await fixture.Context.WaitForBackgroundTasksAsync();
+
+		Assert.AreSequenceEqual(["document again"], [.. stored[^1].Diagnostics!.Select(static item => item.Message)]);
+	}
+
+	[TestMethod]
 	public async Task Trigger_WithASourceThatStatesNoIdentifier_SendsNoIdentifier()
 	{
 		using var fixture = new TestHost();
