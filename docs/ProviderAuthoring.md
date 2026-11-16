@@ -9,7 +9,7 @@ server. The host hands the profile to the sealed `LanguageServerFeatureProvider`
 feature; the LuaLS-backed `Nickelony.Lsp.Lua` is the verified reference implementation.
 
 When several languages share one server binary, one factory serves them all and a language selector carries what
-differs: `Nickelony.Lsp.Roslyn` serves C# and Visual Basic this way - see [Sharing a
+differs: `Nickelony.Lsp.Roslyn` serves C# and Visual Basic this way: see [Sharing a
 server across languages](#sharing-a-server-across-languages).
 
 ## Package shape
@@ -70,7 +70,7 @@ framework and owns these parts:
   (`LuaLanguageServerOptions`). The Roslyn package adds the language selector (`RoslynLanguage`) to its factory
   and option type.
 - The framework tracks documents and caches the diagnostics and semantic-token payloads of the server itself,
-  so a language package takes no tracker and declares no state type.
+  so a language package needs no tracker and declares no state type.
 - Every other member of the provider is internal or private. The collaborators and the request pipeline serve
   the framework's own tests and the rest is implementation, so a language package never reaches them: an
   `InternalsVisibleTo` grant names only a test assembly ([architecture
