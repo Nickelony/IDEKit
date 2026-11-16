@@ -9,6 +9,8 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 
 	public event EventHandler<ApplyRequestedEventArgs>? ApplyRequested;
 
+	public event EventHandler? Edited;
+
 	public string ViewId => viewId;
 
 	public DocumentKey? DocumentKey => _synchronized?.DocumentKey;
@@ -29,7 +31,11 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 	/// </summary>
 	public string? DocumentPath => _synchronized?.DocumentUri.LocalPath;
 
-	public void Type(string text) => Text = text;
+	public void Type(string text)
+	{
+		Text = text;
+		Edited?.Invoke(this, EventArgs.Empty);
+	}
 
 	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
 		new(new DocumentViewDeleteLeaseResult(RefusesLease ? DocumentViewDeleteLeaseOutcome.Failed : DocumentViewDeleteLeaseOutcome.Entered));

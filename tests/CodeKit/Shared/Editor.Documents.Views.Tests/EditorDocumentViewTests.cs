@@ -66,6 +66,34 @@ public sealed class EditorDocumentViewTests
 	}
 
 	[TestMethod]
+	public async Task TypingInTheEditor_OfAViewWithTheDefaultPublishDelay_RaisesEditedButAdoptingASnapshotDoesNot()
+	{
+		await RunAsync(() =>
+		{
+			var editor = new TextEditor();
+			var view = new EditorDocumentView("view", editor);
+
+			int edits = 0;
+
+			view.Edited += (_, _) => edits++;
+
+			DocumentSnapshot opened = Snapshot("print(1)");
+			view.OpenAsync(opened).GetAwaiter().GetResult();
+
+			view.RefreshAsync(Snapshot("print(2)", 1, opened.DocumentKey)).GetAwaiter().GetResult();
+
+			Assert.AreEqual("print(2)", editor.Text);
+			Assert.AreEqual(0, edits);
+
+			editor.Text = "print(3)";
+
+			Assert.AreEqual(1, edits);
+
+			return Task.CompletedTask;
+		});
+	}
+
+	[TestMethod]
 	public async Task Refresh_ReplacesOnlyTheChangedText_SoTheCaretStays()
 	{
 		await RunAsync(() =>

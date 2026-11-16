@@ -144,14 +144,17 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		if (e.Kind == AttachedDocumentChangeKind.Opened && !snapshot.IsDirty)
 			return;
 
-		bool waits = e.Kind is AttachedDocumentChangeKind.Opened or AttachedDocumentChangeKind.ContentChanged or AttachedDocumentChangeKind.Renamed;
+		// An edit that a view holds back leaves the store clean until the views publish, which the write does first.
+		bool waits =
+			e.Kind == AttachedDocumentChangeKind.Edited
+			|| (e.Kind is AttachedDocumentChangeKind.Opened or AttachedDocumentChangeKind.ContentChanged or AttachedDocumentChangeKind.Renamed && snapshot.IsDirty);
 
-		// A close takes no text away from the document, so it deletes only the draft this run wrote: any other draft is the only copy of the typing
-		// of an earlier run, which the host may still want to show next to the file.
+		// A close or an edit that left the text as it was takes no text away from the document, so it deletes only the draft this run wrote: any other
+		// draft is the only copy of the typing of an earlier run, which the host may still want to show next to the file.
 		Arm(
 			snapshot.DocumentUri,
-			waits && snapshot.IsDirty ? _writeDelay : TimeSpan.Zero,
-			e.Kind == AttachedDocumentChangeKind.Closed ? DraftDeletion.OnlyWritten : DraftDeletion.Always
+			waits ? _writeDelay : TimeSpan.Zero,
+			e.Kind is AttachedDocumentChangeKind.Closed or AttachedDocumentChangeKind.Edited ? DraftDeletion.OnlyWritten : DraftDeletion.Always
 		);
 	}
 

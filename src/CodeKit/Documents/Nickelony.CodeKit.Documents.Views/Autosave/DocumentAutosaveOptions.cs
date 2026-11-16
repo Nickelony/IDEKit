@@ -19,6 +19,11 @@ public sealed record DocumentAutosaveOptions
 	/// to save only on a loss of the focus and when asked.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
+	/// <remarks>
+	/// The delay counts from the last change of the document in the store or the last edit that a view holds
+	/// back and announces with <see cref="IDocumentPublishingView.Edited"/>. A view that holds edits back and raises
+	/// neither starts no countdown for its typing, so it is saved on a loss of the focus and when asked.
+	/// </remarks>
 	public TimeSpan? IdleDelay
 	{
 		get => _idleDelay;

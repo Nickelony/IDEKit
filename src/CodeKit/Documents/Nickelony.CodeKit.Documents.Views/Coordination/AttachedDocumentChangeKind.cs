@@ -26,4 +26,11 @@ public enum AttachedDocumentChangeKind
 	/// A save-as raises <see cref="Renamed"/> and no save, so a server learns of its file as a rename.
 	/// </remarks>
 	Saved,
+
+	/// <summary>The user changed the text of a view that holds its edits back.</summary>
+	/// <remarks>
+	/// The snapshot is the one the store holds, which does not carry the edit yet, and it is clean when the view holds
+	/// the only copy of the typing. A collaborator that judges the document after the views published arms on it.
+	/// </remarks>
+	Edited,
 }

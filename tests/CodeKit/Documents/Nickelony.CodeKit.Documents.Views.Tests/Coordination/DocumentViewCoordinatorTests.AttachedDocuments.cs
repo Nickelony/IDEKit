@@ -262,6 +262,50 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task AttachedDocumentChanged_AnEditOfAPublishingView_RaisesEditedWithTheSnapshotOfTheStore()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var view = new FakePublishingView("editor");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		List<string> changes = RecordChanges(fixture.Coordinator);
+
+		view.Type("typed, not yet published");
+		view.Type("typed, not yet published, more");
+
+		Assert.AreSequenceEqual(["Edited document.txt", "Edited document.txt"], changes);
+		Assert.AreEqual("initial", fixture.Coordinator.AttachedDocuments.Single().Content);
+	}
+
+	[TestMethod]
+	public async Task AttachedDocumentChanged_AnEditOfADetachedOrStoppedView_RaisesNothing()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var view = new FakePublishingView("editor");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		List<string> changes = RecordChanges(fixture.Coordinator);
+
+		fixture.Coordinator.DetachView(view);
+		changes.Clear();
+
+		view.Type("typed after the detach");
+
+		Assert.IsEmpty(changes);
+
+		var second = new FakePublishingView("second");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, second);
+
+		await fixture.Coordinator.StopAsync();
+		changes.Clear();
+
+		second.Type("typed after the stop");
+
+		Assert.IsEmpty(changes);
+	}
+
+	[TestMethod]
 	public async Task AttachedDocumentChanged_AChangeAHandlerCauses_IsRaisedAfterTheHandlerReturns()
 	{
 		await using var fixture = new CoordinatorTestHost();

@@ -29,6 +29,69 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
+	public void Edited_IsRaisedAfterEachChangeOfAViewThatHoldsItsTextBack_EvenWhenTheChangeUndoesTheEdit()
+	{
+		var view = new TestTextView();
+		view.Open(Snapshot("print(1)"));
+
+		int edits = 0;
+
+		view.Edited += (_, _) => edits++;
+
+		view.Type("print(2)");
+		view.Type("print(3)");
+
+		Assert.AreEqual(2, edits);
+
+		view.Type("print(1)");
+
+		Assert.AreEqual(3, edits);
+		Assert.IsFalse(view.HasPendingEdits);
+	}
+
+	[TestMethod]
+	public void Edited_IsRaisedByAViewWithAPublishDelay_AndNotByAViewThatPublishesEachChange()
+	{
+		var debounced = new TestTextView(publishDelay: TimeSpan.FromSeconds(1));
+		var immediate = new TestTextView(publishDelay: TimeSpan.Zero);
+
+		debounced.Open(Snapshot("print(1)"));
+		immediate.Open(Snapshot("print(1)"));
+
+		int debouncedEdits = 0;
+		int immediateEdits = 0;
+
+		debounced.Edited += (_, _) => debouncedEdits++;
+		immediate.Edited += (_, _) => immediateEdits++;
+
+		debounced.Type("print(2)");
+		immediate.Type("print(2)");
+
+		Assert.AreEqual(1, debouncedEdits);
+		Assert.AreEqual(0, immediateEdits);
+	}
+
+	[TestMethod]
+	public void Edited_IsNotRaisedWhenTheViewAdoptsASnapshotOrAfterADisposal()
+	{
+		var view = new TestTextView();
+		DocumentSnapshot opened = Snapshot("print(1)");
+
+		int edits = 0;
+
+		view.Edited += (_, _) => edits++;
+		view.Open(opened);
+		view.Refresh(Snapshot("print(2)", version: 1, key: opened.DocumentKey));
+
+		Assert.AreEqual(0, edits);
+
+		view.Dispose();
+		view.Type("print(3)");
+
+		Assert.AreEqual(0, edits);
+	}
+
+	[TestMethod]
 	public void PublishPendingEdits_OfADetachedViewOrOneWithoutPendingEdits_RaisesNothing()
 	{
 		var view = new TestTextView();

@@ -132,6 +132,16 @@ internal sealed class AttachedDocumentTracker
 		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentUri: null));
 	}
 
+	/// <summary>Queues the notice that a view of an attached document holds edits it has not published.</summary>
+	/// <param name="documentKey">The key of the document the view is attached to.</param>
+	internal void NoteEdited(DocumentKey documentKey)
+	{
+		AssertLockHeld();
+
+		if (_documents.TryGetValue(documentKey, out AttachedDocumentEntry? document))
+			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Edited, document.Snapshot, oldDocumentUri: null));
+	}
+
 	/// <summary>Queues the close of every attached document and forgets them all.</summary>
 	internal void CloseAll()
 	{

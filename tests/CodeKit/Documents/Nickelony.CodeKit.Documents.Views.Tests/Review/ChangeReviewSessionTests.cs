@@ -1219,6 +1219,13 @@ public sealed class ChangeReviewSessionTests
 	private sealed class BlockingView(string viewId) : FakeDocumentView(viewId), IDocumentPublishingView
 	{
 		public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		public event EventHandler? Edited
+		{
+			add { }
+			remove { }
+		}
+
 		public async ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default) => await Release.Task;
 	}
 

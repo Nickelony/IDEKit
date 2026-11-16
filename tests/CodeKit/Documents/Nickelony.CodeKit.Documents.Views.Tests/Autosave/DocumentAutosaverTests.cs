@@ -206,6 +206,34 @@ public sealed class DocumentAutosaverTests
 	}
 
 	[TestMethod]
+	public async Task AnEditThatAViewHoldsBack_ArmsTheIdleSave_AndTheSaveWritesIt()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		var clock = new FakeUiDispatcher();
+		using var autosaver = new DocumentAutosaver(host.Coordinator, clock, new DocumentAutosaveOptions { IdleDelay = TimeSpan.FromSeconds(3) });
+
+		var announced = new TaskCompletionSource<DocumentAutosaveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		autosaver.Autosaved += (object? _, AutosavedEventArgs e) => announced.TrySetResult(e.Result);
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: null, view, cancellationToken: TestContext.CancellationToken);
+
+		// The view publishes nothing until it is asked, so no event of the store announces the typing.
+		view.Type("typed, not yet published");
+
+		Assert.AreEqual(1, clock.PendingCount);
+		Assert.AreEqual(TimeSpan.FromSeconds(3), clock.RequestedDelays[^1]);
+		Assert.AreEqual("initial", File.ReadAllText(host.DocumentPath));
+
+		clock.RunPending();
+		await announced.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+
+		Assert.AreEqual("typed, not yet published", File.ReadAllText(host.DocumentPath));
+	}
+
+	[TestMethod]
 	public void Options_AnIdleDelayThatIsNotPositive_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DocumentAutosaveOptions { IdleDelay = TimeSpan.Zero });

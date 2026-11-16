@@ -214,6 +214,74 @@ public sealed class DocumentDraftSynchronizerTests
 	}
 
 	[TestMethod]
+	public async Task AnEditThatAViewHoldsBack_ArmsTheDraftWrite_AndTakingTheEditBackDeletesThatDraft()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: null, view, cancellationToken: TestContext.CancellationToken);
+
+		// The view publishes nothing until it is asked, so no event of the store announces the typing.
+		view.Type("typed, not yet published");
+
+		Assert.AreEqual(1, clock.PendingCount);
+		Assert.AreEqual(TimeSpan.FromSeconds(1), clock.RequestedDelays[^1]);
+
+		clock.RunPending();
+
+		await TestPolling.UntilAsync(() => Directory.EnumerateFiles(temp.Path, "*.draft.json").Any(), TestPolling.DefaultTimeout);
+
+		Assert.AreEqual("typed, not yet published", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+
+		view.Type("initial");
+
+		clock.RunPending();
+
+		await TestPolling.UntilAsync(() => !Directory.EnumerateFiles(temp.Path, "*.draft.json").Any(), TestPolling.DefaultTimeout);
+	}
+
+	[TestMethod]
+	public async Task AnEditThatAViewHoldsBackAndTakesBack_LeavesTheDraftOfAnEarlierRun()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryDirectory();
+
+		var drafts = new DocumentDraftStore(temp.Path);
+
+		// The earlier run typed into the file and ended without a save.
+		DocumentSnapshot earlier = (await host.Coordinator.OpenAsync(host.DocumentPath, cancellationToken: TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot typed = await TypeAsync(host, earlier, "typed in the earlier run");
+
+		await drafts.WriteAsync(typed, TestContext.CancellationToken);
+
+		await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(typed.Identity), TestContext.CancellationToken);
+
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: null, view, cancellationToken: TestContext.CancellationToken);
+
+		view.Type("typed now");
+		view.Type("initial");
+
+		clock.RunPending();
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+
+		Assert.AreEqual("typed in the earlier run", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+	}
+
+	[TestMethod]
 	public async Task Flush_WritesTheTextThatAViewHoldsBack()
 	{
 		await using var host = new CoordinatorTestHost();

@@ -14,6 +14,8 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 
 	public event EventHandler<ApplyRequestedEventArgs>? ApplyRequested;
 
+	public event EventHandler? Edited;
+
 	public string ViewId => viewId;
 
 	public DocumentKey? DocumentKey => _synchronized?.DocumentKey;
@@ -29,7 +31,11 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 	// Runs when the coordinator asks the view to publish, before the view raises its edits.
 	public Action? OnPublish { get; set; }
 
-	public void Type(string text) => Text = text;
+	public void Type(string text)
+	{
+		Text = text;
+		Edited?.Invoke(this, EventArgs.Empty);
+	}
 
 	public ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default)
 	{

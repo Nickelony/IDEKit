@@ -84,6 +84,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <inheritdoc/>
 	public event EventHandler<ApplyRequestedEventArgs>? ApplyRequested;
 
+	/// <inheritdoc/>
+	public event EventHandler? Edited;
+
 	/// <summary>
 	/// Raised after <see cref="IsDirty"/> changed, so a tab can show whether the document has unsaved changes.
 	/// </summary>
@@ -486,7 +489,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// for it.
 	/// </summary>
 	/// <remarks>
-	/// A call after disposal is ignored, because an editor can raise a change while it is torn down.
+	/// A view that holds its text back raises <see cref="Edited"/> after each change. A call after disposal is ignored,
+	/// because an editor can raise a change while it is torn down.
 	/// </remarks>
 	protected void HandleTextChanged()
 	{
@@ -496,9 +500,16 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		RaiseDirtyChanged();
 
 		if (_publishesOnEachChange)
+		{
 			PublishPending();
-		else if (_publishDebouncer is not null && HasPendingEdits)
-			_publishDebouncer.Arm(PublishPending);
+		}
+		else
+		{
+			if (_publishDebouncer is not null && HasPendingEdits)
+				_publishDebouncer.Arm(PublishPending);
+
+			Edited?.Invoke(this, EventArgs.Empty);
+		}
 	}
 
 	private static DocumentOperationFailure Failure(string code, Exception exception) => new(code, exception.Message, exception);

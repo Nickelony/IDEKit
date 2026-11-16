@@ -347,6 +347,11 @@ Before an operation that must see the text the user sees, such as a save or a re
 `PublishPendingEditsAsync`, and `WorkspaceEditApplier` calls it before a [language-server edit](#language-server-edits):
 each such view raises `ApplyRequested` with its text, and the call completes once the store applied it.
 
+A view that holds text back also raises `Edited` after each change of its text, and the coordinator reports it as
+`AttachedDocumentChangeKind.Edited`, because no publication or change of the store announces the typing. That is what
+arms the idle autosave and the draft write for such a view: `DocumentTextViewBase`, and so `EditorDocumentView` with
+its default publish delay, raise it, and a view that holds edits back without raising it starts neither timer.
+
 ```csharp
 DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(DocumentUri.FromLocalPath(path));
 
@@ -1031,6 +1036,7 @@ coordinator's `AttachedDocumentChanged` event therefore reports documents, not v
 | `Renamed` | A rename, a save-as or a directory rename gives the document another URI; `OldDocumentUri` names the old one, and the snapshot carries the current text, which can be new. |
 | `Saved` | A commit, or a conflict resolution in favor of the editor text, writes the text of the document to its file; a commit of a document without unsaved changes writes nothing and raises none, and a save-as raises `Renamed` and no `Saved`. |
 | `Closed` | The last view of the document detaches, or a delete or a stop closes it. |
+| `Edited` | The user changes the text of a view that holds its edits back, as `IDocumentPublishingView.Edited` reports; the snapshot is the store's, which does not carry the edit yet. |
 
 The coordinator raises each change on its dispatcher, in the order the operations made them, and
 `AttachedDocuments` holds the newest snapshot of each document that has a view. When the dispatcher serializes its
@@ -1088,7 +1094,8 @@ foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
 Two collaborators in the `Nickelony.CodeKit.Documents.Views.Autosave` and
 `Nickelony.CodeKit.Documents.Views.Drafts` namespaces protect typing a host has not saved. They are independent:
 autosave writes the files, and a draft keeps the text apart from the file, so a host that never autosaves still loses
-nothing to a crash.
+nothing to a crash. Both arm on the edits of a view that holds its text back through its `Edited` event, which
+[publishing held-back edits](#publishing-held-back-edits) describes.
 
 `DocumentAutosaver` saves every document with a file and unsaved changes, as a user's save does: the views publish
 first, then the document commits against the stamp it was read at.

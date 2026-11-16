@@ -53,6 +53,12 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 			return _tokens.GetValueOrDefault(member);
 	}
 
+	public event EventHandler? Edited
+	{
+		add { }
+		remove { }
+	}
+
 	public event EventHandler<ApplyRequestedEventArgs>? ApplyRequested
 	{
 		add

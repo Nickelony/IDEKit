@@ -78,7 +78,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			lifetimeToken: lifetime.Token
 		);
 
-		_views = new ViewTracker(owner: this, syncRoot: stateLock, stopGate, options: _store.Options, onApplyRequested: HandleApplyRequested);
+		_views = new ViewTracker(owner: this, syncRoot: stateLock, stopGate, options: _store.Options, onApplyRequested: HandleApplyRequested, onViewEdited: HandleViewEdited);
 
 		var deleteLeases = new DeleteLeaseCoordinator(_views, dispatch);
 		var synchronizer = new ViewSynchronizer(_views, dispatch, _store);
@@ -393,6 +393,31 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// the same stop completion, and calling it from inside an active operation throws as <see cref="StopAsync"/> does.
 	/// </remarks>
 	public ValueTask DisposeAsync() => new(StopAsync());
+
+	// A view that holds its edits back tells the collaborators of the coordinator through the change event, because the store has not seen the edits.
+	private void HandleViewEdited(object? sender, EventArgs eventArgs)
+	{
+		// Without a subscriber a notice would only wait in the queue, so a coordinator that nobody follows spends nothing on a keystroke.
+		if (AttachedDocumentChanged is null || sender is not IDocumentView view)
+			return;
+
+		_views.NoteEdited(view);
+
+		// The raise belongs to the thread of the view, so it does not wait for the handlers.
+		_ = RaiseEditedAsync();
+	}
+
+	private async Task RaiseEditedAsync()
+	{
+		try
+		{
+			await _attachedChanges.RaisePendingAsync().ConfigureAwait(false);
+		}
+		catch (Exception)
+		{
+			// A dispatcher that refuses the raise is stopping, and a keystroke has no result to carry the fault.
+		}
+	}
 
 	// The tracker needs the handler of every registered view before the publication runner exists, because the runner needs the tracker.
 	private void HandleApplyRequested(object? sender, ApplyRequestedEventArgs eventArgs) => _publication.HandleApplyRequested(sender, eventArgs);

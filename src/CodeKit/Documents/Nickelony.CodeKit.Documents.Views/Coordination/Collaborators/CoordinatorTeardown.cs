@@ -145,7 +145,7 @@ internal sealed class CoordinatorTeardown
 	{
 		try
 		{
-			view.ApplyRequested -= registration.Forwarder.Handler;
+			registration.Forwarder.Unsubscribe(view);
 		}
 		catch (Exception)
 		{

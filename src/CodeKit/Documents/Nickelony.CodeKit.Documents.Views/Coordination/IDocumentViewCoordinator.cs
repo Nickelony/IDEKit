@@ -42,8 +42,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	IDocumentReader Documents { get; }
 
 	/// <summary>
-	/// Raised when a document gains its first attached view, changes its text or its id, is saved, or loses its last
-	/// attached view.
+	/// Raised when a document gains its first attached view, changes its text or its id, is saved, is edited in a view
+	/// that holds its edits back, or loses its last attached view.
 	/// </summary>
 	/// <remarks>
 	/// The coordinator raises the changes on its dispatcher, one at a time

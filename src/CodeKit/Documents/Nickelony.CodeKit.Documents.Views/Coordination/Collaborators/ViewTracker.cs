@@ -28,6 +28,7 @@ internal sealed class ViewTracker
 	private readonly StopGate<Task> _stopGate;
 
 	private readonly EventHandler<ApplyRequestedEventArgs> _onApplyRequested;
+	private readonly EventHandler? _onViewEdited;
 
 	private readonly Dictionary<IDocumentView, ViewEntry> _registrations = new(ReferenceEqualityComparer.Instance);
 	private readonly Dictionary<IDocumentView, TaskCompletionSource> _attaching = new(ReferenceEqualityComparer.Instance);
@@ -44,18 +45,24 @@ internal sealed class ViewTracker
 	/// The document store options whose identity policy decides whether two document URIs name one document.
 	/// </param>
 	/// <param name="onApplyRequested">The handler that receives the apply requests of every registered view.</param>
+	/// <param name="onViewEdited">
+	/// The handler that receives the edit notices of every registered publishing view,
+	/// or <see langword="null"/> for none.
+	/// </param>
 	internal ViewTracker(
 		object owner,
 		object syncRoot,
 		StopGate<Task> stopGate,
 		DocumentStoreOptions options,
-		EventHandler<ApplyRequestedEventArgs> onApplyRequested
+		EventHandler<ApplyRequestedEventArgs> onApplyRequested,
+		EventHandler? onViewEdited = null
 	)
 	{
 		_owner = owner;
 		_syncRoot = syncRoot;
 		_stopGate = stopGate;
 		_onApplyRequested = onApplyRequested;
+		_onViewEdited = onViewEdited;
 		_viewsByDocument = new Dictionary<DocumentUri, List<IDocumentView>>(options.DocumentIdentity.Comparer);
 		_attachedDocuments = new AttachedDocumentTracker(syncRoot);
 	}
@@ -211,7 +218,7 @@ internal sealed class ViewTracker
 				documentKey: snapshot.DocumentKey,
 				version: snapshot.Version,
 				persistedVersion: snapshot.PersistedVersion,
-				forwarder: new ApplyRequestedForwarder(_onApplyRequested)
+				forwarder: new ViewEventForwarder(_onApplyRequested, _onViewEdited)
 			);
 
 			_registrations.Add(view, registration);
@@ -627,6 +634,20 @@ internal sealed class ViewTracker
 
 		lock (_syncRoot)
 			_attachedDocuments.ObserveWrite(snapshot, forcedWrite);
+	}
+
+	/// <summary>Queues the notice that a registered view holds edits it has not published.</summary>
+	/// <param name="view">The view that raised its edit event.</param>
+	/// <remarks>
+	/// A view that is not registered, such as one that detached after it raised the event, queues nothing.
+	/// </remarks>
+	internal void NoteEdited(IDocumentView view)
+	{
+		lock (_syncRoot)
+		{
+			if (_registrations.TryGetValue(view, out ViewEntry? registration))
+				_attachedDocuments.NoteEdited(registration.DocumentKey);
+		}
 	}
 
 	/// <summary>Determines whether a change waits to be raised.</summary>

@@ -519,7 +519,7 @@ internal sealed class ViewAttacher
 		// is dropped; the same raise would have been ignored while the view was detached, so the contract holds.
 		try
 		{
-			view.ApplyRequested += registration.Forwarder.Handler;
+			registration.Forwarder.Subscribe(view);
 		}
 		catch
 		{
@@ -543,7 +543,7 @@ internal sealed class ViewAttacher
 		{
 			try
 			{
-				view.ApplyRequested -= registration.Forwarder.Handler;
+				registration.Forwarder.Unsubscribe(view);
 			}
 			catch (Exception)
 			{
@@ -676,7 +676,7 @@ internal sealed class ViewAttacher
 
 		try
 		{
-			view.ApplyRequested -= registration.Forwarder.Handler;
+			registration.Forwarder.Unsubscribe(view);
 		}
 		catch (Exception)
 		{

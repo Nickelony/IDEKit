@@ -12,6 +12,17 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// </remarks>
 public interface IDocumentPublishingView : IDocumentView
 {
+	/// <summary>Raised after the user changed the text of a view that holds its edits back.</summary>
+	/// <remarks>
+	/// The coordinator reports it as <see cref="Coordination.AttachedDocumentChangeKind.Edited"/>,
+	/// because neither a publication nor a change of the store announces the edit, so the idle autosave
+	/// and the draft write of a host arm on it. Raise it with the view instance as the sender and on the thread
+	/// of the view, also when the change returned the text to the last snapshot. A view that publishes each change
+	/// raises <see cref="IDocumentView.ApplyRequested"/> instead, and the text of a snapshot that the view adopts
+	/// is no edit.
+	/// </remarks>
+	event EventHandler? Edited;
+
 	/// <summary>
 	/// Raises <see cref="IDocumentView.ApplyRequested"/> now with the pending edits, or does nothing when the view
 	/// holds none.
