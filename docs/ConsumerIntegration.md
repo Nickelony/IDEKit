@@ -97,7 +97,8 @@ provider.DiagnosticsUpdated += (_, eventArgs) =>
 
 An editor that shows one document creates its controller with the binding's `DiagnosticsControllerFactory.Create`
 instead, which underlines that document's diagnostics, takes only its updates on the editor's dispatcher, and shows
-the current diagnostics first (see the [language-features guide](EditorLanguageFeaturesDecorationsGuide.md#diagnostics)).
+the current diagnostics first (see the [language-features decorations
+guide](EditorLanguageFeaturesDecorationsGuide.md#diagnostics)).
 
 `CapabilitiesChanged` means that the host must reread `IsAvailable` and `Capabilities`; the event carries no
 payload. A start, a restart, a lost connection and a dynamic registration of the server raise it.

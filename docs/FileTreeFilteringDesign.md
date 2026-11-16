@@ -269,5 +269,5 @@ where the filter still shows them.
 | `FileQuickPickOptions.EntryFilter` | `Nickelony.Toolkit.QuickPick.Files` |
 | The decoration state, the badge part and the matched run of a row | `Nickelony.Toolkit.TreeList.Wpf` and `Nickelony.Toolkit.TreeList.Avalonia`, from one shared source |
 
-The [tree list guide](TreeListGuide.md#files) owns the calls, and the [quick pick guide](QuickPickPaletteGuide.md#files)
-owns the file list.
+The [tree list guide](TreeListGuide.md#files) owns the calls, and the [quick pick palette
+guide](QuickPickPaletteGuide.md#files) owns the file list.

@@ -178,7 +178,8 @@ The Roslyn language server offers every code action with `data` and without an `
 when the client sends `codeAction/resolve`. The provider advertises the resolve support, keeps such an action, and
 sends the resolve request only for the action the user chooses. A quick fix such as the missing `using` of a
 `List<int>` therefore reaches the host as an action without an edit; the host's controller resolves it before it
-applies the edit (see the [editor language-features guide](EditorLanguageFeaturesActionsGuide.md#code-actions)).
+applies the edit (see the [language-features actions
+guide](EditorLanguageFeaturesActionsGuide.md#code-actions)).
 
 The server also offers actions whose command is `roslyn.client.nestedCodeAction` or `roslyn.client.fixAllCodeAction`.
 Those commands are not in the server's `executeCommandProvider`: their arguments carry nested actions and fix-all
@@ -330,7 +331,7 @@ and answers the request with an empty list.
 The server reports the loading of the projects as work-done progress. A host that sets
 `LanguageServerFeatureProviderHooks.Progress` receives the reports. The provider reads the reports itself as well, so the
 client advertises `window.workDoneProgress` without the hook, and a workspace search waits while the projects load, as the
-[quick pick guide](QuickPickSymbolsGuide.md#symbols-of-the-workspace) says.
+[quick pick symbols guide](QuickPickSymbolsGuide.md#symbols-of-the-workspace) says.
 
 ## Languages
 

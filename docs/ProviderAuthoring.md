@@ -90,7 +90,7 @@ step with it:
 - `Directory.Build.targets` guards the package by its name, which ends in neither `.Wpf` nor `.Avalonia`. The
   build therefore refuses a UI-framework reference in it, with no list to edit.
 - The dependency diagram of the root `README.md` gets a line for the package, and the import map of the
-  [consumer integration guide](ConsumerIntegrationImportMap.md#packages-and-imports-by-feature) gets a row.
+  [package import map](ConsumerIntegrationImportMap.md#packages-and-imports-by-feature) gets a row.
 - `ProjectReferenceGuardTests` lists what a language package may reference, so a reference outside that list
   is a decision made there. The package needs no row of its own.
 - `FolderCycleGuardTests` lists a package whose source sits at the package root, as the Lua package's does.

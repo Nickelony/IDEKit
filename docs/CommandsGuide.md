@@ -575,11 +575,12 @@ the same type, and attachments with the same name and media type, but not the sa
 - `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.KeyBindings` reference each other in neither direction, and a
   repository guard keeps it, as the [architecture guide](ArchitectureGuide.md#families) lists. Agents and scripts have
   no keyboard, and a host may run commands of its own. The
-  [key bindings guide](KeyBindingsHostingGuide.md#connecting-to-the-commands) shows the one line that connects them.
+  [hosting key bindings guide](KeyBindingsHostingGuide.md#connecting-to-the-commands) shows the one line that
+  connects them.
 - The package ships no agent bridge, no script runner and no undo history. The dispatcher and the undo factory
   of `CommandRunnerOptions` are the seams where the host supplies the thread and the history.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
-  [quick pick guide](QuickPickPaletteGuide.md#the-command-palette) describes it.
+  [quick pick palette guide](QuickPickPaletteGuide.md#the-command-palette) describes it.
 - `CommandCatalog` is immutable. A host whose commands change while it runs uses
   [`MutableCommandCatalog`](CommandsSurfacesGuide.md#commands-that-come-and-go), or implements
   `ICommandCatalog` and synchronizes it itself, because the runner reads the catalog on the thread of its
