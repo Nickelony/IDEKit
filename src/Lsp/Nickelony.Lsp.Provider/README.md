@@ -88,11 +88,12 @@ profile end to end.
   `StdioLanguageServerTransport`. Override one setting and keep the package's arguments:
   `profile with { Launch = profile.Launch with { EnvironmentVariables = variables } }`.
 - **Events are raised on the thread that reports the change.** A pull-diagnostics report raises the same event
-  from the pull task. Push-diagnostics delivery is serialized per client: the mapping and every
+  from the pull task, so handlers must tolerate either path. Push-diagnostics delivery is serialized per client: the mapping and every
   `DiagnosticsUpdated` handler finish before the next payload is dispatched, so handlers must be cheap and
   must not block.
 - **A burst of edits refreshes semantic tokens and diagnostics once.** The provider waits
-  `RefreshDebounceDelay` after the last change of a document, then requests both.
+  `RefreshDebounceDelay` after the last change of a document, then requests both. An open refreshes at once, and a
+  zero delay requests at every change.
 - **A server's own messages reach the host through `LanguageServerFeatureProviderHooks`.** An unset hook keeps
   the client's default.
 - **Consecutive request timeouts restart the connection, which discards the server's warm-up work.** Raise
