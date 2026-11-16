@@ -45,9 +45,10 @@ Each part is a lookless control, so a host places it in a layout of its own and 
 
 A part changes its `Color` while the user drags it or presses a key on it, and raises `ColorChanged`. The square and
 the slider take the focus with a press. A press or a drag on the square sets the saturation from the horizontal
-position and the value from the vertical one, and keeps the hue. On the slider, a press or a drag sets the channel from
-the horizontal position. With the focus, the arrow keys move a value by 1 percent, 10 percent with Shift, Home and End
-move to an end, and the page keys move by a tenth.
+position and the value from the vertical one, and keeps the hue.
+
+On the slider, a press or a drag sets the channel from the horizontal position. With the focus, the arrow keys move a
+value by 1 percent, 10 percent with Shift, Home and End move to an end, and the page keys move by a tenth.
 
 The default template of `ColorPicker` composes the square, a hue and an alpha slider, a hex field, a field for each
 channel, the swatches and the buttons, and a part that a retemplate leaves out loses only its own behavior.
