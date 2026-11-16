@@ -27,7 +27,7 @@ public static class WindowExtensions
 	// The bounds that each window had last in the normal state, which is what a window that is maximized or minimized returns to.
 	private static readonly ConditionalWeakTable<Window, NormalBounds> s_normalBounds = [];
 
-	/// <summary>Gets the native handle of a window.</summary>
+	/// <summary>Returns the native handle of a window.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
 	/// The handle and its window system, or <see langword="null"/> when the window has no native handle
@@ -55,8 +55,8 @@ public static class WindowExtensions
 	/// <summary>Asks the desktop to mark the window as one that wants the attention of the user.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
-	/// The request, which the caller disposes when the window has the attention of the user; it is not in force
-	/// for a window without a native handle or on a desktop that lets an application ask for none, such as Wayland.
+	/// The request, which the caller disposes once the window has the user's attention; it is not in force for a window
+	/// without a native handle or on a desktop that lets an application ask for none, such as Wayland.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -87,9 +87,9 @@ public static class WindowExtensions
 	/// <summary>Reads the bounds of the frame of a window in the pixels of the virtual desktop.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
-	/// The position of the window and the size of its frame, or of its client
-	/// area when the window has no frame yet. A window that is maximized, minimized or full screen returns the bounds
-	/// it returns to, as the WPF adapter does.
+	/// The position of the window and the size of its frame, or of its client area when the window
+	/// has no frame yet. A maximized, minimized or full-screen window returns the bounds it returns to, as the WPF
+	/// adapter does.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <remarks>
