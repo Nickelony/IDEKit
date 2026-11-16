@@ -1,10 +1,10 @@
 # Roslyn package - design rationale
 
-C# and Visual Basic share one profile factory, `RoslynLanguageServerProfileFactory` in
-`Nickelony.Lsp.Roslyn`, which a `RoslynLanguage` selects the language of. This note gives the rationale for that
-shape and for the alternatives it rejected. The [Roslyn guide](RoslynGuide.md) owns the mechanics:
-server acquisition, launch arguments, settings, watch sets, and the pull-diagnostics model. The compatibility
-checklist a candidate server must fit is in [Provider authoring](ProviderAuthoring.md).
+C# and Visual Basic share one profile factory, `RoslynLanguageServerProfileFactory` in `Nickelony.Lsp.Roslyn`,
+and a `RoslynLanguage` argument selects the language. This note gives the rationale for that shape and for the
+alternatives it rejected. The [Roslyn guide](RoslynGuide.md) owns the mechanics: server acquisition, launch
+arguments, settings, watch sets, and the pull-diagnostics model. The compatibility checklist a candidate
+server must fit is in [Provider authoring](ProviderAuthoring.md).
 
 ## 1. One package for C# and Visual Basic
 
