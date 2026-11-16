@@ -72,6 +72,7 @@ public sealed class FileReadResult
 	/// <summary>The raw bytes when the implementation provides them; otherwise, <see langword="null"/>.</summary>
 	public ReadOnlyMemory<byte>? RawBytes { get; }
 
+	/// <summary>Whether the path is a folder rather than a file.</summary>
 	public bool IsDirectory { get; }
 
 	/// <summary>Resolves the text and the format to adopt for this read.</summary>

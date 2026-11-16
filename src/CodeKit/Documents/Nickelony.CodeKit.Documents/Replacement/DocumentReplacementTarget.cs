@@ -33,6 +33,7 @@ public sealed record DocumentReplacementTarget
 		}
 	}
 
+	/// <summary>The file format of the document before the replacement.</summary>
 	public required TextFileFormat BeforeFileFormat { get; init; }
 
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
@@ -46,5 +47,6 @@ public sealed record DocumentReplacementTarget
 		}
 	}
 
+	/// <summary>The file format of the document after the replacement.</summary>
 	public required TextFileFormat AfterFileFormat { get; init; }
 }

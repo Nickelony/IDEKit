@@ -14,6 +14,7 @@ public static class DocumentOperationFailureCodes
 	/// <summary>The document could not be loaded from disk when it was opened.</summary>
 	public const string LoadFailed = "LoadFailed";
 
+	/// <summary>The write did not complete; the failure's message says why.</summary>
 	public const string WriteFailed = "WriteFailed";
 
 	/// <summary>The document could not be read from disk during a reload or conflict resolution.</summary>
@@ -43,6 +44,7 @@ public static class DocumentOperationFailureCodes
 	/// </remarks>
 	public const string BinaryFile = "BinaryFile";
 
+	/// <summary>The move did not complete; the failure's message says why.</summary>
 	public const string MoveFailed = "MoveFailed";
 
 	/// <summary>
@@ -51,6 +53,7 @@ public static class DocumentOperationFailureCodes
 	/// </summary>
 	public const string MoveStateUnknown = "MoveStateUnknown";
 
+	/// <summary>The delete did not complete; the failure's message says why.</summary>
 	public const string DeleteFailed = "DeleteFailed";
 
 	/// <summary>
@@ -70,6 +73,7 @@ public static class DocumentOperationFailureCodes
 	/// <summary>The replacement may have completed, but its final state could not be established.</summary>
 	public const string ReplacementStateUnknown = "ReplacementStateUnknown";
 
+	/// <summary>The operation was canceled.</summary>
 	public const string Canceled = "Canceled";
 
 	/// <summary>

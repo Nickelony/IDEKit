@@ -197,6 +197,7 @@ public sealed class DocumentReplacementResult
 		);
 	}
 
+	/// <summary>How the replacement ended, as the factory that built the result classified it.</summary>
 	public DocumentReplacementOutcome Outcome { get; }
 
 	/// <summary>
