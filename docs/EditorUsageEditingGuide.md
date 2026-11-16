@@ -57,14 +57,15 @@ IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs(
 	IndentationCaretMode.Anchored);
 ```
 
-- `GetLinesInsideStrings` returns `null` until the tokenizer has read every line, so a host converts later or after the
-  user waits. The numbers are one-based, and the lines are those that begin inside a string.
+- `GetLinesInsideStrings` returns `null` until the tokenizer has read every line, and after the session is
+  disposed. A host converts later, or after the user waits. The numbers are one-based, and the lines are those
+  that begin inside a string.
 - The plan's `KeptLineCount` tells how many lines kept their whitespace, for a status message.
 - A language whose blocks are its indentation sets `BlockWords` to the words that open a block. A conversion that could
   change a block then changes nothing, not even the options of the editor, and the plan's `BlockAtRiskLineNumber` names
   the line.
-- The overloads with options take the caret mode and no edit target. A host that routes edits through an
-  `ITextEditTarget` plans with `IndentationPlanner` and applies the edits itself.
+- The overloads with options take the caret mode and an optional `ITextEditTarget`, which routes the batch as
+  it does in the other conversions. A host that applies the edits itself plans with `IndentationPlanner`.
 
 `IndentationGuideRenderer` draws a dim vertical line at each indentation level of the visible lines:
 
@@ -102,15 +103,16 @@ codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
   changes nothing, for example a move above the first line.
 - A collapsed fold of the editor's `FoldingManager` counts as one line, so a move steps over it and a delete takes
   it whole.
-- The caret and the selection come back as the [planner](EditorIndentationGuide.md#line-commands) placed them, and the view
-  scrolls to the caret. Bind the commands to keys through the host's key bindings; the samples use Alt+Up and
-  Alt+Down to move, Shift+Alt+Up and Shift+Alt+Down to duplicate, Ctrl+J to join and Ctrl+Shift+K to delete.
+- The caret and the selection come back as the `LineEditPlanner` places them, as the [indentation and line
+  commands](EditorIndentationGuide.md#line-commands) page describes, and the view scrolls to the caret. Bind
+  the commands to keys through the host's key bindings; the samples use Alt+Up and Alt+Down to move,
+  Shift+Alt+Up and Shift+Alt+Down to duplicate, Ctrl+J to join and Ctrl+Shift+K to delete.
 - An optional `ITextEditTarget` routes the edit through a host-owned target that holds the same content as the editor
   and applies the edit before it returns.
-- `InsertLineBelow` and `InsertLineAbove` start a line and put the caret on it. They take the indentation from the
-  `IIndentationPolicy` passed as `indentationPolicy`, with the editor's indentation settings as the unit, and
-  without a policy the new line copies the indentation of the line beside it. The samples bind Ctrl+Enter and
-  Ctrl+Shift+Enter.
+- `LineEditKind.InsertLineBelow` and `LineEditKind.InsertLineAbove` start a line and put the caret on it.
+  Through `ApplyLineEdit`, they take the indentation from the `IIndentationPolicy` passed as
+  `indentationPolicy`, with the editor's indentation settings as the unit. Without a policy, the new line
+  copies the indentation of the line beside it. The samples bind Ctrl+Enter and Ctrl+Shift+Enter.
 - `DeleteToLineEnd` removes the text from the caret to the end of the line, or the line break at the end of a line,
   and `ToggleCase` turns the selected text, or the word at the caret, into upper case, or into lower case when it is
   upper case already. The samples bind Ctrl+Shift+Delete and Ctrl+Shift+U, and cut the text to the clipboard first.
@@ -157,9 +159,9 @@ codeEditor.ConvertLineTerminators(LineTerminatorStyle.Lf);
   The Enter key and a paste that bring line breaks into a text with no terminator then insert the chosen style, and
   the replacement runs inside the undo step of the input. The choice lasts as long as the editor, until the handle is
   disposed or another call for the editor replaces it, and it leaves a text that has a terminator alone.
-- The conversion changes the text only. A host with a [document view](DocumentViewsGuide.md#an-editor-view) needs
-  no other call, because the view publishes the style of the text it holds; `GetDisplayName` of
-  `LineTerminatorStyle` gives the label for a status bar.
+- The conversion changes the text only. A host with a document view, which the [document views
+  guide](DocumentViewsGuide.md#an-editor-view) covers, needs no other call, because the view publishes the
+  style of the text it holds; `GetDisplayName` of `LineTerminatorStyle` gives the label for a status bar.
 - An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
   editor.
 
@@ -172,8 +174,9 @@ pasted at. Create it with the policy that the editor's indentation strategy uses
 using var reindent = new PasteReindentSubscription(editor, policy);
 ```
 
-- The re-indentation runs right after the paste of the engine, inside its undo step, so one undo takes back both. The
-  [editor guide](EditorIndentationGuide.md#indentation) states the rules of the target indentation.
+- The re-indentation runs right after the paste of the engine, inside its undo step, so one undo takes back
+  both. The [indentation and line commands](EditorIndentationGuide.md#indentation) page states the rules of
+  the target indentation.
 - The engines raise no event with the range that a paste inserted. The handler therefore re-indents only when the
   last change of the document inserted the text of the paste, and leaves a paste that the engine turned into other
   text as it is.
