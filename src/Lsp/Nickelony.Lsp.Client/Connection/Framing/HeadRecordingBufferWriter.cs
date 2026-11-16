@@ -20,8 +20,7 @@ internal sealed class HeadRecordingBufferWriter(IBufferWriter<byte> target, int 
 	/// <summary>The number of bytes that were written.</summary>
 	internal long TotalBytes { get; private set; }
 
-	/// <inheritdoc/>
-	public void Advance(int count)
+	void IBufferWriter<byte>.Advance(int count)
 	{
 		int missing = maxHeadBytes - _head.WrittenCount;
 
@@ -32,9 +31,7 @@ internal sealed class HeadRecordingBufferWriter(IBufferWriter<byte> target, int 
 		TotalBytes += count;
 	}
 
-	/// <inheritdoc/>
-	public Memory<byte> GetMemory(int sizeHint = 0) => _lastRequested = target.GetMemory(sizeHint);
+	Memory<byte> IBufferWriter<byte>.GetMemory(int sizeHint) => _lastRequested = target.GetMemory(sizeHint);
 
-	/// <inheritdoc/>
-	public Span<byte> GetSpan(int sizeHint = 0) => GetMemory(sizeHint).Span;
+	Span<byte> IBufferWriter<byte>.GetSpan(int sizeHint) => ((IBufferWriter<byte>)this).GetMemory(sizeHint).Span;
 }
