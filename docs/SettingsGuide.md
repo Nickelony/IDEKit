@@ -204,10 +204,11 @@ being saved.
 
 `Reload` and `ReloadAsync` load the file again and raise `Changed` with the load, whatever the file held: the
 `ChangedEventArgs<T>` of the event carries the same `JsonDocumentLoadResult<T>` that the reload returns. A save that
-succeeds does not raise it, because the caller of a save holds the document; a save that ends as `Conflict` does,
-because it reloaded the file. A host that reloads from a file watcher passes its
-`IUiDispatcher` in `JsonDocumentStoreOptions`, so a handler runs on the UI thread. The event is posted, so a handler
-that throws reaches the unhandled-exception path of the dispatcher.
+succeeds does not raise it, because the caller of a save holds the document. A save that ends as `Conflict` or
+`Merged` does, because it replaced the current document with the content of the file. A host that reloads from a file
+watcher passes its `IUiDispatcher` in `JsonDocumentStoreOptions`, so a handler runs on the UI thread. When the options
+name a dispatcher, the event is posted, so a handler that throws reaches the unhandled-exception path of the
+dispatcher.
 
 ## Adapters
 
@@ -235,7 +236,7 @@ catch (Exception exception) when (exception is InvalidDataException or ArgumentE
 }
 ```
 
-- **A file that is not an override document is a refused document.** `LoadAsync` throws `InvalidDataException`, so
+- **A file that is not an override document is refused.** `LoadAsync` throws `InvalidDataException`, so
   `CreateAsync` propagates it. `ReloadAsync` answers `KeyBindingOutcome.InvalidOverrides` and the service keeps the
   bindings it holds, because an empty document would replace them. Every rebinding reports
   `KeyBindingOutcome.PersistenceFailed` until a load reads the file, because the save is refused.
