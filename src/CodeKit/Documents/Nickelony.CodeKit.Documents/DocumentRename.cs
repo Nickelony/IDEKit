@@ -26,8 +26,8 @@ namespace Nickelony.CodeKit.Documents;
 /// copy after the move succeeded, clearing the read-only attribute first when that is what refuses the delete.
 /// A copy that cannot be deleted stays beside the destination under a temporary name,
 /// the rename still succeeds, and <see cref="DocumentRenameResult.LeftoverPath"/> names the copy.
-/// A failed move puts the destination back, so it survives;
-/// when that fails too, the outcome is <see cref="DocumentRenameOutcome.MoveStateUnknown"/>
+/// A failed move puts the destination back, so it survives; when that fails too, or the move
+/// leaves its own state unknown, the outcome is <see cref="DocumentRenameOutcome.MoveStateUnknown"/>
 /// and the failure names the path that holds the replaced file. A destination that a tracked
 /// document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination
 /// directory reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently.

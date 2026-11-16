@@ -154,6 +154,27 @@ internal sealed class ReplacedItem
 		return await RemainsAsync().ConfigureAwait(false) ? AsidePath : null;
 	}
 
+	/// <summary>Settles the item after the replacing move answered something other than moved.</summary>
+	/// <param name="move">The failed answer of the move.</param>
+	/// <returns>
+	/// <see langword="null"/> when the item is back, otherwise, the failure that leaves it at <see cref="AsidePath"/>.
+	/// </returns>
+	/// <remarks>
+	/// A move whose final state is unknown may have taken the original path, so the item
+	/// is not put back, and the failure names <see cref="AsidePath"/>.
+	/// </remarks>
+	internal async Task<DocumentOperationFailure?> SettleAfterFailedMoveAsync(FileMoveResult move)
+	{
+		if (move.Outcome != FileMoveOutcome.MoveStateUnknown)
+			return await RestoreAsync().ConfigureAwait(false);
+
+		return new DocumentOperationFailure(
+			Code: move.Failure?.Code ?? DocumentOperationFailureCodes.MoveStateUnknown,
+			Message: $"{move.Failure?.Message ?? "The move left its state unknown."} The replaced item remains at '{AsidePath}'.",
+			move.Failure?.Exception
+		);
+	}
+
 	private static string CreateAsidePath(string path) => path + "." + Guid.NewGuid().ToString("N") + ".replaced";
 
 	private Task<FileDeleteResult> DeleteOnceAsync()

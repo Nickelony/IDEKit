@@ -665,21 +665,29 @@ internal sealed class DirectoryOperationRunner
 			}
 			catch when (replaced is not null)
 			{
-				await replaced.RestoreAsync().ConfigureAwait(false);
-				throw;
+				// A move that throws and a put-back that fails leave the replaced directory aside, which the result has to name.
+				DocumentOperationFailure? putBackFailure = await replaced.RestoreAsync().ConfigureAwait(false);
+
+				if (putBackFailure is null)
+					throw;
+
+				return CreateDirectoryRenameResult(
+					request,
+					outcome: DocumentDirectoryRenameOutcome.MoveStateUnknown,
+					snapshots: CreateSnapshotsUnderLock(documents),
+					failure: putBackFailure
+				);
 			}
 
 			if (move.Outcome != FileMoveOutcome.Moved)
 			{
-				// A move whose final state is unknown may have taken the destination path, so the replaced directory stays aside.
-				DocumentOperationFailure? restoreFailure =
-					replaced is not null && move.Outcome != FileMoveOutcome.MoveStateUnknown ? await replaced.RestoreAsync().ConfigureAwait(false) : null;
+				DocumentOperationFailure? asideFailure = replaced is null ? null : await replaced.SettleAfterFailedMoveAsync(move).ConfigureAwait(false);
 
 				return CreateDirectoryRenameResult(
 					request,
-					outcome: restoreFailure is null ? DocumentOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome) : DocumentDirectoryRenameOutcome.MoveStateUnknown,
+					outcome: asideFailure is null ? DocumentOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome) : DocumentDirectoryRenameOutcome.MoveStateUnknown,
 					snapshots: CreateSnapshotsUnderLock(documents),
-					failure: restoreFailure ?? move.Failure
+					failure: asideFailure ?? move.Failure
 				);
 			}
 

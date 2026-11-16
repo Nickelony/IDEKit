@@ -21,10 +21,10 @@ namespace Nickelony.CodeKit.Documents;
 /// A replacing
 /// rename requires the source to be an existing directory, sets the destination directory aside, moves the source,
 /// and deletes the aside copy after the move succeeded, clearing the read-only attributes below it first
-/// when they refuse the delete. A copy that cannot be deleted stays beside the destination under a temporary name,
+/// when they refuse the delete. A copy that cannot be deleted stays beside the destination under a hidden name,
 /// the rename still succeeds, and <see cref="DocumentDirectoryRenameResult.LeftoverPath"/> names the copy.
-/// A failed move puts the destination back, so it survives;
-/// when that fails too, the outcome is <see cref="DocumentDirectoryRenameOutcome.MoveStateUnknown"/>
+/// A failed move puts the destination back, so it survives; when that fails too, or the move
+/// leaves its own state unknown, the outcome is <see cref="DocumentDirectoryRenameOutcome.MoveStateUnknown"/>
 /// and the failure names the path that holds the replaced directory. A tracked document
 /// at or below the destination reports <see cref="DocumentDirectoryRenameOutcome.DestinationInUse"/>, and a destination
 /// that contains the source or lies inside it reports <see cref="DocumentDirectoryRenameOutcome.DestinationExists"/>,

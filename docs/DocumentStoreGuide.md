@@ -146,8 +146,9 @@ it: it retargets them without a move and reports `DestinationExists` when anythi
 A rename with `ReplaceExisting` sets the file at the destination aside under a temporary sibling name, once the
 source file proved current, moves the document's file onto the freed path, and deletes the aside copy only after the
 move succeeded, so a document follows its file onto a path that an overwrite replaces. A failed move puts the
-replaced file back, so the destination survives it. When the put-back fails too, the rename reports
-`MoveStateUnknown` and its failure names the path that still holds the replaced file. A delete of the aside copy
+replaced file back, so the destination survives it. When the put-back fails too, or the move answers
+`MoveStateUnknown`, the rename reports `MoveStateUnknown` and its failure names the path that still holds the
+replaced file; a file system that throws is handled the same way. A delete of the aside copy
 that the file system refuses clears the read-only attribute of the copy, and of everything below it for a folder,
 and runs once more. A delete that still fails leaves the copy at that path and does not fail the rename, because the
 move took the path: the result reports `Renamed` and its `LeftoverPath` names the copy, so a host can tell the user
