@@ -160,7 +160,7 @@ public sealed class UndoTracker
 	/// No history exists under <paramref name="oldKey"/>, or another one is under <paramref name="newKey"/>.
 	/// </exception>
 	/// <remarks>
-	/// A host that overwrote a file removes the history of the overwritten file first, with a barrier.
+	/// A host that overwrote a file removes the history of the overwritten file first.
 	/// </remarks>
 	public void Rekey(object oldKey, object newKey)
 	{
