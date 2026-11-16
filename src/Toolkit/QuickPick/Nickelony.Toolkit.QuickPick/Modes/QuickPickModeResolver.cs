@@ -28,9 +28,16 @@ internal sealed class QuickPickModeResolver
 	/// Reports the exception that a mode threw while the list of modes read its name or placeholder.
 	/// </param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="modes"/> holds a <see langword="null"/> entry, a mode without a prefix, a mode with the reserved
-	/// prefix while the help mode is on, two modes with the same prefix, or one provider in two modes; or the help mode
-	/// is off and no mode has the empty prefix.
+	/// <paramref name="modes"/> fails one of these checks:
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// It holds a null entry, a mode without a prefix, or a mode with the reserved prefix while the help mode is on.
+	/// </description>
+	/// </item>
+	/// <item><description>Two modes share a prefix, or one provider is in two modes.</description></item>
+	/// <item><description>The help mode is off and no mode has the empty prefix.</description></item>
+	/// </list>
 	/// </exception>
 	internal QuickPickModeResolver(IReadOnlyList<QuickPickMode> modes, QuickPickControllerOptions options, Action<Exception> reportFault)
 	{

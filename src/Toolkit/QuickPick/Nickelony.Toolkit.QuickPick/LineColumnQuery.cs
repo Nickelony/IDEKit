@@ -62,9 +62,8 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 	/// <param name="line">The line as typed, as <see cref="Line"/> holds it.</param>
 	/// <param name="lineCount">The number of lines of the document; a smaller count than one counts as one.</param>
 	/// <returns>
-	/// The line from <c>1</c> to <paramref name="lineCount"/>: a line past the end resolves to the last line,
-	/// a line of zero to the first, and a negative line to the line that many from the end, or to the first line
-	/// when it reaches past the start.
+	/// The line from <c>1</c> to <paramref name="lineCount"/>: a line past the end resolves to the last, a line of zero
+	/// to the first, and a negative line counts back from the end, to the first when it reaches past the start.
 	/// </returns>
 	public static int ResolveLine(int line, int lineCount)
 	{
