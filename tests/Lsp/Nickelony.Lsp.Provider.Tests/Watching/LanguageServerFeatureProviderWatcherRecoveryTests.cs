@@ -591,9 +591,15 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 			StubFileWatcher replacementWatcher =
 				watchers.GetActiveWatcher(workspaceRoot) ?? throw new AssertFailedException("Expected the replacement workspace watcher to start.");
 
+			// The second notification is recorded when it is sent, before its dispatch returns and the reconciliation marks the delta as
+			// delivered. A second failure in that window takes over the unreconciled delta and sends it again, because delivery is at least
+			// once, so the first recovery must end before the replacement fails. It reconciles in a background task, which the provider
+			// tracks.
+			await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
 			watchers.Fail(replacementWatcher, new IOException("Simulated watcher failure."));
 
-			// The recovery reconciles in a background task, so no extra replay is left once the provider holds no pending background task.
+			// The second recovery reconciles in a background task too, so no extra replay is left once the provider holds none pending.
 			await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 			Assert.AreEqual(2, client.GetSentMethodCount("workspace/didChangeWatchedFiles"));
