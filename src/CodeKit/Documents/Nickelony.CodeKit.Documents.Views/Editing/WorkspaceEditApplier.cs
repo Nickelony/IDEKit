@@ -431,7 +431,7 @@ public sealed class WorkspaceEditApplier
 	}
 
 	// Each changed document that no view shows is committed on its own, and a failed commit is reported without touching the others: the
-	// replacement already reached the store, and a document that a view shows is left for the person who sees it to save. Only a completed
+	// replacement already reached the store, and a document that a view shows is left for the user who sees it to save. Only a completed
 	// replacement is committed, so a file never holds half of an edit; the other changed documents are reported as uncommitted.
 	private async Task<WorkspaceEditApplyResult> CommitUnattachedDocumentsAsync(
 		WorkspaceEditApplyResult applied,

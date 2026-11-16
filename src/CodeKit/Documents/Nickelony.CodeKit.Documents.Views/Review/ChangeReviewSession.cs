@@ -5,7 +5,7 @@ using Nickelony.Toolkit.TextDiff;
 namespace Nickelony.CodeKit.Documents.Views.Review;
 
 /// <summary>
-/// Lets a person accept or reject the hunks of a change to one or more tracked documents, and applies the decisions.
+/// Lets the user accept or reject the hunks of a change to one or more tracked documents, and applies the decisions.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -19,10 +19,10 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// </para>
 /// <para>
 /// Every action first has the views publish their edits and compares the store's text
-/// with the text the review last saw. A document that changed since then, because the person typed or undid a decision,
+/// with the text the review last saw. A document that changed since then, because the user typed or undid a decision,
 /// is diffed again and the action does nothing and reports <see cref="ChangeReviewOutcome.Rebased"/>,
 /// so a hunk never lands on text it was not computed for. The typed text
-/// carries into the other side of the change, so a hunk never removes a line the person typed; the
+/// carries into the other side of the change, so a hunk never removes a line the user typed; the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reviewing-a-change">document views guide</see>
 /// says what a hunk shows where the typing and the change touch the same lines. The actions run one at a time,
 /// and they are safe to call from any thread.
@@ -355,7 +355,7 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
 	/// <returns>
 	/// How the action ended. A document that changed meanwhile is diffed again and keeps its text,
-	/// so no change of the person is overwritten. A document that closed is skipped, and the action reports
+	/// so no change of the user is overwritten. A document that closed is skipped, and the action reports
 	/// <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>

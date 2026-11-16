@@ -59,9 +59,18 @@ public sealed class EditorArea
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The area is the main area, which has no bounds.</exception>
 	/// <remarks>
-	/// Setting a value that differs raises <see cref="EditorLayout.Changed"/>. A host that tracks a window sets
-	/// it when a move ends, so a saved layout reopens the window where the person left it, and fits a restored value
-	/// to the screens that exist with <see cref="WindowFitPlanner"/>.
+	/// <para>
+	/// Setting a value that differs raises <see cref="EditorLayout.Changed"/>.
+	/// </para>
+	/// <para>
+	/// A host that tracks a window sets it when a move ends.
+	/// </para>
+	/// <para>
+	/// A saved layout then reopens the window where the user left it.
+	/// </para>
+	/// <para>
+	/// A restored value is fitted to the screens that exist with <see cref="WindowFitPlanner"/>.
+	/// </para>
 	/// </remarks>
 	public WindowBounds? Bounds
 	{

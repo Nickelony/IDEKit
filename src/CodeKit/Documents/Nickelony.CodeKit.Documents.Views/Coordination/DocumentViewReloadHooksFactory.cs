@@ -34,7 +34,7 @@ public static class DocumentViewReloadHooksFactory
 	/// <param name="reportReloaded">
 	/// Receives a reload that replaced the text of a document, with the snapshot
 	/// before and the snapshot after, or <see langword="null"/> to report nothing. It starts on the dispatcher thread
-	/// once every view follows the file, and the reload pass waits for it, so it returns without waiting for a person.
+	/// once every view follows the file, and the reload pass waits for it, so it returns without waiting for the user.
 	/// A fault of the callback does not fail the pass: the hooks post it to the dispatcher, where the toolkit's
 	/// unhandled-exception handler sees it.
 	/// </param>

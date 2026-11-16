@@ -36,7 +36,7 @@ public sealed class EditorTab
 	public bool IsPinned { get; internal set; }
 
 	/// <summary>
-	/// Whether the next preview tab opened in the group replaces this tab, which holds the document a person looked
+	/// Whether the next preview tab opened in the group replaces this tab, which holds the document the user looked
 	/// at without choosing to keep it.
 	/// </summary>
 	/// <remarks>

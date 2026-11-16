@@ -53,7 +53,7 @@ public sealed record WorkspaceEditApplierOptions
 	/// <para>
 	/// The apply commits only after a replacement that completed, so a partial or canceled replacement never writes
 	/// half an edit: the result lists those documents as <see cref="WorkspaceEditApplyResult.UncommittedDocuments"/>
-	/// for the host to save or discard. A document that a view shows keeps its change unsaved, because the person
+	/// for the host to save or discard. A document that a view shows keeps its change unsaved, because the user
 	/// who sees it decides whether to save.
 	/// </para>
 	/// <para>
@@ -65,7 +65,7 @@ public sealed record WorkspaceEditApplierOptions
 	public bool CommitsUnattachedDocuments { get; init; }
 
 	/// <summary>
-	/// The hook that asks the person before an edit with a change annotation that needs confirmation is applied,
+	/// The hook that asks the user before an edit with a change annotation that needs confirmation is applied,
 	/// or <see langword="null"/> (the default), which refuses such an edit.
 	/// </summary>
 	/// <remarks>

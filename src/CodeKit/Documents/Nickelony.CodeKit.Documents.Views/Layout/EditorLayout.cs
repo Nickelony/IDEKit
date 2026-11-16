@@ -154,7 +154,7 @@ public sealed class EditorLayout
 	/// of the one it replaces.
 	/// </param>
 	/// <param name="isPreview">
-	/// Whether the tab is a preview tab, which replaces the preview tab the group holds already and which a person
+	/// Whether the tab is a preview tab, which replaces the preview tab the group holds already and which the user
 	/// keeps open by editing it, pinning it, or opening the document again without this flag.
 	/// </param>
 	/// <returns>The tab that shows the document in the group.</returns>
@@ -1022,7 +1022,7 @@ public sealed class EditorLayout
 		group.TabList.Remove(tab);
 		tab.IsPinned = isPinned;
 
-		// A pinned tab is one the person chose to keep.
+		// A pinned tab is one the user chose to keep.
 		if (isPinned)
 			tab.IsPreview = false;
 

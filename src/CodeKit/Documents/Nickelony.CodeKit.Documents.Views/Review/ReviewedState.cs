@@ -72,9 +72,9 @@ internal sealed class ReviewedState
 
 	// Takes the snapshot the store holds, and diffs again when its text is not the current text. Returns whether it did.
 	//
-	// The other side is the proposal or the text before an applied change, and it does not contain what the person typed. It takes the typed text in
-	// through a three-way merge against the text the review last diffed, so a hunk never removes the person's lines. A region that the typing and the
-	// other side both changed keeps the typed lines and then the lines of the other side, so the person decides about the second version.
+	// The other side is the proposal or the text before an applied change, and it does not contain what the user typed. It takes the typed text in
+	// through a three-way merge against the text the review last diffed, so a hunk never removes the user's lines. A region that the typing and the
+	// other side both changed keeps the typed lines and then the lines of the other side, so the user decides about the second version.
 	internal bool Observe(DocumentSnapshot snapshot)
 	{
 		Snapshot = snapshot;
@@ -150,7 +150,7 @@ internal sealed class ReviewedState
 		);
 	}
 
-	// A hunk that is pending again after a rebase was settled before, so the person undid the decision that settled it. Only a decision that
+	// A hunk that is pending again after a rebase was settled before, so the user undid the decision that settled it. Only a decision that
 	// changed the document can be undone in an editor, so only that count drops.
 	private void ForgetUndoneDecisions(int resurfaced)
 	{

@@ -11,7 +11,7 @@ public enum ChangeReviewOutcome
 
 	/// <summary>
 	/// A document differs from the text the review addressed, so the review diffed
-	/// it again and the action did nothing. The person looks at the new hunks and asks again.
+	/// it again and the action did nothing. The user looks at the new hunks and asks again.
 	/// </summary>
 	Rebased = 2,
 

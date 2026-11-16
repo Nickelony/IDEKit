@@ -104,7 +104,7 @@ public sealed class EditorTabCloser : IDisposable
 	/// <remarks>
 	/// The host is asked once for each unsaved document, one at a time, and a <see cref="EditorTabCloseDecision.Keep"/>
 	/// answer stops the rest, so closing the tabs of a window with one call
-	/// asks in the order of <paramref name="tabs"/> and never keeps closing after a person kept a document.
+	/// asks in the order of <paramref name="tabs"/> and never keeps closing after the user kept a document.
 	/// The tabs after the one that stopped the close stay open.
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
@@ -123,7 +123,7 @@ public sealed class EditorTabCloser : IDisposable
 	/// <summary>
 	/// Closes the tabs of an area as one operation, the pinned ones excepted unless a flag includes them.
 	/// </summary>
-	/// <param name="area">The area whose tabs close, such as a floating window that a person closes.</param>
+	/// <param name="area">The area whose tabs close, such as a floating window that the user closes.</param>
 	/// <param name="includePinned">Whether the pinned tabs close too.</param>
 	/// <param name="cancellationToken">A token that can cancel the close.</param>
 	/// <returns>How the close ended.</returns>
