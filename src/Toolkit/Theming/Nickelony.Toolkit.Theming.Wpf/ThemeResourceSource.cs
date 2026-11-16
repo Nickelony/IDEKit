@@ -9,10 +9,9 @@ namespace Nickelony.Toolkit.Theming.Wpf;
 /// <typeparam name="T">The type of the resource, such as a brush or a <see cref="double"/>.</typeparam>
 /// <remarks>
 /// <para>
-/// A renderer, a colorizer, a generator or a margin paints from fields, so it reads <see cref="Value"/> in its draw
+/// A renderer, colorizer, generator or margin paints from fields, so it reads <see cref="Value"/> in its draw
 /// call and invalidates its layer when <see cref="Changed"/> is raised. The source resolves the key through an element
-/// of the tree, so a switch of the theme variant, an override in the resources of an ancestor and an override
-/// in the resources of the application all reach it, and no draw call looks a resource up.
+/// of the tree, so a variant switch and overrides on an ancestor or the application all reach it.
 /// </para>
 /// <para>
 /// <see cref="Value"/> is the fallback while no resource answers the key or the resource has another type,
