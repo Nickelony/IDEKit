@@ -3,22 +3,27 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>
 /// Serves a document from several language servers at once, as one <see cref="ILanguageServerFeatureProvider"/>.
 /// </summary>
-/// <remarks>
 /// <para>
 /// A request
 /// goes to each member that serves the document and offers the feature, and the answers merge by the rules of the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderGuide.md#several-servers-on-one-document">provider guide</see>:
-/// lists join in member order, a hover joins its contents, and a feature with a single answer takes the first member
-/// that has one. A member that does not answer a feature hides nothing of the others, and a member that throws counts
-/// as its fallback.
 /// </para>
+/// <list type="bullet">
+/// <item><description>Lists join in member order, and a hover joins its contents.</description></item>
+/// <item><description>A feature with a single answer takes the first member that has one.</description></item>
+/// <item>
+/// <description>
+/// A member that does not answer a feature hides nothing of the others, and a member that throws counts
+/// as its fallback.
+/// </description>
+/// </item>
+/// </list>
 /// <para>
 /// The composite owns its members: disposing it unsubscribes
 /// from them and disposes each. Its events carry the composite as sender, and <see cref="DiagnosticsUpdated"/> carries
 /// the diagnostics of every member. Each member runs on its own threads, so the events and the answers can arrive
 /// on any of them, as those of one provider do.
 /// </para>
-/// </remarks>
 public sealed partial class CompositeLanguageServerFeatureProvider : ILanguageServerFeatureProvider
 {
 	private readonly FeatureProviderSet _set;
@@ -26,6 +31,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider : ILanguageSe
 	// The member that listed each item and the color of each range, so a resolve, a run, an expansion or a presentation goes back to the server that knows it.
 	private readonly CompositeOwnerTable _owners = new();
 
+	/// <summary>Creates a composite over an ordered list of providers, which the composite owns and disposes.</summary>
 	/// <param name="providers">
 	/// The members, in the order that decides how their answers merge; the composite owns and disposes them.
 	/// </param>

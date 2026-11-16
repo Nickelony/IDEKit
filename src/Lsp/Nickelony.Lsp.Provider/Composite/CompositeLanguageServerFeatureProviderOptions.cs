@@ -14,14 +14,13 @@ public sealed record CompositeLanguageServerFeatureProviderOptions
 	public static CompositeLanguageServerFeatureProviderOptions Default { get; } = new();
 
 	/// <summary>
-	/// Tells whether a member serves a document, or <see langword="null"/> when every member serves every document.
-	/// A member that does not serve a document is neither told of it nor asked about it, and a member that serves
-	/// it sees the whole text.
+	/// Decides whether a member serves a document; <see langword="null"/> makes every member serve every document.
 	/// </summary>
 	/// <remarks>
-	/// The composite calls the rule on whichever thread issues the request or raises the event, so it reads
-	/// no slow state. A workspace that holds several languages passes a rule such as the file extension, so a server
-	/// never receives a document of another one.
+	/// A member that does not serve a document is neither told of it nor asked about it, and a member that serves
+	/// it sees the whole text. The composite calls the rule on whichever thread issues the request or raises the event,
+	/// so it reads no slow state. A workspace that holds several languages passes a rule such as the file extension,
+	/// so a server never receives a document of another one.
 	/// </remarks>
 	public Func<ILanguageServerFeatureProvider, DocumentUri, bool>? Serves { get; init; }
 }
