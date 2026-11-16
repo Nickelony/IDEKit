@@ -169,7 +169,7 @@ internal sealed class FileListTracker : IDisposable
 	/// <exception cref="OperationCanceledException">The tracker was disposed.</exception>
 	internal void ThrowIfStopped() => _lifetimeToken.ThrowIfCancellationRequested();
 
-	/// <summary>Gets the list as it is now.</summary>
+	/// <summary>Returns the list as it is now.</summary>
 	/// <returns>The files in list order; an empty list after disposal.</returns>
 	internal FileListSnapshot Capture()
 	{
