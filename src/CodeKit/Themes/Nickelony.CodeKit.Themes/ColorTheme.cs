@@ -11,7 +11,8 @@ namespace Nickelony.CodeKit.Themes;
 /// The <c>name</c> of the file, or the file name without its extension when the file has none, or an empty string.
 /// </param>
 /// <param name="Kind">
-/// The kind that the <c>type</c> of the file names, which is <see cref="ColorThemeKind.Dark"/> when it names none.
+/// The kind that the host passed or the <c>type</c> of the file names, or else the kind that the luminance
+/// of the editor background shows, which is <see cref="ColorThemeKind.Dark"/> when the file sets no background.
 /// </param>
 /// <param name="TokenTheme">
 /// The TextMate rules of the <c>tokenColors</c> of the file, in the order that the file and its includes give them.

@@ -138,13 +138,74 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
-	public void Read_NoType_IsDark()
+	public void Read_NoTypeAndNoBackground_IsDark()
 	{
 		ColorTheme theme = Read("{}");
 
 		Assert.AreEqual(ColorThemeKind.Dark, theme.Kind);
 		Assert.AreEqual(string.Empty, theme.Name);
 		Assert.IsEmpty(theme.TokenTheme.Rules);
+	}
+
+	// The light themes that Visual Studio Code ships (light_vs.json, light_plus.json, light_modern.json) have no type member.
+	[TestMethod]
+	public void Read_ALightBackgroundWithNoType_IsLightAndTakesTheLightColorsForTheKeysItLeavesOut()
+	{
+		ColorTheme theme = Read("""{ "name": "Light (Visual Studio)", "colors": { "editor.background": "#FFFFFF", "editor.foreground": "#000000" } }""");
+
+		Assert.AreEqual(ColorThemeKind.Light, theme.Kind);
+		Assert.IsTrue(ArgbColor.TryParse("#ADD6FF", out ArgbColor lightSelection));
+		Assert.AreEqual(lightSelection, theme.Colors["EditorSurfaceSelectionBrush"]);
+	}
+
+	[DataRow("#1E1E1E", ColorThemeKind.Dark, DisplayName = "DarkGrey")]
+	[DataRow("#000000", ColorThemeKind.Dark, DisplayName = "Black")]
+	[DataRow("#7F7F7F", ColorThemeKind.Dark, DisplayName = "JustBelowTheMiddle")]
+	[DataRow("#808080", ColorThemeKind.Light, DisplayName = "JustAboveTheMiddle")]
+	[DataRow("#FBF8F1", ColorThemeKind.Light, DisplayName = "WarmWhite")]
+	[DataRow("#FFFF00", ColorThemeKind.Light, DisplayName = "BrightYellow")]
+	[DataRow("#0000FF", ColorThemeKind.Dark, DisplayName = "PureBlue")]
+	[TestMethod]
+	public void Read_ABackgroundWithNoType_TakesTheKindThatItsLuminanceShows(string background, ColorThemeKind kind)
+	{
+		ColorTheme theme = Read($$"""{ "colors": { "editor.background": "{{background}}" } }""");
+		Assert.AreEqual(kind, theme.Kind);
+	}
+
+	[TestMethod]
+	public void Read_ATypeAndABackgroundThatDisagree_TakesTheType()
+	{
+		ColorTheme theme = Read("""{ "type": "dark", "colors": { "editor.background": "#FFFFFF" } }""");
+		Assert.AreEqual(ColorThemeKind.Dark, theme.Kind);
+	}
+
+	[DataRow(ColorThemeKind.HighContrast, "dark", "#FFFFFF")]
+	[DataRow(ColorThemeKind.Light, "dark", "#000000")]
+	[DataRow(ColorThemeKind.HighContrastLight, null, "#000000")]
+	[TestMethod]
+	public void Read_AKindFromTheHost_WinsOverTheTypeAndTheBackground(ColorThemeKind kind, string? type, string background)
+	{
+		string typeMember = type is null ? string.Empty : "\"type\": \"" + type + "\", ";
+		ColorThemeReadResult result = new ColorThemeReader().Read($$"""{ {{typeMember}} "colors": { "editor.background": "{{background}}" } }""", kind: kind);
+
+		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
+		Assert.AreEqual(kind, result.Theme.Kind);
+	}
+
+	[TestMethod]
+	public void ReadFile_AKindFromTheHost_WinsOverTheFile()
+	{
+		using var directory = new TemporaryDirectory("themes-");
+
+		string path = Path.Combine(directory.Path, "light.json");
+
+		File.WriteAllText(path, """{ "colors": { "editor.background": "#FFFFFF" } }""");
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(path, ColorThemeKind.HighContrastLight);
+
+		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
+		Assert.AreEqual(ColorThemeKind.HighContrastLight, result.Theme.Kind);
+		Assert.AreEqual(ColorThemeKind.Light, new ColorThemeReader().ReadFile(path).Theme!.Kind);
 	}
 
 	[TestMethod]

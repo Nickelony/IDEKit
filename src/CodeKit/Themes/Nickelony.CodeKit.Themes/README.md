@@ -43,7 +43,9 @@ TextMateTokenStyle function = theme.SemanticStyles.Resolve("function"); // for a
 ## Remarks
 
 - **The map is complete.** A key that the file leaves out holds the color of the Dark or the Light theme of its package, chosen by the
-  `type` of the file, and a high-contrast type takes the dark or the light colors.
+  kind of the theme, and a high-contrast kind takes the dark or the light colors. The kind is the one the host passes, which is the
+  `uiTheme` of a Visual Studio Code extension, else the `type` of the file, else the one the luminance of `editor.background` shows,
+  because the light themes of Visual Studio Code have no `type`.
 - **A color with an alpha composes over the editor background** where the surface is a text or a stroke, and keeps its alpha where the
   surface is a fill over the text.
 - **A key of the file that no editor surface reads** is ignored and logged once for the read.

@@ -16,6 +16,11 @@ namespace Nickelony.CodeKit.Themes;
 /// is ignored and logged once for the read.
 /// </para>
 /// <para>
+/// The kind of the theme is the one the host passes, else the <c>type</c> of the file, else the kind that the luminance
+/// of <c>editor.background</c> shows, because the light themes that Visual Studio Code ships have no <c>type</c>:
+/// the editor takes the kind from the <c>uiTheme</c> of the extension that contributes the file.
+/// </para>
+/// <para>
 /// A file that is not valid JSON, a member of the wrong shape and an include that cannot be read end the read
 /// with a <see cref="ColorThemeIssue"/> that holds the place of the fault. A reader is safe to share between threads.
 /// </para>
@@ -51,10 +56,14 @@ public sealed partial class ColorThemeReader
 
 	/// <summary>Reads a theme file and the files its <c>include</c> chain names.</summary>
 	/// <param name="path">The path of the theme file.</param>
+	/// <param name="kind">
+	/// The kind that the host knows, such as the one the <c>uiTheme</c> of the contributing extension names;
+	/// <see langword="null"/> takes the <c>type</c> of the file, or the kind of its background when it has none.
+	/// </param>
 	/// <returns>
 	/// The theme, or the issue that stopped the read; a file that cannot be read is an issue at line 1, column 1.
 	/// </returns>
-	public ColorThemeReadResult ReadFile(string path)
+	public ColorThemeReadResult ReadFile(string path, ColorThemeKind? kind = null)
 	{
 		ArgumentNullException.ThrowIfNull(path);
 
@@ -78,7 +87,7 @@ public sealed partial class ColorThemeReader
 			HashSet<string> chain = new(s_pathComparer) { fullPath };
 			ThemeDocument document = Load(file: new ThemeFile(utf8, fullPath), directory: Path.GetDirectoryName(fullPath), chain, depth: 0);
 
-			return Complete(document, fallbackName: Path.GetFileNameWithoutExtension(fullPath), description: fullPath);
+			return Complete(document, hostKind: kind, fallbackName: Path.GetFileNameWithoutExtension(fullPath), description: fullPath);
 		}
 		catch (ColorThemeFormatException exception)
 		{
@@ -92,8 +101,12 @@ public sealed partial class ColorThemeReader
 	/// The folder that an <c>include</c> of the text
 	/// is relative to, or <see langword="null"/> when the text has none, which makes an include an issue.
 	/// </param>
+	/// <param name="kind">
+	/// The kind that the host knows, such as the one the <c>uiTheme</c> of the contributing extension names;
+	/// <see langword="null"/> takes the <c>type</c> of the text, or the kind of its background when it has none.
+	/// </param>
 	/// <returns>The theme, or the issue that stopped the read.</returns>
-	public ColorThemeReadResult Read(string json, string? includeDirectory = null)
+	public ColorThemeReadResult Read(string json, string? includeDirectory = null, ColorThemeKind? kind = null)
 	{
 		ArgumentNullException.ThrowIfNull(json);
 
@@ -106,7 +119,7 @@ public sealed partial class ColorThemeReader
 				depth: 0
 			);
 
-			return Complete(document, fallbackName: string.Empty, description: "(text)");
+			return Complete(document, hostKind: kind, fallbackName: string.Empty, description: "(text)");
 		}
 		catch (ColorThemeFormatException exception)
 		{
@@ -119,7 +132,7 @@ public sealed partial class ColorThemeReader
 		byte[] bytes = File.ReadAllBytes(path);
 
 		// The reader of JSON rejects a byte order mark, which editors on Windows write.
-		return bytes.AsSpan().StartsWith("﻿"u8) ? bytes[3..] : bytes;
+		return bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
 	}
 
 	private ThemeDocument Load(ThemeFile file, string? directory, HashSet<string> chain, int depth)
@@ -171,10 +184,8 @@ public sealed partial class ColorThemeReader
 		return ThemeDocument.Merge(included, own);
 	}
 
-	private ColorThemeReadResult Complete(ThemeDocument document, string fallbackName, string description)
+	private ColorThemeReadResult Complete(ThemeDocument document, ColorThemeKind? hostKind, string fallbackName, string description)
 	{
-		ColorThemeKind kind = document.Kind ?? ColorThemeKind.Dark;
-
 		Dictionary<string, ArgbColor> fileColors = new(document.Colors.Count, StringComparer.Ordinal);
 		List<string> unmapped = [];
 
@@ -195,6 +206,8 @@ public sealed partial class ColorThemeReader
 
 			LogUnmappedColors(logger: _logger, theme: description, count: unmapped.Count, keys);
 		}
+
+		ColorThemeKind kind = hostKind ?? document.Kind ?? EditorColorMap.InferKind(fileColors);
 
 		var theme = new ColorTheme(
 			Name: document.Name ?? fallbackName,

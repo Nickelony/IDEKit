@@ -132,6 +132,21 @@ internal static class EditorColorMap
 		return colors;
 	}
 
+	/// <summary>
+	/// Returns the kind that the editor background of the file shows, which is Dark when the file writes none.
+	/// </summary>
+	/// <param name="fileColors">The colors of the file keyed by the names that the file uses.</param>
+	internal static ColorThemeKind InferKind(IReadOnlyDictionary<string, ArgbColor> fileColors)
+	{
+		if (!TryFind(s_background, fileColors, out ArgbColor background))
+			return ColorThemeKind.Dark;
+
+		// The weights are the Rec. 601 luma of the channels, and the middle of the range splits the two kinds.
+		double luma = (0.299 * background.R) + (0.587 * background.G) + (0.114 * background.B);
+
+		return luma >= 127.5 ? ColorThemeKind.Light : ColorThemeKind.Dark;
+	}
+
 	/// <summary>Draws a color over an opaque backdrop and returns the opaque result.</summary>
 	internal static ArgbColor ComposeOver(ArgbColor color, ArgbColor backdrop)
 	{

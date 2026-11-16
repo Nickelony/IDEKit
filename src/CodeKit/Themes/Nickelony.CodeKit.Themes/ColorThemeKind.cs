@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.Themes;
 
 /// <summary>
-/// The kind of a color theme: the <c>type</c> of its file, which also chooses the colors that the file leaves out.
+/// The kind of a color theme: the one the host names, else the <c>type</c> of its file, else the one the luminance
+/// of its editor background shows, which also chooses the colors that the file leaves out.
 /// </summary>
 /// <remarks>
 /// A high-contrast kind takes the colors of its dark or light kind for a key the file leaves out, because the contrast
@@ -9,10 +10,12 @@ namespace Nickelony.CodeKit.Themes;
 /// </remarks>
 public enum ColorThemeKind
 {
-	/// <summary>A dark theme, the <c>dark</c> type of a file, and the kind of a file that names none.</summary>
+	/// <summary>A dark theme, the <c>dark</c> type of a file.</summary>
 	Dark,
 
-	/// <summary>A light theme, the <c>light</c> type of a file.</summary>
+	/// <summary>
+	/// A light theme, the <c>light</c> type of a file, or the kind of a file with a light editor background.
+	/// </summary>
 	Light,
 
 	/// <summary>A high-contrast theme on a dark background, the <c>hc</c> type of a file.</summary>

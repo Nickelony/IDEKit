@@ -265,17 +265,24 @@ highlighting.Theme = theme.TokenTheme;          // the TextMate rules
 TextMateTokenStyle style = theme.SemanticStyles.Resolve(token.Type, token.Modifiers);
 ```
 
-- **The file is read as Visual Studio Code reads it.** Comments and trailing commas are allowed, and `include`
+- **The syntax is the one Visual Studio Code reads.** Comments and trailing commas are allowed, and `include`
   names another theme file relative to the folder of the file that names it. The including file wins a color,
   and its rules come after the included rules. A chain of includes that leads back to a file, or nests too
   deeply, is an issue.
+- **The kind comes from the host, then the file, then the background.** Visual Studio Code takes the kind of
+  a theme from the `uiTheme` of the extension that contributes the file, and the light themes it ships have no
+  `type`. A host that reads `package.json` passes that value as the `kind` argument (`vs` is Light, `vs-dark`
+  is Dark, `hc-black` is HighContrast, and `hc-light` is HighContrastLight). Without it the reader takes the
+  `type` of the file, and without that the kind of `editor.background`: Light when its luma is in the upper half
+  of the range, Dark otherwise, and Dark when the file sets no background. The background shows no high-contrast
+  kind, so a high-contrast theme needs the argument or the `type`.
 - **A fault is a result, not an exception.** The `ColorThemeIssue` holds the file, which is the included file
   when the fault lies there, and the one-based line and column. Text that is not JSON, a member of the wrong
   shape and an include that cannot be read each give one.
 - **The color map is complete.** A key that the file leaves out takes the color of the Dark or the Light theme
-  of its package, chosen by the `type` of the file, so an imported theme that sets a few colors still looks
-  whole. A `type` of `hc` takes the Dark colors and `hcLight` the Light colors, because the contrast of the
-  window follows the operating system.
+  of its package, chosen by the kind of the theme, so an imported theme that sets a few colors still looks
+  whole. A high-contrast kind takes the Dark colors, or the Light colors for `hcLight`, because the contrast of
+  the window follows the operating system.
 - **Alpha follows the surface.** A color that a surface draws over the text keeps its alpha, so a selection or
   a find match shows the text through it. A color that is text or a stroke is composed over the editor
   background, so it keeps one look wherever it is drawn. The last column of the table says which.
