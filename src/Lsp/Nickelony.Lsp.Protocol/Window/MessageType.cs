@@ -7,12 +7,16 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public enum MessageType
 {
+	/// <summary>An error message, the highest severity; the wire value is <c>1</c>.</summary>
 	Error = 1,
 
+	/// <summary>A warning message; the wire value is <c>2</c>.</summary>
 	Warning = 2,
 
+	/// <summary>An informational message that needs no action; the wire value is <c>3</c>.</summary>
 	Info = 3,
 
+	/// <summary>A message that is only logged; the wire value is <c>4</c>.</summary>
 	Log = 4,
 
 	/// <summary>A debug message, below a log message, which the protocol defines from version 3.18.</summary>

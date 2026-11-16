@@ -7,6 +7,8 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public enum DiagnosticTag
 {
+	/// <summary>Unused or unnecessary code, usually drawn faded out; the wire value is <c>1</c>.</summary>
 	Unnecessary = 1,
+	/// <summary>Deprecated or obsolete code, usually drawn struck through; the wire value is <c>2</c>.</summary>
 	Deprecated = 2,
 }

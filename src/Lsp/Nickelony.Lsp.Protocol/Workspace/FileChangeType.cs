@@ -7,9 +7,12 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public enum FileChangeType
 {
+	/// <summary>The file was created; the wire value is <c>1</c>.</summary>
 	Created = 1,
 
+	/// <summary>The file was changed; the wire value is <c>2</c>.</summary>
 	Changed = 2,
 
+	/// <summary>The file was deleted; the wire value is <c>3</c>.</summary>
 	Deleted = 3,
 }

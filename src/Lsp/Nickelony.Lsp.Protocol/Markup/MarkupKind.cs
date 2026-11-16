@@ -10,6 +10,8 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(MarkupKindJsonConverter))]
 public enum MarkupKind
 {
+	/// <summary>Text that is shown as it is; the wire value is <c>plaintext</c>.</summary>
 	PlainText = 0,
+	/// <summary>Markdown text; the wire value is <c>markdown</c>.</summary>
 	Markdown = 1,
 }

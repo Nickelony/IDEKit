@@ -7,5 +7,6 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public enum SymbolTag
 {
+	/// <summary>The symbol is deprecated; the wire value is <c>1</c>.</summary>
 	Deprecated = 1,
 }

@@ -8,8 +8,10 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public enum SignatureHelpTriggerKind
 {
+	/// <summary>Signature help was invoked by the user or a command; the wire value is <c>1</c>.</summary>
 	Invoked = 1,
 
+	/// <summary>Signature help was triggered by a trigger character; the wire value is <c>2</c>.</summary>
 	TriggerCharacter = 2,
 
 	/// <summary>Signature help was triggered by the caret moving or by the document content changing.</summary>

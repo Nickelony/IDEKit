@@ -10,6 +10,7 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public enum InsertTextFormat
 {
+	/// <summary>The text is inserted as it is, with no placeholders; the wire value is <c>1</c>.</summary>
 	PlainText = 1,
 
 	/// <summary>The insertion text is a snippet with placeholders, tabstops, and escapes.</summary>

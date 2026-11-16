@@ -10,5 +10,6 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public enum CompletionItemTag
 {
+	/// <summary>The item is deprecated, usually drawn struck through; the wire value is <c>1</c>.</summary>
 	Deprecated = 1,
 }

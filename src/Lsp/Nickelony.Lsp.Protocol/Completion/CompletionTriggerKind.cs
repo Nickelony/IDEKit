@@ -10,9 +10,12 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public enum CompletionTriggerKind
 {
+	/// <summary>Completion was invoked by the user or by a command; the wire value is <c>1</c>.</summary>
 	Invoked = 1,
 
+	/// <summary>Completion was triggered by a trigger character of the server; the wire value is <c>2</c>.</summary>
 	TriggerCharacter = 2,
 
+	/// <summary>Completion was requested again because the list was incomplete; the wire value is <c>3</c>.</summary>
 	TriggerForIncompleteCompletions = 3,
 }
