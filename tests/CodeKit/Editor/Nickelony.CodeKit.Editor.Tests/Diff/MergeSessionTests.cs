@@ -163,11 +163,11 @@ public sealed class MergeSessionTests
 
 		document.Replace(offset: 2, length: FirstMarkers.Length, newText: "mine\n");
 
-		Assert.IsFalse(document.Replace(offset: 2, length: 0, newText: "more\n"));
+		Assert.IsFalse(document.Replace(offset: 2, length: 0, newText: "more "));
 
 		Assert.AreEqual(MergeConflictState.Edited, document.Session.GetState(first));
-		Assert.AreEqual("a\nmore\nmine\nc\n" + SecondMarkers + "e\n", document.Text);
-		Assert.AreSequenceEqual(["more\n", "mine\n"], [.. document.Session.Result.GetSegmentLines(first)]);
+		Assert.AreEqual("a\nmore mine\nc\n" + SecondMarkers + "e\n", document.Text);
+		Assert.AreSequenceEqual(["more mine\n"],[.. document.Session.Result.GetSegmentLines(first)]);
 	}
 
 	[TestMethod]
@@ -283,6 +283,56 @@ public sealed class MergeSessionTests
 		Assert.AreEqual(new TextRange(2 + "header\n".Length - 1, FirstMarkers.Length), document.Session.GetResultRange(first));
 		Assert.AreEqual(document.Text.IndexOf(SecondMarkers, StringComparison.Ordinal), document.Session.GetResultRange(second).Offset);
 		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(second));
+	}
+
+	[TestMethod]
+	public void ApplyChange_ALineTypedAtTheFirstColumnOfAnOpenConflict_BelongsToTheRegionBefore_AndSurvivesAResolve()
+	{
+		var document = new FakeDocument(CreateSession());
+
+		int first = document.Session.Result.Conflicts[0].Index;
+		const string typed = "kept\n";
+
+		Assert.IsFalse(document.Replace(offset: 2, length: 0, newText: typed));
+
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(first));
+		Assert.AreEqual(new TextRange(0, 2 + typed.Length), document.Session.GetResultRange(first - 1));
+		Assert.AreEqual(new TextRange(2 + typed.Length, FirstMarkers.Length), document.Session.GetResultRange(first));
+
+		document.Resolve(first, MergeResolution.AcceptCurrent);
+
+		Assert.AreEqual("a\nkept\nX\nc\n" + SecondMarkers + "e\n", document.Text);
+	}
+
+	[TestMethod]
+	public void ApplyChange_AnEnterAtTheFirstColumnOfAResolvedConflict_BelongsToTheRegionBefore_AndKeepsItsState()
+	{
+		var document = new FakeDocument(CreateSession());
+
+		int first = document.Session.Result.Conflicts[0].Index;
+
+		document.Resolve(first, MergeResolution.AcceptCurrent);
+
+		Assert.IsFalse(document.Replace(offset: 2, length: 0, newText: "\n"));
+
+		Assert.AreEqual("a\n\nX\nc\n" + SecondMarkers + "e\n", document.Text);
+		Assert.AreEqual(MergeConflictState.Current, document.Session.GetState(first));
+		Assert.AreEqual(new TextRange(3, "X\n".Length), document.Session.GetResultRange(first));
+	}
+
+	[TestMethod]
+	public void ApplyChange_AMarkerLineThatAnUndoBringsBackAtTheFirstColumnOfAConflict_StaysInTheConflict()
+	{
+		var document = new FakeDocument(CreateSession());
+
+		int first = document.Session.Result.Conflicts[0].Index;
+		const string marker = "<<<<<<< ours\n";
+
+		document.Replace(offset: 2, length: marker.Length, newText: string.Empty);
+		Assert.IsFalse(document.Replace(offset: 2, length: 0, newText: marker));
+
+		Assert.AreEqual(MergeConflictState.Unresolved, document.Session.GetState(first));
+		Assert.AreEqual(new TextRange(2, FirstMarkers.Length), document.Session.GetResultRange(first));
 	}
 
 	[TestMethod]
