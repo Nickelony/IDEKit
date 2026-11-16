@@ -341,10 +341,10 @@ internal sealed class SampleEditingFeatures : IDisposable
 	}
 
 	/// <summary>
-	/// The lines of the text that begin
-	/// inside a string, whose indentation is the string's own, or <see langword="null"/> for a document with no grammar
-	/// or one whose grammar has not read the whole text yet. A conversion of the indentation leaves them as they are.
+	/// The lines that begin inside a string, or <see langword="null"/> for a document with no grammar or one whose grammar has not read
+	/// the whole text yet.
 	/// </summary>
+	/// <remarks>The indentation of such a line is the string's own, so a conversion of the indentation leaves it as it is.</remarks>
 	internal Func<IReadOnlySet<int>?>? LiteralLines { get; init; }
 
 	/// <summary>
