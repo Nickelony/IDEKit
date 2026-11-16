@@ -16,9 +16,9 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Gives a function name the function color of the theme in bold, and leaves every other token to the TextMate grammar,
-/// until the theme is an imported one, whose semantic token styles style each token that one of their rules names.
+/// Gives a function name the function color of the theme in bold, and leaves every other token to the TextMate grammar.
 /// </summary>
+/// <remarks>The resolver applies until the theme is an imported one, whose semantic token styles style each token that one of their rules names.</remarks>
 internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 {
 	private TextRunStyle _functionStyle;
