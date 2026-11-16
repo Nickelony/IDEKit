@@ -22,15 +22,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 /// Tracks the bookmarked lines of the editor's <see cref="TextDocument"/> with anchors that follow its edits.
 /// </summary>
 /// <remarks>
-/// Bookmarks live in memory, and the tracker runs on the document's owner thread;
-/// persistence is optional through an <see cref="IBookmarkStore"/>, for which <see cref="BookmarkWorkspaceStore"/>
-/// and <see cref="BookmarkSidecarStore"/> are ready-made. The anchors bind to the document the provider returns.
-/// A different document reports no bookmarks, and a host must restore bookmarks for a new document.
-/// A tracker built over a <see cref="TextArea"/> releases its anchors, and with them the old document, when the text
-/// area shows another document. A tracker built over a provider cannot see the swap, so it keeps its anchors
-/// until the next mutation, whose <see cref="Changed"/> notification reports the discard. A bookmark follows
-/// the marked line's content, so a line break inserted at the start of a bookmarked line moves the bookmark
-/// down with that content.
+/// Bookmarks live in memory,
+/// and the tracker runs on the document's owner thread; persistence is optional through <see cref="IBookmarkStore"/>,
+/// with <see cref="BookmarkWorkspaceStore"/> and <see cref="BookmarkSidecarStore"/> ready-made.
+/// The anchors bind to the document the provider returns. A different document reports no bookmarks, and a host
+/// must restore bookmarks for a new document. A tracker built over a <see cref="TextArea"/> releases its anchors,
+/// and with them the old document, when the text area shows another document. A tracker built over a provider
+/// cannot see the swap, so it keeps its anchors until the next mutation, whose <see cref="Changed"/> notification
+/// reports the discard. A bookmark follows its line's content, so a line break inserted at the start of the line moves
+/// the bookmark down with that content.
 /// </remarks>
 public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource, IDisposable
 {
@@ -214,17 +214,15 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		RaiseChanged();
 	}
 
-	/// <summary>
-	/// Replaces the current bookmarks with bookmarks for the supplied one-based line numbers.
-	/// Line numbers outside the document and duplicate entries are ignored.
-	/// </summary>
+	/// <summary>Replaces the current bookmarks with bookmarks for the supplied one-based line numbers.</summary>
 	/// <param name="lineNumbers">The one-based line numbers to bookmark.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="lineNumbers"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The document is resolved before the bookmarks are replaced, so a provider failure leaves
-	/// the existing bookmarks intact. Line numbers are matched against the current document, so a restore re-creates
-	/// bookmarks by number rather than by original content.
+	/// Line numbers outside the document and duplicate entries are ignored. The document is resolved
+	/// before the bookmarks are replaced, so a provider failure leaves the existing bookmarks intact.
+	/// Line numbers are matched against the current document, so a restore re-creates bookmarks by number
+	/// rather than by original content.
 	/// </remarks>
 	public void RestoreBookmarks(IEnumerable<int> lineNumbers)
 	{
@@ -577,7 +575,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	{
 		// The anchor marks the start of the line and follows its content: the default movement moves
 		// the anchor behind text inserted at the line start (for example a line break), so the bookmark
-		// stays on the content instead of remaining on the inserted text.
+		// stays on the content, not the inserted text.
 		//
 		// SurviveDeletion is set because a bookmark marks a line position that outlives the deletion of its
 		// text.
