@@ -4,8 +4,8 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <remarks>
 /// <para>
 /// A flag is <see langword="false"/>
-/// before the first successful start, while the provider is not available, and after disposal.
-/// So a host reads the snapshot again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/>
+/// before the first successful start, while the provider is not available, and after disposal,
+/// so a host reads the snapshot again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/>
 /// instead of treating <see langword="false"/> as final. The provider sends no request
 /// for a feature whose flag is <see langword="false"/>, except hover, definition, completion and signature help,
 /// which it sends anyway, so for those a flag gates presentation, not the request.

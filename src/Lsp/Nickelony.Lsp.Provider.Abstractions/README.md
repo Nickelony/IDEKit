@@ -8,10 +8,9 @@
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 The editor-facing lifecycle contract of `Nickelony.Lsp`: the seam a text editor binds to and every language
-provider implements. The aggregate provider interface inherits the language-feature contracts and sources, and
-the editor-model payloads they carry are owned by `Nickelony.CodeKit.Text` and
-`Nickelony.CodeKit.LanguageFeatures`, so this package reuses that model instead of defining a parallel one; a
-consumer that wants only the shared values takes the `CodeKit` packages alone.
+provider implements. The aggregate provider interface inherits the language-feature contracts and sources, whose
+editor-model payloads `Nickelony.CodeKit.Text` and `Nickelony.CodeKit.LanguageFeatures` own, so this package defines
+no parallel model. A host that wants only the shared values takes the `CodeKit` packages alone.
 
 ## Getting started
 
@@ -52,30 +51,30 @@ A language provider implements the same contract; see the
 ## Remarks
 
 - **Documents are named by `DocumentUri`.** Requests, location results and events use the same word, and each
-  language package serves `file` URIs. The provider serves the URI schemes its profile lists, `file` by default,
-  and compares documents with its document identity, whose case rule for file paths defaults to the platform's
-  (case-insensitive on Windows and macOS, ordinal elsewhere).
+  language package serves `file` URIs.
+- **Document identity follows the profile.** The provider serves the URI schemes its profile lists, `file` by
+  default. Its file-path case rule defaults to the platform's: case-insensitive on Windows and macOS, ordinal
+  elsewhere.
 - **A URI the provider does not serve is ignored.** The member becomes a no-op or returns its documented
   fallback, and diagnostics published for a document the provider does not track are dropped.
 - **The supplied text is authoritative.** A request synchronizes the tracked document to the text on the
   request, so it works without a prior `OpenDocument`.
 - **The document members belong to `IDocumentSynchronizationTarget`.** The provider inherits `OpenDocument`,
-  `UpdateDocument`, `RenameDocument`, `CloseDocument` and `SaveDocument` from that contract of
-  `Nickelony.CodeKit.LanguageFeatures`. An editor host that keeps its documents in a `DocumentViewCoordinator` hands
-  the provider to a `DocumentSynchronizer` instead of calling them.
+  `UpdateDocument`, `RenameDocument`, `CloseDocument` and `SaveDocument` from that contract. An editor host with a
+  `DocumentViewCoordinator` hands the provider to a `DocumentSynchronizer` instead of calling them.
 - **Hosts that save call `WillSaveDocumentAsync`.** A host that applies a server's last edits before it writes a file
-  calls `WillSaveDocumentAsync` of `IWillSaveTarget`, which `Nickelony.CodeKit.LanguageFeatures` owns too.
-- **Payloads are owned snapshots.** The edit collections, the event-args lists, and each token's modifier
-  list are copied on construction, so a provider may reuse or mutate its source.
-- **Requests carry zero-based UTF-16 offsets.** The provider maps them to protocol positions, and a request
-  rejects an offset outside its document text. The location results (`DefinitionLocation`,
-  `ReferenceLocation`, `TextEdit`) carry zero-based line and character positions.
-- **Editor model vs `LanguageServer*`.** A type without the prefix (`CompletionItem`, `HoverInformation`) is
-  the protocol-free editor model owned by the `CodeKit` packages, and `LanguageServer*` names the lifecycle and
-  capability types (`ILanguageServerFeatureProvider`, `LanguageServerFeatureProviderCapabilities`). A failure
-  payload is named for what failed (`StartupFailure`, `WorkspaceFileWatchFailure`).
-- **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
-  `false` before the first successful start.
+  calls `WillSaveDocumentAsync` of `IWillSaveTarget`.
+- **Payloads are owned snapshots.** The edit collections, the event-args lists, and each token's modifier list are
+  copied on construction, so a provider may reuse or mutate its source.
+- **Requests carry zero-based UTF-16 offsets.** The provider maps them to protocol positions, and a request rejects an
+  offset outside its document text. The location results (`DefinitionLocation`, `ReferenceLocation`, `TextEdit`)
+  carry zero-based line and character positions.
+- **Names separate the editor model from the lifecycle.** A type without the prefix (`CompletionItem`,
+  `HoverInformation`) is the protocol-free editor model. `LanguageServer*` names the lifecycle and capability types
+  (`ILanguageServerFeatureProvider`, `LanguageServerFeatureProviderCapabilities`), and a failure payload is named for
+  what failed (`StartupFailure`, `WorkspaceFileWatchFailure`).
+- **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are `false`
+  before the first successful start.
 - **Read the snapshot again after `CapabilitiesChanged`**, compare it with the last one read (snapshots with the same
   content are equal), and decide on `IsAvailable` whether a request goes out.
 

@@ -31,28 +31,40 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The provider implements each feature interface it extends,
-/// so a consumer mocks only the interface of the feature it reads. Diagnostics (<see cref="IDiagnosticsSource"/>),
-/// semantic tokens (<see cref="ISemanticTokensSource"/>) and the diagnostics
-/// of unopened documents (<see cref="IWorkspaceDiagnosticsSource"/>) are sources that the server pushes.
-/// The <see cref="ILanguageServerCapabilitiesSource"/> publishes the advertised capabilities, and the documents a host
+/// The provider implements each feature interface it extends, so a host mocks only the interface of the feature
+/// that it reads.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The server pushes diagnostics (<see cref="IDiagnosticsSource"/>),
+/// semantic tokens (<see cref="ISemanticTokensSource"/>) and the diagnostics of unopened documents
+/// (<see cref="IWorkspaceDiagnosticsSource"/>).
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="ILanguageServerCapabilitiesSource"/> publishes the advertised capabilities, and the documents a host
 /// mirrors arrive through <see cref="IDocumentSynchronizationTarget"/>.
-/// </para>
-/// <para>
-/// A resolver,
-/// such as <see cref="ICodeActionResolver"/> or <see cref="IInlayHintResolver"/>, is an opt-in sibling that a consumer
-/// reads with a type test, for example <c>provider as ICodeActionResolver</c>, because resolving an item
-/// depends on the server that offered it. The base interfaces do not grow after publication, because a new
-/// base interface would add abstract members to every implementer. A feature added later arrives as a sibling
-/// interface that the provider also implements, so a decorator or a fake that does not implement it stays valid,
-/// as the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#evolution-after-publication">evolution rules</see>
-/// allow.
-/// </para>
-/// <para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A document is identified by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/>. A call about a document
 /// whose scheme the provider does not serve is logged and returns its documented fallback, as does a feature
 /// that the server does not advertise.
+/// </description>
+/// </item>
+/// </list>
+/// <para>
+/// A resolver, such as <see cref="ICodeActionResolver"/> or <see cref="IInlayHintResolver"/>, is an opt-in sibling
+/// that a host reads with a type test, for example <c>provider as ICodeActionResolver</c>, because resolving an item
+/// depends on the server that offered it. The base interfaces do not grow after publication, because a new
+/// base interface would add abstract members to every implementer, so a feature added later arrives as a sibling
+/// interface that the provider also implements. A decorator or a fake that does not implement it stays valid,
+/// as the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#evolution-after-publication">evolution rules</see>
+/// allow.
 /// </para>
 /// </remarks>
 public interface ILanguageServerFeatureProvider
