@@ -8,20 +8,20 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The walk includes hidden and system files, and skips every entry that links elsewhere, such as a symbolic link
-/// or a junction, so it cannot leave the root or loop. <see cref="LocalFileTreeFileSystem"/> describes what it counts
+/// The walk includes hidden and system files and skips every entry that links elsewhere, such as a symbolic
+/// link or a junction, so it cannot leave the root or loop. <see cref="LocalFileTreeFileSystem"/> says what counts
 /// as a link.
 /// </para>
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// A folder that cannot be read, or that vanishes while the walk runs, contributes no files and does not stop the walk.
+/// A folder that cannot be read, or that vanishes during the walk, contributes no files and does not stop the walk.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// Each folder is read whole before its files are returned, and its subfolders are walked afterwards, so the files
-/// of one folder come out together.
+/// Each folder is read whole and its files are returned before its subfolders are walked, so one folder's files come
+/// out together.
 /// </description>
 /// </item>
 /// <item>
@@ -32,8 +32,7 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// </item>
 /// <item>
 /// <description>
-/// An entry that does not lie below the root is skipped, because the filter cannot place it and the root bounds
-/// the list.
+/// An entry outside the root is skipped, because the filter cannot place it and the root bounds the list.
 /// </description>
 /// </item>
 /// </list>

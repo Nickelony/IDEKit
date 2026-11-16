@@ -12,9 +12,10 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// the same entries in both, and a call of <see cref="Invalidate"/> makes both read again.
 /// </para>
 /// <para>
-/// The rule runs on any thread, and several calls can overlap, so a rule that reads state of the host reads it safely.
-/// It never throws. Hidden entries prune a walk, so a folder that is hidden is never entered, and an entry
-/// below a dimmed folder is dimmed whatever the rule says.
+/// The rule runs on any thread, and several calls can overlap, so a rule that reads state of the host
+/// reads it safely. An exception that the rule throws propagates to the consumer of the walk. Hidden and dimmed entries
+/// prune a walk, so a folder that is hidden or dimmed is never entered, and an entry below a dimmed folder is dimmed
+/// whatever the rule says.
 /// </para>
 /// </remarks>
 public sealed class FileTreeEntryFilter
@@ -34,8 +35,8 @@ public sealed class FileTreeEntryFilter
 	}
 
 	/// <summary>
-	/// Raised by <see cref="Invalidate"/>, on the thread that called it, so a tree or a file list that uses the filter
-	/// reads again.
+	/// Raised when <see cref="Invalidate"/> is called, on the thread that called it, so a tree or a file list that uses
+	/// the filter reads again.
 	/// </summary>
 	/// <remarks>
 	/// A handler returns quickly and starts any read on another thread.

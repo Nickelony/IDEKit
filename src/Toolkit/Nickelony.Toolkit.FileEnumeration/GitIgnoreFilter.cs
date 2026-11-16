@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The filter reads <c>.gitignore</c> files through an <see cref="IFileTreeFileSystem"/>, each when the first entry
-/// below its folder is asked about, and keeps them for its own lifetime. It follows the pattern format of Git:
+/// The filter reads each <c>.gitignore</c> through an <see cref="IFileTreeFileSystem"/> when the first entry
+/// below its folder is asked about, and keeps it for its lifetime. It follows the pattern format of Git:
 /// </para>
 /// <list type="bullet">
 /// <item><description>A blank line and a line that starts with <c>#</c> are skipped.</description></item>
@@ -27,31 +27,29 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// </item>
 /// <item>
 /// <description>
-/// A later pattern overrides an earlier one, a pattern of a deeper <c>.gitignore</c> overrides one of a shallower file,
-/// and a leading <c>!</c> includes what an earlier pattern excluded.
+/// A later pattern overrides an earlier one, a deeper <c>.gitignore</c> overrides a shallower one, and a leading
+/// <c>!</c> includes what an earlier pattern excluded.
 /// </description>
 /// </item>
 /// <item>
-/// <description>
-/// An excluded folder excludes everything below it, whatever a pattern includes again, as Git does.
-/// </description>
+/// <description>An excluded folder excludes everything below it, whatever a pattern includes again.</description>
 /// </item>
 /// <item>
 /// <description>
-/// An entry named <c>.git</c> at any depth is always excluded, because Git never tracks its own folder, and no pattern
+/// An entry named <c>.git</c> is always excluded at any depth, because Git never tracks its own folder, and no pattern
 /// includes it again.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The patterns of <c>.git/info/exclude</c>, of the global ignore file and of an <c>.gitignore</c> above the root
+/// The patterns of <c>.git/info/exclude</c>, of the global ignore file and of a <c>.gitignore</c> above the root
 /// are not read, and a POSIX class such as <c>[[:alpha:]]</c> is not supported.
 /// </description>
 /// </item>
 /// </list>
 /// <para>
-/// The filter caches what it read and is safe to share across threads, so each <c>.gitignore</c>
-/// is read once however many threads ask. It does not see a later change of a <c>.gitignore</c>. Create one filter
+/// The filter caches what it reads and is safe to share across threads, so each <c>.gitignore</c>
+/// is read once however many threads ask. It does not see a later change of a <c>.gitignore</c>, so create one filter
 /// for each walk or each batch of changes.
 /// </para>
 /// </remarks>

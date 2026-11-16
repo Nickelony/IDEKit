@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The quick-open file list of `Nickelony.Toolkit.QuickPick.Files` walks a root folder with this package, and `Nickelony.Toolkit.FileSearch` walks with it for find in files. A host that needs the same walk for a project scan can use it alone. It references only `Nickelony.Toolkit.LocalPaths`.
+The quick-open file list of `Nickelony.Toolkit.QuickPick.Files` and the find in files of `Nickelony.Toolkit.FileSearch` walk a root folder with this package. A host can use it alone; it references only `Nickelony.Toolkit.LocalPaths`.
 
 ## Getting started
 
