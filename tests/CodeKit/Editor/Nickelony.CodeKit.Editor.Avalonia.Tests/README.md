@@ -10,7 +10,7 @@ example, it checks a `StyledProperty` default value plus a behavioral check inst
 `FrameworkPropertyMetadata`. Pixel assertions render real frames through the Skia-backed headless renderer
 (`AvaloniaTestApp.BuildAvaloniaApp` calls `UseSkia` and disables the headless drawing backend). See
 `docs/EditorBindingGuide.md` section 4 for the intentional per-binding pieces and
-`docs/EditorSharingGuide.md` section 4 for the files that stay forked.
+`docs/EditorSharingPerBindingGuide.md` section 4 for the files that stay forked.
 
 A `Repository` guard test checks that the suite includes the shared `tests/CodeKit/Shared/Editor.Tests` tree
 with one wildcard, so a dropped include fails the guard instead of silently removing coverage.

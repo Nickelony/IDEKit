@@ -12,7 +12,7 @@ re-pins the expressible behavior.
 Common gaps are the completion popup, which is a `Popup` whose chrome assertions read
 `window.CompletionList`, the lack of an ambient mouse position, and the lack of an AvaloniaEdit
 completion-tooltip member. See `docs/EditorBindingGuide.md` section 4 for the intentional per-binding pieces
-and `docs/EditorSharingGuide.md` section 4 for the files that stay forked.
+and `docs/EditorSharingPerBindingGuide.md` section 4 for the files that stay forked.
 
 A `Repository` guard test checks that the suite includes the shared
 `tests/CodeKit/Shared/Editor.LanguageFeatures.Tests` tree with one wildcard, so a dropped include fails the

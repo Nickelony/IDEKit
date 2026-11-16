@@ -301,8 +301,8 @@ names the package a common host references. Each package name links to its folde
   documentation.
 - **The TextMate integrations share the neutral `Nickelony.CodeKit.TextMate` theme model and rule engine and
   the `shared/Editor.TextMate/` sources**, so they carry one ranking implementation (see the
-  [optional-integration mirrors](docs/EditorSharingGuide.md#6-the-optional-integration-mirrors) section of the
-  guide).
+  [optional-integration mirrors](docs/EditorSharingPerBindingGuide.md#6-the-optional-integration-mirrors)
+  section of the guide).
 - **The Markdown integrations share the neutral `Nickelony.CodeKit.Markdown` model, theme, and options and
   the `shared/Editor.Markdown/` sources**, so they carry one mapping and one shared test suite. The Markdown
   mirror builds a native Avalonia control tree because Avalonia has no `FlowDocument`.

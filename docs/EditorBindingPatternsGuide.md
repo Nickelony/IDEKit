@@ -147,8 +147,8 @@ steps:
 than a type-name alias or a localized call shape, and forking one is an expected porting step. The drawing and
 measurement margins and the
 window and tooltip access pairs are listed under
-[what stays per-binding](EditorSharingGuide.md#4-what-stays-per-binding-and-why), and the Markdown facade,
-scroller, and emitter under [the optional-integration mirrors](EditorSharingGuide.md#6-the-optional-integration-mirrors).
+[what stays per-binding](EditorSharingPerBindingGuide.md#4-what-stays-per-binding-and-why),
+and the Markdown facade, scroller, and emitter under [the optional-integration mirrors](EditorSharingPerBindingGuide.md#6-the-optional-integration-mirrors).
 
 Only the engine-shaped body forks; the neutral decision logic it drives stays in `Text`/`Editor`/`LanguageFeatures`.
 

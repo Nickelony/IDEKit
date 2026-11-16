@@ -11,7 +11,7 @@ diagnostics-glue surfaces. Many of the scenarios are compiled from the shared
 pieces (the completion popup interop, the routed pointer plumbing, and the tooltip path).
 
 See `docs/EditorBindingGuide.md` section 4 for the intentional per-binding pieces, and
-`docs/EditorSharingGuide.md` section 4 for the files that stay forked.
+`docs/EditorSharingPerBindingGuide.md` section 4 for the files that stay forked.
 
 A `Repository` guard test checks that the suite includes the shared
 `tests/CodeKit/Shared/Editor.LanguageFeatures.Tests` tree with one wildcard, so a dropped include fails the
