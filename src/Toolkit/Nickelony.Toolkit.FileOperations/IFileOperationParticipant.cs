@@ -7,26 +7,25 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <remarks>
 /// <para>
 /// A participant of an editor host does three things:
+/// </para>
 /// <list type="bullet">
 /// <item><description>It vetoes the delete of a file with unsaved changes.</description></item>
 /// <item><description>It applies the edits that a language server offers before a rename.</description></item>
 /// <item><description>It re-keys the open documents after a move and closes them after a delete.</description></item>
 /// </list>
-/// With no participant, an operation is a plain file operation. Participants run in the order they were registered
-/// and one step at a time. A delete into the trash is a <see cref="FileOperationKind.Delete"/> step
-/// with <see cref="FileOperationStep.ToTrash"/> set, so a participant that follows deletes follows it too, and the undo
-/// of that delete is a <see cref="FileOperationKind.Restore"/> step.
+/// <para>
+/// With no participant, an operation is a plain file operation. The members run on a pool thread, never on the thread
+/// that called the service, so a participant marshals to the UI thread to touch an object of it.
 /// </para>
 /// <para>
-/// A participant that wants the unsaved content of a copy reads it through the host's own document store,
-/// which the package does not know. The package <c>Nickelony.CodeKit.Documents.Views.FileOperations</c> supplies
-/// a participant for a host with a <c>Nickelony.CodeKit.Documents</c> store.
+/// A participant that throws from <see cref="PrepareAsync"/> refuses the step with the message of the exception.
+/// One that throws from <see cref="CompleteAsync"/> ends the operation after that step, which stays in the result
+/// and the undo history because it ran.
 /// </para>
 /// <para>
-/// The members run on a pool thread, never on the thread that called the service, so a participant marshals
-/// to the UI thread to touch an object of it. A participant that throws from <see cref="PrepareAsync"/> refuses
-/// the step with the message of the exception. One that throws from <see cref="CompleteAsync"/> ends the operation
-/// after that step, which stays in the result and the undo history because it ran.
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileOperationsGuide.md#participants">file operations guide</see>
+/// covers the order of the steps, the trashed delete and the document store that a host connects.
 /// </para>
 /// </remarks>
 public interface IFileOperationParticipant

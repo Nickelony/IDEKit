@@ -54,7 +54,7 @@ public sealed partial class FileNamePolicy
 	/// <param name="right">The second name.</param>
 	/// <returns>
 	/// <see langword="true"/> when the names are equal ignoring case on Windows, macOS and in the portable style,
-	/// which also compares the names in Unicode normalization form C, because macOS stores a name in a form
+	/// which also compares names in Unicode normalization form C, because macOS stores a name in a form
 	/// of its own; Linux compares the code units.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">

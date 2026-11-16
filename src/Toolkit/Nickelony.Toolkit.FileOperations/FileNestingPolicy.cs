@@ -191,16 +191,19 @@ public sealed class FileNestingPolicy
 	/// <param name="parentName">The name the parent has.</param>
 	/// <param name="newParentName">The name the parent gets.</param>
 	/// <returns>
-	/// The new name of each file that a rule
-	/// names from the capture of the parent's name, such as <c>Clicker.razor.cs</c> for <c>Counter.razor.cs</c>
-	/// when <c>Counter.razor</c> becomes <c>Clicker.razor</c>, spelled as in <paramref name="names"/> and followed
-	/// down a chain of parents. A file is absent when the new parent name does not match the rule of that file
-	/// or the rule names the file without the capture, as <c>package-lock.json</c> is named.
+	/// The new name of each file that a rule names from the capture of the parent's name,
+	/// spelled as in <paramref name="names"/> and followed down a chain of parents. A file is absent when the new
+	/// parent name does not match its rule, or when the rule names the file without the capture.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="names"/>, <paramref name="parentName"/> or <paramref name="newParentName"/>
 	/// is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// For example, <c>Clicker.razor.cs</c> replaces <c>Counter.razor.cs</c>
+	/// when <c>Counter.razor</c> becomes <c>Clicker.razor</c>, and <c>package-lock.json</c>, which its rule names
+	/// without the capture, is absent.
+	/// </remarks>
 	public IReadOnlyDictionary<string, string> GetFollowingNames(IReadOnlyCollection<string> names, string parentName, string newParentName)
 	{
 		ArgumentNullException.ThrowIfNull(names);

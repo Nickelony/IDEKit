@@ -2,7 +2,7 @@ namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
 /// The host-facing facade of the file operations: it plans an operation, asks the user about conflicts, runs the steps
-/// through the participants, records the undo entry and tells the host which folders changed.
+/// through the participants, records the undo entry, and reports the changed folders.
 /// </summary>
 /// <remarks>
 /// <para>

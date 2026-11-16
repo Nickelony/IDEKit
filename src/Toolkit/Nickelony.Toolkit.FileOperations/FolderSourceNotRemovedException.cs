@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
-/// The copy of a folder that a move made is in place, and the original could not be removed, so the move has to keep
+/// The copy of a folder that a move made stays in place, because the original could not be removed, so the move keeps
 /// the copy and cannot put back what it replaced.
 /// </summary>
 /// <param name="message">The message, which names both folders.</param>
