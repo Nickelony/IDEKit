@@ -35,7 +35,13 @@ public static class TextMateGrammarReader
 	/// <returns>The grammar of the file.</returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is <see langword="null"/> or blank.</exception>
 	/// <exception cref="FileNotFoundException">The file does not exist.</exception>
-	/// <exception cref="InvalidDataException">The file holds no grammar.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file holds no grammar, or it is not a grammar that the reader can load, such as a truncated JSON file,
+	/// a grammar without a <c>scopeName</c> and a property list; the failure of the grammar loader
+	/// is the inner exception.
+	/// </exception>
+	/// <exception cref="IOException">The file cannot be read.</exception>
+	/// <exception cref="UnauthorizedAccessException">The file is not accessible to the caller.</exception>
 	public static IGrammar ReadFile(string path)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -43,7 +49,17 @@ public static class TextMateGrammarReader
 		if (!File.Exists(path))
 			throw new FileNotFoundException($"The grammar file '{path}' does not exist.", path);
 
-		IGrammar? grammar = new Registry(new FileGrammarOptions()).LoadGrammarFromPathSync(path, 0, null);
+		IGrammar? grammar;
+
+		try
+		{
+			grammar = new Registry(new FileGrammarOptions()).LoadGrammarFromPathSync(path, 0, null);
+		}
+		catch (Exception exception) when (exception is not (IOException or UnauthorizedAccessException or OutOfMemoryException or OperationCanceledException))
+		{
+			// The loader reports a malformed grammar with whatever its parser meets, such as a null key or a bad cast.
+			throw new InvalidDataException($"The file '{path}' is not a TextMate grammar that can be loaded: {exception.Message}", exception);
+		}
 
 		return grammar ?? throw new InvalidDataException($"The file '{path}' holds no TextMate grammar.");
 	}

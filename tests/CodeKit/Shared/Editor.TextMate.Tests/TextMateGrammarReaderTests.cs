@@ -62,6 +62,26 @@ public sealed class TextMateGrammarReaderTests
 	}
 
 	[TestMethod]
+	[DataRow("truncated.tmLanguage.json", """{ "scopeName": "source.x", "patterns": [ { "match": "a" """, DisplayName = "TruncatedJson")]
+	[DataRow("noscope.tmLanguage.json", """{ "patterns": [] }""", DisplayName = "NoScopeName")]
+	[DataRow(
+		"plist.tmLanguage",
+		"""<?xml version="1.0"?><plist version="1.0"><dict><key>scopeName</key><string>source.x</string></dict></plist>""",
+		DisplayName = "PropertyList"
+	)]
+	[DataRow("empty.tmLanguage.json", "", DisplayName = "EmptyFile")]
+	public void AFileThatIsNoGrammar_ThrowsInvalidDataWithTheLoaderFailureInside(string fileName, string text)
+	{
+		using var directory = new TemporaryDirectory("grammar-");
+		string path = Path.Combine(directory.Path, fileName);
+		File.WriteAllText(path, text);
+
+		InvalidDataException exception = Assert.ThrowsExactly<InvalidDataException>(() => TextMateGrammarReader.ReadFile(path));
+
+		Assert.Contains(fileName, exception.Message);
+	}
+
+	[TestMethod]
 	[DataRow(null)]
 	[DataRow("")]
 	[DataRow("  ")]
