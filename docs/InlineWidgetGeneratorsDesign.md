@@ -78,12 +78,14 @@ that rests on a measured fact cites its section.
 1. **Keep `CodeLensGenerator` internal, and take its look members through `CodeLensPresentationOptions` on
    `CodeLensControllerFactory.Create`.** A public generator, style or lens list would have to survive the move
    to the host.
-2. **Own each key on a public type that survives the move, never on a generator.** The tints of the diff stay
-   with the public diff panel, as the [lookless controls design](LooklessControlsDesign.md) key rule has it.
-   The keys of the lens look are owned by the public type that creates the generator, as that rule says for an
-   internal control: the controller factory or its options record. `ReviewBlockGenerator` and
-   `CodeLensGenerator` own no key, because the host replaces both generators, and a key renamed after
-   publication is a break. A WPF key also needs a public owner type in the binding assembly.
+2. **Own each key on a public type that survives the move, never on a generator.**
+   - The tints of the diff stay with the public diff panel, as the [lookless controls
+     design](LooklessControlsDesign.md) key rule has it.
+   - The keys of the lens look belong to the public type that creates the generator, the controller factory or
+     its options record, as that rule says for an internal control.
+   - `ReviewBlockGenerator` and `CodeLensGenerator` own no key, because the host replaces both generators, and
+     a key renamed after publication is a break. A WPF key also needs a public owner type in the binding
+     assembly.
 3. **Keep the content of an inline object non-focusable.** No button, text box or other focusable element goes
    into a review block or a lens row. A focusable element in an inline object loses its focus when the line
    scrolls away, and it lets `Tab` and `Ctrl+Z` reach the text area ([inline widget design note, section
@@ -129,12 +131,16 @@ these.
 
 - **The planner needs engine-free tests** for the stacking, for equal orders taken in insertion order, for the
   drop of a collapsed line's slots, and for a slot above line 1 and a slot below the last line.
-- **Each engine needs shared tests** for the reserved height after a given line, above line 1 and below the
-  last line. It also needs tests for a `Content` slot that grows, for the anchor kinds under the edits of the
-  [inline widget design note, section 2](InlineWidgetDesign.md#2-what-the-engines-do), for a fold that hides
-  and restores a widget, and for the extent before and after the build of a far slot. The tests cover the
-  layer's position after a scroll, the order of the layers against the sticky strip, and focus kept across a
-  scroll of 300 lines.
+- **Each engine needs shared tests** for:
+  - the reserved height after a given line, above line 1 and below the last line;
+  - a `Content` slot that grows;
+  - the anchor kinds under the edits of the [inline widget design note, section
+    2](InlineWidgetDesign.md#2-what-the-engines-do);
+  - a fold that hides and restores a widget;
+  - the extent before and after the build of a far slot;
+  - the layer's position after a scroll;
+  - the order of the layers against the sticky strip; and
+  - focus kept across a scroll of 300 lines.
 - **Input tests** drive `Tab`, `Enter`, an arrow, `Backspace`, `Ctrl+Z`, `Ctrl+A`, `Escape`, typed text and a
   pointer press on a dead area, with the focus in a widget. They assert the document, the caret and the focus
   after each. The Avalonia suite adds the input-method request and the focus request of a text box.
