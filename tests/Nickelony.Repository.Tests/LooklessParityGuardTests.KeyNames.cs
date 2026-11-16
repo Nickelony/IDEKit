@@ -127,7 +127,7 @@ public sealed partial class LooklessParityGuardTests
 	// The property words, the state words and the table of old words from section 5.3 of the design note, longest property first.
 	private static (List<string[]> Properties, HashSet<string> States, Dictionary<string, string> Never) ReadKeyVocabulary()
 	{
-		string note = File.ReadAllText(RepositoryPaths.Below("docs", "LooklessControlsDesign.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
+		string note = File.ReadAllText(RepositoryPaths.Below("docs", "LooklessControlsShapeDesign.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
 		int start = note.IndexOf("### 5.3 Resource keys", StringComparison.Ordinal);
 		int end = note.IndexOf("### 5.4 ", start, StringComparison.Ordinal);
