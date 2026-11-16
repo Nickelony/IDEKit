@@ -5,8 +5,8 @@ using Avalonia.Logging;
 namespace Nickelony.Toolkit.Theming.Avalonia;
 
 /// <summary>
-/// Logs a warning for a lookless control that was attached with no template, which is how a missing
-/// theme include shows, and for a template that lacks a part the control cannot work without.
+/// Logs a warning for a lookless control with no template, a sign of a missing theme include, and for a template
+/// lacking a part the control cannot work without.
 /// </summary>
 /// <remarks>
 /// An Avalonia control gets its template from a theme that the host includes, and a control without one lays
@@ -20,8 +20,8 @@ public static class MissingTemplateReporter
 	private static readonly ConcurrentDictionary<(Type Type, string Part), bool> s_reportedParts = new();
 
 	/// <summary>
-	/// Logs one warning for the type of the control when it has no template, and nothing for a later control
-	/// of the same type or a control that has a template.
+	/// Logs one warning for the type of a control that has no template; a later control of the same type,
+	/// or one with a template, logs nothing.
 	/// </summary>
 	/// <param name="control">The control that is being attached to a visual root.</param>
 	/// <param name="includeUri">
@@ -54,14 +54,16 @@ public static class MissingTemplateReporter
 	}
 
 	/// <summary>
-	/// Logs one warning for the type of the control and the part when the template of a control lacks a part
-	/// that the control cannot work without, and nothing for a later control of the same type that lacks the same part.
+	/// Logs one warning per type of control and part, when its template lacks a part the control cannot work without.
 	/// </summary>
 	/// <param name="control">The control whose template was applied.</param>
 	/// <param name="partName">The <c>PART_</c> name that the template lacks.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="control"/> or <paramref name="partName"/> is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// A later control of the same type that lacks the same part logs nothing.
+	/// </remarks>
 	public static void ReportMissingPart(TemplatedControl control, string partName)
 	{
 		ArgumentNullException.ThrowIfNull(control);

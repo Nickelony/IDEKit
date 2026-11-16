@@ -40,9 +40,8 @@ public static class ThemeVariantResolver
 	}
 
 	/// <summary>
-	/// Assigns the resolved variant to <see cref="Application.RequestedThemeVariant"/>
-	/// now and again whenever the platform reports a changed preference, so the application takes the HighContrast
-	/// variant while the person asks for high contrast and leaves it afterwards.
+	/// Assigns the resolved variant to <see cref="Application.RequestedThemeVariant"/> whenever the platform reports
+	/// a changed preference.
 	/// </summary>
 	/// <param name="application">The application whose variant follows the preference.</param>
 	/// <param name="requested">
@@ -52,6 +51,9 @@ public static class ThemeVariantResolver
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="application"/> or <paramref name="requested"/> is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// The application takes the HighContrast variant while the user asks for high contrast, and leaves it afterwards.
+	/// </remarks>
 	/// <remarks>
 	/// A host that changes its requested variant, for example from a theme menu, calls the method
 	/// again with the new variant after it disposes the earlier subscription. The assignment runs on the UI thread,
