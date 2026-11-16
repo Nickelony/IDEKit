@@ -64,7 +64,7 @@ internal sealed class SampleNavigationHistory
 
 	/// <summary>
 	/// Reports the caret of a pane that became the active one, such as one a click on its tab chose, as a place
-	/// the person went to.
+	/// the user went to.
 	/// </summary>
 	internal void HandleActivated(SamplePane? pane)
 	{
@@ -108,7 +108,7 @@ internal sealed class SampleNavigationHistory
 	}
 
 	/// <summary>
-	/// Begins a jump from the caret of a pane, for a navigation that opens a place the person did not click on.
+	/// Begins a jump from the caret of a pane, for a navigation that opens a place the user did not click on.
 	/// </summary>
 	/// <returns>
 	/// The step to complete once the target is shown, or <see langword="null"/> when nothing is recorded.

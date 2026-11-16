@@ -5,9 +5,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Answers a reference request with every whole-name occurrence of the name at the request offset in the code
-/// of the document of the request, so a mention in a comment or a string is not a reference.
+/// Answers a reference request with every whole-name occurrence of the name at the request offset.
 /// </summary>
+/// <remarks>The occurrences are those in the code of the document of the request, so a mention in a comment or a string is not a reference.</remarks>
 internal sealed class IdentifierReferenceProvider : IReferenceProvider
 {
 	public Task<IReadOnlyList<ReferenceLocation>> GetReferencesAsync(ReferenceRequest request, CancellationToken cancellationToken = default)
