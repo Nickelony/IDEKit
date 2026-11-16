@@ -11,14 +11,11 @@ namespace Nickelony.CodeKit.Themes;
 /// <para>
 /// The file is JSON with comments and trailing commas. Its <c>include</c> names another theme file,
 /// relative to the folder of the file that names it, and the including file wins: it overrides a color
-/// of the included file, and its rules come after the included rules. The reader returns the editor colors,
-/// the <c>tokenColors</c> and the <c>semanticTokenColors</c>; a key of <c>colors</c> that no editor surface reads
-/// is ignored and logged once for the read.
+/// of the included file, and its rules come after the included rules.
 /// </para>
 /// <para>
-/// The kind of the theme is the one the host passes, else the <c>type</c> of the file, else the kind that the luminance
-/// of <c>editor.background</c> shows, because the light themes that Visual Studio Code ships have no <c>type</c>:
-/// the editor takes the kind from the <c>uiTheme</c> of the extension that contributes the file.
+/// The reader returns the editor colors, the <c>tokenColors</c> and the <c>semanticTokenColors</c>.
+/// A key of <c>colors</c> that no editor surface reads is ignored and logged once for the read.
 /// </para>
 /// <para>
 /// A file that is not valid JSON, a member of the wrong shape and an include that cannot be read end the read

@@ -1,12 +1,13 @@
 namespace Nickelony.CodeKit.Themes;
 
-/// <summary>
-/// The kind of a color theme: the one the host names, else the <c>type</c> of its file, else the one the luminance
-/// of its editor background shows, which also chooses the colors that the file leaves out.
-/// </summary>
+/// <summary>The kind of a color theme, which also chooses the colors that the file leaves out.</summary>
 /// <remarks>
-/// A high-contrast kind takes the colors of its dark or light kind for a key the file leaves out, because the contrast
-/// of a theme follows the operating system, which a host selects through the theme variants of its toolkit.
+/// The kind that the host names wins. Otherwise, the <c>type</c> of the file decides,
+/// and then the luminance of its <c>editor.background</c> does, which is dark when the file sets no background.
+/// The luminance matters because the light themes that Visual Studio Code ships have no <c>type</c>:
+/// the editor takes the kind from the <c>uiTheme</c> of the extension that contributes the file. A high-contrast kind
+/// takes the colors of its dark or light kind for a key the file leaves out, because the contrast of a theme follows
+/// the operating system, which a host selects through the theme variants of its toolkit.
 /// </remarks>
 public enum ColorThemeKind
 {

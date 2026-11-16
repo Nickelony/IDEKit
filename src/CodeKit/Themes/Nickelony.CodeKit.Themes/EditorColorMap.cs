@@ -10,8 +10,8 @@ namespace Nickelony.CodeKit.Themes;
 /// <para>
 /// A mapping names the theme resource key by the name of its property in <c>EditorResourceKeys</c>,
 /// which is also the key string, so the neutral map holds no engine type. A mapping lists the keys of the file
-/// in order of preference, and the Dark and Light colors of a key that the file leaves out are the values of the Dark
-/// and Light theme files of the package that owns the key.
+/// in order of preference. A key that the file leaves out takes its Dark and Light values from the theme files
+/// of the package that owns the key.
 /// </para>
 /// <para>
 /// A <see cref="Composed"/> mapping composes a color with an alpha over the editor background, because the surface
