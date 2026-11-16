@@ -60,7 +60,7 @@ var filter = new FileTreeEntryFilter((entry, relativePath) =>
   pool thread too, so a rule that reads state of the host reads it safely. A rule that throws fails the load of its
   folder, which the tree shows as an error row and the file list reports through `reportFault`.
 - **Find in files reads no entry filter.** The filter belongs to what a host shows, and a search that must reach
-  a hidden file takes the globs of its own options.
+  a hidden file uses the globs of its own options.
 
 ## 3. A change while the tree is open
 
@@ -132,7 +132,7 @@ public interface ITreeListDecorationSource<TKey> where TKey : notnull
 - **An item can carry a decoration.** `TreeListItemDescriptor.Decoration` is the decoration that comes with the item
   itself, which is what the entry filter uses: `FileTreeItem.IsDimmed` becomes `TreeListDecoration.Dimmed` in
   `Describe`. The decoration of the source replaces the one of the item, because the source changes while the
-  item does not, and a row with neither takes the propagated kind of its descendants.
+  item does not, and a row with neither uses the propagated kind of its descendants.
 - **Propagation reaches the ancestors.** For each key of `GetPropagatingKeys`, the controller asks the
   `ITreeListAncestorSource<TKey>` of the item source for its ancestors, and a row with no decoration of its own takes
   the strongest kind among the propagating decorations below it, without the badge and the tooltip, as a folder of
@@ -144,7 +144,7 @@ public interface ITreeListDecorationSource<TKey> where TKey : notnull
   followed by the kind, which a theme defines in every variant, so a later kind adds a key, a trigger or a selector
   and a pseudo-class, and no member of the value, the interface or the controller.
 - **The badge is an optional part.** The default template names `PART_Badge`, a text block docked at the right edge,
-  which shows `Badge` and inherits the foreground of the row, so it takes the color of the kind. A template that
+  which shows `Badge` and inherits the foreground of the row, so it uses the color of the kind. A template that
   lacks the part shows no badge. The tooltip of the row adds the tooltip of the decoration on a line of its own.
 - **A dimmed item stays whole.** It selects, drags, renames and opens like any other item, and the filter on type
   finds it. Dimmed is not read-only, which marks an item the user cannot change, and a selected dimmed row reads as
@@ -203,7 +203,7 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
   disabled, and a disabled row cannot be accepted, so a dimmed entry has no row that says "listed, and pickable
   less". The list leaves it out, as the "go to file" of an IDE leaves out the files that no project owns, and
   everything below a dimmed folder stays out with it.
-- **The walk applies the filter.** `FileTreeWalker.List` takes the filter and enters only shown folders. The tracker
+- **The walk applies the filter.** `FileTreeWalker.List` uses the filter and enters only shown folders. The tracker
   of the file list passes the filter to every walk, so a hidden folder costs no read.
 - **A change that a watcher reports is checked against the filter.** The tracker reads the attributes of the path
   and of each folder above it, once for each folder in a batch, so a created file in a hidden folder never enters the
@@ -214,7 +214,7 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
 
 ## 7. A tree of several projects
 
-A solution view gives each project its own `FileTreeSource` over its folder, so each project takes its own filter
+A solution view gives each project its own `FileTreeSource` over its folder, so each project uses its own filter
 and a switch of one project's filter does not reload another. The source of the view forwards the reset and the
 invalidations of a project with the project in the key, which is all the reload needs. The expand state, the
 selection and the focus of the rows of the other projects do not move, and the rows of the project stay expanded
