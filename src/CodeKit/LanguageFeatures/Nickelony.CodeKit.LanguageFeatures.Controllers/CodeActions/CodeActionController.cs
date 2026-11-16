@@ -157,6 +157,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// </remarks>
 	public IReadOnlyList<CodeAction> Actions { get; private set; } = [];
 
+	/// <summary>Whether the controller has published actions, which it clears with <see cref="Actions"/>.</summary>
 	public bool HasActions { get; private set; }
 
 	/// <inheritdoc/>

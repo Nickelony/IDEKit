@@ -38,7 +38,7 @@ public static class DocumentSymbolKindExtensions
 		[DocumentSymbolKind.TypeParameter] = "symbol-type-parameter",
 	};
 
-	/// <summary>Gets the icon key of a symbol kind, which a host maps to an image.</summary>
+	/// <summary>Returns the icon key of a symbol kind, which a host maps to an image.</summary>
 	/// <param name="kind">The kind of a document or workspace symbol.</param>
 	/// <returns>
 	/// The key, which is the codicon identifier that VS Code uses for the kind, such as <c>symbol-method</c>.

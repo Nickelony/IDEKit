@@ -77,11 +77,29 @@ public sealed class CompletionSessionKernel
 	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The provider or the configured
-	/// completion item filter returned <see langword="null"/> instead of an item list or returned a list containing
-	/// a <see langword="null"/> item, or the configured word locator returned a range that lies outside the snapshot.
+	/// <para>
+	/// A return-contract violation, as follows:
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The provider or the configured completion item filter returned <see langword="null"/> instead of an item list.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The provider or the configured completion item filter returned a list that contains
+	/// a <see langword="null"/> item.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>The configured word locator returned a range that lies outside the snapshot.</description>
+	/// </item>
+	/// </list>
+	/// <para>
 	/// All are return-contract violations; see <see cref="ICompletionProvider"/>, <see cref="CompletionItemFilter"/>,
 	/// and <see cref="CompletionWordLocator"/>.
+	/// </para>
 	/// </exception>
 	public Task<CompletionSessionDirective> GetDirectiveAsync(
 		DocumentUri documentUri,

@@ -46,6 +46,7 @@ public readonly record struct CompletionSessionDirective
 		AllItemsFilteredOut = allItemsFilteredOut;
 	}
 
+	/// <summary>Whether the host closes the completion session.</summary>
 	public bool ShouldClose { get; init; }
 
 	/// <summary>

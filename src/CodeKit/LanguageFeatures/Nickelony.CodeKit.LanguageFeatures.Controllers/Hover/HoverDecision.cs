@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// </remarks>
 public readonly record struct HoverDecision
 {
+	/// <summary>Whether the host requests hover content for <see cref="RequestOffset"/>.</summary>
 	public bool ShouldRequestHover { get; init; }
 
 	/// <summary>
@@ -22,6 +23,7 @@ public readonly record struct HoverDecision
 	/// </remarks>
 	public int RequestOffset { get; init; }
 
+	/// <summary>Whether the content of a completed hover request may be shown.</summary>
 	public bool CanShowHoverContent { get; init; }
 
 	/// <summary>

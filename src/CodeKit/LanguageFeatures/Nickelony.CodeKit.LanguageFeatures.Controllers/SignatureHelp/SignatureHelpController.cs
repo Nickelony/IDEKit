@@ -291,8 +291,8 @@ public sealed partial class SignatureHelpController : IDisposable
 	}
 
 	/// <summary>
-	/// Cancels the scheduled request, if any. The in-flight provider request is left running;
-	/// use <see cref="CancelInFlightRequest"/> for it.
+	/// Cancels the scheduled request, if any; the in-flight provider request is left running,
+	/// and <see cref="CancelInFlightRequest"/> cancels it.
 	/// </summary>
 	public void CancelScheduledRequest()
 	{

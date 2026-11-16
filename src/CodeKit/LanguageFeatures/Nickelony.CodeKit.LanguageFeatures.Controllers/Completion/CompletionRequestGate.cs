@@ -88,7 +88,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 		_requestDebouncer = new DispatcherDebouncer((options ?? CompletionControllerOptions.Default).RequestDebounceDelay, dispatcher);
 	}
 
-	/// <summary>Indicates whether the gate was disposed.</summary>
+	/// <summary>Whether the gate was disposed.</summary>
 	internal bool IsDisposed => _lifetime.IsDisposed;
 
 	/// <summary>

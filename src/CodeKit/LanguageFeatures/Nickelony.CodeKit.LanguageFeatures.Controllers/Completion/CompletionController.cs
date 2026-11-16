@@ -149,7 +149,7 @@ public sealed partial class CompletionController : IDisposable
 			TooltipContent: _presenter.TooltipContent
 		);
 
-	/// <summary>Indicates whether the controller was disposed, after which it starts no work.</summary>
+	/// <summary>Whether the controller was disposed, after which it starts no work.</summary>
 	public bool IsDisposed => _gate.IsDisposed;
 
 	/// <summary>

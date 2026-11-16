@@ -44,10 +44,10 @@ public sealed class HierarchyNode
 	/// </remarks>
 	public IReadOnlyList<HierarchyNode>? Children { get; internal set; }
 
-	/// <summary>Indicates whether the children of the node are shown.</summary>
+	/// <summary>Whether the children of the node are shown.</summary>
 	public bool IsExpanded { get; internal set; }
 
-	/// <summary>Indicates whether the tree is waiting for the answer that lists the children.</summary>
+	/// <summary>Whether the tree is waiting for the answer that lists the children.</summary>
 	public bool IsLoading => PendingLoad is not null;
 
 	internal Task<bool>? PendingLoad { get; set; }

@@ -18,6 +18,7 @@ public readonly record struct SignatureHelpPresentationState(
 	bool IsRequestScheduled
 )
 {
+	/// <summary>The state with no signature help, no visible popup, and no request in flight or scheduled.</summary>
 	public static SignatureHelpPresentationState Empty { get; } =
 		new(SignatureHelp: null, IsVisible: false, IsRequestInFlight: false, IsRequestScheduled: false);
 

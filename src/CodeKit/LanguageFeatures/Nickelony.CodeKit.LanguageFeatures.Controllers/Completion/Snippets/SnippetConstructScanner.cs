@@ -173,9 +173,9 @@ internal sealed class SnippetConstructScanner(string snippet)
 	}
 
 	/// <summary>
-	/// Finds the <c>|</c> of the first unescaped <c>|}</c> terminator in a choice body. The expansion path
-	/// rejects a choice whose first unescaped <c>|</c> is not followed by <c>}</c> as malformed, so this scan reports
-	/// no terminator in that case as well.
+	/// Finds the <c>|</c> of the first unescaped <c>|}</c> terminator in a choice body; the expansion path
+	/// rejects a choice whose first unescaped <c>|</c> is not followed by <c>}</c> as malformed, and this scan reports
+	/// no terminator for it.
 	/// </summary>
 	/// <param name="startIndex">The index of the first choice character.</param>
 	/// <param name="endIndex">The exclusive end of the enclosing range.</param>

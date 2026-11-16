@@ -176,7 +176,7 @@ public sealed class HierarchyTree
 	}
 
 	/// <summary>
-	/// Hides the children of a node. The children stay loaded, so expanding the node again sends no request.
+	/// Hides the children of a node; the children stay loaded, so expanding the node again sends no request.
 	/// </summary>
 	/// <param name="node">A node of this tree.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
