@@ -34,26 +34,42 @@ public static class FindPatternBuilder
 	/// <returns>The built pattern, or an empty string when the find text is empty.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="findText"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// <para>
-	/// A whole-word match groups a regular expression so every alternative keeps both boundaries, and uses <c>\b</c>,
-	/// which anchors on word characters. Find text that starts or ends with a non-word character, such as <c>-foo</c>,
-	/// then does not match after a space and can match inside a larger token. A token-accurate rule needs
-	/// the caller's identifier policy, which this neutral primitive does not know.
-	/// </para>
-	/// <para>
-	/// A CRLF is one line terminator. An anchoring <c>$</c> of a regular
-	/// expression becomes a lookaround that holds before a line feed and before a carriage return and line feed,
-	/// but never between the two, so a CRLF line ends where its characters end. <c>\n</c> outside a class matches
-	/// a whole CRLF, and a lone LF too. A pattern with a regular expression also gets a guard at both ends, so a match
-	/// never starts or ends between the CR and the LF of one line terminator: <c>.</c> and a class such as <c>\s</c>
-	/// can match the CR, but never leave it behind alone. Literal find text gets the guard only when it holds
-	/// a line terminator. <c>^</c> needs <see cref="RegexOptions.Multiline"/>, which <see cref="BuildOptions"/> adds.
-	/// <see cref="RegexOptions.NonBacktracking"/> cannot run such a pattern, because it has no lookaround.
-	/// </para>
-	/// <para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A whole-word match groups a regular expression so every alternative keeps both boundaries, and <c>\b</c> anchors
+	/// on word characters. Find text that starts or ends with a non-word character, such as <c>-foo</c>, does not match
+	/// after a space and can match inside a larger token. A token-accurate rule needs the caller's identifier policy,
+	/// which this neutral primitive does not know.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A CRLF is one line terminator. An anchoring <c>$</c> holds before a line feed and before a CRLF,
+	/// but never between its two characters, so a CRLF line ends where its characters end. <c>\n</c> outside a class
+	/// matches a whole CRLF, and a lone LF too.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A pattern with a regular expression gets a guard at both ends, so a match never starts or ends between the CR
+	/// and the LF of one terminator; <c>.</c> and <c>\s</c> can match the CR, but never leave it behind alone.
+	/// Literal find text gets the guard only when it holds a line terminator.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <c>^</c> needs <see cref="RegexOptions.Multiline"/>, which <see cref="BuildOptions"/> adds,
+	/// and <see cref="RegexOptions.NonBacktracking"/> cannot run such a pattern, because it has no lookaround.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
 	/// A pattern that turns on <c>(?x)</c> keeps its line breaks and <c>#</c> comments as typed, and a comment
 	/// that ends the pattern is closed with a line break, so it cannot swallow the guard.
-	/// </para>
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public static string Build(string findText, bool useRegex, bool matchWholeWord)
 	{
@@ -91,15 +107,15 @@ public static class FindPatternBuilder
 		matchCase ? RegexOptions.Multiline : RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
 	// .NET anchors a multiline $ only before a line feed, so it never holds at the end of a CRLF line, and a \n matches the LF of a CRLF alone.
-	// The rewrite makes $ hold before a CRLF and \n match the whole CRLF. An escaped $, one inside a character class, one inside a group
-	// comment, and one inside the # comment of an (?x) pattern are text, so they stay as they are. A \r\n pair already names the whole line
-	// terminator, and a line break of an (?x) pattern is white space, so both stay too. A # comment that ends the pattern gets a line break,
-	// which ends it before the guard that the caller closes the pattern with.
+	// The rewrite makes $ hold before a CRLF, and \n match the whole CRLF. An escaped $, or a $ in a character class, a (?#...) group comment
+	// or the # comment of an (?x) pattern, is text and stays as it is.
 	private static string RewriteLineTerminators(string pattern)
 	{
 		if (pattern.AsSpan().IndexOfAny(s_rewriteTriggers) < 0)
 			return pattern;
 
+		// A \r\n pair already names the whole terminator, and a line break in an (?x) pattern is white space. A # comment that ends the pattern
+		// gets a line break, which ends it before the guard that the caller closes the pattern with.
 		var builder = new StringBuilder(pattern.Length + 32);
 		var extended = new ExtendedMode();
 
