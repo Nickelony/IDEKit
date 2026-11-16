@@ -315,6 +315,18 @@ loads the JSON theme file that the path names. The reader resolves the path agai
 Done when a theme whose `tokenColors` is a path reads with the rules of the named file and a test pins a missing file and a
 cycle.
 
+### EDITOR-271 - Keep the code-block actions of a whole-message render in the chat transcript
+**Value 30 · S · feature · Nickelony.CodeKit.Markdown.Wpf/Avalonia**
+
+A chat message whose text holds a footnote or a link reference definition is rendered as one document when it completes, because a
+reference resolves only in the document that holds its definition. That render shows each code block without the insert, propose and
+copy buttons that the blocks of a streamed render have. The whole-message render keeps the blocks' hooks by giving each code block of
+the model the same actions as `ChatCodeBlockHooks` gives the streamed ones, so a message with a footnote loses nothing it had while it
+streamed.
+
+Done when a completed message with a footnote and a fenced block shows the buttons of its hooks in both sample heads, and a test in
+each binding pins that the buttons call the hooks with the block's code.
+
 ### THEMING-12 - Raise `Changed` from the Avalonia `MotionPreference` when the Windows setting changes
 **Value 20 · S · feature · Nickelony.Toolkit.Theming.Avalonia**
 
